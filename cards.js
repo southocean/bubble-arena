@@ -150,7 +150,13 @@
   }
 
   function back(cls) {
-    return '<div class="card back ' + (cls || '') + '"><div class="bk"><svg viewBox="0 0 100 80">' + ART.bomb + '</svg><b>PHÁO<br>PARTY</b></div></div>';
+    // Neutral back (a mystery lantern) — must never hint at what the card is.
+    const emblem = '<rect x="44" y="4" width="12" height="6" rx="2" fill="#ffc94a"/>' +
+      '<ellipse cx="50" cy="38" rx="26" ry="28" fill="#ffc94a"/><ellipse cx="50" cy="38" rx="21" ry="23" fill="#c1121f"/>' +
+      '<path d="M50 15 V61 M36 19 Q28 38 36 57 M64 19 Q72 38 64 57" stroke="#ffc94a" stroke-width="1.5" fill="none" opacity=".5"/>' +
+      '<text x="50" y="48" font-size="30" font-weight="900" text-anchor="middle" fill="#ffc94a" font-family="Arial">?</text>' +
+      '<rect x="44" y="64" width="12" height="5" rx="2" fill="#ffc94a"/><path d="M47 69 V78 M50 69 V79 M53 69 V78" stroke="#ffc94a" stroke-width="1.5"/>';
+    return '<div class="card back ' + (cls || '') + '"><div class="bk"><svg viewBox="0 0 100 80">' + emblem + '</svg><b>PHÁO<br>PARTY</b></div></div>';
   }
 
   /* Compact always-on reference for the TV (combo cards grouped into one tile). */
