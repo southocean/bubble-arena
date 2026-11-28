@@ -66,7 +66,7 @@
   }
   function describePending(pd) {
     if (pd.kind === 'pair') return '<b>' + esc(pd.by) + '</b> plays a pair of ' + L[pd.card] + ' → steal from <b>' + esc(pd.target) + '</b>';
-    if (pd.kind === 'triple') return '<b>' + esc(pd.by) + '</b> plays 3× ' + L[pd.card] + ' → asks <b>' + esc(pd.target) + '</b> for ' + (pd.named ? L[pd.named] : 'a secret card 🤐');
+    if (pd.kind === 'triple') return '<b>' + esc(pd.by) + '</b> plays 3× ' + L[pd.card] + ' → asks <b>' + esc(pd.target) + '</b> for ' + L[pd.named];
     if (pd.kind === 'favor') return '<b>' + esc(pd.by) + '</b> plays Lì Xì → <b>' + esc(pd.target) + '</b> must give a card';
     return '<b>' + esc(pd.by) + '</b> plays ' + L[pd.card];
   }
@@ -322,7 +322,7 @@
         case 'start': html = '<div class="fx-big">🧨 Let’s go!</div>'; sfx('play'); break;
         case 'play':
           html = '<div class="fx-cards">' + Array.from({ length: e.count }, () => C.card(e.card, { cls: 'fx-card' })).join('') + '</div>' +
-            '<div class="fx-cap">' + av(e.by, 'md') + ' ' + esc(e.by) + (e.target ? ' → ' + esc(e.target) : '') + (e.kind === 'triple' ? ' (secret card 🤐)' : '') + '</div>';
+            '<div class="fx-cap">' + av(e.by, 'md') + ' ' + esc(e.by) + (e.target ? ' → ' + esc(e.target) : '') + (e.named ? ' (wants ' + L[e.named] + ')' : '') + '</div>';
           sfx('play'); break;
         case 'nope': html = '<div class="fx-stamp">KHÔNG!</div><div class="fx-cap">' + esc(e.by) + (e.nopes > 1 ? ' blocks the block!' : ' blocks it!') + '</div>'; sfx('nope'); break;
         case 'blocked': html = '<div class="fx-big">🚫 Blocked!</div>'; break;
@@ -333,7 +333,7 @@
         case 'shuffle': html = '<div class="fx-shuffle">' + C.back() + C.back() + C.back() + '</div><div class="fx-cap">Deck shuffled!</div>'; break;
         case 'peek': html = '<div class="fx-big">🔮</div><div class="fx-cap">' + esc(e.by) + ' sees the future…</div>'; break;
         case 'give': html = '<div class="fx-big">🧧</div><div class="fx-cap">' + esc(e.from) + ' gives ' + esc(e.to) + ' a card</div>'; break;
-        case 'steal': html = '<div class="fx-big">' + (e.hit ? '🫳' : '🙅') + '</div><div class="fx-cap">' + esc(e.by) + (e.hit ? ' steals from ' : ' comes up empty from ') + esc(e.from) + '</div>'; break;
+        case 'steal': html = '<div class="fx-big">' + (e.hit ? '🫳' : '🙅') + '</div><div class="fx-cap">' + esc(e.by) + (e.hit ? ' steals from ' : ' comes up empty from ') + esc(e.from) + (e.named ? ' (' + L[e.named] + ')' : '') + '</div>'; break;
         case 'turn': cls += ' quick'; html = av(e.who, 'xxl') + '<div class="fx-cap huge">' + esc(e.who) + '’s turn' + (e.turns > 1 ? ' ×' + e.turns : '') + '</div>'; break;
         case 'kick': html = '<div class="fx-big">🚪</div><div class="fx-cap">' + esc(e.who) + ' left the game</div>'; break;
         case 'win': html = '<div class="confetti">' + Array.from({ length: 60 }, (_, i) => '<i style="--x:' + Math.random() * 100 + ';--d:' + (Math.random() * 2 + 1.5) + 's;--h:' + Math.floor(Math.random() * 360) + ';--dl:' + Math.random() + 's"></i>').join('') + '</div>' +
