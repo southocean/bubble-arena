@@ -1,0 +1,418 @@
+/* Pháo Party — game engine (host-authoritative, pure state machine).
+   Runs on the TV/observer device. Works in the browser (window.Engine) and in Node (tests). */
+(function (root) {
+  'use strict';
+
+  const NAMES = ['Huy', 'Nam', 'Mit', 'Dau', 'Ut', 'Thu'];
+  const CATS = ['banhmi', 'pho', 'trasua', 'chagio', 'saurieng'];
+  const ACTIONS = ['attack', 'skip', 'favor', 'shuffle', 'future'];
+  const ALL = ['bomb', 'defuse', 'nope', 'attack', 'skip', 'favor', 'shuffle', 'future'].concat(CATS);
+  const LABEL = {
+    bomb: 'Pháo', defuse: 'Water Bucket', nope: 'Không!', attack: 'Pass It On', skip: 'Nap Time',
+    favor: 'Lì Xì', shuffle: 'Shake Up', future: 'Fortune Teller',
+    banhmi: 'Bánh Mì', pho: 'Phở', trasua: 'Trà Sữa', chagio: 'Chả Giò', saurieng: 'Sầu Riêng'
+  };
+  const NOPE_MS = 4500;     // window for anyone to play Không!
+  const PROMPT_MS = 30000;  // favor / defuse auto-resolve if a player stalls
+
+  const rnd = n => Math.floor(Math.random() * n);
+  function shuffle(a) {
+    for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); const t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+
+  function newRoom() {
+    return {
+      phase: 'lobby', claims: {}, players: [], deck: [], discard: [], turn: 0, turnsLeft: 1,
+      pending: null, prompt: null, log: [], events: [], seq: 0, winner: null, nid: 1, game: 0
+    };
+  }
+
+  function log(s, m) { s.log.push(m); if (s.log.length > 60) s.log.shift(); }
+  function ev(s, e) { e.seq = ++s.seq; s.events.push(e); if (s.events.length > 30) s.events.shift(); }
+  function notify(s, p, n) { n.seq = ++s.seq; p.notices.push(n); if (p.notices.length > 6) p.notices.shift(); }
+  const byName = (s, n) => s.players.find(p => p.name === n);
+  const cur = s => s.players[s.turn];
+  const alive = s => s.players.filter(p => p.alive);
+
+  function nameOf(s, clientId) {
+    for (const n in s.claims) if (s.claims[n] === clientId) return n;
+    return null;
+  }
+
+  /* ---------- lobby ---------- */
+  function claim(s, clientId, name, force) {
+    if (NAMES.indexOf(name) < 0) return 'Unknown name';
+    const owner = s.claims[name];
+    if (owner && owner !== clientId && !force) return name + ' is already taken';
+    const mine = nameOf(s, clientId);
+    if (s.phase !== 'lobby') {
+      if (!byName(s, name)) return 'A game is running — you can watch until the next round';
+      if (mine && mine !== name) return 'You are already playing as ' + mine;
+    } else if (mine && mine !== name) {
+      delete s.claims[mine];
+    }
+    s.claims[name] = clientId;
+    return null;
+  }
+
+  function release(s, clientId) {
+    if (s.phase !== 'lobby') return 'Game in progress';
+    const n = nameOf(s, clientId);
+    if (n) delete s.claims[n];
+    return null;
+  }
+
+  function start(s) {
+    if (s.phase === 'play') return 'Game already running';
+    const names = NAMES.filter(n => s.claims[n]);
+    const n = names.length;
+    if (n < 2) return 'Need at least 2 players';
+    const big = n >= 5;
+    const deck = [];
+    const add = (t, c) => { for (let i = 0; i < c; i++) deck.push({ id: s.nid++, t }); };
+    add('attack', big ? 6 : 4); add('skip', big ? 6 : 4); add('favor', big ? 5 : 4);
+    add('shuffle', big ? 5 : 4); add('future', big ? 7 : 5); add('nope', big ? 7 : 5);
+    CATS.forEach(c => add(c, big ? 5 : 4));
+    shuffle(deck);
+    const handSize = big ? 6 : 7;
+    s.players = names.map(name => {
+      const hand = deck.splice(0, handSize);
+      hand.push({ id: s.nid++, t: 'defuse' });
+      return { name, alive: true, hand, notices: [] };
+    });
+    add('bomb', n - 1);
+    add('defuse', n <= 4 ? 2 : 1);
+    shuffle(deck);
+    s.deck = deck; s.discard = []; s.turn = rnd(n); s.turnsLeft = 1;
+    s.pending = null; s.prompt = null; s.winner = null; s.phase = 'play'; s.log = []; s.game++;
+    log(s, '🧨 New game! ' + n + ' players, ' + (n - 1) + ' Pháo hidden in the deck.');
+    log(s, cur(s).name + ' goes first.');
+    ev(s, { type: 'start' });
+    ev(s, { type: 'turn', who: cur(s).name, turns: 1 });
+    return null;
+  }
+
+  function again(s) {
+    if (s.phase === 'play') return 'Game still running';
+    s.phase = 'lobby'; s.players = []; s.deck = []; s.discard = []; s.pending = null; s.prompt = null; s.winner = null;
+    ev(s, { type: 'lobby' });
+    return null;
+  }
+
+  /* ---------- turn flow ---------- */
+  function advance(s, turns) {
+    const n = s.players.length;
+    let i = s.turn;
+    for (let k = 0; k < n; k++) { i = (i + 1) % n; if (s.players[i].alive) break; }
+    s.turn = i; s.turnsLeft = turns;
+    ev(s, { type: 'turn', who: cur(s).name, turns });
+  }
+
+  function endTurn(s) {
+    s.turnsLeft--;
+    if (s.turnsLeft <= 0) advance(s, 1);
+    else ev(s, { type: 'turn', who: cur(s).name, turns: s.turnsLeft });
+  }
+
+  function checkWin(s) {
+    const a = alive(s);
+    if (a.length === 1) {
+      s.winner = a[0].name; s.phase = 'over'; s.pending = null; s.prompt = null;
+      log(s, '🏆 ' + s.winner + ' is the last one standing!');
+      ev(s, { type: 'win', who: s.winner });
+      return true;
+    }
+    return false;
+  }
+
+  function eliminate(s, p) {
+    const wasTurn = cur(s) === p;
+    p.alive = false;
+    s.discard.unshift.apply(s.discard, p.hand); // bottom of the pile, so the top stays meaningful
+    p.hand = [];
+    if (!checkWin(s) && wasTurn) advance(s, 1);
+  }
+
+  function explode(s, p, bomb) {
+    s.discard.push(bomb);
+    log(s, '💥 ' + p.name + ' EXPLODED and is out!');
+    ev(s, { type: 'explode', by: p.name });
+    eliminate(s, p);
+  }
+
+  /* ---------- player actions ---------- */
+  function act(s, name, msg, now) {
+    if (s.phase !== 'play') return 'The game is not running';
+    const p = byName(s, name);
+    if (!p) return 'You are not in this game';
+    if (!p.alive) return 'You have exploded 💥 — enjoy the show';
+    switch (msg.type) {
+      case 'play': return play(s, p, msg, now);
+      case 'nope': return nope(s, p, msg, now);
+      case 'draw': return draw(s, p, now);
+      case 'give': return give(s, p, msg);
+      case 'defuse': return hide(s, p, msg);
+      default: return 'Unknown action';
+    }
+  }
+
+  function busy(s) {
+    if (s.pending) return 'Wait — an action is resolving';
+    if (s.prompt) return s.prompt.kind === 'favor' ? 'Waiting for ' + s.prompt.from + ' to give a card' : 'Waiting for ' + s.prompt.player + ' to hide the Pháo';
+    return null;
+  }
+
+  function play(s, p, msg, now) {
+    const b = busy(s); if (b) return b;
+    if (cur(s) !== p) return "It's not your turn";
+    const ids = Array.from(new Set(msg.ids || []));
+    const cards = ids.map(id => p.hand.find(c => c.id === id));
+    if (!cards.length || cards.some(c => !c)) return 'Pick cards from your hand';
+    const t = cards[0].t;
+    if (cards.some(c => c.t !== t)) return 'Combo cards must all match';
+    let kind;
+    if (cards.length === 1) {
+      if (ACTIONS.indexOf(t) < 0) {
+        if (t === 'nope') return 'Không! is played when someone else acts';
+        if (t === 'defuse') return 'The Water Bucket is used automatically when you draw a Pháo';
+        return LABEL[t] + ' has no power alone — play 2 or 3 matching';
+      }
+      kind = t;
+    } else if (cards.length <= 3) {
+      if (t === 'nope' || t === 'defuse' || t === 'bomb') return 'That card cannot be used in a combo';
+      kind = cards.length === 2 ? 'pair' : 'triple';
+    } else return 'Play 1, 2 or 3 cards';
+
+    let target = null, named = null;
+    if (kind === 'favor' || kind === 'pair' || kind === 'triple') {
+      const tp = byName(s, msg.target);
+      if (!tp || !tp.alive || tp === p) return 'Pick another player';
+      if (!tp.hand.length) return tp.name + ' has no cards';
+      target = tp.name;
+    }
+    if (kind === 'triple') {
+      if (ALL.indexOf(msg.named) < 0 || msg.named === 'bomb') return 'Name the card you want';
+      named = msg.named;
+    }
+    p.hand = p.hand.filter(c => ids.indexOf(c.id) < 0);
+    s.discard.push.apply(s.discard, cards);
+    s.pending = { by: p.name, kind, card: t, count: cards.length, target, named, nopes: 0, nopers: [], deadline: now + NOPE_MS };
+    let line;
+    if (kind === 'pair') line = p.name + ' plays a pair of ' + LABEL[t] + ' to steal from ' + target;
+    else if (kind === 'triple') line = p.name + ' plays three ' + LABEL[t] + ' and asks ' + target + ' for a ' + LABEL[named];
+    else if (kind === 'favor') line = p.name + ' plays Lì Xì on ' + target + ' 🧧';
+    else line = p.name + ' plays ' + LABEL[t];
+    log(s, line);
+    ev(s, { type: 'play', by: p.name, card: t, count: cards.length, kind, target, named });
+    return null;
+  }
+
+  function nope(s, p, msg, now) {
+    if (!s.pending) return 'Nothing to block right now';
+    const c = p.hand.find(x => x.id === msg.id && x.t === 'nope') || p.hand.find(x => x.t === 'nope');
+    if (!c) return 'You have no Không! card';
+    p.hand = p.hand.filter(x => x !== c);
+    s.discard.push(c);
+    s.pending.nopes++;
+    s.pending.nopers.push(p.name);
+    s.pending.deadline = now + NOPE_MS;
+    log(s, '✋ ' + p.name + ' plays Không!' + (s.pending.nopes > 1 ? ' (blocking the block!)' : ''));
+    ev(s, { type: 'nope', by: p.name, nopes: s.pending.nopes });
+    return null;
+  }
+
+  function draw(s, p, now) {
+    const b = busy(s); if (b) return b;
+    if (cur(s) !== p) return "It's not your turn";
+    const c = s.deck.shift();
+    if (!c) return 'The deck is empty';
+    if (c.t === 'bomb') {
+      const d = p.hand.find(x => x.t === 'defuse');
+      if (d) {
+        p.hand = p.hand.filter(x => x !== d);
+        s.discard.push(d);
+        s.prompt = { kind: 'defuse', player: p.name, bomb: c, deadline: now + PROMPT_MS };
+        log(s, '🧨 ' + p.name + ' drew a Pháo… but douses it with a Water Bucket! 💦');
+        ev(s, { type: 'bomb', by: p.name, saved: true });
+      } else {
+        ev(s, { type: 'bomb', by: p.name, saved: false });
+        explode(s, p, c);
+      }
+    } else {
+      p.hand.push(c);
+      log(s, p.name + ' draws a card');
+      ev(s, { type: 'draw', by: p.name });
+      notify(s, p, { kind: 'draw', text: 'You drew', cards: [c.t] });
+      endTurn(s);
+    }
+    return null;
+  }
+
+  function hide(s, p, msg) {
+    const pr = s.prompt;
+    if (!pr || pr.kind !== 'defuse' || pr.player !== p.name) return 'Nothing to hide';
+    let pos;
+    if (msg.pos === 'random') pos = rnd(s.deck.length + 1);
+    else {
+      pos = parseInt(msg.pos, 10);
+      if (isNaN(pos)) pos = 0;
+      if (pos < 0 || pos > s.deck.length) pos = s.deck.length; // -1 = bottom
+    }
+    s.deck.splice(pos, 0, pr.bomb);
+    s.prompt = null;
+    log(s, '🤫 ' + p.name + ' secretly hid the Pháo back in the deck');
+    ev(s, { type: 'hide', by: p.name });
+    endTurn(s);
+    return null;
+  }
+
+  function give(s, p, msg) {
+    const pr = s.prompt;
+    if (!pr || pr.kind !== 'favor' || pr.from !== p.name) return 'Nobody asked you for a card';
+    const c = p.hand.find(x => x.id === msg.id);
+    if (!c) return 'Pick a card from your hand';
+    transferFavor(s, p, c);
+    return null;
+  }
+
+  function transferFavor(s, from, c) {
+    const to = byName(s, s.prompt.to);
+    from.hand = from.hand.filter(x => x !== c);
+    to.hand.push(c);
+    s.prompt = null;
+    log(s, '🧧 ' + from.name + ' gives ' + to.name + ' a card');
+    ev(s, { type: 'give', from: from.name, to: to.name });
+    notify(s, to, { kind: 'got', text: from.name + ' gave you', cards: [c.t] });
+    notify(s, from, { kind: 'lost', text: 'You gave ' + to.name, cards: [c.t] });
+  }
+
+  function resolve(s, now) {
+    const pd = s.pending;
+    s.pending = null;
+    const p = byName(s, pd.by);
+    if (pd.nopes % 2 === 1) {
+      log(s, '🚫 ' + pd.by + "'s " + (pd.count > 1 ? 'combo' : LABEL[pd.card]) + ' was blocked!');
+      ev(s, { type: 'blocked', by: pd.by, card: pd.card });
+      return;
+    }
+    if (pd.nopes > 0) log(s, '↩️ The block was blocked — it goes through!');
+    const tp = pd.target ? byName(s, pd.target) : null;
+    switch (pd.kind) {
+      case 'attack': {
+        const owed = (s.turnsLeft > 1 ? s.turnsLeft : 0) + 2;
+        advance(s, owed);
+        log(s, '⏩ ' + cur(s).name + ' must take ' + owed + ' turns in a row!');
+        break;
+      }
+      case 'skip':
+        log(s, '😴 ' + pd.by + ' takes a nap — turn ends without drawing');
+        endTurn(s);
+        break;
+      case 'shuffle':
+        shuffle(s.deck);
+        log(s, '🔀 The deck has been shuffled');
+        ev(s, { type: 'shuffle', by: pd.by });
+        break;
+      case 'future':
+        notify(s, p, { kind: 'peek', text: 'Top 3 cards (top first)', cards: s.deck.slice(0, 3).map(c => c.t) });
+        log(s, '🔮 ' + pd.by + ' peeks at the top 3 cards');
+        ev(s, { type: 'peek', by: pd.by });
+        break;
+      case 'favor':
+        if (tp && tp.alive && tp.hand.length) {
+          s.prompt = { kind: 'favor', from: tp.name, to: pd.by, deadline: now + PROMPT_MS };
+          log(s, tp.name + ' must give ' + pd.by + ' a card…');
+        }
+        break;
+      case 'pair':
+        if (tp && tp.alive && tp.hand.length) {
+          const c = tp.hand.splice(rnd(tp.hand.length), 1)[0];
+          p.hand.push(c);
+          log(s, '🫳 ' + pd.by + ' steals a random card from ' + tp.name);
+          ev(s, { type: 'steal', by: pd.by, from: tp.name, hit: true });
+          notify(s, p, { kind: 'got', text: 'You stole from ' + tp.name, cards: [c.t] });
+          notify(s, tp, { kind: 'lost', text: pd.by + ' stole your', cards: [c.t] });
+        }
+        break;
+      case 'triple':
+        if (tp && tp.alive) {
+          const c = tp.hand.find(x => x.t === pd.named);
+          if (c) {
+            tp.hand = tp.hand.filter(x => x !== c);
+            p.hand.push(c);
+            log(s, '🎯 ' + tp.name + ' had a ' + LABEL[pd.named] + ' — ' + pd.by + ' takes it!');
+            notify(s, p, { kind: 'got', text: 'You took from ' + tp.name, cards: [c.t] });
+            notify(s, tp, { kind: 'lost', text: pd.by + ' took your', cards: [c.t] });
+          } else log(s, '🙅 ' + tp.name + " doesn't have a " + LABEL[pd.named] + '!');
+          ev(s, { type: 'steal', by: pd.by, from: tp.name, hit: !!c, named: pd.named });
+        }
+        break;
+    }
+  }
+
+  /* Called often by the host. Returns true when state changed. */
+  function tick(s, now) {
+    if (s.phase !== 'play') return false;
+    let changed = false;
+    if (s.pending && now >= s.pending.deadline) { resolve(s, now); changed = true; }
+    if (s.prompt && now >= s.prompt.deadline) {
+      const pr = s.prompt;
+      if (pr.kind === 'favor') {
+        const from = byName(s, pr.from);
+        if (from.hand.length) { log(s, '⏰ ' + from.name + ' took too long — a random card is given'); transferFavor(s, from, from.hand[rnd(from.hand.length)]); }
+        else s.prompt = null;
+      } else {
+        log(s, '⏰ Time is up — the Pháo is hidden at random');
+        hide(s, byName(s, pr.player), { pos: 'random' });
+      }
+      changed = true;
+    }
+    return changed;
+  }
+
+  /* Admin removes a player mid-game (e.g. someone had to leave). */
+  function kick(s, name) {
+    const p = byName(s, name);
+    if (s.phase !== 'play' || !p || !p.alive) return 'Cannot remove';
+    let bombGone = false;
+    if (s.prompt && (s.prompt.from === name || s.prompt.to === name || s.prompt.player === name)) {
+      if (s.prompt.kind === 'defuse') { s.discard.push(s.prompt.bomb); bombGone = true; }
+      s.prompt = null;
+    }
+    if (s.pending && (s.pending.by === name || s.pending.target === name)) s.pending = null;
+    if (!bombGone) { // keep "Pháo = players − 1"
+      const i = s.deck.findIndex(c => c.t === 'bomb');
+      if (i >= 0) s.discard.push(s.deck.splice(i, 1)[0]);
+    }
+    log(s, '🚪 ' + name + ' left the game');
+    ev(s, { type: 'kick', who: name });
+    eliminate(s, p);
+    return null;
+  }
+
+  /* What one person (or the public screen when name is null) is allowed to see. */
+  function view(s, name, now) {
+    const me = name ? byName(s, name) : null;
+    const pd = s.pending, pr = s.prompt;
+    return {
+      phase: s.phase, game: s.game, me: name || null,
+      claims: Object.keys(s.claims),
+      players: s.players.map(p => ({ name: p.name, alive: p.alive, count: p.hand.length })),
+      turn: s.phase === 'play' && cur(s) ? cur(s).name : null,
+      turnsLeft: s.turnsLeft,
+      deckCount: s.deck.length,
+      bombs: s.deck.filter(c => c.t === 'bomb').length,
+      discard: s.discard.slice(-5).map(c => c.t),
+      pending: pd && { by: pd.by, kind: pd.kind, card: pd.card, count: pd.count, target: pd.target, named: pd.named, nopes: pd.nopes, nopers: pd.nopers, ms: Math.max(0, pd.deadline - now) },
+      prompt: pr && { kind: pr.kind, from: pr.from, to: pr.to, player: pr.player, ms: Math.max(0, pr.deadline - now) },
+      log: s.log.slice(-30), events: s.events.slice(), winner: s.winner,
+      inGame: !!me,
+      hand: me ? me.hand.slice() : [],
+      notices: me ? me.notices.slice() : []
+    };
+  }
+
+  const api = { NAMES, CATS, ACTIONS, ALL, LABEL, NOPE_MS, newRoom, nameOf, claim, release, start, again, act, tick, kick, view };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Engine = api;
+})(this);
