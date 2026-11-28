@@ -12,7 +12,7 @@
     favor: 'Lì Xì', shuffle: 'Shake Up', future: 'Fortune Teller',
     banhmi: 'Bánh Mì', pho: 'Phở', trasua: 'Trà Sữa', chagio: 'Chả Giò', saurieng: 'Sầu Riêng'
   };
-  const NOPE_MS = 4500;     // window for anyone to play Không!
+  const NOPE_MS = 3000;     // window for anyone to play Không!
   const PROMPT_MS = 30000;  // favor / defuse auto-resolve if a player stalls
 
   const rnd = n => Math.floor(Math.random() * n);
