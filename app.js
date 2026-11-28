@@ -291,7 +291,15 @@
       else if (kind === 'free') { if (S.phase === 'lobby') delete S.claims[arg]; }
       else if (kind === 'kick') { if (confirm('Remove ' + arg + ' from this game?')) err = E.kick(S, arg); }
       else if (kind === 'abort') { if (confirm('End this game and go back to the lobby?')) { S.phase = 'over'; E.again(S); } }
-      else if (kind === 'newroom') { if (confirm('Make a brand new room code? Everyone will need to re-join.')) { localStorage.removeItem('phao-host'); location.reload(); } return; }
+      else if (kind === 'newroom') {
+        if (!confirm('Make a brand new room code? Everyone will need to re-join.')) return;
+        hosting = false; // stop this page from saving the old room on the way out
+        try { peer && peer.destroy(); } catch (e) { /* ignore */ }
+        try { localStorage.removeItem('phao-host'); } catch (e) { /* ignore */ }
+        try { sessionStorage.setItem('phao-takeover', '1'); } catch (e) { /* ignore */ }
+        location.reload();
+        return;
+      }
       else if (kind === 'guide') { guideOpen = !guideOpen; }
       else if (kind === 'exp') { err = E.setExpansion(S, !(S.expansion !== false)); }
       else if (kind === 'sound') {
@@ -881,7 +889,7 @@
     return;
   }
   // A phone that opens the TV page (e.g. a link copied from the laptop's address bar) would host its own empty room.
-  const looksLikePhone = Math.min(screen.width, screen.height) < 600 || /Android|iPhone|iPod/i.test(navigator.userAgent);
+  const looksLikePhone = /iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent); // device type only — never block a laptop
   if (params.has('host') && looksLikePhone && !params.has('really')) {
     document.body.className = 'landing';
     $app.innerHTML = '<div class="land"><h1>📱 This is the TV page</h1>' +
