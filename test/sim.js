@@ -47,3 +47,18 @@ for (let g = 0; g < 3000; g++) {
   games++; maxTurns = Math.max(maxTurns, steps);
 }
 console.log('OK', games, 'games, max steps', maxTurns);
+
+// Regression: the first card drawn must not be a Pháo more often than chance.
+for (let n = 2; n <= 6; n++) {
+  let boom = 0, size = 0; const N = 4000;
+  for (let g = 0; g < N; g++) {
+    const s = E.newRoom();
+    E.NAMES.slice(0, n).forEach((nm, i) => E.claim(s, 'c' + i, nm));
+    E.start(s); size = s.deck.length;
+    E.act(s, s.players[s.turn].name, { type: 'draw' }, 0);
+    if (s.events.some(e => e.type === 'bomb')) boom++;
+  }
+  const fair = (n - 1) / size, got = boom / N;
+  if (Math.abs(got - fair) > 0.03) throw 'first-draw bias with ' + n + ' players: ' + got + ' vs ' + fair;
+}
+console.log('OK first draw is fair for 2–6 players');
