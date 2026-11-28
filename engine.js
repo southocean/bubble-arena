@@ -84,7 +84,7 @@
     add('bomb', n - 1);
     add('defuse', n <= 4 ? 2 : 1);
     shuffle(deck);
-    s.deck = deck; s.discard = []; s.turn = rnd(n); s.turnsLeft = 1;
+    s.deck = deck; s.discard = []; s.turn = rnd(n); s.turnsLeft = 1; s.again = false;
     s.pending = null; s.prompt = null; s.winner = null; s.phase = 'play'; s.log = []; s.game++;
     log(s, '🧨 New game! ' + n + ' players, ' + (n - 1) + ' Pháo hidden in the deck.');
     log(s, cur(s).name + ' goes first.');
@@ -105,14 +105,18 @@
     const n = s.players.length;
     let i = s.turn;
     for (let k = 0; k < n; k++) { i = (i + 1) % n; if (s.players[i].alive) break; }
-    s.turn = i; s.turnsLeft = turns;
+    s.turn = i; s.turnsLeft = turns; s.again = false;
     ev(s, { type: 'turn', who: cur(s).name, turns });
   }
 
   function endTurn(s) {
     s.turnsLeft--;
     if (s.turnsLeft <= 0) advance(s, 1);
-    else ev(s, { type: 'turn', who: cur(s).name, turns: s.turnsLeft });
+    else {
+      s.again = true; // still owes turns from a Pass It On
+      log(s, '↪ ' + cur(s).name + ' still owes ' + s.turnsLeft + ' more turn' + (s.turnsLeft > 1 ? 's' : '') + ' (from Pass It On)');
+      ev(s, { type: 'turn', who: cur(s).name, turns: s.turnsLeft, again: true });
+    }
   }
 
   function checkWin(s) {
@@ -411,7 +415,7 @@
       claims: Object.keys(s.claims),
       players: s.players.map(p => ({ name: p.name, alive: p.alive, count: p.hand.length })),
       turn: s.phase === 'play' && cur(s) ? cur(s).name : null,
-      turnsLeft: s.turnsLeft,
+      turnsLeft: s.turnsLeft, again: !!s.again,
       deckCount: s.deck.length,
       bombs: s.deck.filter(c => c.t === 'bomb').length,
       discard: s.discard.slice(-5).map(c => c.t),

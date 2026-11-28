@@ -283,8 +283,8 @@
       if (v.phase === 'over') {
         center = '<div class="win-box">' + av(v.winner, 'xxl') + '<h2>🏆 ' + esc(v.winner) + ' wins!</h2><p>Last one standing. Press “Back to lobby” or tap “Play again” on a phone.</p></div>';
       } else {
-        let status = '<div class="turnline" style="--pc:' + COLORS[v.turn] + '">' + av(v.turn, 'xl') + '<div><div class="tl-big">' + esc(v.turn).toUpperCase() + '’S TURN</div>' +
-          (v.turnsLeft > 1 ? '<div class="x2">must take ' + v.turnsLeft + ' turns in a row</div>' : '') + '</div></div>';
+        let status = '<div class="turnline" style="--pc:' + COLORS[v.turn] + '">' + av(v.turn, 'xl') + '<div><div class="tl-big">' + esc(v.turn).toUpperCase() + '’S ' + (v.again ? 'EXTRA ' : '') + 'TURN</div>' +
+          (v.turnsLeft > 1 ? '<div class="x2">must take ' + v.turnsLeft + ' turns in a row</div>' : v.again ? '<div class="x2">last turn owed from Pass It On</div>' : '') + '</div></div>';
         if (v.pending) {
           status += '<div class="pending"><div>' + describePending(v.pending) + '</div>' +
             (v.pending.nopes ? '<div class="nopes">' + v.pending.nopers.map(n => '<span class="stamp">✋ ' + esc(n) + '</span>').join('') +
@@ -334,7 +334,7 @@
         case 'peek': html = '<div class="fx-big">🔮</div><div class="fx-cap">' + esc(e.by) + ' sees the future…</div>'; break;
         case 'give': html = '<div class="fx-big">🧧</div><div class="fx-cap">' + esc(e.from) + ' gives ' + esc(e.to) + ' a card</div>'; break;
         case 'steal': html = '<div class="fx-big">' + (e.hit ? '🫳' : '🙅') + '</div><div class="fx-cap">' + esc(e.by) + (e.hit ? ' steals from ' : ' comes up empty from ') + esc(e.from) + '</div>'; break;
-        case 'turn': cls += ' quick'; html = av(e.who, 'xxl') + '<div class="fx-cap huge">' + esc(e.who) + '’s turn' + (e.turns > 1 ? ' ×' + e.turns : '') + '</div>'; break;
+        case 'turn': cls += ' quick'; html = av(e.who, 'xxl') + '<div class="fx-cap huge">' + esc(e.who) + (e.again ? ' goes again!' : '’s turn') + (e.turns > 1 ? ' ×' + e.turns : '') + '</div>' + (e.again ? '<div class="fx-cap">still owes ' + e.turns + ' turn' + (e.turns > 1 ? 's' : '') + ' from Pass It On</div>' : ''); break;
         case 'kick': html = '<div class="fx-big">🚪</div><div class="fx-cap">' + esc(e.who) + ' left the game</div>'; break;
         case 'win': html = '<div class="confetti">' + Array.from({ length: 60 }, (_, i) => '<i style="--x:' + Math.random() * 100 + ';--d:' + (Math.random() * 2 + 1.5) + 's;--h:' + Math.floor(Math.random() * 360) + ';--dl:' + Math.random() + 's"></i>').join('') + '</div>' +
           av(e.who, 'xxl') + '<div class="fx-cap huge">🏆 ' + esc(e.who) + ' WINS!</div>'; sfx('win'); break;
@@ -560,8 +560,9 @@
         return h;
       }
       h += myTurn
-        ? '<div class="ph-turn mine"><div class="pt-big">👉 YOUR TURN' + (v.turnsLeft > 1 ? ' ×' + v.turnsLeft : '') + '</div><div class="pt-sub">Play cards if you want, then DRAW to end your turn</div></div>'
-        : '<div class="ph-turn" style="--pc:' + COLORS[v.turn] + '">' + av(v.turn, 'md') + '<div><div class="pt-big">' + esc(v.turn).toUpperCase() + '’S TURN' + (v.turnsLeft > 1 ? ' ×' + v.turnsLeft : '') + '</div><div class="pt-sub">Watch out — you can still play Không!</div></div></div>';
+        ? '<div class="ph-turn mine"><div class="pt-big">👉 ' + (v.again ? 'EXTRA TURN' : 'YOUR TURN') + (v.turnsLeft > 1 ? ' ×' + v.turnsLeft : '') + '</div><div class="pt-sub">' +
+          (v.again ? 'You still owe ' + v.turnsLeft + ' turn' + (v.turnsLeft > 1 ? 's' : '') + ' from Pass It On — play cards, then DRAW' : 'Play cards if you want, then DRAW to end your turn') + '</div></div>'
+        : '<div class="ph-turn" style="--pc:' + COLORS[v.turn] + '">' + av(v.turn, 'md') + '<div><div class="pt-big">' + esc(v.turn).toUpperCase() + '’S ' + (v.again ? 'EXTRA ' : '') + 'TURN' + (v.turnsLeft > 1 ? ' ×' + v.turnsLeft : '') + '</div><div class="pt-sub">' + (v.again ? 'Still owes turns from Pass It On' : 'Watch out — you can still play Không!') + '</div></div></div>';
       h +=
         '<div class="ph-deck">🂠 <b>' + v.deckCount + '</b> in deck · 🧨 <b>' + v.bombs + '</b> Pháo · <b>' + danger(v) + '%</b> boom risk</div>';
       if (v.pending) {
