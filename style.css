@@ -319,3 +319,5 @@ body.phone-body { overflow-x: hidden; }
 @keyframes spin1 { from { transform: rotate(-360deg) scale(.4); } }
 #fx.fx-mega, #fx.fx-megaPlaced { background: radial-gradient(circle, rgba(114,9,183,.75), rgba(0,0,0,.9)); }
 @media (max-width: 1100px) { .ref-grid.exp { grid-template-columns: repeat(3, 1fr); } }
+.room-check { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 6px 10px; margin: 0; }
+.room-check small { color: var(--gold); }

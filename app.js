@@ -163,7 +163,8 @@
      ===================================================================== */
   function landing() {
     document.body.className = 'landing';
-    const last = load('phao-room');
+    const lastRoom = load('phao-room');
+    const last = lastRoom && typeof lastRoom === 'object' && Date.now() - lastRoom.t < 3 * 3600 * 1000 ? lastRoom.code : '';
     $app.innerHTML =
       '<div class="land">' +
       '<div class="hero"><svg viewBox="0 0 100 80" class="hero-art">' + '<g>' + C.art('bomb').replace(/^<svg[^>]*>|<\/svg>$/g, '') + '</g></svg>' +
@@ -190,13 +191,13 @@
     document.body.className = 'tv';
     const saved = load('phao-host');
     const code = (saved && saved.code) || Array.from({ length: 4 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random() * 23)]).join('');
-    const S = (saved && saved.state) || E.newRoom();
+    const S = (saved && saved.state) || E.newRoom(); // (a takeover reloads the page, so this is always the latest save)
     const conns = new Set();
     if (params.has('debug')) window.__S = S; // test hook
     let peer = null, netStatus = 'Connecting…', lastOnline = '', lastSeq = null, guideOpen = false;
     const now = () => Date.now();
 
-    const save = () => store('phao-host', { code, state: S });
+    const save = () => { if (hosting) store('phao-host', { code, state: S }); }; // only the active host may write
     function online() {
       const set = new Set();
       conns.forEach(c => { if (c.clientId && now() - c.lastSeen < 12000) { const n = E.nameOf(S, c.clientId); if (n) set.add(n); } });
@@ -204,6 +205,7 @@
     }
     function send(c, m) { try { if (c.open) c.send(m); } catch (e) { /* closed */ } }
     function broadcast() {
+      if (!hosting) return;
       save();
       const on = online(), t = now();
       conns.forEach(c => {
@@ -239,10 +241,12 @@
       broadcast();
     }
 
+    let idClashes = 0;
     function createPeer() {
+      if (!hosting) return;
       netStatus = 'Connecting…'; renderStatus();
       peer = new Peer(PREFIX + code.toLowerCase(), { debug: 1 });
-      peer.on('open', () => { netStatus = 'online'; broadcast(); });
+      peer.on('open', () => { netStatus = 'online'; idClashes = 0; broadcast(); });
       peer.on('connection', c => {
         c.lastSeen = now();
         conns.add(c);
@@ -257,7 +261,10 @@
       peer.on('error', e => {
         console.warn('peer error', e.type, e);
         if (['unavailable-id', 'network', 'server-error', 'socket-error', 'socket-closed'].indexOf(e.type) >= 0) {
-          netStatus = e.type === 'unavailable-id' ? 'Room code still in use — retrying…' : 'Network problem — retrying…';
+          if (e.type === 'unavailable-id') idClashes++;
+          netStatus = e.type !== 'unavailable-id' ? 'Network problem — retrying…'
+            : idClashes >= 3 ? '⚠️ Code ' + code + ' is open on ANOTHER device — close that TV page, or press “New code”'
+            : 'Room code still in use — retrying…';
           renderStatus();
           try { peer.destroy(); } catch (x) { /* ignore */ }
           setTimeout(createPeer, 4000);
@@ -267,6 +274,7 @@
 
     let lastTickSec = -1;
     setInterval(() => {
+      if (!hosting) return;
       if (S.pending) { const left = Math.ceil((S.pending.deadline - now()) / 1000); if (left !== lastTickSec && left <= 2 && left > 0) sfx('tick'); lastTickSec = left; } else lastTickSec = -1;
       let changed = E.tick(S, now());
       const on = online().sort().join();
@@ -452,7 +460,42 @@
     }
 
     renderTV(Object.assign(E.view(S, null, now()), { online: [], room: code }));
-    createPeer();
+
+    // Only ONE tab/window may host this room. A second host would split the room in two.
+    let hosting = false;
+    const bc = window.BroadcastChannel ? new BroadcastChannel('phao-host-' + code) : null;
+    function blockedScreen() {
+      document.body.className = 'landing';
+      $app.innerHTML = '<div class="land"><h1>📺 Room ' + code + ' is already open</h1>' +
+        '<p>This room is already running in <b>another tab or window</b> on this computer. Use that one — two TV pages would split the room and new players would land in an empty copy.</p>' +
+        '<p><button class="btn big" id="takeover">Use this tab instead</button></p>' +
+        '<p class="hint">“Use this tab instead” closes the room in the other tab and moves it here (players reconnect automatically).</p></div>';
+      document.getElementById('takeover').onclick = () => {
+        if (bc) bc.postMessage('takeover');
+        try { sessionStorage.setItem('phao-takeover', '1'); } catch (e) { /* ignore */ }
+        $app.innerHTML = '<div class="land"><h1>Moving the room here…</h1></div>';
+        setTimeout(() => location.reload(), 1500);
+      };
+    }
+    function becomeHost() { hosting = true; createPeer(); }
+    if (bc) {
+      let other = false;
+      bc.onmessage = e => {
+        if (e.data === 'ping' && hosting) bc.postMessage('pong');
+        else if (e.data === 'pong' && !hosting) other = true;
+        else if (e.data === 'takeover' && hosting) {
+          save(); hosting = false;
+          try { peer && peer.destroy(); } catch (x) { /* ignore */ }
+          peer = null;
+          blockedScreen();
+          $app.querySelector('h1').textContent = '📺 Room ' + code + ' moved to another tab';
+        }
+      };
+      let forced = false;
+      try { forced = sessionStorage.getItem('phao-takeover') === '1'; sessionStorage.removeItem('phao-takeover'); } catch (e) { /* ignore */ }
+      if (forced) becomeHost();
+      else { bc.postMessage('ping'); setTimeout(() => { if (other) blockedScreen(); else becomeHost(); }, 600); }
+    } else becomeHost();
     window.addEventListener('beforeunload', () => { save(); try { peer && peer.destroy(); } catch (e) { /* ignore */ } });
   }
 
@@ -461,7 +504,7 @@
      ===================================================================== */
   function startPlayer(code) {
     document.body.className = 'phone-body';
-    store('phao-room', code);
+    store('phao-room', { code, t: Date.now() });
     let clientId = params.get('cid') || load('phao-cid'); // ?cid= lets one browser test several players
     if (!clientId) { clientId = 'c' + Math.random().toString(36).slice(2, 12); store('phao-cid', clientId); }
 
@@ -658,8 +701,10 @@
             (takeover ? ' data-takeover="1"' : '') + (taken && !mine && live ? ' disabled' : '') + '>' + av(n, 'lg') + '<b>' + n + '</b><small>' +
             (mine ? 'that’s you' : taken ? (live ? 'taken' : 'offline · tap to take over') : 'tap to pick') + '</small></button>';
         }).join('') + '</div>';
+      h += '<p class="room-check">Room <b>' + code + '</b> · ' + view.claims.length + ' player' + (view.claims.length === 1 ? '' : 's') + ' here' +
+        (view.claims.length === 0 ? '<br><small>Nobody here? Check that <b>' + code + '</b> matches the code on the TV.</small>' : '') + '</p>';
       if (me) {
-        h += '<p class="hint">' + view.claims.length + ' player' + (view.claims.length === 1 ? '' : 's') + ' ready. Start when everyone is in.</p>' +
+        h += '<p class="hint">Start when everyone is in.</p>' +
           '<button class="btn big" data-act="start"' + (view.claims.length < 2 ? ' disabled' : '') + '>▶ Start game</button>' +
           '<button class="btn ghost" data-act="release">Not me — pick again</button>';
       }
