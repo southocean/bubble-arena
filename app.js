@@ -880,7 +880,21 @@
     $app.innerHTML = '<div class="land"><h1>Pháo Party</h1><p>Couldn’t load the networking library. Check the internet connection and reload.</p></div>';
     return;
   }
-  if (params.has('host')) startHost();
+  // A phone that opens the TV page (e.g. a link copied from the laptop's address bar) would host its own empty room.
+  const looksLikePhone = Math.min(screen.width, screen.height) < 600 || /Android|iPhone|iPod/i.test(navigator.userAgent);
+  if (params.has('host') && looksLikePhone && !params.has('really')) {
+    document.body.className = 'landing';
+    $app.innerHTML = '<div class="land"><h1>📱 This is the TV page</h1>' +
+      '<p>It looks like you’re on a phone. The TV page makes its <b>own new room</b> — that’s why it would be empty.</p>' +
+      '<h2>Joining as a player?</h2><p>Type the 4-letter code shown on the TV:</p>' +
+      '<form id="joinf"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CODE"> <button class="btn big">Join</button></form>' +
+      '<p class="hint" style="margin-top:2em"><a href="?host&really" style="color:inherit">No — I really want to host on this device</a></p></div>';
+    document.getElementById('joinf').onsubmit = e => {
+      e.preventDefault();
+      const c = document.getElementById('code').value.trim().toUpperCase();
+      if (c.length === 4) location.href = baseUrl() + '?room=' + c;
+    };
+  } else if (params.has('host')) startHost();
   else if (params.get('room')) startPlayer(params.get('room').toUpperCase().slice(0, 4));
   else landing();
 })();
