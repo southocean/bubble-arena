@@ -293,3 +293,29 @@ body.phone-body { overflow-x: hidden; }
 .zoom-tip { margin: 0; text-align: center; color: var(--gold); font-weight: 600; max-width: 320px; }
 .zoom-btns { display: flex; flex-direction: column; gap: 8px; width: min(80vw, 320px); }
 .nope-ok { margin-top: 8px; text-align: center; font-weight: 800; color: #7ae582; }
+
+/* ---------- expansion ---------- */
+.nextup { font-size: 1.15em; color: var(--ink); background: rgba(0,0,0,.3); padding: .2em .9em; border-radius: 99px; }
+.nextup .rev { color: #ff8fab; font-weight: 800; }
+.mega-warn { font-size: 1.25em !important; margin-top: 0; background: #7209b7; color: #fff; border: 2px solid #e0aaff; border-radius: 12px; padding: .3em .6em; font-size: .9em; text-align: center; box-shadow: 0 0 20px rgba(199,125,255,.6); }
+.mega-warn.top { background: #d00000; border-color: #ffd60a; animation: turnpulse .8s ease-in-out infinite; }
+.ph-mega { margin-top: 6px; background: #7209b7; color: #fff; border-radius: 12px; padding: 6px 10px; font-size: .9em; }
+.ph-mega.top { background: #d00000; animation: pulse .6s infinite alternate; }
+.ref-grid.exp { grid-template-columns: repeat(6, 1fr); }
+.ref-grid.exp .ref { flex-direction: row; text-align: left; gap: .5em; align-items: center; }
+.ref-grid.exp .ref-art { width: 4.6em; height: 3.7em; flex: none; }
+.ref-grid.exp .ref-txt span { font-size: .8em; }
+.lobby-info .ref-grid.exp { grid-template-columns: repeat(3, 1fr); max-width: 1200px; margin: .5em auto; }
+.sound-btn { font-size: .85em; padding: .3em .8em; }
+.ph-right { display: flex; align-items: center; gap: 6px; }
+.snd { background: var(--panel); border: 1px solid var(--line); border-radius: 50%; width: 34px; height: 34px; font-size: 1em; cursor: pointer; }
+.alter-list { display: flex; flex-direction: column; gap: 8px; }
+.alter-row { display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,.25); border-radius: 12px; padding: 6px 10px; }
+.alter-n { font-weight: 800; color: var(--gold); font-size: 1.3em; width: 2em; }
+.alter-card { --w: 84px !important; }
+.alter-btns { margin-left: auto; display: flex; flex-direction: column; gap: 6px; }
+.alter-btns .btn { padding: .2em .9em; font-size: 1.2em; }
+.spin-once { animation: spin1 .9s ease-out; }
+@keyframes spin1 { from { transform: rotate(-360deg) scale(.4); } }
+#fx.fx-mega, #fx.fx-megaPlaced { background: radial-gradient(circle, rgba(114,9,183,.75), rgba(0,0,0,.9)); }
+@media (max-width: 1100px) { .ref-grid.exp { grid-template-columns: repeat(3, 1fr); } }

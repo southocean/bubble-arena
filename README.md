@@ -24,5 +24,20 @@ No accounts and no server. The TV connects straight to the phones with WebRTC (P
 | 🔮 Fortune Teller | Peek at the top 3 cards |
 | 🥖 Bánh Mì · 🍜 Phở · 🧋 Trà Sữa · 🥢 Chả Giò · 🌵 Sầu Riêng | 2 matching cards steal a random card; 3 matching cards name the card you want |
 
+## Expansion cards (switch on/off in the TV lobby — on by default)
+| Card | Does |
+|---|---|
+| 🎆 Mega Pháo | First draw: put it back **face-up** anywhere (everyone sees). Draw it face-up and you're out, no bucket can save you |
+| 👉 Point Finger | End your turn without drawing; any player you choose takes 2 turns |
+| 🔄 U-Turn | Reverse the turn order and end your turn |
+| ⬇️ Bottom Draw | End your turn by drawing from the bottom |
+| 🔮 Change Fate | Look at the top 3 cards and rearrange them |
+| 🐟 Nước Mắm | Wild: counts as any food card in a pair or three |
+
+When the expansion is on, the TV's reference strip shows only the expansion cards. **Card guide** still shows everything.
+
+## Sound
+Sound effects are synthesized in the browser, with no audio files. On the TV, click **🔊 Click to enable sound** once, because browsers block audio until you click. Phones play quieter cues: your turn, someone targeting you, a chance to Không!, and a card you drew. Each phone has a 🔊 toggle in its header.
+
 ## Dev
 Static files only. Run `python -m http.server 5190`. `node test/sim.js` plays 3,000 bot games against the engine.

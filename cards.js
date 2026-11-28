@@ -111,7 +111,49 @@
       '<g transform="rotate(-10 44 40)"><rect x="14" y="44" width="58" height="13" rx="6.5" fill="#d98b2b"/><rect x="18" y="31" width="58" height="13" rx="6.5" fill="#e9a03b"/><rect x="22" y="18" width="54" height="13" rx="6.5" fill="#f2b84b"/>' +
       '<path d="M30 22 l2 4 M44 21 l2 4 M58 22 l2 4 M28 35 l2 4 M44 34 l2 4 M60 35 l2 4 M26 48 l2 4 M42 47 l2 4 M58 48 l2 4" stroke="#b5651d" stroke-width="1.6" stroke-linecap="round"/></g>' +
       '<circle cx="84" cy="30" r="10" fill="#fff" stroke="#adb5bd"/><circle cx="84" cy="30" r="7" fill="#f4a261"/><circle cx="82" cy="28" r="1.2" fill="#d00000"/>',
-    saurieng: durian()
+    saurieng: durian(),
+    mega:
+      '<g stroke-linecap="round">' +
+      [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((a, i) => {
+        const r = a * Math.PI / 180, c = ['#ffd60a', '#ff4d6d', '#c77dff', '#4cc9f0'][i % 4];
+        return '<line x1="' + (50 + 9 * Math.cos(r)).toFixed(1) + '" y1="' + (30 + 9 * Math.sin(r)).toFixed(1) + '" x2="' + (50 + 26 * Math.cos(r)).toFixed(1) + '" y2="' + (30 + 26 * Math.sin(r)).toFixed(1) + '" stroke="' + c + '" stroke-width="3"/>' +
+          '<circle cx="' + (50 + 30 * Math.cos(r)).toFixed(1) + '" cy="' + (30 + 30 * Math.sin(r)).toFixed(1) + '" r="2.2" fill="' + c + '"/>';
+      }).join('') + '</g>' +
+      '<circle cx="50" cy="30" r="8" fill="#fff3b0"/>' +
+      '<rect x="44" y="52" width="12" height="24" rx="3" fill="#7209b7"/><rect x="44" y="58" width="12" height="4" fill="#ffd60a"/>' +
+      '<text x="66" y="76" font-size="11" font-weight="900" fill="#7209b7" font-family="Arial">MEGA</text>',
+    reverse:
+      '<path d="M26 30 A24 24 0 0 1 72 26" stroke="#ef476f" stroke-width="8" fill="none" stroke-linecap="round"/>' +
+      '<polygon points="64,12 84,26 64,38" fill="#ef476f"/>' +
+      '<path d="M74 50 A24 24 0 0 1 28 54" stroke="#118ab2" stroke-width="8" fill="none" stroke-linecap="round"/>' +
+      '<polygon points="36,42 16,54 36,68" fill="#118ab2"/>',
+    bottom:
+      '<rect x="30" y="8" width="40" height="12" rx="3" fill="#c1121f" stroke="#ffc94a" stroke-width="2"/>' +
+      '<rect x="30" y="20" width="40" height="12" rx="3" fill="#c1121f" stroke="#ffc94a" stroke-width="2"/>' +
+      '<rect x="30" y="32" width="40" height="12" rx="3" fill="#c1121f" stroke="#ffc94a" stroke-width="2"/>' +
+      '<rect x="40" y="52" width="40" height="14" rx="3" fill="#fffaf0" stroke="#2a9d8f" stroke-width="2.5" transform="rotate(8 60 59)"/>' +
+      '<path d="M16 38 V66 M8 58 L16 68 L24 58" stroke="#2a9d8f" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+    nuocmam:
+      '<rect x="40" y="4" width="12" height="10" rx="2" fill="#d00000"/>' +
+      '<path d="M42 14 h8 v8 q12 6 12 18 v32 a4 4 0 0 1 -4 4 h-24 a4 4 0 0 1 -4 -4 v-32 q0 -12 12 -18z" fill="#b5651d" opacity=".9"/>' +
+      '<path d="M36 40 h20 v22 h-20z" fill="#fffaf0"/>' +
+      '<path d="M39 51 q7 -7 13 0 q-6 7 -13 0z M52 51 l4 -4 v8z" fill="#118ab2"/>' +
+      '<circle cx="42.5" cy="50" r="1" fill="#fff"/>' +
+      '<polygon points="78,14 81,22 89,23 83,28 85,36 78,31 71,36 73,28 67,23 75,22" fill="#ffd60a" stroke="#b5651d"/>' +
+      '<text x="12" y="62" font-size="13" font-weight="900" fill="#b5651d" font-family="Arial">ANY</text>',
+    alter:
+      '<rect x="12" y="22" width="22" height="32" rx="3" fill="#fffaf0" stroke="#9d4edd" stroke-width="2.5"/>' +
+      '<rect x="39" y="22" width="22" height="32" rx="3" fill="#fffaf0" stroke="#9d4edd" stroke-width="2.5"/>' +
+      '<rect x="66" y="22" width="22" height="32" rx="3" fill="#fffaf0" stroke="#9d4edd" stroke-width="2.5"/>' +
+      '<text x="23" y="44" font-size="14" font-weight="900" text-anchor="middle" fill="#9d4edd" font-family="Arial">3</text>' +
+      '<text x="50" y="44" font-size="14" font-weight="900" text-anchor="middle" fill="#9d4edd" font-family="Arial">1</text>' +
+      '<text x="77" y="44" font-size="14" font-weight="900" text-anchor="middle" fill="#9d4edd" font-family="Arial">2</text>' +
+      '<path d="M23 18 Q50 0 77 18" stroke="#ffd60a" stroke-width="3.5" fill="none"/><polygon points="72,12 82,20 70,22" fill="#ffd60a"/>' +
+      '<path d="M77 58 Q50 76 23 58" stroke="#ffd60a" stroke-width="3.5" fill="none"/><polygon points="28,64 18,56 30,54" fill="#ffd60a"/>',
+    targeted:
+      '<circle cx="66" cy="40" r="22" fill="#fff" stroke="#e63946" stroke-width="5"/><circle cx="66" cy="40" r="13" fill="none" stroke="#e63946" stroke-width="5"/><circle cx="66" cy="40" r="4" fill="#e63946"/>' +
+      '<path d="M6 46 h22 q4 0 4 -4 v-2 h14 a3 3 0 0 1 0 6 h-10 v10 q0 6 -6 6 h-24z" fill="#ffd6a5" stroke="#c97c2b" stroke-width="1.5"/>' +
+      '<text x="20" y="28" font-size="14" font-weight="900" text-anchor="middle" fill="#d62828" font-family="Arial">×2</text>'
   };
 
   const DEFS = {
@@ -127,12 +169,20 @@
     pho:      { sub: 'Combo card', color: '#2a9d8f', combo: true },
     trasua:   { sub: 'Combo card', color: '#9c6644', combo: true },
     chagio:   { sub: 'Combo card', color: '#e09f3e', combo: true },
-    saurieng: { sub: 'Combo card', color: '#55a630', combo: true }
+    saurieng: { sub: 'Combo card', color: '#55a630', combo: true },
+    mega:     { sub: 'Imploding · Expansion', color: '#7209b7', exp: true, desc: '1st draw: put it back FACE-UP anywhere (everyone sees). Draw it face-up = out. No bucket saves you!' },
+    reverse:  { sub: 'Quay Đầu · Reverse', color: '#d6336c', exp: true, desc: 'Reverse the turn order and end your turn without drawing.' },
+    bottom:   { sub: 'Rút Đáy · Draw Bottom', color: '#2a9d8f', exp: true, desc: 'End your turn by drawing from the BOTTOM of the deck.' },
+    nuocmam:  { sub: 'Wild combo card', color: '#b5651d', exp: true, desc: 'Counts as ANY food card in a pair or three-of-a-kind. No power alone.' },
+    alter:    { sub: 'Đổi Vận · Alter Future', color: '#9d4edd', exp: true, desc: 'Look at the top 3 cards and put them back in any order you like.' },
+    targeted: { sub: 'Chỉ Mặt · Targeted Attack', color: '#e63946', exp: true, desc: 'End your turn without drawing. Pick ANY player — they take 2 turns.' }
   };
   const COMBO_DESC = 'No power alone. Play 2 matching to steal a random card, 3 to name the card you want.';
   Object.keys(DEFS).forEach(k => { DEFS[k].name = L[k]; if (DEFS[k].combo) DEFS[k].desc = COMBO_DESC; });
 
-  const ORDER = ['defuse', 'nope', 'attack', 'skip', 'favor', 'shuffle', 'future', 'banhmi', 'pho', 'trasua', 'chagio', 'saurieng', 'bomb'];
+  const ORDER = ['defuse', 'nope', 'attack', 'targeted', 'skip', 'reverse', 'bottom', 'favor', 'shuffle', 'future', 'alter', 'nuocmam', 'banhmi', 'pho', 'trasua', 'chagio', 'saurieng', 'bomb', 'mega'];
+  const BASE_ORDER = ORDER.filter(t => ['targeted', 'reverse', 'bottom', 'alter', 'nuocmam', 'mega'].indexOf(t) < 0);
+  const EXP_ORDER = ['mega', 'targeted', 'reverse', 'bottom', 'alter', 'nuocmam'];
 
   function art(t) { return '<svg viewBox="0 0 100 80" aria-hidden="true">' + ART[t] + '</svg>'; }
 
@@ -160,7 +210,11 @@
   }
 
   /* Compact always-on reference for the TV (combo cards grouped into one tile). */
-  function reference() {
+  function reference(expOnly) {
+    if (expOnly) {
+      return EXP_ORDER.map(t => '<div class="ref" style="--c:' + DEFS[t].color + '"><div class="ref-art">' + art(t) + '</div>' +
+        '<div class="ref-txt"><b>' + DEFS[t].name + '</b><small>' + DEFS[t].sub + '</small><span>' + DEFS[t].desc + '</span></div></div>').join('');
+    }
     const tile = (arts, name, sub, desc, color) => '<div class="ref" style="--c:' + color + '"><div class="ref-art">' + arts + '</div>' +
       '<div class="ref-txt"><b>' + name + '</b><small>' + sub + '</small><span>' + desc + '</span></div></div>';
     const singles = ['bomb', 'defuse', 'nope', 'attack', 'skip', 'favor', 'shuffle', 'future']
@@ -170,5 +224,5 @@
       combos.map(t => DEFS[t].name).join(' · '), 'Pair = steal a random card. Three = name the card you want.', '#bc6c25');
   }
 
-  window.Cards = { DEFS, ORDER, art, card, back, reference };
+  window.Cards = { DEFS, ORDER, BASE_ORDER, EXP_ORDER, art, card, back, reference };
 })();
