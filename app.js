@@ -296,7 +296,7 @@
       }
       const table = '<section class="table">' +
         '<div class="pile deck-pile"><div class="stack">' + C.back('deck') + '</div><div class="pile-lbl"><b>' + v.deckCount + '</b> cards left</div>' +
-        '<div class="danger"><div class="danger-bar"><i style="width:' + Math.min(100, d * 2) + '%"></i></div>🧨 ' + v.bombs + ' Pháo · <b>' + d + '%</b> chance next draw explodes</div></div>' +
+        '<div class="danger"><div class="danger-bar"><i style="width:' + Math.min(100, d * 2) + '%"></i></div>🧨 ' + v.bombs + ' Pháo · <b>' + d + '%</b> boom risk</div></div>' +
         '<div class="center">' + center + '</div>' +
         '<div class="pile discard-pile">' + (top ? C.card(top, { cls: 'tv-top' }) : '<div class="empty-pile">Discard pile</div>') + '<div class="pile-lbl">Last played</div></div>' +
         '</section>';
