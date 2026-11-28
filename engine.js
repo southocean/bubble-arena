@@ -210,6 +210,7 @@
 
   function nope(s, p, msg, now) {
     if (!s.pending) return 'Nothing to block right now';
+    const err = nopeBlocked(s.pending, p.name); if (err) return err;
     const c = p.hand.find(x => x.id === msg.id && x.t === 'nope') || p.hand.find(x => x.t === 'nope');
     if (!c) return 'You have no Không! card';
     p.hand = p.hand.filter(x => x !== c);
@@ -219,6 +220,13 @@
     s.pending.deadline = now + NOPE_MS;
     log(s, '✋ ' + p.name + ' plays Không!' + (s.pending.nopes > 1 ? ' (blocking the block!)' : ''));
     ev(s, { type: 'nope', by: p.name, nopes: s.pending.nopes });
+    return null;
+  }
+
+  /* You can't block your own card, and you can't block your own Không! (it's already working for you). */
+  function nopeBlocked(pd, name) {
+    const last = pd.nopers.length ? pd.nopers[pd.nopers.length - 1] : pd.by;
+    if (last === name) return pd.nopes ? 'Your Không! is already blocking it' : "You can't block your own card";
     return null;
   }
 
@@ -413,6 +421,6 @@
     };
   }
 
-  const api = { NAMES, CATS, ACTIONS, ALL, LABEL, NOPE_MS, newRoom, nameOf, claim, release, start, again, act, tick, kick, view };
+  const api = { nopeBlocked, NAMES, CATS, ACTIONS, ALL, LABEL, NOPE_MS, newRoom, nameOf, claim, release, start, again, act, tick, kick, view };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Engine = api;
 })(this);

@@ -272,7 +272,7 @@
         return '<div class="seat ' + (isTurn ? 'turn ' : '') + (p.alive ? '' : 'dead ') + (on.indexOf(p.name) >= 0 ? '' : 'off ') + (v.winner === p.name ? 'winner' : '') + '">' +
           av(p.name, 'lg') + '<div class="seat-name">' + esc(p.name) + (on.indexOf(p.name) >= 0 ? '' : ' <small title="offline">📵</small>') + '</div>' +
           (p.alive ? '<div class="fan">' + backs + '</div><div class="cnt">' + p.count + ' card' + (p.count === 1 ? '' : 's') + '</div>' : '<div class="boom-badge">💥 OUT</div>') +
-          (isTurn ? '<div class="turn-badge">' + (v.turnsLeft > 1 ? '×' + v.turnsLeft + ' TURNS' : 'TURN') + '</div>' : '') +
+          (isTurn ? '<div class="turn-arrow">▼</div><div class="turn-badge">' + (v.turnsLeft > 1 ? '×' + v.turnsLeft + ' TURNS' : 'THEIR TURN') + '</div>' : '') +
           (v.phase === 'play' && p.alive ? '<button class="mini kick" data-admin="kick" data-arg="' + p.name + '" title="Remove player">✕</button>' : '') +
           '</div>';
       }).join('') + '</section>';
@@ -283,7 +283,8 @@
       if (v.phase === 'over') {
         center = '<div class="win-box">' + av(v.winner, 'xxl') + '<h2>🏆 ' + esc(v.winner) + ' wins!</h2><p>Last one standing. Press “Back to lobby” or tap “Play again” on a phone.</p></div>';
       } else {
-        let status = '<div class="turnline">' + av(v.turn, 'md') + ' <b>' + esc(v.turn) + '</b>’s turn' + (v.turnsLeft > 1 ? ' <span class="x2">(' + v.turnsLeft + ' turns to take)</span>' : '') + '</div>';
+        let status = '<div class="turnline" style="--pc:' + COLORS[v.turn] + '">' + av(v.turn, 'xl') + '<div><div class="tl-big">' + esc(v.turn).toUpperCase() + '’S TURN</div>' +
+          (v.turnsLeft > 1 ? '<div class="x2">must take ' + v.turnsLeft + ' turns in a row</div>' : '') + '</div></div>';
         if (v.pending) {
           status += '<div class="pending"><div>' + describePending(v.pending) + '</div>' +
             (v.pending.nopes ? '<div class="nopes">' + v.pending.nopers.map(n => '<span class="stamp">✋ ' + esc(n) + '</span>').join('') +
@@ -300,20 +301,20 @@
         '<div class="pile discard-pile">' + (top ? C.card(top, { cls: 'tv-top' }) : '<div class="empty-pile">Discard pile</div>') + '<div class="pile-lbl">Last played</div></div>' +
         '</section>';
       const logH = '<aside class="tv-log"><h3>Play-by-play</h3>' + v.log.slice(-14).reverse().map((l, i) => '<div class="ll' + (i === 0 ? ' new' : '') + '">' + esc(l) + '</div>').join('') + '</aside>';
-      return '<main class="tv-main">' + seats + '<div class="tv-mid">' + table + logH + '</div></main>';
+      const ref = '<section class="tv-ref"><h3>📖 What does what</h3><div class="ref-grid">' + C.reference() + '</div></section>';
+      return '<main class="tv-main">' + seats + '<div class="tv-mid">' + table + logH + '</div>' + ref + '</main>';
     }
 
     // ---- big screen effects ----
     const fxQ = []; let fxBusy = false;
     function fx(e) {
       if (e.type === 'draw' || e.type === 'lobby') return;
-      if (e.type === 'turn' && e.turns < 2) return;
       fxQ.push(e); runFx();
     }
     function runFx() {
       if (fxBusy || !fxQ.length) return;
       const e = fxQ.shift();
-      const long = { explode: 2800, bomb: 1700, win: 3500, play: 1700 }[e.type] || 1500;
+      const long = { explode: 2800, bomb: 1700, win: 3500, play: 1700, turn: 1100 }[e.type] || 1500;
       const dur = fxQ.length > 2 ? 600 : long;
       fxBusy = true;
       let html = '', cls = 'fx-' + e.type;
@@ -333,7 +334,7 @@
         case 'peek': html = '<div class="fx-big">🔮</div><div class="fx-cap">' + esc(e.by) + ' sees the future…</div>'; break;
         case 'give': html = '<div class="fx-big">🧧</div><div class="fx-cap">' + esc(e.from) + ' gives ' + esc(e.to) + ' a card</div>'; break;
         case 'steal': html = '<div class="fx-big">' + (e.hit ? '🫳' : '🙅') + '</div><div class="fx-cap">' + esc(e.by) + (e.hit ? ' steals from ' : ' comes up empty from ') + esc(e.from) + (e.named ? ' (' + L[e.named] + ')' : '') + '</div>'; break;
-        case 'turn': html = '<div class="fx-big">⏩</div><div class="fx-cap">' + esc(e.who) + ' must take ' + e.turns + ' turns!</div>'; break;
+        case 'turn': cls += ' quick'; html = av(e.who, 'xxl') + '<div class="fx-cap huge">' + esc(e.who) + '’s turn' + (e.turns > 1 ? ' ×' + e.turns : '') + '</div>'; break;
         case 'kick': html = '<div class="fx-big">🚪</div><div class="fx-cap">' + esc(e.who) + ' left the game</div>'; break;
         case 'win': html = '<div class="confetti">' + Array.from({ length: 60 }, (_, i) => '<i style="--x:' + Math.random() * 100 + ';--d:' + (Math.random() * 2 + 1.5) + 's;--h:' + Math.floor(Math.random() * 360) + ';--dl:' + Math.random() + 's"></i>').join('') + '</div>' +
           av(e.who, 'xxl') + '<div class="fx-cap huge">🏆 ' + esc(e.who) + ' WINS!</div>'; sfx('win'); break;
@@ -469,6 +470,20 @@
         const id = +el.dataset.id;
         if (sel.has(id)) sel.delete(id); else sel.add(id);
         render();
+      } else if (a === 'zoom') { ui = { kind: 'zoom', id: +el.dataset.id }; render(); }
+      else if (a === 'znav') {
+        const hand = sortedHand(), i = hand.findIndex(c => c.id === ui.id), n = hand[i + (+el.dataset.d)];
+        if (n) { ui = { kind: 'zoom', id: n.id }; render(); }
+      } else if (a === 'pick') {
+        const id = +el.dataset.id;
+        if (sel.has(id)) sel.delete(id); else sel.add(id);
+        ui = null; render();
+      } else if (a === 'playnow') {
+        sel.clear(); sel.add(+el.dataset.id); ui = null;
+        const si = selInfo();
+        if (si && si.ok && si.needTarget) ui = { kind: 'target', si };
+        else if (si && si.ok) { send({ type: 'play', ids: Array.from(sel) }); sel.clear(); }
+        render();
       } else if (a === 'clear') { sel.clear(); render(); }
       else if (a === 'play') {
         const si = selInfo();
@@ -483,7 +498,7 @@
       } else if (a === 'named') {
         send({ type: 'play', ids: Array.from(sel), target: ui.target, named: el.dataset.t }); sel.clear(); ui = null; render();
       } else if (a === 'draw') { send({ type: 'draw' }); sel.clear(); }
-      else if (a === 'nope') send({ type: 'nope' });
+      else if (a === 'nope') { el.disabled = true; el.textContent = 'Sending…'; send({ type: 'nope' }); }
       else if (a === 'give') send({ type: 'give', id: +el.dataset.id });
       else if (a === 'defuse') send({ type: 'defuse', pos: el.dataset.pos });
       else if (a === 'close') { ui = null; render(); }
@@ -506,6 +521,7 @@
       h += '</div>';
       $app.innerHTML = h;
       $modal.innerHTML = modalHTML();
+      document.body.classList.toggle('myturn', view.phase === 'play' && view.turn === me && !!me);
     }
 
     function phLobby() {
@@ -543,15 +559,19 @@
           '<button class="btn big" data-act="again">↺ Play again</button></div></section>';
         return h;
       }
-      h += '<div class="ph-turn ' + (myTurn ? 'mine' : '') + '">' + (myTurn ? '👉 YOUR TURN' + (v.turnsLeft > 1 ? ' · ' + v.turnsLeft + ' turns' : '') : av(v.turn, 'sm') + ' ' + esc(v.turn) + '’s turn' + (v.turnsLeft > 1 ? ' (' + v.turnsLeft + ' turns)' : '')) + '</div>' +
+      h += myTurn
+        ? '<div class="ph-turn mine"><div class="pt-big">👉 YOUR TURN' + (v.turnsLeft > 1 ? ' ×' + v.turnsLeft : '') + '</div><div class="pt-sub">Play cards if you want, then DRAW to end your turn</div></div>'
+        : '<div class="ph-turn" style="--pc:' + COLORS[v.turn] + '">' + av(v.turn, 'md') + '<div><div class="pt-big">' + esc(v.turn).toUpperCase() + '’S TURN' + (v.turnsLeft > 1 ? ' ×' + v.turnsLeft : '') + '</div><div class="pt-sub">Watch out — you can still play Không!</div></div></div>';
+      h +=
         '<div class="ph-deck">🂠 <b>' + v.deckCount + '</b> in deck · 🧨 <b>' + v.bombs + '</b> Pháo · <b>' + danger(v) + '%</b> boom risk</div>';
       if (v.pending) {
         const r = ms(v.pending.ms);
         const haveNope = v.hand.some(c => c.t === 'nope') && mine && mine.alive;
+        const nopeErr = haveNope ? E.nopeBlocked(v.pending, me) : null;
         h += '<div class="ph-pending">' + describePending(v.pending) +
           (v.pending.nopes ? '<div class="nopes">✋×' + v.pending.nopes + ' — ' + (v.pending.nopes % 2 ? 'blocked' : 'going through') + '</div>' : '') +
           bar(r, E.NOPE_MS) +
-          (haveNope ? '<button class="btn nope-btn" data-act="nope">✋ KHÔNG! (block)</button>' : '') + '</div>';
+          (haveNope ? (nopeErr ? '<div class="nope-ok">' + (v.pending.nopes ? '✓ ' : '') + esc(nopeErr) + '</div>' : '<button class="btn nope-btn" data-act="nope">✋ KHÔNG! (' + (v.pending.nopes ? 'block the block' : 'block') + ')</button>') : '') + '</div>';
       } else if (v.prompt) h += '<div class="ph-pending">' + describePrompt(v.prompt) + '</div>';
       h += '</section>';
 
@@ -559,7 +579,7 @@
       if (!mine.alive) return h + '<div class="ph-dead">💥<h2>You exploded!</h2><p>Watch the TV and heckle your friends.</p></div>';
 
       const hand = v.hand.slice().sort((a, b) => C.ORDER.indexOf(a.t) - C.ORDER.indexOf(b.t) || a.id - b.id);
-      h += '<section class="hand">' + hand.map(c => C.card(c.t, { id: c.id, sel: sel.has(c.id) })).join('') + '</section>';
+      h += fanHTML(hand);
 
       // detail + action bar
       const si = selInfo();
@@ -573,6 +593,52 @@
         '<button class="btn draw" data-act="draw"' + (canAct ? '' : ' disabled') + '>DRAW<small>ends turn</small></button>' +
         '</div></div>';
       return h;
+    }
+
+    /* Cards held like a real hand: overlapping, fanned on an arc. Over 8 cards → two rows. */
+    function fanHTML(hand) {
+      if (!hand.length) return '<p class="hint center">No cards in hand.</p>';
+      const rows = hand.length > 8 ? [hand.slice(0, Math.ceil(hand.length / 2)), hand.slice(Math.ceil(hand.length / 2))] : [hand];
+      const cw = Math.min(document.documentElement.clientWidth || window.innerWidth, 560) - 24;
+      const W = Math.min(Math.round(cw * 0.36), 160);
+      const pad = Math.round(W * 0.22); // room for the outer cards' tilt
+      return '<section class="fan-hand" style="--w:' + W + 'px">' + rows.map(row => {
+        const n = row.length, mid = (n - 1) / 2;
+        const step = n > 1 ? Math.min(W * 0.7, (cw - W - 2 * pad) / (n - 1)) : 0;
+        const x0 = (cw - (W + step * (n - 1))) / 2;
+        const ang = Math.min(6, 36 / n);
+        return '<div class="fan-row">' + row.map((c, i) => {
+          const d = i - mid;
+          const style = '--x:' + (x0 + i * step).toFixed(1) + 'px;--r:' + (d * ang).toFixed(1) + 'deg;--y:' + (Math.abs(d) * Math.abs(d) * 2.2).toFixed(1) + 'px;z-index:' + (i + 1);
+          return C.card(c.t, { cls: 'in-fan' + (sel.has(c.id) ? ' picked' : ''), attrs: ' data-act="zoom" data-id="' + c.id + '"', style: '--w:' + W + 'px;' + style });
+        }).join('') + '</div>';
+      }).join('') + '<p class="fan-hint">Tap a card to see it big · ' + (sel.size ? '<b>' + sel.size + ' selected</b>' : 'select cards to play') + '</p></section>';
+    }
+    function sortedHand() { return view.hand.slice().sort((a, b) => C.ORDER.indexOf(a.t) - C.ORDER.indexOf(b.t) || a.id - b.id); }
+
+    function zoomHTML() {
+      const hand = sortedHand();
+      const i = hand.findIndex(c => c.id === ui.id);
+      if (i < 0) { ui = null; return ''; }
+      const c = hand[i], picked = sel.has(c.id);
+      const myTurn = view.phase === 'play' && view.turn === view.me && !view.pending && !view.prompt;
+      const solo = E.ACTIONS.indexOf(c.t) >= 0;
+      const matches = hand.filter(x => x.t === c.t).length;
+      let tip = '';
+      if (c.t === 'nope') tip = 'Use it when someone else plays a card — a big KHÔNG! button appears.';
+      else if (c.t === 'defuse') tip = 'Keep it! It’s used automatically if you draw a Pháo.';
+      else if (C.DEFS[c.t].combo) tip = matches >= 2 ? 'You have ' + matches + ' of these — select 2 or 3 to combo.' : 'You need a matching card to use this.';
+      else if (matches >= 2) tip = 'You have ' + matches + ' — you can also play 2–3 as a steal combo.';
+      return '<div class="modal-bg zoom-bg" data-act="close"><div class="zoom" data-act="noop">' +
+        '<div class="zoom-nav"><button class="btn ghost sm" data-act="znav" data-d="-1"' + (i ? '' : ' disabled') + '>‹</button>' +
+        '<span>' + (i + 1) + ' / ' + hand.length + '</span>' +
+        '<button class="btn ghost sm" data-act="znav" data-d="1"' + (i < hand.length - 1 ? '' : ' disabled') + '>›</button></div>' +
+        C.card(c.t, { cls: 'zoom-card' + (picked ? ' sel' : '') }) +
+        (tip ? '<p class="zoom-tip">' + tip + '</p>' : '') +
+        '<div class="zoom-btns">' +
+        (solo && myTurn ? '<button class="btn big" data-act="playnow" data-id="' + c.id + '">▶ Play now</button>' : '') +
+        (c.t !== 'defuse' && c.t !== 'nope' ? '<button class="btn ' + (solo && myTurn ? 'ghost' : '') + '" data-act="pick" data-id="' + c.id + '">' + (picked ? '✓ Selected — tap to unselect' : 'Select') + '</button>' : '') +
+        '<button class="btn ghost" data-act="close">Close</button></div></div></div>';
     }
 
     function modalHTML() {
@@ -593,6 +659,7 @@
           opts.map(o => '<button class="btn" data-act="defuse" data-pos="' + o[0] + '">' + o[1] + '</button>').join('') + '</div>', false);
       }
       if (!ui) return '';
+      if (ui.kind === 'zoom') return zoomHTML();
       if (ui.kind === 'peek') {
         return wrapModal('🔮 The future…', '<p>Top of the deck is on the left. Keep it secret!</p><div class="modal-hand peek">' +
           (ui.cards.length ? ui.cards.map((t, i) => '<div class="peek-slot"><span>#' + (i + 1) + '</span>' + C.card(t) + '</div>').join('') : '<p>The deck is empty.</p>') +

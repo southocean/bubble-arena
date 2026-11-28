@@ -140,8 +140,9 @@
   function card(t, opts) {
     opts = opts || {};
     const d = DEFS[t];
-    return '<div class="card ' + (opts.cls || '') + (opts.sel ? ' sel' : '') + '" style="--c:' + d.color + '"' +
+    return '<div class="card ' + (opts.cls || '') + (opts.sel ? ' sel' : '') + '" style="--c:' + d.color + ';' + (opts.style || '') + '"' +
       (opts.id != null ? ' data-act="sel" data-id="' + opts.id + '"' : '') + (opts.attrs || '') + '>' +
+      '<div class="corner"><span class="ci">' + art(t) + '</span><span class="cv">' + d.name + '</span></div>' +
       '<div class="ct">' + d.name + '<small>' + d.sub + '</small></div>' +
       '<div class="ca">' + art(t) + '</div>' +
       (opts.noDesc ? '' : '<div class="cd">' + d.desc + '</div>') +
@@ -152,5 +153,16 @@
     return '<div class="card back ' + (cls || '') + '"><div class="bk"><svg viewBox="0 0 100 80">' + ART.bomb + '</svg><b>PHÁO<br>PARTY</b></div></div>';
   }
 
-  window.Cards = { DEFS, ORDER, art, card, back };
+  /* Compact always-on reference for the TV (combo cards grouped into one tile). */
+  function reference() {
+    const tile = (arts, name, sub, desc, color) => '<div class="ref" style="--c:' + color + '"><div class="ref-art">' + arts + '</div>' +
+      '<div class="ref-txt"><b>' + name + '</b><small>' + sub + '</small><span>' + desc + '</span></div></div>';
+    const singles = ['bomb', 'defuse', 'nope', 'attack', 'skip', 'favor', 'shuffle', 'future']
+      .map(t => tile(art(t), DEFS[t].name, DEFS[t].sub, DEFS[t].desc, DEFS[t].color)).join('');
+    const combos = ['banhmi', 'pho', 'trasua', 'chagio', 'saurieng'];
+    return singles + tile('<div class="ref-combo">' + combos.map(art).join('') + '</div>', 'Combo cards',
+      combos.map(t => DEFS[t].name).join(' · '), 'Pair = steal a random card. Three = name the card you want.', '#bc6c25');
+  }
+
+  window.Cards = { DEFS, ORDER, art, card, back, reference };
 })();
