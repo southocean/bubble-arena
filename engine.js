@@ -200,11 +200,11 @@
     s.pending = { by: p.name, kind, card: t, count: cards.length, target, named, nopes: 0, nopers: [], deadline: now + NOPE_MS };
     let line;
     if (kind === 'pair') line = p.name + ' plays a pair of ' + LABEL[t] + ' to steal from ' + target;
-    else if (kind === 'triple') line = p.name + ' plays three ' + LABEL[t] + ' and asks ' + target + ' for a ' + LABEL[named];
+    else if (kind === 'triple') line = p.name + ' plays three ' + LABEL[t] + ' and secretly names a card to take from ' + target; // named card stays private
     else if (kind === 'favor') line = p.name + ' plays Lì Xì on ' + target + ' 🧧';
     else line = p.name + ' plays ' + LABEL[t];
     log(s, line);
-    ev(s, { type: 'play', by: p.name, card: t, count: cards.length, kind, target, named });
+    ev(s, { type: 'play', by: p.name, card: t, count: cards.length, kind, target });
     return null;
   }
 
@@ -349,11 +349,14 @@
           if (c) {
             tp.hand = tp.hand.filter(x => x !== c);
             p.hand.push(c);
-            log(s, '🎯 ' + tp.name + ' had a ' + LABEL[pd.named] + ' — ' + pd.by + ' takes it!');
+            log(s, '🎯 ' + tp.name + ' had it — ' + pd.by + ' takes the card!');
             notify(s, p, { kind: 'got', text: 'You took from ' + tp.name, cards: [c.t] });
             notify(s, tp, { kind: 'lost', text: pd.by + ' took your', cards: [c.t] });
-          } else log(s, '🙅 ' + tp.name + " doesn't have a " + LABEL[pd.named] + '!');
-          ev(s, { type: 'steal', by: pd.by, from: tp.name, hit: !!c, named: pd.named });
+          } else {
+            log(s, '🙅 ' + tp.name + " didn't have it — " + pd.by + ' gets nothing');
+            notify(s, p, { kind: 'miss', text: tp.name + " doesn't have a", cards: [pd.named] });
+          }
+          ev(s, { type: 'steal', by: pd.by, from: tp.name, hit: !!c, triple: true });
         }
         break;
     }
@@ -412,7 +415,7 @@
       deckCount: s.deck.length,
       bombs: s.deck.filter(c => c.t === 'bomb').length,
       discard: s.discard.slice(-5).map(c => c.t),
-      pending: pd && { by: pd.by, kind: pd.kind, card: pd.card, count: pd.count, target: pd.target, named: pd.named, nopes: pd.nopes, nopers: pd.nopers, ms: Math.max(0, pd.deadline - now) },
+      pending: pd && { by: pd.by, kind: pd.kind, card: pd.card, count: pd.count, target: pd.target, named: (name === pd.by || name === pd.target) ? pd.named : null, nopes: pd.nopes, nopers: pd.nopers, ms: Math.max(0, pd.deadline - now) },
       prompt: pr && { kind: pr.kind, from: pr.from, to: pr.to, player: pr.player, ms: Math.max(0, pr.deadline - now) },
       log: s.log.slice(-30), events: s.events.slice(), winner: s.winner,
       inGame: !!me,
