@@ -29,20 +29,20 @@ The server lives in `server/` and reuses `engine.js` as is.
 | 🧨 Pháo *(Firecracker)* | Draw it without a Xô Nước and you're out |
 | 🪣 Xô Nước *(Water Bucket)* | Saves you from a Pháo, then you secretly hide it back in the deck |
 | ✋ Không! *(Nope)* | Blocks any action (it can block another Không!) |
-| ⏩ Đẩy Qua *(Pass It On)* | End your turn without drawing; the next player takes 2 turns |
-| 😴 Ngủ Trưa *(Nap Time)* | End your turn without drawing |
+| ⏩ Tấn Công *(Attack)* | End your turn without drawing; the next player takes 2 turns |
+| 🎒 Trốn Tiết *(Skip Class)* | End your turn without drawing |
 | 🧧 Lì Xì *(Lucky Money)* | A player of your choice must give you a card |
 | 🔀 Xào Bài *(Shake Up)* | Shuffle the deck |
-| 🔮 Thầy Bói *(Fortune Teller)* | Peek at the top 3 cards |
+| 🔮 Mở Quẻ *(Fortune Teller)* | Peek at the top 3 cards |
 | 🥖 Bánh Mì · 🍜 Phở · 🧋 Trà Sữa · 🥢 Chả Giò · 🌵 Sầu Riêng | 2 matching cards steal a random card; 3 matching cards name the card you want |
 
 ## Expansion cards (switch on/off in the lobby — on by default)
 | Card | Does |
 |---|---|
-| 🎆 Pháo Khủng *(Mega Firecracker)* | First draw: put it back **face-up** anywhere (everyone sees). Draw it face-up and you're out, no Xô Nước can save you |
-| 👉 Chỉ Mặt *(Point Finger)* | End your turn without drawing; any player you choose takes 2 turns |
-| 🔄 Quay Đầu *(U-Turn)* | Reverse the turn order and end your turn |
-| ⬇️ Rút Đáy *(Bottom Draw)* | End your turn by drawing from the bottom |
+| 🎆 Pháo Cụ *(Mega Firecracker)* | First draw: put it back **face-up** anywhere (everyone sees). Draw it face-up and you're out, no Xô Nước can save you |
+| 🫣 Úp Sọt *(Ambush)* | End your turn without drawing; any player you choose takes 2 turns |
+| 🔄 Quay Xe *(U-Turn)* | Reverse the turn order and end your turn |
+| ⬇️ Vét Cháy *(Scrape the Pot)* | End your turn by drawing from the bottom |
 | 🔮 Đổi Vận *(Change Fate)* | Look at the top 3 cards and rearrange them |
 | 🐟 Nước Mắm *(Fish Sauce)* | Wild: counts as any food card in a pair or three |
 

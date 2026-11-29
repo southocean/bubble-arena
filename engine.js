@@ -11,10 +11,10 @@
   const ACTIONS = ['attack', 'skip', 'favor', 'shuffle', 'future', 'reverse', 'bottom', 'alter', 'targeted'];
   const ALL = ['bomb', 'defuse', 'nope', 'attack', 'skip', 'favor', 'shuffle', 'future'].concat(CATS, EXP);
   const LABEL = {
-    bomb: 'Pháo', defuse: 'Xô Nước', nope: 'Không!', attack: 'Đẩy Qua', skip: 'Ngủ Trưa',
-    favor: 'Lì Xì', shuffle: 'Xào Bài', future: 'Thầy Bói',
+    bomb: 'Pháo', defuse: 'Xô Nước', nope: 'Không!', attack: 'Tấn Công', skip: 'Trốn Tiết',
+    favor: 'Lì Xì', shuffle: 'Xào Bài', future: 'Mở Quẻ',
     banhmi: 'Bánh Mì', pho: 'Phở', trasua: 'Trà Sữa', chagio: 'Chả Giò', saurieng: 'Sầu Riêng',
-    mega: 'Pháo Khủng', reverse: 'Quay Đầu', bottom: 'Rút Đáy', nuocmam: 'Nước Mắm', alter: 'Đổi Vận', targeted: 'Chỉ Mặt'
+    mega: 'Pháo Cụ', reverse: 'Quay Xe', bottom: 'Vét Cháy', nuocmam: 'Nước Mắm', alter: 'Đổi Vận', targeted: 'Úp Sọt'
   };
   const NOPE_MS = 4000;     // window for anyone to play Không!
   const PROMPT_MS = 30000;  // favor / defuse / alter auto-resolve if a player stalls
@@ -28,7 +28,7 @@
 
   function newRoom() {
     return {
-      phase: 'lobby', claims: {}, players: [], deck: [], discard: [], turn: 0, turnsLeft: 1, dir: 1, expansion: true,
+      phase: 'lobby', claims: {}, players: [], deck: [], discard: [], turn: 0, turnsLeft: 1, dir: 1, expansion: false, seats: [],
       pending: null, prompt: null, log: [], events: [], seq: 0, winner: null, nid: 1, game: 0
     };
   }
@@ -68,6 +68,27 @@
     return null;
   }
 
+  /* Seating: the order turns go round the table. Everyone claimed is in it; newcomers sit at the end. */
+  function seatOrder(s) {
+    const claimed = NAMES.filter(n => s.claims[n]);
+    const seats = (s.seats || []).filter(n => s.claims[n]);
+    claimed.forEach(n => { if (seats.indexOf(n) < 0) seats.push(n); });
+    return seats;
+  }
+  function seat(s, name, d) {
+    if (s.phase === 'play') return 'Change seats between games';
+    const seats = seatOrder(s), i = seats.indexOf(name), j = i + (d < 0 ? -1 : 1);
+    if (i < 0 || j < 0 || j >= seats.length) return null;
+    seats[i] = seats[j]; seats[j] = name;
+    s.seats = seats;
+    return null;
+  }
+  function shuffleSeats(s) {
+    if (s.phase === 'play') return 'Change seats between games';
+    s.seats = shuffle(seatOrder(s));
+    return null;
+  }
+
   function setExpansion(s, on) {
     if (s.phase === 'play') return 'Change this between games';
     s.expansion = !!on;
@@ -76,7 +97,7 @@
 
   function start(s) {
     if (s.phase === 'play') return 'Game already running';
-    const names = NAMES.filter(n => s.claims[n]);
+    const names = seatOrder(s); // turns follow the seating order set in the lobby
     const n = names.length;
     if (n < 2) return 'Need at least 2 players';
     const big = n >= 5, exp = s.expansion !== false;
@@ -96,14 +117,14 @@
       hand.push({ id: s.nid++, t: 'defuse' });
       return { name, alive: true, hand, notices: [] };
     });
-    // Always (players − 1) deadly cards; with the expansion one of them is the Pháo Khủng.
+    // Always (players − 1) deadly cards; with the expansion one of them is the Pháo Cụ.
     add('bomb', exp ? Math.max(1, n - 2) : n - 1); // 2 players + expansion: 1 Pháo + Mega
     if (exp) add('mega', 1);
     add('defuse', n <= 4 ? 2 : 1);
     shuffle(deck);
     s.deck = deck; s.discard = []; s.turn = rnd(n); s.turnsLeft = 1; s.again = false; s.dir = 1;
     s.pending = null; s.prompt = null; s.winner = null; s.phase = 'play'; s.log = []; s.game++;
-    log(s, '🧨 New game! ' + n + ' players, ' + (exp ? Math.max(1, n - 2) + ' Pháo + 1 Pháo Khủng' : (n - 1) + ' Pháo') + ' hidden in the deck.');
+    log(s, '🧨 New game! ' + n + ' players, ' + (exp ? Math.max(1, n - 2) + ' Pháo + 1 Pháo Cụ' : (n - 1) + ' Pháo') + ' hidden in the deck.');
     log(s, cur(s).name + ' goes first.');
     ev(s, { type: 'start' });
     ev(s, { type: 'turn', who: cur(s).name, turns: 1 });
@@ -135,7 +156,7 @@
     s.turnsLeft--;
     if (s.turnsLeft <= 0) advance(s, 1);
     else {
-      s.again = true; // still owes turns from a Đẩy Qua / Chỉ Mặt
+      s.again = true; // still owes turns from a Tấn Công / Úp Sọt
       log(s, '↪ ' + cur(s).name + ' still owes ' + s.turnsLeft + ' more turn' + (s.turnsLeft > 1 ? 's' : ''));
       ev(s, { type: 'turn', who: cur(s).name, turns: s.turnsLeft, again: true });
     }
@@ -155,6 +176,7 @@
   function eliminate(s, p) {
     const wasTurn = cur(s) === p;
     p.alive = false;
+    p.place = alive(s).length + 1; // 2nd, 3rd… (the winner is 1st)
     s.discard.unshift.apply(s.discard, p.hand); // bottom of the pile, so the top stays meaningful
     p.hand = [];
     if (!checkWin(s) && wasTurn) advance(s, 1);
@@ -162,7 +184,7 @@
 
   function explode(s, p, bomb) {
     s.discard.push(bomb);
-    if (bomb.t === 'mega') log(s, '🎆 MEGA BOOM! ' + p.name + ' drew the face-up Pháo Khủng — no Xô Nước can help. Out!');
+    if (bomb.t === 'mega') log(s, '🎆 MEGA BOOM! ' + p.name + ' drew the face-up Pháo Cụ — no Xô Nước can help. Out!');
     else log(s, '💥 ' + p.name + ' EXPLODED and is out!');
     ev(s, { type: 'explode', by: p.name, mega: bomb.t === 'mega' });
     eliminate(s, p);
@@ -191,7 +213,7 @@
     if (pr) {
       if (pr.kind === 'favor') return 'Waiting for ' + pr.from + ' to give a card';
       if (pr.kind === 'alter') return 'Waiting for ' + pr.player + ' to change the future';
-      return 'Waiting for ' + pr.player + ' to put the ' + (pr.kind === 'mega' ? 'Pháo Khủng' : 'Pháo') + ' back';
+      return 'Waiting for ' + pr.player + ' to put the ' + (pr.kind === 'mega' ? 'Pháo Cụ' : 'Pháo') + ' back';
     }
     return null;
   }
@@ -249,7 +271,7 @@
     if (kind === 'pair') line = p.name + ' plays a pair of ' + what + ' to steal from ' + target;
     else if (kind === 'triple') line = p.name + ' plays three ' + what + ' and secretly names a card to take from ' + target; // named card stays private
     else if (kind === 'favor') line = p.name + ' plays Lì Xì on ' + target + ' 🧧';
-    else if (kind === 'targeted') line = p.name + ' plays Chỉ Mặt on ' + target + ' 👉';
+    else if (kind === 'targeted') line = p.name + ' plays Úp Sọt on ' + target + ' 👉';
     else line = p.name + ' plays ' + LABEL[t];
     log(s, line);
     ev(s, { type: 'play', by: p.name, card: t, count: cards.length, kind, target });
@@ -286,13 +308,13 @@
     return null;
   }
 
-  /* Shared by a normal draw (top) and Rút Đáy. */
+  /* Shared by a normal draw (top) and Vét Cháy. */
   function drawCard(s, p, c, now, fromBottom) {
     const where = fromBottom ? ' from the bottom' : '';
     if (c.t === 'mega') {
       if (c.up) { ev(s, { type: 'bomb', by: p.name, saved: false, mega: true }); explode(s, p, c); return; }
       s.prompt = { kind: 'mega', player: p.name, bomb: c, deadline: now + PROMPT_MS };
-      log(s, '🎆 ' + p.name + ' drew the Pháo Khủng' + where + '! It goes back in FACE-UP — everyone will see where.');
+      log(s, '🎆 ' + p.name + ' drew the Pháo Cụ' + where + '! It goes back in FACE-UP — everyone will see where.');
       ev(s, { type: 'mega', by: p.name });
       return;
     }
@@ -317,7 +339,7 @@
     endTurn(s);
   }
 
-  /* Put a defused Pháo (secretly) or the Pháo Khủng (face-up) back into the deck. */
+  /* Put a defused Pháo (secretly) or the Pháo Cụ (face-up) back into the deck. */
   function hide(s, p, msg) {
     const pr = s.prompt;
     if (!pr || (pr.kind !== 'defuse' && pr.kind !== 'mega') || pr.player !== p.name) return 'Nothing to put back';
@@ -333,7 +355,7 @@
     if (pr.kind === 'mega') {
       pr.bomb.up = true;
       const at = pos === s.deck.length - 1 ? 'at the bottom' : ord(pos + 1) + ' from the top';
-      log(s, '🎆 ' + p.name + ' put the Pháo Khủng back FACE-UP — ' + at + '. Draw it and you’re out!');
+      log(s, '🎆 ' + p.name + ' put the Pháo Cụ back FACE-UP — ' + at + '. Draw it and you’re out!');
       ev(s, { type: 'megaPlaced', by: p.name, pos });
     } else {
       log(s, '🤫 ' + p.name + ' secretly hid the Pháo back in the deck');
@@ -408,7 +430,7 @@
         break;
       case 'reverse':
         s.dir = -(s.dir || 1);
-        log(s, '🔄 Quay Đầu! Turn order is reversed — ' + pd.by + '’s turn ends');
+        log(s, '🔄 Quay Xe! Turn order is reversed — ' + pd.by + '’s turn ends');
         ev(s, { type: 'reverse', by: pd.by, dir: s.dir });
         endTurn(s);
         break;
@@ -520,8 +542,8 @@
     const bombs = s.deck.filter(c => c.t === 'bomb').length;
     return {
       phase: s.phase, game: s.game, me: name || null, expansion: s.expansion !== false,
-      claims: Object.keys(s.claims),
-      players: s.players.map(p => ({ name: p.name, alive: p.alive, count: p.hand.length })),
+      claims: Object.keys(s.claims), seats: seatOrder(s),
+      players: s.players.map(p => ({ name: p.name, alive: p.alive, count: p.hand.length, place: p.place || null })),
       turn: s.phase === 'play' && cur(s) ? cur(s).name : null,
       next: s.phase === 'play' && cur(s) ? s.players[nextAlive(s, s.turn)].name : null,
       turnsLeft: s.turnsLeft, again: !!s.again, dir: s.dir || 1,
@@ -539,6 +561,6 @@
     };
   }
 
-  const api = { nopeBlocked, comboType, NAMES, CATS, WILD, EXP, ACTIONS, ALL, LABEL, NOPE_MS, newRoom, nameOf, claim, release, setExpansion, start, again, act, tick, kick, view };
+  const api = { nopeBlocked, comboType, NAMES, CATS, WILD, EXP, ACTIONS, ALL, LABEL, NOPE_MS, newRoom, nameOf, claim, release, setExpansion, seatOrder, seat, shuffleSeats, start, again, act, tick, kick, view };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Engine = api;
 })(this);

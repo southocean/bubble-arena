@@ -39,23 +39,23 @@ Accent colours match the card frames in the game.
 
 ### Danger cards
 - **`bomb.png`: Pháo (Firecracker), red #D90429.** A classic red Vietnamese firecracker stick with gold bands, its fuse lit and spitting bright sparks. It has a tiny mischievous face, nervous and about to go off.
-- **`mega.png`: Pháo Khủng (Mega Firecracker), purple #7209B7.** A huge, menacing bundle of firecrackers tied with gold rope, glowing purple and gold, a fat fuse with a big sparkler flame. It should feel bigger and more dangerous than the normal Pháo, with a grumpy, smug face.
+- **`mega.png`: Pháo Cụ (Mega Firecracker), purple #7209B7.** A huge, menacing bundle of firecrackers tied with gold rope, glowing purple and gold, a fat fuse with a big sparkler flame. It should feel bigger and more dangerous than the normal Pháo, with a grumpy, smug face.
 
 ### Saves and blocks
 - **`defuse.png`: Xô Nước (Water Bucket), blue #3A86FF.** A blue tin bucket mid-splash, pouring water onto a fizzling firecracker that lets out a puff of steam and a relieved little sigh.
 - **`nope.png`: Không! (Nope), red #E63946.** A fierce Vietnamese auntie in a nón lá (conical hat), arm out, palm up in a big "STOP!" gesture, with a determined face. Comic motion lines.
 
 ### Turn cards
-- **`attack.png`: Đẩy Qua (Pass It On), orange #FB8500.** Two cartoon hands shoving a sizzling firecracker off to the right, as if passing a hot potato, with swoosh lines.
-- **`targeted.png`: Chỉ Mặt (Point Finger), red #E63946.** A bold pointing index finger aimed at a red-and-white bullseye target, with a little "you!" energy (but no letters).
-- **`skip.png`: Ngủ Trưa (Nap Time), purple #8338EC.** Someone blissfully napping in a Vietnamese hammock (võng) strung between two posts, with floating "z" shapes drawn as soft curls (not letters), a tiny fan beside them.
-- **`reverse.png`: Quay Đầu (U-Turn), pink #D6336C.** A cute scooter (xe máy) with a rider in a helmet pulling a tight U-turn, leaving a curved arrow-shaped motion trail.
-- **`bottom.png`: Rút Đáy (Bottom Draw), teal #2A9D8F.** A tall wobbly stack of playing cards, with a sneaky hand pulling one card out from the very bottom while the stack teeters.
+- **`attack.png`: Tấn Công (Attack), orange #FB8500.** Two cartoon hands shoving a sizzling firecracker off to the right, as if passing a hot potato, with swoosh lines.
+- **`targeted.png`: Úp Sọt (Ambush), red #E63946.** A sneaky ambush: a cartoon figure leaping out from behind a wall with a sack, about to "úp sọt" (bag) a startled player, comic and harmless.
+- **`skip.png`: Trốn Tiết (Skip Class), purple #8338EC.** A cheeky student in a white school shirt and red scarf climbing out of a classroom window with a backpack, grinning, a paper plane flying past.
+- **`reverse.png`: Quay Xe (U-Turn), pink #D6336C.** A cute scooter (xe máy) with a rider in a helmet pulling a tight U-turn, leaving a curved arrow-shaped motion trail.
+- **`bottom.png`: Vét Cháy (Scrape the Pot), teal #2A9D8F.** A rice pot tipped on its side, with a wooden spoon scraping the crispy golden burnt rice (cơm cháy) from the bottom; a playing card is hidden in the crispy layer.
 
 ### Info cards
 - **`favor.png`: Lì Xì (Lucky Money), red #C1121F.** A red lucky-money envelope with an ornate gold pattern, slightly open, gold coins and blossoms tumbling out.
 - **`shuffle.png`: Xào Bài (Shake Up / Shuffle), green #06A77D.** A pun on "xào" (stir-fry): playing cards being tossed in a sizzling wok over a flame, with cards flipping in the air like stir-fry.
-- **`future.png`: Thầy Bói (Fortune Teller), purple #9D4EDD.** A mysterious old fortune teller with a long white beard and round glasses, hands over a glowing crystal ball in which three small card shapes float.
+- **`future.png`: Mở Quẻ (Fortune Teller), purple #9D4EDD.** A mysterious old fortune teller with a long white beard and round glasses, hands over a glowing crystal ball in which three small card shapes float.
 - **`alter.png`: Đổi Vận (Change Fate), purple #9D4EDD.** Three glowing face-down cards floating in a fan, with a magical hand swapping their order; golden curved arrows and sparkles between them.
 
 ### Food cards (combos)

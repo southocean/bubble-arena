@@ -81,7 +81,7 @@ console.log('OK first draw is fair for 2–6 players, base and expansion');
 
 // Targeted rules.
 (function () {
-  const mk = () => { const s = E.newRoom(); ['Huy', 'Nam', 'Mit'].forEach((n, i) => E.claim(s, 'c' + i, n)); E.start(s); return s; };
+  const mk = () => { const s = E.newRoom(); E.setExpansion(s, true); ['Huy', 'Nam', 'Mit'].forEach((n, i) => E.claim(s, 'c' + i, n)); E.start(s); return s; };
   // Mega Pháo: first draw → face-up prompt (no bucket used); second draw → out even with a bucket.
   let s = mk(); let p = s.players[s.turn];
   const mi = s.deck.findIndex(c => c.t === 'mega'); s.deck.unshift(s.deck.splice(mi, 1)[0]);
@@ -107,5 +107,22 @@ console.log('OK first draw is fair for 2–6 players, base and expansion');
   s = mk(); p = s.players[s.turn]; p.hand.push({ id: 992, t: 'pho' }, { id: 993, t: 'nuocmam' }, { id: 994, t: 'skip' }, { id: 995, t: 'nuocmam' });
   if (E.act(s, p.name, { type: 'play', ids: [994, 995], target: s.players.find(x => x !== p).name }, 0) === null) throw 'wild + action allowed';
   if (E.act(s, p.name, { type: 'play', ids: [992, 993], target: s.players.find(x => x !== p).name }, 0) !== null) throw 'wild pair rejected';
-  console.log('OK expansion rules: Mega Pháo, U-Turn, Point Finger, Nước Mắm');
+  console.log('OK expansion rules: Pháo Cụ, Quay Xe, Úp Sọt, Nước Mắm');
+})();
+
+// Seating: start follows the lobby order; expansion is opt-in.
+(function () {
+  const s = E.newRoom();
+  if (s.expansion) throw 'expansion should be off by default';
+  ['Huy', 'Nam', 'Mit', 'Thu'].forEach((n, i) => E.claim(s, 'c' + i, n));
+  E.seat(s, 'Thu', -1); E.seat(s, 'Thu', -1); // Huy, Thu, Nam, Mit
+  if (E.seatOrder(s).join() !== 'Huy,Thu,Nam,Mit') throw 'seat move ' + E.seatOrder(s).join();
+  E.claim(s, 'c9', 'Ut');
+  if (E.seatOrder(s).join() !== 'Huy,Thu,Nam,Mit,Ut') throw 'newcomer sits last';
+  E.release(s, 'c2');
+  if (E.seatOrder(s).join() !== 'Huy,Thu,Nam,Ut') throw 'leaver removed ' + E.seatOrder(s).join();
+  E.start(s);
+  if (s.players.map(p => p.name).join() !== 'Huy,Thu,Nam,Ut') throw 'game uses seating';
+  if (E.seat(s, 'Huy', 1) === null) throw 'no seat changes mid-game';
+  console.log('OK seating order and opt-in expansion');
 })();
