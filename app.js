@@ -185,14 +185,32 @@
     return '🂠 <b>' + v.deckCount + '</b> in deck · 🧨 <b>' + v.bombs + '</b> Pháo' + (v.megaIn ? ' + 🎆 Mega' : '') + ' · <b>' + danger(v) + '%</b> boom risk';
   }
   function describePending(pd) {
-    if (pd.kind === 'pair') return '<b>' + esc(pd.by) + '</b> plays a pair of ' + L[pd.card] + ' → steal from <b>' + esc(pd.target) + '</b>';
+    if (pd.kind === 'pair') return '<b>' + esc(pd.by) + '</b> plays a pair of ' + L[pd.card] + ' → picks a card <b>face-down</b> from <b>' + esc(pd.target) + '</b>';
     if (pd.kind === 'triple') return '<b>' + esc(pd.by) + '</b> plays 3× ' + L[pd.card] + ' → asks <b>' + esc(pd.target) + '</b> for ' + (pd.named ? L[pd.named] : 'a secret card 🤐');
-    if (pd.kind === 'favor') return '<b>' + esc(pd.by) + '</b> plays Lì Xì → <b>' + esc(pd.target) + '</b> must give a card';
+    if (pd.kind === 'favor') return '<b>' + esc(pd.by) + '</b> plays Lì Xì → <b>' + esc(pd.target) + '</b> <b>chooses</b> a card to give';
     if (pd.kind === 'targeted') return '<b>' + esc(pd.by) + '</b> plays Úp Sọt → <b>' + esc(pd.target) + '</b> takes 2 turns';
     return '<b>' + esc(pd.by) + '</b> plays ' + L[pd.card];
   }
+  // Instant cards are already working; Đéo! undoes them.
+  function instantLine(pd) {
+    if (!pd.instant) return '';
+    return pd.nopes % 2 ? '<div class="instant undone">↩ Undone by Đéo! — Đéo! again to bring it back</div>'
+      : '<div class="instant">✅ Already in effect — Đéo! before the timer ends to undo it</div>';
+  }
+  // A row of face-down cards (or the owner's own faces), with the one being reached for pulled up.
+  function pickFan(n, lifted, opts) {
+    opts = opts || {};
+    let h = '<div class="pick-fan' + (opts.big ? ' big' : '') + '">';
+    for (let i = 0; i < n; i++) {
+      const face = opts.cards ? C.card(opts.cards[i].t, { noDesc: true, cls: 'pf-face' }) : C.back();
+      h += '<div class="pf' + (lifted === i ? ' up' : '') + '" style="--i:' + i + ';--n:' + n + '"' + (opts.click ? ' data-act="pk" data-i="' + i + '"' : '') + '>' + face + '</div>';
+    }
+    return h + '</div>';
+  }
   function describePrompt(pr) {
-    if (pr.kind === 'favor') return '🧧 Waiting for <b>' + esc(pr.from) + '</b> to give <b>' + esc(pr.to) + '</b> a card…';
+    if (pr.kind === 'favor') return '🧧 <b>' + esc(pr.from) + '</b> is <b>choosing</b> a card to give <b>' + esc(pr.to) + '</b>…';
+    if (pr.kind === 'arrange') return '🫳 <b>' + esc(pr.from) + '</b> is arranging their hand face-down… then <b>' + esc(pr.to) + '</b> picks one';
+    if (pr.kind === 'pick') return '🫳 <b>' + esc(pr.to) + '</b> is picking a card from <b>' + esc(pr.from) + '</b>’s hand' + (pr.lifted != null ? ' — reaching for the ' + ordinal(pr.lifted + 1) + '…' : '…');
     if (pr.kind === 'mega') return '🎆 <b>' + esc(pr.player) + '</b> is putting the Pháo Cụ back FACE-UP…';
     if (pr.kind === 'alter') return '🔮 <b>' + esc(pr.player) + '</b> is changing the future…';
     return '🤫 <b>' + esc(pr.player) + '</b> is hiding the Pháo back in the deck…';
@@ -248,7 +266,7 @@
     const want = String(params.get('code') || '').toUpperCase();
     const code = /^[A-Z]{4}$/.test(want) ? want : (saved && saved.code) || randomCode(); // ?code= watches a room a phone started
     store('phao-host', { code });
-    let netStatus = 'Connecting…', lastSeq = null, guideOpen = false, lastV = null, lastTickSec = -1;
+    let netStatus = 'Connecting…', lastSeq = null, guideOpen = false, lastV = null, lastTickSec = -1, lastLift = null;
     const now = () => Date.now();
     const rerender = () => renderTV(lastV || Object.assign(E.view(E.newRoom(), null, now()), { online: [], room: code }));
 
@@ -332,6 +350,9 @@
       const q = document.getElementById('qr');
       if (q && window.QRCode) { q.innerHTML = ''; new QRCode(q, { text: joinUrl, width: 220, height: 220, colorDark: '#2b0a0f', colorLight: '#fff8e7' }); qrDone = joinUrl; }
 
+      const lf = v.prompt && v.prompt.kind === 'pick' ? v.prompt.lifted : null;
+      if (lf != null && lf !== lastLift) sfx('blip');
+      lastLift = lf;
       // event effects
       const evs = v.events || [];
       if (lastSeq === null) lastSeq = evs.length ? evs[evs.length - 1].seq : 0;
@@ -382,8 +403,10 @@
           status += '<div class="pending"><div>' + describePending(v.pending) + '</div>' +
             (v.pending.nopes ? '<div class="nopes">' + v.pending.nopers.map(n => '<span class="stamp">✋ ' + esc(n) + '</span>').join('') +
               '<em>' + (v.pending.nopes % 2 ? 'Currently BLOCKED' : 'Block was blocked — going through') + '</em></div>' : '') +
-            '<div class="hint">Anyone with <b>Đéo!</b> can block it…</div>' + bar(v.pending.ms, E.NOPE_MS) + '</div>';
-        } else if (v.prompt) status += '<div class="pending">' + describePrompt(v.prompt) + bar(v.prompt.ms, 30000) + '</div>';
+            (v.pending.instant ? instantLine(v.pending) : '<div class="hint">Anyone with <b>Đéo!</b> can block it…</div>') + bar(v.pending.ms, E.NOPE_MS) + '</div>';
+        } else if (v.prompt) status += '<div class="pending">' + describePrompt(v.prompt) +
+          (v.prompt.kind === 'pick' ? pickFan(v.prompt.n, v.prompt.lifted, { big: true }) : v.prompt.kind === 'arrange' ? '<div class="arranging">' + pickFan(v.prompt.n, null) + '</div>' : '') +
+          bar(v.prompt.ms, 30000) + '</div>';
         else status += '<div class="hint big">Play cards… or draw to end the turn.</div>';
         center = status;
       }
@@ -391,7 +414,7 @@
         '<div class="pile deck-pile"><div class="stack">' + C.back('deck') + '</div><div class="pile-lbl"><b>' + v.deckCount + '</b> cards left</div>' +
         '<div class="danger"><div class="danger-bar"><i style="width:' + Math.min(100, d * 2) + '%"></i></div>🧨 ' + v.bombs + ' Pháo' + (v.megaIn ? ' + 🎆' : '') + ' · <b>' + d + '%</b> boom risk</div>' +
         '</div>' +
-        '<div class="center">' + center + '</div>' +
+        '<div class="center' + (v.prompt && (v.prompt.kind === 'pick' || v.prompt.kind === 'arrange') ? ' compact' : '') + '">' + center + '</div>' +
         '<div class="pile discard-pile">' + (top ? C.card(top, { cls: 'tv-top' }) : '<div class="empty-pile">Discard pile</div>') + '<div class="pile-lbl">Last played</div></div>' +
         '</section>';
       const logH = '<aside class="tv-log"><h3>Play-by-play</h3>' + v.log.slice(-14).reverse().map((l, i) => '<div class="ll' + (i === 0 ? ' new' : '') + '">' + esc(l) + '</div>').join('') + '</aside>';
@@ -438,7 +461,9 @@
         case 'hide': html = '<div class="fx-big">🤫</div><div class="fx-cap">' + esc(e.by) + ' hid the Pháo somewhere in the deck…</div>'; sfx('hide'); break;
         case 'shuffle': html = '<div class="fx-shuffle">' + C.back() + C.back() + C.back() + '</div><div class="fx-cap">Deck shuffled!</div>'; sfx('shuffle'); break;
         case 'peek': html = '<div class="fx-big">🔮</div><div class="fx-cap">' + esc(e.by) + (e.alter ? ' is changing the future…' : ' sees the future…') + '</div>'; sfx('peek'); break;
-        case 'give': html = '<div class="fx-big">🧧</div><div class="fx-cap">' + esc(e.from) + ' gives ' + esc(e.to) + ' a card</div>'; sfx('give'); break;
+        case 'give': html = '<div class="fx-big">🧧</div><div class="fx-cap">' + esc(e.from) + ' chose a card to give ' + esc(e.to) + '</div>'; sfx('give'); break;
+        case 'arrange': html = '<div class="fx-shuffle">' + C.back() + C.back() + C.back() + '</div><div class="fx-cap">' + esc(e.from) + ' hides their hand… ' + esc(e.to) + ' will pick one!</div>'; sfx('shuffle'); break;
+        case 'present': fxBusy = false; runFx(); return;
         case 'steal': html = '<div class="fx-big">' + (e.hit ? '🫳' : '🙅') + '</div><div class="fx-cap">' + esc(e.by) + (e.hit ? ' steals from ' : ' comes up empty from ') + esc(e.from) + '</div>'; sfx(e.hit ? 'steal' : 'miss'); break;
         case 'turn': cls += ' quick'; html = av(e.who, 'xxl') + '<div class="fx-cap huge">' + esc(e.who) + (e.again ? ' goes again!' : '’s turn') + (e.turns > 1 ? ' ×' + e.turns : '') + '</div>' + (e.again ? '<div class="fx-cap">still owes ' + e.turns + ' more turn' + (e.turns > 1 ? 's' : '') + '</div>' : ''); sfx('turn'); break;
         case 'kick': html = '<div class="fx-big">🚪</div><div class="fx-cap">' + esc(e.who) + ' left the game</div>'; sfx('kick'); break;
@@ -464,7 +489,7 @@
     if (!clientId) { clientId = 'c' + Math.random().toString(36).slice(2, 12); store('phao-cid', clientId); }
 
     let link = null, view = null, status = 'Connecting…';
-    let sel = new Set(), ui = null, receivedAt = 0, lastNotice = null, lastEvent = null, lastTurnKey = '', guide = false, lastPromptKey = '', alterOrder = [];
+    let sel = new Set(), ui = null, receivedAt = 0, lastNotice = null, lastEvent = null, lastTurnKey = '', guide = false, lastPromptKey = '', alterOrder = [], arrangeOrder = [], lastLiftSeen = null;
     function send(m) { if (!link || !link.send(m)) toast('Not connected — reconnecting…'); }
 
     function onMsg(m) {
@@ -503,10 +528,14 @@
       if (view.phase === 'play' && view.turn === view.me && tk !== lastTurnKey && (!prev || prev.turn !== view.me)) { buzz(200); toast('👉 <b>Your turn!</b>'); sfx('yourturn', 0.8); }
       // a game prompt just landed on me (Lì Xì, Mega placement, Đổi Vận)
       const pr = view.prompt, prK = pr ? pr.kind + (pr.from || pr.player) : '';
-      if (pr && prK !== lastPromptKey && (pr.from === view.me || pr.player === view.me)) {
+      if (pr && prK !== lastPromptKey && (pr.from === view.me || pr.player === view.me || (pr.kind === 'pick' && pr.to === view.me))) {
         buzz([100, 50, 100]);
         if (pr.kind === 'alter') alterOrder = (view.alterCards || []).map(c => c.id);
+        if (pr.kind === 'arrange') arrangeOrder = view.hand.map(c => c.id);
       }
+      const lf = pr && pr.kind === 'pick' ? pr.lifted : null;
+      if (lf != null && lf !== lastLiftSeen && (pr.from === view.me || pr.to === view.me)) { sfx('blip', 0.7); if (pr.from === view.me) buzz(40); }
+      lastLiftSeen = lf;
       lastPromptKey = prK;
       lastTurnKey = tk;
       render();
@@ -585,6 +614,18 @@
         const i = +el.dataset.i, j = i + (+el.dataset.d);
         if (j >= 0 && j < alterOrder.length) { const t = alterOrder[i]; alterOrder[i] = alterOrder[j]; alterOrder[j] = t; sfx('blip', 0.6); render(); }
       } else if (a === 'adone') send({ type: 'alter', order: alterOrder.slice() });
+      else if (a === 'arr-move') {
+        const i = +el.dataset.i, j = i + (+el.dataset.d);
+        if (j >= 0 && j < arrangeOrder.length) { const t = arrangeOrder[i]; arrangeOrder[i] = arrangeOrder[j]; arrangeOrder[j] = t; sfx('blip', 0.6); render(); }
+      } else if (a === 'arr-shuffle') {
+        for (let i = arrangeOrder.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = arrangeOrder[i]; arrangeOrder[i] = arrangeOrder[j]; arrangeOrder[j] = t; }
+        sfx('shuffle', 0.5); render();
+      } else if (a === 'arr-done') send({ type: 'present', order: arrangeOrder.slice() });
+      else if (a === 'pk') {
+        const i = +el.dataset.i, pr = view.prompt;
+        if (!pr || pr.kind !== 'pick') return;
+        send(pr.lifted === i ? { type: 'take', i } : { type: 'lift', i });
+      }
       else if (a === 'room') { ui = { kind: 'room' }; render(); }
       else if (a === 'exp-set') { if ((el.dataset.arg === '1') !== !!view.expansion) send({ type: 'admin', kind: 'exp' }); }
       else if (a === 'seat') { const p = el.dataset.arg.split('|'); send({ type: 'admin', kind: 'seat', arg: { name: p[0], d: +p[1] } }); }
@@ -664,7 +705,7 @@
       }
       h += myTurn
         ? '<div class="ph-turn mine"><div class="pt-big">👉 ' + (v.again ? 'EXTRA TURN' : 'YOUR TURN') + (v.turnsLeft > 1 ? ' ×' + v.turnsLeft : '') + '</div><div class="pt-sub">' +
-          (v.again ? 'You still owe ' + v.turnsLeft + ' more turn' + (v.turnsLeft > 1 ? 's' : '') + ' — play cards, then DRAW' : 'Play cards if you want, then DRAW to end your turn') + '</div></div>'
+          (v.pending && v.pending.instant ? 'Plan your move — you can play when the Đéo! timer ends' : v.again ? 'You still owe ' + v.turnsLeft + ' more turn' + (v.turnsLeft > 1 ? 's' : '') + ' — play cards, then DRAW' : 'Play cards if you want, then DRAW to end your turn') + '</div></div>'
         : '<div class="ph-turn" style="--pc:' + COLORS[v.turn] + '">' + av(v.turn, 'md') + '<div><div class="pt-big">' + esc(v.turn).toUpperCase() + '’S ' + (v.again ? 'EXTRA ' : '') + 'TURN' + (v.turnsLeft > 1 ? ' ×' + v.turnsLeft : '') + '</div><div class="pt-sub">' + (v.again ? 'Still owes more turns' : 'Next: ' + esc(v.next) + (v.dir < 0 ? ' · 🔄 reversed' : '')) + '</div></div></div>';
       h +=
         '<div class="ph-deck">' + deckLine(v) + '</div>' +
@@ -675,8 +716,8 @@
         const nopeErr = haveNope ? E.nopeBlocked(v.pending, me) : null;
         h += '<div class="ph-pending">' + describePending(v.pending) +
           (v.pending.nopes ? '<div class="nopes">✋×' + v.pending.nopes + ' — ' + (v.pending.nopes % 2 ? 'blocked' : 'going through') + '</div>' : '') +
-          bar(r, E.NOPE_MS) +
-          (haveNope ? (nopeErr ? '<div class="nope-ok">' + (v.pending.nopes ? '✓ ' : '') + esc(nopeErr) + '</div>' : '<button class="btn nope-btn" data-act="nope">✋ ĐÉO! (' + (v.pending.nopes ? 'block the block' : 'block') + ')</button>') : '') + '</div>';
+          instantLine(v.pending) + bar(r, E.NOPE_MS) +
+          (haveNope ? (nopeErr ? '<div class="nope-ok">' + (v.pending.nopes ? '✓ ' : '') + esc(nopeErr) + '</div>' : '<button class="btn nope-btn" data-act="nope">✋ ĐÉO! (' + (v.pending.nopes ? (v.pending.instant ? 'bring it back' : 'block the block') : (v.pending.instant ? 'undo it' : 'block')) + ')</button>') : '') + '</div>';
       } else if (v.prompt) h += '<div class="ph-pending">' + describePrompt(v.prompt) + '</div>';
       h += '</section>';
 
@@ -775,8 +816,25 @@
       const v = view, me = v.me;
       const pr = v.prompt;
       // forced prompts from the game come first
+      if (v.phase === 'play' && pr && pr.kind === 'arrange' && pr.from === me) {
+        const byId = {}; v.hand.forEach(c => { byId[c.id] = c; });
+        if (arrangeOrder.length !== v.hand.length || arrangeOrder.some(id => !byId[id])) arrangeOrder = v.hand.map(c => c.id);
+        return wrapModal('🫳 ' + esc(pr.to) + ' will pick one of your cards', '<p>Like at a real table: put your cards in any order — shuffle, or move your Xô Nước somewhere sneaky. <b>' + esc(pr.to) + ' only sees the backs.</b></p>' +
+          '<div class="alter-list arrange-list">' + arrangeOrder.map((id, i) => '<div class="alter-row"><span class="alter-n">#' + (i + 1) + '</span>' + C.card(byId[id].t, { cls: 'alter-card', noDesc: true }) +
+            '<div class="alter-btns"><button class="btn ghost sm" data-act="arr-move" data-i="' + i + '" data-d="-1"' + (i ? '' : ' disabled') + '>▲</button>' +
+            '<button class="btn ghost sm" data-act="arr-move" data-i="' + i + '" data-d="1"' + (i < arrangeOrder.length - 1 ? '' : ' disabled') + '>▼</button></div></div>').join('') +
+          '</div><div class="ab-row"><button class="btn ghost" data-act="arr-shuffle">🔀 Xào</button><button class="btn big" data-act="arr-done">✋ Hold them out</button></div>', false);
+      }
+      if (v.phase === 'play' && pr && pr.kind === 'pick' && pr.to === me) {
+        return wrapModal('🫳 Pick a card from ' + esc(pr.from), '<p>' + (pr.lifted == null ? 'Tap a card to pull it up.' : 'Tap it again to <b>take it</b> — or tap another card to change your mind.') + '</p>' +
+          pickFan(pr.n, pr.lifted, { click: true, big: true }), false);
+      }
+      if (v.phase === 'play' && pr && pr.kind === 'pick' && pr.from === me) {
+        return wrapModal('😬 ' + esc(pr.to) + ' is picking one of your cards', '<p>' + (pr.lifted == null ? 'They’re deciding…' : 'They’re reaching for your <b>' + ordinal(pr.lifted + 1) + '</b> card…') + '</p>' +
+          pickFan(v.hand.length, pr.lifted, { cards: v.hand, big: true }), false);
+      }
       if (v.phase === 'play' && pr && pr.kind === 'favor' && pr.from === me) {
-        return wrapModal('🧧 ' + esc(pr.to) + ' played Lì Xì on you', '<p>Pick a card to give them:</p><div class="modal-hand">' +
+        return wrapModal('🧧 ' + esc(pr.to) + ' played Lì Xì on you', '<p>You <b>choose</b> which card to give them:</p><div class="modal-hand">' +
           v.hand.map(c => C.card(c.t, { attrs: ' data-act="give" data-id="' + c.id + '"', cls: 'pick' })).join('') + '</div>', false);
       }
       if (v.phase === 'play' && pr && pr.kind === 'defuse' && pr.player === me) {

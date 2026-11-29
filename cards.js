@@ -172,7 +172,7 @@
     saurieng: { sub: 'Durian · Combo', color: '#55a630', combo: true },
     mega:     { sub: 'Mega Firecracker · Expansion', color: '#7209b7', exp: true, desc: '1st draw: put it back FACE-UP anywhere (everyone sees). Draw it face-up = out. No Xô Nước saves you!' },
     reverse:  { sub: 'U-Turn · Reverse', color: '#d6336c', exp: true, desc: 'Reverse the turn order and end your turn without drawing.' },
-    bottom:   { sub: 'Scrape the Pot · Draw from the Bottom', color: '#2a9d8f', exp: true, desc: 'End your turn by drawing from the BOTTOM of the deck.' },
+    bottom:   { sub: 'Scrape the Bottom · Draw from the Bottom', color: '#2a9d8f', exp: true, desc: 'End your turn by drawing from the BOTTOM of the deck.' },
     nuocmam:  { sub: 'Fish Sauce · Wild Combo', color: '#b5651d', exp: true, desc: 'Counts as ANY food card in a pair or three-of-a-kind. No power alone.' },
     alter:    { sub: 'Change Fate · Alter the Future', color: '#9d4edd', exp: true, desc: 'Look at the top 3 cards and put them back in any order you like.' },
     targeted: { sub: 'Ambush · Targeted Attack', color: '#e63946', exp: true, desc: 'End your turn without drawing. Pick ANY player — they take 2 turns.' }

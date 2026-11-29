@@ -353,3 +353,24 @@ body.phone-body { overflow-x: hidden; }
 .ph-out .out-place { display: inline-block; background: var(--panel); border: 1px solid var(--line); border-radius: 99px; padding: .2em 1em; margin-bottom: 8px; }
 .ph-out .out-place b { color: var(--gold); }
 body.out .ph-status .ph-turn { opacity: .75; }
+
+/* instant cards + face-down picking */
+.instant { margin-top: 6px; font-weight: 700; color: #b7f5c5; }
+.instant.undone { color: #ffb3b3; }
+.pick-fan { display: flex; justify-content: center; padding: 26px 8px 6px; margin: 4px 0; }
+.pick-fan .pf { width: 54px; margin-left: -18px; transition: transform .18s ease; transform: rotate(calc((var(--i) - (var(--n) - 1) / 2) * 5deg)); transform-origin: 50% 120%; cursor: default; }
+.pick-fan .pf:first-child { margin-left: 0; }
+.pick-fan .pf[data-act] { cursor: pointer; }
+.pick-fan .pf .card { width: 100%; font-size: 6px; }
+.pick-fan .pf.up { transform: rotate(calc((var(--i) - (var(--n) - 1) / 2) * 5deg)) translateY(-22px) scale(1.12); z-index: 2; filter: drop-shadow(0 0 10px var(--gold)); }
+.pick-fan.big .pf { width: 72px; margin-left: -22px; }
+.pick-fan.big .pf:first-child { margin-left: 0; }
+.tv .pick-fan.big .pf { width: min(4.2vw, 7vh); margin-left: calc(min(4.2vw, 7vh) * -0.3); }
+.tv .center.compact { gap: .4em; }
+.tv .center.compact .turnline { font-size: .75em; }
+.tv .center.compact .nextup, .tv .center.compact .mega-warn { display: none; }
+.tv .center.compact .pending { font-size: 1.05em; padding: .5em .9em; }
+.tv .center.compact .pick-fan { padding-top: 20px; }
+.arranging .pf { animation: arr-wiggle .6s ease-in-out infinite alternate; animation-delay: calc(var(--i) * .08s); }
+@keyframes arr-wiggle { to { transform: translateY(-6px) rotate(3deg); } }
+.arrange-list { max-height: 52vh; overflow-y: auto; }

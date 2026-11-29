@@ -14,6 +14,11 @@ Anyone presses **Start**. Each phone shows its own private hand.
 
 No accounts. The game runs on a small room server on Cloudflare (a Worker with one Durable Object per room code), so phones can join from any network: Wi-Fi, mobile data or VPN. Screens only watch, so they can be closed or reopened, and several can watch the same room. If a phone drops, reopening the link puts the player back in their seat. Rooms are forgotten a day after everyone leaves.
 
+## Feels like a real table
+- **Instant cards.** Trốn Tiết, Tấn Công, Úp Sọt, Quay Xe and Xào Bài work the moment they're played: the turn moves on straight away. The 4-second Đéo! window still runs, and a Đéo! rewinds the table to just before the card (a second Đéo! brings it back). The next player can plan during the window and moves when it ends. Cards that reveal something or move cards between players (Mở Quẻ, Đổi Vận, Vét Đáy, Lì Xì, food combos) still wait for the window first.
+- **Stealing with a pair is hands-on.** The victim arranges their hand face-down (shuffle, or hide the Xô Nước somewhere sneaky) and holds it out. The thief taps a card to pull it up (everyone sees which, on the TV too), and taps again to take it. They get exactly that card.
+- **Lì Xì:** the victim *chooses* which card to give. **Three of a kind:** you name a card; you get it only if they have it.
+
 ## Room server
 
 The server lives in `server/` and reuses `engine.js` as is.
@@ -42,7 +47,7 @@ The server lives in `server/` and reuses `engine.js` as is.
 | 🎆 Pháo Cụ *(Mega Firecracker)* | First draw: put it back **face-up** anywhere (everyone sees). Draw it face-up and you're out, no Xô Nước can save you |
 | 🫣 Úp Sọt *(Ambush)* | End your turn without drawing; any player you choose takes 2 turns |
 | 🔄 Quay Xe *(U-Turn)* | Reverse the turn order and end your turn |
-| ⬇️ Vét Cháy *(Scrape the Pot)* | End your turn by drawing from the bottom |
+| ⬇️ Vét Đáy *(Scrape the Bottom)* | End your turn by drawing from the bottom |
 | 🔮 Đổi Vận *(Change Fate)* | Look at the top 3 cards and rearrange them |
 | 🐟 Nước Mắm *(Fish Sauce)* | Wild: counts as any food card in a pair or three |
 

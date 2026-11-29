@@ -50,7 +50,7 @@ Accent colours match the card frames in the game.
 - **`targeted.png`: Úp Sọt (Ambush), red #E63946.** A sneaky ambush: a cartoon figure leaping out from behind a wall with a sack, about to "úp sọt" (bag) a startled player, comic and harmless.
 - **`skip.png`: Trốn Tiết (Skip Class), purple #8338EC.** A cheeky student in a white school shirt and red scarf climbing out of a classroom window with a backpack, grinning, a paper plane flying past.
 - **`reverse.png`: Quay Xe (U-Turn), pink #D6336C.** A cute scooter (xe máy) with a rider in a helmet pulling a tight U-turn, leaving a curved arrow-shaped motion trail.
-- **`bottom.png`: Vét Cháy (Scrape the Pot), teal #2A9D8F.** A rice pot tipped on its side, with a wooden spoon scraping the crispy golden burnt rice (cơm cháy) from the bottom; a playing card is hidden in the crispy layer.
+- **`bottom.png`: Vét Đáy (Scrape the Bottom), teal #2A9D8F.** A rice pot tipped on its side, with a wooden spoon scraping the crispy golden burnt rice (cơm cháy) from the bottom; a playing card is hidden in the crispy layer.
 
 ### Info cards
 - **`favor.png`: Lì Xì (Lucky Money), red #C1121F.** A red lucky-money envelope with an ornate gold pattern, slightly open, gold coins and blossoms tumbling out.

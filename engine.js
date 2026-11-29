@@ -14,10 +14,16 @@
     bomb: 'Pháo', defuse: 'Xô Nước', nope: 'Đéo!', attack: 'Tấn Công', skip: 'Trốn Tiết',
     favor: 'Lì Xì', shuffle: 'Xào Bài', future: 'Mở Quẻ',
     banhmi: 'Bánh Mì', pho: 'Phở', trasua: 'Trà Sữa', chagio: 'Chả Giò', saurieng: 'Sầu Riêng',
-    mega: 'Pháo Cụ', reverse: 'Quay Xe', bottom: 'Vét Cháy', nuocmam: 'Nước Mắm', alter: 'Đổi Vận', targeted: 'Úp Sọt'
+    mega: 'Pháo Cụ', reverse: 'Quay Xe', bottom: 'Vét Đáy', nuocmam: 'Nước Mắm', alter: 'Đổi Vận', targeted: 'Úp Sọt'
   };
   const NOPE_MS = 4000;     // window for anyone to play Đéo!
-  const PROMPT_MS = 30000;  // favor / defuse / alter auto-resolve if a player stalls
+  const PROMPT_MS = 30000;
+  // Cards that take effect straight away. The Đéo! window still runs, and a Đéo! rewinds the table to
+  // just before the card. Everything that reveals a card or moves cards between players waits instead.
+  const INSTANT = ['skip', 'attack', 'targeted', 'reverse', 'shuffle'];
+  const TABLE = ['players', 'deck', 'discard', 'turn', 'turnsLeft', 'again', 'dir'];
+  const snap = s => JSON.parse(JSON.stringify(TABLE.reduce((o, k) => (o[k] = s[k], o), {})));
+  const restore = (s, t) => { const c = JSON.parse(JSON.stringify(t)); TABLE.forEach(k => { s[k] = c[k]; }); };  // favor / defuse / alter auto-resolve if a player stalls
 
   const rnd = n => Math.floor(Math.random() * n);
   function shuffle(a) {
@@ -203,15 +209,20 @@
       case 'give': return give(s, p, msg);
       case 'defuse': return hide(s, p, msg);
       case 'alter': return alter(s, p, msg);
+      case 'present': return present(s, p, msg);
+      case 'lift': return lift(s, p, msg);
+      case 'take': return take(s, p, msg);
       default: return 'Unknown action';
     }
   }
 
   function busy(s) {
-    if (s.pending) return 'Wait — an action is resolving';
+    if (s.pending) return s.pending.instant ? 'Wait a moment — players can still Đéo! that' : 'Wait — an action is resolving';
     const pr = s.prompt;
     if (pr) {
-      if (pr.kind === 'favor') return 'Waiting for ' + pr.from + ' to give a card';
+      if (pr.kind === 'favor') return 'Waiting for ' + pr.from + ' to choose a card to give';
+      if (pr.kind === 'arrange') return 'Waiting for ' + pr.from + ' to arrange their hand';
+      if (pr.kind === 'pick') return 'Waiting for ' + pr.to + ' to pick a card';
       if (pr.kind === 'alter') return 'Waiting for ' + pr.player + ' to change the future';
       return 'Waiting for ' + pr.player + ' to put the ' + (pr.kind === 'mega' ? 'Pháo Cụ' : 'Pháo') + ' back';
     }
@@ -275,6 +286,15 @@
     else line = p.name + ' plays ' + LABEL[t];
     log(s, line);
     ev(s, { type: 'play', by: p.name, card: t, count: cards.length, kind, target });
+    if (INSTANT.indexOf(kind) >= 0) {
+      const pd = s.pending;
+      pd.instant = true;
+      pd.before = snap(s);          // the table with the card played but not yet working
+      s.pending = null;
+      effect(s, pd, now);           // it works straight away…
+      s.pending = pd;
+      pd.after = snap(s);           // …and a Đéo! can flip between these two
+    }
     return null;
   }
 
@@ -290,6 +310,24 @@
     s.pending.deadline = now + NOPE_MS;
     log(s, '✋ ' + p.name + ' plays Đéo!' + (s.pending.nopes > 1 ? ' (blocking the block!)' : ''));
     ev(s, { type: 'nope', by: p.name, nopes: s.pending.nopes });
+    const pd = s.pending;
+    if (pd.instant) {
+      // the Đéo! card is spent in both versions of the table, then flip to the right one
+      [pd.before, pd.after].forEach(t => {
+        const q = t.players.find(x => x.name === p.name);
+        q.hand = q.hand.filter(x => x.id !== c.id);
+        t.discard.push(c);
+      });
+      const blocked = pd.nopes % 2 === 1;
+      restore(s, blocked ? pd.before : pd.after);
+      if (blocked) {
+        log(s, '🚫 ' + pd.by + "'s " + LABEL[pd.card] + ' is undone — back to ' + cur(s).name);
+        ev(s, { type: 'blocked', by: pd.by, card: pd.card });
+      } else {
+        log(s, '↩️ The block was blocked — ' + LABEL[pd.card] + ' works again');
+      }
+      ev(s, { type: 'turn', who: cur(s).name, turns: s.turnsLeft, again: !!s.again });
+    }
     return null;
   }
 
@@ -308,7 +346,7 @@
     return null;
   }
 
-  /* Shared by a normal draw (top) and Vét Cháy. */
+  /* Shared by a normal draw (top) and Vét Đáy. */
   function drawCard(s, p, c, now, fromBottom) {
     const where = fromBottom ? ' from the bottom' : '';
     if (c.t === 'mega') {
@@ -379,6 +417,46 @@
     return null;
   }
 
+  /* Steal step 1: the victim puts their hand in the order they want, face-down. */
+  function present(s, p, msg) {
+    const pr = s.prompt;
+    if (!pr || pr.kind !== 'arrange' || pr.from !== p.name) return 'Nobody is picking from you';
+    const ids = msg.order || [];
+    const order = ids.map(id => p.hand.find(c => c.id === id));
+    if (order.length !== p.hand.length || order.some(c => !c) || new Set(order).size !== order.length) return 'Put all your cards in order';
+    p.hand = order;
+    s.prompt = { kind: 'pick', from: p.name, to: pr.to, lifted: null, deadline: pr.deadline };
+    log(s, '🃏 ' + p.name + ' holds out ' + order.length + ' cards — ' + pr.to + ', pick one!');
+    ev(s, { type: 'present', from: p.name, to: pr.to, n: order.length });
+    return null;
+  }
+  /* Steal step 2: the thief pulls a card up (everyone sees which)… */
+  function lift(s, p, msg) {
+    const pr = s.prompt;
+    if (!pr || pr.kind !== 'pick' || pr.to !== p.name) return 'You are not picking';
+    const n = byName(s, pr.from).hand.length, i = msg.i | 0;
+    if (i < 0 || i >= n) return 'Pick one of the cards';
+    pr.lifted = i;
+    return null;
+  }
+  /* …step 3: and takes it. Only the card already pulled up can be taken. */
+  function take(s, p, msg) {
+    const pr = s.prompt;
+    if (!pr || pr.kind !== 'pick' || pr.to !== p.name) return 'You are not picking';
+    const i = msg.i | 0;
+    if (pr.lifted !== i) return 'Pull the card up first';
+    const from = byName(s, pr.from);
+    const c = from.hand.splice(i, 1)[0];
+    if (!c) return 'That card is gone';
+    p.hand.push(c);
+    s.prompt = null;
+    log(s, '🫳 ' + p.name + ' takes the ' + ord(i + 1) + ' card from ' + from.name);
+    ev(s, { type: 'steal', by: p.name, from: from.name, hit: true, i });
+    notify(s, p, { kind: 'got', text: 'You took from ' + from.name, cards: [c.t] });
+    notify(s, from, { kind: 'lost', text: p.name + ' took your', cards: [c.t] });
+    return null;
+  }
+
   function give(s, p, msg) {
     const pr = s.prompt;
     if (!pr || pr.kind !== 'favor' || pr.from !== p.name) return 'Nobody asked you for a card';
@@ -402,13 +480,18 @@
   function resolve(s, now) {
     const pd = s.pending;
     s.pending = null;
-    const p = byName(s, pd.by);
+    if (pd.instant) return; // already in effect (or already undone by a Đéo!)
     if (pd.nopes % 2 === 1) {
       log(s, '🚫 ' + pd.by + "'s " + (pd.count > 1 ? 'combo' : LABEL[pd.card]) + ' was blocked!');
       ev(s, { type: 'blocked', by: pd.by, card: pd.card });
       return;
     }
     if (pd.nopes > 0) log(s, '↩️ The block was blocked — it goes through!');
+    effect(s, pd, now);
+  }
+
+  function effect(s, pd, now) {
+    const p = byName(s, pd.by);
     const tp = pd.target ? byName(s, pd.target) : null;
     switch (pd.kind) {
       case 'attack': {
@@ -425,7 +508,7 @@
         break;
       }
       case 'skip':
-        log(s, '😴 ' + pd.by + ' takes a nap — turn ends without drawing');
+        log(s, '🎒 ' + pd.by + ' skips class — turn ends without drawing');
         endTurn(s);
         break;
       case 'reverse':
@@ -457,17 +540,20 @@
       case 'favor':
         if (tp && tp.alive && tp.hand.length) {
           s.prompt = { kind: 'favor', from: tp.name, to: pd.by, deadline: now + PROMPT_MS };
-          log(s, tp.name + ' must give ' + pd.by + ' a card…');
+          log(s, '🧧 ' + tp.name + ' chooses a card to give ' + pd.by + '…');
         }
         break;
       case 'pair':
         if (tp && tp.alive && tp.hand.length) {
-          const c = tp.hand.splice(rnd(tp.hand.length), 1)[0];
-          p.hand.push(c);
-          log(s, '🫳 ' + pd.by + ' steals a random card from ' + tp.name);
-          ev(s, { type: 'steal', by: pd.by, from: tp.name, hit: true });
-          notify(s, p, { kind: 'got', text: 'You stole from ' + tp.name, cards: [c.t] });
-          notify(s, tp, { kind: 'lost', text: pd.by + ' stole your', cards: [c.t] });
+          // Like at a real table: the victim arranges their hand face-down, then the thief picks one.
+          if (tp.hand.length > 1) {
+            s.prompt = { kind: 'arrange', from: tp.name, to: pd.by, deadline: now + PROMPT_MS };
+            log(s, '🫳 ' + tp.name + ' arranges their hand face-down — then ' + pd.by + ' picks one');
+            ev(s, { type: 'arrange', from: tp.name, to: pd.by });
+          } else {
+            s.prompt = { kind: 'pick', from: tp.name, to: pd.by, lifted: null, deadline: now + PROMPT_MS };
+            log(s, '🫳 ' + pd.by + ' picks ' + tp.name + '’s last card…');
+          }
         }
         break;
       case 'triple':
@@ -500,6 +586,14 @@
         const from = byName(s, pr.from);
         if (from.hand.length) { log(s, '⏰ ' + from.name + ' took too long — a random card is given'); transferFavor(s, from, from.hand[rnd(from.hand.length)]); }
         else s.prompt = null;
+      } else if (pr.kind === 'arrange') {
+        log(s, '⏰ ' + pr.from + ' took too long — their hand is held out as it is');
+        present(s, byName(s, pr.from), { order: byName(s, pr.from).hand.map(c => c.id) });
+      } else if (pr.kind === 'pick') {
+        const n = byName(s, pr.from).hand.length;
+        if (pr.lifted == null) pr.lifted = rnd(n);
+        log(s, '⏰ ' + pr.to + ' took too long — the card they reached for is taken');
+        take(s, byName(s, pr.to), { i: pr.lifted });
       } else if (pr.kind === 'alter') {
         log(s, '⏰ ' + pr.player + ' took too long — the future stays as it is');
         s.prompt = null;
@@ -516,6 +610,7 @@
   function kick(s, name) {
     const p = byName(s, name);
     if (s.phase !== 'play' || !p || !p.alive) return 'Cannot remove';
+    if (s.pending && s.pending.instant) s.pending = null; // keep the table as it is now
     let bombGone = false;
     if (s.prompt && (s.prompt.from === name || s.prompt.to === name || s.prompt.player === name)) {
       if (s.prompt.bomb) { s.discard.push(s.prompt.bomb); bombGone = true; }
@@ -551,8 +646,9 @@
       bombs, lethal: bombs + (megaIn ? 1 : 0),
       megaPos, megaIn,
       discard: s.discard.slice(-5).map(c => c.t),
-      pending: pd && { by: pd.by, kind: pd.kind, card: pd.card, count: pd.count, target: pd.target, named: (name === pd.by || name === pd.target) ? pd.named : null, nopes: pd.nopes, nopers: pd.nopers, ms: Math.max(0, pd.deadline - now) },
-      prompt: pr && { kind: pr.kind, from: pr.from, to: pr.to, player: pr.player, ms: Math.max(0, pr.deadline - now) },
+      pending: pd && { by: pd.by, kind: pd.kind, card: pd.card, count: pd.count, target: pd.target, named: (name === pd.by || name === pd.target) ? pd.named : null, nopes: pd.nopes, nopers: pd.nopers, instant: !!pd.instant, ms: Math.max(0, pd.deadline - now) },
+      prompt: pr && { kind: pr.kind, from: pr.from, to: pr.to, player: pr.player, lifted: pr.lifted == null ? null : pr.lifted,
+        n: pr.kind === 'pick' || pr.kind === 'arrange' ? byName(s, pr.from).hand.length : null, ms: Math.max(0, pr.deadline - now) },
       alterCards: pr && pr.kind === 'alter' && pr.player === name ? s.deck.slice(0, 3).map(c => ({ id: c.id, t: c.t })) : null,
       log: s.log.slice(-30), events: s.events.slice(), winner: s.winner,
       inGame: !!me,

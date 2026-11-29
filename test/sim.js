@@ -30,6 +30,12 @@ for (let g = 0; g < 4000; g++) {
         else if (pr.kind === 'alter') {
           const v = E.view(s, pr.player, now);
           E.act(s, pr.player, { type: 'alter', order: v.alterCards.map(c => c.id).reverse() }, now);
+        } else if (pr.kind === 'arrange') {
+          const f = s.players.find(p => p.name === pr.from);
+          E.act(s, f.name, { type: 'present', order: f.hand.map(c => c.id).reverse() }, now);
+        } else if (pr.kind === 'pick') {
+          const n = s.players.find(p => p.name === pr.from).hand.length, i = Math.floor(Math.random() * n);
+          E.act(s, pr.to, { type: 'lift', i }, now); E.act(s, pr.to, { type: 'take', i }, now);
         } else { const f = s.players.find(p => p.name === pr.from); E.act(s, f.name, { type: 'give', id: f.hand[0].id }, now); }
       }
       now += 1000; E.tick(s, now);
@@ -125,4 +131,46 @@ console.log('OK first draw is fair for 2–6 players, base and expansion');
   if (s.players.map(p => p.name).join() !== 'Huy,Thu,Nam,Ut') throw 'game uses seating';
   if (E.seat(s, 'Huy', 1) === null) throw 'no seat changes mid-game';
   console.log('OK seating order and opt-in expansion');
+})();
+
+// Instant cards: Trốn Tiết passes the turn at once; Đéo! rewinds it; a second Đéo! re-applies it.
+(function () {
+  const s = E.newRoom(); ['Huy', 'Nam', 'Mit'].forEach((n, i) => E.claim(s, 'c' + i, n)); E.start(s);
+  s.turn = 0; const huy = s.players[0], nam = s.players[1], mit = s.players[2];
+  huy.hand.push({ id: 901, t: 'skip' }); nam.hand.push({ id: 902, t: 'nope' }); mit.hand.push({ id: 903, t: 'nope' });
+  const total = () => s.deck.length + s.discard.length + s.players.reduce((a, p) => a + p.hand.length, 0);
+  const t0 = total();
+  E.act(s, 'Huy', { type: 'play', ids: [901] }, 0);
+  if (s.players[s.turn].name !== 'Nam') throw 'skip should pass the turn at once';
+  if (E.act(s, 'Nam', { type: 'draw' }, 100) === null) throw 'next player must wait for the Đéo! window';
+  E.act(s, 'Nam', { type: 'nope' }, 1000);
+  if (s.players[s.turn].name !== 'Huy' || nam.hand !== s.players[1].hand && s.players[1].hand.some(c => c.id === 902)) throw 'Đéo! should rewind to Huy and spend the card';
+  if (s.players[1].hand.some(c => c.id === 902)) throw 'nope card not spent';
+  E.act(s, 'Mit', { type: 'nope' }, 2000);
+  if (s.players[s.turn].name !== 'Nam') throw 'second Đéo! re-applies the skip';
+  if (total() !== t0) throw 'cards lost in rewind ' + total() + ' vs ' + t0;
+  E.tick(s, 2000 + E.NOPE_MS + 1);
+  if (s.pending) throw 'window should close';
+  if (E.act(s, 'Nam', { type: 'draw' }, 9000) !== null) throw 'Nam can play once the window closes';
+  console.log('OK instant cards: pass at once, Đéo! rewinds, double Đéo! re-applies');
+})();
+
+// Physical steal: the victim arranges, the thief lifts then takes exactly that card.
+(function () {
+  const s = E.newRoom(); ['Huy', 'Nam'].forEach((n, i) => E.claim(s, 'c' + i, n)); E.start(s);
+  s.turn = 0; const huy = s.players[0], nam = s.players[1];
+  huy.hand.push({ id: 911, t: 'pho' }, { id: 912, t: 'pho' });
+  E.act(s, 'Huy', { type: 'play', ids: [911, 912], target: 'Nam' }, 0);
+  E.tick(s, E.NOPE_MS + 1);
+  if (!s.prompt || s.prompt.kind !== 'arrange' || s.prompt.from !== 'Nam') throw 'victim should arrange';
+  const bucket = nam.hand.find(c => c.t === 'defuse');
+  const order = nam.hand.filter(c => c !== bucket).map(c => c.id); order.splice(1, 0, bucket.id);
+  if (E.act(s, 'Nam', { type: 'present', order }, 10) !== null) throw 'present';
+  if (s.prompt.kind !== 'pick') throw 'thief should pick';
+  if (E.act(s, 'Huy', { type: 'take', i: 1 }, 20) === null) throw 'must lift before taking';
+  E.act(s, 'Huy', { type: 'lift', i: 0 }, 20); E.act(s, 'Huy', { type: 'lift', i: 1 }, 30);
+  if (E.view(s, null, 30).prompt.lifted !== 1) throw 'everyone sees the lifted card';
+  E.act(s, 'Huy', { type: 'take', i: 1 }, 40);
+  if (!huy.hand.includes(bucket) || nam.hand.includes(bucket)) throw 'thief should get exactly the 2nd card (the bucket)';
+  console.log('OK physical steal: arrange → lift → take the exact card');
 })();
