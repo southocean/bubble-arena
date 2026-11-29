@@ -159,7 +159,7 @@
   const DEFS = {
     bomb:     { sub: 'Firecracker', color: '#d90429', desc: "Draw this and you EXPLODE — you're out! Unless you have a Xô Nước (water bucket)." },
     defuse:   { sub: 'Water Bucket · Defuse', color: '#3a86ff', desc: 'Saves you from a Pháo you drew. Then secretly hide it back in the deck.' },
-    nope:     { sub: 'Nope · Block', color: '#e63946', desc: 'Block any action (not Pháo or Xô Nước). Play it anytime — even on another Không!' },
+    nope:     { sub: 'Nope · Block', color: '#e63946', desc: 'Block any action (not Pháo or Xô Nước). Play it anytime — even on another Đéo!' },
     attack:   { sub: 'Attack', color: '#fb8500', desc: 'End your turn without drawing. The next player must take 2 turns.' },
     skip:     { sub: 'Skip Class · Skip', color: '#8338ec', desc: 'End your turn without drawing a card.' },
     favor:    { sub: 'Lucky Money · Favor', color: '#c1121f', desc: 'Pick a player. They must give you a card of their choice.' },

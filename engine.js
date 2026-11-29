@@ -11,12 +11,12 @@
   const ACTIONS = ['attack', 'skip', 'favor', 'shuffle', 'future', 'reverse', 'bottom', 'alter', 'targeted'];
   const ALL = ['bomb', 'defuse', 'nope', 'attack', 'skip', 'favor', 'shuffle', 'future'].concat(CATS, EXP);
   const LABEL = {
-    bomb: 'Pháo', defuse: 'Xô Nước', nope: 'Không!', attack: 'Tấn Công', skip: 'Trốn Tiết',
+    bomb: 'Pháo', defuse: 'Xô Nước', nope: 'Đéo!', attack: 'Tấn Công', skip: 'Trốn Tiết',
     favor: 'Lì Xì', shuffle: 'Xào Bài', future: 'Mở Quẻ',
     banhmi: 'Bánh Mì', pho: 'Phở', trasua: 'Trà Sữa', chagio: 'Chả Giò', saurieng: 'Sầu Riêng',
     mega: 'Pháo Cụ', reverse: 'Quay Xe', bottom: 'Vét Cháy', nuocmam: 'Nước Mắm', alter: 'Đổi Vận', targeted: 'Úp Sọt'
   };
-  const NOPE_MS = 4000;     // window for anyone to play Không!
+  const NOPE_MS = 4000;     // window for anyone to play Đéo!
   const PROMPT_MS = 30000;  // favor / defuse / alter auto-resolve if a player stalls
 
   const rnd = n => Math.floor(Math.random() * n);
@@ -240,7 +240,7 @@
     if (cards.length === 1) {
       t = cards[0].t;
       if (ACTIONS.indexOf(t) < 0) {
-        if (t === 'nope') return 'Không! is played when someone else acts';
+        if (t === 'nope') return 'Đéo! is played when someone else acts';
         if (t === 'defuse') return 'The Xô Nước is used automatically when you draw a Pháo';
         return LABEL[t] + ' has no power alone — play 2 or 3 matching';
       }
@@ -282,21 +282,21 @@
     if (!s.pending) return 'Nothing to block right now';
     const err = nopeBlocked(s.pending, p.name); if (err) return err;
     const c = p.hand.find(x => x.id === msg.id && x.t === 'nope') || p.hand.find(x => x.t === 'nope');
-    if (!c) return 'You have no Không! card';
+    if (!c) return 'You have no Đéo! card';
     p.hand = p.hand.filter(x => x !== c);
     s.discard.push(c);
     s.pending.nopes++;
     s.pending.nopers.push(p.name);
     s.pending.deadline = now + NOPE_MS;
-    log(s, '✋ ' + p.name + ' plays Không!' + (s.pending.nopes > 1 ? ' (blocking the block!)' : ''));
+    log(s, '✋ ' + p.name + ' plays Đéo!' + (s.pending.nopes > 1 ? ' (blocking the block!)' : ''));
     ev(s, { type: 'nope', by: p.name, nopes: s.pending.nopes });
     return null;
   }
 
-  /* You can't block your own card, and you can't block your own Không! (it's already working for you). */
+  /* You can't block your own card, and you can't block your own Đéo! (it's already working for you). */
   function nopeBlocked(pd, name) {
     const last = pd.nopers.length ? pd.nopers[pd.nopers.length - 1] : pd.by;
-    if (last === name) return pd.nopes ? 'Your Không! is already blocking it' : "You can't block your own card";
+    if (last === name) return pd.nopes ? 'Your Đéo! is already blocking it' : "You can't block your own card";
     return null;
   }
 

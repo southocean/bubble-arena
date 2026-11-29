@@ -43,7 +43,7 @@ Accent colours match the card frames in the game.
 
 ### Saves and blocks
 - **`defuse.png`: Xô Nước (Water Bucket), blue #3A86FF.** A blue tin bucket mid-splash, pouring water onto a fizzling firecracker that lets out a puff of steam and a relieved little sigh.
-- **`nope.png`: Không! (Nope), red #E63946.** A fierce Vietnamese auntie in a nón lá (conical hat), arm out, palm up in a big "STOP!" gesture, with a determined face. Comic motion lines.
+- **`nope.png`: Đéo! (Nope, "hell no!"), red #E63946.** A fierce Vietnamese auntie in a nón lá (conical hat) with an outraged "absolutely not!" face, swinging a dép tổ ong (honeycomb plastic sandal) to swat an incoming playing card out of the air. Comic motion lines and a little impact burst; funny, not violent.
 
 ### Turn cards
 - **`attack.png`: Tấn Công (Attack), orange #FB8500.** A cheeky cartoon character mid-throw, lobbing a lit, sizzling firecracker off to the right like a battle charge, with a war-cry face and bold swoosh lines.

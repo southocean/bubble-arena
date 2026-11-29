@@ -146,7 +146,7 @@
       '<li>On your turn, play as many cards as you like — or none.</li>' +
       '<li>End your turn by <b>drawing</b> a card from the deck.</li>' +
       '<li>Draw a <b>Pháo</b> 🧨 without a <b>Xô Nước</b> → you explode and you’re out.</li>' +
-      '<li>Anyone can shout <b>Không!</b> to block an action within a few seconds.</li>' +
+      '<li>Anyone can shout <b>Đéo!</b> to block an action within a few seconds.</li>' +
       '<li>Last player standing wins! 🏆</li></ol>';
   }
   function guideHTML(list) {
@@ -260,7 +260,7 @@
       renderTV(lastV);
     }, st => { netStatus = st; renderStatus(); });
 
-    // countdown ticks during the Không! window
+    // countdown ticks during the Đéo! window
     setInterval(() => {
       const v = lastV;
       if (!v || !v.pending) { lastTickSec = -1; return; }
@@ -382,7 +382,7 @@
           status += '<div class="pending"><div>' + describePending(v.pending) + '</div>' +
             (v.pending.nopes ? '<div class="nopes">' + v.pending.nopers.map(n => '<span class="stamp">✋ ' + esc(n) + '</span>').join('') +
               '<em>' + (v.pending.nopes % 2 ? 'Currently BLOCKED' : 'Block was blocked — going through') + '</em></div>' : '') +
-            '<div class="hint">Anyone with <b>Không!</b> can block it…</div>' + bar(v.pending.ms, E.NOPE_MS) + '</div>';
+            '<div class="hint">Anyone with <b>Đéo!</b> can block it…</div>' + bar(v.pending.ms, E.NOPE_MS) + '</div>';
         } else if (v.prompt) status += '<div class="pending">' + describePrompt(v.prompt) + bar(v.prompt.ms, 30000) + '</div>';
         else status += '<div class="hint big">Play cards… or draw to end the turn.</div>';
         center = status;
@@ -422,7 +422,7 @@
           html = '<div class="fx-cards">' + Array.from({ length: e.count }, () => C.card(e.card, { cls: 'fx-card' })).join('') + '</div>' +
             '<div class="fx-cap">' + av(e.by, 'md') + ' ' + esc(e.by) + (e.target ? ' → ' + esc(e.target) : '') + (e.kind === 'triple' ? ' (secret card 🤐)' : '') + '</div>';
           sfx('flick'); if (e.count === 1 && PLAY_SFX[e.card] && PLAY_SFX[e.card] !== 'flick') setTimeout(() => sfx(PLAY_SFX[e.card]), 120); break;
-        case 'nope': html = '<div class="fx-stamp">KHÔNG!</div><div class="fx-cap">' + esc(e.by) + (e.nopes > 1 ? ' blocks the block!' : ' blocks it!') + '</div>'; sfx('nope'); break;
+        case 'nope': html = '<div class="fx-stamp">ĐÉO!</div><div class="fx-cap">' + esc(e.by) + (e.nopes > 1 ? ' blocks the block!' : ' blocks it!') + '</div>'; sfx('nope'); break;
         case 'blocked': html = '<div class="fx-big">🚫 Blocked!</div>'; sfx('blocked'); break;
         case 'bomb':
           if (e.mega) { html = C.card('mega', { cls: 'fx-card shake' }) + '<div class="fx-cap">' + esc(e.by) + ' drew the face-up PHÁO CỤ!!</div>'; sfx('rocket'); break; }
@@ -492,7 +492,7 @@
         if (e.seq <= lastEvent) return;
         lastEvent = e.seq;
         if (e.type === 'explode') { toast((e.mega ? '🎆' : '💥') + ' <b>' + esc(e.by) + '</b> exploded!'); if (e.by === view.me) { buzz([300, 100, 300]); sfx(e.mega ? 'megaBoom' : 'explode', 0.5); } }
-        else if (e.type === 'nope' && e.by !== view.me) { toast('✋ <b>' + esc(e.by) + '</b> played Không!'); sfx('nope', 0.5); }
+        else if (e.type === 'nope' && e.by !== view.me) { toast('✋ <b>' + esc(e.by) + '</b> played Đéo!'); sfx('nope', 0.5); }
         else if (e.type === 'play' && e.by !== view.me && view.hand.some(c => c.t === 'nope') && view.inGame) { sfx('blip', 0.8); buzz(60); }
         else if (e.type === 'play' && e.target === view.me) { sfx(e.card === 'targeted' ? 'targeted' : 'favor', 0.6); buzz([80, 60, 80]); }
         else if (e.type === 'reverse') { toast('🔄 Turn order reversed!'); sfx('reverse', 0.5); }
@@ -520,7 +520,7 @@
       const t = cards[0].t;
       if (cards.length === 1) {
         if (E.ACTIONS.indexOf(t) >= 0) return { ok: true, kind: t, label: 'Play ' + L[t], needTarget: t === 'favor' || t === 'targeted', anyTarget: t === 'targeted' };
-        if (t === 'nope') return { ok: false, label: 'Không! is for blocking others' };
+        if (t === 'nope') return { ok: false, label: 'Đéo! is for blocking others' };
         if (t === 'defuse') return { ok: false, label: 'Xô Nước is used automatically' };
         if (t === E.WILD) return { ok: false, label: 'Pair Nước Mắm with a food card' };
         return { ok: false, label: 'Pick a matching 2nd card' };
@@ -676,7 +676,7 @@
         h += '<div class="ph-pending">' + describePending(v.pending) +
           (v.pending.nopes ? '<div class="nopes">✋×' + v.pending.nopes + ' — ' + (v.pending.nopes % 2 ? 'blocked' : 'going through') + '</div>' : '') +
           bar(r, E.NOPE_MS) +
-          (haveNope ? (nopeErr ? '<div class="nope-ok">' + (v.pending.nopes ? '✓ ' : '') + esc(nopeErr) + '</div>' : '<button class="btn nope-btn" data-act="nope">✋ KHÔNG! (' + (v.pending.nopes ? 'block the block' : 'block') + ')</button>') : '') + '</div>';
+          (haveNope ? (nopeErr ? '<div class="nope-ok">' + (v.pending.nopes ? '✓ ' : '') + esc(nopeErr) + '</div>' : '<button class="btn nope-btn" data-act="nope">✋ ĐÉO! (' + (v.pending.nopes ? 'block the block' : 'block') + ')</button>') : '') + '</div>';
       } else if (v.prompt) h += '<div class="ph-pending">' + describePrompt(v.prompt) + '</div>';
       h += '</section>';
 
@@ -735,7 +735,7 @@
       const solo = E.ACTIONS.indexOf(c.t) >= 0;
       const matches = hand.filter(x => x.t === c.t).length;
       let tip = '';
-      if (c.t === 'nope') tip = 'Use it when someone else plays a card — a big KHÔNG! button appears.';
+      if (c.t === 'nope') tip = 'Use it when someone else plays a card — a big ĐÉO! button appears.';
       else if (c.t === 'defuse') tip = 'Keep it! It’s used automatically if you draw a Pháo.';
       else if (c.t === E.WILD) tip = 'Wild! Select it together with any food card to make a pair or three.';
       else if (C.DEFS[c.t].combo) { const w = hand.filter(x => x.t === E.WILD).length; tip = matches + w >= 2 ? 'You have ' + matches + (w ? ' + ' + w + ' Nước Mắm' : '') + ' — select 2 or 3 to combo.' : 'You need a matching card (or Nước Mắm) to use this.'; }

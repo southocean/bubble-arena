@@ -28,7 +28,7 @@ The server lives in `server/` and reuses `engine.js` as is.
 |---|---|
 | 🧨 Pháo *(Firecracker)* | Draw it without a Xô Nước and you're out |
 | 🪣 Xô Nước *(Water Bucket)* | Saves you from a Pháo, then you secretly hide it back in the deck |
-| ✋ Không! *(Nope)* | Blocks any action (it can block another Không!) |
+| ✋ Đéo! *(Nope)* | Blocks any action (it can block another Đéo!) |
 | ⏩ Tấn Công *(Attack)* | End your turn without drawing; the next player takes 2 turns |
 | 🎒 Trốn Tiết *(Skip Class)* | End your turn without drawing |
 | 🧧 Lì Xì *(Lucky Money)* | A player of your choice must give you a card |
@@ -49,7 +49,7 @@ The server lives in `server/` and reuses `engine.js` as is.
 When the expansion is on, the TV's reference strip shows only the expansion cards. **Card guide** still shows everything.
 
 ## Sound
-Sound effects are synthesized in the browser, with no audio files. On the TV, click **🔊 Click to enable sound** once, because browsers block audio until you click. Phones play quieter cues: your turn, someone targeting you, a chance to Không!, and a card you drew. Each phone has a 🔊 toggle in its header.
+Sound effects are synthesized in the browser, with no audio files. On the TV, click **🔊 Click to enable sound** once, because browsers block audio until you click. Phones play quieter cues: your turn, someone targeting you, a chance to play Đéo!, and a card you drew. Each phone has a 🔊 toggle in its header.
 
 ## Dev
 Static files only. Run `python -m http.server 5190`. `node test/sim.js` plays 3,000 bot games against the engine.

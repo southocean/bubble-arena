@@ -60,7 +60,7 @@ export class Room extends DurableObject {
 
   async save() { await this.ctx.storage.put('state', this.S); }
 
-  // One alarm per object: the next game deadline (Không! window / stalled prompt),
+  // One alarm per object: the next game deadline (Đéo! window / stalled prompt),
   // or — when the room is empty — the clean-up time.
   async schedule(skip) {
     const S = this.S;
