@@ -206,7 +206,13 @@
   // Which cards are in a game with these packs switched on.
   const inGame = packs => BASE_ORDER.concat(packs && packs.mega ? EXP_ORDER : [], packs && packs.bua ? BUA_ORDER : []);
 
-  function art(t) { return '<svg viewBox="0 0 100 80" aria-hidden="true">' + ART[t] + '</svg>'; }
+  // Painted art (art/cards/*.webp, cut from the ChatGPT sheets by art/cut.py); the old SVGs are the fallback.
+  const PAINTED = ['bomb', 'mega', 'defuse', 'nope', 'charm', 'catomic', 'attack', 'targeted', 'skip', 'superskip', 'reverse', 'bottom',
+    'favor', 'shuffle', 'future', 'future5', 'alter', 'alter5', 'swap', 'garbage', 'mark', 'blind', 'nuocmam', 'banhmi',
+    'pho', 'trasua', 'chagio', 'saurieng', 'ghost'];
+  const V = '?v=1';
+  const img = t => '<img class="art-img" src="art/cards/' + t + '.webp' + V + '" alt="" draggable="false" loading="lazy">';
+  function art(t) { return PAINTED.indexOf(t) >= 0 ? img(t) : '<svg viewBox="0 0 100 80" aria-hidden="true">' + ART[t] + '</svg>'; }
 
   /* opts: id, sel, cls, noDesc */
   function card(t, opts) {
@@ -228,7 +234,7 @@
       '<path d="M50 15 V61 M36 19 Q28 38 36 57 M64 19 Q72 38 64 57" stroke="#ffc94a" stroke-width="1.5" fill="none" opacity=".5"/>' +
       '<text x="50" y="48" font-size="30" font-weight="900" text-anchor="middle" fill="#ffc94a" font-family="Arial">?</text>' +
       '<rect x="44" y="64" width="12" height="5" rx="2" fill="#ffc94a"/><path d="M47 69 V78 M50 69 V79 M53 69 V78" stroke="#ffc94a" stroke-width="1.5"/>';
-    return '<div class="card back ' + (cls || '') + '"><div class="bk"><svg viewBox="0 0 100 80">' + emblem + '</svg><b>PHÁO<br>PARTY</b></div></div>';
+    return '<div class="card back ' + (cls || '') + '"><div class="bk"><img class="bk-img" src="art/cards/back.webp' + V + '" alt="" draggable="false"><b>PHÁO<br>PARTY</b></div></div>';
   }
 
   /* Compact always-on reference for the TV (combo cards grouped into one tile). */
@@ -247,5 +253,5 @@
       combos.map(t => DEFS[t].name).join(' · '), 'Pair = steal a random card. Three = name the card you want.', '#bc6c25');
   }
 
-  window.Cards = { DEFS, ORDER, BASE_ORDER, EXP_ORDER, BUA_ORDER, inGame, art, card, back, reference };
+  window.Cards = { DEFS, ORDER, BASE_ORDER, EXP_ORDER, BUA_ORDER, inGame, art, img, card, back, reference };
 })();

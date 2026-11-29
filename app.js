@@ -273,7 +273,7 @@
     const last = lastRoom && typeof lastRoom === 'object' && Date.now() - lastRoom.t < 3 * 3600 * 1000 ? lastRoom.code : '';
     $app.innerHTML =
       '<div class="land">' +
-      '<div class="hero"><svg viewBox="0 0 100 80" class="hero-art">' + '<g>' + C.art('bomb').replace(/^<svg[^>]*>|<\/svg>$/g, '') + '</g></svg>' +
+      '<div class="hero"><div class="hero-art">' + C.art('bomb') + '</div>' +
       '<h1>Pháo Party</h1><p>The firecracker card game. Don’t be the one who goes 💥</p></div>' +
       '<div class="land-grid">' +
       '<div class="land-box"><h2>📱 Start a room</h2><p>No TV needed. Start it on your phone, then share the code — you play too.</p>' +
@@ -839,7 +839,7 @@
             '<div class="gp-grid">' + btn('peek', '🔮', 'Mở Quẻ', 'peek at the top card') + btn('bomb', '🧨', 'Gài Pháo', 'a Pháo to the top') +
             btn('shuffle', '🔀', 'Xào Bài', 'shuffle the deck') + btn('lixi', '🧧', 'Lì Xì từ cõi âm', g.foods ? 'gift a food card (public)' : 'no food in the discard yet') + '</div></div>';
         }
-        return h + '<div class="ph-out"><div class="out-boom">👻</div><h2>Bạn đã thành ma!</h2><p class="out-en">You’re out — now you haunt the table</p>' +
+        return h + '<div class="ph-out"><div class="out-boom">' + C.img('ghost') + '</div><h2>Bạn đã thành ma!</h2><p class="out-en">You’re out — now you haunt the table</p>' +
           '<div class="out-place">Finished <b>' + ordinal(mine.place || left + 1) + '</b> of ' + v.players.length + '</div>' + gh +
           '<p class="hint">' + left + ' player' + (left === 1 ? '' : 's') + ' still in. You’ll be back in the next round.</p></div>';
       }
