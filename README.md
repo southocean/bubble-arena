@@ -41,7 +41,7 @@ The server lives in `server/` and reuses `engine.js` as is.
 | 🔮 Mở Quẻ *(Fortune Teller)* | Peek at the top 3 cards |
 | 🥖 Bánh Mì · 🍜 Phở · 🧋 Trà Sữa · 🥢 Chả Giò · 🌵 Sầu Riêng | 2 matching cards steal a random card; 3 matching cards name the card you want |
 
-## Expansion cards (switch on/off in the lobby — on by default)
+## Gói Pháo Cụ 🎆 (optional pack — switch on in the lobby)
 | Card | Does |
 |---|---|
 | 🎆 Pháo Cụ *(Mega Firecracker)* | First draw: put it back **face-up** anywhere (everyone sees). Draw it face-up and you're out, no Xô Nước can save you |
@@ -51,10 +51,34 @@ The server lives in `server/` and reuses `engine.js` as is.
 | 🔮 Đổi Vận *(Change Fate)* | Look at the top 3 cards and rearrange them |
 | 🐟 Nước Mắm *(Fish Sauce)* | Wild: counts as any food card in a pair or three |
 
-When the expansion is on, the TV's reference strip shows only the expansion cards. **Card guide** still shows everything.
+## Gói Bùa Chú 🧿 (optional pack — our take on a "streaking" expansion; adds one extra Pháo)
+| Card | Does |
+|---|---|
+| 🧿 Bùa Hộ Mệnh *(Lucky Charm)* | Keep it: a Pháo you draw stays quietly in your hand. Lose the charm (stolen, given, thrown away) and that Pháo goes off |
+| 🏠 Pháo Lên Nóc *(All Pháo to the top)* | Every Pháo goes on top of the deck, the rest is shuffled; your turn ends |
+| 🏖️ Trốn Học Cả Tuần *(Super Skip)* | End your turn and cancel every turn you still owe |
+| 🔮 Mở Quẻ Lớn / 🌀 Đổi Vận Lớn | See / rearrange the top 5 |
+| 🔃 Đầu Đuôi *(Swap Top & Bottom)* | Swap the top and bottom cards |
+| 🗑️ Gom Rác *(Garbage Collection)* | Everyone throws a card of their choice into the deck, then it's shuffled |
+| 👁️ Chỉ Điểm *(Mark)* | One random card in a player's hand is shown to everyone until it leaves their hand |
+| 🙈 Bịt Mắt *(Blindfold)* | A player plays their next turn without seeing their cards |
+
+When a pack is on, the TV's reference strip shows that pack's cards. **Card guide** shows everything in the game.
+
+## Ghosts 👻
+Once you're out, you get four one-time powers (one per turn): peek at the top card, move a Pháo to the top, shuffle the deck — all secret, the table only sees "a ghost used a power" — and **Lì Xì từ cõi âm**, a public gift of a food card from the discard pile to a living player.
+
+## Profiles, history, trophies
+No sign-up: your phone remembers your name and a secret key, and joins rooms as you automatically. Every finished game is saved by the server (a second Durable Object, `Club`), which gives each profile stats, recent games, 15 trophies and a club leaderboard at `?me`. To use a profile on another device, open the "copy my link" link from `?me` there. Email sign-in can come later with a domain.
+
+## Tutorial
+`?tutorial` (or 🎓 on the TV / phone lobby) plays a self-running animated walkthrough with optional voice.
+
+## Any name
+Players can type any name (up to 8 players); Huy, Nam, Mit, Dau, Ut, Thu stay as quick picks.
 
 ## Sound
 Sound effects are synthesized in the browser, with no audio files. On the TV, click **🔊 Click to enable sound** once, because browsers block audio until you click. Phones play quieter cues: your turn, someone targeting you, a chance to play Đéo!, and a card you drew. Each phone has a 🔊 toggle in its header.
 
 ## Dev
-Static files only. Run `python -m http.server 5190`. `node test/sim.js` plays 3,000 bot games against the engine.
+Static files only. Run `python -m http.server 5190`. `node test/sim.js` plays 6,000 bot games (all packs, ghosts, 2–8 players) plus targeted rule tests.

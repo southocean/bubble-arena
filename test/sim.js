@@ -3,15 +3,18 @@
 const E = require('../engine.js');
 
 function deadly(s) {
-  return s.deck.filter(c => c.t === 'bomb' || c.t === 'mega').length + (s.prompt && s.prompt.bomb ? 1 : 0);
+  return s.deck.filter(c => c.t === 'bomb' || c.t === 'mega').length + (s.prompt && s.prompt.bomb ? 1 : 0) +
+    s.players.reduce((a, p) => a + (p.alive ? p.hand.filter(c => c.t === 'bomb').length : 0), 0);
 }
 
-let games = 0, maxSteps = 0;
-for (let g = 0; g < 4000; g++) {
+let games = 0, maxSteps = 0, ghostUses = 0, held = 0;
+const NAMES8 = E.NAMES.concat(['Linh', 'Bảo']);
+for (let g = 0; g < 6000; g++) {
   const s = E.newRoom();
   E.setExpansion(s, g % 2 === 0);
-  const n = 2 + (g % 5);
-  E.NAMES.slice(0, n).forEach((nm, i) => E.claim(s, 'c' + i, nm));
+  E.setPack(s, 'bua', g % 3 === 0);
+  const n = 2 + (g % 7);
+  NAMES8.slice(0, n).forEach((nm, i) => E.claim(s, 'c' + i, nm));
   if (E.start(s)) throw 'start';
   const total = s.deck.length + s.players.reduce((a, p) => a + p.hand.length, 0);
   let now = 0, steps = 0;
@@ -19,6 +22,14 @@ for (let g = 0; g < 4000; g++) {
   while (s.phase === 'play') {
     if (++steps > 20000) throw 'stuck';
     now += 100;
+    if (!s.pending && !s.prompt && Math.random() < 0.2) { // a ghost haunts
+      const gh = s.players.filter(p => !p.alive && p.ghost);
+      if (gh.length) {
+        const pw = E.GHOST_POWERS[Math.floor(Math.random() * 4)], liv = s.players.filter(p => p.alive);
+        if (E.act(s, gh[0].name, { type: 'ghost', power: pw, target: liv[0].name }, now) === null) ghostUses++;
+      }
+    }
+    if (s.players.some(p => p.alive && p.hand.some(c => c.t === 'bomb'))) held++;
     if (s.pending || s.prompt) {
       if (s.pending && Math.random() < 0.3) {
         const ps = s.players.filter(p => p.alive && p.hand.some(c => c.t === 'nope'));
@@ -36,16 +47,18 @@ for (let g = 0; g < 4000; g++) {
         } else if (pr.kind === 'pick') {
           const n = s.players.find(p => p.name === pr.from).hand.length, i = Math.floor(Math.random() * n);
           E.act(s, pr.to, { type: 'lift', i }, now); E.act(s, pr.to, { type: 'take', i }, now);
+        } else if (pr.kind === 'garbage') {
+          pr.waiting.slice().forEach(nm => { const q = s.players.find(p => p.name === nm); if (s.prompt === pr) E.act(s, nm, { type: 'junk', id: q.hand[q.hand.length - 1].id }, now); });
         } else { const f = s.players.find(p => p.name === pr.from); E.act(s, f.name, { type: 'give', id: f.hand[0].id }, now); }
       }
       now += 1000; E.tick(s, now);
     } else {
       const p = s.players[s.turn];
       const r = Math.random();
-      const act = p.hand.find(c => E.ACTIONS.includes(c.t));
+      const act = p.blind ? p.hand[Math.floor(Math.random() * p.hand.length)] : p.hand.find(c => E.ACTIONS.includes(c.t));
       const others = s.players.filter(o => o.alive && o !== p && o.hand.length);
       const anyOther = s.players.filter(o => o.alive && o !== p);
-      if (r < 0.4 && act) {
+      if (r < 0.4 && act && (anyOther.length)) {
         E.act(s, p.name, { type: 'play', ids: [act.id], target: (others[0] || anyOther[0]).name }, now);
       } else if (r < 0.55 && others.length) {
         const by = {}; p.hand.forEach(c => (by[c.t] = by[c.t] || []).push(c));
@@ -55,7 +68,7 @@ for (let g = 0; g < 4000; g++) {
           const pool = by[k].concat(wild);
           const cnt = 2 + (Math.random() < .3 && pool.length > 2);
           const err = E.act(s, p.name, { type: 'play', ids: pool.slice(0, cnt).map(c => c.id), target: others[0].name, named: 'defuse' }, now);
-          if (err) throw 'combo rejected: ' + err;
+          if (err && !p.blind) throw 'combo rejected: ' + err;
         } else E.act(s, p.name, { type: 'draw' }, now);
       } else E.act(s, p.name, { type: 'draw' }, now);
     }
@@ -68,7 +81,7 @@ for (let g = 0; g < 4000; g++) {
   if (!s.winner) throw 'no winner';
   games++; maxSteps = Math.max(maxSteps, steps);
 }
-console.log('OK', games, 'games (half with expansion), max steps', maxSteps);
+console.log('OK', games, 'games (Pháo Cụ ½, Bùa Chú ⅓, 2–8 players), max steps', maxSteps, '· ghost powers used', ghostUses, '· steps with a held Pháo', held);
 
 // Regression: the first card drawn must not be deadly more often than chance.
 for (const exp of [false, true]) for (let n = 2; n <= 6; n++) {
@@ -143,10 +156,10 @@ console.log('OK first draw is fair for 2–6 players, base and expansion');
   E.act(s, 'Huy', { type: 'play', ids: [901] }, 0);
   if (s.players[s.turn].name !== 'Nam') throw 'skip should pass the turn at once';
   if (E.act(s, 'Nam', { type: 'draw' }, 100) === null) throw 'next player must wait for the Đéo! window';
-  E.act(s, 'Nam', { type: 'nope' }, 1000);
+  E.act(s, 'Nam', { type: 'nope', id: 902 }, 1000);
   if (s.players[s.turn].name !== 'Huy' || nam.hand !== s.players[1].hand && s.players[1].hand.some(c => c.id === 902)) throw 'Đéo! should rewind to Huy and spend the card';
   if (s.players[1].hand.some(c => c.id === 902)) throw 'nope card not spent';
-  E.act(s, 'Mit', { type: 'nope' }, 2000);
+  E.act(s, 'Mit', { type: 'nope', id: 903 }, 2000);
   if (s.players[s.turn].name !== 'Nam') throw 'second Đéo! re-applies the skip';
   if (total() !== t0) throw 'cards lost in rewind ' + total() + ' vs ' + t0;
   E.tick(s, 2000 + E.NOPE_MS + 1);
@@ -173,4 +186,49 @@ console.log('OK first draw is fair for 2–6 players, base and expansion');
   E.act(s, 'Huy', { type: 'take', i: 1 }, 40);
   if (!huy.hand.includes(bucket) || nam.hand.includes(bucket)) throw 'thief should get exactly the 2nd card (the bucket)';
   console.log('OK physical steal: arrange → lift → take the exact card');
+})();
+
+// Gói Bùa Chú + ghosts.
+(function () {
+  const mk = () => { const s = E.newRoom(); E.setPack(s, 'bua', true); ['Huy', 'Nam', 'Mit'].forEach((n, i) => E.claim(s, 'c' + i, n)); E.start(s); s.turn = 0; return s; };
+  // Bùa Hộ Mệnh: a drawn Pháo stays in hand; losing the charm sets it off.
+  let s = mk(); const huy = s.players[0], nam = s.players[1];
+  huy.hand = huy.hand.filter(c => c.t !== 'charm' && c.t !== 'defuse'); nam.hand = nam.hand.filter(c => c.t !== 'charm');
+  huy.hand.push({ id: 801, t: 'charm' });
+  const bi = s.deck.findIndex(c => c.t === 'bomb'); s.deck.unshift(s.deck.splice(bi, 1)[0]);
+  E.act(s, 'Huy', { type: 'draw' }, 0);
+  if (!huy.alive || !huy.hand.some(c => c.t === 'bomb')) throw 'charm should hold the Pháo';
+  if (s.log.some(l => /Pháo/.test(l) && /Huy/.test(l))) throw 'holding a Pháo must stay secret';
+  // Nam steals the charm from Huy → Huy has no bucket → out
+  s.turn = 1; nam.hand.push({ id: 802, t: 'pho' }, { id: 803, t: 'pho' });
+  E.act(s, 'Nam', { type: 'play', ids: [802, 803], target: 'Huy' }, 0); E.tick(s, 99999);
+  const order = huy.hand.map(c => c.id), ci = huy.hand.findIndex(c => c.t === 'charm');
+  E.act(s, 'Huy', { type: 'present', order }, 99999);
+  E.act(s, 'Nam', { type: 'lift', i: ci }, 99999); E.act(s, 'Nam', { type: 'take', i: ci }, 99999);
+  if (huy.alive) throw 'losing the charm while holding a Pháo should set it off';
+  if (!nam.hand.some(c => c.t === 'charm')) throw 'thief keeps the charm';
+  // Ghost: Huy is out → four powers, secret ones leave no trace of which.
+  const v = E.view(s, 'Huy', 99999);
+  if (!v.ghost || !v.ghost.peek || !v.ghost.bomb || !v.ghost.shuffle) throw 'ghost powers missing';
+  const pub = s.events.length;
+  if (E.act(s, 'Huy', { type: 'ghost', power: 'bomb' }, 99999) !== null) throw 'ghost bomb';
+  if (s.deck[0].t !== 'bomb') throw 'ghost should put a Pháo on top';
+  const e = s.events[s.events.length - 1];
+  if (e.type !== 'ghost' || e.power || /top|Pháo/.test(s.log[s.log.length - 1])) throw 'ghost power must stay anonymous';
+  if (E.act(s, 'Huy', { type: 'ghost', power: 'peek' }, 99999) === null) throw 'one ghost power per turn';
+  if (E.act(s, 'Huy', { type: 'ghost', power: 'bomb' }, 99999) === null) throw 'each power once';
+  // Pháo Lên Nóc: every Pháo on top.
+  s = mk(); const h2 = s.players[0]; h2.hand.push({ id: 810, t: 'catomic' });
+  const nb = s.deck.filter(c => c.t === 'bomb').length;
+  E.act(s, 'Huy', { type: 'play', ids: [810] }, 0);
+  if (!s.deck.slice(0, nb).every(c => c.t === 'bomb')) throw 'catomic';
+  // Chỉ Điểm: everyone sees the marked card. Bịt Mắt: the target's own view hides their hand.
+  s = mk(); s.players[0].hand.push({ id: 811, t: 'mark' }, { id: 812, t: 'blind' });
+  E.act(s, 'Huy', { type: 'play', ids: [811], target: 'Mit' }, 0); E.tick(s, 99999);
+  if (E.view(s, null, 99999).players[2].marked.length !== 1) throw 'mark should be public';
+  E.act(s, 'Huy', { type: 'play', ids: [812], target: 'Nam' }, 99999); E.tick(s, 999999);
+  const nv = E.view(s, 'Nam', 999999);
+  if (nv.hand.some(c => c.id > 0)) throw 'blind ids must not leak';
+  if (!nv.blind || nv.hand.some(c => c.t !== 'hidden')) throw 'blindfolded hand should be hidden';
+  console.log('OK Bùa Chú: charm holds & backfires, Pháo Lên Nóc, Chỉ Điểm, Bịt Mắt; ghost powers are secret and once each');
 })();

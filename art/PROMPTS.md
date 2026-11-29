@@ -1,74 +1,113 @@
 # Pháo Party: artwork prompts
 
-You'll make 20 images: 19 card pictures and 1 card back. The game draws the card frame, the colour and all the text (Vietnamese name, English name, rules), so **the images must contain no text at all**. Image generators also get Vietnamese accents wrong.
+**5 prompts get every picture.** Each prompt asks for **one image holding 6 illustrations** in a 3 × 2 grid. I cut the sheets into separate cards afterwards. Free ChatGPT allows only a few images a day, so this gets the most art out of each one.
 
-## Where to make them
+## Rules that save prompts
 
-| Tool | Cost | Why |
+- **Every prompt is complete on its own.** It holds the full style and says "generate the image now". Never send a "here's the style, wait for my cards" message: ChatGPT just replies "ready" and you lose a turn.
+- **Use one chat for all 5 sheets** so the style stays the same. If you hit the daily limit, come back to the **same chat** the next day.
+- **If a sheet comes out wrong**, don't ask for changes in a new message unless it's badly off: a single bad cell is fine, and I can redraw that one card. Every regenerate costs one of your images.
+- **No text anywhere.** The game draws the names and rules itself. Image tools also mangle Vietnamese accents.
+
+## Where
+
+| Tool | Cost | Notes |
 |---|---|---|
-| **ChatGPT** (chatgpt.com) ⭐ recommended | Free tier has a small daily image limit; Plus is $20/mo | Follows detailed prompts best and keeps a consistent style if you stay in **one chat**. Can make transparent backgrounds. |
-| **Google Gemini** (gemini.google.com) | Free, generous | Very good at keeping the same style across a series, and at "same thing, but change X" edits. A good free alternative. |
-| Midjourney (midjourney.com) | From $10/mo | The most beautiful pictures, but harder to keep consistent and no free tier. |
-| Adobe Firefly (firefly.adobe.com) | Free credits; your Black Week Haul has Firefly Pro at 50% off | Fine, but less charming for cute illustration. |
+| **ChatGPT** (chatgpt.com) ⭐ | Free: a few images a day · Plus $20/mo | Best at following a long grid prompt exactly. |
+| **Google Gemini** (gemini.google.com) | Free, more generous | Good backup if ChatGPT's limit runs out. Paste the same prompts. |
 
-**How to work (any tool):**
+Save each sheet as `sheet1.png` … `sheet5.png` in `C:\projects\friends\phao-party\art\` and tell me. I'll cut, crop, compress and wire them in.
 
-1. Start **one** new chat. Paste the **style block** below once.
-2. Then paste the card prompts **one at a time**: "Next card: …". Staying in the same chat keeps the style consistent.
-3. If one comes out off-style, say "Same style as the first images, but …" and regenerate.
-4. Make the **Pháo** card first. If you love it, add "Match the style of the Pháo image exactly" to every later prompt.
-5. Download each image and name it as listed (`bomb.png`, `defuse.png`, …).
-6. Put them all in `C:\projects\friends\phao-party\art\` (this folder) and tell me. I'll crop, compress and wire them into the game.
+---
 
-## Style block (paste this first)
+## Sheet 1: danger and saves
 
-> I'm making illustrations for a Vietnamese party card game called "Pháo Party", where players try not to draw the exploding firecracker. I'll ask for one illustration at a time. Keep **every** image in the same style:
+> Generate the image now, no questions. One landscape image (1536×1024) containing a **3 columns × 2 rows grid of 6 separate illustrations** for a Vietnamese party card game called Pháo Party. Each illustration sits in its own square cell on a plain flat cream background (#FFF8E7), with wide empty gutters between cells and nothing crossing from one cell to another. Keep each subject in the middle of its cell, filling about 60% of it.
 >
-> - Cute, polished vector illustration with soft shading and clean bold outlines, like a premium mobile game or a modern indie board game. Playful, warm and a little cheeky, never scary.
-> - Warm Tết (Lunar New Year) feel: reds, golds and cream, with each card's own accent colour (given per card).
-> - One clear subject, centred, filling about 70% of the frame with even margins, readable when small on a phone.
-> - Plain flat cream background (#FFF8E7), or transparent if you can. No scenery, no frame or border, no shadow box.
-> - **Absolutely no text, letters, numbers or logos** anywhere in the image.
-> - Landscape 5:4 (for example 1280×1024). If you can only do square, keep everything inside the middle 5:4 band.
+> Style for every cell: cute, polished vector illustration with soft shading and clean bold outlines, like a premium mobile game. Playful, warm, a bit cheeky, never scary. Lunar New Year (Tết) feel: reds, golds and cream plus each cell's accent colour. **Absolutely no text, letters, numbers or logos anywhere.**
 >
-> Reply "ready" and wait for the first card.
+> Top row, left to right:
+> 1. A classic red Vietnamese firecracker stick with gold bands, fuse lit and spitting sparks, with a tiny nervous, mischievous face. Accent red #D90429.
+> 2. A giant ancient great-grandpa firecracker: long white beard, bushy eyebrows, round glasses, a walking cane, glowing purple and gold, a fat crackling fuse on top, grumpy and all-powerful. Accent purple #7209B7.
+> 3. A blue tin bucket mid-splash, pouring water on a fizzling firecracker that lets out a puff of steam and a relieved sigh. Accent blue #3A86FF.
+>
+> Bottom row, left to right:
+> 4. A fierce Vietnamese auntie in a conical nón lá hat with an outraged "absolutely not!" face, swinging a honeycomb plastic sandal (dép tổ ong) to swat a flying playing card out of the air, comic motion lines. Accent red #E63946.
+> 5. A glowing Vietnamese lucky charm amulet (red cord, gold coin, jade bead) wrapped around a small sleeping firecracker, keeping it calm, with a soft protective golden halo. Accent orange #F4A261.
+> 6. Several red firecrackers all piled up on a tiled Vietnamese rooftop, sitting on top of the roof like naughty pigeons, fuses lit. Accent dark red #9D0208.
 
-## Card prompts
+## Sheet 2: turn cards
 
-Accent colours match the card frames in the game.
+> Generate the image now, no questions. One landscape image (1536×1024) containing a **3 columns × 2 rows grid of 6 separate illustrations** for a Vietnamese party card game called Pháo Party. Each illustration sits in its own square cell on a plain flat cream background (#FFF8E7), with wide empty gutters between cells and nothing crossing from one cell to another. Keep each subject in the middle of its cell, filling about 60% of it.
+>
+> Style for every cell: cute, polished vector illustration with soft shading and clean bold outlines, like a premium mobile game. Playful, warm, a bit cheeky, never scary. Lunar New Year (Tết) feel: reds, golds and cream plus each cell's accent colour. **Absolutely no text, letters, numbers or logos anywhere.** Match the style of the previous sheet exactly.
+>
+> Top row, left to right:
+> 1. A cheeky cartoon character mid-throw, lobbing a lit sizzling firecracker off to the right like a battle charge, war-cry face, bold swoosh lines. Accent orange #FB8500.
+> 2. A sneaky cartoon figure leaping out from behind a wall with an open sack, about to bag a startled player, comic and harmless. Accent red #E63946.
+> 3. A grinning student in a white school shirt and red neck scarf climbing out of a classroom window with a backpack, a paper plane flying past. Accent purple #8338EC.
+>
+> Bottom row, left to right:
+> 4. The same kind of student lying on a beach chair under a palm tree with sunglasses and a coconut drink, backpack tossed in the sand, a whole week of freedom. Accent deep purple #6A4C93.
+> 5. A cute scooter (xe máy) with a helmeted rider pulling a tight U-turn, leaving a curved arrow-shaped motion trail. Accent pink #D6336C.
+> 6. A rice pot tipped on its side with a wooden spoon scraping crispy golden burnt rice (cơm cháy) from the bottom; a playing card is hidden in the crispy layer. Accent teal #2A9D8F.
 
-### Danger cards
-- **`bomb.png`: Pháo (Firecracker), red #D90429.** A classic red Vietnamese firecracker stick with gold bands, its fuse lit and spitting bright sparks. It has a tiny mischievous face, nervous and about to go off.
-- **`mega.png`: Pháo Cụ (Mega Firecracker), purple #7209B7.** A pun on "cụ" (great-grandpa): a giant, ancient firecracker that is clearly the elder of all firecrackers, with a long white beard, bushy eyebrows, round glasses and a walking cane, glowing purple and gold, a fat fuse crackling on top. Twice the size of the normal Pháo, with a grumpy, all-powerful look.
+## Sheet 3: seeing and changing the future
 
-### Saves and blocks
-- **`defuse.png`: Xô Nước (Water Bucket), blue #3A86FF.** A blue tin bucket mid-splash, pouring water onto a fizzling firecracker that lets out a puff of steam and a relieved little sigh.
-- **`nope.png`: Đéo! (Nope, "hell no!"), red #E63946.** A fierce Vietnamese auntie in a nón lá (conical hat) with an outraged "absolutely not!" face, swinging a dép tổ ong (honeycomb plastic sandal) to swat an incoming playing card out of the air. Comic motion lines and a little impact burst; funny, not violent.
+> Generate the image now, no questions. One landscape image (1536×1024) containing a **3 columns × 2 rows grid of 6 separate illustrations** for a Vietnamese party card game called Pháo Party. Each illustration sits in its own square cell on a plain flat cream background (#FFF8E7), with wide empty gutters between cells and nothing crossing from one cell to another. Keep each subject in the middle of its cell, filling about 60% of it.
+>
+> Style for every cell: cute, polished vector illustration with soft shading and clean bold outlines, like a premium mobile game. Playful, warm, a bit cheeky, never scary. Lunar New Year (Tết) feel: reds, golds and cream plus each cell's accent colour. **Absolutely no text, letters, numbers or logos anywhere.** Match the style of the previous sheets exactly.
+>
+> Top row, left to right:
+> 1. A red lucky-money envelope with an ornate gold pattern, slightly open, gold coins and apricot blossoms tumbling out. Accent red #C1121F.
+> 2. Playing cards tossed in a sizzling wok over a flame, flipping in the air like stir-fry. Accent green #06A77D.
+> 3. A red bamboo fortune-stick cup being shaken at a temple altar, one stick leaping out in a burst of golden light, three small face-down cards glowing above it, incense smoke curling. Accent purple #9D4EDD.
+>
+> Bottom row, left to right:
+> 4. A grander version of the fortune cup: a big ornate golden temple fortune cup with many sticks flying out, five face-down cards glowing in an arc above it. Accent deep purple #7B2CBF.
+> 5. Three glowing face-down cards floating in a fan, with a magical hand swapping their order, golden curved arrows and sparkles between them. Accent purple #9D4EDD.
+> 6. Five glowing face-down cards orbiting in a swirling golden whirlwind around a magical hand, like rearranging destiny. Accent deep purple #7B2CBF.
 
-### Turn cards
-- **`attack.png`: Tấn Công (Attack), orange #FB8500.** A cheeky cartoon character mid-throw, lobbing a lit, sizzling firecracker off to the right like a battle charge, with a war-cry face and bold swoosh lines.
-- **`targeted.png`: Úp Sọt (Ambush), red #E63946.** A sneaky ambush: a cartoon figure leaping out from behind a wall with a sack, about to "úp sọt" (bag) a startled player, comic and harmless.
-- **`skip.png`: Trốn Tiết (Skip Class), purple #8338EC.** A cheeky student in a white school shirt and red scarf climbing out of a classroom window with a backpack, grinning, a paper plane flying past.
-- **`reverse.png`: Quay Xe (U-Turn), pink #D6336C.** A cute scooter (xe máy) with a rider in a helmet pulling a tight U-turn, leaving a curved arrow-shaped motion trail.
-- **`bottom.png`: Vét Đáy (Scrape the Bottom), teal #2A9D8F.** A rice pot tipped on its side, with a wooden spoon scraping the crispy golden burnt rice (cơm cháy) from the bottom; a playing card is hidden in the crispy layer.
+## Sheet 4: tricks and two foods
 
-### Info cards
-- **`favor.png`: Lì Xì (Lucky Money), red #C1121F.** A red lucky-money envelope with an ornate gold pattern, slightly open, gold coins and blossoms tumbling out.
-- **`shuffle.png`: Xào Bài (Shake Up / Shuffle), green #06A77D.** A pun on "xào" (stir-fry): playing cards being tossed in a sizzling wok over a flame, with cards flipping in the air like stir-fry.
-- **`future.png`: Mở Quẻ (Fortune Teller), purple #9D4EDD.** "Mở quẻ" (drawing a fortune): a red bamboo fortune-stick cup being shaken at a temple altar, one stick leaping out in a burst of golden light, with three small face-down card shapes glowing in the light above it. Incense smoke curls around it.
-- **`alter.png`: Đổi Vận (Change Fate), purple #9D4EDD.** Three glowing face-down cards floating in a fan, with a magical hand swapping their order; golden curved arrows and sparkles between them.
+> Generate the image now, no questions. One landscape image (1536×1024) containing a **3 columns × 2 rows grid of 6 separate illustrations** for a Vietnamese party card game called Pháo Party. Each illustration sits in its own square cell on a plain flat cream background (#FFF8E7), with wide empty gutters between cells and nothing crossing from one cell to another. Keep each subject in the middle of its cell, filling about 60% of it.
+>
+> Style for every cell: cute, polished vector illustration with soft shading and clean bold outlines, like a premium mobile game. Playful, warm, a bit cheeky, never scary. Lunar New Year (Tết) feel: reds, golds and cream plus each cell's accent colour. **Absolutely no text, letters, numbers or logos anywhere.** Match the style of the previous sheets exactly.
+>
+> Top row, left to right:
+> 1. A tall stack of face-down cards with the top card and the bottom card swapping places in mid-air, two curved arrows looping around the stack. Accent blue #0077B6.
+> 2. A cheerful Vietnamese street sweeper with a bamboo broom and a woven basket, sweeping a pile of playing cards together. Accent grey #6C757D.
+> 3. A nosy neighbour peeking over a fence with binoculars and pointing, a single playing card in someone's hand glowing with a spotlight on it. Accent orange #E76F51.
+>
+> Bottom row, left to right:
+> 4. A cartoon player wearing a red blindfold, holding a fan of cards backwards and looking confused, little question marks floating around. Accent charcoal #343A40.
+> 5. A glass bottle of amber fish sauce with a cute little fish shape on its blank label, surrounded by a rainbow sparkle (it's a wild card that can be any food). Accent brown #B5651D.
+> 6. A crusty bánh mì baguette stuffed with pork, pickled carrot, cucumber and coriander, with a happy face. Accent brown #BC6C25.
 
-### Food cards (combos)
-- **`banhmi.png`: Bánh Mì (Vietnamese Sandwich), brown #BC6C25.** A crusty bánh mì baguette stuffed with pork, pickled carrot, cucumber and coriander, with a happy face.
-- **`pho.png`: Phở (Noodle Soup), teal #2A9D8F.** A steaming bowl of phở with noodles, beef slices, herbs and a lime wedge, chopsticks lifting noodles, with a cosy face on the bowl.
-- **`trasua.png`: Trà Sữa (Bubble Tea), brown #9C6644.** A tall cup of milk tea with tapioca pearls and a fat straw, with a cheerful face.
-- **`chagio.png`: Chả Giò (Spring Rolls), amber #E09F3E.** Three golden crispy fried spring rolls on a lettuce leaf with a little dipping bowl, one roll winking.
-- **`saurieng.png`: Sầu Riêng (Durian), green #55A630.** A spiky durian with a cheeky smug face and little green "stink" wisps (comic, not gross).
-- **`nuocmam.png`: Nước Mắm (Fish Sauce, wild card), brown #B5651D.** A glass bottle of amber fish sauce with a cute little fish on its label shape (no text), surrounded by a rainbow sparkle to show it's the wild card that can be any food.
+## Sheet 5: foods, the ghost and the card back
 
-### Card back
-- **`back.png`: card back. Portrait 5:7 (for example 1000×1400), full-bleed with no cream background.** A symmetrical card-back design: deep red with an ornate gold Tết pattern, a red paper lantern and two crossed firecrackers in the centre medallion, and a gold border pattern. Elegant, like a premium playing-card back. No text.
+> Generate the image now, no questions. One landscape image (1536×1024) containing a **3 columns × 2 rows grid of 6 separate illustrations** for a Vietnamese party card game called Pháo Party. Each illustration sits in its own square cell on a plain flat cream background (#FFF8E7), with wide empty gutters between cells and nothing crossing from one cell to another. Keep each subject in the middle of its cell, filling about 60% of it.
+>
+> Style for every cell: cute, polished vector illustration with soft shading and clean bold outlines, like a premium mobile game. Playful, warm, a bit cheeky, never scary. Lunar New Year (Tết) feel: reds, golds and cream plus each cell's accent colour. **Absolutely no text, letters, numbers or logos anywhere.** Match the style of the previous sheets exactly.
+>
+> Top row, left to right:
+> 1. A steaming bowl of phở with noodles, beef slices, herbs and a lime wedge, chopsticks lifting noodles, a cosy face on the bowl. Accent teal #2A9D8F.
+> 2. A tall cup of milk tea with tapioca pearls and a fat straw, with a cheerful face. Accent brown #9C6644.
+> 3. Three golden crispy fried spring rolls on a lettuce leaf with a little dipping bowl, one roll winking. Accent amber #E09F3E.
+>
+> Bottom row, left to right:
+> 4. A spiky durian with a smug face and little green comic "stink" wisps (funny, not gross). Accent green #55A630.
+> 5. A cute friendly little Vietnamese ghost (a floating white sheet-like spirit) wearing a tiny nón lá hat, holding a red lucky-money envelope, mischievous smile, faint blue glow. Accent pale blue #8ECAE6.
+> 6. A symmetrical round card-back medallion: deep red with an ornate gold Tết pattern, a red paper lantern and two crossed firecrackers in the centre, gold ring border. Fill the whole cell with the red medallion design.
 
-## Optional extras (only if you're having fun)
-- **`hero.png`**: a wide banner for the start page: a festive Tết night street with lanterns and a cartoon firecracker mascot, 16:9, no text.
-- **Player avatars** (`huy.png`, `nam.png`, …): only if you want; I can also make them from photos you choose.
+---
+
+## Which cell becomes which card (for me)
+
+| Sheet | Top row | Bottom row |
+|---|---|---|
+| 1 | bomb · mega · defuse | nope · charm · catomic |
+| 2 | attack · targeted · skip | superskip · reverse · bottom |
+| 3 | favor · shuffle · future | future5 · alter · alter5 |
+| 4 | swap · garbage · mark | blind · nuocmam · banhmi |
+| 5 | pho · trasua · chagio | saurieng · ghost · back |

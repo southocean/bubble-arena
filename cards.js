@@ -156,6 +156,14 @@
       '<text x="20" y="28" font-size="14" font-weight="900" text-anchor="middle" fill="#d62828" font-family="Arial">×2</text>'
   };
 
+  const emo = (e, c) => '<circle cx="50" cy="40" r="30" fill="' + c + '" opacity=".18"/><circle cx="50" cy="40" r="30" fill="none" stroke="' + c + '" stroke-width="2.5" stroke-dasharray="4 4"/>' +
+    '<text x="50" y="54" font-size="38" text-anchor="middle">' + e + '</text>';
+  Object.assign(ART, {
+    charm: emo('🧿', '#f4a261'), superskip: emo('🏖️', '#6a4c93'), future5: emo('🔮', '#7b2cbf'), alter5: emo('🌀', '#7b2cbf'),
+    swap: emo('🔃', '#0077b6'), garbage: emo('🗑️', '#6c757d'), catomic: emo('🏠', '#9d0208'), mark: emo('👁️', '#e76f51'), blind: emo('🙈', '#343a40'),
+    hidden: '<text x="50" y="56" font-size="44" text-anchor="middle">❓</text>'
+  });
+
   const DEFS = {
     bomb:     { sub: 'Firecracker', color: '#d90429', desc: "Draw this and you EXPLODE — you're out! Unless you have a Xô Nước (water bucket)." },
     defuse:   { sub: 'Water Bucket · Defuse', color: '#3a86ff', desc: 'Saves you from a Pháo you drew. Then secretly hide it back in the deck.' },
@@ -175,14 +183,28 @@
     bottom:   { sub: 'Scrape the Bottom · Draw from the Bottom', color: '#2a9d8f', exp: true, desc: 'End your turn by drawing from the BOTTOM of the deck.' },
     nuocmam:  { sub: 'Fish Sauce · Wild Combo', color: '#b5651d', exp: true, desc: 'Counts as ANY food card in a pair or three-of-a-kind. No power alone.' },
     alter:    { sub: 'Change Fate · Alter the Future', color: '#9d4edd', exp: true, desc: 'Look at the top 3 cards and put them back in any order you like.' },
-    targeted: { sub: 'Ambush · Targeted Attack', color: '#e63946', exp: true, desc: 'End your turn without drawing. Pick ANY player — they take 2 turns.' }
+    targeted: { sub: 'Ambush · Targeted Attack', color: '#e63946', exp: true, desc: 'End your turn without drawing. Pick ANY player — they take 2 turns.' },
+    charm:    { sub: 'Lucky Charm · Hold a Pháo', color: '#f4a261', bua: true, desc: 'Keep it in your hand. Draw a Pháo and it stays safely in your hand instead of exploding. But if you lose the charm, the Pháo goes off!' },
+    superskip:{ sub: 'Skip the Whole Week · Super Skip', color: '#6a4c93', bua: true, desc: 'End your turn without drawing — and cancel EVERY turn you still owe from Tấn Công / Úp Sọt.' },
+    future5:  { sub: 'Big Fortune · See the Future ×5', color: '#7b2cbf', bua: true, desc: 'Secretly peek at the top 5 cards of the deck.' },
+    alter5:   { sub: 'Big Change of Fate · Alter ×5', color: '#7b2cbf', bua: true, desc: 'Look at the top 5 cards and put them back in any order you like.' },
+    swap:     { sub: 'Heads or Tails · Swap Top & Bottom', color: '#0077b6', bua: true, desc: 'Swap the top card of the deck with the bottom card. Doesn’t end your turn.' },
+    garbage:  { sub: 'Garbage Collection', color: '#6c757d', bua: true, desc: 'Every player chooses a card from their hand to throw into the deck. Then it is shuffled.' },
+    catomic:  { sub: 'Firecrackers on the Roof · All Pháo to the Top', color: '#9d0208', bua: true, desc: 'Put every Pháo on TOP of the deck (everyone knows how many). Shuffle the rest. Your turn ends without drawing.' },
+    mark:     { sub: 'Snitch · Mark', color: '#e76f51', bua: true, desc: 'Pick a player: one random card in their hand is shown to everyone until it leaves their hand.' },
+    blind:    { sub: 'Blindfold · Play Blind', color: '#343a40', bua: true, desc: 'Pick a player: on their next turn they can’t see their own cards (shuffled, face-down).' },
+    hidden:   { sub: 'You can’t see it', color: '#555', desc: 'You are blindfolded — tap a card to try playing it.' }
   };
   const COMBO_DESC = 'No power alone. Play 2 matching to steal a random card, 3 to name the card you want.';
-  Object.keys(DEFS).forEach(k => { DEFS[k].name = L[k]; if (DEFS[k].combo) DEFS[k].desc = COMBO_DESC; });
+  Object.keys(DEFS).forEach(k => { DEFS[k].name = L[k] || '???'; if (DEFS[k].combo) DEFS[k].desc = COMBO_DESC; });
 
-  const ORDER = ['defuse', 'nope', 'attack', 'targeted', 'skip', 'reverse', 'bottom', 'favor', 'shuffle', 'future', 'alter', 'nuocmam', 'banhmi', 'pho', 'trasua', 'chagio', 'saurieng', 'bomb', 'mega'];
-  const BASE_ORDER = ORDER.filter(t => ['targeted', 'reverse', 'bottom', 'alter', 'nuocmam', 'mega'].indexOf(t) < 0);
+  const ORDER = ['defuse', 'charm', 'nope', 'attack', 'targeted', 'skip', 'superskip', 'reverse', 'bottom', 'catomic', 'favor', 'shuffle', 'swap', 'garbage',
+    'future', 'future5', 'alter', 'alter5', 'mark', 'blind', 'nuocmam', 'banhmi', 'pho', 'trasua', 'chagio', 'saurieng', 'bomb', 'mega', 'hidden'];
+  const BASE_ORDER = ['bomb', 'defuse', 'nope', 'attack', 'skip', 'favor', 'shuffle', 'future', 'banhmi', 'pho', 'trasua', 'chagio', 'saurieng'];
   const EXP_ORDER = ['mega', 'targeted', 'reverse', 'bottom', 'alter', 'nuocmam'];
+  const BUA_ORDER = ['charm', 'catomic', 'superskip', 'future5', 'alter5', 'swap', 'garbage', 'mark', 'blind'];
+  // Which cards are in a game with these packs switched on.
+  const inGame = packs => BASE_ORDER.concat(packs && packs.mega ? EXP_ORDER : [], packs && packs.bua ? BUA_ORDER : []);
 
   function art(t) { return '<svg viewBox="0 0 100 80" aria-hidden="true">' + ART[t] + '</svg>'; }
 
@@ -212,7 +234,8 @@
   /* Compact always-on reference for the TV (combo cards grouped into one tile). */
   function reference(expOnly) {
     if (expOnly) {
-      return EXP_ORDER.map(t => '<div class="ref" style="--c:' + DEFS[t].color + '"><div class="ref-art">' + art(t) + '</div>' +
+      const list = Array.isArray(expOnly) ? expOnly : EXP_ORDER;
+      return list.map(t => '<div class="ref" style="--c:' + DEFS[t].color + '"><div class="ref-art">' + art(t) + '</div>' +
         '<div class="ref-txt"><b>' + DEFS[t].name + '</b><small>' + DEFS[t].sub + '</small><span>' + DEFS[t].desc + '</span></div></div>').join('');
     }
     const tile = (arts, name, sub, desc, color) => '<div class="ref" style="--c:' + color + '"><div class="ref-art">' + arts + '</div>' +
@@ -224,5 +247,5 @@
       combos.map(t => DEFS[t].name).join(' · '), 'Pair = steal a random card. Three = name the card you want.', '#bc6c25');
   }
 
-  window.Cards = { DEFS, ORDER, BASE_ORDER, EXP_ORDER, art, card, back, reference };
+  window.Cards = { DEFS, ORDER, BASE_ORDER, EXP_ORDER, BUA_ORDER, inGame, art, card, back, reference };
 })();

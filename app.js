@@ -3,6 +3,8 @@
   'use strict';
   const E = window.Engine, C = window.Cards, L = E.LABEL;
   const COLORS = { Huy: '#ef476f', Nam: '#118ab2', Mit: '#06d6a0', Dau: '#ffd166', Ut: '#9b5de5', Thu: '#f77f00' };
+  const PALETTE = ['#ef476f', '#118ab2', '#06d6a0', '#ffd166', '#9b5de5', '#f77f00', '#2a9d8f', '#f15bb5', '#00bbf9', '#e76f51'];
+  const colorOf = n => COLORS[n] || (n ? PALETTE[Array.from(String(n)).reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % PALETTE.length] : '#888');
   const $app = document.getElementById('app'), $modal = document.getElementById('modal'),
     $toasts = document.getElementById('toasts'), $fx = document.getElementById('fx');
   const params = new URLSearchParams(location.search);
@@ -13,6 +15,17 @@
   const baseUrl = () => location.origin + location.pathname;
   // Room server. ?server=ws://localhost:8787 points at a local `wrangler dev` for testing.
   const SERVER = (params.get('server') || window.PHAO_SERVER || 'wss://phao-party.hainam2511.workers.dev').replace(/\/$/, '');
+  const API = SERVER.replace(/^ws/, 'http');
+  // Your profile lives on this device: a secret key (your history on the server is filed under it) + your name.
+  function profile() {
+    let p = load('phao-me');
+    if (!p || typeof p !== 'object') p = {};
+    if (!/^[a-z0-9]{12,40}$/.test(p.key || '')) { p.key = Array.from({ length: 20 }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 32)]).join(''); store('phao-me', p); }
+    return p;
+  }
+  const saveProfile = p => store('phao-me', p);
+  // Plain-text POST bodies keep these "simple" requests (no CORS preflight).
+  const api = (path, body) => fetch(API + path, body ? { method: 'POST', body: JSON.stringify(body) } : {}).then(r => r.json());
 
   // One WebSocket to the room, reconnecting by itself. onMsg gets parsed messages, onStatus 'online' or a message.
   function roomLink(code, role, cid, onMsg, onStatus) {
@@ -39,7 +52,7 @@
       close() { closed = true; try { ws && ws.close(); } catch (e) { /* ignore */ } }
     };
   }
-  const av = (n, cls) =>'<span class="av ' + (cls || '') + '" style="background:' + COLORS[n] + '">' + esc(n[0]) + '</span>';
+  const av = (n, cls) => '<span class="av ' + (cls || '') + '" style="background:' + colorOf(n) + '">' + esc(Array.from(String(n || '?'))[0].toUpperCase()) + '</span>';
 
   function toast(html, ms) {
     const el = document.createElement('div');
@@ -126,7 +139,8 @@
       kick: () => { noise(0, 0.25, { filter: 'lowpass', f: 400, vol: 0.6 }); tone(80, 0, 0.3, { vol: 0.4 }); },
       win: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.13, 0.5, { type: 'triangle', vol: 0.16 })); [523, 659, 784, 1047].forEach(f => tone(f, 0.6, 1.8, { type: 'triangle', vol: 0.1 })); crackle(0.7, 50, 2.5); },
       tick: () => tone(1800, 0, 0.04, { type: 'square', vol: 0.03 }),
-      blip: () => tone(1200, 0, 0.08, { type: 'triangle', vol: 0.08 })
+      blip: () => tone(1200, 0, 0.08, { type: 'triangle', vol: 0.08 }),
+      ghost: () => { tone(440, 0, 1.6, { to: 330, vol: 0.08, attack: 0.4, detune: 12 }); tone(660, 0.2, 1.4, { to: 495, vol: 0.05, attack: 0.4 }); noise(0, 1.4, { f: 900, fTo: 300, q: 6, vol: 0.05, attack: 0.5 }); }
     };
     function play(name, v) {
       if (!on || !LIB[name]) return;
@@ -163,11 +177,32 @@
         '<button class="mini-btn" ' + act + '="seat" data-arg="' + n + '|1"' + (i < seats.length - 1 ? '' : ' disabled') + ' title="Move down">▼</button></li>').join('') +
       '</ol><button class="btn ghost sm" ' + act + '="seats-shuffle">🔀 Random seats</button></div>';
   }
-  function expHTML(v, act) {
-    return '<div class="exp-pick"><span>Card set:</span>' +
-      '<button class="seg' + (v.expansion ? '' : ' on') + '" ' + act + '="exp-set" data-arg="0">Classic</button>' +
-      '<button class="seg' + (v.expansion ? ' on' : '') + '" ' + act + '="exp-set" data-arg="1">+ Gói Pháo Cụ 🆕</button></div>';
+  // Classic is always in; each pack is an opt-in extra.
+  function packsHTML(v, act) {
+    const p = v.packs || { mega: v.expansion };
+    const b = (k, label) => '<button class="seg' + (p[k] ? ' on' : '') + '" ' + act + '="pack" data-arg="' + k + '|' + (p[k] ? 0 : 1) + '">' + (p[k] ? '✓ ' : '+ ') + label + '</button>';
+    return '<div class="exp-pick"><span>Cards: <b>Classic</b></span>' + b('mega', 'Gói Pháo Cụ 🎆') + b('bua', 'Gói Bùa Chú 🧿') + '</div>';
   }
+  function ghostRulesHTML() {
+    return '<div class="ghost-rules"><h4>👻 Out? You become a ghost</h4><p>Each ghost gets <b>4 powers, once each</b> (one per turn):</p><ul>' +
+      '<li>🔮 <b>Mở Quẻ</b> — peek at the top card (only you see it)</li>' +
+      '<li>🧨 <b>Gài Pháo</b> — move a Pháo to the top of the deck</li>' +
+      '<li>🔀 <b>Xào Bài</b> — shuffle the deck</li>' +
+      '<li>🧧 <b>Lì Xì từ cõi âm</b> — give a living player a food card from the discard pile</li></ul>' +
+      '<p class="hint">The first three are secret: everyone only sees “👻 a ghost used a power”, never which one. The Lì Xì is public.</p></div>';
+  }
+  // Every card, grouped by pack, so newcomers can learn while they wait.
+  function libraryHTML(packs, open) {
+    packs = packs || {};
+    const sec = (title, sub, list, on) => '<details class="lib-sec' + (on ? ' on' : '') + '"' + (open && on ? ' open' : '') + '><summary><b>' + title + '</b>' +
+      '<span class="lib-tag">' + (on ? '✅ in this game' : 'not in this game') + '</span><small>' + sub + '</small></summary>' + guideHTML(list) + '</details>';
+    return '<div class="library"><h3>📚 Learn the cards</h3>' +
+      sec('Classic', 'The base game — always in', C.BASE_ORDER, true) +
+      sec('Gói Pháo Cụ 🎆', 'The great-grandpa firecracker, U-turns and wild fish sauce', C.EXP_ORDER, !!packs.mega) +
+      sec('Gói Bùa Chú 🧿', 'Charms, blindfolds, snitches — and an extra Pháo', C.BUA_ORDER, !!packs.bua) +
+      '<details class="lib-sec on"><summary><b>👻 Ghost powers</b><span class="lib-tag">✅ always</span><small>What you can do once you’re out</small></summary>' + ghostRulesHTML() + '</details></div>';
+  }
+  const packList = p => (p && p.mega ? C.EXP_ORDER : []).concat(p && p.bua ? C.BUA_ORDER : []);
 
   function danger(v) {
     if (!v.deckCount) return 0;
@@ -189,13 +224,14 @@
     if (pd.kind === 'triple') return '<b>' + esc(pd.by) + '</b> plays 3× ' + L[pd.card] + ' → asks <b>' + esc(pd.target) + '</b> for ' + (pd.named ? L[pd.named] : 'a secret card 🤐');
     if (pd.kind === 'favor') return '<b>' + esc(pd.by) + '</b> plays Lì Xì → <b>' + esc(pd.target) + '</b> <b>chooses</b> a card to give';
     if (pd.kind === 'targeted') return '<b>' + esc(pd.by) + '</b> plays Úp Sọt → <b>' + esc(pd.target) + '</b> takes 2 turns';
+    if (pd.kind === 'mark') return '<b>' + esc(pd.by) + '</b> plays Chỉ Điểm → one of <b>' + esc(pd.target) + '</b>’s cards gets shown to everyone';
+    if (pd.kind === 'blind') return '<b>' + esc(pd.by) + '</b> plays Bịt Mắt → <b>' + esc(pd.target) + '</b> plays blindfolded next turn 🙈';
     return '<b>' + esc(pd.by) + '</b> plays ' + L[pd.card];
   }
   // Instant cards are already working; Đéo! undoes them.
   function instantLine(pd) {
     if (!pd.instant) return '';
-    return pd.nopes % 2 ? '<div class="instant undone">↩ Undone by Đéo! — Đéo! again to bring it back</div>'
-      : '<div class="instant">✅ Already in effect — Đéo! before the timer ends to undo it</div>';
+    return pd.nopes % 2 ? '<div class="instant undone">Đéo! to bring it back</div>' : '<div class="instant">Đéo! to undo</div>';
   }
   // A row of face-down cards (or the owner's own faces), with the one being reached for pulled up.
   function pickFan(n, lifted, opts) {
@@ -210,10 +246,18 @@
   function describePrompt(pr) {
     if (pr.kind === 'favor') return '🧧 <b>' + esc(pr.from) + '</b> is <b>choosing</b> a card to give <b>' + esc(pr.to) + '</b>…';
     if (pr.kind === 'arrange') return '🫳 <b>' + esc(pr.from) + '</b> is arranging their hand face-down… then <b>' + esc(pr.to) + '</b> picks one';
-    if (pr.kind === 'pick') return '🫳 <b>' + esc(pr.to) + '</b> is picking a card from <b>' + esc(pr.from) + '</b>’s hand' + (pr.lifted != null ? ' — reaching for the ' + ordinal(pr.lifted + 1) + '…' : '…');
+    if (pr.kind === 'pick') return '🫳 <b>' + esc(pr.to) + '</b> is picking a card from <b>' + esc(pr.from) + '</b>’s hand';
     if (pr.kind === 'mega') return '🎆 <b>' + esc(pr.player) + '</b> is putting the Pháo Cụ back FACE-UP…';
-    if (pr.kind === 'alter') return '🔮 <b>' + esc(pr.player) + '</b> is changing the future…';
+    if (pr.kind === 'alter') return '🔮 <b>' + esc(pr.player) + '</b> is changing the future' + (pr.n > 3 ? ' (top ' + pr.n + ')' : '') + '…';
+    if (pr.kind === 'garbage') return '🗑️ Gom Rác! Everyone throws a card into the deck… waiting for <b>' + (pr.waiting || []).map(esc).join(', ') + '</b>';
     return '🤫 <b>' + esc(pr.player) + '</b> is hiding the Pháo back in the deck…';
+  }
+  // New trophies from this game (worked out by the club server after the last explosion).
+  function awardsHTML(v, only) {
+    const a = v.awards || {};
+    const names = Object.keys(a).filter(n => !only || n === only);
+    if (!names.length) return '';
+    return '<div class="awards">' + names.map(n => '<div class="aw">🏅 <b>' + esc(n) + '</b> unlocked ' + a[n].map(esc).join(' · ') + '</div>').join('') + '</div>';
   }
   function bar(ms, total) {
     const pct = Math.max(0, Math.min(100, 100 * ms / total));
@@ -240,8 +284,8 @@
       '<a class="btn" href="?host">New room on this screen</a>' +
       '<form id="watchf"><input id="wcode" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CODE"><button class="btn ghost">Watch a room</button></form></div>' +
       '</div>' +
-      '<h2 class="sec">How to play</h2>' + rulesHTML() +
-      '<h2 class="sec">The cards</h2>' + guideHTML() + '</div>';
+      '<div class="land-links"><a class="btn" href="?tutorial">🎓 Watch the tutorial</a><a class="btn ghost" href="?me">👤 My profile & trophies</a></div>' +
+      '<h2 class="sec">How to play</h2>' + rulesHTML() + libraryHTML({ mega: true, bua: true }) + '</div>';
     document.getElementById('joinf').onsubmit = e => {
       e.preventDefault();
       const c = document.getElementById('code').value.trim().toUpperCase();
@@ -292,7 +336,8 @@
       if (kind === 'kick' && !confirm('Remove ' + arg + ' from this game?')) return;
       if (kind === 'abort' && !confirm('End this game and go back to the lobby?')) return;
       if (kind === 'seat') { const p = String(arg).split('|'); link.send({ type: 'admin', kind: 'seat', arg: { name: p[0], d: +p[1] } }); return; }
-      if (kind === 'exp-set') { if ((arg === '1') !== !!(lastV && lastV.expansion)) link.send({ type: 'admin', kind: 'exp' }); return; }
+      if (kind === 'pack') { const p = String(arg).split('|'); link.send({ type: 'admin', kind: 'pack', arg: { pack: p[0], on: p[1] === '1' } }); return; }
+      if (kind === 'tutorial') { Tutorial.open(lastV && lastV.packs); return; }
       if (['start', 'again', 'free', 'kick', 'abort', 'exp', 'seats-shuffle'].indexOf(kind) >= 0) {
         if (!link.send({ type: 'admin', kind, arg })) toast('Not connected — reconnecting…');
         return;
@@ -340,10 +385,11 @@
           '' : '') +
         (v.phase === 'over' ? '<button class="btn" data-admin="again">↺ Back to lobby</button>' : '') +
         (v.phase === 'play' ? '<button class="btn ghost" data-admin="abort">End game</button>' : '') +
+        '<button class="btn ghost" data-admin="tutorial">🎓 Tutorial</button>' +
         '<button class="btn ghost" data-admin="guide">' + (guideOpen ? 'Hide cards' : 'Card guide') + '</button>' +
         '<button class="btn ghost" data-admin="fs">⛶ Fullscreen</button>' +
         '<button class="btn ghost" data-admin="newroom">New code</button></div></div>';
-      if (guideOpen) h += '<div class="tv-guide" data-admin="guide"><div class="tv-guide-in"><h2>Card guide</h2>' + guideHTML(v.expansion ? C.ORDER : C.BASE_ORDER) + '<p class="hint">Click anywhere to close</p></div></div>';
+      if (guideOpen) h += '<div class="tv-guide" data-admin="guide"><div class="tv-guide-in"><h2>Card guide</h2>' + guideHTML(C.inGame(v.packs)) + ghostRulesHTML() + '<p class="hint">Click anywhere to close</p></div></div>';
       $app.innerHTML = h;
       renderStatus();
 
@@ -365,15 +411,14 @@
       return '<main class="tv-lobby">' +
         '<div class="join"><div id="qr" class="qr"></div><div class="join-txt"><h2>Grab your phone!</h2>' +
         '<p>Scan the QR code, or go to<br><b>' + esc(joinUrl.replace(/^https?:\/\//, '')) + '</b></p>' +
-        '<p class="hint">Then tap your name. Need 2–6 players.</p></div></div>' +
-        '<div class="names">' + E.NAMES.map(n => {
-          const taken = v.claims.indexOf(n) >= 0, live = on.indexOf(n) >= 0;
-          return '<div class="name-tile ' + (taken ? 'taken' : '') + '">' + av(n, 'xl') + '<b>' + n + '</b><span>' +
-            (taken ? (live ? '✅ ready' : '📵 offline') : 'waiting…') + '</span>' +
-            (taken ? '<button class="mini" data-admin="free" data-arg="' + n + '" title="Free this seat">✕</button>' : '') + '</div>';
-        }).join('') + '</div>' +
-        '<div class="lobby-info">' + expHTML(v, 'data-admin') + seatsHTML(v, 'data-admin') + '<h2>How to play</h2>' + rulesHTML() +
-        (v.expansion ? '<h2>🆕 Expansion cards in this game</h2><div class="ref-grid exp">' + C.reference(true) + '</div>' : '') + '</div></main>';
+        '<p class="hint">Then pick your name. 2–8 players.</p><button class="btn big" data-admin="tutorial">🎓 New here? Watch the tutorial</button></div></div>' +
+        '<div class="names">' + v.claims.map(n => {
+          const live = on.indexOf(n) >= 0;
+          return '<div class="name-tile taken">' + av(n, 'xl') + '<b>' + esc(n) + '</b><span>' + (live ? '✅ ready' : '📵 offline') + '</span>' +
+            '<button class="mini" data-admin="free" data-arg="' + esc(n) + '" title="Free this seat">✕</button></div>';
+        }).join('') + (v.claims.length < 8 ? '<div class="name-tile"><span class="av xl" style="background:#5a2a33">＋</span><b>Join</b><span>on your phone</span></div>' : '') + '</div>' +
+        '<div class="lobby-info">' + packsHTML(v, 'data-admin') + seatsHTML(v, 'data-admin') + '<h2>How to play</h2>' + rulesHTML() +
+        (packList(v.packs).length ? '<h2>🆕 Pack cards in this game</h2><div class="ref-grid exp">' + C.reference(packList(v.packs)) + '</div>' : '') + '</div></main>';
     }
 
     function tvGame(v) {
@@ -383,7 +428,9 @@
         const backs = Array.from({ length: Math.min(p.count, 12) }, (_, i) => '<i style="--i:' + i + '"></i>').join('');
         return '<div class="seat ' + (isTurn ? 'turn ' : '') + (p.alive ? '' : 'dead ') + (on.indexOf(p.name) >= 0 ? '' : 'off ') + (v.winner === p.name ? 'winner' : '') + '">' +
           av(p.name, 'lg') + '<div class="seat-name">' + esc(p.name) + (on.indexOf(p.name) >= 0 ? '' : ' <small title="offline">📵</small>') + '</div>' +
-          (p.alive ? '<div class="fan">' + backs + '</div><div class="cnt">' + p.count + ' card' + (p.count === 1 ? '' : 's') + '</div>' : '<div class="boom-badge">💥 OUT</div>') +
+          (p.alive ? '<div class="fan">' + backs + '</div><div class="cnt">' + p.count + ' card' + (p.count === 1 ? '' : 's') + (p.blind ? ' · 🙈' : '') + '</div>' +
+            (p.marked && p.marked.length ? '<div class="marked" title="Shown by Chỉ Điểm">👁️ ' + p.marked.map(t => C.card(t, { cls: 'mini-card', noDesc: true })).join('') + '</div>' : '')
+            : '<div class="boom-badge">👻 GHOST</div>') +
           (isTurn ? '<div class="turn-arrow">▼</div><div class="turn-badge">' + (v.turnsLeft > 1 ? '×' + v.turnsLeft + ' TURNS' : 'THEIR TURN') + '</div>' : '') +
           (v.phase === 'play' && p.alive ? '<button class="mini kick" data-admin="kick" data-arg="' + p.name + '" title="Remove player">✕</button>' : '') +
           '</div>';
@@ -393,9 +440,9 @@
       const top = v.discard[v.discard.length - 1];
       let center = '';
       if (v.phase === 'over') {
-        center = '<div class="win-box">' + av(v.winner, 'xxl') + '<h2>🏆 ' + esc(v.winner) + ' wins!</h2><p>Last one standing. Press “Back to lobby” or tap “Play again” on a phone.</p></div>';
+        center = '<div class="win-box">' + av(v.winner, 'xxl') + '<h2>🏆 ' + esc(v.winner) + ' wins!</h2><p>Last one standing. Press “Back to lobby” or tap “Play again” on a phone.</p>' + awardsHTML(v) + '</div>';
       } else {
-        let status = '<div class="turnline" style="--pc:' + COLORS[v.turn] + '">' + av(v.turn, 'xl') + '<div><div class="tl-big">' + esc(v.turn).toUpperCase() + '’S ' + (v.again ? 'EXTRA ' : '') + 'TURN</div>' +
+        let status = '<div class="turnline" style="--pc:' + colorOf(v.turn) + '">' + av(v.turn, 'xl') + '<div><div class="tl-big">' + esc(v.turn).toUpperCase() + '’S ' + (v.again ? 'EXTRA ' : '') + 'TURN</div>' +
           (v.turnsLeft > 1 ? '<div class="x2">must take ' + v.turnsLeft + ' turns in a row</div>' : v.again ? '<div class="x2">last owed turn</div>' : '') + '</div></div>' +
           '<div class="nextup">Next up: <b>' + esc(v.next) + '</b>' + (v.dir < 0 ? ' · <span class="rev">🔄 order reversed</span>' : '') + '</div>' +
           (v.megaPos >= 0 ? '<div class="mega-warn' + (v.megaPos === 0 ? ' top' : '') + '">🎆 Pháo Cụ is face-up <b>' + megaWhere(v) + '</b></div>' : '');
@@ -418,15 +465,15 @@
         '<div class="pile discard-pile">' + (top ? C.card(top, { cls: 'tv-top' }) : '<div class="empty-pile">Discard pile</div>') + '<div class="pile-lbl">Last played</div></div>' +
         '</section>';
       const logH = '<aside class="tv-log"><h3>Play-by-play</h3>' + v.log.slice(-14).reverse().map((l, i) => '<div class="ll' + (i === 0 ? ' new' : '') + '">' + esc(l) + '</div>').join('') + '</aside>';
-      const ref = v.expansion
-        ? '<section class="tv-ref"><h3>🆕 Expansion cards — what does what</h3><div class="ref-grid exp">' + C.reference(true) + '</div></section>'
+      const ref = packList(v.packs).length
+        ? '<section class="tv-ref"><h3>🆕 Pack cards — what does what</h3><div class="ref-grid exp">' + C.reference(packList(v.packs)) + '</div></section>'
         : '<section class="tv-ref"><h3>📖 What does what</h3><div class="ref-grid">' + C.reference() + '</div></section>';
       return '<main class="tv-main">' + seats + '<div class="tv-mid">' + table + logH + '</div>' + ref + '</main>';
     }
 
     // ---- big screen effects ----
     const fxQ = []; let fxBusy = false, lastFxView = null, curView = null;
-    const PLAY_SFX = { attack: 'attack', targeted: 'targeted', skip: 'skip', reverse: 'flick', bottom: 'bottom', favor: 'favor', future: 'flick', alter: 'flick', shuffle: 'flick' };
+    const PLAY_SFX = { attack: 'attack', targeted: 'targeted', skip: 'skip', reverse: 'flick', bottom: 'bottom', favor: 'favor', future: 'flick', alter: 'flick', shuffle: 'flick', superskip: 'skip', catomic: 'attack', blind: 'miss', mark: 'peek' };
     function fx(e) {
       if (e.type === 'lobby') return;
       if (e.type === 'draw') { sfx('draw'); return; }
@@ -467,6 +514,13 @@
         case 'steal': html = '<div class="fx-big">' + (e.hit ? '🫳' : '🙅') + '</div><div class="fx-cap">' + esc(e.by) + (e.hit ? ' steals from ' : ' comes up empty from ') + esc(e.from) + '</div>'; sfx(e.hit ? 'steal' : 'miss'); break;
         case 'turn': cls += ' quick'; html = av(e.who, 'xxl') + '<div class="fx-cap huge">' + esc(e.who) + (e.again ? ' goes again!' : '’s turn') + (e.turns > 1 ? ' ×' + e.turns : '') + '</div>' + (e.again ? '<div class="fx-cap">still owes ' + e.turns + ' more turn' + (e.turns > 1 ? 's' : '') + '</div>' : ''); sfx('turn'); break;
         case 'kick': html = '<div class="fx-big">🚪</div><div class="fx-cap">' + esc(e.who) + ' left the game</div>'; sfx('kick'); break;
+        case 'ghost': cls += ' fx-ghost'; html = '<div class="fx-big ghost-float">👻</div><div class="fx-cap huge">Oooo…</div><div class="fx-cap">A ghost used a secret power. Which one? Nobody knows…</div>'; sfx('ghost'); break;
+        case 'ghostgift': cls += ' fx-ghost'; html = '<div class="fx-big ghost-float">👻🧧</div>' + C.card(e.card, { cls: 'fx-card' }) + '<div class="fx-cap">Lì Xì từ cõi âm! ' + esc(e.by) + '’s ghost gives ' + esc(e.to) + ' a ' + L[e.card] + '</div>'; sfx('ghost'); setTimeout(() => sfx('give'), 500); break;
+        case 'swap': html = '<div class="fx-big spin-once">🔃</div><div class="fx-cap huge">Đầu Đuôi!</div><div class="fx-cap">Top and bottom cards swapped</div>'; sfx('reverse'); break;
+        case 'catomic': html = '<div class="fx-big">🏠🧨</div><div class="fx-cap huge">Pháo Lên Nóc!</div><div class="fx-cap">All ' + e.n + ' Pháo are on TOP of the deck now</div>'; sfx('fuse'); break;
+        case 'mark': html = C.card(e.card, { cls: 'fx-card' }) + '<div class="fx-cap">👁️ Chỉ Điểm! ' + esc(e.target) + ' is holding this — everyone can see it</div>'; sfx('peek'); break;
+        case 'blind': html = '<div class="fx-big">🙈</div><div class="fx-cap huge">Bịt Mắt!</div><div class="fx-cap">' + esc(e.target) + ' plays the next turn blindfolded</div>'; sfx('miss'); break;
+        case 'garbage': html = '<div class="fx-big">🗑️</div><div class="fx-cap huge">Gom Rác!</div><div class="fx-cap">Everyone throws one card into the deck</div>'; sfx('shuffle'); break;
         case 'win': html = '<div class="confetti">' + Array.from({ length: 60 }, (_, i) => '<i style="--x:' + Math.random() * 100 + ';--d:' + (Math.random() * 2 + 1.5) + 's;--h:' + Math.floor(Math.random() * 360) + ';--dl:' + Math.random() + 's"></i>').join('') + '</div>' +
           av(e.who, 'xxl') + '<div class="fx-cap huge">🏆 ' + esc(e.who) + ' WINS!</div>'; sfx('win'); break;
         default: fxBusy = false; runFx(); return;
@@ -489,14 +543,26 @@
     if (!clientId) { clientId = 'c' + Math.random().toString(36).slice(2, 12); store('phao-cid', clientId); }
 
     let link = null, view = null, status = 'Connecting…';
+    let autoClaimed = false;
     let sel = new Set(), ui = null, receivedAt = 0, lastNotice = null, lastEvent = null, lastTurnKey = '', guide = false, lastPromptKey = '', alterOrder = [], arrangeOrder = [], lastLiftSeen = null;
     function send(m) { if (!link || !link.send(m)) toast('Not connected — reconnecting…'); }
 
     function onMsg(m) {
-      if (m.type === 'error') { toast('⚠️ ' + esc(m.msg)); return; }
+      if (m.type === 'error') {
+        if (Date.now() - nopeSentAt < 3000 && /block|Đéo/.test(m.msg)) { nudgeNope(); return; }
+        toast('⚠️ ' + esc(m.msg)); return;
+      }
       if (m.type !== 'state') return;
       const prev = view;
       view = m.view; receivedAt = Date.now();
+      const prof = profile();
+      if (view.me && prof.name !== view.me) { prof.name = view.me; saveProfile(prof); }
+      if (!view.me && !autoClaimed && prof.name) {
+        autoClaimed = true; // once per visit: rejoin as yourself (also takes your seat back after a reconnect)
+        const lower = prof.name.toLowerCase(), on = (view.online || []).map(n => n.toLowerCase());
+        const inGame = view.players.some(p => p.name.toLowerCase() === lower);
+        if ((view.phase === 'lobby' || inGame) && on.indexOf(lower) < 0) send({ type: 'claim', name: prof.name, key: prof.key });
+      }
       // drop selections no longer in hand
       const ids = new Set(view.hand.map(c => c.id));
       sel.forEach(id => { if (!ids.has(id)) sel.delete(id); });
@@ -508,7 +574,7 @@
         if (n.seq <= lastNotice) return;
         lastNotice = n.seq;
         if (n.kind === 'peek') { ui = { kind: 'peek', cards: n.cards }; sfx('peek', 0.7); }
-        else { sfx(n.kind === 'lost' ? 'miss' : n.kind === 'miss' ? 'miss' : n.kind === 'got' ? 'give' : 'draw', 0.6); toast('<div class="nt">' + C.card(n.cards[0], { cls: 'mini-card', noDesc: true }) + '<span>' + esc(n.text) + ' <b>' + L[n.cards[0]] + '</b></span></div>', 3200); }
+        else { sfx(n.kind === 'lost' ? 'miss' : n.kind === 'miss' ? 'miss' : n.kind === 'got' ? 'give' : 'draw', 0.6); toast('<div class="nt">' + C.card(n.cards[0], { cls: 'mini-card', noDesc: true }) + '<span>' + esc(n.text) + ' <b>' + C.DEFS[n.cards[0]].name + '</b></span></div>', 3200); }
       });
       // public events → light toasts + buzz
       const evs = view.events || [];
@@ -521,6 +587,11 @@
         else if (e.type === 'play' && e.by !== view.me && view.hand.some(c => c.t === 'nope') && view.inGame) { sfx('blip', 0.8); buzz(60); }
         else if (e.type === 'play' && e.target === view.me) { sfx(e.card === 'targeted' ? 'targeted' : 'favor', 0.6); buzz([80, 60, 80]); }
         else if (e.type === 'reverse') { toast('🔄 Turn order reversed!'); sfx('reverse', 0.5); }
+        else if (e.type === 'ghost') { toast('👻 A ghost used a secret power…'); sfx('ghost', 0.5); }
+        else if (e.type === 'ghostgift') toast('👻🧧 <b>' + esc(e.by) + '</b>’s ghost gave <b>' + esc(e.to) + '</b> a ' + L[e.card]);
+        else if (e.type === 'catomic') { toast('🏠 Pháo Lên Nóc! All Pháo are on top!'); sfx('fuse', 0.5); }
+        else if (e.type === 'blind' && e.target === view.me) { toast('🙈 You’re blindfolded for your next turn!'); buzz([200, 100, 200]); }
+        else if (e.type === 'mark') toast('👁️ <b>' + esc(e.target) + '</b> holds a ' + L[e.card]);
         else if (e.type === 'megaPlaced') { toast('🎆 Pháo Cụ is face-up — check the TV'); sfx('megaPlaced', 0.5); }
         else if (e.type === 'win') { toast('🏆 <b>' + esc(e.who) + '</b> wins!', 4000); sfx('win', e.who === view.me ? 0.8 : 0.4); }
       });
@@ -540,6 +611,14 @@
       lastTurnKey = tk;
       render();
     }
+    // A Đéo! that arrived after the window closed: the card shakes "no" and stays in your hand.
+    let nopeSentAt = 0;
+    function nudgeNope() {
+      sfx('miss', 0.5); buzz([40, 40, 40]);
+      const cards = Array.from(document.querySelectorAll('.in-fan')).filter(e => e.textContent.indexOf('Đéo!') >= 0);
+      cards.forEach(e => { e.classList.remove('nudge'); void e.offsetWidth; e.classList.add('nudge'); });
+      toast('✋ Too late — your Đéo! stays in your hand', 1800);
+    }
     function buzz(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { /* ignore */ } }
 
     // ---------- selection logic ----------
@@ -547,8 +626,11 @@
       const cards = Array.from(sel).map(id => view.hand.find(c => c.id === id)).filter(Boolean);
       if (!cards.length) return null;
       const t = cards[0].t;
+      if (t === 'hidden') return cards.length === 1 ? { ok: true, kind: 'hidden', label: '🙈 Try it blind' } : { ok: false, label: 'Blindfolded: one card at a time' };
       if (cards.length === 1) {
-        if (E.ACTIONS.indexOf(t) >= 0) return { ok: true, kind: t, label: 'Play ' + L[t], needTarget: t === 'favor' || t === 'targeted', anyTarget: t === 'targeted' };
+        if (E.ACTIONS.indexOf(t) >= 0) return { ok: true, kind: t, label: 'Play ' + L[t], needTarget: E.TARGETED.indexOf(t) >= 0, anyTarget: t === 'targeted' || t === 'blind' };
+        if (t === 'charm') return { ok: false, label: 'Keep it — it works by itself' };
+        if (t === 'bomb') return { ok: false, label: 'A Pháo can’t be played' };
         if (t === 'nope') return { ok: false, label: 'Đéo! is for blocking others' };
         if (t === 'defuse') return { ok: false, label: 'Xô Nước is used automatically' };
         if (t === E.WILD) return { ok: false, label: 'Pair Nước Mắm with a food card' };
@@ -569,8 +651,18 @@
       if (a === 'claim') {
         const n = el.dataset.name;
         if (el.dataset.takeover && !confirm(n + ' looks offline. Take over this seat?')) return;
-        send({ type: 'claim', name: n });
-      } else if (a === 'release') send({ type: 'release' });
+        const prof = profile();
+        if (prof.name && prof.name.toLowerCase() !== n.toLowerCase() && !el.dataset.mine && !confirm('Play as ' + n + ' on this phone? (Your stats are saved under the name you play as.)')) return;
+        send({ type: 'claim', name: n, key: prof.key });
+      } else if (a === 'release') { const prof = profile(); delete prof.name; saveProfile(prof); send({ type: 'release' }); }
+      else if (a === 'tutorial') Tutorial.open(view && view.packs);
+      else if (a === 'ghost') {
+        const pw = el.dataset.arg;
+        if (pw === 'lixi') { ui = { kind: 'glixi' }; render(); return; }
+        const what = { peek: 'peek at the top card', bomb: 'put a Pháo on top of the deck', shuffle: 'shuffle the deck' }[pw];
+        if (confirm('Use your one-time ghost power: ' + what + '?')) send({ type: 'ghost', power: pw });
+      } else if (a === 'glixi') { send({ type: 'ghost', power: 'lixi', target: el.dataset.name }); ui = null; render(); }
+      else if (a === 'junk') send({ type: 'junk', id: +el.dataset.id });
       else if (a === 'start') send({ type: 'start' });
       else if (a === 'again') send({ type: 'again' });
       else if (a === 'guide') { guide = !guide; render(); }
@@ -606,7 +698,7 @@
       } else if (a === 'named') {
         send({ type: 'play', ids: Array.from(sel), target: ui.target, named: el.dataset.t }); sel.clear(); ui = null; render();
       } else if (a === 'draw') { send({ type: 'draw' }); sel.clear(); }
-      else if (a === 'nope') { el.disabled = true; el.textContent = 'Sending…'; send({ type: 'nope' }); }
+      else if (a === 'nope') { el.disabled = true; el.textContent = 'Sending…'; nopeSentAt = Date.now(); send({ type: 'nope' }); }
       else if (a === 'give') send({ type: 'give', id: +el.dataset.id });
       else if (a === 'defuse') send({ type: 'defuse', pos: el.dataset.pos });
       else if (a === 'close') { ui = null; render(); }
@@ -627,7 +719,7 @@
         send(pr.lifted === i ? { type: 'take', i } : { type: 'lift', i });
       }
       else if (a === 'room') { ui = { kind: 'room' }; render(); }
-      else if (a === 'exp-set') { if ((el.dataset.arg === '1') !== !!view.expansion) send({ type: 'admin', kind: 'exp' }); }
+      else if (a === 'pack') { const p = el.dataset.arg.split('|'); send({ type: 'admin', kind: 'pack', arg: { pack: p[0], on: p[1] === '1' } }); }
       else if (a === 'seat') { const p = el.dataset.arg.split('|'); send({ type: 'admin', kind: 'seat', arg: { name: p[0], d: +p[1] } }); }
       else if (a === 'seats-shuffle') send({ type: 'admin', kind: 'seats-shuffle' });
       else if (a === 'abort') { if (confirm('End this game for everyone and go back to the lobby?')) { send({ type: 'admin', kind: 'abort' }); ui = null; render(); } }
@@ -640,6 +732,12 @@
       }
       else if (a === 'sound') { const on = Sound.toggle(); toast(on ? '🔊 Sound on' : '🔇 Sound off'); render(); }
       else if (a === 'home') { location.href = baseUrl(); }
+    });
+    document.addEventListener('submit', e => {
+      if (e.target.id !== 'namef') return;
+      e.preventDefault();
+      const n = E.cleanName(document.getElementById('newname').value);
+      if (n) send({ type: 'claim', name: n, key: profile().key });
     });
 
     // ---------- render ----------
@@ -666,14 +764,19 @@
 
     function phLobby() {
       const me = view.me, on = view.online || [];
-      let h = '<section class="ph-lobby"><h2>' + (me ? 'You are <span style="color:' + COLORS[me] + '">' + esc(me) + '</span> 🎉' : 'Who are you?') + '</h2>' +
-        '<div class="ph-names">' + E.NAMES.map(n => {
-          const taken = view.claims.indexOf(n) >= 0, mine = n === me, live = on.indexOf(n) >= 0;
+      const prof = profile();
+      // Everyone already here, then the usual crew as quick picks.
+      const names = view.claims.concat(E.NAMES.filter(n => view.claims.map(x => x.toLowerCase()).indexOf(n.toLowerCase()) < 0));
+      if (prof.name && !me && names.map(x => x.toLowerCase()).indexOf(prof.name.toLowerCase()) < 0) names.unshift(prof.name);
+      let h = '<section class="ph-lobby"><h2>' + (me ? 'You are <span style="color:' + colorOf(me) + '">' + esc(me) + '</span> 🎉' : 'Who are you?') + '</h2>' +
+        '<div class="ph-names">' + names.map(n => {
+          const taken = view.claims.indexOf(n) >= 0, mine = n === me, live = on.indexOf(n) >= 0, saved = prof.name && prof.name.toLowerCase() === n.toLowerCase();
           const takeover = taken && !mine && !live;
-          return '<button class="ph-name ' + (mine ? 'mine ' : '') + (taken && !mine ? 'taken' : '') + '" data-act="claim" data-name="' + n + '"' +
-            (takeover ? ' data-takeover="1"' : '') + (taken && !mine && live ? ' disabled' : '') + '>' + av(n, 'lg') + '<b>' + n + '</b><small>' +
-            (mine ? 'that’s you' : taken ? (live ? 'taken' : 'offline · tap to take over') : 'tap to pick') + '</small></button>';
-        }).join('') + '</div>';
+          return '<button class="ph-name ' + (mine ? 'mine ' : '') + (taken && !mine ? 'taken' : '') + '" data-act="claim" data-name="' + esc(n) + '"' + (saved ? ' data-mine="1"' : '') +
+            (takeover ? ' data-takeover="1"' : '') + (taken && !mine && live ? ' disabled' : '') + '>' + av(n, 'lg') + '<b>' + esc(n) + '</b><small>' +
+            (mine ? 'that’s you' : taken ? (live ? 'taken' : 'offline · tap to take over') : saved ? '⭐ your profile' : 'tap to pick') + '</small></button>';
+        }).join('') + '</div>' +
+        (me ? '' : '<form id="namef" class="namef"><input id="newname" maxlength="14" placeholder="Someone else? Type a name" autocomplete="off"><button class="btn">Join</button></form>');
       h += '<p class="room-check">Room <b>' + code + '</b> · ' + view.claims.length + ' player' + (view.claims.length === 1 ? '' : 's') + ' here' +
         (view.claims.length === 0 ? '<br><small>Nobody here? Check that <b>' + code + '</b> matches the code you were given.</small>' : '') + '</p>' +
         shareHTML();
@@ -682,9 +785,10 @@
           '<button class="btn big" data-act="start"' + (view.claims.length < 2 ? ' disabled' : '') + '>▶ Start game</button>' +
           '<button class="btn ghost" data-act="release">Not me — pick again</button>';
       }
-      h += expHTML(view, 'data-act') + seatsHTML(view, 'data-act');
-      h += '<button class="btn ghost" data-act="guide">' + (guide ? 'Hide' : 'Show') + ' rules & cards</button>';
-      if (guide) h += rulesHTML() + guideHTML(view.expansion ? C.ORDER : C.BASE_ORDER);
+      h += packsHTML(view, 'data-act') + seatsHTML(view, 'data-act');
+      h += '<div class="learn"><button class="btn" data-act="tutorial">🎓 New to Pháo Party? Watch the tutorial</button>' +
+        '<a class="btn ghost sm" href="?me" target="_blank">👤 My profile & trophies</a></div>';
+      h += '<h3 class="sec">How to play</h3>' + rulesHTML() + libraryHTML(view.packs, true);
       return h + '</section>';
     }
 
@@ -695,18 +799,19 @@
       const ms = r => Math.max(0, r - (Date.now() - receivedAt));
       let h = '<section class="ph-status"><div class="chips">' + v.players.map(p =>
         '<span class="chip ' + (v.turn === p.name && v.phase === 'play' ? 'turn ' : '') + (p.alive ? '' : 'dead ') + (p.name === me ? 'me' : '') + '">' +
-        av(p.name, 'sm') + esc(p.name) + ' <b>' + (p.alive ? p.count : '💥') + '</b></span>').join('') + '</div>';
+        av(p.name, 'sm') + esc(p.name) + ' <b>' + (p.alive ? p.count : '👻') + '</b>' + (p.blind ? ' 🙈' : '') +
+        (p.marked && p.marked.length ? ' <i class="mk">👁️ ' + p.marked.map(t => L[t]).join(', ') + '</i>' : '') + '</span>').join('') + '</div>';
 
       if (v.phase === 'over') {
         h += '<div class="ph-over">' + av(v.winner, 'xl') + '<h2>🏆 ' + esc(v.winner) + ' wins!</h2>' +
-          (v.winner === me ? '<p>Chúc mừng! You survived the firecrackers.</p>' : '') +
-          '<button class="btn big" data-act="again">↺ Play again</button></div></section>';
+          (v.winner === me ? '<p>Chúc mừng! You survived the firecrackers.</p>' : '') + awardsHTML(v, me) +
+          '<button class="btn big" data-act="again">↺ Play again</button><a class="btn ghost" href="?me" target="_blank">👤 My stats & trophies</a></div></section>';
         return h;
       }
       h += myTurn
         ? '<div class="ph-turn mine"><div class="pt-big">👉 ' + (v.again ? 'EXTRA TURN' : 'YOUR TURN') + (v.turnsLeft > 1 ? ' ×' + v.turnsLeft : '') + '</div><div class="pt-sub">' +
           (v.pending && v.pending.instant ? 'Plan your move — you can play when the Đéo! timer ends' : v.again ? 'You still owe ' + v.turnsLeft + ' more turn' + (v.turnsLeft > 1 ? 's' : '') + ' — play cards, then DRAW' : 'Play cards if you want, then DRAW to end your turn') + '</div></div>'
-        : '<div class="ph-turn" style="--pc:' + COLORS[v.turn] + '">' + av(v.turn, 'md') + '<div><div class="pt-big">' + esc(v.turn).toUpperCase() + '’S ' + (v.again ? 'EXTRA ' : '') + 'TURN' + (v.turnsLeft > 1 ? ' ×' + v.turnsLeft : '') + '</div><div class="pt-sub">' + (v.again ? 'Still owes more turns' : 'Next: ' + esc(v.next) + (v.dir < 0 ? ' · 🔄 reversed' : '')) + '</div></div></div>';
+        : '<div class="ph-turn" style="--pc:' + colorOf(v.turn) + '">' + av(v.turn, 'md') + '<div><div class="pt-big">' + esc(v.turn).toUpperCase() + '’S ' + (v.again ? 'EXTRA ' : '') + 'TURN' + (v.turnsLeft > 1 ? ' ×' + v.turnsLeft : '') + '</div><div class="pt-sub">' + (v.again ? 'Still owes more turns' : 'Next: ' + esc(v.next) + (v.dir < 0 ? ' · 🔄 reversed' : '')) + '</div></div></div>';
       h +=
         '<div class="ph-deck">' + deckLine(v) + '</div>' +
         (v.megaPos >= 0 ? '<div class="ph-mega' + (v.megaPos === 0 ? ' top' : '') + '">🎆 Pháo Cụ face-up: <b>' + megaWhere(v) + '</b></div>' : '');
@@ -723,11 +828,22 @@
 
       if (!mine) return h + '<p class="hint center">You’re watching this round. Join the next one from the lobby!</p>';
       if (!mine.alive) {
-        const left = v.players.filter(p => p.alive).length;
-        return h + '<div class="ph-out"><div class="out-boom">💥</div><h2>Bạn đã bị loại!</h2><p class="out-en">You’re out of this game</p>' +
-          '<div class="out-place">Finished <b>' + ordinal(mine.place || left + 1) + '</b> of ' + v.players.length + '</div>' +
-          '<p>Your cards are gone — there’s nothing left to play. Sit back, watch ' + left + ' player' + (left === 1 ? '' : 's') + ' fight it out, and heckle freely. You’ll be back in the next round.</p></div>';
+        const left = v.players.filter(p => p.alive).length, g = v.ghost;
+        let gh = '';
+        if (g) {
+          const calm = !v.pending && !v.prompt;
+          const btn = (k, icon, name, sub) => '<button class="gp" data-act="ghost" data-arg="' + k + '"' + (g[k] && calm && !g.waitTurn && (k !== 'lixi' || g.foods) ? '' : ' disabled') + '>' +
+            '<span class="gp-i">' + icon + '</span><b>' + name + '</b><small>' + (g[k] ? sub : 'used') + '</small></button>';
+          gh = '<div class="ghost-box"><h3>👻 Your ghost powers</h3><p class="hint">Once each, one per turn. ' +
+            (g.waitTurn ? '<b>You used one this turn — wait for the next.</b>' : !calm ? '<b>Wait until the table is calm.</b>' : 'The first three are secret — everyone only sees “a ghost used a power”.') + '</p>' +
+            '<div class="gp-grid">' + btn('peek', '🔮', 'Mở Quẻ', 'peek at the top card') + btn('bomb', '🧨', 'Gài Pháo', 'a Pháo to the top') +
+            btn('shuffle', '🔀', 'Xào Bài', 'shuffle the deck') + btn('lixi', '🧧', 'Lì Xì từ cõi âm', g.foods ? 'gift a food card (public)' : 'no food in the discard yet') + '</div></div>';
+        }
+        return h + '<div class="ph-out"><div class="out-boom">👻</div><h2>Bạn đã thành ma!</h2><p class="out-en">You’re out — now you haunt the table</p>' +
+          '<div class="out-place">Finished <b>' + ordinal(mine.place || left + 1) + '</b> of ' + v.players.length + '</div>' + gh +
+          '<p class="hint">' + left + ' player' + (left === 1 ? '' : 's') + ' still in. You’ll be back in the next round.</p></div>';
       }
+      if (v.blind) h += '<div class="blind-bar">🙈 <b>Bịt Mắt!</b> You can’t see your cards this turn. Tap one and try to play it — you’ll find out what it was.</div>';
 
       const hand = v.hand.slice().sort((a, b) => C.ORDER.indexOf(a.t) - C.ORDER.indexOf(b.t) || a.id - b.id);
       h += fanHTML(hand);
@@ -735,7 +851,7 @@
       // detail + action bar
       const si = selInfo();
       let detail = '';
-      if (sel.size === 1) { const c = v.hand.find(x => sel.has(x.id)); if (c) detail = '<div class="detail"><b>' + L[c.t] + '</b> — ' + C.DEFS[c.t].desc + '</div>'; }
+      if (sel.size === 1) { const c = v.hand.find(x => sel.has(x.id)); if (c) detail = '<div class="detail"><b>' + C.DEFS[c.t].name + '</b> — ' + C.DEFS[c.t].desc + '</div>'; }
       else if (si) detail = '<div class="detail">' + sel.size + ' cards selected</div>';
       const canAct = myTurn && !v.pending && !v.prompt;
       h += '<div class="actionbar">' + detail + '<div class="ab-row">' +
@@ -773,10 +889,13 @@
       if (i < 0) { ui = null; return ''; }
       const c = hand[i], picked = sel.has(c.id);
       const myTurn = view.phase === 'play' && view.turn === view.me && !view.pending && !view.prompt;
-      const solo = E.ACTIONS.indexOf(c.t) >= 0;
+      const solo = E.ACTIONS.indexOf(c.t) >= 0 || c.t === 'hidden';
       const matches = hand.filter(x => x.t === c.t).length;
       let tip = '';
-      if (c.t === 'nope') tip = 'Use it when someone else plays a card — a big ĐÉO! button appears.';
+      if (c.t === 'hidden') tip = 'You’re blindfolded! Play it and see what happens.';
+      else if (c.t === 'charm') tip = 'Keep it! If you draw a Pháo it stays safely in your hand. Lose this card and that Pháo goes off.';
+      else if (c.t === 'bomb') tip = 'A live Pháo, held safe by your Bùa Hộ Mệnh. Don’t lose the charm!';
+      else if (c.t === 'nope') tip = 'Use it when someone else plays a card — a big ĐÉO! button appears.';
       else if (c.t === 'defuse') tip = 'Keep it! It’s used automatically if you draw a Pháo.';
       else if (c.t === E.WILD) tip = 'Wild! Select it together with any food card to make a pair or three.';
       else if (C.DEFS[c.t].combo) { const w = hand.filter(x => x.t === E.WILD).length; tip = matches + w >= 2 ? 'You have ' + matches + (w ? ' + ' + w + ' Nước Mắm' : '') + ' — select 2 or 3 to combo.' : 'You need a matching card (or Nước Mắm) to use this.'; }
@@ -789,7 +908,7 @@
         (tip ? '<p class="zoom-tip">' + tip + '</p>' : '') +
         '<div class="zoom-btns">' +
         (solo && myTurn ? '<button class="btn big" data-act="playnow" data-id="' + c.id + '">▶ Play now</button>' : '') +
-        (c.t !== 'defuse' && c.t !== 'nope' ? '<button class="btn ' + (solo && myTurn ? 'ghost' : '') + '" data-act="pick" data-id="' + c.id + '">' + (picked ? '✓ Selected — tap to unselect' : 'Select') + '</button>' : '') +
+        (c.t !== 'defuse' && c.t !== 'nope' && c.t !== 'charm' && c.t !== 'bomb' && c.t !== 'hidden' ? '<button class="btn ' + (solo && myTurn ? 'ghost' : '') + '" data-act="pick" data-id="' + c.id + '">' + (picked ? '✓ Selected — tap to unselect' : 'Select') + '</button>' : '') +
         '<button class="btn ghost" data-act="close">Close</button></div></div></div>';
     }
 
@@ -803,7 +922,7 @@
       const v = view, alive = v.players.filter(p => p.alive);
       let b = shareHTML();
       if (v.phase === 'play') {
-        b += '<h4>Game controls</h4><p class="hint">Anyone can use these — be nice 😇</p>' +
+        b += '<a class="btn ghost" href="?me" target="_blank">👤 My profile & trophies</a><h4>Game controls</h4><p class="hint">Anyone can use these — be nice 😇</p>' +
           '<div class="opt-list">' + alive.map(p => '<button class="btn ghost" data-act="kick" data-name="' + p.name + '">🚪 Remove ' + esc(p.name) + '</button>').join('') +
           '<button class="btn ghost" data-act="abort">⏹ End game for everyone</button></div>';
       }
@@ -830,8 +949,11 @@
           pickFan(pr.n, pr.lifted, { click: true, big: true }), false);
       }
       if (v.phase === 'play' && pr && pr.kind === 'pick' && pr.from === me) {
-        return wrapModal('😬 ' + esc(pr.to) + ' is picking one of your cards', '<p>' + (pr.lifted == null ? 'They’re deciding…' : 'They’re reaching for your <b>' + ordinal(pr.lifted + 1) + '</b> card…') + '</p>' +
-          pickFan(v.hand.length, pr.lifted, { cards: v.hand, big: true }), false);
+        return wrapModal('😬 ' + esc(pr.to) + ' is picking one of your cards', pickFan(v.hand.length, pr.lifted, { cards: v.hand, big: true }), false);
+      }
+      if (v.phase === 'play' && pr && pr.kind === 'garbage' && (pr.waiting || []).indexOf(me) >= 0) {
+        return wrapModal('🗑️ Gom Rác!', '<p>Choose <b>one card</b> to throw into the deck. Then it’s all shuffled.' + (v.blind ? ' (You’re blindfolded — pick one blind!)' : '') + '</p><div class="modal-hand">' +
+          v.hand.map(c => C.card(c.t, { attrs: ' data-act="junk" data-id="' + c.id + '"', cls: 'pick' })).join('') + '</div>', false);
       }
       if (v.phase === 'play' && pr && pr.kind === 'favor' && pr.from === me) {
         return wrapModal('🧧 ' + esc(pr.to) + ' played Lì Xì on you', '<p>You <b>choose</b> which card to give them:</p><div class="modal-hand">' +
@@ -864,6 +986,10 @@
       }
       if (!ui) return '';
       if (ui.kind === 'zoom') return zoomHTML();
+      if (ui.kind === 'glixi') {
+        return wrapModal('🧧 Lì Xì từ cõi âm', '<p>Send a living player a random food card from the discard pile. Everyone will see who you helped.</p><div class="opt-list">' +
+          v.players.filter(p => p.alive).map(p => '<button class="btn target" data-act="glixi" data-name="' + esc(p.name) + '">' + av(p.name, 'md') + ' ' + esc(p.name) + ' <small>' + p.count + ' cards</small></button>').join('') + '</div>', true);
+      }
       if (ui.kind === 'room') return roomMenuHTML();
       if (ui.kind === 'peek') {
         return wrapModal('🔮 The future…', '<p>Top of the deck is on the left. Keep it secret!</p><div class="modal-hand peek">' +
@@ -877,7 +1003,7 @@
       }
       if (ui.kind === 'named') {
         return wrapModal('Which card do you want from ' + esc(ui.target) + '?', '<div class="named-grid">' +
-          C.ORDER.filter(t => t !== 'bomb' && t !== 'mega' && (v.expansion || C.BASE_ORDER.indexOf(t) >= 0)).map(t => '<button class="named" data-act="named" data-t="' + t + '"><span>' + C.art(t) + '</span>' + L[t] + '</button>').join('') + '</div>', true);
+          C.ORDER.filter(t => t !== 'bomb' && t !== 'mega' && t !== 'hidden' && C.inGame(v.packs).indexOf(t) >= 0).map(t => '<button class="named" data-act="named" data-t="' + t + '"><span>' + C.art(t) + '</span>' + L[t] + '</button>').join('') + '</div>', true);
       }
       return '';
     }
@@ -892,6 +1018,65 @@
       if (st !== 'online' && view) view.stale = true;
       render();
     });
+  }
+
+  /* =====================================================================
+     PROFILE (remembered on this device)
+     ===================================================================== */
+  function profilePage() {
+    document.body.className = 'landing';
+    const imp = params.get('import');
+    if (imp && /^[a-z0-9]{12,40}$/.test(imp)) { // moving a profile to this device
+      const p = profile();
+      if (p.key !== imp && confirm('Use this profile on this device? (This device’s current profile will be replaced.)')) { saveProfile({ key: imp }); }
+      history.replaceState(null, '', baseUrl() + '?me');
+    }
+    const p = profile();
+    let data = null, board = null, err = '';
+    function draw() {
+      const t = data && data.totals, prof = data && data.profile;
+      const name = (prof && prof.name) || p.name || '';
+      let h = '<div class="land prof"><p><a href="' + baseUrl() + '" class="btn ghost sm">← Pháo Party</a></p>' +
+        '<div class="prof-head">' + av(name || '?', 'xxl') + '<div><h1>' + (name ? esc(name) : 'No profile yet') + '</h1>' +
+        '<form id="renf"><input id="ren" maxlength="14" value="' + esc(name) + '" placeholder="Your name"><button class="btn sm">Save name</button></form></div></div>';
+      if (err) h += '<p class="hint">⚠️ ' + esc(err) + '</p>';
+      if (!data && !err) h += '<p>Loading…</p>';
+      if (t) {
+        const stat = (n, l) => '<div class="st"><b>' + n + '</b><span>' + l + '</span></div>';
+        h += '<div class="stats">' + stat(t.games, 'games') + stat(t.wins, 'wins') + stat(t.games ? Math.round(100 * t.wins / t.games) + '%' : '–', 'win rate') +
+          stat(t.bestStreak, 'best streak') + stat(t.defused, 'Pháo doused') + stat(t.nopes, 'Đéo! played') + stat(t.stole, 'cards stolen') + stat(t.ghost, 'ghost powers') + '</div>';
+        const got = data.achievements.filter(a => a.got).length;
+        h += '<h2 class="sec">🏅 Trophies <small>' + got + ' / ' + data.achievements.length + '</small></h2><div class="ach-grid">' +
+          data.achievements.map(a => '<div class="ach' + (a.got ? ' got' : '') + '"><span>' + (a.got ? a.icon : '🔒') + '</span><b>' + esc(a.name) + '</b><small>' + esc(a.desc) + '</small></div>').join('') + '</div>';
+        h += '<h2 class="sec">🕘 Recent games</h2>' + (data.history.length ? '<ol class="hist">' + data.history.map(g =>
+          '<li>' + (g.place === 1 ? '🏆 Won' : ordinalOf(g.place) + ' of ' + g.n) + ' <small>' + new Date(g.at).toLocaleDateString() + ' · room ' + esc(g.room) + (g.place !== 1 && g.winner ? ' · ' + esc(g.winner) + ' won' : '') + '</small></li>').join('') + '</ol>'
+          : '<p class="hint">No games yet. Play one with this phone and it shows up here.</p>');
+      }
+      if (board && board.players.length) {
+        h += '<h2 class="sec">👑 Club leaderboard</h2><ol class="board">' + board.players.map(r => '<li>' + av(r.name, 'sm') + ' <b>' + esc(r.name) + '</b> <span>' + r.wins + ' wins · ' + r.games + ' games · 🏅' + r.badges + '</span></li>').join('') + '</ol>';
+      }
+      const move = baseUrl() + '?me&import=' + p.key;
+      h += '<h2 class="sec">📱 Use this profile on another device</h2><p class="hint">Your profile is remembered on this device. Open this link on your other phone or laptop to carry it over — keep it to yourself, it’s like a key.</p>' +
+        '<div class="share-box"><div id="pqr" class="pqr"></div><div class="share-txt"><button class="btn sm" id="copyk">🔗 Copy my link</button></div></div>' +
+        '<p class="hint">Email sign-in comes later, once we have our own domain.</p></div>';
+      $app.innerHTML = h;
+      const q = document.getElementById('pqr');
+      if (q && window.QRCode) new QRCode(q, { text: move, width: 120, height: 120, colorDark: '#2b0a0f', colorLight: '#fff8e7' });
+      document.getElementById('copyk').onclick = () => { if (navigator.clipboard) navigator.clipboard.writeText(move).then(() => toast('🔗 Link copied — open it on your other device')); else toast(esc(move)); };
+      document.getElementById('renf').onsubmit = e => {
+        e.preventDefault();
+        const n = E.cleanName(document.getElementById('ren').value);
+        if (!n) return;
+        p.name = n; saveProfile(p);
+        api('/api/rename', { key: p.key, name: n }).catch(() => {});
+        if (data && data.profile) data.profile.name = n;
+        toast('✅ Saved — you’ll join rooms as ' + esc(n)); draw();
+      };
+    }
+    const ordinalOf = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
+    draw();
+    api('/api/me', { key: p.key }).then(d => { data = d; if (d.profile && !p.name) { p.name = d.profile.name; saveProfile(p); } draw(); }).catch(() => { err = 'Could not reach the club server'; draw(); });
+    api('/api/club').then(b => { board = b; draw(); }).catch(() => {});
   }
 
   /* ---------------- boot ---------------- */
@@ -911,5 +1096,7 @@
     };
   } else if (params.has('host')) startHost();
   else if (params.get('room')) startPlayer(params.get('room').toUpperCase().slice(0, 4));
+  else if (params.has('me')) profilePage();
+  else if (params.has('tutorial')) { landing(); Tutorial.open({ mega: true, bua: true }, () => { history.replaceState(null, '', baseUrl()); }); }
   else landing();
 })();

@@ -3,6 +3,8 @@
    Phones and TVs connect with a WebSocket to /room/<CODE>?role=player|tv&cid=<clientId>. */
 import { DurableObject } from 'cloudflare:workers';
 import E from '../../engine.js';
+import { Club } from './club.js';
+export { Club };
 
 const CODE_RE = /^[A-Z]{4}$/;
 const IDLE_WIPE_MS = 24 * 3600 * 1000; // forget a room a day after the last person leaves
@@ -74,6 +76,7 @@ export class Room extends DurableObject {
     if (!S.pending && !S.prompt && !this.sockets().length) { await this.ctx.storage.deleteAll(); this.S = E.newRoom(); return; }
     if (E.tick(S, Date.now())) { await this.save(); this.broadcast(); }
     await this.schedule();
+    await this.report();
   }
 
   async webSocketMessage(ws, raw) {
@@ -94,6 +97,7 @@ export class Room extends DurableObject {
         case 'kick': err = E.kick(S, arg); break;
         case 'abort': if (S.phase === 'play') { S.phase = 'over'; E.again(S); } break;
         case 'exp': err = E.setExpansion(S, !(S.expansion !== false)); break;
+        case 'pack': err = E.setPack(S, arg && arg.pack, !!(arg && arg.on)); break;
         case 'seat': err = E.seat(S, arg && arg.name, arg && arg.d); break;
         case 'seats-shuffle': err = E.shuffleSeats(S); break;
         default: return;
@@ -102,9 +106,14 @@ export class Room extends DurableObject {
       const name = E.nameOf(S, m.cid);
       switch (msg.type) {
         case 'claim': {
-          const owner = S.claims[msg.name];
-          if (owner && owner !== m.cid && this.online().indexOf(msg.name) >= 0) err = msg.name + ' is already taken';
+          const want = E.cleanName(msg.name).toLowerCase();
+          const nm = Object.keys(S.claims).find(x => x.toLowerCase() === want) || msg.name;
+          const owner = S.claims[nm];
+          if (owner && owner !== m.cid && this.online().indexOf(nm) >= 0) err = nm + ' is already taken';
           else err = E.claim(S, m.cid, msg.name, !!owner);
+          // remember which device profile sits in this seat, so the result lands in their history
+          const got = E.nameOf(S, m.cid);
+          if (!err && got && typeof msg.key === 'string' && /^[a-z0-9]{12,40}$/.test(msg.key)) (S.keys = S.keys || {})[got] = msg.key;
           break;
         }
         case 'release': err = E.release(S, m.cid); break;
@@ -118,6 +127,21 @@ export class Room extends DurableObject {
     await this.save();
     await this.schedule();
     this.broadcast();
+    await this.report();
+  }
+
+  // When a game ends, send the result to the club (history, stats, achievements) once.
+  async report() {
+    const S = this.S;
+    if (S.phase !== 'over' || !S.winner || S.recorded === S.game) return;
+    S.recorded = S.game;
+    await this.save();
+    const keys = S.keys || {};
+    const players = S.players.map(p => ({ name: p.name, key: keys[p.name] || null, place: p.alive ? 1 : p.place, stats: (S.stats || {})[p.name] || {} }));
+    try {
+      const awards = await this.env.CLUB.getByName('club').record({ room: this.code, packs: { mega: S.expansion !== false, bua: !!(S.packs && S.packs.bua) }, players });
+      if (S.recorded === S.game && S.phase === 'over' && awards && Object.keys(awards).length) { S.awards = awards; await this.save(); this.broadcast(); }
+    } catch (e) { console.log('club record failed', e && e.message); }
   }
 
   async webSocketClose(ws, code) {
@@ -128,9 +152,25 @@ export class Room extends DurableObject {
   async webSocketError(ws) { this.broadcast(ws); await this.schedule(ws); }
 }
 
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type' };
+const json = (o, status) => new Response(JSON.stringify(o), { status: status || 200, headers: Object.assign({ 'content-type': 'application/json; charset=utf-8' }, CORS) });
+const KEY_RE = /^[a-z0-9]{12,40}$/;
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith('/api/')) {
+      if (request.method === 'OPTIONS') return new Response(null, { headers: CORS });
+      const club = env.CLUB.getByName('club');
+      if (url.pathname === '/api/club') return json(await club.board());
+      if (request.method !== 'POST') return json({ error: 'POST only' }, 405);
+      let body = {};
+      try { body = JSON.parse(await request.text()) || {}; } catch (e) { return json({ error: 'Bad JSON' }, 400); }
+      if (!KEY_RE.test(String(body.key || ''))) return json({ error: 'Bad key' }, 400);
+      if (url.pathname === '/api/me') return json(await club.me(body.key));
+      if (url.pathname === '/api/rename') return json({ ok: await club.rename(body.key, E.cleanName(body.name) || '?') });
+      return json({ error: 'Not found' }, 404);
+    }
     const m = url.pathname.match(/^\/room\/([A-Za-z]{4})$/);
     if (m) {
       const code = m[1].toUpperCase();
