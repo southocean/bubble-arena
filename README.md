@@ -72,7 +72,7 @@ Once you're out, you get four one-time powers (one per turn): peek at the top ca
 No sign-up: your phone remembers your name and a secret key, and joins rooms as you automatically. Every finished game is saved by the server (a second Durable Object, `Club`), which gives each profile stats, recent games, 15 trophies and a club leaderboard at `?me`. To use a profile on another device, open the "copy my link" link from `?me` there. Email sign-in can come later with a domain.
 
 ## Tutorial
-`?tutorial` (or 🎓 on the TV / phone lobby) plays a self-running animated walkthrough with optional voice.
+`?tutorial` (or 🎓 on the TV / phone lobby) plays a self-running animated walkthrough.
 
 ## Any name
 Players can type any name (up to 8 players); Huy, Nam, Mit, Dau, Ut, Thu stay as quick picks.

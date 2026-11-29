@@ -1,5 +1,5 @@
 /* Pháo Party — a self-running tutorial for the big screen (works on phones too).
-   Animated scenes built from the real cards; auto-advances, with pause / back / next and optional narration. */
+   Animated scenes built from the real cards; auto-advances, with pause / back / next. */
 (function () {
   'use strict';
   const C = window.Cards;
@@ -42,16 +42,9 @@
     return list;
   }
 
-  let el = null, i = 0, timer = null, paused = false, list = [], narrate = false, onDone = null, started = 0, left = 0;
+  let el = null, i = 0, timer = null, paused = false, list = [], onDone = null, started = 0, left = 0;
   const dur = s => Math.max(7500, s.text.split(/\s+/).length * 360);
 
-  function speak(s) {
-    if (!narrate || !window.speechSynthesis) return;
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(s.title.replace(/[^\w\s!?.,'’-]/g, '') + '. ' + s.text);
-    u.rate = 1.02; u.lang = 'en-US';
-    speechSynthesis.speak(u);
-  }
   function show(k) {
     clearTimeout(timer);
     i = Math.max(0, Math.min(list.length - 1, k));
@@ -64,17 +57,14 @@
       '<div class="tt-ctrl"><button data-tt="prev"' + (i ? '' : ' disabled') + '>◀</button>' +
       '<button data-tt="pause">' + (paused ? '▶ Play' : '❚❚ Pause') + '</button>' +
       '<button data-tt="next">' + (i < list.length - 1 ? '▶▶' : '✓ Done') + '</button>' +
-      '<button data-tt="voice" title="Read it aloud">' + (narrate ? '🔊 Voice on' : '🔈 Voice off') + '</button>' +
       '<button data-tt="close">✕ Close</button></div>' +
       '<div class="tt-dots">' + list.map((_, j) => '<i class="' + (j === i ? 'on' : j < i ? 'done' : '') + '" data-tt="go" data-i="' + j + '"></i>').join('') + '</div></div>';
-    speak(s);
     started = Date.now(); left = dur(s);
     if (!paused) timer = setTimeout(next, left);
   }
   function next() { if (i < list.length - 1) show(i + 1); else close(); }
   function close() {
     clearTimeout(timer);
-    if (window.speechSynthesis) speechSynthesis.cancel();
     if (el) el.remove();
     el = null;
     document.removeEventListener('keydown', key);
@@ -102,7 +92,6 @@
       else if (a === 'pause') togglePause();
       else if (a === 'close') close();
       else if (a === 'go') show(+b.dataset.i);
-      else if (a === 'voice') { narrate = !narrate; if (!narrate && window.speechSynthesis) speechSynthesis.cancel(); show(i); }
     });
     document.body.appendChild(el);
     document.addEventListener('keydown', key);
