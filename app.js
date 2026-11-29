@@ -145,7 +145,7 @@
     return '<ol class="rules">' +
       '<li>On your turn, play as many cards as you like — or none.</li>' +
       '<li>End your turn by <b>drawing</b> a card from the deck.</li>' +
-      '<li>Draw a <b>Pháo</b> 🧨 without a <b>Water Bucket</b> → you explode and you’re out.</li>' +
+      '<li>Draw a <b>Pháo</b> 🧨 without a <b>Xô Nước</b> → you explode and you’re out.</li>' +
       '<li>Anyone can shout <b>Không!</b> to block an action within a few seconds.</li>' +
       '<li>Last player standing wins! 🏆</li></ol>';
   }
@@ -171,12 +171,12 @@
     if (pd.kind === 'pair') return '<b>' + esc(pd.by) + '</b> plays a pair of ' + L[pd.card] + ' → steal from <b>' + esc(pd.target) + '</b>';
     if (pd.kind === 'triple') return '<b>' + esc(pd.by) + '</b> plays 3× ' + L[pd.card] + ' → asks <b>' + esc(pd.target) + '</b> for ' + (pd.named ? L[pd.named] : 'a secret card 🤐');
     if (pd.kind === 'favor') return '<b>' + esc(pd.by) + '</b> plays Lì Xì → <b>' + esc(pd.target) + '</b> must give a card';
-    if (pd.kind === 'targeted') return '<b>' + esc(pd.by) + '</b> plays Point Finger → <b>' + esc(pd.target) + '</b> takes 2 turns';
+    if (pd.kind === 'targeted') return '<b>' + esc(pd.by) + '</b> plays Chỉ Mặt → <b>' + esc(pd.target) + '</b> takes 2 turns';
     return '<b>' + esc(pd.by) + '</b> plays ' + L[pd.card];
   }
   function describePrompt(pr) {
     if (pr.kind === 'favor') return '🧧 Waiting for <b>' + esc(pr.from) + '</b> to give <b>' + esc(pr.to) + '</b> a card…';
-    if (pr.kind === 'mega') return '🎆 <b>' + esc(pr.player) + '</b> is putting the Mega Pháo back FACE-UP…';
+    if (pr.kind === 'mega') return '🎆 <b>' + esc(pr.player) + '</b> is putting the Pháo Khủng back FACE-UP…';
     if (pr.kind === 'alter') return '🔮 <b>' + esc(pr.player) + '</b> is changing the future…';
     return '🤫 <b>' + esc(pr.player) + '</b> is hiding the Pháo back in the deck…';
   }
@@ -197,10 +197,13 @@
       '<div class="hero"><svg viewBox="0 0 100 80" class="hero-art">' + '<g>' + C.art('bomb').replace(/^<svg[^>]*>|<\/svg>$/g, '') + '</g></svg>' +
       '<h1>Pháo Party</h1><p>The firecracker card game. Don’t be the one who goes 💥</p></div>' +
       '<div class="land-grid">' +
-      '<div class="land-box"><h2>📺 TV / Observer</h2><p>Open this on the laptop you cast to the TV. It hosts the game and shows everyone’s progress.</p>' +
-      '<a class="btn big" href="?host">Host on this screen</a></div>' +
-      '<div class="land-box"><h2>📱 Player</h2><p>Enter the 4-letter code shown on the TV (or scan its QR code).</p>' +
+      '<div class="land-box"><h2>📱 Start a room</h2><p>No TV needed. Start it on your phone, then share the code — you play too.</p>' +
+      '<button class="btn big" id="newroom">Start a room on my phone</button></div>' +
+      '<div class="land-box"><h2>📱 Join a room</h2><p>Enter the 4-letter code someone shared (or scan their QR code).</p>' +
       '<form id="joinf"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CODE" value="' + esc(last || '') + '"><button class="btn big">Join</button></form></div>' +
+      '<div class="land-box tv-box"><h2>📺 Big screen <small>(optional)</small></h2><p>Show the game on a laptop or TV for everyone to watch.</p>' +
+      '<a class="btn" href="?host">New room on this screen</a>' +
+      '<form id="watchf"><input id="wcode" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CODE"><button class="btn ghost">Watch a room</button></form></div>' +
       '</div>' +
       '<h2 class="sec">How to play</h2>' + rulesHTML() +
       '<h2 class="sec">The cards</h2>' + guideHTML() + '</div>';
@@ -209,6 +212,12 @@
       const c = document.getElementById('code').value.trim().toUpperCase();
       if (c.length === 4) location.href = '?room=' + c;
     };
+    document.getElementById('watchf').onsubmit = e => {
+      e.preventDefault();
+      const c = document.getElementById('wcode').value.trim().toUpperCase();
+      if (/^[A-Z]{4}$/.test(c)) location.href = '?host&code=' + c;
+    };
+    document.getElementById('newroom').onclick = () => { location.href = '?room=' + randomCode(); };
   }
 
   /* =====================================================================
@@ -219,7 +228,8 @@
   function startHost() {
     document.body.className = 'tv';
     const saved = load('phao-host');
-    const code = (saved && saved.code) || randomCode();
+    const want = String(params.get('code') || '').toUpperCase();
+    const code = /^[A-Z]{4}$/.test(want) ? want : (saved && saved.code) || randomCode(); // ?code= watches a room a phone started
     store('phao-host', { code });
     let netStatus = 'Connecting…', lastSeq = null, guideOpen = false, lastV = null, lastTickSec = -1;
     const now = () => Date.now();
@@ -254,7 +264,7 @@
         if (!confirm('Make a brand new room code? Everyone will need to re-join.')) return;
         store('phao-host', { code: randomCode() });
         link.close();
-        location.reload();
+        location.href = baseUrl() + '?host';
         return;
       }
       if (kind === 'guide') guideOpen = !guideOpen;
@@ -348,7 +358,7 @@
         let status = '<div class="turnline" style="--pc:' + COLORS[v.turn] + '">' + av(v.turn, 'xl') + '<div><div class="tl-big">' + esc(v.turn).toUpperCase() + '’S ' + (v.again ? 'EXTRA ' : '') + 'TURN</div>' +
           (v.turnsLeft > 1 ? '<div class="x2">must take ' + v.turnsLeft + ' turns in a row</div>' : v.again ? '<div class="x2">last owed turn</div>' : '') + '</div></div>' +
           '<div class="nextup">Next up: <b>' + esc(v.next) + '</b>' + (v.dir < 0 ? ' · <span class="rev">🔄 order reversed</span>' : '') + '</div>' +
-          (v.megaPos >= 0 ? '<div class="mega-warn' + (v.megaPos === 0 ? ' top' : '') + '">🎆 Mega Pháo is face-up <b>' + megaWhere(v) + '</b></div>' : '');
+          (v.megaPos >= 0 ? '<div class="mega-warn' + (v.megaPos === 0 ? ' top' : '') + '">🎆 Pháo Khủng is face-up <b>' + megaWhere(v) + '</b></div>' : '');
         if (v.pending) {
           status += '<div class="pending"><div>' + describePending(v.pending) + '</div>' +
             (v.pending.nopes ? '<div class="nopes">' + v.pending.nopers.map(n => '<span class="stamp">✋ ' + esc(n) + '</span>').join('') +
@@ -396,15 +406,15 @@
         case 'nope': html = '<div class="fx-stamp">KHÔNG!</div><div class="fx-cap">' + esc(e.by) + (e.nopes > 1 ? ' blocks the block!' : ' blocks it!') + '</div>'; sfx('nope'); break;
         case 'blocked': html = '<div class="fx-big">🚫 Blocked!</div>'; sfx('blocked'); break;
         case 'bomb':
-          if (e.mega) { html = C.card('mega', { cls: 'fx-card shake' }) + '<div class="fx-cap">' + esc(e.by) + ' drew the face-up MEGA PHÁO!!</div>'; sfx('rocket'); break; }
+          if (e.mega) { html = C.card('mega', { cls: 'fx-card shake' }) + '<div class="fx-cap">' + esc(e.by) + ' drew the face-up PHÁO KHỦNG!!</div>'; sfx('rocket'); break; }
           html = C.card('bomb', { cls: 'fx-card shake' }) + '<div class="fx-cap">' + esc(e.by) + ' drew a PHÁO!!</div>'; sfx('fuse'); if (e.saved) fxQ.unshift({ type: 'saved', by: e.by }); break;
-        case 'saved': html = C.card('defuse', { cls: 'fx-card' }) + '<div class="fx-cap">💦 Saved by the Water Bucket!</div>'; sfx('saved'); break;
+        case 'saved': html = C.card('defuse', { cls: 'fx-card' }) + '<div class="fx-cap">💦 Saved by the Xô Nước!</div>'; sfx('saved'); break;
         case 'explode':
           html = '<div class="fx-boom">' + (e.mega ? '🎆' : '💥') + '</div><div class="fx-cap huge">' + (e.mega ? 'MEGA BOOM! ' : 'BOOM! ') + esc(e.by) + ' is out!</div>';
           sfx(e.mega ? 'megaBoom' : 'explode'); document.body.classList.add('quake'); setTimeout(() => document.body.classList.remove('quake'), 900); break;
-        case 'mega': cls += ' fx-explode-lite'; html = C.card('mega', { cls: 'fx-card shake' }) + '<div class="fx-cap">🎆 ' + esc(e.by) + ' drew the MEGA PHÁO!</div><div class="fx-cap">No bucket can stop it — it goes back FACE-UP</div>'; sfx('rocket'); break;
-        case 'megaPlaced': html = '<div class="fx-big">🎆</div><div class="fx-cap huge">Mega Pháo is face-up</div><div class="fx-cap">' + megaWhere(v) + ' — whoever draws it is OUT</div>'; sfx('megaPlaced'); break;
-        case 'reverse': html = '<div class="fx-big spin-once">🔄</div><div class="fx-cap huge">U-Turn!</div><div class="fx-cap">Turn order reversed</div>'; sfx('reverse'); break;
+        case 'mega': cls += ' fx-explode-lite'; html = C.card('mega', { cls: 'fx-card shake' }) + '<div class="fx-cap">🎆 ' + esc(e.by) + ' drew the PHÁO KHỦNG!</div><div class="fx-cap">No Xô Nước can stop it — it goes back FACE-UP</div>'; sfx('rocket'); break;
+        case 'megaPlaced': html = '<div class="fx-big">🎆</div><div class="fx-cap huge">Pháo Khủng is face-up</div><div class="fx-cap">' + megaWhere(v) + ' — whoever draws it is OUT</div>'; sfx('megaPlaced'); break;
+        case 'reverse': html = '<div class="fx-big spin-once">🔄</div><div class="fx-cap huge">Quay Đầu!</div><div class="fx-cap">Turn order reversed</div>'; sfx('reverse'); break;
         case 'altered': html = '<div class="fx-big">🔮</div><div class="fx-cap">' + esc(e.by) + ' changed the future…</div>'; sfx('alter'); break;
         case 'hide': html = '<div class="fx-big">🤫</div><div class="fx-cap">' + esc(e.by) + ' hid the Pháo somewhere in the deck…</div>'; sfx('hide'); break;
         case 'shuffle': html = '<div class="fx-shuffle">' + C.back() + C.back() + C.back() + '</div><div class="fx-cap">Deck shuffled!</div>'; sfx('shuffle'); break;
@@ -446,7 +456,7 @@
       // drop selections no longer in hand
       const ids = new Set(view.hand.map(c => c.id));
       sel.forEach(id => { if (!ids.has(id)) sel.delete(id); });
-      if (view.phase !== 'play') { sel.clear(); if (ui && ui.kind !== 'peek') ui = null; }
+      if (view.phase !== 'play') { sel.clear(); if (ui && ui.kind !== 'peek' && ui.kind !== 'room') ui = null; }
       // private notices
       const ns = view.notices || [];
       if (lastNotice === null || (prev && prev.game !== view.game)) lastNotice = ns.length ? ns[ns.length - 1].seq : 0;
@@ -467,12 +477,12 @@
         else if (e.type === 'play' && e.by !== view.me && view.hand.some(c => c.t === 'nope') && view.inGame) { sfx('blip', 0.8); buzz(60); }
         else if (e.type === 'play' && e.target === view.me) { sfx(e.card === 'targeted' ? 'targeted' : 'favor', 0.6); buzz([80, 60, 80]); }
         else if (e.type === 'reverse') { toast('🔄 Turn order reversed!'); sfx('reverse', 0.5); }
-        else if (e.type === 'megaPlaced') { toast('🎆 Mega Pháo is face-up — check the TV'); sfx('megaPlaced', 0.5); }
+        else if (e.type === 'megaPlaced') { toast('🎆 Pháo Khủng is face-up — check the TV'); sfx('megaPlaced', 0.5); }
         else if (e.type === 'win') { toast('🏆 <b>' + esc(e.who) + '</b> wins!', 4000); sfx('win', e.who === view.me ? 0.8 : 0.4); }
       });
       const tk = view.game + ':' + view.turn + ':' + view.turnsLeft;
       if (view.phase === 'play' && view.turn === view.me && tk !== lastTurnKey && (!prev || prev.turn !== view.me)) { buzz(200); toast('👉 <b>Your turn!</b>'); sfx('yourturn', 0.8); }
-      // a game prompt just landed on me (Lì Xì, Mega placement, Change Fate)
+      // a game prompt just landed on me (Lì Xì, Mega placement, Đổi Vận)
       const pr = view.prompt, prK = pr ? pr.kind + (pr.from || pr.player) : '';
       if (pr && prK !== lastPromptKey && (pr.from === view.me || pr.player === view.me)) {
         buzz([100, 50, 100]);
@@ -492,7 +502,7 @@
       if (cards.length === 1) {
         if (E.ACTIONS.indexOf(t) >= 0) return { ok: true, kind: t, label: 'Play ' + L[t], needTarget: t === 'favor' || t === 'targeted', anyTarget: t === 'targeted' };
         if (t === 'nope') return { ok: false, label: 'Không! is for blocking others' };
-        if (t === 'defuse') return { ok: false, label: 'Bucket is used automatically' };
+        if (t === 'defuse') return { ok: false, label: 'Xô Nước is used automatically' };
         if (t === E.WILD) return { ok: false, label: 'Pair Nước Mắm with a food card' };
         return { ok: false, label: 'Pick a matching 2nd card' };
       }
@@ -556,6 +566,16 @@
         const i = +el.dataset.i, j = i + (+el.dataset.d);
         if (j >= 0 && j < alterOrder.length) { const t = alterOrder[i]; alterOrder[i] = alterOrder[j]; alterOrder[j] = t; sfx('blip', 0.6); render(); }
       } else if (a === 'adone') send({ type: 'alter', order: alterOrder.slice() });
+      else if (a === 'room') { ui = { kind: 'room' }; render(); }
+      else if (a === 'exp') send({ type: 'admin', kind: 'exp' });
+      else if (a === 'abort') { if (confirm('End this game for everyone and go back to the lobby?')) { send({ type: 'admin', kind: 'abort' }); ui = null; render(); } }
+      else if (a === 'kick') { if (confirm('Remove ' + el.dataset.name + ' from this game?')) { send({ type: 'admin', kind: 'kick', arg: el.dataset.name }); ui = null; render(); } }
+      else if (a === 'share') {
+        const url = baseUrl() + '?room=' + code;
+        if (navigator.share) navigator.share({ title: 'Pháo Party', text: 'Join my Pháo Party room ' + code, url }).catch(() => {});
+        else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast('🔗 Link copied'), () => toast(esc(url)));
+        else toast(esc(url));
+      }
       else if (a === 'sound') { const on = Sound.toggle(); toast(on ? '🔊 Sound on' : '🔇 Sound off'); render(); }
       else if (a === 'home') { location.href = baseUrl(); }
     });
@@ -571,12 +591,14 @@
       const me = view.me;
       let h = '<div class="phone">' +
         '<header class="ph-head"><span class="brand">🧨 Pháo Party</span>' +
-        '<span class="ph-right"><button class="snd" data-act="sound" title="Sound">' + (Sound.isOn() ? '🔊' : '🔇') + '</button>' +
+        '<span class="ph-right"><button class="snd" data-act="room" title="Room: share code, controls">☰</button><button class="snd" data-act="sound" title="Sound">' + (Sound.isOn() ? '🔊' : '🔇') + '</button>' +
         '<span class="pill ' + (view.stale ? 'bad' : 'ok') + '">' + (me ? av(me, 'sm') + esc(me) : 'Spectator') + ' · ' + code + (view.stale ? ' · offline' : '') + '</span></span></header>';
       h += view.phase === 'lobby' ? phLobby() : phGame();
       h += '</div>';
       $app.innerHTML = h;
       $modal.innerHTML = modalHTML();
+      const q = document.getElementById('pqr');
+      if (q && window.QRCode) new QRCode(q, { text: baseUrl() + '?room=' + code, width: 120, height: 120, colorDark: '#2b0a0f', colorLight: '#fff8e7' });
       document.body.classList.toggle('myturn', view.phase === 'play' && view.turn === me && !!me);
     }
 
@@ -591,13 +613,14 @@
             (mine ? 'that’s you' : taken ? (live ? 'taken' : 'offline · tap to take over') : 'tap to pick') + '</small></button>';
         }).join('') + '</div>';
       h += '<p class="room-check">Room <b>' + code + '</b> · ' + view.claims.length + ' player' + (view.claims.length === 1 ? '' : 's') + ' here' +
-        (view.claims.length === 0 ? '<br><small>Nobody here? Check that <b>' + code + '</b> matches the code on the TV.</small>' : '') + '</p>';
+        (view.claims.length === 0 ? '<br><small>Nobody here? Check that <b>' + code + '</b> matches the code you were given.</small>' : '') + '</p>' +
+        shareHTML();
       if (me) {
         h += '<p class="hint">Start when everyone is in.</p>' +
           '<button class="btn big" data-act="start"' + (view.claims.length < 2 ? ' disabled' : '') + '>▶ Start game</button>' +
           '<button class="btn ghost" data-act="release">Not me — pick again</button>';
       }
-      h += '<p class="hint">Expansion cards: <b>' + (view.expansion ? 'ON 🆕' : 'off') + '</b> (switch it on the TV)</p>';
+      h += '<button class="btn ghost" data-act="exp">Expansion cards: ' + (view.expansion ? 'ON 🆕' : 'off') + '</button>';
       h += '<button class="btn ghost" data-act="guide">' + (guide ? 'Hide' : 'Show') + ' rules & cards</button>';
       if (guide) h += rulesHTML() + guideHTML(view.expansion ? C.ORDER : C.BASE_ORDER);
       return h + '</section>';
@@ -624,7 +647,7 @@
         : '<div class="ph-turn" style="--pc:' + COLORS[v.turn] + '">' + av(v.turn, 'md') + '<div><div class="pt-big">' + esc(v.turn).toUpperCase() + '’S ' + (v.again ? 'EXTRA ' : '') + 'TURN' + (v.turnsLeft > 1 ? ' ×' + v.turnsLeft : '') + '</div><div class="pt-sub">' + (v.again ? 'Still owes more turns' : 'Next: ' + esc(v.next) + (v.dir < 0 ? ' · 🔄 reversed' : '')) + '</div></div></div>';
       h +=
         '<div class="ph-deck">' + deckLine(v) + '</div>' +
-        (v.megaPos >= 0 ? '<div class="ph-mega' + (v.megaPos === 0 ? ' top' : '') + '">🎆 Mega Pháo face-up: <b>' + megaWhere(v) + '</b></div>' : '');
+        (v.megaPos >= 0 ? '<div class="ph-mega' + (v.megaPos === 0 ? ' top' : '') + '">🎆 Pháo Khủng face-up: <b>' + megaWhere(v) + '</b></div>' : '');
       if (v.pending) {
         const r = ms(v.pending.ms);
         const haveNope = v.hand.some(c => c.t === 'nope') && mine && mine.alive;
@@ -703,6 +726,24 @@
         '<button class="btn ghost" data-act="close">Close</button></div></div></div>';
     }
 
+    function shareHTML() {
+      return '<div class="share-box"><div id="pqr" class="pqr"></div><div class="share-txt"><div class="share-code">' + code + '</div>' +
+        '<p>Friends scan this or enter the code at<br><b>' + esc(baseUrl().replace(/^https?:\/\//, '')) + '</b></p>' +
+        '<button class="btn sm" data-act="share">📤 Share link</button></div></div>' +
+        '<p class="hint">Got a TV or laptop? Open the site there → <b>Watch a room</b> → <b>' + code + '</b></p>';
+    }
+    function roomMenuHTML() {
+      const v = view, alive = v.players.filter(p => p.alive);
+      let b = shareHTML();
+      if (v.phase === 'play') {
+        b += '<h4>Game controls</h4><p class="hint">Anyone can use these — be nice 😇</p>' +
+          '<div class="opt-list">' + alive.map(p => '<button class="btn ghost" data-act="kick" data-name="' + p.name + '">🚪 Remove ' + esc(p.name) + '</button>').join('') +
+          '<button class="btn ghost" data-act="abort">⏹ End game for everyone</button></div>';
+      }
+      b += '<button class="btn ghost" data-act="home">Leave room</button>';
+      return wrapModal('Room ' + code, b, true);
+    }
+
     function modalHTML() {
       if (!view) return '';
       const v = view, me = v.me;
@@ -724,8 +765,8 @@
         const n = v.deckCount;
         const opts = [['0', 'Top — next player draws it!'], ['1', '2nd from top'], ['2', '3rd from top'], ['3', '4th from top'], ['4', '5th from top'], ['-1', 'Bottom'], ['random', '🎲 Random']]
           .filter(o => o[0] === '-1' || o[0] === 'random' || +o[0] <= n);
-        return wrapModal('🎆 You drew the MEGA PHÁO!', C.card('mega', { cls: 'modal-card' }) +
-          '<p>No bucket can stop this one. It goes back <b>FACE-UP</b> — everyone will see where it is. Whoever draws it next is <b>out</b>. Where?</p><div class="opt-list">' +
+        return wrapModal('🎆 You drew the PHÁO KHỦNG!', C.card('mega', { cls: 'modal-card' }) +
+          '<p>No Xô Nước can stop this one. It goes back <b>FACE-UP</b> — everyone will see where it is. Whoever draws it next is <b>out</b>. Where?</p><div class="opt-list">' +
           opts.map(o => '<button class="btn" data-act="defuse" data-pos="' + o[0] + '">' + o[1] + '</button>').join('') + '</div>', false);
       }
       if (v.phase === 'play' && pr && pr.kind === 'alter' && pr.player === me && v.alterCards) {
@@ -739,6 +780,7 @@
       }
       if (!ui) return '';
       if (ui.kind === 'zoom') return zoomHTML();
+      if (ui.kind === 'room') return roomMenuHTML();
       if (ui.kind === 'peek') {
         return wrapModal('🔮 The future…', '<p>Top of the deck is on the left. Keep it secret!</p><div class="modal-hand peek">' +
           (ui.cards.length ? ui.cards.map((t, i) => '<div class="peek-slot"><span>#' + (i + 1) + '</span>' + C.card(t) + '</div>').join('') : '<p>The deck is empty.</p>') +

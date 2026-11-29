@@ -11,10 +11,10 @@
   const ACTIONS = ['attack', 'skip', 'favor', 'shuffle', 'future', 'reverse', 'bottom', 'alter', 'targeted'];
   const ALL = ['bomb', 'defuse', 'nope', 'attack', 'skip', 'favor', 'shuffle', 'future'].concat(CATS, EXP);
   const LABEL = {
-    bomb: 'Pháo', defuse: 'Water Bucket', nope: 'Không!', attack: 'Pass It On', skip: 'Nap Time',
-    favor: 'Lì Xì', shuffle: 'Shake Up', future: 'Fortune Teller',
+    bomb: 'Pháo', defuse: 'Xô Nước', nope: 'Không!', attack: 'Đẩy Qua', skip: 'Ngủ Trưa',
+    favor: 'Lì Xì', shuffle: 'Xào Bài', future: 'Thầy Bói',
     banhmi: 'Bánh Mì', pho: 'Phở', trasua: 'Trà Sữa', chagio: 'Chả Giò', saurieng: 'Sầu Riêng',
-    mega: 'Mega Pháo', reverse: 'U-Turn', bottom: 'Bottom Draw', nuocmam: 'Nước Mắm', alter: 'Change Fate', targeted: 'Point Finger'
+    mega: 'Pháo Khủng', reverse: 'Quay Đầu', bottom: 'Rút Đáy', nuocmam: 'Nước Mắm', alter: 'Đổi Vận', targeted: 'Chỉ Mặt'
   };
   const NOPE_MS = 4000;     // window for anyone to play Không!
   const PROMPT_MS = 30000;  // favor / defuse / alter auto-resolve if a player stalls
@@ -96,14 +96,14 @@
       hand.push({ id: s.nid++, t: 'defuse' });
       return { name, alive: true, hand, notices: [] };
     });
-    // Always (players − 1) deadly cards; with the expansion one of them is the Mega Pháo.
+    // Always (players − 1) deadly cards; with the expansion one of them is the Pháo Khủng.
     add('bomb', exp ? Math.max(1, n - 2) : n - 1); // 2 players + expansion: 1 Pháo + Mega
     if (exp) add('mega', 1);
     add('defuse', n <= 4 ? 2 : 1);
     shuffle(deck);
     s.deck = deck; s.discard = []; s.turn = rnd(n); s.turnsLeft = 1; s.again = false; s.dir = 1;
     s.pending = null; s.prompt = null; s.winner = null; s.phase = 'play'; s.log = []; s.game++;
-    log(s, '🧨 New game! ' + n + ' players, ' + (exp ? Math.max(1, n - 2) + ' Pháo + 1 Mega Pháo' : (n - 1) + ' Pháo') + ' hidden in the deck.');
+    log(s, '🧨 New game! ' + n + ' players, ' + (exp ? Math.max(1, n - 2) + ' Pháo + 1 Pháo Khủng' : (n - 1) + ' Pháo') + ' hidden in the deck.');
     log(s, cur(s).name + ' goes first.');
     ev(s, { type: 'start' });
     ev(s, { type: 'turn', who: cur(s).name, turns: 1 });
@@ -135,7 +135,7 @@
     s.turnsLeft--;
     if (s.turnsLeft <= 0) advance(s, 1);
     else {
-      s.again = true; // still owes turns from a Pass It On / Point Finger
+      s.again = true; // still owes turns from a Đẩy Qua / Chỉ Mặt
       log(s, '↪ ' + cur(s).name + ' still owes ' + s.turnsLeft + ' more turn' + (s.turnsLeft > 1 ? 's' : ''));
       ev(s, { type: 'turn', who: cur(s).name, turns: s.turnsLeft, again: true });
     }
@@ -162,7 +162,7 @@
 
   function explode(s, p, bomb) {
     s.discard.push(bomb);
-    if (bomb.t === 'mega') log(s, '🎆 MEGA BOOM! ' + p.name + ' drew the face-up Mega Pháo — no bucket can help. Out!');
+    if (bomb.t === 'mega') log(s, '🎆 MEGA BOOM! ' + p.name + ' drew the face-up Pháo Khủng — no Xô Nước can help. Out!');
     else log(s, '💥 ' + p.name + ' EXPLODED and is out!');
     ev(s, { type: 'explode', by: p.name, mega: bomb.t === 'mega' });
     eliminate(s, p);
@@ -191,7 +191,7 @@
     if (pr) {
       if (pr.kind === 'favor') return 'Waiting for ' + pr.from + ' to give a card';
       if (pr.kind === 'alter') return 'Waiting for ' + pr.player + ' to change the future';
-      return 'Waiting for ' + pr.player + ' to put the ' + (pr.kind === 'mega' ? 'Mega Pháo' : 'Pháo') + ' back';
+      return 'Waiting for ' + pr.player + ' to put the ' + (pr.kind === 'mega' ? 'Pháo Khủng' : 'Pháo') + ' back';
     }
     return null;
   }
@@ -219,7 +219,7 @@
       t = cards[0].t;
       if (ACTIONS.indexOf(t) < 0) {
         if (t === 'nope') return 'Không! is played when someone else acts';
-        if (t === 'defuse') return 'The Water Bucket is used automatically when you draw a Pháo';
+        if (t === 'defuse') return 'The Xô Nước is used automatically when you draw a Pháo';
         return LABEL[t] + ' has no power alone — play 2 or 3 matching';
       }
       kind = t;
@@ -249,7 +249,7 @@
     if (kind === 'pair') line = p.name + ' plays a pair of ' + what + ' to steal from ' + target;
     else if (kind === 'triple') line = p.name + ' plays three ' + what + ' and secretly names a card to take from ' + target; // named card stays private
     else if (kind === 'favor') line = p.name + ' plays Lì Xì on ' + target + ' 🧧';
-    else if (kind === 'targeted') line = p.name + ' plays Point Finger on ' + target + ' 👉';
+    else if (kind === 'targeted') line = p.name + ' plays Chỉ Mặt on ' + target + ' 👉';
     else line = p.name + ' plays ' + LABEL[t];
     log(s, line);
     ev(s, { type: 'play', by: p.name, card: t, count: cards.length, kind, target });
@@ -286,13 +286,13 @@
     return null;
   }
 
-  /* Shared by a normal draw (top) and Bottom Draw. */
+  /* Shared by a normal draw (top) and Rút Đáy. */
   function drawCard(s, p, c, now, fromBottom) {
     const where = fromBottom ? ' from the bottom' : '';
     if (c.t === 'mega') {
       if (c.up) { ev(s, { type: 'bomb', by: p.name, saved: false, mega: true }); explode(s, p, c); return; }
       s.prompt = { kind: 'mega', player: p.name, bomb: c, deadline: now + PROMPT_MS };
-      log(s, '🎆 ' + p.name + ' drew the Mega Pháo' + where + '! It goes back in FACE-UP — everyone will see where.');
+      log(s, '🎆 ' + p.name + ' drew the Pháo Khủng' + where + '! It goes back in FACE-UP — everyone will see where.');
       ev(s, { type: 'mega', by: p.name });
       return;
     }
@@ -302,7 +302,7 @@
         p.hand = p.hand.filter(x => x !== d);
         s.discard.push(d);
         s.prompt = { kind: 'defuse', player: p.name, bomb: c, deadline: now + PROMPT_MS };
-        log(s, '🧨 ' + p.name + ' drew a Pháo' + where + '… but douses it with a Water Bucket! 💦');
+        log(s, '🧨 ' + p.name + ' drew a Pháo' + where + '… but douses it with a Xô Nước! 💦');
         ev(s, { type: 'bomb', by: p.name, saved: true });
       } else {
         ev(s, { type: 'bomb', by: p.name, saved: false });
@@ -317,7 +317,7 @@
     endTurn(s);
   }
 
-  /* Put a defused Pháo (secretly) or the Mega Pháo (face-up) back into the deck. */
+  /* Put a defused Pháo (secretly) or the Pháo Khủng (face-up) back into the deck. */
   function hide(s, p, msg) {
     const pr = s.prompt;
     if (!pr || (pr.kind !== 'defuse' && pr.kind !== 'mega') || pr.player !== p.name) return 'Nothing to put back';
@@ -333,7 +333,7 @@
     if (pr.kind === 'mega') {
       pr.bomb.up = true;
       const at = pos === s.deck.length - 1 ? 'at the bottom' : ord(pos + 1) + ' from the top';
-      log(s, '🎆 ' + p.name + ' put the Mega Pháo back FACE-UP — ' + at + '. Draw it and you’re out!');
+      log(s, '🎆 ' + p.name + ' put the Pháo Khủng back FACE-UP — ' + at + '. Draw it and you’re out!');
       ev(s, { type: 'megaPlaced', by: p.name, pos });
     } else {
       log(s, '🤫 ' + p.name + ' secretly hid the Pháo back in the deck');
@@ -408,7 +408,7 @@
         break;
       case 'reverse':
         s.dir = -(s.dir || 1);
-        log(s, '🔄 U-Turn! Turn order is reversed — ' + pd.by + '’s turn ends');
+        log(s, '🔄 Quay Đầu! Turn order is reversed — ' + pd.by + '’s turn ends');
         ev(s, { type: 'reverse', by: pd.by, dir: s.dir });
         endTurn(s);
         break;

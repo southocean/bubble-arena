@@ -157,25 +157,25 @@
   };
 
   const DEFS = {
-    bomb:     { sub: 'Firecracker', color: '#d90429', desc: "Draw this and you EXPLODE — you're out! Unless you have a Water Bucket." },
-    defuse:   { sub: 'Xô Nước · Defuse', color: '#3a86ff', desc: 'Saves you from a Pháo you drew. Then secretly hide it back in the deck.' },
-    nope:     { sub: 'Nope · Block', color: '#e63946', desc: 'Block any action (not Pháo or Bucket). Play it anytime — even on another Không!' },
-    attack:   { sub: 'Đẩy Qua · Attack', color: '#fb8500', desc: 'End your turn without drawing. The next player must take 2 turns.' },
-    skip:     { sub: 'Ngủ Trưa · Skip', color: '#8338ec', desc: 'End your turn without drawing a card.' },
-    favor:    { sub: 'Red Envelope · Favor', color: '#c1121f', desc: 'Pick a player. They must give you a card of their choice.' },
-    shuffle:  { sub: 'Xào Bài · Shuffle', color: '#06a77d', desc: 'Shuffle the deck. Nobody knows where the Pháo are now!' },
-    future:   { sub: 'Thầy Bói · See Future', color: '#9d4edd', desc: 'Secretly peek at the top 3 cards of the deck.' },
-    banhmi:   { sub: 'Combo card', color: '#bc6c25', combo: true },
-    pho:      { sub: 'Combo card', color: '#2a9d8f', combo: true },
-    trasua:   { sub: 'Combo card', color: '#9c6644', combo: true },
-    chagio:   { sub: 'Combo card', color: '#e09f3e', combo: true },
-    saurieng: { sub: 'Combo card', color: '#55a630', combo: true },
-    mega:     { sub: 'Imploding · Expansion', color: '#7209b7', exp: true, desc: '1st draw: put it back FACE-UP anywhere (everyone sees). Draw it face-up = out. No bucket saves you!' },
-    reverse:  { sub: 'Quay Đầu · Reverse', color: '#d6336c', exp: true, desc: 'Reverse the turn order and end your turn without drawing.' },
-    bottom:   { sub: 'Rút Đáy · Draw Bottom', color: '#2a9d8f', exp: true, desc: 'End your turn by drawing from the BOTTOM of the deck.' },
-    nuocmam:  { sub: 'Wild combo card', color: '#b5651d', exp: true, desc: 'Counts as ANY food card in a pair or three-of-a-kind. No power alone.' },
-    alter:    { sub: 'Đổi Vận · Alter Future', color: '#9d4edd', exp: true, desc: 'Look at the top 3 cards and put them back in any order you like.' },
-    targeted: { sub: 'Chỉ Mặt · Targeted Attack', color: '#e63946', exp: true, desc: 'End your turn without drawing. Pick ANY player — they take 2 turns.' }
+    bomb:     { sub: 'Firecracker', color: '#d90429', desc: "Draw this and you EXPLODE — you're out! Unless you have a Xô Nước (water bucket)." },
+    defuse:   { sub: 'Water Bucket · Defuse', color: '#3a86ff', desc: 'Saves you from a Pháo you drew. Then secretly hide it back in the deck.' },
+    nope:     { sub: 'Nope · Block', color: '#e63946', desc: 'Block any action (not Pháo or Xô Nước). Play it anytime — even on another Không!' },
+    attack:   { sub: 'Pass It On · Attack', color: '#fb8500', desc: 'End your turn without drawing. The next player must take 2 turns.' },
+    skip:     { sub: 'Nap Time · Skip', color: '#8338ec', desc: 'End your turn without drawing a card.' },
+    favor:    { sub: 'Lucky Money · Favor', color: '#c1121f', desc: 'Pick a player. They must give you a card of their choice.' },
+    shuffle:  { sub: 'Shake Up · Shuffle', color: '#06a77d', desc: 'Shuffle the deck. Nobody knows where the Pháo are now!' },
+    future:   { sub: 'Fortune Teller · See the Future', color: '#9d4edd', desc: 'Secretly peek at the top 3 cards of the deck.' },
+    banhmi:   { sub: 'Vietnamese Sandwich · Combo', color: '#bc6c25', combo: true },
+    pho:      { sub: 'Noodle Soup · Combo', color: '#2a9d8f', combo: true },
+    trasua:   { sub: 'Bubble Tea · Combo', color: '#9c6644', combo: true },
+    chagio:   { sub: 'Spring Roll · Combo', color: '#e09f3e', combo: true },
+    saurieng: { sub: 'Durian · Combo', color: '#55a630', combo: true },
+    mega:     { sub: 'Mega Firecracker · Expansion', color: '#7209b7', exp: true, desc: '1st draw: put it back FACE-UP anywhere (everyone sees). Draw it face-up = out. No Xô Nước saves you!' },
+    reverse:  { sub: 'U-Turn · Reverse', color: '#d6336c', exp: true, desc: 'Reverse the turn order and end your turn without drawing.' },
+    bottom:   { sub: 'Bottom Draw', color: '#2a9d8f', exp: true, desc: 'End your turn by drawing from the BOTTOM of the deck.' },
+    nuocmam:  { sub: 'Fish Sauce · Wild Combo', color: '#b5651d', exp: true, desc: 'Counts as ANY food card in a pair or three-of-a-kind. No power alone.' },
+    alter:    { sub: 'Change Fate · Alter the Future', color: '#9d4edd', exp: true, desc: 'Look at the top 3 cards and put them back in any order you like.' },
+    targeted: { sub: 'Point Finger · Targeted Attack', color: '#e63946', exp: true, desc: 'End your turn without drawing. Pick ANY player — they take 2 turns.' }
   };
   const COMBO_DESC = 'No power alone. Play 2 matching to steal a random card, 3 to name the card you want.';
   Object.keys(DEFS).forEach(k => { DEFS[k].name = L[k]; if (DEFS[k].combo) DEFS[k].desc = COMBO_DESC; });
