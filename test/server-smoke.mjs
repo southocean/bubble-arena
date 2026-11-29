@@ -1,0 +1,78 @@
+// Smoke test against a running room server: node test/server-smoke.mjs [ws://127.0.0.1:8787]
+// 3 phones + 1 TV join a fresh room, claim names, start, play until someone draws; checks views stay private.
+const BASE = process.argv[2] || 'ws://127.0.0.1:8787';
+const code = Array.from({ length: 4 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random() * 23)]).join('');
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+function client(role, cid) {
+  const ws = new WebSocket(`${BASE}/room/${code}?role=${role}&cid=${cid}`);
+  const c = { ws, view: null, errors: [], pongs: 0 };
+  ws.onmessage = e => {
+    const m = JSON.parse(e.data);
+    if (m.type === 'state') c.view = m.view;
+    else if (m.type === 'error') c.errors.push(m.msg);
+    else if (m.type === 'pong') c.pongs++;
+  };
+  c.ready = new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
+  c.send = m => ws.send(typeof m === 'string' ? m : JSON.stringify(m));
+  return c;
+}
+const assert = (ok, msg) => { if (!ok) { console.error('FAIL:', msg); process.exit(1); } console.log('ok -', msg); };
+
+const tv = client('tv', 'tv');
+const ps = ['Huy', 'Nam', 'Mit'].map((n, i) => Object.assign(client('player', 'smoke' + i), { name: n }));
+await Promise.all([tv.ready, ...ps.map(p => p.ready)]);
+await wait(300);
+assert(tv.view && tv.view.room === code && tv.view.phase === 'lobby', 'TV sees an empty lobby for room ' + code);
+
+for (const p of ps) p.send({ type: 'claim', name: p.name });
+await wait(400);
+assert(tv.view.claims.length === 3, 'three names claimed');
+assert(tv.view.online.length === 3, 'three players shown online');
+
+ps[1].send({ type: 'claim', name: 'Huy' });
+await wait(300);
+assert(ps[1].errors.some(e => /taken/.test(e)), 'cannot steal a name someone online holds');
+
+ps[0].send('{"type":"ping"}');
+await wait(300);
+assert(ps[0].pongs >= 1, 'keep-alive ping answered');
+
+tv.send({ type: 'admin', kind: 'start' });
+await wait(400);
+assert(tv.view.phase === 'play', 'TV started the game');
+assert(tv.view.hand.length === 0 && ps.every(p => p.view.hand.length >= 7), 'TV sees no hand; each phone sees its own');
+const ids = new Set(ps.flatMap(p => p.view.hand.map(c => c.id)));
+assert(ids.size === ps.reduce((a, p) => a + p.view.hand.length, 0), 'hands are private and distinct');
+
+const turn = ps.find(p => p.name === tv.view.turn);
+const before = tv.view.deckCount;
+turn.send({ type: 'draw' });
+await wait(400);
+assert(tv.view.deckCount === before - 1, turn.name + ' drew a card (deck ' + before + ' → ' + tv.view.deckCount + ')');
+
+// A one-card action opens the 4-second Không! window; the server's alarm must resolve it on its own.
+const actor = ps.find(p => p.name === tv.view.turn);
+const act = actor.view.hand.find(c => ['skip', 'shuffle', 'future'].includes(c.t));
+if (act && !tv.view.prompt) {
+  actor.send({ type: 'play', ids: [act.id] });
+  await wait(400);
+  assert(!!tv.view.pending, actor.name + ' played ' + act.t + ' — Không! window open');
+  await wait(4600);
+  assert(!tv.view.pending, 'the server resolved the window by itself after 4 s');
+} else console.log('skip - no single action card in hand this run');
+
+// Reconnect: a phone drops and comes back with the same id and keeps its seat and hand.
+const handBefore = ps[2].view.hand.length;
+ps[2].ws.close();
+await wait(500);
+assert(tv.view.online.indexOf(ps[2].name) < 0, ps[2].name + ' shows offline after dropping');
+const back = client('player', 'smoke2');
+await back.ready; await wait(400);
+assert(back.view.me === ps[2].name && back.view.hand.length === handBefore, ps[2].name + ' reconnects with the same seat and hand');
+
+tv.send({ type: 'admin', kind: 'abort' });
+await wait(300);
+assert(tv.view.phase === 'lobby', 'End game returns to the lobby');
+console.log('\nALL OK');
+process.exit(0);

@@ -1,8 +1,7 @@
-/* Pháo Party — networking (PeerJS, TV is the host) + TV observer UI + phone player UI. */
+/* Pháo Party — networking (room server on Cloudflare) + TV observer UI + phone player UI. */
 (function () {
   'use strict';
   const E = window.Engine, C = window.Cards, L = E.LABEL;
-  const PREFIX = 'phaoparty-v1-';
   const COLORS = { Huy: '#ef476f', Nam: '#118ab2', Mit: '#06d6a0', Dau: '#ffd166', Ut: '#9b5de5', Thu: '#f77f00' };
   const $app = document.getElementById('app'), $modal = document.getElementById('modal'),
     $toasts = document.getElementById('toasts'), $fx = document.getElementById('fx');
@@ -12,7 +11,35 @@
   const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } };
   const baseUrl = () => location.origin + location.pathname;
-  const av = (n, cls) => '<span class="av ' + (cls || '') + '" style="background:' + COLORS[n] + '">' + esc(n[0]) + '</span>';
+  // Room server. ?server=ws://localhost:8787 points at a local `wrangler dev` for testing.
+  const SERVER = (params.get('server') || window.PHAO_SERVER || 'wss://phao-party.hainam2511.workers.dev').replace(/\/$/, '');
+
+  // One WebSocket to the room, reconnecting by itself. onMsg gets parsed messages, onStatus 'online' or a message.
+  function roomLink(code, role, cid, onMsg, onStatus) {
+    let ws = null, tries = 0, lastMsg = 0, closed = false;
+    function open() {
+      if (closed) return;
+      try { ws && ws.close(); } catch (e) { /* ignore */ }
+      onStatus(tries ? 'Reconnecting…' : 'Connecting…');
+      const w = new WebSocket(SERVER + '/room/' + code + '?role=' + role + '&cid=' + encodeURIComponent(cid || ''));
+      ws = w;
+      w.onopen = () => { if (w !== ws) return; tries = 0; lastMsg = Date.now(); onStatus('online'); };
+      w.onmessage = e => { if (w !== ws) return; lastMsg = Date.now(); let m; try { m = JSON.parse(e.data); } catch (x) { return; } if (m.type !== 'pong') onMsg(m); };
+      w.onclose = () => { if (w !== ws || closed) return; tries++; onStatus('Lost connection — reconnecting…'); setTimeout(open, Math.min(8000, 600 * tries)); };
+      w.onerror = () => { /* onclose follows */ };
+    }
+    setInterval(() => {
+      if (ws && ws.readyState === 1) { try { ws.send('{"type":"ping"}'); } catch (e) { /* ignore */ } }
+      if (ws && ws.readyState === 1 && Date.now() - lastMsg > 12000) open(); // silent connection: start over
+    }, 4000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && (!ws || ws.readyState > 1 || Date.now() - lastMsg > 8000)) open(); });
+    open();
+    return {
+      send(m) { if (ws && ws.readyState === 1) { ws.send(JSON.stringify(m)); return true; } return false; },
+      close() { closed = true; try { ws && ws.close(); } catch (e) { /* ignore */ } }
+    };
+  }
+  const av = (n, cls) =>'<span class="av ' + (cls || '') + '" style="background:' + COLORS[n] + '">' + esc(n[0]) + '</span>';
 
   function toast(html, ms) {
     const el = document.createElement('div');
@@ -187,128 +214,56 @@
   /* =====================================================================
      HOST / TV OBSERVER
      ===================================================================== */
+  const randomCode = () => Array.from({ length: 4 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random() * 23)]).join('');
+
   function startHost() {
     document.body.className = 'tv';
     const saved = load('phao-host');
-    const code = (saved && saved.code) || Array.from({ length: 4 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random() * 23)]).join('');
-    const S = (saved && saved.state) || E.newRoom(); // (a takeover reloads the page, so this is always the latest save)
-    const conns = new Set();
-    if (params.has('debug')) window.__S = S; // test hook
-    let peer = null, netStatus = 'Connecting…', lastOnline = '', lastSeq = null, guideOpen = false;
+    const code = (saved && saved.code) || randomCode();
+    store('phao-host', { code });
+    let netStatus = 'Connecting…', lastSeq = null, guideOpen = false, lastV = null, lastTickSec = -1;
     const now = () => Date.now();
+    const rerender = () => renderTV(lastV || Object.assign(E.view(E.newRoom(), null, now()), { online: [], room: code }));
 
-    const save = () => { if (hosting) store('phao-host', { code, state: S }); }; // only the active host may write
-    function online() {
-      const set = new Set();
-      conns.forEach(c => { if (c.clientId && now() - c.lastSeen < 12000) { const n = E.nameOf(S, c.clientId); if (n) set.add(n); } });
-      return Array.from(set);
-    }
-    function send(c, m) { try { if (c.open) c.send(m); } catch (e) { /* closed */ } }
-    function broadcast() {
-      if (!hosting) return;
-      save();
-      const on = online(), t = now();
-      conns.forEach(c => {
-        const n = c.clientId ? E.nameOf(S, c.clientId) : null;
-        const v = E.view(S, n, t); v.online = on; v.room = code;
-        send(c, { type: 'state', view: v });
-      });
-      const v = E.view(S, null, t); v.online = on; v.room = code;
-      renderTV(v);
-    }
+    // The room lives on the server now: this screen just watches it (any number of TVs can).
+    const link = roomLink(code, 'tv', 'tv', m => {
+      if (m.type === 'error') { toast('⚠️ ' + esc(m.msg)); return; }
+      if (m.type !== 'state') return;
+      lastV = m.view; lastV.receivedAt = now();
+      renderTV(lastV);
+    }, st => { netStatus = st; renderStatus(); });
 
-    function handle(c, msg) {
-      if (!msg || typeof msg !== 'object') return;
-      c.lastSeen = now();
-      if (msg.type === 'ping') { send(c, { type: 'pong' }); return; }
-      if (msg.type === 'hello') { c.clientId = String(msg.clientId || '').slice(0, 40); broadcast(); return; }
-      if (!c.clientId) return;
-      const name = E.nameOf(S, c.clientId);
-      let err = null;
-      switch (msg.type) {
-        case 'claim': {
-          const owner = S.claims[msg.name];
-          if (owner && owner !== c.clientId && online().indexOf(msg.name) >= 0) err = msg.name + ' is already taken';
-          else err = E.claim(S, c.clientId, msg.name, !!owner);
-          break;
-        }
-        case 'release': err = E.release(S, c.clientId); break;
-        case 'start': err = name ? E.start(S) : 'Pick your name first'; break;
-        case 'again': err = E.again(S); break;
-        default: err = name ? E.act(S, name, msg, now()) : 'Pick your name first';
-      }
-      if (err) send(c, { type: 'error', msg: err });
-      broadcast();
-    }
-
-    let idClashes = 0;
-    function createPeer() {
-      if (!hosting) return;
-      netStatus = 'Connecting…'; renderStatus();
-      peer = new Peer(PREFIX + code.toLowerCase(), { debug: 1 });
-      peer.on('open', () => { netStatus = 'online'; idClashes = 0; broadcast(); });
-      peer.on('connection', c => {
-        c.lastSeen = now();
-        conns.add(c);
-        c.on('data', m => handle(c, m));
-        c.on('close', () => { conns.delete(c); broadcast(); });
-        c.on('error', () => { conns.delete(c); });
-      });
-      peer.on('disconnected', () => {
-        netStatus = 'Reconnecting…'; renderStatus();
-        setTimeout(() => { if (peer && !peer.destroyed) try { peer.reconnect(); } catch (e) { /* retry later */ } }, 1500);
-      });
-      peer.on('error', e => {
-        console.warn('peer error', e.type, e);
-        if (['unavailable-id', 'network', 'server-error', 'socket-error', 'socket-closed'].indexOf(e.type) >= 0) {
-          if (e.type === 'unavailable-id') idClashes++;
-          netStatus = e.type !== 'unavailable-id' ? 'Network problem — retrying…'
-            : idClashes >= 3 ? '⚠️ Code ' + code + ' is open on ANOTHER device — close that TV page, or press “New code”'
-            : 'Room code still in use — retrying…';
-          renderStatus();
-          try { peer.destroy(); } catch (x) { /* ignore */ }
-          setTimeout(createPeer, 4000);
-        }
-      });
-    }
-
-    let lastTickSec = -1;
+    // countdown ticks during the Không! window
     setInterval(() => {
-      if (!hosting) return;
-      if (S.pending) { const left = Math.ceil((S.pending.deadline - now()) / 1000); if (left !== lastTickSec && left <= 2 && left > 0) sfx('tick'); lastTickSec = left; } else lastTickSec = -1;
-      let changed = E.tick(S, now());
-      const on = online().sort().join();
-      if (on !== lastOnline) { lastOnline = on; changed = true; }
-      conns.forEach(c => { if (now() - c.lastSeen > 30000) { try { c.close(); } catch (e) { /* ignore */ } conns.delete(c); } });
-      if (changed) broadcast();
+      const v = lastV;
+      if (!v || !v.pending) { lastTickSec = -1; return; }
+      const left = Math.ceil((v.pending.ms - (now() - v.receivedAt)) / 1000);
+      if (left !== lastTickSec && left <= 2 && left > 0) sfx('tick');
+      lastTickSec = left;
     }, 250);
 
     // ---- admin controls on the TV ----
     function admin(kind, arg) {
-      let err = null;
-      if (kind === 'start') err = E.start(S);
-      else if (kind === 'again') err = E.again(S);
-      else if (kind === 'free') { if (S.phase === 'lobby') delete S.claims[arg]; }
-      else if (kind === 'kick') { if (confirm('Remove ' + arg + ' from this game?')) err = E.kick(S, arg); }
-      else if (kind === 'abort') { if (confirm('End this game and go back to the lobby?')) { S.phase = 'over'; E.again(S); } }
-      else if (kind === 'newroom') {
+      if (kind === 'kick' && !confirm('Remove ' + arg + ' from this game?')) return;
+      if (kind === 'abort' && !confirm('End this game and go back to the lobby?')) return;
+      if (['start', 'again', 'free', 'kick', 'abort', 'exp'].indexOf(kind) >= 0) {
+        if (!link.send({ type: 'admin', kind, arg })) toast('Not connected — reconnecting…');
+        return;
+      }
+      if (kind === 'newroom') {
         if (!confirm('Make a brand new room code? Everyone will need to re-join.')) return;
-        hosting = false; // stop this page from saving the old room on the way out
-        try { peer && peer.destroy(); } catch (e) { /* ignore */ }
-        try { localStorage.removeItem('phao-host'); } catch (e) { /* ignore */ }
-        try { sessionStorage.setItem('phao-takeover', '1'); } catch (e) { /* ignore */ }
+        store('phao-host', { code: randomCode() });
+        link.close();
         location.reload();
         return;
       }
-      else if (kind === 'guide') { guideOpen = !guideOpen; }
-      else if (kind === 'exp') { err = E.setExpansion(S, !(S.expansion !== false)); }
+      if (kind === 'guide') guideOpen = !guideOpen;
       else if (kind === 'sound') {
-        if (arg === 'unlock') { Sound.unlock(); toast('🔊 Sound enabled'); setTimeout(broadcast, 300); }
+        if (arg === 'unlock') { Sound.unlock(); toast('🔊 Sound enabled'); }
         else toast(Sound.toggle() ? '🔊 Sound on' : '🔇 Sound off');
       }
       else if (kind === 'fs') { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); else document.exitFullscreen(); return; }
-      if (err) toast(esc(err));
-      broadcast();
+      rerender();
     }
     document.addEventListener('click', e => {
       const el = e.target.closest('[data-admin]');
@@ -467,44 +422,7 @@
       setTimeout(() => { $fx.className = ''; $fx.innerHTML = ''; fxBusy = false; runFx(); }, dur);
     }
 
-    renderTV(Object.assign(E.view(S, null, now()), { online: [], room: code }));
-
-    // Only ONE tab/window may host this room. A second host would split the room in two.
-    let hosting = false;
-    const bc = window.BroadcastChannel ? new BroadcastChannel('phao-host-' + code) : null;
-    function blockedScreen() {
-      document.body.className = 'landing';
-      $app.innerHTML = '<div class="land"><h1>📺 Room ' + code + ' is already open</h1>' +
-        '<p>This room is already running in <b>another tab or window</b> on this computer. Use that one — two TV pages would split the room and new players would land in an empty copy.</p>' +
-        '<p><button class="btn big" id="takeover">Use this tab instead</button></p>' +
-        '<p class="hint">“Use this tab instead” closes the room in the other tab and moves it here (players reconnect automatically).</p></div>';
-      document.getElementById('takeover').onclick = () => {
-        if (bc) bc.postMessage('takeover');
-        try { sessionStorage.setItem('phao-takeover', '1'); } catch (e) { /* ignore */ }
-        $app.innerHTML = '<div class="land"><h1>Moving the room here…</h1></div>';
-        setTimeout(() => location.reload(), 1500);
-      };
-    }
-    function becomeHost() { hosting = true; createPeer(); }
-    if (bc) {
-      let other = false;
-      bc.onmessage = e => {
-        if (e.data === 'ping' && hosting) bc.postMessage('pong');
-        else if (e.data === 'pong' && !hosting) other = true;
-        else if (e.data === 'takeover' && hosting) {
-          save(); hosting = false;
-          try { peer && peer.destroy(); } catch (x) { /* ignore */ }
-          peer = null;
-          blockedScreen();
-          $app.querySelector('h1').textContent = '📺 Room ' + code + ' moved to another tab';
-        }
-      };
-      let forced = false;
-      try { forced = sessionStorage.getItem('phao-takeover') === '1'; sessionStorage.removeItem('phao-takeover'); } catch (e) { /* ignore */ }
-      if (forced) becomeHost();
-      else { bc.postMessage('ping'); setTimeout(() => { if (other) blockedScreen(); else becomeHost(); }, 600); }
-    } else becomeHost();
-    window.addEventListener('beforeunload', () => { save(); try { peer && peer.destroy(); } catch (e) { /* ignore */ } });
+    rerender();
   }
 
   /* =====================================================================
@@ -516,48 +434,11 @@
     let clientId = params.get('cid') || load('phao-cid'); // ?cid= lets one browser test several players
     if (!clientId) { clientId = 'c' + Math.random().toString(36).slice(2, 12); store('phao-cid', clientId); }
 
-    let peer = null, conn = null, view = null, status = 'Connecting to the TV…', lastMsg = 0, connecting = false;
+    let link = null, view = null, status = 'Connecting…';
     let sel = new Set(), ui = null, receivedAt = 0, lastNotice = null, lastEvent = null, lastTurnKey = '', guide = false, lastPromptKey = '', alterOrder = [];
-
-    function send(m) { if (conn && conn.open) { try { conn.send(m); } catch (e) { /* ignore */ } } else toast('Not connected — reconnecting…'); }
-
-    function makePeer() {
-      if (peer && !peer.destroyed) return;
-      peer = new Peer({ debug: 1 });
-      peer.on('open', connect);
-      peer.on('disconnected', () => { setTimeout(() => { if (peer && !peer.destroyed) try { peer.reconnect(); } catch (e) { /* ignore */ } }, 1000); });
-      peer.on('error', e => {
-        console.warn('peer error', e.type);
-        connecting = false;
-        if (e.type === 'peer-unavailable') status = 'Can’t find room ' + code + '. Is the TV page open? Retrying…';
-        else status = 'Connection problem — retrying…';
-        render();
-        if (['network', 'server-error', 'socket-error', 'socket-closed'].indexOf(e.type) >= 0) { try { peer.destroy(); } catch (x) { /* ignore */ } peer = null; setTimeout(makePeer, 2500); }
-        else setTimeout(connect, 2500);
-      });
-    }
-    function connect() {
-      if (!peer || peer.destroyed || !peer.open) { makePeer(); return; }
-      if (connecting) return;
-      connecting = true;
-      try { conn && conn.close(); } catch (e) { /* ignore */ }
-      const c = peer.connect(PREFIX + code.toLowerCase(), { reliable: true });
-      conn = c;
-      c.on('open', () => { connecting = false; lastMsg = Date.now(); c.send({ type: 'hello', clientId }); });
-      c.on('data', m => { if (c === conn) onMsg(m); });
-      c.on('close', () => { if (c === conn) { connecting = false; status = 'Lost connection — reconnecting…'; view && (view.stale = true); render(); setTimeout(connect, 1500); } });
-      c.on('error', () => { if (c === conn) connecting = false; });
-      setTimeout(() => { if (c === conn && !c.open) { connecting = false; connect(); } }, 8000);
-    }
-    setInterval(() => {
-      if (conn && conn.open) { try { conn.send({ type: 'ping' }); } catch (e) { /* ignore */ } }
-      if (Date.now() - lastMsg > 10000 && !connecting) { status = 'Reconnecting…'; if (view) view.stale = true; render(); connect(); }
-    }, 3000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastMsg > 5000) connect(); });
+    function send(m) { if (!link || !link.send(m)) toast('Not connected — reconnecting…'); }
 
     function onMsg(m) {
-      lastMsg = Date.now();
-      if (m.type === 'pong') return;
       if (m.type === 'error') { toast('⚠️ ' + esc(m.msg)); return; }
       if (m.type !== 'state') return;
       const prev = view;
@@ -880,14 +761,14 @@
     }
 
     render();
-    makePeer();
+    link = roomLink(code, 'player', clientId, onMsg, st => {
+      status = st;
+      if (st !== 'online' && view) view.stale = true;
+      render();
+    });
   }
 
   /* ---------------- boot ---------------- */
-  if (!window.Peer) {
-    $app.innerHTML = '<div class="land"><h1>Pháo Party</h1><p>Couldn’t load the networking library. Check the internet connection and reload.</p></div>';
-    return;
-  }
   // A phone that opens the TV page (e.g. a link copied from the laptop's address bar) would host its own empty room.
   const looksLikePhone = /iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent); // device type only — never block a laptop
   if (params.has('host') && looksLikePhone && !params.has('really')) {

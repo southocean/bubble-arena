@@ -5,11 +5,20 @@ A firecracker-themed party card game for phones plus one TV. It's in the "don't 
 **Play:** https://southocean.github.io/phao-party/
 
 ## How it works
-1. **TV / observer.** Open the site on the laptop you cast to the TV and pick **Host on this screen**. It shows a room code and a QR code, and it runs the game.
+1. **TV / observer.** Open the site on the laptop you cast to the TV and pick **Host on this screen**. It shows a room code and a QR code, and shows the game.
 2. **Players.** Everyone scans the QR code (or enters the code) on their phone and taps their name: Huy, Nam, Mit, Dau, Ut or Thu.
 3. Anyone presses **Start**. Each phone shows its own private hand. The TV shows everything that's public: whose turn it is, card counts, the deck, the explosion odds, a play-by-play log, and big animations.
 
-No accounts and no server. The TV connects straight to the phones with WebRTC (PeerJS). Everyone needs internet. If a phone drops, reopening the link puts the player back in their seat.
+No accounts. The game runs on a small room server on Cloudflare (a Worker with one Durable Object per room code), so phones can join from any network: Wi-Fi, mobile data or VPN. The TV only watches, so it can be closed or reopened, and a second screen can open the same room. If a phone drops, reopening the link puts the player back in their seat. Rooms are forgotten a day after everyone leaves.
+
+## Room server
+
+The server lives in `server/` and reuses `engine.js` as is.
+
+- Live at `https://phao-party.hainam2511.workers.dev` (a WebSocket per device at `/room/CODE`).
+- Run it locally with `cd server && npx wrangler dev`, then open the site with `?server=ws://127.0.0.1:8787` added to the URL.
+- Deploy with `cd server && npx wrangler deploy`.
+- Tests: `node test/sim.js` (engine) and `node test/server-smoke.mjs [ws://127.0.0.1:8787]` (a 3-phone game against a running server).
 
 ## Cards
 | Card | Does |
