@@ -48,7 +48,7 @@ def cutout(cell, name_hint=''):
     alpha = Image.new('L', (w, h), 0)
     ap = alpha.load()
     for p in parts:
-        if len(p) >= biggest * (0.3 if name_hint == 'fullscreen' else 0.06):
+        if len(p) >= biggest * (0.3 if name_hint == 'fullscreen' else 0.03 if name_hint == 'sticker' else 0.06):
             for a, b in p:
                 ap[a, b] = 255
     alpha = alpha.filter(ImageFilter.GaussianBlur(0.7))
@@ -66,10 +66,11 @@ def fit(img, size, pad=0.04):
     return c
 
 
-os.makedirs(OUT, exist_ok=True)
-im = Image.open(os.path.join(HERE, 'icons.png'))
-cw, ch = im.width // 6, im.height // 4
-for i, name in enumerate(NAMES):
-    cell = im.crop(((i % 6) * cw, (i // 6) * ch, (i % 6 + 1) * cw, (i // 6 + 1) * ch))
-    fit(cutout(cell, name), SIZE).save(os.path.join(OUT, name + '.webp'), quality=88)
-    print('ok', name)
+if __name__ == '__main__':
+    os.makedirs(OUT, exist_ok=True)
+    im = Image.open(os.path.join(HERE, 'icons.png'))
+    cw, ch = im.width // 6, im.height // 4
+    for i, name in enumerate(NAMES):
+        cell = im.crop(((i % 6) * cw, (i // 6) * ch, (i % 6 + 1) * cw, (i // 6 + 1) * ch))
+        fit(cutout(cell, name), SIZE).save(os.path.join(OUT, name + '.webp'), quality=88)
+        print('ok', name)

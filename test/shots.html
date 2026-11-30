@@ -60,8 +60,8 @@
     ghost: () => { game({ bua: true }); S.turn = 1; const p = P('Nam'); p.alive = false; p.place = 4; p.hand = []; p.ghost = { peek: 1, bomb: 0, shuffle: 1, lixi: 1, used: 1 }; S.discard.push(C('pho')); },
     away: () => { game(); F.away = { Nam: true }; },
     blind: () => { game({ bua: true }); P('Nam').blind = true; },
-    over: () => { game(); S.players.forEach((p, i) => { if (i) { p.alive = false; p.place = 5 - i; } }); S.phase = 'over'; S.winner = 'Nam'; S.awards = { Nam: ['🏆 Lần đầu'] }; F.lobbyIn = 21000;
-      S.highlight = { score: 82, kind: 'snipe', who: 'Mit', other: 'Nam', text: 'Mit names Xô Nước — and Nam had it', cards: ['pho', 'pho', 'pho', 'defuse'], turnNo: 37, deck: 6,
+    over: () => { game(); S.players.forEach((p, i) => { if (i) { p.alive = false; p.place = 5 - i; } }); S.phase = 'over'; S.winner = 'Nam'; S.awards = { Nam: ['🏆 Lần đầu'] }; F.lobbyIn = 21000; const hands = { Nam: ['defuse', 'nope', 'skip', 'pho', 'trasua'], Mit: ['favor', 'shuffle'], Erik: ['bomb', 'banhmi', 'skip', 'attack'], Linh: ['bomb', 'future', 'nope'] }; S.players.forEach(p => { p.lastHand = hands[p.name]; });
+      S.highlight = { score: 82, kind: 'snipe', who: 'Mit', other: 'Nam', text: 'Mit names Xô Nước and Nam had it', play: ['pho', 'pho', 'pho'], got: ['defuse'], turnNo: 37, deck: 6,
         table: [{ name: 'Nam', alive: true, count: 5 }, { name: 'Mit', alive: true, count: 3 }, { name: 'Erik', alive: true, count: 7 }, { name: 'Linh', alive: false, count: 0 }] }; },
     tvgame: () => { game(); F.turnIdle = { name: 'Nam', ms: 12000, total: 45000 }; F.away = { Erik: true }; F.offline = ['Erik']; },
     tvpick: () => { game(); P('Mit').hand = ['skip', 'pho', 'defuse', 'nope', 'attack'].map(C); S.prompt = { kind: 'pick', from: 'Mit', to: 'Nam', lifted: 2, deadline: later(11000) }; },

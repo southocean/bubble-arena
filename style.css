@@ -778,3 +778,114 @@ h1, h2, h3, h4, .pt-big, .fx-cap, .modal h3, .ph-turn, .fan-hint, figcaption { t
 .tv .center.busy .wheel.tv { font-size: 1.05em; }
 .tv .center.busy { gap: .5em; }
 .blind-chip { order: 99; margin-left: auto; }
+
+/* ---------- round 8: painted emoji, turn order in the player list, quieter reactions, end-of-game scene ---------- */
+img.sym { width: 1.25em; height: 1.25em; object-fit: contain; vertical-align: -.28em; display: inline-block; pointer-events: none; }
+.btn img.sym { width: 1.4em; height: 1.4em; }
+.modal h3 img.sym { width: 1.3em; height: 1.3em; }
+.away-bot img.sym { width: 1em; height: 1em; }
+
+/* Turn order: arrows between players; next player outlined; Quay Xe turns the arrows round */
+.seats { align-items: stretch; gap: .5vw; }
+.dir-ar { flex: none; align-self: center; width: 1.6em; height: 1.6em; display: inline-block; font-style: normal;
+  background: var(--gold); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 4l9 8-9 8' fill='none' stroke='black' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 4l9 8-9 8' fill='none' stroke='black' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+  opacity: .8; transition: transform .5s; }
+.dir-ar.rev { transform: rotate(180deg); }
+.dir-ar.flipping { animation: arFlip .8s ease; }
+@keyframes arFlip { from { transform: rotate(0deg) scale(1.4); } 60% { transform: rotate(200deg) scale(1.4); } }
+.dir-ar.rev.flipping { animation-name: arFlipR; }
+@keyframes arFlipR { from { transform: rotate(0deg) scale(1.4); } 60% { transform: rotate(200deg) scale(1.4); } to { transform: rotate(180deg); } }
+.seat.next { border: 3px dashed var(--gold); background: rgba(255, 201, 74, .1); }
+.next-badge { position: absolute; bottom: -.8em; background: #2b0a0f; color: var(--gold); border: 2px dashed var(--gold); font-weight: 800; padding: 0 .7em; border-radius: 99px; font-size: .8em; text-transform: uppercase; letter-spacing: .06em; }
+.seat-loop { position: relative; width: 62%; height: 16px; margin: 2px auto -6px; border: 2px dashed rgba(255, 201, 74, .45); border-top: 0; border-radius: 0 0 18px 18px; }
+.seat-loop::before { content: ''; position: absolute; top: -9px; left: -7px; border: 6px solid transparent; border-bottom: 9px solid rgba(255, 201, 74, .8); border-top: 0; }
+.seat-loop.rev::before { left: auto; right: -7px; }
+.chips.order { align-items: center; gap: 3px; }
+.chips .dir-ar.sm { width: .85em; height: .85em; opacity: .6; }
+.chip.turn { background: var(--gold); color: #2b0a0f; border-color: #fff8e7; box-shadow: 0 0 14px rgba(255, 201, 74, .8); transform: scale(1.08); font-weight: 800; }
+.chip.turn b { color: #7a1020; }
+.chip.next { border: 2px dashed var(--gold); }
+.chip .until { font-style: normal; font-size: .75em; margin-left: .35em; background: rgba(255, 248, 231, .14); border-radius: 99px; padding: 0 .4em; }
+
+/* Reactions: a button bottom right; faces drift up from it */
+.react-fab { position: fixed; right: 12px; bottom: 104px; z-index: 26; width: 50px; height: 50px; border-radius: 50%; border: 2px solid var(--line); background: rgba(43, 10, 15, .85); padding: 5px; cursor: pointer; box-shadow: 0 4px 12px rgba(0, 0, 0, .5); }
+.react-fab img { width: 100%; height: 100%; object-fit: contain; }
+.react-fab.on { border-color: var(--gold); }
+.react-tray { position: fixed; right: 10px; bottom: 162px; top: auto; z-index: 26; width: 236px; grid-template-columns: repeat(4, 1fr); margin: 0; padding: 6px; }
+.react-tray button { padding: 3px; }
+.react-tray img { width: 44px; height: 44px; object-fit: contain; display: block; margin: 0 auto; }
+.react-fly { left: auto; right: 17px; bottom: 112px; z-index: 24; animation: rdrift 2.1s ease-out forwards; }
+.react-fly img { width: 38px; height: 38px; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .5)); }
+@keyframes rdrift {
+  0% { transform: translate(0, 0) scale(.3); opacity: 0; }
+  12% { transform: translate(var(--s1), -30px) scale(1.05); opacity: 1; }
+  45% { transform: translate(var(--s2), -110px) scale(1); opacity: 1; }
+  75% { transform: translate(var(--s3), -180px) scale(.95); opacity: .8; }
+  100% { transform: translate(var(--s1), -240px) scale(.85); opacity: 0; } }
+.react-fly.big { left: var(--x); right: auto; bottom: 3vh; animation: rdriftBig 2.9s ease-out forwards; }
+.react-fly.big img { width: clamp(44px, 3.6vw, 68px); height: clamp(44px, 3.6vw, 68px); }
+.react-fly.big .rf-n { font-size: clamp(11px, .85vw, 15px); }
+@keyframes rdriftBig {
+  0% { transform: translate(0, 0) scale(.3); opacity: 0; }
+  12% { transform: translate(var(--s1), -4vh) scale(1.05); opacity: 1; }
+  50% { transform: translate(var(--s2), -16vh) scale(1); opacity: 1; }
+  100% { transform: translate(var(--s3), -30vh) scale(.9); opacity: 0; } }
+
+/* Steal: just your cards, bigger, in a row */
+.arr-fan { display: flex; justify-content: center; padding: 10px 0 6px; }
+.arr-fan .arr-card { --w: inherit !important; width: var(--w); margin-left: calc(var(--w) * -.45); transform: rotate(calc((var(--i) - (var(--n) - 1) / 2) * 4deg)); }
+.arr-fan .arr-card:first-child { margin-left: 0; }
+
+/* Change the future: room above Done */
+.alter-h + .btn { margin-top: 12px; }
+
+/* Bịt Mắt tucked away: a small button under the turn box, outside the layout */
+.ph-deck { position: relative; }
+.blind-badge { position: absolute; top: -2px; right: 0; width: 36px; height: 36px; font-size: 18px; z-index: 5; padding: 0; display: grid; place-items: center; }
+.blind-badge img.sym { width: 24px; height: 24px; }
+
+/* Away: tap anywhere */
+.away-ov { cursor: pointer; }
+.away-tap { color: var(--muted); font-size: .95em; }
+
+/* Landing: start is just a button */
+.land-box:has(> #newroom:only-child) { display: grid; place-items: center; }
+
+/* End: places with the cards each player still held */
+.rank li { padding: 5px 10px; }
+.rank b { flex: none; min-width: 3.5em; }
+.mf-row { flex: 1; display: flex; justify-content: flex-end; }
+.mf { width: 26px; height: 34px; margin-left: -10px; border-radius: 4px; background: #fffaf0; border: 2px solid var(--c); display: grid; place-items: center; box-shadow: -2px 1px 3px rgba(0, 0, 0, .35); overflow: hidden; }
+.mf:first-child { margin-left: 0; }
+.mf .art-img, .mf svg { width: 100%; height: 100%; object-fit: contain; }
+
+/* Highlight: the scene sits right on the page (no photo card) */
+.hl { background: none; color: var(--ink); box-shadow: none; transform: none; padding: 1.4em 0 0; border-radius: 0; max-width: 28em; }
+.hl-tape { top: 0; transform: translateX(-50%) rotate(-2deg); color: #2b0a0f; }
+.hl-strip { display: flex; flex-wrap: wrap; gap: .25em .7em; justify-content: center; font-size: .82em; margin: .5em 0 .4em; }
+.hl-p { display: flex; align-items: center; gap: .25em; opacity: .75; }
+.hl-p.out { opacity: .3; filter: grayscale(1); }
+.hl-p.who { opacity: 1; color: var(--gold); font-weight: 800; }
+.hl-p.who .av { box-shadow: 0 0 0 2px var(--gold); }
+.hl-p.other { opacity: 1; font-weight: 800; }
+.hl-p.other .av { box-shadow: 0 0 0 2px #ff6b6b; }
+.hl-row { display: flex; align-items: center; justify-content: center; gap: .5em; margin: .3em 0; }
+.hl-who { display: flex; flex-direction: column; align-items: center; gap: .1em; font-size: .9em; min-width: 3.6em; }
+.hl-who .av { font-size: 1.1em; }
+.hl-cards { padding: .2em 0; }
+.hl-card { --w: 64px !important; margin-left: -22px; }
+.hl-arrow { width: 2.2em; height: 1.2em; flex: none; background: var(--gold);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20'%3E%3Cpath d='M2 10h30M24 3l9 7-9 7' fill='none' stroke='black' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20'%3E%3Cpath d='M2 10h30M24 3l9 7-9 7' fill='none' stroke='black' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat; }
+.hl-arrow.left { transform: scaleX(-1); background: #ff6b6b; }
+.hl-boom img.sym { width: 2.6em; height: 2.6em; }
+.hl-deck { flex-direction: row; justify-content: center; gap: .4em; margin-top: .2em; font-size: .75em; color: var(--muted); }
+.hl-back { --w: 22px !important; }
+.hl figcaption { color: var(--muted); font-weight: 600; font-size: .9em; padding-top: .3em; }
+.ph-over .hl { animation: slap .5s cubic-bezier(.3, 1.6, .5, 1) both .3s; }
+.win-box.over2 .hl { font-size: 1.3em; }
+.chips.order { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 3px 2px; }
+.chips.order .chip { flex: none; font-size: .82em; padding-right: 7px; }
+.chips.order .chip .av { width: 1.9em; height: 1.9em; }
+.chips.order .chip { font-size: .76em; padding-right: 6px; } .chips.order .dir-ar.sm { width: .7em; height: .7em; }

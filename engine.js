@@ -212,6 +212,7 @@
     const a = alive(s);
     if (a.length === 1) {
       s.winner = a[0].name; s.phase = 'over'; s.pending = null; s.prompt = null;
+      a[0].lastHand = a[0].hand.map(c => c.t);
       const ms = (s.moments || []).slice().sort((x, y) => y.score - x.score || y.turnNo - x.turnNo);
       s.highlight = ms[0] || { score: 0, kind: 'win', who: a[0].name, text: a[0].name + ' outlasts everyone', cards: ['defuse'], turnNo: s.turnNo, deck: s.deck.length,
         table: s.players.map(p => ({ name: p.name, alive: p.alive, count: p.hand.length })) };
@@ -226,6 +227,7 @@
     const wasTurn = cur(s) === p;
     p.alive = false;
     p.place = alive(s).length + 1; // 2nd, 3rd… (the winner is 1st)
+    p.lastHand = p.hand.map(c => c.t); // shown face-up when the game ends
     p.blind = false;
     const first = !s.firstGhost; // Gài Pháo (a Pháo to the top) is strong: only the first ghost gets it
     if (first) s.firstGhost = p.name;
@@ -388,7 +390,7 @@
     s.pending.nopers.push(p.name);
     s.pending.deadline = now + NOPE_MS;
     stat(s, p.name, 'nopes');
-    if (s.pending.nopes >= 2) moment(s, 18 * s.pending.nopes, 'nope', p.name, (s.pending.nopes) + ' Đéo! in a row — ' + p.name + ' gets the last word', ['nope', 'nope'], s.pending.by);
+    if (s.pending.nopes >= 2) moment(s, 18 * s.pending.nopes, 'nope', p.name, p.name + ' gets the last word after ' + s.pending.nopes + ' Đéo! in a row', Array.from({ length: Math.min(s.pending.nopes, 4) }, () => 'nope'), s.pending.by);
     log(s, '✋ ' + p.name + ' plays Đéo!' + (s.pending.nopes > 1 ? ' (blocking the block!)' : ''));
     ev(s, { type: 'nope', by: p.name, nopes: s.pending.nopes });
     const pd = s.pending;
@@ -590,7 +592,7 @@
     notify(s, p, { kind: 'got', text: 'You took from ' + from.name, cards: [c.t] });
     notify(s, from, { kind: 'lost', text: p.name + ' took your', cards: [c.t] });
     stat(s, p.name, 'stole');
-    if (c.t === 'defuse' || c.t === 'charm') moment(s, 55, 'steal', p.name, p.name + ' pulls the ' + LABEL[c.t] + ' right out of ' + from.name + '’s hand', [c.t], from.name);
+    if (c.t === 'defuse' || c.t === 'charm') moment(s, 55, 'steal', p.name, p.name + ' pulls the ' + LABEL[c.t] + ' out of ' + from.name + '’s hand', [], from.name, [c.t]);
     handOver(s, from, p, c, now);
     return null;
   }
@@ -613,9 +615,10 @@
   }
 
   /* Highlights: notable moments get a score and a frozen picture of the table; the best one is shown when the game ends. */
-  function moment(s, score, kind, who, text, cards, other) {
+  // play: cards `who` played (towards `other` if there is one); got: cards that went from `other` to `who`.
+  function moment(s, score, kind, who, text, play, other, got) {
     if (!s.moments) s.moments = [];
-    s.moments.push({ score, kind, who, other: other || null, text, cards: cards || [], turnNo: s.turnNo, deck: s.deck.length,
+    s.moments.push({ score, kind, who, other: other || null, text, play: play || [], got: got || [], cards: (play || []).concat(got || []), turnNo: s.turnNo, deck: s.deck.length,
       table: s.players.map(p => ({ name: p.name, alive: p.alive, count: p.hand.length })) });
     if (s.moments.length > 40) { s.moments.sort((a, b) => b.score - a.score); s.moments.length = 30; }
   }
@@ -727,7 +730,7 @@
             notify(s, p, { kind: 'got', text: 'You took from ' + tp.name, cards: [c.t] });
             notify(s, tp, { kind: 'lost', text: pd.by + ' took your', cards: [c.t] });
             stat(s, p.name, 'sniped');
-            moment(s, c.t === 'defuse' ? 70 : 42, 'snipe', p.name, p.name + ' names ' + LABEL[c.t] + ' — and ' + tp.name + ' had it', [pd.card, pd.card, pd.card, c.t], tp.name);
+            moment(s, c.t === 'defuse' ? 70 : 42, 'snipe', p.name, p.name + ' names ' + LABEL[c.t] + ' and ' + tp.name + ' had it', [pd.card, pd.card, pd.card], tp.name, [c.t]);
             handOver(s, tp, p, c, now);
           } else {
             log(s, '🙅 ' + tp.name + " didn't have it — " + pd.by + ' gets nothing');
@@ -986,7 +989,8 @@
       claims: Object.keys(s.claims), seats: seatOrder(s),
       packs: { mega: s.expansion !== false, bua: packOn(s, 'bua') },
       players: s.players.map(p => ({ name: p.name, alive: p.alive, count: p.hand.length, place: p.place || null, blind: !!p.blind,
-        marked: p.hand.filter(c => c.mk === p.name).map(c => c.t), ghostUsed: p.ghost ? p.ghost.used : 0 })),
+        marked: p.hand.filter(c => c.mk === p.name).map(c => c.t), ghostUsed: p.ghost ? p.ghost.used : 0,
+        lastHand: s.phase === 'over' ? p.lastHand || [] : null })),
       turn: s.phase === 'play' && cur(s) ? cur(s).name : null,
       next: s.phase === 'play' && cur(s) ? s.players[nextAlive(s, s.turn)].name : null,
       turnsLeft: s.turnsLeft, again: !!s.again, dir: s.dir || 1,
