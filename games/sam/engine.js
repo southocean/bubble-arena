@@ -11,7 +11,7 @@
   function make(E) {
     const ORDER = '3456789TJQKA2', SUITS = 'shdc';
     const DEFAULTS = { hands: 6, turnSec: 30 };
-    const SAM_MS = 9000, NEXT_MS = 12000;
+    const SAM_MS = 9000, NEXT_MS = 60000; // next hand: when everyone taps Sẵn sàng (60 s is only the fallback)
     const PAY = { card: 1, cong: 15, heo: 5, chat: 5, sam: 20, toiTrang: 20 };
     const rnd = n => Math.floor(Math.random() * n);
     function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }

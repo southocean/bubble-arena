@@ -1,9 +1,11 @@
 /* Tá Lả · Phỏm — game engine (the common version). Pure state machine on the shared room object.
    9 cards each (10 for whoever goes first). Each turn: eat the card the player before you just threw (only if it makes a
    phỏm with your hand) or draw, then throw. Everyone throws 4 cards onto their own pile, in front of them.
-   Chuyển bài: eating moves the eater's newest throw onto the pile they ate from, so every pile still counts its owner's
-   throws and the eater plays one turn more at the end. On the turn of your 4th throw you lay down your phỏm (hạ),
-   attach loose cards to phỏm already laid (gửi), then throw. Lowest leftover points wins; móm (no phỏm) comes last.
+   Chuyển bài: the throws are slots round the table (throw 1 is the first player's, throw 2 the next player's, …); an
+   eaten card leaves its slot empty and the next throw fills it, so moving cards keeps every pile at its slot count:
+   piles never differ by more than one, and the round only steps back for the one throw that refills an eaten slot.
+   The hand ends when every slot is full (4 per player). Your turn in the last lap starts with laying down (hạ) and
+   attaching (gửi); if an eat gives you another turn after that (tái), you draw, may gửi again, and throw. Lowest leftover points wins; móm (no phỏm) comes last.
    Ù = every card in phỏm. Ăn chốt (eating someone's last throw) is paid on the spot. A game is a set number of hands.
    Browser: window.Tala = make(window.Engine). Node / server: require(...)(E). */
 (function (root) {
@@ -12,7 +14,8 @@
   function make(E) {
     const RANKS = 'A23456789TJQK', SUITS = 'shdc';
     const DEFAULTS = { hands: 6, turnSec: 30 };
-    const NEXT_MS = 20000; // time to read the result (everyone tapping Sẵn sàng starts the next hand sooner)
+    const NEXT_MS = 60000; // the next hand starts when everyone taps Sẵn sàng (this is only the fallback)
+    const SWAP_MS = 15000; // a seat-change offer stays open this long
     const PAY = { eat: 1, chot: 4, place: [0, 1, 2, 3], mom: 4, u: 5 }; // nhì 1, ba 2, bét 3 (to the winner); móm 4; Ù 5 from each
     const FINAL = 4; // throws per player
     const rnd = n => Math.floor(Math.random() * n);
@@ -108,7 +111,30 @@
       p.hand.forEach(c => s.players.forEach(q => { if (q !== p && q.laid) q.laid.forEach((m, mi) => { if (fits(m, c)) out.push({ card: c, to: q.name, mi }); }); }));
       return out;
     }
-    const done = p => p.discards.length >= FINAL && !!p.laid;
+    const done = p => !!p.laid;
+    // throws so far (cards still on the piles) and how many each pile should hold: slots round the table from the first player
+    const thrown = s => s.players.reduce((a, p) => a + p.discards.length, 0);
+    function slotCounts(s, k) {
+      const n = s.players.length, f = s.tl.first;
+      return s.players.map((p, i) => Math.floor(k / n) + (((i - f + n) % n) < k % n ? 1 : 0));
+    }
+    // make every pile hold its slot count: the newest card of a pile with too many moves to a pile with too few
+    function rebalance(s, prefer) {
+      const want = slotCounts(s, thrown(s));
+      for (let guard = 0; guard < 8; guard++) {
+        const d = s.players.findIndex((p, i) => p.discards.length < want[i]);
+        if (d < 0) return;
+        const over = s.players.map((p, i) => i).filter(i => s.players[i].discards.length > want[i]);
+        if (!over.length) return;
+        const e = over.indexOf(prefer) >= 0 ? prefer : over[0], E = s.players[e], D = s.players[d];
+        const c = E.discards.pop(); D.discards.push(c);
+        if (s.tl.last && s.tl.last.card === c) s.tl.last.pile = D.name;
+        log(s, '↪️ ' + lbl(c) + ' chuyển từ ' + E.name + ' sang ' + D.name);
+        ev(s, { type: 'shift', card: c, from: E.name, to: D.name });
+      }
+    }
+    // slots left to fill, counting the throw about to be made
+    const slotsLeft = s => FINAL * s.players.length - thrown(s);
 
     /* ---------- a game = several hands ---------- */
     function start(s) {
@@ -129,7 +155,8 @@
     function deal(s, now) {
       const t = s.tl;
       t.handNo++; t.nextAt = null; t.result = null; t.last = null; t.ready = []; t.haSeq = 0;
-      if (t.handNo > 1 && t.winnerI != null && t.winnerI < s.players.length) t.first = t.winnerI; // whoever won the last hand goes first
+      if (t.handNo > 1 && t.winner && byName(s, t.winner)) t.first = s.players.indexOf(byName(s, t.winner)); // whoever won the last hand goes first
+      t.swap = null;
       t.deck = newDeck();
       s.players.forEach(p => { p.hand = []; p.discards = []; p.eaten = []; p.laid = null; p.ha = 0; p.sent = []; p.recv = []; p.net = 0; p.parts = {}; p.drew = 0; p.u = false; p.newCard = null; p.ateFrom = null; });
       const n = s.players.length;
@@ -150,7 +177,8 @@
     // after drawing or eating: the turn of your last throw starts with laying down (hạ)
     function afterTake(s, p, now) {
       const t = s.tl;
-      t.step = p.discards.length >= FINAL - 1 && !p.laid ? 'ha' : 'discard';
+      if (!p.laid) t.step = slotsLeft(s) <= s.players.length ? 'ha' : 'discard'; // the last lap: lay down before throwing
+      else t.step = guiList(s, p).length && p.hand.length > 1 ? 'gui' : 'discard'; // tái: another turn after laying down
       t.deadline = now + opts(s).turnSec * 1000;
       if (uCheck(p)) ev(s, { type: 'ucan', who: p.name });
     }
@@ -161,6 +189,8 @@
       const t = s.tl, p = byName(s, name);
       if (!p) return 'Bạn đang xem ván này';
       if (msg.type === 'ready') return ready(s, p, now);
+      if (msg.type === 'swapask') return swapAsk(s, p, now);
+      if (msg.type === 'swaptake') return swapTake(s, p, now);
       if (t.nextAt) return 'Ván đã xong, chờ ván sau';
       if (s.players[t.turn] !== p) return 'Chưa đến lượt bạn';
       switch (msg.type) {
@@ -179,19 +209,20 @@
           if (!L) return 'Không có lá để ăn';
           if (p.laid) return 'Bạn đã hạ rồi';
           if (!canEat(p, L.card)) return 'Lá này không tạo được phỏm';
-          const from = byName(s, L.by);
-          const chot = from.discards.length >= FINAL; // their last throw: ăn chốt, paid on the spot
-          from.discards.pop();
+          const from = byName(s, L.by), pile = byName(s, L.pile || L.by);
+          const chot = !!from.laid; // thrown after laying down: their last card, ăn chốt, paid on the spot
+          pile.discards = pile.discards.filter(c => c !== L.card);
           p.hand = sortHand(p.hand.concat(L.card)); p.eaten.push(L.card); p.newCard = L.card; p.ateFrom = from.name;
           const pay = chot ? PAY.chot : PAY.eat;
           part(from, 'biAn', -pay); part(p, 'an', pay);
           log(s, '🍽️ ' + name + ' ăn ' + lbl(L.card) + ' của ' + from.name + (chot ? ' — ăn chốt! ' : ' ') + '(+' + pay + ')');
           ev(s, { type: 'eat', by: name, from: from.name, card: L.card, pay, chot });
-          // chuyển bài: the eater's newest throw moves onto the pile they ate from
-          if (p.discards.length) {
-            const c = p.discards.pop(); from.discards.push(c);
-            log(s, '↪️ ' + lbl(c) + ' chuyển từ ' + name + ' sang ' + from.name);
-            ev(s, { type: 'shift', card: c, from: name, to: from.name });
+          // chuyển bài: the eaten slot belongs to the pile it was taken from; the eater's newest throw goes there now
+          // (if the eater has none yet, their coming throw goes there instead: rebalance after the throw)
+          if (p.discards.length && pile !== p) {
+            const c = p.discards.pop(); pile.discards.push(c);
+            log(s, '↪️ ' + lbl(c) + ' chuyển từ ' + name + ' sang ' + pile.name);
+            ev(s, { type: 'shift', card: c, from: name, to: pile.name });
           }
           t.last = null;
           afterTake(s, p, now);
@@ -230,30 +261,57 @@
           if (p.hand.indexOf(c) < 0) return 'Lá này không có trên tay';
           if (!canThrow(p, c)) return 'Lá này nằm trong phỏm đã ăn';
           p.hand = p.hand.filter(x => x !== c); p.discards.push(c); p.newCard = null;
-          t.last = { card: c, by: name };
+          t.last = { card: c, by: name, pile: name };
           log(s, name + ' đánh ' + lbl(c)); ev(s, { type: 'discard', by: name, card: c, n: p.discards.length });
+          rebalance(s, s.players.indexOf(p));
           return finishTurn(s, p, now);
         }
         default: return 'Nước đi không hợp lệ';
       }
     }
-    // next player who still has throws to make; when nobody has, everyone has laid down: count the points
+    // the hand ends when every slot is full; otherwise the next player round the table plays (laid down or not)
     function finishTurn(s, p, now) {
       const t = s.tl, n = s.players.length, i = s.players.indexOf(p);
-      for (let k = 1; k <= n; k++) {
-        const q = s.players[(i + k) % n];
-        if (done(q) || (q.laid && !q.hand.length)) continue;
-        if (!t.deck.length && !(t.last && !q.laid && canEat(q, t.last.card))) break; // nothing left to draw: count now
-        setTurn(s, (i + k) % n, 'draw', now);
-        return null;
-      }
-      return showdown(s, now);
+      if (slotsLeft(s) <= 0) return showdown(s, now);
+      const q = s.players[(i + 1) % n];
+      if (!t.deck.length && !(t.last && !q.laid && canEat(q, t.last.card))) return showdown(s, now); // nothing left to draw
+      setTurn(s, (i + 1) % n, 'draw', now);
+      return null;
     }
     function ready(s, p, now) {
       const t = s.tl;
       if (!t.nextAt) return null;
       if (t.ready.indexOf(p.name) < 0) t.ready.push(p.name);
-      if (t.ready.length >= s.players.length) { if (t.final) finish(s); else deal(s, now); }
+      nextIfReady(s, now);
+      return null;
+    }
+    function nextIfReady(s, now) {
+      const t = s.tl;
+      if (t.swap || t.ready.length < s.players.length) return;
+      if (t.final) finish(s); else deal(s, now);
+    }
+    /* Đổi chỗ: last place three hands running → ask to change seats (to change your luck). First to accept swaps seats
+       with you; nobody in time → ask again next hand, as long as you are still last. */
+    function swapAsk(s, p, now) {
+      const t = s.tl;
+      if (!t.nextAt || t.final) return 'Chỉ xin đổi chỗ giữa hai ván';
+      if ((p.lastRun || 0) < 3) return 'Bét 3 ván liền mới được xin đổi chỗ';
+      if (t.swap) return 'Đang chờ đổi chỗ';
+      if (t.swapAsked === t.handNo) return 'Ván sau xin lại nhé';
+      t.swap = { by: p.name, until: now + SWAP_MS }; t.swapAsked = t.handNo;
+      log(s, '🔁 ' + p.name + ' xin đổi chỗ'); ev(s, { type: 'swapask', by: p.name });
+      return null;
+    }
+    function swapTake(s, p, now) {
+      const t = s.tl;
+      if (!t.swap) return 'Không có ai xin đổi chỗ';
+      if (t.swap.by === p.name) return 'Chờ người khác nhận';
+      const a = s.players.indexOf(byName(s, t.swap.by)), b = s.players.indexOf(p);
+      const tmp = s.players[a]; s.players[a] = s.players[b]; s.players[b] = tmp;
+      s.players[b].lastRun = 0;
+      log(s, '🔁 ' + t.swap.by + ' đổi chỗ với ' + p.name); ev(s, { type: 'swap', a: t.swap.by, b: p.name });
+      t.swap = null;
+      nextIfReady(s, now);
       return null;
     }
 
@@ -292,7 +350,9 @@
     }
     function endHand(s, now, win) {
       const t = s.tl;
-      t.winnerI = s.players.indexOf(win);
+      t.winner = win.name;
+      const rows = t.result.rows, n = s.players.length;
+      if (!t.result.u) s.players.forEach(p => { const r = rows.find(x => x.name === p.name); p.lastRun = r && r.place === n ? (p.lastRun || 0) + 1 : 0; });
       t.deadline = null; t.turn = -1; t.step = null;
       t.nextAt = now + NEXT_MS;
       if (t.handNo >= opts(s).hands) t.final = true;
@@ -311,7 +371,8 @@
     function tick(s, now) {
       if (s.phase !== 'play' || !s.tl) return false;
       const t = s.tl;
-      if (t.nextAt && now >= t.nextAt) { if (t.final) finish(s); else deal(s, now); return true; }
+      if (t.swap && now >= t.swap.until) { log(s, '🔁 Không ai đổi chỗ với ' + t.swap.by); ev(s, { type: 'swapnone', by: t.swap.by }); t.swap = null; nextIfReady(s, now); return true; }
+      if (t.nextAt && now >= t.nextAt) { t.swap = null; if (t.final) finish(s); else deal(s, now); return true; }
       if (t.deadline && t.turn >= 0 && now >= t.deadline) {
         const p = s.players[t.turn];
         for (let k = 0; k < 10 && s.players[t.turn] === p && !t.nextAt; k++) { const m = botMove(s, p.name); if (!m || act(s, p.name, m, now)) break; } // the whole turn
@@ -320,7 +381,7 @@
       }
       return false;
     }
-    const due = s => s.tl && s.phase === 'play' ? [s.tl.deadline, s.tl.nextAt].filter(Boolean) : [];
+    const due = s => s.tl && s.phase === 'play' ? [s.tl.deadline, s.tl.nextAt, s.tl.swap && s.tl.swap.until].filter(Boolean) : [];
     const needed = s => {
       if (s.phase !== 'play' || !s.tl) return [];
       if (s.tl.nextAt) return s.players.map(p => p.name).filter(n => s.tl.ready.indexOf(n) < 0); // bots and away players are ready at once
@@ -350,7 +411,7 @@
       log(s, '🚪 ' + name + ' left the table');
       s.players = s.players.filter(q => q !== p);
       if (s.players.length < 2) { finish(s); return null; }
-      s.tl.first = s.tl.first % s.players.length; s.tl.winnerI = null;
+      s.tl.first = s.tl.first % s.players.length; s.tl.winner = null;
       deal(s, Date.now());
       return null;
     }
@@ -376,11 +437,13 @@
         claims: Object.keys(s.claims), seats: E.seatOrder(s), opts: o,
         players: s.players.map((p, i) => ({ name: p.name, chips: p.chips, net: p.net, cards: p.hand.length, discards: p.discards.slice(), eaten: p.eaten.slice(),
           laid: p.laid ? p.laid.map(m => m.slice()) : null, recv: (p.recv || []).map(x => x.card), u: !!p.u, done: done(p),
-          first: i === t.first, place: p.place, alive: true })),
-        handNo: t.handNo || 0, hands: o.hands, round: turnP ? Math.min(FINAL, turnP.discards.length + 1) : FINAL, deck: t.deck ? t.deck.length : 0, step: t.step,
+          first: i === t.first, place: p.place, alive: true, lastRun: p.lastRun || 0 })),
+        swap: t.swap ? { by: t.swap.by, ms: Math.max(0, t.swap.until - now), total: SWAP_MS } : null,
+        canSwap: !!(me && t.nextAt && !t.final && !t.swap && (me.lastRun || 0) >= 3 && t.swapAsked !== t.handNo),
+        handNo: t.handNo || 0, hands: o.hands, round: t.deck ? Math.min(FINAL, Math.floor(thrown(s) / s.players.length) + 1) : 1, deck: t.deck ? t.deck.length : 0, step: t.step,
         last: t.last || null, turn: turnP ? turnP.name : null, ms: t.deadline ? Math.max(0, t.deadline - now) : null, total: o.turnSec * 1000,
         nextMs: t.nextAt ? Math.max(0, t.nextAt - now) : null,
-        result: res ? { u: res.u || null, den: res.den || null, rows: res.rows.map(r => Object.assign({}, r, { melds: r.melds.map(m => sortHand(m)) })) } : null,
+        result: res ? { u: res.u || null, den: res.den || null, rows: res.rows.map(r => Object.assign({}, r, { total: (byName(s, r.name) || {}).chips, melds: r.melds.map(m => sortHand(m)) })) } : null,
         hand: me ? sortHand(me.hand) : [], eaten: me ? me.eaten.slice() : [], newCard: me ? me.newCard : null, ready: t.ready || [],
         lay: mineLay ? { melds: mineLay.melds.map(m => sortHand(m)), left: sortHand(mineLay.left), pts: mineLay.pts } : null,
         options, inGame: !!me, log: s.log.slice(-30), events: s.events.slice(), winner: s.winner, awards: s.awards || null, notices: []

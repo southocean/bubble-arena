@@ -172,16 +172,59 @@ body:has(.ct-page) .react-tray { bottom: calc(var(--pk-act-h, 120px) + var(--han
 @keyframes tagPulseSide { 50% { transform: scale(1.15); } }
 .ct-meld.rac .ck + .ck { margin-left: calc(var(--tc) * -.6); }
 
-/* painted art: the Tá Lả table is a woven chiếu; stickers by the seats; rules covers */
-.ct.tala .ct-felt { border-color: #7a1a12; box-shadow: inset 0 0 0 3px #b8231a, inset 0 0 0 6px #2f7d3a, inset 0 0 0 9px #b8231a, inset 0 0 36px rgba(60, 30, 0, .45), 0 6px 18px rgba(0, 0, 0, .45);
-  background: radial-gradient(ellipse at 50% 45%, rgba(255, 240, 200, .18), rgba(90, 45, 10, .28) 75%), url(../../art/tala/mat.webp?v=1) center / 170px; }
-.ct.tala .ct-name, .ct.tala .ct-net { text-shadow: 0 1px 2px rgba(0, 0, 0, .9), 0 0 6px rgba(0, 0, 0, .6); }
-.ct.tala .ct-name { background: rgba(43, 10, 15, .72); border-radius: 6px; padding: 0 4px; }
-.ct.tala .ct-slot { border-color: rgba(90, 40, 10, .35); }
-.ct.tala .ct-round { background: rgba(43, 10, 15, .75); }
+/* painted art: stickers on the piles; rules covers (the chiếu mat was too busy under white cards: back to the lotus felt) */
 .ct-sticker { position: fixed; z-index: 62; pointer-events: none; width: 92px; height: 92px; transform: translate(-50%, -50%); animation: stickerPop 2.2s cubic-bezier(.2, 1.4, .4, 1) forwards; }
 .ct-sticker img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .5)); }
 @keyframes stickerPop { 0% { transform: translate(-50%, -50%) scale(.2) rotate(-12deg); opacity: 0; } 14% { transform: translate(-50%, -70%) scale(1.1) rotate(4deg); opacity: 1; } 80% { transform: translate(-50%, -78%) scale(1); opacity: 1; } 100% { transform: translate(-50%, -90%) scale(.9); opacity: 0; } }
 body .tv-wrap ~ .ct-sticker, .ct-sticker.tv { width: 9vw; height: 9vw; }
 .rules-cover { display: block; width: 100%; max-height: 170px; object-fit: cover; border-radius: 12px; margin-bottom: 8px; }
-.ct.tala .ct-count { background: rgba(43, 10, 15, .72); border-radius: 6px; padding: 0 4px; }
+
+/* labels on the piles: a dark pill so they read on any felt */
+.ct-float { background: rgba(20, 4, 8, .86); padding: 3px 10px; border-radius: 99px; box-shadow: 0 2px 8px rgba(0, 0, 0, .5); }
+.ct-float.note { color: #fff8e7; font-size: 15px; }
+
+/* result of the hand, in the middle of the table */
+.ct-res { width: min(96%, 420px); background: rgba(20, 4, 8, .92); border: 2px solid var(--gold); border-radius: 16px; padding: 6px 8px 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, .6); animation: zoomin .35s; pointer-events: auto; }
+.ct.ph .ct-mid:has(.ct-res) { width: 96%; top: 50%; z-index: 6; }
+.ct-res-head { all: unset; cursor: pointer; display: flex; justify-content: space-between; align-items: baseline; width: 100%; font: 800 1em 'Baloo 2', sans-serif; color: var(--gold); padding: 0 2px 4px; }
+.ct-res-head small { font-size: .72em; color: var(--muted); font-weight: 700; }
+.ct-res-row { display: grid; grid-template-columns: 3.6em 1fr 2.6em 3.6em 3.6em; align-items: center; gap: 4px; padding: 4px 2px; border-top: 1px solid rgba(255, 248, 231, .08); font-size: .9em; }
+.ct-res-row.th { border: 0; padding: 0 2px; font-size: .68em; color: var(--muted); font-weight: 700; text-align: right; }
+.ct-res-row.mine { background: rgba(255, 201, 74, .08); border-radius: 8px; }
+.ct-res-row.u { background: linear-gradient(90deg, rgba(255, 201, 74, .35), rgba(255, 201, 74, .05)); border-radius: 8px; }
+.ct-res-row.mom { background: linear-gradient(90deg, rgba(110, 130, 160, .35), transparent); border-radius: 8px; }
+.ct-res-tag { font: 800 .82em/1.6 'Baloo 2', sans-serif; text-align: center; border-radius: 99px; background: rgba(255, 248, 231, .14); color: #fff8e7; }
+.ct-res-tag.win { background: var(--gold); color: #2b0a0f; } .ct-res-tag.u { background: linear-gradient(180deg, #ffe066, #ffb703); color: #2b0a0f; }
+.ct-res-tag.bad { background: #ff5d73; color: #fff; } .ct-res-tag.last { background: rgba(255, 93, 115, .35); }
+.ct-res-who { display: flex; align-items: center; gap: 4px; min-width: 0; } .ct-res-who b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff8e7; }
+.ct-res-who .av { margin: 0; }
+.ct-ok { font-style: normal; color: #7be495; font-weight: 800; }
+.ct-res-pts, .ct-res-net, .ct-res-tot { text-align: right; font-weight: 800; color: #fff8e7; }
+.ct-res-tot { font-size: 1.05em; }
+.ct-res-show { all: unset; cursor: pointer; background: rgba(20, 4, 8, .9); border: 1.5px solid var(--gold); color: var(--gold); font-weight: 800; border-radius: 99px; padding: 3px 12px; pointer-events: auto; }
+.ct-swap { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; padding: 6px 4px 0; border-top: 1px dashed rgba(255, 201, 74, .4); color: #fff8e7; font-size: .9em; }
+.ct-swap .btn.sm { padding: .3em .9em; }
+.ct.tv .ct-res { font-size: 1.4vw; width: 44vw; max-width: none; }
+.ct.tv .ct-mid:has(.ct-res) { z-index: 6; }
+
+/* móm: a little rain cloud over their photo; Ù / nhất: a crown */
+.ct-rain { position: absolute; left: 50%; top: -22px; width: 34px; height: 16px; transform: translateX(-50%); border-radius: 99px; background: #8a96a8; box-shadow: -9px 4px 0 -2px #8a96a8, 9px 4px 0 -2px #8a96a8; z-index: 4; animation: cloudBob 2.4s ease-in-out infinite; }
+.ct-rain b { position: absolute; top: 14px; width: 2px; height: 7px; border-radius: 2px; background: #6ec8ff; animation: rainDrop .8s linear infinite; }
+.ct-rain b:nth-child(1) { left: 6px; } .ct-rain b:nth-child(2) { left: 14px; animation-delay: .3s; } .ct-rain b:nth-child(3) { left: 22px; animation-delay: .55s; } .ct-rain b:nth-child(4) { left: 29px; animation-delay: .15s; }
+@keyframes rainDrop { from { transform: translateY(0); opacity: 1; } to { transform: translateY(18px); opacity: 0; } }
+@keyframes cloudBob { 50% { transform: translateX(-50%) translateY(-2px); } }
+.ct-plate:has(.ct-rain) .ct-av .av { filter: grayscale(.7) brightness(.85); }
+.ct-crown { position: absolute; left: 62%; top: -8px; width: 24px; height: 17px; transform: rotate(22deg); z-index: 4;
+  background: linear-gradient(180deg, #ffe066, #c9a227); clip-path: polygon(0 100%, 0 25%, 25% 60%, 50% 0, 75% 60%, 100% 25%, 100% 100%); filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .6)); }
+.ct-plate:has(.ct-crown) .ct-av .av { box-shadow: 0 0 0 3px var(--gold), 0 0 18px rgba(255, 201, 74, .9); }
+
+/* Ù: confetti */
+.ct-confetti { position: fixed; inset: 0; z-index: 64; pointer-events: none; overflow: hidden; }
+.ct-confetti i { position: absolute; top: -12px; width: 8px; height: 13px; border-radius: 2px; animation: confFall linear forwards; }
+@keyframes confFall { to { transform: translate(var(--dx), 105vh) rotate(var(--r)); } }
+/* phone: the result leaves the side seats visible (their tags, the móm cloud, the crown) */
+.ct.ph .ct-mid:has(.ct-res) { width: calc(100% - 2 * var(--av) - 30px); }
+.ct.ph .ct-res { width: 100%; font-size: .86em; padding: 5px 6px 7px; }
+.ct.ph .ct-res-row { grid-template-columns: 3.1em 1fr 2.2em 2.9em 2.9em; gap: 3px; }
+.ct.ph .ct-res-who .av { display: none; }
+.ct.ph .ct-swap { flex-wrap: wrap; }

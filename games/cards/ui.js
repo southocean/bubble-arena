@@ -18,7 +18,7 @@
   // a painted sticker pops up by a seat (móm, gửi, báo 1, cóng)
   function stickerAt(name, img, delay) {
     setTimeout(() => {
-      const r = rectOf(name); if (!r) return;
+      const r = spotOf(name); if (!r) return;
       const d = document.createElement('div'); d.className = 'ct-sticker'; d.innerHTML = '<img src="art/' + img + '.webp?v=1" alt="">';
       d.style.left = (r.left + r.width / 2) + 'px'; d.style.top = (r.top + r.height / 2) + 'px';
       document.body.appendChild(d); setTimeout(() => d.remove(), 2200);
@@ -63,7 +63,14 @@
     });
   }
   function withMotion(html) { const old = snap(); Promise.resolve().then(() => flipAfter(old)); return html; }
-  function rectOf(name) { const el = document.querySelector('[data-src="' + (window.CSS && CSS.escape ? CSS.escape(name) : name) + '"]'); return el ? el.getBoundingClientRect() : null; }
+  const q = name => (window.CSS && CSS.escape ? CSS.escape(name) : name);
+  function rectOf(name) { const el = document.querySelector('[data-src="' + q(name) + '"]'); return el ? el.getBoundingClientRect() : null; }
+  // where a player's things happen: their pile in front of them (falls back to the seat)
+  function spotOf(name) {
+    const z = document.querySelector('[data-zone="' + q(name) + '"]');
+    if (z) { const r = z.getBoundingClientRect(); if (r.width && r.height) return r; }
+    return rectOf(name);
+  }
   // something flies from one seat (or the deck) to another: a card back for a draw, coins for a payment
   function fly(from, to, html, cls, delay) {
     setTimeout(() => {
@@ -79,11 +86,23 @@
   // +4 / −4 floats up from a seat
   function floatAt(name, text, cls, delay) {
     setTimeout(() => {
-      const r = rectOf(name); if (!r) return;
+      const r = spotOf(name); if (!r) return;
       const d = document.createElement('div'); d.className = 'ct-float ' + (cls || ''); d.textContent = text;
-      d.style.left = (r.left + r.width / 2) + 'px'; d.style.top = (r.top + 4) + 'px';
+      d.style.left = (r.left + r.width / 2) + 'px'; d.style.top = (r.top + r.height / 2 - 14) + 'px';
       document.body.appendChild(d); setTimeout(() => d.remove(), 1700);
     }, delay || 0);
+  }
+  function confetti(n) {
+    const box = document.createElement('div'); box.className = 'ct-confetti';
+    const cols = ['#ffc94a', '#ff5d73', '#7be495', '#6ec8ff', '#fff8e7', '#c1121f'];
+    for (let i = 0; i < (n || 90); i++) {
+      const p = document.createElement('i');
+      p.style.left = (Math.random() * 100) + '%'; p.style.background = cols[i % cols.length];
+      p.style.animationDelay = (Math.random() * 0.6) + 's'; p.style.animationDuration = (1.8 + Math.random() * 1.6) + 's';
+      p.style.setProperty('--dx', ((Math.random() - 0.5) * 160).toFixed(0) + 'px'); p.style.setProperty('--r', (Math.random() * 720 - 360).toFixed(0) + 'deg');
+      box.appendChild(p);
+    }
+    document.body.appendChild(box); setTimeout(() => box.remove(), 4200);
   }
   function pay(from, to, n, big) {
     const coin = '<img src="art/poker/coin.webp?v=1" alt="">';
@@ -110,7 +129,7 @@
   function plate(v, p, pos, o) {
     const A = K(), turn = p.name === v.turn;
     return '<div class="ct-plate pos-' + pos + (turn ? ' turn' : '') + (o.cls || '') + '" data-src="' + esc(p.name) + '">' +
-      '<span class="ct-av">' + A.av(p.name) + (turn ? ring(v) : '') + (o.badge || '') + '</span>' +
+      '<span class="ct-av">' + A.av(p.name) + (turn ? ring(v) : '') + (o.badge || '') + (o.rain ? '<i class="ct-rain" aria-hidden="true"><b></b><b></b><b></b><b></b></i>' : '') + (o.crown ? '<i class="ct-crown" aria-hidden="true"></i>' : '') + '</span>' +
       '<span class="ct-txt"><b class="ct-name">' + (p.name === v.me ? 'Bạn' : esc(p.name)) + '</b>' + (o.count != null && p.name !== v.me ? '<span class="ct-count"><i></i>' + o.count + '</span>' : '') +
       (o.net != null ? '<span class="ct-net ' + (o.net > 0 ? 'up' : o.net < 0 ? 'down' : '') + '">' + signed(o.net) + '</span>' : '') + '</span>' +
       (o.tag ? '<span class="ct-tag ' + (o.tagCls || '') + '">' + o.tag + '</span>' : '') + '</div>';
@@ -122,6 +141,28 @@
     const A = K();
     if (v.turn) return '<div class="ct-wait">' + A.av(v.turn, 'sm') + '<b>' + esc(v.turn) + '</b>' + (v.ms != null ? A.tbar(ctx.receivedAt + v.ms, v.total) : '') + '</div>';
     return '';
+  }
+  /* Result of the hand, on the table: place, points, this hand, total; who is ready; đổi chỗ. Tap the title to see the table. */
+  const panel = { hidden: false, hand: 0 };
+  function resultPanel(v, rows, game) {
+    if (panel.hand !== v.handNo) { panel.hand = v.handNo; panel.hidden = false; }
+    const A = K(), act = game === 'sam' ? 'sm' : 'tl';
+    if (panel.hidden) return '<button class="ct-res-show" data-act="' + act + '-respanel">Kết quả ▴</button>';
+    let h = '<div class="ct-res"><button class="ct-res-head" data-act="' + act + '-respanel">Ván ' + v.handNo + '/' + v.hands + ' · kết quả <small>xem bàn ▾</small></button>' +
+      '<div class="ct-res-row th"><span></span><span></span><span>' + (game === 'sam' ? 'lá' : 'điểm') + '</span><span>ván</span><span>tổng</span></div>';
+    rows.forEach(r => {
+      h += '<div class="ct-res-row ' + (r.cls || '') + (r.name === v.me ? ' mine' : '') + '"><span class="ct-res-tag ' + (r.tagCls || '') + '">' + r.tag + '</span>' +
+        '<span class="ct-res-who">' + A.av(r.name, 'sm') + '<b>' + (r.name === v.me ? 'Bạn' : esc(r.name)) + '</b>' + (v.ready.indexOf(r.name) >= 0 ? '<i class="ct-ok">✓</i>' : '') + '</span>' +
+        '<span class="ct-res-pts">' + (r.pts == null ? '' : r.pts) + '</span>' +
+        '<span class="ct-res-net ' + (r.net > 0 ? 'up' : r.net < 0 ? 'down' : '') + '">' + signed(r.net) + '</span>' +
+        '<span class="ct-res-tot ' + (r.total > 0 ? 'up' : r.total < 0 ? 'down' : '') + '">' + signed(r.total) + '</span></div>';
+    });
+    if (v.swap) {
+      const left = v.swap.ms != null ? '<b class="secs" data-end="' + (Date.now() + v.swap.ms) + '"></b>' : '';
+      h += '<div class="ct-swap">' + (v.swap.by === v.me ? 'Đang chờ ai đổi chỗ với bạn… ' + left
+        : '<span><b>' + esc(v.swap.by) + '</b> bét 3 ván, xin đổi chỗ</span><button class="btn sm" data-act="' + act + '-swaptake">Đổi chỗ ' + left + '</button>') + '</div>';
+    } else if (v.canSwap) h += '<div class="ct-swap"><span>Bét 3 ván liền</span><button class="btn sm" data-act="' + act + '-swapask">Xin đổi chỗ</button></div>';
+    return h + '</div>';
   }
   function readyBar(v, ctx) {
     const done = v.ready.indexOf(v.me) >= 0;
@@ -155,28 +196,37 @@
     else if (p.eaten.length && !mine) melds = '<span class="ct-meld">' + p.eaten.map(c => tc(c, { cls: 'eaten', from })).join('') + '</span>'; // public: the eaten card lies face up
     if (res && !mine && res.left.length) melds += '<span class="ct-meld rac">' + res.left.map(c => tc(c, { from })).join('') + '</span>';
     const disc = p.discards.map((c, i) => {
-      const last = v.last && v.last.by === p.name && i === p.discards.length - 1;
+      const last = v.last && v.last.card === c;
       return tc(c, { cls: last ? (eat === c ? 'last eatable' : 'last') : '', from });
     }).join('');
     const slots = v.result ? 0 : Math.max(0, 4 - p.discards.length);
-    return '<div class="ct-zone pos-' + pos + '"><div class="ct-row melds">' + melds + '</div><div class="ct-row disc">' + disc + Array.from({ length: slots }, () => '<i class="ct-slot"></i>').join('') + '</div></div>';
+    return '<div class="ct-zone pos-' + pos + '" data-zone="' + esc(p.name) + '"><div class="ct-row melds">' + melds + '</div><div class="ct-row disc">' + disc + Array.from({ length: slots }, () => '<i class="ct-slot"></i>').join('') + '</div></div>';
   }
   function tlPlateOpts(v, p) {
     const res = tlRes(v, p.name), o = { count: v.result ? null : p.cards, badge: p.first ? '<i class="ct-first" title="đi đầu">1</i>' : '' };
     if (res) {
       o.net = res.net;
-      if (v.result.u === p.name) { o.tag = 'Ù'; o.tagCls = 'u'; }
-      else if (res.mom && res.place !== 1) { o.tag = 'Móm'; o.tagCls = 'bad'; }
-      else if (res.place) { o.tag = PLACE[res.place - 1] + (res.pts != null ? ' · ' + res.pts : ''); o.tagCls = res.place === 1 ? 'win' : ''; }
+      if (v.result.u === p.name) { o.tag = 'Ù'; o.tagCls = 'u'; o.crown = true; }
+      else if (res.mom && res.place !== 1) { o.tag = 'Móm'; o.tagCls = 'bad'; o.rain = true; }
+      else if (res.place) { o.tag = PLACE[res.place - 1] + (res.pts != null ? ' · ' + res.pts : ''); o.tagCls = res.place === 1 ? 'win' : ''; o.crown = res.place === 1; }
       if (v.result.den === p.name) { o.tag = 'Đền'; o.tagCls = 'bad'; }
-    } else if (p.laid && !p.laid.length) { o.tag = 'Móm'; o.tagCls = 'bad'; }
-    else if (p.done) { o.tag = 'Xong'; o.tagCls = 'dim'; }
+    } else if (p.laid && !p.laid.length) { o.tag = 'Móm'; o.tagCls = 'bad'; o.rain = true; }
+    else if (p.done) { o.tag = 'Đã hạ'; o.tagCls = 'dim'; }
     return o;
+  }
+  function tlRows(v) {
+    const r = v.result, n = v.players.length;
+    return r.rows.slice().sort((a, b) => (a.name === r.u ? -1 : b.name === r.u ? 1 : (a.place || 9) - (b.place || 9))).map(x => {
+      let tag = x.place ? PLACE[x.place - 1] : 'Thua', cls = x.place === 1 ? 'win' : '';
+      if (r.u === x.name) { tag = 'Ù'; cls = 'u'; } else if (x.mom && x.place !== 1) { tag = 'Móm'; cls = 'bad'; } else if (x.place === n && n > 1) cls = 'last';
+      if (r.den === x.name) { tag = 'Đền'; cls = 'bad'; }
+      return { name: x.name, tag, tagCls: cls, cls: r.u === x.name ? 'u' : x.mom && x.place !== 1 ? 'mom' : '', pts: x.pts, net: x.net, total: x.total };
+    });
   }
   function tlTable(v, tv) {
     const seats = seating(v);
     const seatsHTML = seats.map(({ p, pos }) => plate(v, p, pos, tlPlateOpts(v, p)) + tlZone(v, p, pos, !tv && p.name === v.me)).join('');
-    const mid = v.result ? '' : '<div class="ct-deck" data-src="deck">' + card(null, { cls: 'tc' }) + '<b>' + v.deck + '</b></div><div class="ct-round">Vòng ' + v.round + '/4</div>';
+    const mid = v.result ? resultPanel(v, tlRows(v), 'tala') : '<div class="ct-deck" data-src="deck">' + card(null, { cls: 'tc' }) + '<b>' + v.deck + '</b></div><div class="ct-round">Vòng ' + v.round + '/4</div>';
     return table(v, 'tala', tv, seatsHTML, mid);
   }
   // my hand: one row, phỏm first (a green bar under each), then the loose cards; the eaten card stays in the hand, marked
@@ -228,9 +278,10 @@
   function tlGuide() {
     return '<div class="pk-rules"><img class="rules-cover" src="art/tala/cover.webp?v=1" alt=""><p><b>Tá Lả · Phỏm.</b> Mỗi người 9 lá, người đi đầu 10 lá và đánh trước. Đến lượt: <b>ăn</b> lá người bên trái vừa đánh (chỉ khi lá đó tạo được phỏm với bài trên tay) hoặc <b>bốc</b>, rồi <b>đánh</b> một lá xuống chồng bài của mình.</p>' +
       '<p><b>Phỏm</b>: 3 lá trở lên cùng số (' + ['7s', '7h', '7d'].map(c => card(c, { cls: 'xs' })).join('') + ') hoặc 3 lá liên tiếp cùng chất (' + ['4h', '5h', '6h'].map(c => card(c, { cls: 'xs' })).join('') + '; A là 1, không có Q-K-A). Hai lá ăn không được nằm chung một phỏm.</p>' +
-      '<p><b>Chuyển bài</b>: khi bị ăn, lá đánh gần nhất của người ăn chuyển sang chồng của người bị ăn, để chồng bài của ai cũng đủ số lá đã đánh. Người ăn được đánh thêm một lượt cuối.</p>' +
-      '<p>Mỗi người đánh 4 lá. Đến lượt đánh lá thứ 4: <b>hạ</b> phỏm (chọn cách hạ, ví dụ 7-8-9 hay 8-9-10 từ 7-8-9-10), <b>gửi</b> lá lẻ vào phỏm đã hạ trên bàn, rồi đánh. Ít điểm nhất về nhất (A=1 … K=13). <b>Móm</b> (không có phỏm) về bét. <b>Ù</b>: cả bài đều là phỏm, thắng ngay.</p>' +
-      '<p>Tiền: bị ăn một lá trả 1; bị <b>ăn chốt</b> (lá cuối) trả 4 ngay lập tức. Nhì trả nhất 1, ba 2, bét 3, móm 4. Ù: mỗi người trả 5, hoặc người cho ăn lá ù <b>đền làng</b> trả hết.</p></div>';
+      '<p><b>Chuyển bài</b>: lá đánh ra xếp theo vòng, lá thứ nhất trước mặt người đi đầu, lá thứ hai trước mặt người kế tiếp… Khi một lá bị ăn, bài được chuyển để chồng bài của mọi người không bao giờ chênh nhau quá một lá; người ăn được đánh thêm một lượt.</p>' +
+      '<p>Mỗi người đánh 4 lá. Đến lượt cuối của mình: <b>hạ</b> phỏm (chọn cách hạ, ví dụ 7-8-9 hay 8-9-10 từ 7-8-9-10), <b>gửi</b> lá lẻ vào phỏm đã hạ trên bàn, rồi đánh. Ít điểm nhất về nhất (A=1 … K=13). <b>Móm</b> (không có phỏm) về bét. <b>Ù</b>: cả bài đều là phỏm, thắng ngay.</p>' +
+      '<p>Tiền: bị ăn một lá trả 1; bị <b>ăn chốt</b> (lá cuối) trả 4 ngay lập tức. Nhì trả nhất 1, ba 2, bét 3, móm 4. Ù: mỗi người trả 5, hoặc người cho ăn lá ù <b>đền làng</b> trả hết.</p>' +
+      '<p>Đã hạ mà có người ăn bài, bạn được đánh thêm một lượt (<b>tái</b>) và gửi thêm. Bét 3 ván liền thì được <b>xin đổi chỗ</b>: ai nhận trước thì đổi.</p></div>';
   }
   function tlTV(v) {
     if (v.phase === 'over') return '<main class="pk-tv over">' + overHTML(v, null, true) + '</main>';
@@ -252,8 +303,14 @@
       else if (e.type === 'ha') { if (!quiet || mine) A.sfx(e.mom ? 'miss' : 'give', 0.5); floatAt(e.by, e.mom ? 'Móm' : 'Hạ', e.mom ? 'down' : 'note', later + 300); if (e.mom) stickerAt(e.by, 'tala/mom', later + 200); }
       else if (e.type === 'gui') { if (!quiet || mine) A.sfx('give', 0.4); stickerAt(e.by, 'tala/gui', later); }
       else if (e.type === 'u' && e.den === me) { A.sfx('explode', 0.6); splash('bust', 'Đền làng!', '−' + e.gain, tvMode, 'big', 'tala/mom'); if (ctx && ctx.buzz) ctx.buzz([300, 100, 300]); }
-      else if (e.type === 'u') { A.sfx('win', 1); splash('win', esc(e.who === me ? 'Bạn' : e.who) + ' Ù!', '+' + e.gain + (e.den ? ' · ' + esc(e.den) + ' đền' : ''), tvMode, 'big', 'tala/u'); if (ctx && ctx.buzz) ctx.buzz([200, 80, 200, 80, 400]); }
-      else if (e.type === 'show') { A.sfx('win', e.winner === me ? 0.8 : 0.45); splash('win', (e.winner === me ? 'Bạn' : esc(e.winner)) + ' về nhất', '', tvMode, e.winner === me || tvMode ? 'big' : 'mid'); }
+      else if (e.type === 'u') { A.sfx('win', 1); confetti(110); setTimeout(() => confetti(70), 900); splash('win', esc(e.who === me ? 'Bạn' : e.who) + ' Ù!', '+' + e.gain + (e.den ? ' · ' + esc(e.den) + ' đền' : ''), tvMode, 'big', 'tala/u'); if (ctx && ctx.buzz) ctx.buzz([200, 80, 200, 80, 400]); }
+      else if (e.type === 'show') {
+        A.sfx('win', e.winner === me ? 0.8 : 0.45); splash('win', (e.winner === me ? 'Bạn' : esc(e.winner)) + ' về nhất', '', tvMode, e.winner === me || tvMode ? 'big' : 'mid');
+        const moms = v.result ? v.result.rows.filter(r => r.mom && r.place !== 1) : [];
+        moms.forEach((r, k) => { setTimeout(() => { A.sfx('miss', 0.8); splash('bust', (r.name === me ? 'Bạn' : esc(r.name)) + ' MÓM!', 'không có phỏm nào', tvMode, 'big', 'tala/mom'); }, 2400 + k * 2200); });
+      }
+      else if (e.type === 'swapask') { A.sfx('blip', 0.6); if (e.by !== me) floatAt(e.by, 'Xin đổi chỗ', 'note'); }
+      else if (e.type === 'swap') { A.sfx('give', 0.6); splash('allin', 'Đổi chỗ!', esc(e.a) + ' ⇄ ' + esc(e.b), tvMode, 'mid'); }
       else if (e.type === 'ucan' && e.who === me) { if (ctx && ctx.buzz) ctx.buzz([100, 50, 100]); }
       else if (e.type === 'gameover') A.sfx('win', 0.9);
     });
@@ -262,6 +319,9 @@
     const v = ctx.view;
     if (a === 'tl-guide') { tl.guide = !tl.guide; ctx.render(); return; }
     if (a === 'tl-ready') { ctx.send({ type: 'ready' }); return; }
+    if (a === 'tl-respanel') { panel.hidden = !panel.hidden; ctx.render(); return; }
+    if (a === 'tl-swapask') { ctx.send({ type: 'swapask' }); return; }
+    if (a === 'tl-swaptake') { ctx.send({ type: 'swaptake' }); return; }
     if (!v || !v.options) return;
     const o = v.options;
     if (a === 'tl-pick') { if (o.step !== 'discard' && o.step !== 'gui') return; const c = el.dataset.c; tl.sel = tl.sel === c ? null : c; K().sfx('blip', 0.5); ctx.render(); return; }
@@ -303,7 +363,7 @@
       const row = smRes(v, p.name);
       o.net = p.net;
       if (r.winner === p.name) { o.tag = { out: 'Về nhất', sam: 'Ăn Sâm', samfail: 'Chặn Sâm', toitrang: 'Tới trắng' }[r.how] || 'Nhất'; o.tagCls = 'win'; }
-      else if (row) { const t = []; if (row.cong) t.push('Cóng'); if (row.heo) t.push('Thối ' + row.heo + ' heo'); if (row.den) t.push('Đền'); if (r.loser === p.name) t.push('Đền Sâm'); if (t.length) { o.tag = t.join(' · '); o.tagCls = 'bad'; } }
+      else if (row) { if (row.cong) o.rain = true; const t = []; if (row.cong) t.push('Cóng'); if (row.heo) t.push('Thối ' + row.heo + ' heo'); if (row.den) t.push('Đền'); if (r.loser === p.name) t.push('Đền Sâm'); if (t.length) { o.tag = t.join(' · '); o.tagCls = 'bad'; } }
       return o;
     }
     if (v.step === 'sam') { if (p.saidNo) { o.tag = 'Không'; o.tagCls = 'dim'; } }
@@ -316,12 +376,22 @@
   function smZone(v, p, pos, mine) {
     const row = smRes(v, p.name);
     const left = row && !mine && row.left ? row.left : [];
-    return '<div class="ct-zone pos-' + pos + '"><div class="ct-row melds">' + (left.length ? '<span class="ct-meld rac">' + left.map(c => tc(c, { from: p.name })).join('') + '</span>' : '') + '</div></div>';
+    return '<div class="ct-zone pos-' + pos + '" data-zone="' + esc(p.name) + '"><div class="ct-row melds">' + (left.length ? '<span class="ct-meld rac">' + left.map(c => tc(c, { from: p.name })).join('') + '</span>' : '') + '</div></div>';
+  }
+  function smRows(v) {
+    const r = v.result, how = { out: 'Về nhất', sam: 'Ăn Sâm', samfail: 'Chặn Sâm', toitrang: 'Tới trắng' };
+    const rows = v.players.map(p => {
+      const x = r.rows.find(y => y.name === p.name), win = r.winner === p.name;
+      let tag = win ? how[r.how] || 'Nhất' : 'Thua', cls = win ? 'win' : '';
+      if (x && x.cong) { tag = 'Cóng'; cls = 'bad'; } else if (x && (x.den || r.loser === p.name)) { tag = 'Đền'; cls = 'bad'; } else if (x && x.heo) { tag = 'Thối heo'; cls = 'bad'; }
+      return { name: p.name, tag, tagCls: cls, pts: win ? 0 : x && x.left ? x.left.length : null, net: p.net, total: p.chips, win };
+    });
+    return rows.sort((a, b) => (b.win - a.win) || (b.net - a.net));
   }
   function smMid(v) {
     const r = v.result;
+    if (r && r.how !== 'toitrang') return resultPanel(v, smRows(v), 'sam');
     if (r && r.how === 'toitrang' && r.hand) return '<div class="sm-play top">' + r.hand.map(c => tc(c, { from: r.winner })).join('') + '<span class="sm-by">' + esc(r.winner) + ' · ' + esc(r.why || '') + '</span></div>';
-    if (r) return ''; // the hand is over: the table shows what everyone kept
     if (v.step === 'sam' && !r) return '<div class="sm-ask"><b>Báo Sâm?</b></div>';
     if (!v.trick) return v.turn ? '<div class="sm-lead">' + (v.turn === v.me ? 'Bạn' : esc(v.turn)) + ' đi trước</div>' : '';
     const prev = v.pile.slice(-4, -1);
@@ -396,6 +466,7 @@
     const v = ctx.view;
     if (a === 'sm-guide') { sm.guide = !sm.guide; ctx.render(); return; }
     if (a === 'sm-ready') { ctx.send({ type: 'ready' }); return; }
+    if (a === 'sm-respanel') { panel.hidden = !panel.hidden; ctx.render(); return; }
     if (!v || !v.options) return;
     if (a === 'sm-sam') { ctx.send({ type: 'sam' }); return; }
     if (a === 'sm-nosam') { ctx.send({ type: 'nosam' }); return; }

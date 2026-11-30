@@ -139,6 +139,9 @@
       e.hand = window.Tala.sortHand(['As', '2s', '3s', '5h', '5d', '9c', '9d', '9s', 'Kd']); e.eaten = []; const prev = S.players[(S.tl.turn + S.players.length - 1) % S.players.length]; prev.discards.push('5c'); S.tl.last = { card: '5c', by: prev.name };
       Gm.act(S, 'Erik', { type: 'eat' }, Date.now()); Gm.act(S, 'Erik', { type: 'u' }, Date.now()); refresh(); },
     tlresult: () => { tlSeek(() => !!S.tl.result && !S.tl.result.u && S.players.some(p => p.recv.length)); },
+    tlmom: () => { tlSeek(() => !!S.tl.result && !S.tl.result.u && S.tl.result.rows.some(r => r.mom && r.place !== 1)); },
+    tlswap: () => { tlSeek(() => !!S.tl.result && !S.tl.result.u); const e = P('Erik'); e.lastRun = 3; Gm.act(S, 'Erik', { type: 'swapask' }, Date.now()); refresh(); },
+    tlswapme: () => { tlSeek(() => !!S.tl.result && !S.tl.result.u); P('Nam').lastRun = 3; refresh(); },
     tlover: () => { cg('tala', 7); S.phase = 'over'; S.winner = 'Erik'; const ch = { Erik: 14, Nam: 3, Linh: -6, 'Mít': -11 }; S.players.forEach(p => { p.chips = ch[p.name]; }); S.players.slice().sort((a, b) => b.chips - a.chips).forEach((p, i) => { p.place = i + 1; }); S.tl.handNo = 6; },
     tltv: () => { tlSeek(() => turnOf() === 'Linh' && S.tl.step === 'draw' && S.players.filter(p => p.laid).length >= 1 && S.players.some(p => p.eaten.length)); },
     tlplay: () => { cg('tala', 7); },

@@ -71,3 +71,51 @@ ok('200 random games (' + hands + ' hands, ' + eats + ' eats, ' + us + ' Ù, ' +
   assert.strictEqual(keys[0], '7s8s9sTs', 'fewest points first');
   ok('hạ choices: ' + keys.join(' / '));
 }
+
+// chuyển bài keeps the piles level: at every moment no two piles differ by more than one; the round never steps back
+// except for the one throw that refills an eaten slot, and the hand ends with every pile at 4
+{
+  let checks = 0, drops = 0, hands2 = 0;
+  for (let g = 0; g < 300; g++) {
+    const n = 2 + (g % 3), s = E.newRoom(); s.gameId = 'tala'; s.tlOpts = { hands: 2, turnSec: 30 };
+    for (let i = 0; i < n; i++) E.claim(s, 'c' + i, 'P' + i);
+    T.start(s);
+    let t = Date.now(), prevRound = 0, prevEat = false, hand = s.tl.handNo;
+    while (s.phase === 'play') {
+      const need = T.needed(s);
+      if (!need.length) { t += 1e5; T.tick(s, t); continue; }
+      if (s.tl.handNo !== hand) { hand = s.tl.handNo; prevRound = 0; prevEat = false; }
+      const v = T.view(s, need[0], t);
+      if (!s.tl.nextAt && s.tl.step === 'draw') {
+        if (v.round < prevRound) { assert(prevEat && prevRound - v.round === 1, 'round stepped back without an eat'); drops++; }
+        prevRound = v.round;
+      }
+      const m = T.botMove(s, need[0]);
+      assert.ifError(T.act(s, need[0], m, t));
+      if (m.type === 'eat' || m.type === 'draw') prevEat = m.type === 'eat';
+      if (s.phase === 'play' && !s.tl.result && s.tl.step !== 'discard' && s.tl.step !== 'ha' && s.tl.step !== 'gui') {
+        const c = s.players.map(p => p.discards.length);
+        assert(Math.max(...c) - Math.min(...c) <= 1, 'piles differ by more than one: ' + c.join(' '));
+        checks++;
+      }
+      if (s.tl.result && !s.tl.result.u && s.tl.nextAt && s.tl.ready.length === 0) { assert(s.players.every(p => p.discards.length === 4), 'every pile ends at 4'); }
+    }
+    hands2 += 2;
+  }
+  ok('piles level (' + checks + ' checks), round steps back only right after an eat (' + drops + ' times), every pile ends at 4');
+}
+
+// đổi chỗ: last three hands running → may ask; first to accept swaps seats
+{
+  const s = E.newRoom(); ['A', 'B', 'C'].forEach((n, i) => E.claim(s, 'c' + i, n)); s.tlOpts = { hands: 10, turnSec: 30 }; T.start(s);
+  const a = s.players.find(p => p.name === 'A');
+  s.tl.nextAt = Date.now() + 60000; s.tl.result = { rows: [] }; a.lastRun = 2;
+  assert(T.act(s, 'A', { type: 'swapask' }), 'needs 3 last places');
+  a.lastRun = 3;
+  assert.ifError(T.act(s, 'A', { type: 'swapask' }));
+  const before = s.players.map(p => p.name).join('');
+  assert.ifError(T.act(s, 'C', { type: 'swaptake' }));
+  assert.notStrictEqual(s.players.map(p => p.name).join(''), before, 'seats swapped');
+  assert.strictEqual(s.players.indexOf(a), before.indexOf('C'), 'A sits where C sat');
+  ok('đổi chỗ: ask after 3 last places, first taker swaps seats');
+}
