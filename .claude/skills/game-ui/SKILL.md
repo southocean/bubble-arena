@@ -1,0 +1,35 @@
+---
+name: game-ui
+description: Workflow for building or changing any screen of a phone-first party/card game (Bubble Arena and similar). Use before designing a new game screen, porting a classic game, or QA-ing UI. Covers research of existing apps, the shared design rules, the screenshot/recording harness, and self-QA.
+---
+
+# Game UI workflow
+
+Apply in this order. The rules themselves live in `docs/DESIGN.md` (look and layout) and `docs/NAM-NGU.md` (the tester persona); read both first.
+
+## 1. Research before designing (classic games)
+- Find how the established apps do it (for Vietnamese games, the Vietnamese apps: they were made by and for that audience) and the real-table rules from at least two sources. If sources disagree, pick the most common rule and say so.
+- For each layout choice in those apps, write down the problem it solves. Copy the solution and adapt it to portrait phones; never copy blindly.
+- Rules first: write engine assertions for the fiddly rules (who moves when, what moves where, when the hand ends) before building UI on top.
+
+## 2. Plan the screen against docs/DESIGN.md
+- Fixed zones: header, sticky status, table (static geometry), hand row, clock bar, action bar of ≤3 buttons ≥64px.
+- List every piece of information a player needs at each moment; it must be on the table before you trim for space.
+- For every action, decide its feedback: what moves from where to where, what label appears on whose pile, what sound.
+- Use the shared components (tbar, ring, splash, floatAt, stickerAt, result panel, ready badge); do not invent per-game variants.
+
+## 3. Build
+- Use tokens (`--gold`, `--red`, `--ink`, `--muted`, `--line`), Baloo 2, and the house easing curves.
+- Every entrance animation must survive a re-render (continue with a negative `animation-delay`, or stop once landed).
+- Moves fly from the actor. Messages land on the actor's pile. Clocks say what happens at zero.
+
+## 4. Verify (do not skip)
+- Add or update scenes in `test/shots.html` and the list in `test/shots.mjs`; run `node test/shots.mjs <dir>` and **look at** the images.
+- Force a re-render mid-animation (e.g. `window.__fake.broadcast()`); nothing may replay.
+- Record a hand: `REC=<game>phone node test/record.mjs out.mp4` (ffmpeg via `FFMPEG=`), and check frames.
+- Run the engine sims; add assertions for anything Nam reported.
+- Review as Nam Ngu (`docs/NAM-NGU.md`): faithful? everything visible? feedback for every action? static? minimal copy?
+
+## 5. Ship
+- Publish the gallery artifact with the new shots and videos, numbered, so feedback can cite shots.
+- When a design rule changed, update `docs/DESIGN.md` in the same commit.

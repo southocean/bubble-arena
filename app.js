@@ -433,6 +433,29 @@
     return '<div class="game-pick">' + Object.keys(GAMES).map(k => '<button class="gp-tile' + (k === cur ? ' on' : '') + '" ' + attr + '="game" data-arg="' + k + '"' + (k === cur ? ' aria-pressed="true"' : '') + '>' +
       '<span class="gp-ico">' + GAMES[k].icon + '</span><b>' + GAMES[k].name + '</b><small>' + GAMES[k].players + ' players</small></button>').join('') + '</div>';
   }
+  /* Desktop notifications: waiting in a room with the tab in the background, you hear about it when someone joins.
+     The browser only asks for permission after a tap, so the waiting room has a button for it. */
+  const canNotify = () => typeof Notification !== 'undefined' && window.isSecureContext !== false;
+  const notifyOn = () => canNotify() && Notification.permission === 'granted' && load('notify-joins') !== false;
+  function notifyBtn(attr) {
+    if (!canNotify() || Notification.permission === 'denied') return '';
+    const on = notifyOn();
+    return '<button class="btn sm ' + (on ? '' : 'ghost') + ' notify-btn" ' + attr + '="notify">' + (on ? '🔔 Joins: on' : '🔕 Notify me when someone joins') + '</button>';
+  }
+  function toggleNotify(then) {
+    if (!canNotify()) return;
+    if (Notification.permission === 'granted') { store('notify-joins', !notifyOn()); then(); return; }
+    Notification.requestPermission().then(p => { if (p === 'granted') { store('notify-joins', true); try { new Notification('Bubble Arena', { body: 'You will hear when someone joins your room.', tag: 'ba-join' }); } catch (e) { /* ignore */ } } then(); });
+  }
+  function notifyJoins(prev, v, room) {
+    if (!prev || !v || v.phase !== 'lobby' || prev.room !== v.room || !notifyOn() || !document.hidden) return;
+    const was = (prev.claims || []).map(n => n.toLowerCase()), fresh = (v.claims || []).filter(n => was.indexOf(n.toLowerCase()) < 0 && n !== v.me);
+    if (!fresh.length) return;
+    try {
+      const nt = new Notification(fresh.join(', ') + ' joined room ' + room, { body: (v.claims || []).length + ' in the room now', tag: 'ba-join-' + room, icon: 'art/emoji/laugh.webp' });
+      nt.onclick = () => { window.focus(); nt.close(); };
+    } catch (e) { /* some browsers only allow notifications from a service worker */ }
+  }
   // After a game: tapping takes this phone back to the waiting room; everyone else follows when the clock runs out.
   function backBtn(v, rcv, big, label) {
     const vi = !!label; // the Vietnamese games pass their own label
@@ -531,7 +554,9 @@
       if (m.type === 'react') { flyReact(m, true); return; }
       if (m.type === 'hold') { tbl.holds = { name: m.name, idx: m.idx || [] }; rerender(); return; }
       if (m.type !== 'state') return;
+      const prevV = lastV;
       lastV = m.view; lastV.receivedAt = now();
+      notifyJoins(prevV, lastV, code);
       renderTV(lastV);
     }, st => { netStatus = st; renderStatus(); });
 
@@ -570,6 +595,7 @@
         if (arg === 'unlock') { Sound.unlock(); toast('🔊 Sound enabled'); }
         else toast(Sound.toggle() ? '🔊 Sound on' : '🔇 Sound off');
       }
+      else if (kind === 'notify') { toggleNotify(rerender); return; }
       else if (kind === 'fs') { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); else document.exitFullscreen(); return; }
       rerender();
     }
@@ -636,7 +662,7 @@
       return '<main class="tv-lobby">' +
         '<div class="join"><div id="qr" class="qr"></div><div class="join-txt"><h2>Scan to join</h2>' +
         '<p><b>' + esc(joinUrl.replace(/^https?:\/\//, '')) + '</b></p>' +
-        '<p class="hint">2–8 players</p>' + (modOf(v) ? '' : '<button class="btn big" data-admin="tutorial">' + icon('tutorial') + ' Tutorial</button>') + '</div></div>' +
+        '<p class="hint">2–8 players</p>' + notifyBtn('data-admin') + (modOf(v) ? '' : '<button class="btn big" data-admin="tutorial">' + icon('tutorial') + ' Tutorial</button>') + '</div></div>' +
         '<div class="names">' + v.claims.map(n => {
           const live = on.indexOf(n) >= 0;
           return '<div class="name-tile taken">' + av(n, 'xl') + '<b>' + esc(n) + '</b><span>' + (n === v.host ? '' + icon('crown') + ' host · ' : '') + (live ? '✅ ready' : '📵 offline') + '</span>' +
@@ -933,6 +959,7 @@
       if (m.type !== 'state') return;
       const prev = view;
       view = m.view; receivedAt = Date.now(); view.receivedAt = receivedAt;
+      notifyJoins(prev, view, code);
       const prof = profile();
       if (view.me && prof.name !== view.me) { prof.name = view.me; saveProfile(prof); }
       if (!view.me && !autoClaimed && prof.name) {
@@ -1171,6 +1198,13 @@
       else if (a === 'seats-shuffle') send({ type: 'admin', kind: 'seats-shuffle' });
       else if (a === 'abort') { if (confirm('End this game for everyone and go back to the lobby?')) { send({ type: 'admin', kind: 'abort' }); ui = null; render(); } }
       else if (a === 'kick') { if (confirm('Remove ' + el.dataset.name + ' from this game?')) { send({ type: 'admin', kind: 'kick', arg: el.dataset.name }); ui = null; render(); } }
+      else if (a === 'notify') { toggleNotify(render); }
+      else if (a === 'copylink') {
+        const url = baseUrl() + '?room=' + code;
+        const done = () => { toast('🔗 Link copied: ' + esc(url.replace(/^https?:\/\//, ''))); el.classList.add('copied'); setTimeout(() => el.classList.remove('copied'), 1500); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, () => toast(esc(url)));
+        else { const ta = document.createElement('textarea'); ta.value = url; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (x) { toast(esc(url)); } ta.remove(); }
+      }
       else if (a === 'share') {
         const url = baseUrl() + '?room=' + code;
         if (navigator.share) navigator.share({ title: 'Pháo Nổ', text: 'Join my Pháo Nổ room ' + code, url }).catch(() => {});
@@ -1646,8 +1680,9 @@
 
     function shareHTML() {
       return '<div class="share-box"><div id="pqr" class="pqr"></div><div class="share-txt"><div class="share-code">' + code + '</div>' +
-        '<p><b>' + esc(baseUrl().replace(/^https?:\/\//, '')) + '</b></p>' +
-        '<button class="btn sm" data-act="share">' + icon('share') + ' Share link</button></div></div>';
+        '<p class="share-url">' + esc((baseUrl() + '?room=' + code).replace(/^https?:\/\//, '')) + '</p>' +
+        '<div class="share-btns"><button class="btn sm" data-act="copylink">' + icon('share') + ' Copy link</button>' +
+        (navigator.share ? '<button class="btn sm ghost" data-act="share">Share…</button>' : '') + '</div>' + notifyBtn('data-act') + '</div></div>';
     }
     function roomMenuHTML() {
       const v = view, alive = v.players.filter(p => p.alive);

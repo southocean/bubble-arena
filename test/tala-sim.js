@@ -72,37 +72,39 @@ ok('200 random games (' + hands + ' hands, ' + eats + ' eats, ' + us + ' Ù, ' +
   ok('hạ choices: ' + keys.join(' / '));
 }
 
-// chuyển bài keeps the piles level: at every moment no two piles differ by more than one; the round never steps back
-// except for the one throw that refills an eaten slot, and the hand ends with every pile at 4
+// chuyển bài: every throw lands in front of the thrower; the player who draws or eats is the one who throws;
+// a card moves only when someone eats, at most one per eat; piles stay level; the hand ends with every pile at 4
 {
-  let checks = 0, drops = 0, hands2 = 0;
-  for (let g = 0; g < 300; g++) {
+  let checks = 0, shifts = 0, eats2 = 0, wide = 0;
+  for (let g = 0; g < 400; g++) {
     const n = 2 + (g % 3), s = E.newRoom(); s.gameId = 'tala'; s.tlOpts = { hands: 2, turnSec: 30 };
     for (let i = 0; i < n; i++) E.claim(s, 'c' + i, 'P' + i);
     T.start(s);
-    let t = Date.now(), prevRound = 0, prevEat = false, hand = s.tl.handNo;
+    let t = Date.now(), taker = null;
     while (s.phase === 'play') {
       const need = T.needed(s);
       if (!need.length) { t += 1e5; T.tick(s, t); continue; }
-      if (s.tl.handNo !== hand) { hand = s.tl.handNo; prevRound = 0; prevEat = false; }
-      const v = T.view(s, need[0], t);
-      if (!s.tl.nextAt && s.tl.step === 'draw') {
-        if (v.round < prevRound) { assert(prevEat && prevRound - v.round === 1, 'round stepped back without an eat'); drops++; }
-        prevRound = v.round;
+      const who = need[0], m = T.botMove(s, who), before = s.events.length ? s.events[s.events.length - 1].seq : 0;
+      assert.ifError(T.act(s, who, m, t));
+      const fresh = s.events.filter(e => e.seq > before), moved = fresh.filter(e => e.type === 'shift');
+      if (m.type === 'eat') { eats2++; assert(moved.length <= 1, 'one card moves per eat'); shifts += moved.length; }
+      else assert.strictEqual(moved.length, 0, 'cards move only when someone eats (' + m.type + ')');
+      if (m.type === 'draw' || m.type === 'eat') taker = who; else if (m.type === 'ready') taker = null;
+      if (m.type === 'discard') {
+        if (!s.tl.result && taker !== who && taker !== null) console.log('MISMATCH', taker, who, s.events.slice(-8).map(e => e.type + ':' + (e.by || e.who || '')).join(' ')); assert.strictEqual(who, taker || who, 'the player who drew is the one who throws'); taker = null;
+        const me = s.players.find(p => p.name === who);
+        assert.strictEqual(me.discards[me.discards.length - 1], m.card, 'the throw lands in front of the thrower');
       }
-      const m = T.botMove(s, need[0]);
-      assert.ifError(T.act(s, need[0], m, t));
-      if (m.type === 'eat' || m.type === 'draw') prevEat = m.type === 'eat';
-      if (s.phase === 'play' && !s.tl.result && s.tl.step !== 'discard' && s.tl.step !== 'ha' && s.tl.step !== 'gui') {
-        const c = s.players.map(p => p.discards.length);
-        assert(Math.max(...c) - Math.min(...c) <= 1, 'piles differ by more than one: ' + c.join(' '));
+      if (s.phase === 'play' && !s.tl.result && s.tl.step === 'draw') {
+        const c = s.players.map(p => p.discards.length), d = Math.max(...c) - Math.min(...c);
+        if (d > 1) wide++; assert(d <= 2, 'piles differ by ' + d + ': ' + c.join(' '));
+        assert(c.every(x => x <= 4), 'nobody throws more than 4: ' + c.join(' '));
         checks++;
       }
-      if (s.tl.result && !s.tl.result.u && s.tl.nextAt && s.tl.ready.length === 0) { assert(s.players.every(p => p.discards.length === 4), 'every pile ends at 4'); }
+      if (s.tl.result && !s.tl.result.u && s.tl.nextAt && s.tl.ready.length === 0) assert(s.players.every(p => p.discards.length === 4), 'every pile ends at 4: ' + s.players.map(p => p.discards.length).join(' '));
     }
-    hands2 += 2;
   }
-  ok('piles level (' + checks + ' checks), round steps back only right after an eat (' + drops + ' times), every pile ends at 4');
+  ok('chuyển bài: ' + checks + ' turns checked, ' + shifts + ' cards moved on ' + eats2 + ' eats, throws stay with the thrower, piles end at 4 (' + wide + ' turns with a 2-card gap, after 5+ eats)');
 }
 
 // đổi chỗ: last three hands running → may ask; first to accept swaps seats

@@ -27,7 +27,7 @@
 .ct { position: relative; width: 100%; --tc: clamp(26px, 8.4vw, 38px); --av: clamp(30px, 9vw, 40px); }
 .ct.ph { height: clamp(390px, calc(100dvh - 330px), 540px); }
 .ct-felt { position: absolute; inset: 0; border-radius: 30px; border: 5px solid #5b1a10; box-shadow: inset 0 0 0 2px rgba(201, 162, 39, .55), inset 0 0 40px rgba(0, 0, 0, .55), 0 6px 18px rgba(0, 0, 0, .45);
-  background: radial-gradient(ellipse at 50% 40%, rgba(40, 160, 120, .35), transparent 65%), url(../../art/poker/felt.webp?v=2) center / 420px; }
+  background: var(--felt-bg); }
 .ct-plate, .ct-zone, .ct-mid { position: absolute; z-index: 2; }
 
 /* plate: photo with the turn clock round it, name, cards left, a tag */
@@ -228,3 +228,39 @@ body .tv-wrap ~ .ct-sticker, .ct-sticker.tv { width: 9vw; height: 9vw; }
 .ct.ph .ct-res-row { grid-template-columns: 3.1em 1fr 2.2em 2.9em 2.9em; gap: 3px; }
 .ct.ph .ct-res-who .av { display: none; }
 .ct.ph .ct-swap { flex-wrap: wrap; }
+
+/* ---------- round 3: two results, ready on the seats, the phỏm label, Pháo-sized buttons ---------- */
+.ct-res-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 0 6px; }
+.ct-res-tabs { display: flex; gap: 4px; }
+.ct-res-tabs button { all: unset; cursor: pointer; font: 800 .95em 'Baloo 2', sans-serif; color: var(--muted); padding: 2px 10px; border-radius: 99px; border: 1.5px solid rgba(255, 201, 74, .35); }
+.ct-res-tabs button.on { background: var(--gold); color: #2b0a0f; border-color: var(--gold); }
+.ct-res-hide { all: unset; cursor: pointer; font-size: .75em; color: var(--muted); font-weight: 700; }
+.ct-res-row.hand { grid-template-columns: 3.4em 1fr 2.6em 3.8em; }
+.ct-res-row.total { grid-template-columns: 1.6em 1fr 2.4em 4.6em; }
+.ct.ph .ct-res-row.hand { grid-template-columns: 3.1em 1fr 2.3em 3.4em; }
+.ct.ph .ct-res-row.total { grid-template-columns: 1.4em 1fr 2.2em 4em; }
+.ct-res-rank { font: 800 1.1em 'Baloo 2', sans-serif; color: var(--gold); text-align: center; }
+.ct-res-move { font-weight: 800; font-size: .85em; text-align: center; }
+.ct-res-row.climb .ct-res-move { color: #7be495; } .ct-res-row.fall .ct-res-move { color: #ff8a8a; }
+.ct-res-tot { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.05; }
+.ct-res-tot small { font-size: .7em; font-weight: 700; }
+.ct-res-row.slide { animation: rankSlide 1.1s cubic-bezier(.3, .9, .3, 1) both; }
+@keyframes rankSlide { from { transform: translateY(calc(var(--from) * -100%)); } 30% { transform: translateY(calc(var(--from) * -100%)); } }
+.ct-res-row.slide.climb { animation-name: rankSlide, climbGlow; animation-duration: 1.1s, 1.6s; }
+.ct-res-row.slide.fall { animation-name: rankSlide, fallGlow; animation-duration: 1.1s, 1.6s; }
+@keyframes climbGlow { 60% { background: rgba(123, 228, 149, 0); } 80% { background: rgba(123, 228, 149, .35); } }
+@keyframes fallGlow { 60% { background: rgba(255, 93, 115, 0); } 80% { background: rgba(255, 93, 115, .3); } }
+.ct-ready { position: absolute; right: -6px; bottom: -4px; width: 20px; height: 20px; border-radius: 50%; background: #2fbf71; color: #fff; font: 900 13px/20px sans-serif; text-align: center; font-style: normal; box-shadow: 0 0 0 2px #1f0a0f; z-index: 5; animation: zoomin .3s; }
+.ct-plate { position: absolute; }
+.ct-plate .ct-ready { right: auto; left: calc(var(--av) - 14px); top: calc(var(--av) - 14px); bottom: auto; }
+/* the phỏm in my hand: a green bar under each group, labelled under its first card */
+.hc.phom::after { bottom: -9px; height: 4px; }
+.hc.phom.g0::before { content: 'phỏm'; position: absolute; left: 2px; bottom: -17px; z-index: 3; font: 800 10px/13px 'Baloo 2', sans-serif; color: #12351f; background: #7be495; padding: 0 6px; border-radius: 99px; }
+.hc.phom.g0.eaten::before { content: 'ăn'; top: -9px; bottom: auto; background: var(--gold); color: #2b0a0f; }
+.ct-page .ct-hand { padding-bottom: 20px; }
+/* Pháo Nổ-sized buttons: big, full width, the clock bar above them */
+.ct-page .pk-act .btn { min-height: 64px; font-size: 1.25em; border-radius: 16px; }
+.ct-page .pk-act .btn.big { font-size: 1.3em; }
+.ct-page .pk-act .tbar { margin: 0 0 8px; }
+.ct-page .pk-act .tbar > span { font-size: .85em; color: var(--muted); }
+.ct.ph { height: clamp(370px, calc(100dvh - 372px), 520px); }
