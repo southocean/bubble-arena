@@ -594,3 +594,14 @@ body.out .ph-status .ph-turn { opacity: .75; }
 .away-in h2 { color: var(--gold); font-size: 2em; margin: 0; }
 .away-in .btn { width: 100%; }
 .waiting-host { background: var(--panel); border: 1px dashed var(--line); border-radius: 14px; padding: 10px; margin: 10px 0; }
+/* painted icons */
+img.ico { width: 1.35em; height: 1.35em; object-fit: contain; vertical-align: -.3em; pointer-events: none; user-select: none; }
+.icon-btn { background: rgba(255, 248, 231, .06); }
+.icon-btn img.ico { width: 26px; height: 26px; }
+.tv .icon-btn img.ico { width: 1.6em; height: 1.6em; }
+.btn img.ico { width: 1.4em; height: 1.4em; }
+.join-ico { background: rgba(255, 248, 231, .08) !important; box-shadow: 0 0 0 2px var(--line) !important; }
+.join-ico img.ico { width: 70%; height: 70%; vertical-align: middle; }
+.away-bot img.ico { width: 1.6em; height: 1.6em; }
+.bot-badge img.ico, .chip img.ico { width: 1.2em; height: 1.2em; }
+.lb-sec summary img.ico, h2 img.ico, h3 img.ico { vertical-align: -.25em; }

@@ -10,15 +10,9 @@
   const params = new URLSearchParams(location.search);
   const looksLikePhone = /iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent); // device type only — never block a laptop
   const isPhone = looksLikePhone || (window.matchMedia && matchMedia('(pointer: coarse) and (max-width: 820px)').matches);
-  // One small line-icon set for every control (same stroke, same size) until the painted icon sheet lands.
-  const ICONS = {
-    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
-    soundOn: '<path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/>',
-    soundOff: '<path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path d="M16 10l4 4M20 10l-4 4"/>',
-    close: '<path d="M6 6l12 12M18 6L6 18"/>',
-    leave: '<path d="M14 5h4v14h-4"/><path d="M10 8l-4 4 4 4M6 12h9"/>'
-  };
-  const icon = n => '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[n] + '</svg>';
+  // Painted UI icons (art/icons, cut from one ChatGPT sheet by art/cut_icons.py) — one style for every control.
+  const ICON_V = '?v=1';
+  const icon = n => '<img class="ico" src="art/icons/' + n + '.webp' + ICON_V + '" alt="" draggable="false">';
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
@@ -172,7 +166,7 @@
       '<li>End your turn by <b>drawing</b> a card from the deck.</li>' +
       '<li>Draw a <b>Pháo</b> 🧨 without a <b>Xô Nước</b> → you explode and you’re out.</li>' +
       '<li>Anyone can shout <b>Đéo!</b> to block an action within a few seconds.</li>' +
-      '<li>Last player standing wins! 🏆</li></ol>';
+      '<li>Last player standing wins! ' + icon('trophy') + '</li></ol>';
   }
   function guideHTML(list) {
     return '<div class="guide">' + (list || C.ORDER).map(t => C.card(t)).join('') + '</div>';
@@ -268,7 +262,7 @@
     const a = v.awards || {};
     const names = Object.keys(a).filter(n => !only || n === only);
     if (!names.length) return '';
-    return '<div class="awards">' + names.map(n => '<div class="aw">🏅 <b>' + esc(n) + '</b> unlocked ' + a[n].map(esc).join(' · ') + '</div>').join('') + '</div>';
+    return '<div class="awards">' + names.map(n => '<div class="aw">' + icon('medal') + ' <b>' + esc(n) + '</b> unlocked ' + a[n].map(esc).join(' · ') + '</div>').join('') + '</div>';
   }
   /* Timers: a draining bar with a seconds count, or a draining outline around a button. One ticker keeps the numbers fresh. */
   const secs = end => '<b class="secs" data-end="' + end + '">' + Math.max(0, Math.ceil((end - Date.now()) / 1000)) + 's</b>';
@@ -298,15 +292,15 @@
       '<div class="hero"><div class="hero-art">' + C.art('bomb') + '</div>' +
       '<h1>Pháo Nổ</h1><p>The firecracker card game. Don’t be the one who goes 💥</p></div>' +
       '<div class="land-grid">' +
-      '<div class="land-box"><h2>📱 Start a room</h2><p>No TV needed. Start it on your phone, then share the code — you play too.</p>' +
+      '<div class="land-box"><h2>' + icon('play') + ' Start a room</h2><p>No TV needed. Start it on your phone, then share the code — you play too.</p>' +
       '<button class="btn big" id="newroom">Start a room on my phone</button></div>' +
-      '<div class="land-box"><h2>📱 Join a room</h2><p>Enter the 4-letter code someone shared (or scan their QR code).</p>' +
+      '<div class="land-box"><h2>' + icon('join') + ' Join a room</h2><p>Enter the 4-letter code someone shared (or scan their QR code).</p>' +
       '<form id="joinf"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CODE" value="' + esc(last || '') + '"><button class="btn big">Join</button></form></div>' +
-      (isPhone ? '' : '<div class="land-box tv-box"><h2>📺 Big screen <small>(optional)</small></h2><p>Show the game on a laptop or TV for everyone to watch.</p>' +
+      (isPhone ? '' : '<div class="land-box tv-box"><h2>' + icon('tv') + ' Big screen <small>(optional)</small></h2><p>Show the game on a laptop or TV for everyone to watch.</p>' +
       '<a class="btn" href="?host">New room on this screen</a>' +
       '<form id="watchf"><input id="wcode" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CODE"><button class="btn ghost">Watch a room</button></form></div>') +
       '</div>' +
-      '<div class="land-links"><a class="btn" href="?tutorial">🎓 Watch the tutorial</a><a class="btn ghost" href="?me">👤 My profile & trophies</a></div>' +
+      '<div class="land-links"><a class="btn" href="?tutorial">' + icon('tutorial') + ' Watch the tutorial</a><a class="btn ghost" href="?me">' + icon('profile') + ' My profile & trophies</a></div>' +
       '<h2 class="sec">How to play</h2>' + rulesHTML() + libraryHTML({ mega: true, bua: true }) + '</div>';
     document.getElementById('joinf').onsubmit = e => {
       e.preventDefault();
@@ -405,13 +399,13 @@
       else h += tvGame(v);
 
       h += '<div class="tv-controls">' +
-        (v.phase === 'lobby' ? '<button class="btn" data-admin="start"' + (v.claims.length < 2 ? ' disabled' : '') + '>▶ Start game</button>' +
+        (v.phase === 'lobby' ? '<button class="btn" data-admin="start"' + (v.claims.length < 2 ? ' disabled' : '') + '>' + icon('play') + ' Start game</button>' +
           '' : '') +
-        (v.phase === 'over' ? '<button class="btn timed" data-admin="again">↺ Back to waiting room' + (v.lobbyIn != null ? ring(v.receivedAt + v.lobbyIn, 30000) : '') + '</button>' : '') +
+        (v.phase === 'over' ? '<button class="btn timed" data-admin="again">' + icon('again') + ' Back to waiting room' + (v.lobbyIn != null ? ring(v.receivedAt + v.lobbyIn, 30000) : '') + '</button>' : '') +
         (v.phase === 'play' ? '<button class="btn ghost" data-admin="abort">End game</button>' : '') +
-        '<button class="btn ghost" data-admin="tutorial">🎓 Tutorial</button>' +
-        '<button class="btn ghost" data-admin="guide">' + (guideOpen ? 'Hide cards' : 'Card guide') + '</button>' +
-        '<button class="btn ghost" data-admin="fs">⛶ Fullscreen</button>' +
+        '<button class="btn ghost" data-admin="tutorial">' + icon('tutorial') + ' Tutorial</button>' +
+        '<button class="btn ghost" data-admin="guide">' + icon('guide') + ' ' + (guideOpen ? 'Hide cards' : 'Card guide') + '</button>' +
+        '<button class="btn ghost" data-admin="fs">' + icon('fullscreen') + ' Fullscreen</button>' +
         '<button class="btn ghost" data-admin="newroom">New code</button>' +
         (!(v.online || []).length ? '<button class="btn" data-admin="leave">' + icon('leave') + ' Leave room</button>' : '') + '</div></div>';
       if (guideOpen) h += '<div class="tv-guide" data-admin="guide"><div class="tv-guide-in"><h2>Card guide</h2>' + guideHTML(C.inGame(v.packs)) + ghostRulesHTML() + '<p class="hint">Click anywhere to close</p></div></div>';
@@ -436,12 +430,12 @@
       return '<main class="tv-lobby">' +
         '<div class="join"><div id="qr" class="qr"></div><div class="join-txt"><h2>Grab your phone!</h2>' +
         '<p>Scan the QR code, or go to<br><b>' + esc(joinUrl.replace(/^https?:\/\//, '')) + '</b></p>' +
-        '<p class="hint">Then pick your name. 2–8 players.</p><button class="btn big" data-admin="tutorial">🎓 New here? Watch the tutorial</button></div></div>' +
+        '<p class="hint">Then pick your name. 2–8 players.</p><button class="btn big" data-admin="tutorial">' + icon('tutorial') + ' New here? Watch the tutorial</button></div></div>' +
         '<div class="names">' + v.claims.map(n => {
           const live = on.indexOf(n) >= 0;
-          return '<div class="name-tile taken">' + av(n, 'xl') + '<b>' + esc(n) + '</b><span>' + (n === v.host ? '👑 host · ' : '') + (live ? '✅ ready' : '📵 offline') + '</span>' +
+          return '<div class="name-tile taken">' + av(n, 'xl') + '<b>' + esc(n) + '</b><span>' + (n === v.host ? '' + icon('crown') + ' host · ' : '') + (live ? '✅ ready' : '📵 offline') + '</span>' +
             '<button class="mini" data-admin="free" data-arg="' + esc(n) + '" title="Free this seat">✕</button></div>';
-        }).join('') + (v.claims.length < 8 ? '<div class="name-tile"><span class="av xl" style="background:#5a2a33">＋</span><b>Join</b><span>on your phone</span></div>' : '') + '</div>' +
+        }).join('') + (v.claims.length < 8 ? '<div class="name-tile"><span class="av xl join-ico">' + icon('join') + '</span><b>Join</b><span>on your phone</span></div>' : '') + '</div>' +
         '<div class="lobby-info">' + packsHTML(v, 'data-admin') + seatsHTML(v, 'data-admin') + '<h2>How to play</h2>' + rulesHTML() +
         (packList(v.packs).length ? '<h2>🆕 Pack cards in this game</h2><div class="ref-grid exp">' + C.reference(packList(v.packs)) + '</div>' : '') + '</div></main>';
     }
@@ -456,7 +450,7 @@
           (p.alive ? '<div class="fan">' + backs + '</div><div class="cnt">' + p.count + ' card' + (p.count === 1 ? '' : 's') + (p.blind ? ' · 🙈' : '') + '</div>' +
             (p.marked && p.marked.length ? '<div class="marked" title="Shown by Chỉ Điểm">👁️ ' + p.marked.map(t => C.card(t, { cls: 'mini-card', noDesc: true })).join('') + '</div>' : '')
             : '<div class="boom-badge">👻 GHOST</div>') +
-          ((v.away || []).indexOf(p.name) >= 0 && p.alive ? '<div class="bot-badge">🤖 bot is playing</div>' : '') +
+          ((v.away || []).indexOf(p.name) >= 0 && p.alive ? '<div class="bot-badge">' + icon('bot') + ' bot is playing</div>' : '') +
           (isTurn ? '<div class="turn-arrow">▼</div><div class="turn-badge">' + (v.turnsLeft > 1 ? '×' + v.turnsLeft + ' TURNS' : 'THEIR TURN') + '</div>' : '') +
           (v.phase === 'play' && p.alive ? '<button class="mini kick" data-admin="kick" data-arg="' + p.name + '" title="Remove player">✕</button>' : '') +
           '</div>';
@@ -466,7 +460,7 @@
       const top = v.discard[v.discard.length - 1];
       let center = '';
       if (v.phase === 'over') {
-        center = '<div class="win-box">' + av(v.winner, 'xxl') + '<h2>🏆 ' + esc(v.winner) + ' wins!</h2><p>Last one standing! Back to the waiting room in a moment.</p>' + awardsHTML(v) + '</div>';
+        center = '<div class="win-box">' + av(v.winner, 'xxl') + '<h2>' + icon('trophy') + ' ' + esc(v.winner) + ' wins!</h2><p>Last one standing! Back to the waiting room in a moment.</p>' + awardsHTML(v) + '</div>';
       } else {
         let status = '<div class="turnline" style="--pc:' + colorOf(v.turn) + '">' + av(v.turn, 'xl') + '<div><div class="tl-big">' + esc(v.turn).toUpperCase() + '’S ' + (v.again ? 'EXTRA ' : '') + 'TURN</div>' +
           (v.turnsLeft > 1 ? '<div class="x2">must take ' + v.turnsLeft + ' turns in a row</div>' : v.again ? '<div class="x2">last owed turn</div>' : '') + '</div></div>' +
@@ -481,7 +475,7 @@
           (v.prompt.kind === 'pick' ? pickFan(v.prompt.n, v.prompt.lifted, { big: true }) : v.prompt.kind === 'arrange' ? '<div class="arranging">' + pickFan(v.prompt.n, null) + '</div>' : '') +
           tbar(v.receivedAt + v.prompt.ms, v.prompt.total || 30000) + '</div>';
         else status += '<div class="hint big">Play cards… or draw to end the turn.</div>' +
-          (v.turnIdle && v.turnIdle.ms < 20000 ? tbar(v.receivedAt + v.turnIdle.ms, 20000, '🤖 a bot takes over in') : '');
+          (v.turnIdle && v.turnIdle.ms < 20000 ? tbar(v.receivedAt + v.turnIdle.ms, 20000, '' + icon('bot') + ' a bot takes over in') : '');
         center = status;
       }
       const table = '<section class="table">' +
@@ -549,7 +543,7 @@
         case 'blind': html = '<div class="fx-big">🙈</div><div class="fx-cap huge">Bịt Mắt!</div><div class="fx-cap">' + esc(e.target) + ' plays the next turn blindfolded</div>'; sfx('miss'); break;
         case 'garbage': html = '<div class="fx-big">🗑️</div><div class="fx-cap huge">Gom Rác!</div><div class="fx-cap">Everyone throws one card into the deck</div>'; sfx('shuffle'); break;
         case 'win': html = '<div class="confetti">' + Array.from({ length: 60 }, (_, i) => '<i style="--x:' + Math.random() * 100 + ';--d:' + (Math.random() * 2 + 1.5) + 's;--h:' + Math.floor(Math.random() * 360) + ';--dl:' + Math.random() + 's"></i>').join('') + '</div>' +
-          av(e.who, 'xxl') + '<div class="fx-cap huge">🏆 ' + esc(e.who) + ' WINS!</div>'; sfx('win'); break;
+          av(e.who, 'xxl') + '<div class="fx-cap huge">' + icon('trophy') + ' ' + esc(e.who) + ' WINS!</div>'; sfx('win'); break;
         default: fxBusy = false; runFx(); return;
       }
       $fx.className = 'on ' + cls; lastFxView = v;
@@ -620,7 +614,7 @@
         else if (e.type === 'blind' && e.target === view.me) { toast('🙈 You’re blindfolded for your next turn!'); buzz([200, 100, 200]); }
         else if (e.type === 'mark') toast('👁️ <b>' + esc(e.target) + '</b> holds a ' + L[e.card]);
         else if (e.type === 'megaPlaced') { toast('🎆 Pháo Cụ is face-up — check the TV'); sfx('megaPlaced', 0.5); }
-        else if (e.type === 'win') { toast('🏆 <b>' + esc(e.who) + '</b> wins!', 4000); sfx('win', e.who === view.me ? 0.8 : 0.4); }
+        else if (e.type === 'win') { toast('' + icon('trophy') + ' <b>' + esc(e.who) + '</b> wins!', 4000); sfx('win', e.who === view.me ? 0.8 : 0.4); }
       });
       const tk = view.game + ':' + view.turn + ':' + view.turnsLeft;
       if (view.phase === 'play' && view.turn === view.me && tk !== lastTurnKey && (!prev || prev.turn !== view.me)) { buzz(200); toast('👉 <b>Your turn!</b>'); sfx('yourturn', 0.8); }
@@ -813,7 +807,7 @@
       h += '</div>';
       $app.innerHTML = h;
       $modal.innerHTML = (view.phase === 'play' && me && (view.away || []).indexOf(me) >= 0)
-        ? '<div class="away-ov"><div class="away-in"><div class="away-bot">🤖</div><h2>You’re away</h2><p>You didn’t answer for a while, so a bot is playing your cards to keep the game moving. It won’t waste your Xô Nước or Đéo!.</p><button class="btn big" data-act="back">✋ I’m back — let me play</button></div></div>'
+        ? '<div class="away-ov"><div class="away-in"><div class="away-bot">' + icon('bot') + '</div><h2>You’re away</h2><p>You didn’t answer for a while, so a bot is playing your cards to keep the game moving. It won’t waste your Xô Nước or Đéo!.</p><button class="btn big" data-act="back">✋ I’m back — let me play</button></div></div>'
         : modalHTML();
       const q = document.getElementById('pqr');
       if (q && window.QRCode) new QRCode(q, { text: baseUrl() + '?room=' + code, width: 120, height: 120, colorDark: '#2b0a0f', colorLight: '#fff8e7' });
@@ -832,7 +826,7 @@
           const takeover = taken && !mine && !live;
           return '<button class="ph-name ' + (mine ? 'mine ' : '') + (taken && !mine ? 'taken' : '') + '" data-act="claim" data-name="' + esc(n) + '"' + (saved ? ' data-mine="1"' : '') +
             (takeover ? ' data-takeover="1"' : '') + (taken && !mine && live ? ' disabled' : '') + '>' + av(n, 'lg') + '<b>' + esc(n) + '</b><small>' +
-            (n === view.host && taken ? '👑 ' : '') + (mine ? 'that’s you' : taken ? (live ? 'taken' : 'offline · tap to take over') : saved ? '⭐ your profile' : 'tap to pick') + '</small></button>';
+            (n === view.host && taken ? '' + icon('crown') + ' ' : '') + (mine ? 'that’s you' : taken ? (live ? 'taken' : 'offline · tap to take over') : saved ? '⭐ your profile' : 'tap to pick') + '</small></button>';
         }).join('') + '</div>' +
         (me ? '' : '<form id="namef" class="namef"><input id="newname" maxlength="14" placeholder="Someone else? Type a name" autocomplete="off"><button class="btn">Join</button></form>');
       h += '<p class="room-check">Room <b>' + code + '</b> · ' + view.claims.length + ' player' + (view.claims.length === 1 ? '' : 's') + ' here' +
@@ -840,13 +834,13 @@
         shareHTML();
       if (me) {
         h += (view.host === me
-          ? '<p class="hint">👑 You’re the host — start when everyone is in.</p><button class="btn big" data-act="start"' + (view.claims.length < 2 ? ' disabled' : '') + '>▶ Start game</button>'
-          : '<p class="waiting-host">⏳ Waiting for 👑 <b>' + esc(view.host || '?') + '</b> to start the game…</p>') +
+          ? '<p class="hint">' + icon('crown') + ' You’re the host — start when everyone is in.</p><button class="btn big" data-act="start"' + (view.claims.length < 2 ? ' disabled' : '') + '>' + icon('play') + ' Start game</button>'
+          : '<p class="waiting-host">' + icon('timer') + ' Waiting for ' + icon('crown') + ' <b>' + esc(view.host || '?') + '</b> to start the game…</p>') +
           '<button class="btn ghost" data-act="release">Not me — pick again</button>';
       }
       h += packsHTML(view, 'data-act') + seatsHTML(view, 'data-act');
-      h += '<div class="learn"><button class="btn" data-act="tutorial">🎓 New to Pháo Nổ? Watch the tutorial</button>' +
-        '<a class="btn ghost sm" href="?me" target="_blank">👤 My profile & trophies</a></div>';
+      h += '<div class="learn"><button class="btn" data-act="tutorial">' + icon('tutorial') + ' New to Pháo Nổ? Watch the tutorial</button>' +
+        '<a class="btn ghost sm" href="?me" target="_blank">' + icon('profile') + ' My profile & trophies</a></div>';
       h += '<h3 class="sec">How to play</h3>' + rulesHTML() + libraryHTML(view.packs, true);
       return h + '</section>';
     }
@@ -858,13 +852,13 @@
       const ms = r => Math.max(0, r - (Date.now() - receivedAt));
       let h = '<section class="ph-status"><div class="chips">' + v.players.map(p =>
         '<span class="chip ' + (v.turn === p.name && v.phase === 'play' ? 'turn ' : '') + (p.alive ? '' : 'dead ') + (p.name === me ? 'me' : '') + '">' +
-        av(p.name, 'sm') + esc(p.name) + ' <b>' + (p.alive ? p.count : '👻') + '</b>' + (p.blind ? ' 🙈' : '') + ((v.away || []).indexOf(p.name) >= 0 && p.alive ? ' 🤖' : '') +
+        av(p.name, 'sm') + esc(p.name) + ' <b>' + (p.alive ? p.count : '👻') + '</b>' + (p.blind ? ' 🙈' : '') + ((v.away || []).indexOf(p.name) >= 0 && p.alive ? ' ' + icon('bot') + '' : '') +
         (p.marked && p.marked.length ? ' <i class="mk">👁️ ' + p.marked.map(t => L[t]).join(', ') + '</i>' : '') + '</span>').join('') + '</div>';
 
       if (v.phase === 'over') {
-        h += '<div class="ph-over">' + av(v.winner, 'xl') + '<h2>🏆 ' + esc(v.winner) + ' wins!</h2>' +
+        h += '<div class="ph-over">' + av(v.winner, 'xl') + '<h2>' + icon('trophy') + ' ' + esc(v.winner) + ' wins!</h2>' +
           (v.winner === me ? '<p>Chúc mừng! You survived the firecrackers.</p>' : '') + awardsHTML(v, me) +
-          '<button class="btn big timed" data-act="again">↺ Back to waiting room' + (v.lobbyIn != null ? ring(receivedAt + v.lobbyIn, 30000) : '') + '</button><a class="btn ghost" href="?me" target="_blank">👤 My stats & trophies</a></div></section>';
+          '<button class="btn big timed" data-act="again">' + icon('again') + ' Back to waiting room' + (v.lobbyIn != null ? ring(receivedAt + v.lobbyIn, 30000) : '') + '</button><a class="btn ghost" href="?me" target="_blank">' + icon('profile') + ' My stats & trophies</a></div></section>';
         return h;
       }
       h += myTurn
@@ -979,15 +973,15 @@
     function shareHTML() {
       return '<div class="share-box"><div id="pqr" class="pqr"></div><div class="share-txt"><div class="share-code">' + code + '</div>' +
         '<p>Friends scan this or enter the code at<br><b>' + esc(baseUrl().replace(/^https?:\/\//, '')) + '</b></p>' +
-        '<button class="btn sm" data-act="share">📤 Share link</button></div></div>' +
+        '<button class="btn sm" data-act="share">' + icon('share') + ' Share link</button></div></div>' +
         '<p class="hint">Got a TV or laptop? Open the site there → <b>Watch a room</b> → <b>' + code + '</b></p>';
     }
     function roomMenuHTML() {
       const v = view, alive = v.players.filter(p => p.alive);
       let b = shareHTML();
       if (v.phase === 'play') {
-        b += '<a class="btn ghost" href="?me" target="_blank">👤 My profile & trophies</a><h4>Game controls</h4><p class="hint">Anyone can use these — be nice 😇</p>' +
-          '<div class="opt-list">' + alive.map(p => '<button class="btn ghost" data-act="kick" data-name="' + p.name + '">🚪 Remove ' + esc(p.name) + '</button>').join('') +
+        b += '<a class="btn ghost" href="?me" target="_blank">' + icon('profile') + ' My profile & trophies</a><h4>Game controls</h4><p class="hint">Anyone can use these — be nice 😇</p>' +
+          '<div class="opt-list">' + alive.map(p => '<button class="btn ghost" data-act="kick" data-name="' + p.name + '">' + icon('leave') + ' Remove ' + esc(p.name) + '</button>').join('') +
           '<button class="btn ghost" data-act="abort">⏹ End game for everyone</button></div>';
       }
       b += '<button class="btn ghost" data-act="home">' + icon('leave') + ' Leave room</button>';
@@ -1111,17 +1105,17 @@
         h += '<div class="stats">' + stat(t.games, 'games') + stat(t.wins, 'wins') + stat(t.games ? Math.round(100 * t.wins / t.games) + '%' : '–', 'win rate') +
           stat(t.bestStreak, 'best streak') + stat(t.defused, 'Pháo doused') + stat(t.nopes, 'Đéo! played') + stat(t.stole, 'cards stolen') + stat(t.ghost, 'ghost powers') + '</div>';
         const got = data.achievements.filter(a => a.got).length;
-        h += '<h2 class="sec">🏅 Trophies <small>' + got + ' / ' + data.achievements.length + '</small></h2><div class="ach-grid">' +
+        h += '<h2 class="sec">' + icon('medal') + ' Trophies <small>' + got + ' / ' + data.achievements.length + '</small></h2><div class="ach-grid">' +
           data.achievements.map(a => '<div class="ach' + (a.got ? ' got' : '') + '"><span>' + (a.got ? a.icon : '🔒') + '</span><b>' + esc(a.name) + '</b><small>' + esc(a.desc) + '</small></div>').join('') + '</div>';
         h += '<h2 class="sec">🕘 Recent games</h2>' + (data.history.length ? '<ol class="hist">' + data.history.map(g =>
-          '<li>' + (g.place === 1 ? '🏆 Won' : ordinalOf(g.place) + ' of ' + g.n) + ' <small>' + new Date(g.at).toLocaleDateString() + ' · room ' + esc(g.room) + (g.place !== 1 && g.winner ? ' · ' + esc(g.winner) + ' won' : '') + '</small></li>').join('') + '</ol>'
+          '<li>' + (g.place === 1 ? '' + icon('trophy') + ' Won' : ordinalOf(g.place) + ' of ' + g.n) + ' <small>' + new Date(g.at).toLocaleDateString() + ' · room ' + esc(g.room) + (g.place !== 1 && g.winner ? ' · ' + esc(g.winner) + ' won' : '') + '</small></li>').join('') + '</ol>'
           : '<p class="hint">No games yet. Play one with this phone and it shows up here.</p>');
       }
       if (board && board.players.length) {
-        h += '<h2 class="sec">👑 Club leaderboard</h2><ol class="board">' + board.players.map(r => '<li>' + av(r.name, 'sm') + ' <b>' + esc(r.name) + '</b> <span>' + r.wins + ' wins · ' + r.games + ' games · 🏅' + r.badges + '</span></li>').join('') + '</ol>';
+        h += '<h2 class="sec">' + icon('crown') + ' Club leaderboard</h2><ol class="board">' + board.players.map(r => '<li>' + av(r.name, 'sm') + ' <b>' + esc(r.name) + '</b> <span>' + r.wins + ' wins · ' + r.games + ' games · ' + icon('medal') + r.badges + '</span></li>').join('') + '</ol>';
       }
       const move = baseUrl() + '?me&import=' + p.key;
-      h += '<h2 class="sec">📱 Use this profile on another device</h2><p class="hint">Your profile is remembered on this device. Open this link on your other phone or laptop to carry it over — keep it to yourself, it’s like a key.</p>' +
+      h += '<h2 class="sec">' + icon('join') + ' Use this profile on another device</h2><p class="hint">Your profile is remembered on this device. Open this link on your other phone or laptop to carry it over — keep it to yourself, it’s like a key.</p>' +
         '<div class="share-box"><div id="pqr" class="pqr"></div><div class="share-txt"><button class="btn sm" id="copyk">🔗 Copy my link</button></div></div>' +
         '<p class="hint">Email sign-in comes later, once we have our own domain.</p></div>';
       $app.innerHTML = h;
