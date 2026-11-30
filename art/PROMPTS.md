@@ -16,7 +16,7 @@
 | **ChatGPT** (chatgpt.com) ⭐ | Free: a few images a day · Plus $20/mo | Best at following a long grid prompt exactly. |
 | **Google Gemini** (gemini.google.com) | Free, more generous | Good backup if ChatGPT's limit runs out. Paste the same prompts. |
 
-Save each sheet as `sheet1.png` … `sheet5.png` in `C:\projects\friends\phao-party\art\` and tell me. I'll cut, crop, compress and wire them in.
+Save each sheet as `sheet1.png` … `sheet5.png` in `C:\projects\friends\bubble-arena\art\` and tell me. I'll cut, crop, compress and wire them in.
 
 ---
 

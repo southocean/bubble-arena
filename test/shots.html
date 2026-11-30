@@ -7,6 +7,7 @@
 <title>Pháo Nổ — UI states (test harness)</title>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="games/poker/poker.css">
 </head>
 <body>
 <div id="app"></div>
@@ -14,12 +15,14 @@
 <div id="toasts"></div>
 <div id="fx"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="engine.js"></script>
+<script src="games/phao/engine.js"></script>
+<script src="games/poker/engine.js"></script>
+<script src="games/index.js"></script>
 <script>
 /* Dev-only: runs the real engine in the page behind a fake WebSocket, so the UI can be put into any state
    (test/shots.mjs drives it with headless Edge). ?scene=<name>&room=DEMO&cid=c0 (phone) or ?host&code=DEMO&scene=… (TV). */
 (function () {
-  const E = window.Engine, q = new URLSearchParams(location.search);
+  const E = window.Engine, Gm = window.Games, q = new URLSearchParams(location.search);
   const NAMES = ['Nam', 'Mít', 'Erik', 'Linh'];
   const S = E.newRoom();
   const F = window.__fake = { S, socks: [], offline: [], away: {}, lobbyIn: null, turnIdle: null };
@@ -83,8 +86,47 @@
     tvplay2: () => { game(); S.turn = 1; S.events.push({ seq: 990, type: 'turn', who: 'Mít', turns: 1 }, { seq: 991, type: 'play', by: 'Mít', card: 'pho', count: 2, kind: 'pair', target: 'Linh', cards: ['pho', 'pho'] }, { seq: 992, type: 'nope', by: 'Linh', nopes: 1 }, { seq: 993, type: 'nope', by: 'Mít', nopes: 2 }, { seq: 994, type: 'play', by: 'Mít', card: 'favor', count: 1, kind: 'favor', target: 'Erik', cards: ['favor'] }, { seq: 995, type: 'nope', by: 'Erik', nopes: 1 }); S.seq = 995; },
     tvfew: () => { game(); S.deck = S.deck.slice(0, 4); S.turn = 2; S.dir = -1; },
     tv2: () => { game({ names: ['Nam', 'Mít'] }); S.turn = 1; },
-    tvnope: () => { game(); S.turn = 1; S.pending = { by: 'Mít', kind: 'favor', card: 'favor', count: 1, target: 'Linh', named: null, nopes: 1, nopers: ['Linh'], deadline: later(3200) }; }
+    tvnope: () => { game(); S.turn = 1; S.pending = { by: 'Mít', kind: 'favor', card: 'favor', count: 1, target: 'Linh', named: null, nopes: 1, nopers: ['Linh'], deadline: later(3200) }; },
+
+    /* ---- Poker: a fixed deal (dealer, hole cards, board), then real moves through the engine ---- */
+    pklobby: () => { claimAll(); S.gameId = 'poker'; },
+    pkwait: () => pk(),
+    pkturn: () => { pk(); A('Erik', 'raise', 60); A('Linh', 'call'); },
+    pkfold: () => { pk(); A('Erik', 'raise', 60); A('Linh', 'call'); A('Nam', 'fold'); A('Mít', 'call'); },
+    pkflop: () => { pk(); A('Erik', 'raise', 60); A('Linh', 'call'); A('Nam', 'call'); A('Mít', 'call'); },
+    pkturnbet: () => { pk(); A('Erik', 'raise', 60); A('Linh', 'call'); A('Nam', 'call'); A('Mít', 'call'); A('Nam', 'raise', 120); A('Mít', 'fold'); A('Erik', 'raise', 360); A('Linh', 'fold'); },
+    pkshow: () => { pk(); A('Erik', 'raise', 60); A('Linh', 'call'); A('Nam', 'call'); A('Mít', 'call'); A('Nam', 'raise', 120); A('Mít', 'fold'); A('Erik', 'call'); A('Linh', 'fold');
+      A('Nam', 'check'); A('Erik', 'check'); A('Nam', 'raise', 200); A('Erik', 'call'); },
+    pkallin: () => { pk(); A('Erik', 'allin'); A('Linh', 'fold'); A('Nam', 'allin'); A('Mít', 'fold'); S.pk.runAt = later(60000); runOne(); },
+    pkbust: () => { pk({ chips: { Nam: 300 }, holes: { Nam: ['7h', '2c'] } }); A('Erik', 'allin'); A('Linh', 'fold'); A('Nam', 'allin'); A('Mít', 'fold'); runAll(); S.pk.nextAt = later(60000); },
+    pkover: () => { pk(); S.phase = 'over'; S.winner = 'Linh'; const pl = { Linh: 1, Erik: 2, Nam: 3, 'Mít': 4 }; S.players.forEach(p => { p.place = pl[p.name]; p.alive = p.name === 'Linh'; p.chips = p.name === 'Linh' ? 4000 : 0; p.hole = []; }); S.pk.result = null; },
+    pktv: () => { pk({ names: NAMES6 }); A('Erik', 'call'); A('Huy', 'raise', 60); },
+    pktvflop: () => { pk({ names: NAMES6 }); tvFlop(); },
+    pktvshow: () => { pk({ names: NAMES6 }); tvFlop(); A('Huy', 'fold'); A('Nam', 'call'); A('Nam', 'check'); A('Mít', 'check'); A('Erik', 'check');
+      A('Nam', 'check'); A('Mít', 'raise', 300); A('Erik', 'fold'); A('Nam', 'call'); },
+    pktvallin: () => { pk({ names: NAMES6, chips: { Linh: 400 } }); A('Erik', 'fold'); A('Huy', 'fold'); A('Thu', 'fold'); A('Linh', 'allin'); A('Nam', 'allin'); A('Mít', 'fold'); S.pk.runAt = later(60000); runOne(); }
   };
+  // Poker rig: 4 players (or 6) — Linh deals, Nam small blind, Mít big blind, Erik first to act (6: Huy first after Erik… see seats)
+  const NAMES6 = ['Nam', 'Mít', 'Erik', 'Huy', 'Thu', 'Linh'];
+  const HOLES = { Nam: ['As', 'Kd'], 'Mít': ['7c', '7d'], Erik: ['Qc', 'Qd'], Linh: ['Jh', 'Th'], Huy: ['8s', '6s'], Thu: ['Ac', '5c'] };
+  const BOARD = ['Kh', '9c', '4d', '9s', 'Ad'];
+  function pk(o) {
+    o = o || {};
+    const names = o.names || NAMES;
+    claimAll(names); S.gameId = 'poker'; S.pkOpts = { stack: 1000, speed: 'normal', turnSec: 40 };
+    Gm.start(S);
+    S.players.forEach(p => { p.chips = (o.chips && o.chips[p.name]) || 1000; });
+    S.pk.handNo = 0; S.pk.dealer = S.players.findIndex(p => p.name === 'Linh'); S.log = []; S.events = [];
+    window.Poker.deal(S, Date.now());
+    const used = new Set([].concat(...names.map(n => (o.holes && o.holes[n]) || HOLES[n]), BOARD));
+    const H = Object.assign({}, HOLES, o.holes || {});
+    S.players.forEach(p => { p.hole = H[p.name].slice(); });
+    S.pk.deck = window.Poker.newDeck().filter(c => !used.has(c)).concat(BOARD.slice().reverse());
+  }
+  function tvFlop() { A('Erik', 'call'); A('Huy', 'raise', 60); A('Thu', 'fold'); A('Linh', 'fold'); A('Nam', 'call'); A('Mít', 'call'); A('Erik', 'call'); A('Nam', 'check'); A('Mít', 'raise', 150); A('Erik', 'call'); }
+  function A(name, t, to) { const e = Gm.act(S, name, t === 'raise' ? { type: 'raise', to } : { type: t }, Date.now()); if (e) console.warn('pk scene:', name, t, e); }
+  function runOne() { S.pk.runAt = Date.now(); Gm.tick(S, Date.now()); S.pk.runAt = later(60000); }
+  function runAll() { for (let i = 0; i < 6 && S.pk.runAt; i++) { S.pk.runAt = Date.now(); Gm.tick(S, Date.now()); } }
   const scene = q.get('scene') || 'landing';
   (SCENES[scene] || SCENES.landing)();
   function hostName(on) {
@@ -92,7 +134,7 @@
     return E.seatOrder(S).find(n => on.includes(n)) || S.host || null;
   }
   F.hold = (name, idx) => F.socks.forEach(ws => ws.onmessage && ws.onmessage({ data: JSON.stringify({ type: 'hold', name, idx }) }));
-  F.act = (name, msg) => { const e = E.act(S, name, msg, Date.now()); F.broadcast(); return e; };
+  F.act = (name, msg) => { const e = Gm.act(S, name, msg, Date.now()); F.broadcast(); return e; };
   // lift cards by name in the player's sorted hand (what their phone would send)
   F.holdT = (name, t, n) => { const O = window.Cards.ORDER, h = P(name).hand.slice().sort((a, b) => O.indexOf(a.t) - O.indexOf(b.t) || a.id - b.id); F.hold(name, h.map((c, i) => c.t === t ? i : -1).filter(i => i >= 0).slice(0, n || 1)); };
   F.ids = (name, t, n) => P(name).hand.filter(c => c.t === t).slice(0, n || 1).map(c => c.id);
@@ -101,7 +143,7 @@
     const t = Date.now(), on = Object.keys(S.claims).filter(n => F.offline.indexOf(n) < 0);
     F.socks.forEach(ws => {
       const name = ws.role === 'player' ? E.nameOf(S, ws.cid) : null;
-      const v = E.view(S, name, t);
+      const v = Gm.view(S, name, t);
       v.online = on; v.room = 'DEMO'; v.serverTime = t; v.away = Object.keys(F.away);
       if (!on.includes(v.host)) v.host = hostName(on);
       v.lobbyIn = S.phase === 'over' ? F.lobbyIn : null;
@@ -123,12 +165,12 @@
       const name = E.nameOf(S, this.cid);
       let err = null;
       if (m.type === 'claim') err = E.claim(S, this.cid, m.name, true);
-      else if (m.type === 'admin') { if (m.kind === 'pack') E.setPack(S, m.arg.pack, m.arg.on); }
+      else if (m.type === 'admin') { if (m.kind === 'pack') E.setPack(S, m.arg.pack, m.arg.on); if (m.kind === 'game') Gm.setGame(S, m.arg); if (m.kind === 'pkopts') Gm.setPokerOpts(S, m.arg); }
       else if (m.type === 'back') delete F.away[name];
       else if (m.type === 'react') { F.react(name, m.e); return; }
       else if (m.type === 'hold') { F.hold(name, m.idx); return; }
       else if (m.type === 'start' || m.type === 'again' || m.type === 'release') { /* frozen */ }
-      else if (name) err = E.act(S, name, m, Date.now());
+      else if (name) err = Gm.act(S, name, m, Date.now());
       if (err) this.onmessage && this.onmessage({ data: JSON.stringify({ type: 'error', msg: err }) });
       F.broadcast();
     }
@@ -139,8 +181,9 @@
   try { localStorage.clear(); localStorage.setItem('phao-sound', 'false'); if (q.get('ref') === '1') localStorage.setItem('phao-ref', 'true'); } catch (e) { /* */ }
 })();
 </script>
-<script src="cards.js"></script>
-<script src="tutorial.js"></script>
+<script src="games/phao/cards.js"></script>
+<script src="games/phao/tutorial.js"></script>
+<script src="games/poker/ui.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

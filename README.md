@@ -1,8 +1,16 @@
-# 🧨 Pháo Nổ
+# 🫧 Bubble Arena · Đấu Trường Bọt Game
 
-A firecracker-themed party card game for phones plus one TV. It's in the "don't draw the bomb" genre, with original cards and art.
+Party and card games for a group of friends: everyone plays on their phone, and a TV or laptop can be the big screen.
 
-**Play:** https://southocean.github.io/phao-party/
+| Game | Folder | Status |
+|---|---|---|
+| 🧨 **Pháo Nổ** — firecracker party cards ("don't draw the bomb" genre, original cards and art) | `games/phao/` | playing |
+| 🃏 **Poker** — no-limit Texas Hold'em with Vietnamese table talk | `games/poker/` | new |
+| 🀄 Tá Lả / Phỏm, 🎴 Sâm Lốc | — | next |
+
+One room runs one game; anyone in the lobby can switch it. `games/index.js` routes the room to the right engine; the lobby (names, seats, host) is shared. Room code **DEMO** runs entirely in your browser with bots and a cheat menu.
+
+**Play:** https://southocean.github.io/bubble-arena/
 
 ## How it works
 You don't need a TV. Two ways to play:
@@ -21,7 +29,7 @@ No accounts. The game runs on a small room server on Cloudflare (a Worker with o
 
 ## Room server
 
-The server lives in `server/` and reuses `engine.js` as is.
+The server lives in `server/` and reuses `games/phao/engine.js` as is.
 
 - Live at `https://phao-party.hainam2511.workers.dev` (a WebSocket per device at `/room/CODE`).
 - Run it locally with `cd server && npx wrangler dev`, then open the site with `?server=ws://127.0.0.1:8787` added to the URL.

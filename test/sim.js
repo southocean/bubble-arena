@@ -1,6 +1,6 @@
 // Random-bot simulation: checks card conservation, the deadly-card invariant, and that games finish.
 // Runs both the base game and the expansion.
-const E = require('../engine.js');
+const E = require('../games/phao/engine.js');
 
 function deadly(s) {
   return s.deck.filter(c => c.t === 'bomb' || c.t === 'mega').length + (s.prompt && s.prompt.bomb ? 1 : 0) +
@@ -236,7 +236,7 @@ console.log('OK first draw is fair for 2–6 players, base and expansion');
 // Away-bot: games played only by botMove always finish; a 1-card steal needs no lift; picker gets a fresh clock.
 {
   const assert = require('assert');
-  const E2 = require('../engine.js');
+  const E2 = require('../games/phao/engine.js');
   for (let g = 0; g < 400; g++) {
     const s = E2.newRoom(); const n = 2 + (g % 7);
     for (let i = 0; i < n; i++) E2.claim(s, 'c' + i, 'P' + i);
@@ -273,7 +273,7 @@ console.log('OK first draw is fair for 2–6 players, base and expansion');
 // 5 different cards → take any card from the discard pile; only the first ghost gets Gài Pháo; a highlight is picked.
 {
   const assert = require('assert');
-  const E2 = require('../engine.js');
+  const E2 = require('../games/phao/engine.js');
   const s = E2.newRoom(); ['A', 'B', 'C'].forEach((n, i) => E2.claim(s, 'c' + i, n)); E2.start(s);
   s.turn = 0; s.pending = null; s.prompt = null;
   const A = s.players[0];

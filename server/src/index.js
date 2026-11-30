@@ -1,8 +1,11 @@
-/* Pháo Nổ room server — one Durable Object per room code.
-   The game engine (../../engine.js) runs here, so the room lives on Cloudflare instead of on the TV.
+/* Bubble Arena (Đấu Trường Bọt Game) room server — Pháo Nổ, Poker, … — — one Durable Object per room code.
+   The game engine (../../games/phao/engine.js) runs here, so the room lives on Cloudflare instead of on the TV.
    Phones and TVs connect with a WebSocket to /room/<CODE>?role=player|tv&cid=<clientId>. */
 import { DurableObject } from 'cloudflare:workers';
-import E from '../../engine.js';
+import E from '../../games/phao/engine.js';
+import makePoker from '../../games/poker/engine.js';
+import makeGames from '../../games/index.js';
+const G = makeGames(E, makePoker(E)); // the room's current game (Pháo Nổ or Poker); the lobby stays E's
 import { Club } from './club.js';
 export { Club };
 
@@ -63,7 +66,7 @@ export class Room extends DurableObject {
     for (const ws of this.sockets(skip)) {
       const m = this.meta(ws);
       const name = m.role === 'player' && m.cid ? E.nameOf(this.S, m.cid) : null;
-      const v = E.view(this.S, name, t); v.online = on; v.room = this.code; v.serverTime = t;
+      const v = G.view(this.S, name, t); v.online = on; v.room = this.code; v.serverTime = t;
       v.away = Object.keys(this.S.away || {}); v.tvs = tvs;
       if (this.S.phase !== 'lobby' && !on.includes(v.host)) v.host = this.hostName(on);
       v.turnIdle = this.idleFor(t, on);
@@ -88,7 +91,7 @@ export class Room extends DurableObject {
     S.wait = S.wait || {}; S.away = S.away || {}; S.offSince = S.offSince || {};
     if (S.phase !== 'play') { S.wait = {}; S.away = {}; S.offSince = {}; }
     else {
-      const need = E.needed(S);
+      const need = G.needed(S);
       Object.keys(S.wait).forEach(n => { if (!need.includes(n)) delete S.wait[n]; });
       need.forEach(n => { if (!S.wait[n]) S.wait[n] = now; });
       E.seatOrder(S).forEach(n => { if (on.includes(n)) delete S.offSince[n]; else if (!S.offSince[n]) S.offSince[n] = now; });
@@ -100,7 +103,8 @@ export class Room extends DurableObject {
   // The current turn's "a bot takes over in…" clock (only for a plain turn — prompts have their own clocks).
   idleFor(t, on) {
     const S = this.S; if (S.phase !== 'play' || S.prompt || S.pending) return null;
-    const need = E.needed(S); if (need.length !== 1) return null;
+    if (G.id(S) === 'poker') return null; // poker has its own turn clock
+    const need = G.needed(S); if (need.length !== 1) return null;
     const n = need[0], since = S.wait && S.wait[n];
     if (!since || (S.away && S.away[n]) || !on.includes(n)) return null;
     return { name: n, ms: Math.max(0, since + IDLE_AWAY_MS - t), total: IDLE_AWAY_MS };
@@ -114,7 +118,7 @@ export class Room extends DurableObject {
       const since = S.wait[n];
       if (S.away[n]) due.push(since + BOT_MS);
       else if (!on.includes(n)) due.push(Math.max(since, S.offSince[n] || since) + OFFLINE_AWAY_MS);
-      else if (E.needed(S).length === 1) due.push(since + IDLE_AWAY_MS); // only a turn waits on one person; prompts time out by themselves
+      else if (G.needed(S).length === 1) due.push(since + IDLE_AWAY_MS); // only a turn waits on one person; prompts time out by themselves
     }
     return due;
   }
@@ -125,17 +129,17 @@ export class Room extends DurableObject {
       this.track(now);
       const on = this.online();
       let acted = false;
-      for (const n of E.needed(S)) {
+      for (const n of G.needed(S)) {
         const since = S.wait[n] || now;
         if (!S.away[n]) {
           const off = !on.includes(n) && now >= Math.max(since, S.offSince[n] || since) + OFFLINE_AWAY_MS;
-          const idle = on.includes(n) && E.needed(S).length === 1 && now >= since + IDLE_AWAY_MS;
+          const idle = on.includes(n) && G.needed(S).length === 1 && now >= since + IDLE_AWAY_MS;
           if (off || idle) { S.away[n] = true; S.wait[n] = now; changed = true; S.log.push('🤖 ' + n + ' is away — a bot plays for them'); }
           continue;
         }
         if (now < since + BOT_MS) continue;
-        const m = E.botMove(S, n);
-        if (m) { const err = E.act(S, n, m, now); if (err && m.type !== 'draw') E.act(S, n, { type: 'draw' }, now); }
+        const m = G.botMove(S, n), fb = G.id(S) === 'poker' ? { type: 'fold' } : { type: 'draw' };
+        if (m) { const err = G.act(S, n, m, now); if (err && m.type !== fb.type) G.act(S, n, fb, now); }
         S.wait[n] = now; changed = true; acted = true;
         break; // state changed: work out who's needed again
       }
@@ -149,7 +153,7 @@ export class Room extends DurableObject {
   // or — when the room is empty — the clean-up time.
   async schedule(skip) {
     const S = this.S;
-    const due = [S.pending && S.pending.deadline, S.prompt && S.prompt.deadline, S.phase === 'over' && S.overAt && S.overAt + LOBBY_MS].filter(Boolean).concat(this.awayDue());
+    const due = [S.pending && S.pending.deadline, S.prompt && S.prompt.deadline, S.phase === 'over' && S.overAt && S.overAt + LOBBY_MS].filter(Boolean).concat(G.due(S), this.awayDue());
     if (due.length) await this.ctx.storage.setAlarm(Math.min(...due) + 20);
     else if (!this.sockets(skip).length) await this.ctx.storage.setAlarm(Date.now() + IDLE_WIPE_MS);
   }
@@ -158,8 +162,8 @@ export class Room extends DurableObject {
     const S = this.S;
     if (!S.pending && !S.prompt && !this.sockets().length) { await this.ctx.storage.deleteAll(); this.S = E.newRoom(); return; }
     const now = Date.now();
-    let changed = E.tick(S, now);
-    if (S.phase === 'over' && S.overAt && now >= S.overAt + LOBBY_MS) { E.again(S); changed = true; }
+    let changed = G.tick(S, now);
+    if (S.phase === 'over' && S.overAt && now >= S.overAt + LOBBY_MS) { G.again(S); changed = true; }
     this.track(now);
     if (this.botStep(now)) changed = true;
     if (changed) { await this.save(); this.broadcast(); }
@@ -197,12 +201,14 @@ export class Room extends DurableObject {
       // TV controls (any connected screen in the room may use them — it's a friends' game)
       const arg = msg.arg;
       switch (msg.kind) {
-        case 'start': err = E.start(S); break;
-        case 'again': err = E.again(S); break;
+        case 'start': err = G.start(S); break;
+        case 'again': err = G.again(S); break;
+        case 'game': err = G.setGame(S, arg); break;
+        case 'pkopts': err = G.setPokerOpts(S, arg); break;
         case 'host': if (S.claims[arg]) S.host = arg; break;
         case 'free': if (S.phase === 'lobby') delete S.claims[arg]; break;
-        case 'kick': err = E.kick(S, arg); break;
-        case 'abort': if (S.phase === 'play') { S.phase = 'over'; E.again(S); } break;
+        case 'kick': err = G.kick(S, arg); break;
+        case 'abort': if (S.phase === 'play') { S.phase = 'over'; G.again(S); } break;
         case 'exp': err = E.setExpansion(S, !(S.expansion !== false)); break;
         case 'pack': err = E.setPack(S, arg && arg.pack, !!(arg && arg.on)); break;
         case 'seat': err = E.seat(S, arg && arg.name, arg && arg.d); break;
@@ -224,12 +230,12 @@ export class Room extends DurableObject {
           break;
         }
         case 'release': err = E.release(S, m.cid); break;
-        case 'start': err = !name ? 'Pick your name first' : name !== this.hostName() ? 'Only ' + this.hostName() + ' (the host) can start the game' : E.start(S); break;
+        case 'start': err = !name ? 'Pick your name first' : name !== this.hostName() ? 'Only ' + this.hostName() + ' (the host) can start the game' : G.start(S); break;
         case 'back': if (S.away) { delete S.away[name]; if (S.wait && S.wait[name]) S.wait[name] = now; } break;
-        case 'again': err = E.again(S); break;
+        case 'again': err = G.again(S); break;
         default:
           if (name && S.away && S.away[name]) err = 'A bot is playing for you — tap “I’m back” first';
-          else { err = name ? E.act(S, name, msg, now) : 'Pick your name first'; if (!err && S.wait && S.wait[name]) S.wait[name] = now; }
+          else { err = name ? G.act(S, name, msg, now) : 'Pick your name first'; if (!err && S.wait && S.wait[name]) S.wait[name] = now; }
       }
     } else return;
 
@@ -251,7 +257,7 @@ export class Room extends DurableObject {
     const keys = S.keys || {};
     const players = S.players.map(p => ({ name: p.name, key: keys[p.name] || null, place: p.alive ? 1 : p.place, stats: (S.stats || {})[p.name] || {} }));
     try {
-      const awards = await this.env.CLUB.getByName('club').record({ room: this.code, packs: { mega: S.expansion !== false, bua: !!(S.packs && S.packs.bua) }, players });
+      const awards = await this.env.CLUB.getByName('club').record({ room: this.code, packs: { game: G.id(S), mega: S.expansion !== false, bua: !!(S.packs && S.packs.bua) }, players });
       if (S.recorded === S.game && S.phase === 'over' && awards && Object.keys(awards).length) { S.awards = awards; await this.save(); this.broadcast(); }
     } catch (e) { console.log('club record failed', e && e.message); }
   }

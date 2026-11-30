@@ -15,8 +15,10 @@ const card = (t, nth) => `[...document.querySelectorAll('.in-fan')].filter(e => 
 // [file, group, title, note, scene, device, extra url, steps]
 const P = 'phone', T = 'tv';
 const SHOTS = [
-  ['01-landing-phone', 'Start', 'Landing (phone)', 'How to play is now six picture tiles (3 × 2 on a phone).', 'landing', P, '', []],
-  ['02-landing-desktop', 'Start', 'Landing (laptop/TV)', 'Landscape: the hero shrinks with the screen height so the card and the six rule tiles fit on one screen.', 'landing', T, '', []],
+  ['01-landing-phone', 'Start', 'Bubble Arena — landing (phone)', 'The site is a game library now (like Board Game Arena / aike): join with a code on top, then one card per game, and what is coming.', 'landing', P, '', []],
+  ['01b-create-room', 'Start', 'Create a room', 'Which game (or decide in the room), and what this device is: a player’s phone, or the big screen. On a phone “I’m a player” is picked for you.', 'landing', P, '', [click(`document.querySelector('[data-land=create][data-game=poker]')`)]],
+  ['02-landing-desktop', 'Start', 'Bubble Arena — landing (laptop/TV)', '', 'landing', T, '', []],
+  ['02b-create-tv', 'Start', 'Create a room on a laptop', 'On a laptop “I’m the big screen” is picked for you.', 'landing', T, '', [click(`document.querySelector('[data-land=create]')`)]],
   ['03-lobby-new', 'Waiting room', 'Joining — who are you?', 'Only the people in the room are listed. Your name goes in the box; known profiles are bubbles (photos for the regulars).', 'lobbynew', P, '&room=DEMO&cid=c9', []],
   ['04-lobby-typing', 'Waiting room', 'Joining — typing “H”', 'Suggestions narrow as you type (Huy).', 'lobbynew', P, '&room=DEMO&cid=c9', [`(() => { const i = document.getElementById('newname'); i.value = 'h'; i.oninput(); })()`]],
   ['05-lobby-host', 'Waiting room', 'Waiting room — host', 'Only the host (crown) can start.', 'lobby', P, '&room=DEMO&cid=c0', []],
@@ -80,7 +82,29 @@ const SHOTS = [
   ['42-tv-pick', 'Big screen', 'Big screen — a steal in progress', '', 'tvpick', T, '&host&code=DEMO', []],
   ['43-tv-react', 'Big screen', 'Big screen — reactions', '', 'tvgame', T, '&host&code=DEMO', [`window.__fake.react('Mít','laugh'); window.__fake.react('Linh','shock')`]],
   ['44-tv-over', 'Big screen', 'Big screen — game over', 'Highlight screenshot shown bigger on the TV; tap to enlarge.', 'over', T, '&host&code=DEMO', []],
-  ['45-tv-empty', 'Big screen', 'Big screen — everyone offline', '', 'lobbyoff', T, '&host&code=DEMO', []]
+  ['45-tv-empty', 'Big screen', 'Big screen — everyone offline', '', 'lobbyoff', T, '&host&code=DEMO', []],
+
+  // ---------------- Poker ----------------
+  ['p01-lobby', 'Poker — lobby', 'Waiting room set to Poker', 'Any phone (or the TV) switches the room’s game. Poker settings: starting chips, how fast the blinds climb, the turn clock.', 'pklobby', P, '&room=DEMO&cid=c0', [`document.querySelector('.pk-opts').scrollIntoView({ block: 'center' })`]],
+  ['p02-tv-lobby', 'Poker — lobby', 'Big screen — waiting room, Poker', '', 'pklobby', T, '&host&code=DEMO', []],
+  ['p03-wait', 'Poker — phone', 'Before the flop, Erik is thinking', 'Your cards arrive face-down — tap to peek. Seats in turn order: dealer coin, blinds in orange, the gold bar under whoever is thinking runs out with their clock.', 'pkwait', P, '&room=DEMO&cid=c0', []],
+  ['p04-peek', 'Poker — phone', 'Peeking at your cards', 'Tap again to turn them back down. Court cards carry their Vietnamese names: Già (K), Đầm (Q), Bồi (J).', 'pkwait', P, '&room=DEMO&cid=c0', [click(`document.querySelector('[data-act=pk-peek]')`), 'WAIT:500']],
+  ['p05-turn', 'Poker — phone', 'Your turn: facing a raise', 'Fold · Call 50 · Raise, each with the word the table uses (Bỏ, Theo, Tố). Your clock runs on top.', 'pkturn', P, '&room=DEMO&cid=c0', [click(`document.querySelector('[data-act=pk-peek]')`), 'WAIT:400']],
+  ['p06-raise', 'Poker — phone', 'Raising', 'Slider with − / + (one big blind), presets Min · ½ pot · Pot · All-in, the amount big in gold. Back returns to the three buttons.', 'pkturn', P, '&room=DEMO&cid=c0', [click(`document.querySelector('[data-act=pk-peek]')`), click(`document.querySelector('[data-act=pk-raise]')`), click(`document.querySelectorAll('[data-act=pk-set]')[2]`)]],
+  ['p07-flop', 'Poker — phone', 'On the flop: you check or bet', 'Your best hand so far under your stack: Đôi (a pair of kings).', 'pkflop', P, '&room=DEMO&cid=c0', [click(`document.querySelector('[data-act=pk-peek]')`), 'WAIT:400']],
+  ['p08-folded', 'Poker — phone', 'You folded', 'Cards dim; you keep watching the hand.', 'pkfold', P, '&room=DEMO&cid=c0', []],
+  ['p09-allin', 'Poker — phone', 'All-in: the board runs out', 'Nobody can bet any more, so everyone’s cards turn up and the board comes out one street at a time.', 'pkallin', P, '&room=DEMO&cid=c0', []],
+  ['p10-showdown', 'Poker — phone', 'Showdown', 'The winning five glow, the rest of the board dims; who won, how much, with what (Thú — two pair, aces up).', 'pkshow', P, '&room=DEMO&cid=c0', []],
+  ['p11-bust', 'Poker — phone', 'Out of chips', 'Cháy túi! You keep the table to watch; your place is shown.', 'pkbust', P, '&room=DEMO&cid=c0', []],
+  ['p12-over', 'Poker — phone', 'Game over', 'Whoever has every chip; then everyone’s place.', 'pkover', P, '&room=DEMO&cid=c0', []],
+  ['p13-ranks', 'Poker — phone', 'Hand ranks', 'Best on top, with the Vietnamese names first.', 'pkwait', P, '&room=DEMO&cid=c0', [click(`document.querySelector('[data-act=pk-guide]')`)]],
+  ['p14-cheats', 'Poker — phone', 'DEMO room — poker cheats', 'Deal yourself AA / KK / AKs / 72, +1.000 chips, see everyone’s cards; bot speed, play as another seat, reset.', 'pkwait', P, '&room=DEMO&cid=c0&demo=1', [click(`document.querySelector('[data-act=room]')`), `document.querySelector('.cheats').scrollIntoView({ block: 'center' })`]],
+  ['p15-react', 'Poker — phone', 'Reactions during poker', 'The emoji button moves up to the info row, clear of the action buttons and the raise sheet.', 'pkturn', P, '&room=DEMO&cid=c0', [click(`document.querySelector('[data-act=react-open]')`), `window.__fake.react('Erik','laugh')`, 'WAIT:600']],
+  ['p20-tv-pre', 'Poker — big screen', 'Big screen — before the flop', 'Jade felt in a lacquer rim. Seats round the table: cards, name, stack, the ring of the clock on whoever is thinking, what each did last (Vietnamese under it), bets in front of them, the dealer’s coin.', 'pktv', T, '&host&code=DEMO', []],
+  ['p21-tv-flop', 'Poker — big screen', 'Big screen — betting on the flop', '', 'pktvflop', T, '&host&code=DEMO', []],
+  ['p22-tv-allin', 'Poker — big screen', 'Big screen — all-in, cards up', 'Linh is all-in for less: Nam’s extra chips come back to him as a side pot nobody else can win.', 'pktvallin', T, '&host&code=DEMO', []],
+  ['p23-tv-show', 'Poker — big screen', 'Big screen — showdown', 'Winning five highlighted on the board and in the winner’s hand; hand names under the seats.', 'pktvshow', T, '&host&code=DEMO', []],
+  ['p24-tv-over', 'Poker — big screen', 'Big screen — game over', '', 'pkover', T, '&host&code=DEMO', []]
 ];
 
 const port = 9333;

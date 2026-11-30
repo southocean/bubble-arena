@@ -4,8 +4,8 @@
    the others plug into it through a BroadcastChannel, so phone + big screen can be tested side by side. */
 (function (root) {
   'use strict';
-  const E = root.Engine;
-  if (!E) return;
+  const E = root.Engine, G = root.Games;
+  if (!E || !G) return;
   const BOTS = ['Mít', 'Huy', 'Thu'];
   const SPEED = { fast: 450, normal: 1500, slow: 3500 }; // how long a bot "thinks" before each move
   const ch = 'BroadcastChannel' in root ? new BroadcastChannel('phao-demo-v1') : null;
@@ -33,7 +33,7 @@
     const away = botNames(r);
     r.socks.forEach(k => {
       const name = k.role === 'player' && k.cid ? E.nameOf(S, k.cid) : null;
-      const v = E.view(S, name, t);
+      const v = G.view(S, name, t);
       // the bots count as online (they are sitting right there); the host is the first human
       v.online = Object.keys(S.claims); v.room = 'DEMO'; v.serverTime = t; v.away = away; v.tvs = tvs; v.turnIdle = null; v.lobbyIn = null; v.demo = { speed: r.speed, paused: r.paused };
       v.host = on[0] || v.host;
@@ -45,6 +45,7 @@
   // Bots: a little livelier than the server's away-bot (which only draws), so there is something to watch.
   function botTurn(r, n) {
     const S = r.S, p = P(S, n), now = Date.now();
+    if (G.id(S) === 'poker') { const m = G.botMove(S, n); if (m && G.act(S, n, m, now)) G.act(S, n, { type: 'fold' }, now); return true; }
     const key = S.turnNo + ':' + n, plays = r.botPlays[key] || 0;
     if (!S.prompt && plays < 2 && Math.random() < 0.55) {
       r.botPlays[key] = plays + 1;
@@ -64,11 +65,11 @@
   }
   function step(r) {
     const S = r.S, now = Date.now();
-    let changed = E.tick(S, now);
+    let changed = G.tick(S, now);
     if (S.phase === 'play' && !r.paused) {
       const bots = botNames(r);
       // a bot with a Đéo! sometimes answers a play (never its own)
-      const pd = S.pending;
+      const pd = G.id(S) === 'phao' && S.pending;
       if (pd && pd.deadline - now > 900) {
         bots.forEach(n => {
           const k = pd.by + ':' + pd.card + ':' + pd.deadline + ':' + n;
@@ -78,7 +79,7 @@
           if (p.hand.some(c => c.t === 'nope') && Math.random() < 0.3) setTimeout(() => { if (S.pending && !E.act(S, n, { type: 'nope' }, Date.now())) broadcast(r); }, 500 + rnd(1200));
         });
       }
-      const need = E.needed(S);
+      const need = G.needed(S);
       need.forEach(n => { if (!r.wait[n]) r.wait[n] = now; });
       Object.keys(r.wait).forEach(n => { if (need.indexOf(n) < 0) delete r.wait[n]; });
       for (const n of need) {
@@ -105,6 +106,21 @@
         if (online(r).indexOf(arg) >= 0) return arg + ' is someone else';
         return E.claim(S, cid, arg, true);
       }
+      case 'pkhand': { // deal me a chosen starting hand (swapped with the deck so nothing is duplicated)
+        if (!me || !S.pk || !me.hole.length) return 'Wait for the next hand';
+        const want = { AA: ['As', 'Ah'], KK: ['Ks', 'Kd'], AKs: ['Ah', 'Kh'], '72': ['7c', '2d'] }[arg];
+        if (!want) return 'Pick a hand';
+        want.forEach((c, i) => {
+          const holder = S.players.find(q => q !== me && q.hole.indexOf(c) >= 0), di = S.pk.deck.indexOf(c), bi = S.pk.board.indexOf(c), old = me.hole[i];
+          if (old === c) return;
+          if (holder) holder.hole[holder.hole.indexOf(c)] = old; else if (di >= 0) S.pk.deck[di] = old; else if (bi >= 0) S.pk.board[bi] = old;
+          if (me.hole.indexOf(c) >= 0) me.hole[me.hole.indexOf(c)] = old;
+          me.hole[i] = c;
+        });
+        return null;
+      }
+      case 'pkchips': if (!me) return 'You are not in the game'; me.chips += 1000; return null;
+      case 'pkpeek': if (!S.pk) return 'No hand running'; S.pk.reveal = !S.pk.reveal; S.players.forEach(q => { if (q.hole.length && S.pk.board.length >= 0) q.shown = null; }); return null;
       case 'speed': if (SPEED[arg]) r.speed = arg; return null;
       case 'pause': r.paused = !r.paused; return null;
       case 'reset': { clearInterval(r.timer); const n = makeRoom(); n.socks = r.socks; room = n; Object.assign(r, { dead: true }); return null; }
@@ -126,12 +142,14 @@
     } else if (msg.type === 'admin') {
       const a = msg.arg;
       switch (msg.kind) {
-        case 'start': err = E.start(S); break;
-        case 'again': err = E.again(S); break;
+        case 'start': err = G.start(S); break;
+        case 'again': err = G.again(S); break;
+        case 'game': err = G.setGame(S, a); break;
+        case 'pkopts': err = G.setPokerOpts(S, a); break;
         case 'host': if (S.claims[a]) S.host = a; break;
         case 'free': if (S.phase === 'lobby') delete S.claims[a]; break;
-        case 'kick': err = E.kick(S, a); break;
-        case 'abort': if (S.phase === 'play') { S.phase = 'over'; E.again(S); } break;
+        case 'kick': err = G.kick(S, a); break;
+        case 'abort': if (S.phase === 'play') { S.phase = 'over'; G.again(S); } break;
         case 'exp': err = E.setExpansion(S, !(S.expansion !== false)); break;
         case 'pack': err = E.setPack(S, a && a.pack, !!(a && a.on)); break;
         case 'seat': err = E.seat(S, a && a.name, a && a.d); break;
@@ -146,10 +164,10 @@
           break;
         }
         case 'release': err = E.release(S, sock.cid); break;
-        case 'start': err = E.start(S); break; // anyone may start the demo
+        case 'start': err = G.start(S); break; // anyone may start the demo
         case 'back': break;
-        case 'again': err = E.again(S); break;
-        default: err = name ? E.act(S, name, msg, now) : 'Pick your name first';
+        case 'again': err = G.again(S); break;
+        default: err = name ? G.act(S, name, msg, now) : 'Pick your name first';
       }
     } else return;
     if (err) sock.deliver({ type: 'error', msg: err });
