@@ -145,10 +145,17 @@
       '<div class="hp-deck">' + C.back('hp-back') + '<b>' + h.deck + '</b> in deck</div>' +
       '<div class="hp-fan">' + (n ? fan : '<p class="hint center">No cards</p>') + '</div></div>';
   }
+  // The highlight slaps down once: later re-renders pick the animation up where it is, and leave it still once it has landed.
+  const hlShown = {};
+  function hlStyle(h) {
+    const k = (h.turnNo || 0) + ':' + (h.text || ''), t = hlShown[k] || (hlShown[k] = Date.now()), el = Date.now() - t;
+    return ' style="' + (el > 1100 ? 'animation:none' : 'animation-delay:' + (300 - el) + 'ms') + '"';
+  }
   function highlightHTML(h) {
     if (!h) return '';
-    if (!h.shot) return '<figure class="hl2"><div class="hl-tape">Highlight of the game</div><figcaption>' + esc(h.text || '') + '</figcaption></figure>';
-    return '<figure class="hl2"><div class="hl-tape">Highlight of the game</div><div class="hl2-row">' +
+    const st = hlStyle(h);
+    if (!h.shot) return '<figure class="hl2"' + st + '><div class="hl-tape">Highlight of the game</div><figcaption>' + esc(h.text || '') + '</figcaption></figure>';
+    return '<figure class="hl2"' + st + '><div class="hl-tape">Highlight of the game</div><div class="hl2-row">' +
       '<button class="hl-thumb" data-hl-zoom title="See it big" aria-label="See the highlight big">' + hlPhoneHTML(h) + '<i class="hl-zoom-ico" aria-hidden="true">⤢</i></button>' +
       '<figcaption><b>' + esc(h.text || '') + '</b><small>' + esc(h.shot.pov) + '’s phone · ' + h.deck + ' card' + (h.deck === 1 ? '' : 's') + ' left</small></figcaption></div></figure>';
   }
