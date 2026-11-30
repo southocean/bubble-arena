@@ -2,16 +2,23 @@
    and whichever game the room is set to runs on top. Works in the browser (window.Games) and on the server. */
 (function (root) {
   'use strict';
-  function make(E, P) {
-    const LIST = ['phao', 'poker'];
-    const G = s => (s.gameId === 'poker' ? P : E);
+  function make(E, P, T, S) {
+    const MOD = { phao: E, poker: P, tala: T, sam: S };
+    const STATE = { poker: 'pk', tala: 'tl', sam: 'sm' };      // where each game keeps its state on the room
+    const OPTS = { poker: 'pkOpts', tala: 'tlOpts', sam: 'smOpts' };
+    const LIST = Object.keys(MOD).filter(k => MOD[k]);
+    const id = s => (MOD[s.gameId] && s.gameId) || 'phao';
+    const G = s => MOD[id(s)];
     return {
       LIST,
-      id: s => (s.gameId === 'poker' ? 'poker' : 'phao'),
+      id,
       view(s, name, now) {
-        const v = (s.gameId === 'poker' && s.phase !== 'lobby' && s.pk) ? P.view(s, name, now) : E.view(s, name, now);
-        v.gameId = s.gameId === 'poker' ? 'poker' : 'phao';
+        const g = id(s);
+        const v = (g !== 'phao' && s.phase !== 'lobby' && s[STATE[g]]) ? G(s).view(s, name, now) : E.view(s, name, now);
+        v.gameId = g;
         v.pkOpts = Object.assign({}, P.DEFAULTS, s.pkOpts || {});
+        if (T) v.tlOpts = Object.assign({}, T.DEFAULTS, s.tlOpts || {});
+        if (S) v.smOpts = Object.assign({}, S.DEFAULTS, s.smOpts || {});
         return v;
       },
       start: s => G(s).start(s),
@@ -30,17 +37,28 @@
         s.gameId = g;
         return null;
       },
-      setPokerOpts(s, o) {
+      setPokerOpts(s, o) { return this.setOpts(s, o, 'poker'); },
+      // lobby settings of the current game (only the values each game offers are accepted)
+      setOpts(s, o, g) {
+        g = g || id(s);
         if (s.phase === 'play') return 'Change this between games';
+        if (!OPTS[g]) return 'This game has no settings';
         o = o || {};
-        const cur = Object.assign({}, P.DEFAULTS, s.pkOpts || {});
-        if ([500, 1000, 2000, 5000].indexOf(+o.stack) >= 0) cur.stack = +o.stack;
-        if (P.SPEEDS[o.speed] != null) cur.speed = o.speed;
-        if ([20, 40, 60].indexOf(+o.turnSec) >= 0) cur.turnSec = +o.turnSec;
-        s.pkOpts = cur;
+        const cur = Object.assign({}, MOD[g].DEFAULTS, s[OPTS[g]] || {});
+        const ok = {
+          poker: { stack: [500, 1000, 2000, 5000], speed: Object.keys(P.SPEEDS), turnSec: [20, 40, 60] },
+          tala: { hands: [4, 6, 10], turnSec: [20, 30, 45] },
+          sam: { hands: [4, 6, 10], turnSec: [20, 30, 45] }
+        }[g];
+        Object.keys(o).forEach(k => {
+          if (!ok[k]) return;
+          const want = typeof ok[k][0] === 'number' ? +o[k] : String(o[k]);
+          if (ok[k].indexOf(want) >= 0) cur[k] = want;
+        });
+        s[OPTS[g]] = cur;
         return null;
       }
     };
   }
-  if (typeof module !== 'undefined' && module.exports) module.exports = make; else root.Games = make(root.Engine, root.Poker);
+  if (typeof module !== 'undefined' && module.exports) module.exports = make; else root.Games = make(root.Engine, root.Poker, root.Tala, root.Sam);
 })(this);

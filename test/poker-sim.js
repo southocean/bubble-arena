@@ -1,7 +1,7 @@
 // node test/poker-sim.js — checks the poker engine: hand ranking, side pots, raise rules, and many random games
 const E = require('../games/phao/engine.js');
 const P = require('../games/poker/engine.js')(E);
-const G = require('../games/index.js')(E, P);
+const G = require('../games/index.js')(E, P, require('../games/tala/engine.js')(E), require('../games/sam/engine.js')(E));
 const assert = require('assert');
 const ok = m => console.log('OK ' + m);
 

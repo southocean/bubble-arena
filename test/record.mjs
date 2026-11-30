@@ -5,11 +5,16 @@ import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 
 const OUT = resolve(process.argv[2] || 'tv-demo.mp4');
-const SWIPE = process.env.REC === 'swipe'; // REC=swipe: a phone flicking through the zoomed hand instead of the big screen
-const BASE = (process.argv[3] || 'http://localhost:5190') + (SWIPE ? '/test/shots.html?scene=zoomfood&room=DEMO&cid=c0' : '/test/shots.html?scene=tvdemo&host&code=DEMO');
+// REC picks the recording: (default) Pháo big screen · swipe = Pháo phone zoom · pokertv / pokerphone = a poker hand · talatv / talaphone · samtv / samphone
+const REC = process.env.REC || 'phao';
+const PHONE_REC = /swipe|phone/.test(REC);
+const SWIPE = REC === 'swipe';
+const SCENE = { phao: 'tvdemo&host&code=DEMO', swipe: 'zoomfood&room=DEMO&cid=c0', pokertv: 'pkfresh6&host&code=DEMO', pokerphone: 'pkwait&room=DEMO&cid=c0',
+  talatv: 'tlplay&host&code=DEMO', talaphone: 'tlplay&room=DEMO&cid=c0', samtv: 'smplay&host&code=DEMO', samphone: 'smplay&room=DEMO&cid=c0' }[REC];
+const BASE = (process.argv[3] || 'http://localhost:5190') + '/test/shots.html?scene=' + SCENE;
 const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const FFMPEG = process.env.FFMPEG || 'ffmpeg';
-const W = SWIPE ? 390 : 1600, H = SWIPE ? 844 : 900;
+const W = PHONE_REC ? 390 : 1600, H = PHONE_REC ? 844 : 900;
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 // [wait before (ms), what happens, page expression]
@@ -32,7 +37,50 @@ const SWIPE_STEPS = [
   [900, 'drag down: back into the hand', drag(200, 380, 210, 560, 380)],
   [1500, 'end', '0']
 ];
-const STEPS = SWIPE ? SWIPE_STEPS : [
+// Poker: real moves through the engine; on the phone, Nam's own moves are taps on the buttons
+const A = (n, t, to) => `${F}.act(${JSON.stringify(n)}, ${t === 'raise' ? `{ type: 'raise', to: ${to} }` : `{ type: '${t}' }`})`;
+const R = (n, e) => `${F}.react(${JSON.stringify(n)}, '${e}')`;
+const tap = sel => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (e) e.click(); else throw new Error('no ${sel.replace(/'/g, '')}'); })()`;
+const POKER_TV = [
+  [1500, 'Erik calls', A('Erik', 'call')], [1300, 'Huy raises to 60', A('Huy', 'raise', 60)], [1100, 'Thu folds', A('Thu', 'fold')], [1000, 'Linh folds', A('Linh', 'fold')],
+  [1200, 'Nam calls', A('Nam', 'call')], [1100, 'Mít calls', A('Mít', 'call')], [1100, 'Erik calls → the flop; bets fly into the pot', A('Erik', 'call')],
+  [2400, 'Nam checks', A('Nam', 'check')], [1200, 'Mít bets 150', A('Mít', 'raise', 150)], [800, 'Thu reacts', R('Thu', 'shock')], [900, 'Erik calls', A('Erik', 'call')],
+  [1100, 'Huy folds', A('Huy', 'fold')], [1200, 'Nam calls → the turn', A('Nam', 'call')],
+  [2400, 'Nam checks', A('Nam', 'check')], [1100, 'Mít checks', A('Mít', 'check')], [1400, 'Erik: ALL-IN', A('Erik', 'allin')],
+  [2600, 'Nam calls', A('Nam', 'call')], [900, 'Linh reacts', R('Linh', 'fire')], [900, 'Mít folds → cards up, the river runs out slowly', A('Mít', 'fold')],
+  [2000, 'reactions', R('Huy', 'laugh')], [7600, 'showdown: pot flies to Nam, Erik busts', R('Erik', 'cry')], [8500, 'next hand is dealt', '0'], [2500, 'end', '0']
+];
+const POKER_PHONE = [
+  [1500, 'Erik raises to 60', A('Erik', 'raise', 60)], [1300, 'Nam peeks', tap('[data-act=pk-peek]')], [1300, 'Linh calls', A('Linh', 'call')],
+  [1800, 'Nam: Call 50', tap('[data-act=pk-do][data-t=call]')], [1300, 'Mít calls → the flop', A('Mít', 'call')],
+  [2200, 'Nam: Bet → sheet', tap('[data-act=pk-raise]')], [1200, 'Pot preset', tap('[data-act=pk-set]:nth-child(3)')], [1500, 'Bet', tap('[data-act=pk-raise-go]')],
+  [1200, 'Mít folds', A('Mít', 'fold')], [1200, 'Erik calls', A('Erik', 'call')], [900, 'Erik reacts', R('Erik', 'sweat')], [900, 'Linh folds → the turn', A('Linh', 'fold')],
+  [2200, 'Nam checks', tap('[data-act=pk-do][data-t=check]')], [1400, 'Erik checks → the river', A('Erik', 'check')],
+  [2200, 'Nam: Bet → All-in', tap('[data-act=pk-raise]')], [1000, 'All-in preset', tap('[data-act=pk-set]:nth-child(4)')], [1300, 'Go', tap('[data-act=pk-raise-go]')],
+  [2200, 'Erik calls → showdown, Nam wins', A('Erik', 'call')], [6500, 'result', '0'], [1000, 'end', '0']
+];
+// Tá Lả / Sâm: an autoplayer in the page — bots for everyone else, and on the phone recordings Nam's moves are taps on the buttons
+const AUTOPLAY = `(() => { const F = window.__fake, G = window.Games, me = /cid=/.test(location.search) ? 'Nam' : null; let busy = false;
+  const tapq = sel => { const e = document.querySelector(sel); if (e) e.click(); };
+  setInterval(() => {
+    if (busy) return; const S = F.S, t = S.tl || S.sm; if (!t || S.phase !== 'play') return;
+    if (S.sm && S.sm.step === 'sam') { S.players.forEach(p => { if (p.name !== me) F.act(p.name, { type: 'nosam' }); }); if (me) tapq('[data-act=sm-nosam]'); return; }
+    const n = G.needed(S)[0]; if (!n) return;
+    const m = G.botMove(S, n); if (!m || m.type === 'ready') return;
+    if (n !== me) { F.act(n, m); return; }
+    busy = true;
+    if (S.tl) { if (m.type === 'eat') tapq('[data-act=tl-eat]'); else if (m.type === 'draw') tapq('[data-act=tl-draw]'); else if (m.type === 'u') tapq('[data-act=tl-u]'); else { tapq('.tl-c[data-c="' + m.card + '"]'); setTimeout(() => tapq('[data-act=tl-throw]'), 800); } }
+    else if (m.type === 'pass') tapq('[data-act=sm-pass]');
+    else { m.cards.forEach((c, i) => setTimeout(() => tapq('.sm-c[data-c="' + c + '"]'), i * 260)); setTimeout(() => tapq('[data-act=sm-play]'), m.cards.length * 260 + 700); }
+    setTimeout(() => { busy = false; }, 2000);
+  }, ${'${PACE}'}); })()`;
+const PACE = 1300;
+const autoSteps = (ms, reacts) => [[600, 'autoplay', AUTOPLAY.replace('${PACE}', PACE)]].concat(reacts || [], [[ms, 'end', '0']]);
+globalThis.TALA_TV = autoSteps(33000, [[9000, 'reaction', R('Mít', 'shock')], [12000, 'reaction', R('Erik', 'laugh')]]);
+globalThis.TALA_PHONE = autoSteps(40000, [[14000, 'reaction', R('Linh', 'fire')]]);
+globalThis.SAM_TV = autoSteps(24000, [[8000, 'reaction', R('Linh', 'cool')], [10000, 'reaction', R('Nam', 'laugh')]]);
+globalThis.SAM_PHONE = autoSteps(30000, [[12000, 'reaction', R('Erik', 'sweat')]]);
+const STEPS = { swipe: SWIPE_STEPS, pokertv: POKER_TV, pokerphone: POKER_PHONE, talatv: globalThis.TALA_TV, talaphone: globalThis.TALA_PHONE, samtv: globalThis.SAM_TV, samphone: globalThis.SAM_PHONE }[REC] || [
   [1500, 'Nam lifts a Trà Sữa', `${F}.holdT('Nam', 'trasua', 1)`],
   [800, '…and the second one', `${F}.holdT('Nam', 'trasua', 2)`],
   [1100, 'Nam plays the pair at Mít (flies from Nam’s seat)', `${F}.act('Nam', { type: 'play', ids: ${F}.ids('Nam', 'trasua', 2), target: 'Mít' })`],
@@ -71,12 +119,12 @@ ws.onmessage = e => {
   }
 };
 await cdp('Page.enable'); await cdp('Runtime.enable'); await cdp('Network.enable'); await cdp('Network.setCacheDisabled', { cacheDisabled: true });
-await cdp('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: SWIPE ? 2 : 1, mobile: SWIPE });
+await cdp('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: PHONE_REC ? 2 : 1, mobile: PHONE_REC });
 await cdp('Page.navigate', { url: BASE });
 await wait(1800);
 // the fake room has no server clock: tick the engine so Đéo! windows close and turns move on
-await cdp('Runtime.evaluate', { expression: `setInterval(() => { if (window.Engine.tick(${F}.S, Date.now())) ${F}.broadcast(); }, 200); document.getElementById('toasts').innerHTML = ''` });
-await cdp('Page.startScreencast', { format: 'jpeg', quality: 88, maxWidth: W * (SWIPE ? 2 : 1), maxHeight: H * (SWIPE ? 2 : 1), everyNthFrame: 1 });
+await cdp('Runtime.evaluate', { expression: `setInterval(() => { if ((window.Games || window.Engine).tick(${F}.S, Date.now())) ${F}.broadcast(); }, 200); localStorage.setItem('phao-sound', 'false'); document.getElementById('toasts').innerHTML = ''` });
+await cdp('Page.startScreencast', { format: 'jpeg', quality: 88, maxWidth: W * (PHONE_REC ? 2 : 1), maxHeight: H * (PHONE_REC ? 2 : 1), everyNthFrame: 1 });
 for (const [ms, what, expr] of STEPS) {
   await wait(ms);
   const r = await cdp('Runtime.evaluate', { expression: expr });

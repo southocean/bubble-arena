@@ -104,7 +104,37 @@ const SHOTS = [
   ['p21-tv-flop', 'Poker — big screen', 'Big screen — betting on the flop', '', 'pktvflop', T, '&host&code=DEMO', []],
   ['p22-tv-allin', 'Poker — big screen', 'Big screen — all-in, cards up', 'Linh is all-in for less: Nam’s extra chips come back to him as a side pot nobody else can win.', 'pktvallin', T, '&host&code=DEMO', []],
   ['p23-tv-show', 'Poker — big screen', 'Big screen — showdown', 'Winning five highlighted on the board and in the winner’s hand; hand names under the seats.', 'pktvshow', T, '&host&code=DEMO', []],
-  ['p24-tv-over', 'Poker — big screen', 'Big screen — game over', '', 'pkover', T, '&host&code=DEMO', []]
+  ['p24-tv-over', 'Poker — big screen', 'Big screen — game over', '', 'pkover', T, '&host&code=DEMO', []],
+
+  // ---------------- Tá Lả · Phỏm ----------------
+  ['t01-lobby', 'Tá Lả — lobby', 'Waiting room set to Tá Lả', 'Hands per game and the turn clock; the rules underneath.', 'tllobby', P, '&room=DEMO&cid=c0', [`document.querySelector('.pk-opts').scrollIntoView({ block: 'center' })`]],
+  ['t02-tv-lobby', 'Tá Lả — lobby', 'Big screen — waiting room, Tá Lả', '', 'tllobby', T, '&host&code=DEMO', []],
+  ['t03-wait', 'Tá Lả — phone', 'Waiting: Erik is playing', 'Everyone’s mat: what they ate (gold, left of the dashes) and what they threw, in order; the newest throw is lifted. My hand below, already grouped into phỏm and rác with my points.', 'tlwait', P, '&room=DEMO&cid=c0', []],
+  ['t04-eat', 'Tá Lả — phone', 'My turn: eat or draw', 'The card Linh just threw makes a phỏm with mine, so Ăn is lit with the card on it; Bốc draws from the deck instead.', 'tleat', P, '&room=DEMO&cid=c0', []],
+  ['t05-throw', 'Tá Lả — phone', 'My turn: throw a card', 'Tap a card (it rises), then Đánh. Cards locked into a phỏm I ate into are dimmed — they cannot be thrown.', 'tlthrow', P, '&room=DEMO&cid=c0', [click(`document.querySelector('.tl-group.rac .tl-c:not(.locked)') || document.querySelector('.tl-c:not(.locked)')`)]],
+  ['t06-u', 'Tá Lả — phone', 'Ù!', 'Every card but one sits in phỏm: the gold Ù button wins the hand on the spot.', 'tlu', P, '&room=DEMO&cid=c0', []],
+  ['t07-result', 'Tá Lả — phone', 'Hand over: who laid what', 'Nhất → bét: each player’s phỏm (green), leftover cards (red) and points, cards sent (gửi), and the chips won or paid this hand.', 'tlresult', P, '&room=DEMO&cid=c0', []],
+  ['t07b-u-den', 'Tá Lả — phone', 'Erik Ù’s on a card he ate — đền làng', 'The player who threw the card Erik Ù’d on pays for the whole table; the Ù winner is listed first.', 'tluden', P, '&room=DEMO&cid=c0', []],
+  ['t21b-tv-u', 'Tá Lả — big screen', 'Big screen — Ù with đền làng', '', 'tluden', T, '&host&code=DEMO', []],
+  ['t08-over', 'Tá Lả — phone', 'Game over', 'Ranked by chips after all hands.', 'tlover', P, '&room=DEMO&cid=c0', []],
+  ['t09-rules', 'Tá Lả — phone', 'Rules', '', 'tlwait', P, '&room=DEMO&cid=c0', [click(`document.querySelector('[data-act=tl-guide]')`)]],
+  ['t20-tv', 'Tá Lả — big screen', 'Big screen — round 3', 'Seats round the table with their mats; the deck and the round in the middle, and the card just thrown, big.', 'tltv', T, '&host&code=DEMO', []],
+  ['t21-tv-result', 'Tá Lả — big screen', 'Big screen — hand over', '', 'tlresult', T, '&host&code=DEMO', []],
+  ['t22-tv-over', 'Tá Lả — big screen', 'Big screen — game over', '', 'tlover', T, '&host&code=DEMO', []],
+
+  // ---------------- Sâm Lốc ----------------
+  ['s01-lobby', 'Sâm — lobby', 'Waiting room set to Sâm', '', 'smlobby', P, '&room=DEMO&cid=c0', [`document.querySelector('.pk-opts').scrollIntoView({ block: 'center' })`]],
+  ['s02-ask', 'Sâm — phone', 'Báo Sâm?', 'Before the first card everyone may call Sâm; the stakes are spelled out (+20 from each, or pay 20 to each).', 'smask', P, '&room=DEMO&cid=c0', []],
+  ['s03-lead', 'Sâm — phone', 'I lead', 'Gợi ý (hint) picked my lowest play; the line under my hand says what it is.', 'smlead', P, '&room=DEMO&cid=c0', [click(`document.querySelector('[data-act=sm-hint]')`)]],
+  ['s04-beat', 'Sâm — phone', 'Beat it or pass', 'The table shows the play to beat (and the ones before it, faded); my pick is checked live.', 'smbeat', P, '&room=DEMO&cid=c0', [click(`document.querySelector('[data-act=sm-hint]')`)]],
+  ['s05-one', 'Sâm — phone', 'Someone báo 1', 'One card left: their seat turns red with “báo 1!”.', 'smone', P, '&room=DEMO&cid=c0', []],
+  ['s06-chop', 'Sâm — phone', 'Tứ quý chặt heo', 'Erik led a 2; my four 7s can cut it.', 'smchop', P, '&room=DEMO&cid=c0', [`(() => { const b = [...document.querySelectorAll('.sm-c:not(.sel)')].find(x => x.dataset.c[0] === '7'); if (b) b.click(); })()`, `(() => { const b = [...document.querySelectorAll('.sm-c:not(.sel)')].find(x => x.dataset.c[0] === '7'); if (b) b.click(); })()`, `(() => { const b = [...document.querySelectorAll('.sm-c:not(.sel)')].find(x => x.dataset.c[0] === '7'); if (b) b.click(); })()`, `(() => { const b = [...document.querySelectorAll('.sm-c:not(.sel)')].find(x => x.dataset.c[0] === '7'); if (b) b.click(); })()`]],
+  ['s07-result', 'Sâm — phone', 'Hand over', 'Who went out, and what each player pays: per card left, cóng, thối heo.', 'smresult', P, '&room=DEMO&cid=c0', []],
+  ['s08-over', 'Sâm — phone', 'Game over', '', 'smover', P, '&room=DEMO&cid=c0', []],
+  ['s09-rules', 'Sâm — phone', 'Rules', '', 'smlead', P, '&room=DEMO&cid=c0', [click(`document.querySelector('[data-act=sm-guide]')`)]],
+  ['s20-tv-ask', 'Sâm — big screen', 'Big screen — Báo Sâm?', '', 'smask', T, '&host&code=DEMO', []],
+  ['s21-tv', 'Sâm — big screen', 'Big screen — a trick', 'The play to beat, big, with the plays before it; card backs show how many each player has left.', 'smtv', T, '&host&code=DEMO', []],
+  ['s22-tv-result', 'Sâm — big screen', 'Big screen — hand over', '', 'smresult', T, '&host&code=DEMO', []]
 ];
 
 const port = 9333;

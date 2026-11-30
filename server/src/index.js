@@ -4,8 +4,10 @@
 import { DurableObject } from 'cloudflare:workers';
 import E from '../../games/phao/engine.js';
 import makePoker from '../../games/poker/engine.js';
+import makeTala from '../../games/tala/engine.js';
+import makeSam from '../../games/sam/engine.js';
 import makeGames from '../../games/index.js';
-const G = makeGames(E, makePoker(E)); // the room's current game (Pháo Nổ or Poker); the lobby stays E's
+const G = makeGames(E, makePoker(E), makeTala(E), makeSam(E)); // the room's current game (Pháo Nổ or Poker); the lobby stays E's
 import { Club } from './club.js';
 export { Club };
 
@@ -205,6 +207,7 @@ export class Room extends DurableObject {
         case 'again': err = G.again(S); break;
         case 'game': err = G.setGame(S, arg); break;
         case 'pkopts': err = G.setPokerOpts(S, arg); break;
+        case 'gopts': err = G.setOpts(S, arg); break;
         case 'host': if (S.claims[arg]) S.host = arg; break;
         case 'free': if (S.phase === 'lobby') delete S.claims[arg]; break;
         case 'kick': err = G.kick(S, arg); break;

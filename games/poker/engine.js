@@ -19,6 +19,7 @@
     const newDeck = () => shuffle([].concat(...SUITS.split('').map(su => RANKS.split('').map(r => r + su))));
     const rv = c => RANKS.indexOf(c[0]) + 2;
     const byName = (s, n) => s.players.find(p => p.name === n);
+    const N = n => Number(n).toLocaleString('vi-VN');
     function log(s, m) { s.log.push(m); if (s.log.length > 60) s.log.shift(); }
     function ev(s, e) { e.seq = ++s.seq; s.events.push(e); if (s.events.length > 30) s.events.shift(); }
     const opts = s => Object.assign({}, DEFAULTS, s.pkOpts || {});
@@ -60,6 +61,27 @@
       return top;
     }
     const handName = cat => HAND_NAMES[cat];
+    // "Đôi K · Pair of kings": the class with its ranks, so two pairs (or two two-pairs) can be told apart
+    const RN = { 14: ['A', 'aces'], 13: ['K', 'kings'], 12: ['Q', 'queens'], 11: ['J', 'jacks'], 10: ['10', 'tens'], 9: ['9', 'nines'], 8: ['8', 'eights'], 7: ['7', 'sevens'], 6: ['6', 'sixes'], 5: ['5', 'fives'], 4: ['4', 'fours'], 3: ['3', 'threes'], 2: ['2', 'twos'] };
+    const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+    function describe(b) {
+      const v = b.five.map(rv), cnt = {}; v.forEach(x => { cnt[x] = (cnt[x] || 0) + 1; });
+      const g = Object.keys(cnt).map(Number).sort((a, c) => cnt[c] - cnt[a] || c - a), hi = Math.max(...v);
+      const top = b.cat === 4 || b.cat === 8 ? (v.indexOf(14) >= 0 && v.indexOf(5) >= 0 && v.indexOf(13) < 0 ? 5 : hi) : hi;
+      const n = HAND_NAMES[b.cat], r = x => RN[x] || [String(x), String(x)];
+      switch (b.cat) {
+        case 1: return [n[0] + ' ' + r(g[0])[0], 'Pair of ' + r(g[0])[1]];
+        case 2: return [n[0] + ' ' + r(g[0])[0] + '–' + r(g[1])[0], 'Two pair, ' + r(g[0])[1] + ' and ' + r(g[1])[1]];
+        case 3: return [n[0] + ' ' + r(g[0])[0], 'Three ' + r(g[0])[1]];
+        case 4: return [n[0] + ' ' + r(top)[0], 'Straight to the ' + r(top)[0]];
+        case 5: return [n[0] + ' ' + r(hi)[0], 'Flush, ' + r(hi)[0] + ' high'];
+        case 6: return [n[0] + ' ' + r(g[0])[0] + '–' + r(g[1])[0], cap(r(g[0])[1]) + ' full of ' + r(g[1])[1]];
+        case 7: return [n[0] + ' ' + r(g[0])[0], 'Four ' + r(g[0])[1]];
+        case 8: return [n[0] + ' ' + r(top)[0], 'Straight flush to the ' + r(top)[0]];
+        case 9: return n.slice();
+        default: return [n[0] + ' ' + r(hi)[0], r(hi)[0] + ' high'];
+      }
+    }
 
     /* ---------- table helpers ---------- */
     const seated = s => s.players.filter(p => p.alive);
@@ -89,13 +111,13 @@
       if (s.phase === 'play') return 'Game already running';
       const names = E.seatOrder(s);
       if (names.length < 2) return 'Need at least 2 players';
-      if (names.length > 9) return 'Poker seats 9 at most';
+      if (names.length > 8) return 'Poker seats 8 at most';
       const o = opts(s);
       s.game = (s.game || 0) + 1;
       s.phase = 'play'; s.winner = null; s.awards = null; s.log = []; s.events = []; s.stats = {};
       s.players = names.map(n => ({ name: n, chips: o.stack, alive: true, place: null, hole: [], bet: 0, total: 0, folded: false, allin: false, acted: false, raiseOk: true, last: null }));
       s.pk = { handNo: 0, dealer: rnd(names.length), sb: 10, bb: 20, level: 1, board: [], deck: [], toAct: -1, curBet: 0, minRaise: 20, deadline: null, runAt: null, nextAt: null, result: null, reveal: false, street: 'pre' };
-      log(s, '🃏 New game! ' + names.length + ' players, ' + o.stack + ' chips each');
+      log(s, '🃏 New game! ' + names.length + ' players, ' + N(o.stack) + ' chips each');
       dealHand(s, Date.now());
       return null;
     }
@@ -111,8 +133,8 @@
       if (live.length < 2) return finish(s);
       pk.handNo++;
       const every = SPEEDS[o.speed] || 0;
-      if (every && pk.handNo > 1 && (pk.handNo - 1) % every === 0) { pk.sb *= 2; pk.bb *= 2; pk.level++; log(s, '⏫ Blinds up: ' + pk.sb + ' / ' + pk.bb); ev(s, { type: 'blinds', sb: pk.sb, bb: pk.bb }); }
-      s.players.forEach(p => { p.hole = []; p.bet = 0; p.total = 0; p.folded = false; p.allin = false; p.acted = false; p.raiseOk = true; p.last = null; p.shown = null; });
+      if (every && pk.handNo > 1 && (pk.handNo - 1) % every === 0) { pk.sb *= 2; pk.bb *= 2; pk.level++; log(s, '⏫ Blinds up: ' + N(pk.sb) + ' / ' + N(pk.bb)); ev(s, { type: 'blinds', sb: pk.sb, bb: pk.bb }); }
+      s.players.forEach(p => { p.hole = []; p.bet = 0; p.total = 0; p.folded = false; p.allin = false; p.acted = false; p.raiseOk = true; p.last = null; p.shown = null; p.startChips = p.chips; });
       pk.dealer = s.players[pk.dealer] && s.players[pk.dealer].alive && pk.handNo === 1 ? pk.dealer : nextIdx(s, pk.dealer, q => q.alive);
       const heads = live.length === 2;
       pk.sbI = heads ? pk.dealer : nextIdx(s, pk.dealer, q => q.alive);
@@ -123,7 +145,7 @@
       put(s, bbP, pk.bb); bbP.last = { k: 'bb', a: bbP.bet };
       pk.curBet = Math.max(sbP.bet, bbP.bet, pk.bb); pk.minRaise = pk.bb;
       for (let r = 0; r < 2; r++) { let i = pk.dealer; for (let k = 0; k < live.length; k++) { i = nextIdx(s, i, q => q.alive); s.players[i].hole.push(pk.deck.pop()); } }
-      log(s, '🂠 Hand ' + pk.handNo + ' — ' + s.players[pk.dealer].name + ' deals. Blinds ' + pk.sb + ' / ' + pk.bb);
+      log(s, '🂠 Hand ' + pk.handNo + ' — ' + s.players[pk.dealer].name + ' deals. Blinds ' + N(pk.sb) + ' / ' + N(pk.bb));
       ev(s, { type: 'deal', hand: pk.handNo, dealer: s.players[pk.dealer].name, sb: sbP.name, bb: bbP.name });
       const first = nextIdx(s, pk.bbI, canAct);
       if (first < 0 || needsAction(s).length === 0) closeStreet(s, now);
@@ -156,7 +178,7 @@
         case 'call': {
           if (toCall <= 0) return 'Nothing to call — check';
           const a = put(s, p, toCall); p.last = { k: p.allin ? 'allin' : 'call', a: p.bet };
-          log(s, name + (p.allin ? ' calls all-in ' : ' calls ') + a); ev(s, { type: 'act', by: name, k: p.last.k, a: p.bet, add: a });
+          log(s, name + (p.allin ? ' calls all-in ' : ' calls ') + N(a)); ev(s, { type: 'act', by: name, k: p.last.k, a: p.bet, add: a });
           break;
         }
         case 'raise': case 'allin': {
@@ -165,7 +187,7 @@
           if (!(to > 0)) return 'How much?';
           if (to > max) return 'You only have ' + p.chips;
           if (to <= pk.curBet) { // all-in that does not even cover the bet = a call
-            if (to === max && toCall > 0) { const a = put(s, p, p.chips); p.last = { k: 'allin', a: p.bet }; log(s, name + ' calls all-in ' + a); ev(s, { type: 'act', by: name, k: 'allin', a: p.bet, add: a }); break; }
+            if (to === max && toCall > 0) { const a = put(s, p, p.chips); p.last = { k: 'allin', a: p.bet }; log(s, name + ' calls all-in ' + N(a)); ev(s, { type: 'act', by: name, k: 'allin', a: p.bet, add: a }); break; }
             return 'Raise to more than ' + pk.curBet;
           }
           if (!p.raiseOk) return 'You can only call or fold';
@@ -183,7 +205,7 @@
             q.acted = false;
           });
           p.last = { k: p.allin ? 'allin' : wasBet ? 'bet' : 'raise', a: p.bet };
-          log(s, name + (p.allin ? ' goes all-in for ' + p.bet : wasBet ? ' bets ' + p.bet : ' raises to ' + p.bet));
+          log(s, name + (p.allin ? ' goes all-in for ' + N(p.bet) : wasBet ? ' bets ' + N(p.bet) : ' raises to ' + N(p.bet)));
           ev(s, { type: 'act', by: name, k: p.last.k, a: p.bet, add: a });
           break;
         }
@@ -203,7 +225,7 @@
     }
     function closeStreet(s, now) {
       const pk = s.pk;
-      s.players.forEach(p => { p.bet = 0; p.acted = false; p.raiseOk = true; p.lastRaiseSeen = false; });
+      s.players.forEach(p => { p.bet = 0; p.acted = false; p.raiseOk = true; p.lastRaiseSeen = false; if (p.last && p.last.k !== 'fold' && p.last.k !== 'allin') p.last = null; });
       pk.curBet = 0; pk.minRaise = pk.bb;
       setTurn(s, -1, now);
       if (pk.street === 'river') return showdown(s, now);
@@ -230,14 +252,14 @@
       w.chips += amount;
       setTurn(s, -1, now);
       pk.result = { pots: [{ amount, winners: [w.name], cat: null }], uncontested: true };
-      log(s, '🏆 ' + w.name + ' wins ' + amount + ' (everyone else folded)');
+      log(s, '🏆 ' + w.name + ' wins ' + N(amount) + ' (everyone else folded)');
       ev(s, { type: 'win', winners: [w.name], amount, uncontested: true });
       endHand(s, now, NEXT_MS);
     }
     function showdown(s, now) {
       const pk = s.pk, live = s.players.filter(inHand);
       const ranks = {};
-      live.forEach(p => { const b = best(p.hole.concat(pk.board)); ranks[p.name] = b; p.shown = { cat: b.cat, five: b.five }; });
+      live.forEach(p => { const b = best(p.hole.concat(pk.board)); ranks[p.name] = b; p.shown = { cat: b.cat, five: b.five, desc: describe(b) }; });
       // side pots: one layer per all-in amount; folded chips stay in the layers they reached
       const levels = Array.from(new Set(live.map(p => p.total))).sort((a, b) => a - b);
       const pots = []; let prev = 0;
@@ -255,11 +277,11 @@
         const ws = order.filter(p => pt.elig.indexOf(p) >= 0 && ranks[p.name].score === top);
         const share = Math.floor(pt.amount / ws.length); let rest = pt.amount - share * ws.length;
         ws.forEach(p => { p.chips += share + (rest > 0 ? 1 : 0); rest--; });
-        return { amount: pt.amount, winners: ws.map(p => p.name), cat: ranks[ws[0].name].cat, five: ranks[ws[0].name].five, refund: pt.elig.length === 1 };
+        return { amount: pt.amount, winners: ws.map(p => p.name), cat: ranks[ws[0].name].cat, five: ranks[ws[0].name].five, desc: describe(ranks[ws[0].name]), refund: pt.elig.length === 1 };
       });
       pk.reveal = true;
       pk.result = { pots: out, showdown: true };
-      out.forEach(r => { if (!r.refund) log(s, '🏆 ' + r.winners.join(' & ') + ' win' + (r.winners.length > 1 ? '' : 's') + ' ' + r.amount + ' with ' + handName(r.cat)[0] + ' (' + handName(r.cat)[1] + ')'); });
+      out.forEach(r => { if (!r.refund) log(s, '🏆 ' + r.winners.join(' & ') + ' win' + (r.winners.length > 1 ? '' : 's') + ' ' + N(r.amount) + ' with ' + r.desc[0] + ' (' + r.desc[1] + ')'); else log(s, '↩️ ' + N(r.amount) + ' uncalled goes back to ' + r.winners[0]); });
       ev(s, { type: 'win', winners: Array.from(new Set([].concat(...out.filter(r => !r.refund).map(r => r.winners)))), amount: potTotal(s), showdown: true });
       endHand(s, now, SHOW_MS);
     }
@@ -268,7 +290,16 @@
       // out of chips: whoever started the hand with less finishes lower
       const busted = s.players.filter(p => p.alive && p.chips <= 0).sort((a, b) => a.total - b.total);
       let left = seated(s).length;
-      busted.forEach(p => { p.alive = false; p.place = left; log(s, '💸 ' + p.name + ' is out of chips — ' + ordinal(left)); ev(s, { type: 'bust', who: p.name, place: left }); left--; });
+      const st = pk.stats = pk.stats || { biggest: 0, biggestBy: null, busts: [] };
+      const main = pk.result && pk.result.pots.find(r => !r.refund);
+      if (main && main.amount > st.biggest) { st.biggest = main.amount; st.biggestBy = main.winners.join(' & '); }
+      busted.forEach(p => {
+        p.alive = false; p.place = left;
+        const by = pk.result.pots.filter(r => !r.refund && r.winners.indexOf(p.name) < 0).map(r => r.winners[0])[0] || null;
+        p.bustBy = by; st.busts.push({ who: p.name, by, place: left, hand: pk.handNo });
+        log(s, '💸 ' + p.name + ' is out of chips — ' + ordinal(left) + (by ? ' (knocked out by ' + by + ')' : ''));
+        ev(s, { type: 'bust', who: p.name, place: left, by }); left--;
+      });
       if (left <= 1) { pk.nextAt = now + wait; pk.final = true; return; }
       pk.nextAt = now + wait;
     }
@@ -288,7 +319,7 @@
       if (pk.nextAt && now >= pk.nextAt) { if (pk.final) finish(s); else dealHand(s, now); return true; }
       if (pk.runAt && now >= pk.runAt) {
         pk.runAt = null;
-        if (pk.street === 'river') showdown(s, now); else { dealStreet(s); pk.runAt = now + RUN_MS; }
+        if (pk.street === 'river') showdown(s, now); else { dealStreet(s); pk.runAt = now + (pk.street === 'turn' ? RUN_MS * 1.8 : RUN_MS); }
         return true;
       }
       if (pk.deadline && pk.toAct >= 0 && now >= pk.deadline) { // out of time: check if free, else fold
@@ -353,22 +384,23 @@
       return {
         gameId: 'poker', phase: s.phase, game: s.game, me: name || null, host: s.host && s.claims[s.host] ? s.host : (E.seatOrder(s)[0] || null),
         claims: Object.keys(s.claims), seats: E.seatOrder(s), opts: o,
-        players: s.players.map((p, i) => ({ name: p.name, chips: p.chips, bet: p.bet, total: p.total, alive: p.alive, place: p.place, folded: p.folded, allin: p.allin,
+        players: s.players.map((p, i) => ({ name: p.name, chips: p.chips, bet: p.bet, total: p.total, alive: p.alive, place: p.place, folded: p.folded, allin: p.allin && !pk.result,
+          net: pk.result && p.startChips != null ? p.chips - p.startChips : null, bustBy: p.bustBy || null,
           cards: p.hole.length, last: p.last, dealer: i === pk.dealer, sb: i === pk.sbI, bb: i === pk.bbI,
           hole: p.hole.length && (p === me || (showAll && inHand(p))) ? p.hole.slice() : null,
-          shown: showAll && p.shown ? { cat: p.shown.cat, name: handName(p.shown.cat), five: p.shown.five } : null })),
+          shown: showAll && p.shown ? { cat: p.shown.cat, name: p.shown.desc || handName(p.shown.cat), five: p.shown.five } : null })),
         handNo: pk.handNo || 0, level: pk.level || 1, blinds: { sb: pk.sb, bb: pk.bb }, street: pk.street, board: (pk.board || []).slice(),
-        pot: s.players.length ? potTotal(s) : 0, curBet: pk.curBet || 0,
+        pot: s.players.length && !pk.result ? potTotal(s) : 0, wonPot: pk.result ? potTotal(s) : 0, curBet: pk.curBet || 0, stats: pk.stats || null,
         turn: turnP ? turnP.name : null, ms: pk.deadline ? Math.max(0, pk.deadline - now) : null, total: o.turnSec * 1000,
         nextMs: pk.nextAt ? Math.max(0, pk.nextAt - now) : null, running: !!pk.runAt,
-        result: pk.result ? { pots: pk.result.pots.map(r => ({ amount: r.amount, winners: r.winners, cat: r.cat, name: r.cat == null ? null : handName(r.cat), five: r.five || null, refund: !!r.refund })), showdown: !!pk.result.showdown, uncontested: !!pk.result.uncontested } : null,
-        options, inGame: !!me, mine: me && me.hole.length ? (() => { const b = pk.board && pk.board.length >= 3 ? best(me.hole.concat(pk.board)) : null; return b ? { cat: b.cat, name: handName(b.cat), five: b.five } : null; })() : null,
+        result: pk.result ? { pots: pk.result.pots.map(r => ({ amount: r.amount, winners: r.winners, cat: r.cat, name: r.cat == null ? null : (r.desc || handName(r.cat)), five: r.five || null, refund: !!r.refund })), showdown: !!pk.result.showdown, uncontested: !!pk.result.uncontested } : null,
+        options, inGame: !!me, mine: me && me.hole.length ? (() => { const b = pk.board && pk.board.length >= 3 ? best(me.hole.concat(pk.board)) : null; return b ? { cat: b.cat, name: describe(b), five: b.five } : null; })() : null,
         log: s.log.slice(-30), events: s.events.slice(), winner: s.winner, awards: s.awards || null,
         hand: [], notices: []
       };
     }
 
-    return { DEFAULTS, SPEEDS, HAND_NAMES, start, again, act, tick, due, needed, botMove, kick, view, best, rank5, handName, newDeck, deal: dealHand };
+    return { DEFAULTS, SPEEDS, HAND_NAMES, describe, start, again, act, tick, due, needed, botMove, kick, view, best, rank5, handName, newDeck, deal: dealHand };
   }
 
   if (typeof module !== 'undefined' && module.exports) module.exports = make; else root.Poker = make(root.Engine);

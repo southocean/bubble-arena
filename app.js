@@ -403,13 +403,16 @@
   /* The games of Bubble Arena (Đấu Trường Bọt Game). Each room runs one; the lobby can switch. */
   const GAMES = {
     phao: { name: 'Pháo Nổ', icon: '🧨', players: '2–8', desc: 'Don’t draw the firecracker. Vietnamese Exploding-style party cards: Đéo! anything, steal, dodge, haunt as a ghost.', modes: 'phones · or big screen + phones' },
-    poker: { name: 'Poker', icon: '🃏', players: '2–8', desc: 'No-limit Texas Hold’em with Vietnamese table talk — Theo, Tố, Tất tay. Last one with chips wins.', modes: 'phones · or big screen + phones' }
+    poker: { name: 'Poker', icon: '<img class="gico" src="art/poker/ace-s.webp?v=1" alt="">', players: '2–8', desc: 'No-limit Texas Hold’em with Vietnamese table talk — Theo, Tố, Tất tay. Last one with chips wins.', modes: 'phones · or big screen + phones' },
+    tala: { name: 'Tá Lả · Phỏm', icon: '<img class="gico" src="art/poker/ace-h.webp?v=1" alt="">', players: '2–4', desc: 'Make phỏm — sets and runs. Eat the card thrown before you, draw, throw; lowest points after four rounds wins. Ù to win at once.', modes: 'phones · or big screen + phones' },
+    sam: { name: 'Sâm Lốc', icon: '<img class="gico" src="art/poker/ace-c.webp?v=1" alt="">', players: '2–5', desc: 'Shed your ten cards first: singles, pairs, sám, sảnh; tứ quý cuts the 2. Call “Sâm” if you dare.', modes: 'phones · or big screen + phones' }
   };
-  const SOON = [
-    { name: 'Tá Lả · Phỏm', icon: '🀄', players: '2–4', desc: 'Collect sets and runs, eat the discard, “Ù” to win.' },
-    { name: 'Sâm Lốc', icon: '🎴', players: '2–5', desc: 'Shed your ten cards first — and call “Sâm” if you dare.' }
-  ];
-  const gameOf = v => (v && v.gameId === 'poker' ? 'poker' : 'phao');
+  const SOON = [];
+  const gameOf = v => (v && GAMES[v.gameId] ? v.gameId : 'phao');
+  // the game modules with their own UI (Pháo's lives in this file); data-act prefixes route clicks to them
+  const MODS = () => ({ poker: window.PokerUI, tala: window.TalaUI, sam: window.SamUI });
+  const modOf = v => MODS()[gameOf(v)] || null;
+  const PREFIX = { pk: 'poker', tl: 'tala', sm: 'sam' };
   const brandHTML = v => { const g = GAMES[gameOf(v)]; return g.icon + ' ' + g.name; };
   // the game switcher in the lobby (any phone in the room, or the TV)
   function gamePickHTML(v, attr) {
@@ -430,7 +433,9 @@
     const last = lastRoom && typeof lastRoom === 'object' && Date.now() - lastRoom.t < 3 * 3600 * 1000 ? lastRoom.code : '';
     const art = {
       phao: '<div class="gc-art phao">' + C.art('bomb') + '</div>',
-      poker: '<div class="gc-art poker">' + ['As', 'Kh', 'Qd'].map((c, i) => '<span style="--i:' + i + '">' + PokerUI.card(c) + '</span>').join('') + '</div>'
+      poker: '<div class="gc-art poker"><img src="art/poker/cover.webp?v=1" alt=""></div>',
+      tala: '<div class="gc-art poker tala">' + ['7s', '7h', '7d'].map((c, i) => '<span style="--i:' + i + '">' + PokerUI.card(c) + '</span>').join('') + '</div>',
+      sam: '<div class="gc-art poker sam">' + ['2s', '2h', '2d'].map((c, i) => '<span style="--i:' + i + '">' + PokerUI.card(c) + '</span>').join('') + '</div>'
     };
     const gameCard = k => { const g = GAMES[k]; return '<article class="gcard">' + art[k] + '<div class="gc-body"><h3>' + g.icon + ' ' + g.name + '</h3>' +
       '<p class="gc-meta">' + g.players + ' players · ' + g.modes + '</p><p>' + g.desc + '</p>' +
@@ -460,7 +465,7 @@
     }
     function rules(k) {
       if (k === 'phao') { Tutorial.open({ mega: true, bua: true }); return; }
-      dlg.innerHTML = paint('<div class="modal-bg" data-land="bg"><div class="modal"><button class="icon-btn ar-x" data-land="close" aria-label="Close">' + icon('close') + '</button><h3>🃏 Poker — how to play</h3>' + PokerUI.rulesHTML() + '<button class="btn" data-land="create" data-game="poker">' + icon('play') + ' Play poker</button></div></div>');
+      dlg.innerHTML = paint('<div class="modal-bg" data-land="bg"><div class="modal"><button class="icon-btn ar-x" data-land="close" aria-label="Close">' + icon('close') + '</button><h3>' + GAMES[k].icon + ' ' + GAMES[k].name + ' — how to play</h3>' + MODS()[k].rulesHTML() + '<button class="btn" data-land="create" data-game="' + k + '">' + icon('play') + ' Play ' + GAMES[k].name + '</button></div></div>');
     }
     document.addEventListener('click', e => {
       const el = e.target.closest('[data-land]'); if (!el) return;
@@ -525,6 +530,7 @@
       if (kind === 'seat') { const p = String(arg).split('|'); link.send({ type: 'admin', kind: 'seat', arg: { name: p[0], d: +p[1] } }); return; }
       if (kind === 'pack') { const p = String(arg).split('|'); link.send({ type: 'admin', kind: 'pack', arg: { pack: p[0], on: p[1] === '1' } }); return; }
       if (kind === 'tutorial') { Tutorial.open(lastV && lastV.packs); return; }
+      if (kind === 'gopts') { const p = String(arg).split('|'); link.send({ type: 'admin', kind: 'gopts', arg: { [p[0]]: p[1] } }); return; }
       if (kind === 'pkopts') { const p = String(arg).split('|'); link.send({ type: 'admin', kind: 'pkopts', arg: { [p[0]]: p[1] } }); return; }
       if (['start', 'again', 'free', 'kick', 'abort', 'exp', 'seats-shuffle', 'game'].indexOf(kind) >= 0) {
         if (!link.send({ type: 'admin', kind, arg })) toast('Not connected — reconnecting…');
@@ -560,15 +566,15 @@
 
     function renderTV(v) {
       const joinUrl = baseUrl() + '?room=' + code;
-      let h = '<div class="tv-wrap phase-' + v.phase + '">' +
+      let h = '<div class="tv-wrap phase-' + v.phase + (modOf(v) ? ' mod-game' : '') + '">' +
         '<header class="tv-head"><div class="logo">' + brandHTML(v) + '</div>' +
         '<div class="room">Join: <b>' + esc(baseUrl().replace(/^https?:\/\//, '')) + '</b> · code <b class="code">' + code + '</b></div>' +
         (Sound.isOn() && !Sound.unlocked() ? '<button class="btn sound-btn" data-admin="sound" data-arg="unlock">' + icon('soundOn') + ' Click to enable sound</button>' : '<button class="icon-btn" data-admin="sound" title="Sound on/off">' + icon(Sound.isOn() ? 'soundOn' : 'soundOff') + '</button>') +
         '<div id="net" class="net"></div></header>';
 
-      const poker = gameOf(v) === 'poker';
+      const mod = modOf(v), poker = !!mod;
       if (v.phase === 'lobby') h += tvLobby(v, joinUrl);
-      else h += poker ? PokerUI.tvHTML(v) : tvGame(v);
+      else h += mod ? mod.tvHTML(v) : tvGame(v);
 
       h += '<div class="tv-controls">' +
         (v.phase === 'lobby' ? '<button class="btn" data-admin="start"' + (v.claims.length < 2 ? ' disabled' : '') + '>' + icon('play') + ' Start game</button>' +
@@ -594,7 +600,7 @@
       // or a screen joining mid-game would replay the last 30 events as if they just happened)
       if (!lastV) return;
       if (wantGame && v.phase === 'lobby' && GAMES[wantGame]) { if (gameOf(v) !== wantGame) link.send({ type: 'admin', kind: 'game', arg: wantGame }); wantGame = null; }
-      if (poker) { const evs = v.events || [], first = lastSeq === null; if (first) lastSeq = 0; PokerUI.tvEvents(evs, v, first); if (evs.length) lastSeq = evs[evs.length - 1].seq; return; }
+      if (poker) { const evs = v.events || [], first = lastSeq === null; if (first) lastSeq = 0; mod.tvEvents(evs, v, first, rerender); if (evs.length) lastSeq = evs[evs.length - 1].seq; return; }
       const evs = v.events || [];
       if (lastSeq === null) { lastSeq = evs.length ? evs[evs.length - 1].seq : 0; if (v.phase === 'play') { tableInit(evs, v); setTimeout(rerender, 0); } }
       curView = v;
@@ -609,13 +615,13 @@
       return '<main class="tv-lobby">' +
         '<div class="join"><div id="qr" class="qr"></div><div class="join-txt"><h2>Scan to join</h2>' +
         '<p><b>' + esc(joinUrl.replace(/^https?:\/\//, '')) + '</b></p>' +
-        '<p class="hint">2–8 players</p>' + (gameOf(v) === 'poker' ? '' : '<button class="btn big" data-admin="tutorial">' + icon('tutorial') + ' Tutorial</button>') + '</div></div>' +
+        '<p class="hint">2–8 players</p>' + (modOf(v) ? '' : '<button class="btn big" data-admin="tutorial">' + icon('tutorial') + ' Tutorial</button>') + '</div></div>' +
         '<div class="names">' + v.claims.map(n => {
           const live = on.indexOf(n) >= 0;
           return '<div class="name-tile taken">' + av(n, 'xl') + '<b>' + esc(n) + '</b><span>' + (n === v.host ? '' + icon('crown') + ' host · ' : '') + (live ? '✅ ready' : '📵 offline') + '</span>' +
             '<button class="mini" data-admin="free" data-arg="' + esc(n) + '" title="Free this seat" aria-label="Free this seat">' + XSVG + '</button></div>';
         }).join('') + (v.claims.length < 8 ? '<div class="name-tile"><span class="av xl join-ico">' + icon('join') + '</span><b>Join</b><span>on your phone</span></div>' : '') + '</div>' +
-        '<div class="lobby-info"><h2>Game</h2>' + gamePickHTML(v, 'data-admin') + (gameOf(v) === 'poker' ? '<h2>Table settings</h2>' + PokerUI.lobbyOptsHTML(v, 'data-admin') + seatsHTML(v, 'data-admin') + '<h2>How to play</h2>' + PokerUI.rulesHTML() + '</div></main>' :
+        '<div class="lobby-info"><h2>Game</h2>' + gamePickHTML(v, 'data-admin') + (modOf(v) ? '<h2>Table settings</h2>' + modOf(v).lobbyOptsHTML(v, 'data-admin') + seatsHTML(v, 'data-admin') + '<h2>How to play</h2>' + modOf(v).rulesHTML() + '</div></main>' :
         packsHTML(v, 'data-admin') + seatsHTML(v, 'data-admin') + '<h2>How to play</h2>' + rulesHTML() +
         (packList(v.packs).length ? '<h2>🆕 Pack cards in this game</h2><div class="ref-grid exp">' + C.reference(packList(v.packs)) + '</div>' : '') + '</div></main>');
     }
@@ -916,10 +922,10 @@
       }
       // a link that picked the game (?room=CODE&game=poker): switch the fresh room to it once
       if (wantGame && view.phase === 'lobby' && GAMES[wantGame]) { if (gameOf(view) !== wantGame) send({ type: 'admin', kind: 'game', arg: wantGame }); wantGame = null; history.replaceState(null, '', baseUrl() + '?room=' + code); }
-      if (gameOf(view) === 'poker' && view.phase !== 'lobby') {
+      if (modOf(view) && view.phase !== 'lobby') {
         const evs = view.events || [], first = lastEvent === null;
         if (first) lastEvent = evs.length ? evs[evs.length - 1].seq : 0;
-        PokerUI.onEvents(evs.filter(e => e.seq > lastEvent), view, pkCtx(), first);
+        modOf(view).onEvents(evs.filter(e => e.seq > lastEvent), view, pkCtx(), first);
         if (evs.length) lastEvent = Math.max(lastEvent, evs[evs.length - 1].seq);
         if (view.turn === view.me && view.options && (!prev || prev.turn !== view.me || prev.handNo !== view.handNo || prev.street !== view.street)) { buzz(200); sfx('yourturn', 0.6); }
         if (view.phase !== 'play' && ui && ui.kind !== 'room') ui = null;
@@ -1039,7 +1045,9 @@
       const el = e.target.closest('[data-act]');
       if (!el) return;
       const a = el.dataset.act;
-      if (a.indexOf('pk-') === 0) { PokerUI.onAct(a, el, pkCtx()); return; }
+      const pre = PREFIX[a.split('-')[0]];
+      if (pre && a.indexOf('-') > 0) { MODS()[pre].onAct(a, el, pkCtx()); return; }
+      if (a === 'gopts') { const p = el.dataset.arg.split('|'); send({ type: 'admin', kind: 'gopts', arg: { [p[0]]: p[1] } }); return; }
       if (a === 'game') { send({ type: 'admin', kind: 'game', arg: el.dataset.arg }); return; }
       if (a === 'pkopts') { const p = el.dataset.arg.split('|'); send({ type: 'admin', kind: 'pkopts', arg: { [p[0]]: p[1] } }); return; }
       if (a === 'claim') {
@@ -1330,7 +1338,7 @@
         '<button class="icon-btn" data-act="room" title="Room: share code, controls">' + icon('menu') + '</button><button class="icon-btn" data-act="sound" title="Sound">' + icon(Sound.isOn() ? 'soundOn' : 'soundOff') + '</button>' +
         '<span class="pill ' + (view.stale ? 'bad' : 'ok') + '">' + (me ? av(me, 'sm') + esc(me) : 'Spectator') + ' · ' + code + (view.stale ? ' · offline' : '') + '</span></span></header>' +
         '';
-      h += view.phase === 'lobby' ? phLobby() : gameOf(view) === 'poker' ? PokerUI.phone(view, pkCtx()) : phGame();
+      h += view.phase === 'lobby' ? phLobby() : modOf(view) ? modOf(view).phone(view, pkCtx()) : phGame();
       if (me) h += '<button class="react-fab' + (reactOpen ? ' on' : '') + '" data-act="react-open" title="React"><img src="art/emoji/laugh.webp?v=2" alt=""></button>' +
         (reactOpen ? '<div class="react-tray">' + Object.keys(REACT).map(k => '<button data-act="react" data-e="' + k + '"><img src="art/emoji/' + k + '.webp?v=2" alt=""></button>').join('') + '</div>' : '');
       h += '</div>';
@@ -1342,11 +1350,15 @@
       if (inp2) { inp2.oninput = () => { const g = document.getElementById('sugg'); if (g) g.innerHTML = suggHTML(inp2.value); }; }
       $modal.innerHTML = paint((view.phase === 'play' && me && (view.away || []).indexOf(me) >= 0)
         ? '<div class="away-ov" data-act="back"><div class="away-in"><div class="away-bot">' + icon('bot') + '</div><h2>You’re away</h2><p>A bot is playing for you.</p><button class="btn big away-back" data-act="back">' + icon('play') + ' I’m back</button></div></div>'
-        : (ui && ui.kind === 'room') || gameOf(view) !== 'poker' || view.phase === 'lobby' ? modalHTML() : PokerUI.phoneModal(view, pkCtx()));
+        : (ui && ui.kind === 'room') || !modOf(view) || view.phase === 'lobby' ? modalHTML() : modOf(view).phoneModal(view, pkCtx()));
       const q = document.getElementById('pqr');
       if (q && window.QRCode) new QRCode(q, { text: baseUrl() + '?room=' + code, width: 120, height: 120, colorDark: '#2b0a0f', colorLight: '#fff8e7' });
       document.body.classList.toggle('myturn', view.phase === 'play' && view.turn === me && !!me);
-      document.body.classList.toggle('pk-on', gameOf(view) === 'poker' && view.phase !== 'lobby');
+      document.body.classList.toggle('pk-on', !!modOf(view) && view.phase !== 'lobby');
+      document.body.classList.toggle('modal-open', !!$modal.firstElementChild); // the emoji button never floats over a dialog
+      // poker: the emoji button floats just above the action panel (thumb reach), and rises with it when the raise sheet opens
+      const pkAct = document.querySelector('.pk-act');
+      if (pkAct) document.body.style.setProperty('--pk-act-h', Math.max(0, Math.round(innerHeight - pkAct.getBoundingClientRect().top - 8)) + 'px');
       // the big screen shows your hand face-down with the cards you lift raised, like at a real table
       if (view.phase === 'play' && view.turn === me && me && link && gameOf(view) === 'phao') {
         const idx = sortedHand().map((c, i) => sel.has(c.id) ? i : -1).filter(i => i >= 0), k = view.game + ':' + idx.join(',');
@@ -1388,9 +1400,9 @@
           : '<p class="waiting-host">' + icon('timer') + ' Waiting for ' + icon('crown') + ' <b>' + esc(view.host || '?') + '</b> to start…</p>') +
           '<button class="btn ghost" data-act="release">Not me — pick again</button>';
       }
-      if (gameOf(view) === 'poker') {
-        h += '<h3 class="sec">Table settings</h3>' + PokerUI.lobbyOptsHTML(view, 'data-act') + seatsHTML(view, 'data-act');
-        h += '<h3 class="sec">How to play</h3>' + PokerUI.rulesHTML();
+      if (modOf(view)) {
+        h += '<h3 class="sec">Table settings</h3>' + modOf(view).lobbyOptsHTML(view, 'data-act') + seatsHTML(view, 'data-act');
+        h += '<h3 class="sec">How to play</h3>' + modOf(view).rulesHTML();
         return h + '</section>';
       }
       h += packsHTML(view, 'data-act') + seatsHTML(view, 'data-act');
@@ -1620,10 +1632,10 @@
     // DEMO room only (demo.js): hand yourself cards, rig the deck, jump the turn, sit in another seat
     function cheatsHTML() {
       const v = view, d = v.demo, play = v.phase === 'play', mode = (ui && ui.cheat) || 'give';
-      if (gameOf(v) === 'poker') {
+      if (modOf(v)) {
         const seatP = (play ? v.players.map(p => p.name) : v.claims).filter(n => n !== v.me);
         return '<h4>🛠 Cheats <small>demo room only</small></h4><div class="cheats">' +
-          (play ? '<div class="ch-row"><span>Deal me</span>' + [['AA', 'A♠ A♥'], ['KK', 'K♠ K♦'], ['AKs', 'A♥ K♥'], ['72', '7♣ 2♦']].map(x => '<button class="btn sm ghost" data-act="cheat" data-k="pkhand" data-arg="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' +
+          (play && gameOf(v) === 'poker' ? '<div class="ch-row"><span>Deal me</span>' + [['AA', 'A♠ A♥'], ['KK', 'K♠ K♦'], ['AKs', 'A♥ K♥'], ['72', '7♣ 2♦']].map(x => '<button class="btn sm ghost" data-act="cheat" data-k="pkhand" data-arg="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' +
             '<div class="ch-row"><button class="btn sm ghost" data-act="cheat" data-k="pkchips">+1.000 chips</button><button class="btn sm ghost" data-act="cheat" data-k="pkpeek">See everyone’s cards</button></div>' : '') +
           '<div class="ch-row"><span>Bots</span>' + ['fast', 'normal', 'slow'].map(k => '<button class="btn sm' + (d.speed === k ? '' : ' ghost') + '" data-act="cheat" data-k="speed" data-arg="' + k + '">' + k + '</button>').join('') +
           '<button class="btn sm' + (d.paused ? '' : ' ghost') + '" data-act="cheat" data-k="pause">' + (d.paused ? '▶ resume' : '⏸ pause') + '</button></div>' +

@@ -45,7 +45,7 @@
   // Bots: a little livelier than the server's away-bot (which only draws), so there is something to watch.
   function botTurn(r, n) {
     const S = r.S, p = P(S, n), now = Date.now();
-    if (G.id(S) === 'poker') { const m = G.botMove(S, n); if (m && G.act(S, n, m, now)) G.act(S, n, { type: 'fold' }, now); return true; }
+    if (G.id(S) !== 'phao') { const m = G.botMove(S, n); if (m && G.act(S, n, m, now)) G.act(S, n, { type: 'fold' }, now); return true; }
     const key = S.turnNo + ':' + n, plays = r.botPlays[key] || 0;
     if (!S.prompt && plays < 2 && Math.random() < 0.55) {
       r.botPlays[key] = plays + 1;
@@ -146,6 +146,7 @@
         case 'again': err = G.again(S); break;
         case 'game': err = G.setGame(S, a); break;
         case 'pkopts': err = G.setPokerOpts(S, a); break;
+        case 'gopts': err = G.setOpts(S, a); break;
         case 'host': if (S.claims[a]) S.host = a; break;
         case 'free': if (S.phase === 'lobby') delete S.claims[a]; break;
         case 'kick': err = G.kick(S, a); break;
