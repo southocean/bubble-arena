@@ -1207,3 +1207,24 @@ body.phone-body .react-fab { z-index: 45; }
 .tpg.under { margin-right: calc(var(--cw) * .55); }
 .pt-nopes.tucked { left: calc(100% - 22px); top: -6%; }
 .pt-nres { left: 38px; }
+/* Round 13: the label on tucked Đéo! reads like the main stamp — near-horizontal, across the Đéo! pile, under the play */
+.tp-nopes.tucked { left: calc(100% - var(--cw) * .38); }
+.tpg.under { margin-right: calc(var(--cw) * .7); }
+.tp-nres { left: calc(var(--cw) * .58); top: 44%; transform: translate(-50%, -50%) rotate(-12deg); font-size: 1.05em; padding: .2em .55em; border-radius: 8px; border-width: 3px; letter-spacing: .04em; }
+@keyframes nresIn { from { transform: translate(-50%, -50%) rotate(-12deg) scale(2); opacity: 0; } }
+.pt-nopes.tucked { left: calc(100% - 16px); }
+.pt-g.under { margin-right: 30px; }
+.pt-nres { left: 28px; transform: translate(-50%, -50%) rotate(-12deg); font-size: .62em; }
+
+/* ---------- Round 13: sweep — each card flies to the discard pile on its own, oldest first ---------- */
+.sweep-layer { position: fixed; inset: 0; pointer-events: none; z-index: 30; }
+.flight { position: fixed; z-index: var(--z); transform: translate(-50%, -50%); animation: flyToPile 520ms cubic-bezier(.45, 0, .3, 1) both; animation-delay: var(--d); }
+.flight .card { --w: var(--w); box-shadow: 0 8px 18px rgba(0, 0, 0, .5); }
+@keyframes flyToPile {
+  0% { transform: translate(-50%, -50%) rotate(0deg) scale(1); }
+  45% { transform: translate(calc(-50% + var(--dx) * .5), calc(-50% + var(--dy) * .5 - 6vh)) rotate(10deg) scale(calc((1 + var(--k)) / 2 + .08)); }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(0deg) scale(var(--k)); }
+}
+.tp-sweep { display: none; }
+@media (prefers-reduced-motion: reduce) { .flight { animation-duration: 1ms; } }
+.flight .card { --w: var(--fw); width: var(--fw); }

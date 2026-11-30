@@ -578,6 +578,8 @@
         const left = {};
         tbl.groups.concat(tbl.sweep ? tbl.sweep.groups : []).forEach(g => { g.cards.forEach(c => { left[c] = (left[c] || 0) + 1; }); if (g.nopes.length) left.nope = (left.nope || 0) + g.nopes.length; });
         for (let i = v.discard.length - 1; i >= 0; i--) { const c = v.discard[i]; if (left[c]) left[c]--; else { top = c; break; } }
+        const sw = tbl.sweep;
+        if (sw && sw.flights) { const el = now() - sw.t, landed = sw.flights.filter(f => el >= f.d + SWEEP_FLY); if (landed.length) top = landed[landed.length - 1].t; }
       } else top = v.discard[v.discard.length - 1];
       let center = '';
       if (v.phase === 'over') {
@@ -640,16 +642,33 @@
       // an instant card's play event can come right after the turn change in the same update, so the cut is taken once the update is in
       setTimeout(() => tableSweepAt(lastSeq), 0);
     }
+    const SWEEP_STEP = 260, SWEEP_FLY = 520; // ms between cards leaving the table, and each card's flight to the discard pile
     function tableSweepAt(seq) {
       const last = tbl.groups.reduce((m, g) => Math.max(m, g.t, g.res ? g.res.t : 0, ...g.nopes.map(n => n.t)), 0), wait = Math.max(0, last + 1600 - now());
       setTimeout(() => {
         const out = tbl.groups.filter(g => g.seq <= seq);
         if (!out.length) return;
         if (out.some(g => !g.res)) { setTimeout(() => tableSweepAt(seq), 300); return; } // a Đéo! window is still open: let it settle (and show) first
+        // measure where each card lies now and where the discard pile is, then let them go one by one, oldest first
+        const pile = document.querySelector('.discard-pile .card, .discard-pile .empty-pile'), pr = pile && pile.getBoundingClientRect();
+        const cards = [];
+        out.forEach(g => {
+          const el = document.querySelector('[data-g="' + g.seq + '"]');
+          const base = el ? Array.from(el.querySelectorAll('.tpg-cards > .tp .tp-f .card')) : [];
+          g.cards.forEach((c, k) => cards.push({ t: c, seq: g.seq + k / 100, el: base[k] }));
+          g.nopes.forEach(n => { const ne = document.querySelector('[data-n="' + n.seq + '"] .card'); cards.push({ t: 'nope', seq: n.seq, el: ne }); });
+        });
+        cards.sort((a, b) => a.seq - b.seq);
+        const flights = cards.map((c, i) => {
+          const r = c.el ? c.el.getBoundingClientRect() : pr, w = c.el ? c.el.offsetWidth : 100;
+          return { t: c.t, x: r.left + r.width / 2, y: r.top + r.height / 2, w, dx: pr ? pr.left + pr.width / 2 - (r.left + r.width / 2) : 0, dy: pr ? pr.top + pr.height / 2 - (r.top + r.height / 2) : 0,
+            k: pr && w ? pr.width / w : 0.8, d: i * SWEEP_STEP };
+        });
         tbl.groups = tbl.groups.filter(g => g.seq > seq);
-        tbl.sweep = { groups: out, t: now() };
+        const sw = tbl.sweep = { groups: out, flights, t: now() };
         rerender();
-        setTimeout(() => { if (tbl.sweep && tbl.sweep.groups === out) { tbl.sweep = null; if (!tbl.groups.length) tbl.base = null; rerender(); } }, 650 + out.length * 140);
+        flights.forEach(f => setTimeout(() => { if (tbl.sweep === sw) { sfx('blip', 0.35); rerender(); } }, f.d + SWEEP_FLY));
+        setTimeout(() => { if (tbl.sweep === sw) { tbl.sweep = null; if (!tbl.groups.length) tbl.base = null; rerender(); } }, (flights.length - 1) * SWEEP_STEP + SWEEP_FLY + 450);
       }, wait);
     }
     function tableInit(evs, v) { // joining mid-turn: lay down what was played since the turn began, no animation
@@ -707,8 +726,12 @@
           (g.nopes.length ? ' <span class="tp-nb">✋' + g.nopes.map(n => esc(n.by)).join(' ✋') + '</span>' : '') + '</div></div>';
       };
       const sw = tbl.sweep;
+      const flying = sw && sw.flights ? '<div class="sweep-layer">' + sw.flights.map((f, i) => {
+        const left = f.d + SWEEP_FLY - (t - sw.t);
+        return left < -200 ? '' : '<div class="flight" style="left:' + f.x + 'px;top:' + f.y + 'px;--fw:' + f.w + 'px;--dx:' + f.dx + 'px;--dy:' + f.dy + 'px;--k:' + f.k + ';--d:' + (f.d - (t - sw.t)) + 'ms;--z:' + (i + 1) + '">' + C.card(f.t, { noDesc: true }) + '</div>';
+      }).join('') + '</div>' : '';
       if (!tbl.groups.length && !sw) return '<div class="tv-played empty"></div>';
-      return '<div class="tv-played">' + (sw ? '<div class="tp-sweep" style="--d:' + (sw.t - t) + 'ms">' + sw.groups.map((g, i) => groupHTML(g, i, true)).join('') + '</div>' : '') +
+      return '<div class="tv-played">' + flying +
         tbl.groups.map((g, i) => groupHTML(g, i, false)).join('') + '</div>';
     }
 
