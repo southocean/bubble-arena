@@ -101,7 +101,7 @@
   function showSplash(kind, o, dur) {
     const el = document.createElement('div');
     el.className = 'pk-splash ' + kind + ' ' + (o.size || 'mid') + (o.tv ? ' tv' : '');
-    el.innerHTML = '<img src="' + ART + (kind === 'allin' ? 'allin' : kind === 'bust' ? 'bust' : 'win') + '.webp' + AV + '" alt=""><div class="sp-cap"><b>' + o.title + '</b>' + (o.sub ? '<span>' + o.sub + '</span>' : '') + '</div>';
+    el.innerHTML = '<img src="' + (o.img || ART + (kind === 'allin' ? 'allin' : kind === 'bust' ? 'bust' : 'win') + '.webp' + AV) + '" alt=""><div class="sp-cap"><b>' + o.title + '</b>' + (o.sub ? '<span>' + o.sub + '</span>' : '') + '</div>';
     document.body.appendChild(el);
     setTimeout(() => el.remove(), dur);
   }

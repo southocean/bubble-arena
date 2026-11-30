@@ -442,8 +442,8 @@
     const art = {
       phao: '<div class="gc-art phao">' + C.art('bomb') + '</div>',
       poker: '<div class="gc-art poker"><img src="art/poker/cover.webp?v=1" alt=""></div>',
-      tala: '<div class="gc-art poker tala">' + ['7s', '7h', '7d'].map((c, i) => '<span style="--i:' + i + '">' + PokerUI.card(c) + '</span>').join('') + '</div>',
-      sam: '<div class="gc-art poker sam">' + ['2s', '2h', '2d'].map((c, i) => '<span style="--i:' + i + '">' + PokerUI.card(c) + '</span>').join('') + '</div>'
+      tala: '<div class="gc-art poker tala"><img src="art/tala/cover.webp?v=1" alt=""></div>',
+      sam: '<div class="gc-art poker sam"><img src="art/sam/cover.webp?v=1" alt=""></div>'
     };
     const gameCard = k => { const g = GAMES[k]; return '<article class="gcard">' + art[k] + '<div class="gc-body"><h3>' + g.icon + ' ' + g.name + '</h3>' +
       '<p class="gc-meta">' + g.players + ' players · ' + g.modes + '</p><p>' + g.desc + '</p>' +

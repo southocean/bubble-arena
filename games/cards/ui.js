@@ -14,7 +14,16 @@
   const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '±') + fmt(Math.abs(n));
   const lab = c => (c[0] === 'T' ? '10' : c[0]) + { s: '♠', h: '♥', d: '♦', c: '♣' }[c[1]];
   const PLACE = ['Nhất', 'Nhì', 'Ba', 'Bét', 'Bét'];
-  function splash(kind, title, sub, tv, size) { PK().splash(kind, { title, sub, tv, size: size || 'big' }); }
+  function splash(kind, title, sub, tv, size, img) { PK().splash(kind, { title, sub, tv, size: size || 'big', img: img ? 'art/' + img + '.webp?v=1' : null }); }
+  // a painted sticker pops up by a seat (móm, gửi, báo 1, cóng)
+  function stickerAt(name, img, delay) {
+    setTimeout(() => {
+      const r = rectOf(name); if (!r) return;
+      const d = document.createElement('div'); d.className = 'ct-sticker'; d.innerHTML = '<img src="art/' + img + '.webp?v=1" alt="">';
+      d.style.left = (r.left + r.width / 2) + 'px'; d.style.top = (r.top + r.height / 2) + 'px';
+      document.body.appendChild(d); setTimeout(() => d.remove(), 2200);
+    }, delay || 0);
+  }
   const lastSeen = {};
 
   /* ---------------- motion: cards slide between renders ---------------- */
@@ -217,7 +226,7 @@
       '<button class="btn' + (tl.sel ? '' : ' ghost') + '" data-act="tl-throw"' + (tl.sel ? '' : ' disabled') + '>Đánh' + (tl.sel ? ' ' + lab(tl.sel) : '') + '</button></div></div>';
   }
   function tlGuide() {
-    return '<div class="pk-rules"><p><b>Tá Lả · Phỏm.</b> Mỗi người 9 lá, người đi đầu 10 lá và đánh trước. Đến lượt: <b>ăn</b> lá người bên trái vừa đánh (chỉ khi lá đó tạo được phỏm với bài trên tay) hoặc <b>bốc</b>, rồi <b>đánh</b> một lá xuống chồng bài của mình.</p>' +
+    return '<div class="pk-rules"><img class="rules-cover" src="art/tala/cover.webp?v=1" alt=""><p><b>Tá Lả · Phỏm.</b> Mỗi người 9 lá, người đi đầu 10 lá và đánh trước. Đến lượt: <b>ăn</b> lá người bên trái vừa đánh (chỉ khi lá đó tạo được phỏm với bài trên tay) hoặc <b>bốc</b>, rồi <b>đánh</b> một lá xuống chồng bài của mình.</p>' +
       '<p><b>Phỏm</b>: 3 lá trở lên cùng số (' + ['7s', '7h', '7d'].map(c => card(c, { cls: 'xs' })).join('') + ') hoặc 3 lá liên tiếp cùng chất (' + ['4h', '5h', '6h'].map(c => card(c, { cls: 'xs' })).join('') + '; A là 1, không có Q-K-A). Hai lá ăn không được nằm chung một phỏm.</p>' +
       '<p><b>Chuyển bài</b>: khi bị ăn, lá đánh gần nhất của người ăn chuyển sang chồng của người bị ăn, để chồng bài của ai cũng đủ số lá đã đánh. Người ăn được đánh thêm một lượt cuối.</p>' +
       '<p>Mỗi người đánh 4 lá. Đến lượt đánh lá thứ 4: <b>hạ</b> phỏm (chọn cách hạ, ví dụ 7-8-9 hay 8-9-10 từ 7-8-9-10), <b>gửi</b> lá lẻ vào phỏm đã hạ trên bàn, rồi đánh. Ít điểm nhất về nhất (A=1 … K=13). <b>Móm</b> (không có phỏm) về bét. <b>Ù</b>: cả bài đều là phỏm, thắng ngay.</p>' +
@@ -237,13 +246,13 @@
       else if (e.type === 'eat') {
         if (!quiet || mine || e.from === me) A.sfx(e.chot ? 'attack' : 'steal', 0.6);
         setTimeout(() => pay(e.from, e.by, e.pay, e.chot), later + 350);
-        if (e.chot) splash('allin', 'Ăn chốt!', esc(e.from === me ? 'Bạn' : e.from) + ' −' + e.pay, tvMode, 'big');
+        if (e.chot) splash('allin', 'Ăn chốt!', esc(e.from === me ? 'Bạn' : e.from) + ' −' + e.pay, tvMode, 'big', 'tala/chot');
       }
       else if (e.type === 'shift') floatAt(e.to, 'chuyển', 'note', later + 200);
-      else if (e.type === 'ha') { if (!quiet || mine) A.sfx(e.mom ? 'miss' : 'give', 0.5); floatAt(e.by, e.mom ? 'Móm' : 'Hạ', e.mom ? 'down' : 'note', later + 300); }
-      else if (e.type === 'gui') { if (!quiet || mine) A.sfx('give', 0.4); }
-      else if (e.type === 'u' && e.den === me) { A.sfx('explode', 0.6); splash('bust', 'Đền làng!', '−' + e.gain, tvMode, 'big'); if (ctx && ctx.buzz) ctx.buzz([300, 100, 300]); }
-      else if (e.type === 'u') { A.sfx('win', 1); splash('win', esc(e.who === me ? 'Bạn' : e.who) + ' Ù!', '+' + e.gain + (e.den ? ' · ' + esc(e.den) + ' đền' : ''), tvMode, 'big'); if (ctx && ctx.buzz) ctx.buzz([200, 80, 200, 80, 400]); }
+      else if (e.type === 'ha') { if (!quiet || mine) A.sfx(e.mom ? 'miss' : 'give', 0.5); floatAt(e.by, e.mom ? 'Móm' : 'Hạ', e.mom ? 'down' : 'note', later + 300); if (e.mom) stickerAt(e.by, 'tala/mom', later + 200); }
+      else if (e.type === 'gui') { if (!quiet || mine) A.sfx('give', 0.4); stickerAt(e.by, 'tala/gui', later); }
+      else if (e.type === 'u' && e.den === me) { A.sfx('explode', 0.6); splash('bust', 'Đền làng!', '−' + e.gain, tvMode, 'big', 'tala/mom'); if (ctx && ctx.buzz) ctx.buzz([300, 100, 300]); }
+      else if (e.type === 'u') { A.sfx('win', 1); splash('win', esc(e.who === me ? 'Bạn' : e.who) + ' Ù!', '+' + e.gain + (e.den ? ' · ' + esc(e.den) + ' đền' : ''), tvMode, 'big', 'tala/u'); if (ctx && ctx.buzz) ctx.buzz([200, 80, 200, 80, 400]); }
       else if (e.type === 'show') { A.sfx('win', e.winner === me ? 0.8 : 0.45); splash('win', (e.winner === me ? 'Bạn' : esc(e.winner)) + ' về nhất', '', tvMode, e.winner === me || tvMode ? 'big' : 'mid'); }
       else if (e.type === 'ucan' && e.who === me) { if (ctx && ctx.buzz) ctx.buzz([100, 50, 100]); }
       else if (e.type === 'gameover') A.sfx('win', 0.9);
@@ -352,7 +361,7 @@
       '<button class="btn' + (chk.ok ? ' pk-check' : ' ghost') + '" data-act="sm-play"' + (chk.ok ? '' : ' disabled') + '>Đánh</button></div></div>';
   }
   function smGuide() {
-    return '<div class="pk-rules"><p><b>Sâm Lốc.</b> Mỗi người 10 lá. Thứ tự: 3 &lt; 4 &lt; … &lt; K &lt; A &lt; <b>2 (heo)</b>; không tính chất. Đánh theo vòng ngược chiều kim đồng hồ. Ai đánh hết bài trước thì thắng.</p>' +
+    return '<div class="pk-rules"><img class="rules-cover" src="art/sam/cover.webp?v=1" alt=""><p><b>Sâm Lốc.</b> Mỗi người 10 lá. Thứ tự: 3 &lt; 4 &lt; … &lt; K &lt; A &lt; <b>2 (heo)</b>; không tính chất. Đánh theo vòng ngược chiều kim đồng hồ. Ai đánh hết bài trước thì thắng.</p>' +
       '<p>Bộ: rác (lẻ), <b>đôi</b>, <b>sám</b>, <b>tứ quý</b>, <b>sảnh</b> từ 3 lá (' + ['5s', '6h', '7d'].map(c => card(c, { cls: 'xs' })).join('') + '); heo chỉ đứng đầu sảnh: A-2-3, 2-3-4…, không có K-A-2. Chặn bằng bộ cùng loại, cùng số lá, lớn hơn. <b>Bỏ lượt</b> là ra khỏi vòng đó; khi mọi người bỏ, người đánh cuối đi tiếp bất kỳ bộ nào.</p>' +
       '<p><b>Tứ quý chặt heo</b>: chủ heo trả 5. <b>Chặt chồng</b>: tứ quý lớn hơn chặt lại, người chặt trước trả gấp đôi.</p>' +
       '<p><b>Báo 1</b>: khi người sau còn một lá, đánh lẻ thì phải đánh lá cao nhất. Đánh lá nhỏ mà họ về: <b>đền</b> cho cả làng.</p>' +
@@ -372,13 +381,13 @@
       else if (e.type === 'pass') { if (!quiet || mine) A.sfx('miss', 0.3); floatAt(e.by, 'Bỏ', 'note'); }
       else if (e.type === 'trick') { if (!quiet || mine) A.sfx('give', 0.4); }
       else if (e.type === 'den') { if (e.by === me) A.sfx('miss', 0.6); floatAt(e.by, 'Không chặn', 'down'); }
-      else if (e.type === 'chop') { A.sfx(e.stack ? 'megaBoom' : 'explode', 0.6); splash('allin', e.stack ? 'Chặt chồng!' : 'Chặt heo!', esc(e.victim === me ? 'Bạn' : e.victim) + ' −' + e.pay, tvMode, 'big'); setTimeout(() => pay(e.victim, e.by, e.pay, true), 500); if (ctx && ctx.buzz && (e.victim === me || e.by === me)) ctx.buzz([200, 80, 200]); }
-      else if (e.type === 'one') { A.sfx('fuse', 0.4); floatAt(e.who, 'Báo 1!', 'down big'); }
-      else if (e.type === 'sam') { A.sfx('megaPlaced', 0.6); splash('allin', esc(e.who) + ' báo Sâm!', '', tvMode, 'big'); }
-      else if (e.type === 'samwin') { A.sfx('win', 1); splash('win', esc(e.who) + ' ăn Sâm!', '+' + e.gain, tvMode, 'big'); }
+      else if (e.type === 'chop') { A.sfx(e.stack ? 'megaBoom' : 'explode', 0.6); splash('allin', e.stack ? 'Chặt chồng!' : 'Chặt heo!', esc(e.victim === me ? 'Bạn' : e.victim) + ' −' + e.pay, tvMode, 'big', 'sam/chat-heo'); setTimeout(() => pay(e.victim, e.by, e.pay, true), 500); if (ctx && ctx.buzz && (e.victim === me || e.by === me)) ctx.buzz([200, 80, 200]); }
+      else if (e.type === 'one') { A.sfx('fuse', 0.4); stickerAt(e.who, 'sam/bao-1'); }
+      else if (e.type === 'sam') { A.sfx('megaPlaced', 0.6); splash('allin', esc(e.who) + ' báo Sâm!', '', tvMode, 'big', 'sam/bao-sam'); }
+      else if (e.type === 'samwin') { A.sfx('win', 1); splash('win', esc(e.who) + ' ăn Sâm!', '+' + e.gain, tvMode, 'big', 'sam/bao-sam'); }
       else if (e.type === 'samfail') { A.sfx('explode', 0.6); splash('bust', 'Chặn Sâm!', esc(e.by) + ' · ' + esc(e.who) + ' −' + e.pay, tvMode, 'big'); }
-      else if (e.type === 'toitrang') { A.sfx('win', 1); splash('win', esc(e.who) + ' tới trắng!', esc(e.why) + ' +' + e.gain, tvMode, 'big'); }
-      else if (e.type === 'win') { A.sfx(e.who === me ? 'win' : 'give', e.who === me ? 0.8 : 0.4); splash('win', (e.who === me ? 'Bạn' : esc(e.who)) + ' về nhất', '+' + e.gain, tvMode, e.who === me || tvMode ? 'big' : 'mid'); }
+      else if (e.type === 'toitrang') { A.sfx('win', 1); splash('win', esc(e.who) + ' tới trắng!', esc(e.why) + ' +' + e.gain, tvMode, 'big', 'sam/toi-trang'); }
+      else if (e.type === 'win') { A.sfx(e.who === me ? 'win' : 'give', e.who === me ? 0.8 : 0.4); splash('win', (e.who === me ? 'Bạn' : esc(e.who)) + ' về nhất', '+' + e.gain, tvMode, e.who === me || tvMode ? 'big' : 'mid'); (v.result && v.result.rows || []).forEach((r, i) => { if (r.cong) stickerAt(r.name, 'sam/cong', 900 + i * 300); }); }
       else if (e.type === 'samask' && !tvMode && ctx && ctx.buzz) ctx.buzz([60, 40, 60]);
       else if (e.type === 'gameover') A.sfx('win', 0.9);
     });
