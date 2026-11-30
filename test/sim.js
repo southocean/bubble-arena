@@ -232,3 +232,40 @@ console.log('OK first draw is fair for 2–6 players, base and expansion');
   if (!nv.blind || nv.hand.some(c => c.t !== 'hidden')) throw 'blindfolded hand should be hidden';
   console.log('OK Bùa Chú: charm holds & backfires, Pháo Lên Nóc, Chỉ Điểm, Bịt Mắt; ghost powers are secret and once each');
 })();
+
+// Away-bot: games played only by botMove always finish; a 1-card steal needs no lift; picker gets a fresh clock.
+{
+  const assert = require('assert');
+  const E2 = require('../engine.js');
+  for (let g = 0; g < 400; g++) {
+    const s = E2.newRoom(); const n = 2 + (g % 7);
+    for (let i = 0; i < n; i++) E2.claim(s, 'c' + i, 'P' + i);
+    E2.setPack(s, 'bua', g % 2 === 0); E2.setExpansion(s, g % 3 !== 0);
+    E2.start(s);
+    let t = 0;
+    for (let step = 0; step < 5000 && s.phase === 'play'; step++) {
+      t += 500;
+      E2.tick(s, t);
+      const need = E2.needed(s);
+      if (!need.length) { t += 4000; continue; }
+      const m = E2.botMove(s, need[0]);
+      if (!m) { t += 31000; continue; }
+      const err = E2.act(s, need[0], m, t);
+      if (err && m.type !== 'draw') E2.act(s, need[0], { type: 'draw' }, t);
+    }
+    assert.strictEqual(s.phase, 'over', 'bot game ' + g + ' did not finish');
+  }
+  const s = E2.newRoom(); E2.claim(s, 'a', 'A'); E2.claim(s, 'b', 'B'); E2.start(s);
+  assert.strictEqual(s.host, 'A');
+  s.pending = null; s.prompt = null; s.turn = 0;
+  const A = s.players[0], B = s.players[1];
+  B.hand = [{ id: 501, t: 'skip' }];
+  s.prompt = { kind: 'pick', from: 'B', to: 'A', lifted: null, deadline: 1e12 };
+  assert.strictEqual(E2.act(s, 'A', { type: 'take', i: 0 }, 0), null);
+  assert(A.hand.some(c => c.id === 501));
+  B.hand = [{ id: 601, t: 'pho' }, { id: 602, t: 'pho' }];
+  s.prompt = { kind: 'arrange', from: 'B', to: 'A', deadline: 100 };
+  E2.act(s, 'B', { type: 'present', order: [602, 601] }, 90);
+  assert.strictEqual(s.prompt.deadline, 90 + E2.PICK_MS);
+  console.log('OK away-bot finishes games; host; one-card take; separate pick clock');
+}

@@ -1,4 +1,4 @@
-/* Pháo Party — a self-running tutorial for the big screen (works on phones too).
+/* Pháo Nổ — a self-running tutorial for the big screen (works on phones too).
    Animated scenes built from the real cards; auto-advances, with pause / back / next. */
 (function () {
   'use strict';
@@ -9,7 +9,7 @@
 
   function scenes(packs) {
     const list = [
-      { title: 'Pháo Party', sub: 'Đừng để mình nổ!', text: 'Everyone takes turns drawing from one deck. Hidden inside are Pháo — firecrackers. Draw one and you explode… unless you can put it out. The last player standing wins.',
+      { title: 'Pháo Nổ', sub: 'Đừng để mình nổ!', text: 'Everyone takes turns drawing from one deck. Hidden inside are Pháo — firecrackers. Draw one and you explode… unless you can put it out. The last player standing wins.',
         stage: '<div class="tt-table">' + who('H', '#ef476f') + who('N', '#118ab2') + '<div class="tt-deck">' + back('tt-stack') + back('tt-stack s2') + back('tt-stack s3') + '</div>' + who('M', '#06d6a0') + who('T', '#f77f00') + '</div>' + card('bomb', 'tt-bounce') },
       { title: 'Your turn', sub: 'Đến lượt bạn', text: 'On your turn, play as many cards as you like — or none. Then you must DRAW one card from the deck. That ends your turn. Drawing is the scary part.',
         stage: '<div class="tt-row"><div class="tt-hand">' + card('skip', 'tt-play') + card('pho') + card('favor') + '</div><div class="tt-arrow">→</div><div class="tt-discard"><span>played</span></div></div>' +

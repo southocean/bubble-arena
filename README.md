@@ -1,4 +1,4 @@
-# 🧨 Pháo Party
+# 🧨 Pháo Nổ
 
 A firecracker-themed party card game for phones plus one TV. It's in the "don't draw the bomb" genre, with original cards and art.
 

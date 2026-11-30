@@ -1,4 +1,4 @@
-/* Pháo Party — card definitions and original SVG illustrations. */
+/* Pháo Nổ — card definitions and original SVG illustrations. */
 (function () {
   'use strict';
   const L = window.Engine.LABEL;
@@ -234,7 +234,7 @@
       '<path d="M50 15 V61 M36 19 Q28 38 36 57 M64 19 Q72 38 64 57" stroke="#ffc94a" stroke-width="1.5" fill="none" opacity=".5"/>' +
       '<text x="50" y="48" font-size="30" font-weight="900" text-anchor="middle" fill="#ffc94a" font-family="Arial">?</text>' +
       '<rect x="44" y="64" width="12" height="5" rx="2" fill="#ffc94a"/><path d="M47 69 V78 M50 69 V79 M53 69 V78" stroke="#ffc94a" stroke-width="1.5"/>';
-    return '<div class="card back ' + (cls || '') + '"><div class="bk"><img class="bk-img" src="art/cards/back.webp' + V + '" alt="" draggable="false"><b>PHÁO<br>PARTY</b></div></div>';
+    return '<div class="card back ' + (cls || '') + '"><div class="bk"><img class="bk-img" src="art/cards/back.webp' + V + '" alt="" draggable="false"><b>PHÁO<br>NỔ</b></div></div>';
   }
 
   /* Compact always-on reference for the TV (combo cards grouped into one tile). */

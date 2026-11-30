@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pháo Nổ — UI states (test harness)</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"></div>
+<div id="toasts"></div>
+<div id="fx"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="engine.js"></script>
+<script>
+/* Dev-only: runs the real engine in the page behind a fake WebSocket, so the UI can be put into any state
+   (test/shots.mjs drives it with headless Edge). ?scene=<name>&room=DEMO&cid=c0 (phone) or ?host&code=DEMO&scene=… (TV). */
+(function () {
+  const E = window.Engine, q = new URLSearchParams(location.search);
+  const NAMES = ['Nam', 'Mit', 'Erik', 'Linh'];
+  const S = E.newRoom();
+  const F = window.__fake = { S, socks: [], offline: [], away: {}, lobbyIn: null, turnIdle: null };
+  let nid = 900;
+  const C = t => ({ id: nid++, t });
+  const P = n => S.players.find(p => p.name === n);
+  function claimAll(names) { (names || NAMES).forEach((n, i) => E.claim(S, 'c' + i, n)); }
+  function game(opts) {
+    opts = opts || {};
+    claimAll(opts.names);
+    if (opts.bua) E.setPack(S, 'bua', true);
+    E.start(S);
+    S.turn = 0; S.turnsLeft = 1; S.pending = null; S.prompt = null; S.log = ['🧨 New game! 4 players', 'Nam goes first.', 'Mit plays Trốn Tiết', 'Erik draws a card', 'Linh plays a pair of Phở to steal from Mit'];
+    S.events = [];
+    P('Nam').hand = ['defuse', 'nope', 'skip', 'skip', 'shuffle', 'shuffle', 'future', 'trasua', 'trasua', 'favor'].slice(0, opts.n || 10).map(C);
+  }
+  const later = ms => Date.now() + ms;
+  const SCENES = {
+    landing: () => {},
+    lobby: () => { claimAll(); S.events = []; },
+    lobbyfew: () => { claimAll(['Nam', 'Mit']); },
+    lobbyoff: () => { claimAll(); F.offline = NAMES.slice(); },
+    turn: () => { game(); F.turnIdle = { name: 'Nam', ms: 31000, total: 45000 }; },
+    zoomfood: () => { game(); P('Nam').hand = ['defuse', 'nope', 'skip', 'shuffle', 'future', 'trasua', 'favor', 'attack'].map(C); },
+    combo: () => { game(); P('Nam').hand = ['defuse', 'nope', 'skip', 'trasua', 'trasua', 'trasua', 'pho', 'favor'].map(C); },
+    combowild: () => { game({ }); S.expansion = true; P('Nam').hand = ['defuse', 'skip', 'trasua', 'nuocmam', 'pho', 'pho', 'favor', 'attack'].map(C); },
+    other: () => { game(); S.turn = 1; F.away = { Erik: true }; F.offline = ['Erik']; },
+    nope: () => { game(); S.turn = 1; S.pending = { by: 'Mit', kind: 'attack', card: 'attack', count: 1, target: null, named: null, nopes: 0, nopers: [], deadline: later(2600), instant: true, before: null, after: null }; },
+    pairpend: () => { game(); S.turn = 1; S.pending = { by: 'Mit', kind: 'pair', card: 'pho', count: 2, target: 'Nam', named: null, nopes: 1, nopers: ['Linh'], deadline: later(3000) }; },
+    arrange: () => { game(); S.turn = 1; P('Nam').hand = ['defuse', 'nope', 'skip', 'trasua', 'favor'].map(C); S.prompt = { kind: 'arrange', from: 'Nam', to: 'Mit', deadline: later(14000) }; },
+    pick: () => { game(); P('Mit').hand = ['skip', 'pho', 'defuse', 'nope', 'attack'].map(C); S.prompt = { kind: 'pick', from: 'Mit', to: 'Nam', lifted: 2, deadline: later(11000) }; },
+    pick1: () => { game(); P('Mit').hand = ['pho'].map(C); S.prompt = { kind: 'pick', from: 'Mit', to: 'Nam', lifted: null, deadline: later(12000) }; },
+    picked: () => { game(); S.turn = 1; P('Nam').hand = ['defuse', 'nope', 'skip', 'trasua', 'favor'].map(C); S.prompt = { kind: 'pick', from: 'Nam', to: 'Mit', lifted: 1, deadline: later(9000) }; },
+    favor: () => { game({ n: 6 }); S.turn = 1; S.prompt = { kind: 'favor', from: 'Nam', to: 'Mit', deadline: later(22000) }; },
+    defuse: () => { game({ n: 6 }); S.prompt = { kind: 'defuse', player: 'Nam', bomb: C('bomb'), deadline: later(25000) }; },
+    alter: () => { game({ n: 6 }); S.expansion = true; S.deck.unshift(C('bomb'), C('pho'), C('skip')); S.prompt = { kind: 'alter', player: 'Nam', deadline: later(20000) }; },
+    garbage: () => { game({ n: 6, bua: true }); S.turn = 1; S.prompt = { kind: 'garbage', player: 'Mit', waiting: ['Nam', 'Erik'], deadline: later(18000) }; },
+    ghost: () => { game({ bua: true }); S.turn = 1; const p = P('Nam'); p.alive = false; p.place = 4; p.hand = []; p.ghost = { peek: 1, bomb: 0, shuffle: 1, lixi: 1, used: 1 }; S.discard.push(C('pho')); },
+    away: () => { game(); F.away = { Nam: true }; },
+    blind: () => { game({ bua: true }); P('Nam').blind = true; },
+    over: () => { game(); S.players.forEach((p, i) => { if (i) { p.alive = false; p.place = 5 - i; } }); S.phase = 'over'; S.winner = 'Nam'; S.awards = { Nam: ['🏆 Lần đầu'] }; F.lobbyIn = 21000; },
+    tvgame: () => { game(); F.turnIdle = { name: 'Nam', ms: 12000, total: 45000 }; F.away = { Erik: true }; F.offline = ['Erik']; },
+    tvpick: () => { game(); P('Mit').hand = ['skip', 'pho', 'defuse', 'nope', 'attack'].map(C); S.prompt = { kind: 'pick', from: 'Mit', to: 'Nam', lifted: 2, deadline: later(11000) }; },
+    tvnope: () => { game(); S.turn = 1; S.pending = { by: 'Mit', kind: 'favor', card: 'favor', count: 1, target: 'Linh', named: null, nopes: 1, nopers: ['Linh'], deadline: later(3200) }; }
+  };
+  const scene = q.get('scene') || 'landing';
+  (SCENES[scene] || SCENES.landing)();
+  function hostName(on) {
+    if (S.host && S.claims[S.host] && on.includes(S.host)) return S.host;
+    return E.seatOrder(S).find(n => on.includes(n)) || S.host || null;
+  }
+  F.broadcast = function () {
+    const t = Date.now(), on = Object.keys(S.claims).filter(n => F.offline.indexOf(n) < 0);
+    F.socks.forEach(ws => {
+      const name = ws.role === 'player' ? E.nameOf(S, ws.cid) : null;
+      const v = E.view(S, name, t);
+      v.online = on; v.room = 'DEMO'; v.serverTime = t; v.away = Object.keys(F.away);
+      if (!on.includes(v.host)) v.host = hostName(on);
+      v.lobbyIn = S.phase === 'over' ? F.lobbyIn : null;
+      v.turnIdle = F.turnIdle;
+      ws.onmessage && ws.onmessage({ data: JSON.stringify({ type: 'state', view: v }) });
+    });
+  };
+  class FakeWS {
+    constructor(url) {
+      const u = new URL(url.replace(/^ws/, 'http'));
+      this.role = u.searchParams.get('role'); this.cid = u.searchParams.get('cid'); this.readyState = 0;
+      F.socks.push(this);
+      setTimeout(() => { this.readyState = 1; this.onopen && this.onopen(); F.broadcast(); }, 20);
+    }
+    send(raw) {
+      const m = JSON.parse(raw); if (m.type === 'ping') return;
+      const name = E.nameOf(S, this.cid);
+      let err = null;
+      if (m.type === 'claim') err = E.claim(S, this.cid, m.name, true);
+      else if (m.type === 'admin') { if (m.kind === 'pack') E.setPack(S, m.arg.pack, m.arg.on); }
+      else if (m.type === 'back') delete F.away[name];
+      else if (m.type === 'start' || m.type === 'again' || m.type === 'release') { /* frozen */ }
+      else if (name) err = E.act(S, name, m, Date.now());
+      if (err) this.onmessage && this.onmessage({ data: JSON.stringify({ type: 'error', msg: err }) });
+      F.broadcast();
+    }
+    close() { this.readyState = 3; }
+  }
+  window.WebSocket = FakeWS;
+  window.PHAO_SERVER = 'ws://fake';
+  try { localStorage.clear(); localStorage.setItem('phao-sound', 'false'); if (q.get('ref') === '1') localStorage.setItem('phao-ref', 'true'); } catch (e) { /* */ }
+})();
+</script>
+<script src="cards.js"></script>
+<script src="tutorial.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

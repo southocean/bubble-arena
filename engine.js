@@ -1,4 +1,4 @@
-/* Pháo Party — game engine (host-authoritative, pure state machine).
+/* Pháo Nổ — game engine (host-authoritative, pure state machine).
    Runs on the TV/observer device. Works in the browser (window.Engine) and in Node (tests). */
 (function (root) {
   'use strict';
@@ -25,6 +25,9 @@
   const GHOST_POWERS = ['peek', 'bomb', 'shuffle', 'lixi']; // each once per game; the first three are secret
   const NOPE_MS = 4000;     // window for anyone to play Đéo!
   const PROMPT_MS = 30000;
+  const ARRANGE_MS = 20000; // victim arranges their hand for a steal
+  const PICK_MS = 15000;    // thief picks — its own clock, never what the victim left over
+  const PROMPT_TOTAL = { arrange: ARRANGE_MS, pick: PICK_MS };
   // Cards that take effect straight away. The Đéo! window still runs, and a Đéo! rewinds the table to
   // just before the card. Everything that reveals a card or moves cards between players waits instead.
   const INSTANT = ['skip', 'attack', 'targeted', 'reverse', 'shuffle', 'superskip', 'swap', 'catomic', 'blind'];
@@ -80,6 +83,7 @@
       delete s.claims[mine];
     }
     s.claims[name] = clientId;
+    if (!s.host || !s.claims[s.host]) s.host = name; // the first one in runs the room
     return null;
   }
 
@@ -87,6 +91,7 @@
     if (s.phase !== 'lobby') return 'Game in progress';
     const n = nameOf(s, clientId);
     if (n) delete s.claims[n];
+    if (s.host === n) s.host = seatOrder(s)[0] || null;
     return null;
   }
 
@@ -245,7 +250,7 @@
       case 'give': return give(s, p, msg, now);
       case 'defuse': return hide(s, p, msg);
       case 'alter': return alter(s, p, msg);
-      case 'present': return present(s, p, msg);
+      case 'present': return present(s, p, msg, now);
       case 'lift': return lift(s, p, msg);
       case 'take': return take(s, p, msg, now);
       default: return 'Unknown action';
@@ -524,14 +529,14 @@
   }
 
   /* Steal step 1: the victim puts their hand in the order they want, face-down. */
-  function present(s, p, msg) {
+  function present(s, p, msg, now) {
     const pr = s.prompt;
     if (!pr || pr.kind !== 'arrange' || pr.from !== p.name) return 'Nobody is picking from you';
     const ids = (msg.order || []).map(id => realId(p, id));
     const order = ids.map(id => p.hand.find(c => c.id === id));
     if (order.length !== p.hand.length || order.some(c => !c) || new Set(order).size !== order.length) return 'Put all your cards in order';
     p.hand = order;
-    s.prompt = { kind: 'pick', from: p.name, to: pr.to, lifted: null, deadline: pr.deadline };
+    s.prompt = { kind: 'pick', from: p.name, to: pr.to, lifted: null, deadline: (now || Date.now()) + PICK_MS };
     log(s, '🃏 ' + p.name + ' holds out ' + order.length + ' cards — ' + pr.to + ', pick one!');
     ev(s, { type: 'present', from: p.name, to: pr.to, n: order.length });
     return null;
@@ -550,8 +555,8 @@
     const pr = s.prompt;
     if (!pr || pr.kind !== 'pick' || pr.to !== p.name) return 'You are not picking';
     const i = msg.i | 0;
-    if (pr.lifted !== i) return 'Pull the card up first';
     const from = byName(s, pr.from);
+    if (pr.lifted !== i && from.hand.length > 1) return 'Pull the card up first'; // one card: just take it
     const c = from.hand[i];
     if (!c) return 'That card is gone';
     s.prompt = null;
@@ -653,11 +658,11 @@
         if (tp && tp.alive && tp.hand.length) {
           // Like at a real table: the victim arranges their hand face-down, then the thief picks one.
           if (tp.hand.length > 1) {
-            s.prompt = { kind: 'arrange', from: tp.name, to: pd.by, deadline: now + PROMPT_MS };
+            s.prompt = { kind: 'arrange', from: tp.name, to: pd.by, deadline: now + ARRANGE_MS };
             log(s, '🫳 ' + tp.name + ' arranges their hand face-down — then ' + pd.by + ' picks one');
             ev(s, { type: 'arrange', from: tp.name, to: pd.by });
           } else {
-            s.prompt = { kind: 'pick', from: tp.name, to: pd.by, lifted: null, deadline: now + PROMPT_MS };
+            s.prompt = { kind: 'pick', from: tp.name, to: pd.by, lifted: null, deadline: now + PICK_MS };
             log(s, '🫳 ' + pd.by + ' picks ' + tp.name + '’s last card…');
           }
         }
@@ -821,7 +826,7 @@
         else s.prompt = null;
       } else if (pr.kind === 'arrange') {
         log(s, '⏰ ' + pr.from + ' took too long — their hand is held out as it is');
-        present(s, byName(s, pr.from), { order: byName(s, pr.from).hand.map(c => c.id) });
+        present(s, byName(s, pr.from), { order: byName(s, pr.from).hand.map(c => c.id) }, now);
       } else if (pr.kind === 'pick') {
         const n = byName(s, pr.from).hand.length;
         if (pr.lifted == null) pr.lifted = rnd(n);
@@ -869,6 +874,44 @@
     return null;
   }
 
+  /* Who the game is waiting on right now (for the away-bot). Nobody while a Đéo! window runs. */
+  function needed(s) {
+    if (s.phase !== 'play' || s.pending) return [];
+    const pr = s.prompt;
+    if (pr) {
+      if (pr.kind === 'garbage') return pr.waiting.slice();
+      if (pr.kind === 'favor' || pr.kind === 'arrange') return [pr.from];
+      if (pr.kind === 'pick') return [pr.to];
+      return [pr.player];
+    }
+    return cur(s) && cur(s).alive ? [cur(s).name] : [];
+  }
+
+  /* A simple stand-in for a player who is away: never wastes a Xô Nước or Đéo!, just keeps the game moving. */
+  function botMove(s, name) {
+    const p = byName(s, name), pr = s.prompt;
+    if (!p || !p.alive) return null;
+    const keep = c => c.t === 'defuse' || c.t === 'nope' || c.t === 'charm' || c.t === 'bomb';
+    const cheap = () => { const pool = p.hand.filter(c => !keep(c)); return (pool.length ? pool : p.hand)[rnd((pool.length ? pool : p.hand).length)]; };
+    if (pr) {
+      if ((pr.kind === 'defuse' || pr.kind === 'mega') && pr.player === name) return { type: 'defuse', pos: 'random' };
+      if (pr.kind === 'favor' && pr.from === name) return p.hand.length ? { type: 'give', id: cheap().id } : null;
+      if (pr.kind === 'arrange' && pr.from === name) return { type: 'present', order: shuffle(p.hand.map(c => c.id)) };
+      if (pr.kind === 'pick' && pr.to === name) { const n = byName(s, pr.from).hand.length; const i = pr.lifted == null ? rnd(n) : pr.lifted; return pr.lifted === i || n === 1 ? { type: 'take', i } : { type: 'lift', i }; }
+      if (pr.kind === 'alter' && pr.player === name) return { type: 'alter', order: s.deck.slice(0, Math.min(pr.n || 3, s.deck.length)).map(c => c.id) };
+      if (pr.kind === 'garbage' && pr.waiting.indexOf(name) >= 0) return p.hand.length ? { type: 'junk', id: cheap().id } : null;
+      return null;
+    }
+    if (s.pending || cur(s) !== p) return null;
+    if (p.blind) return { type: 'draw' };
+    // Known danger on top (the face-up Pháo Cụ)? Skip if possible.
+    if (s.deck[0] && s.deck[0].t === 'mega' && s.deck[0].up) {
+      const sk = p.hand.find(c => c.t === 'skip' || c.t === 'superskip' || c.t === 'attack');
+      if (sk) return { type: 'play', ids: [sk.id] };
+    }
+    return { type: 'draw' };
+  }
+
   /* What one person (or the public screen when name is null) is allowed to see. */
   function view(s, name, now) {
     const me = name ? byName(s, name) : null;
@@ -877,7 +920,7 @@
     const megaIn = s.deck.some(c => c.t === 'mega');
     const bombs = s.deck.filter(c => c.t === 'bomb').length;
     return {
-      phase: s.phase, game: s.game, me: name || null, expansion: s.expansion !== false,
+      phase: s.phase, game: s.game, me: name || null, host: s.host && s.claims[s.host] ? s.host : (seatOrder(s)[0] || null), expansion: s.expansion !== false,
       claims: Object.keys(s.claims), seats: seatOrder(s),
       packs: { mega: s.expansion !== false, bua: packOn(s, 'bua') },
       players: s.players.map(p => ({ name: p.name, alive: p.alive, count: p.hand.length, place: p.place || null, blind: !!p.blind,
@@ -892,7 +935,7 @@
       pending: pd && { by: pd.by, kind: pd.kind, card: pd.card, count: pd.count, target: pd.target, named: (name === pd.by || name === pd.target) ? pd.named : null, nopes: pd.nopes, nopers: pd.nopers, instant: !!pd.instant, ms: Math.max(0, pd.deadline - now) },
       prompt: pr && { kind: pr.kind, from: pr.from, to: pr.to, player: pr.player, lifted: pr.lifted == null ? null : pr.lifted,
         n: pr.kind === 'pick' || pr.kind === 'arrange' ? byName(s, pr.from).hand.length : pr.kind === 'alter' ? Math.min(pr.n || 3, s.deck.length) : null,
-        waiting: pr.waiting || null, ms: Math.max(0, pr.deadline - now) },
+        waiting: pr.waiting || null, ms: Math.max(0, pr.deadline - now), total: PROMPT_TOTAL[pr.kind] || PROMPT_MS },
       alterCards: pr && pr.kind === 'alter' && pr.player === name ? s.deck.slice(0, pr.n || 3).map(c => ({ id: c.id, t: c.t })) : null,
       ghost: me && !me.alive && me.ghost && s.phase === 'play' ? { peek: me.ghost.peek, bomb: me.ghost.bomb, shuffle: me.ghost.shuffle, lixi: me.ghost.lixi, waitTurn: me.ghost.turn === s.turnNo,
         foods: s.discard.filter(c => CATS.indexOf(c.t) >= 0 || c.t === WILD).length } : null,
@@ -905,6 +948,6 @@
     };
   }
 
-  const api = { nopeBlocked, comboType, NAMES, CATS, WILD, EXP, BUA, PACKS, TARGETED, GHOST_POWERS, ACTIONS, ALL, LABEL, NOPE_MS, newRoom, nameOf, claim, release, setExpansion, setPack, cleanName, seatOrder, seat, shuffleSeats, start, again, act, tick, kick, view };
+  const api = { needed, botMove, ARRANGE_MS, PICK_MS, PROMPT_MS, nopeBlocked, comboType, NAMES, CATS, WILD, EXP, BUA, PACKS, TARGETED, GHOST_POWERS, ACTIONS, ALL, LABEL, NOPE_MS, newRoom, nameOf, claim, release, setExpansion, setPack, cleanName, seatOrder, seat, shuffleSeats, start, again, act, tick, kick, view };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Engine = api;
 })(this);

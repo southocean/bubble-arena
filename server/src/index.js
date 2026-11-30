@@ -1,4 +1,4 @@
-/* Pháo Party room server — one Durable Object per room code.
+/* Pháo Nổ room server — one Durable Object per room code.
    The game engine (../../engine.js) runs here, so the room lives on Cloudflare instead of on the TV.
    Phones and TVs connect with a WebSocket to /room/<CODE>?role=player|tv&cid=<clientId>. */
 import { DurableObject } from 'cloudflare:workers';
@@ -8,6 +8,10 @@ export { Club };
 
 const CODE_RE = /^[A-Z]{4}$/;
 const IDLE_WIPE_MS = 24 * 3600 * 1000; // forget a room a day after the last person leaves
+const OFFLINE_AWAY_MS = 10000;  // the game needs you and your phone has been gone this long → a bot steps in
+const IDLE_AWAY_MS = 45000;     // your turn and you haven't touched anything for this long → a bot steps in
+const BOT_MS = 1500;            // how long the bot "thinks" before each move
+const LOBBY_MS = 30000;         // after a game, back to the waiting room by itself
 
 export class Room extends DurableObject {
   constructor(ctx, env) {
@@ -56,17 +60,92 @@ export class Room extends DurableObject {
       const m = this.meta(ws);
       const name = m.role === 'player' && m.cid ? E.nameOf(this.S, m.cid) : null;
       const v = E.view(this.S, name, t); v.online = on; v.room = this.code; v.serverTime = t;
+      v.away = Object.keys(this.S.away || {});
+      if (this.S.phase !== 'lobby' && !on.includes(v.host)) v.host = this.hostName(on);
+      v.turnIdle = this.idleFor(t, on);
+      v.lobbyIn = this.S.phase === 'over' && this.S.overAt ? Math.max(0, this.S.overAt + LOBBY_MS - t) : null;
       this.send(ws, { type: 'state', view: v });
     }
   }
 
   async save() { await this.ctx.storage.put('state', this.S); }
 
+  // The host runs the room (starts games). If they're offline, the first online player in seat order stands in.
+  hostName(on) {
+    const S = this.S; on = on || this.online();
+    if (S.host && S.claims[S.host] && on.includes(S.host)) return S.host;
+    return E.seatOrder(S).find(n => on.includes(n)) || S.host || null;
+  }
+
+  /* Away players: keep track of who the game is waiting on and since when, and let a bot play for anyone
+     who is gone (offline) or not responding, so a missing player stalls the game only once. */
+  track(now) {
+    const S = this.S, on = this.online();
+    S.wait = S.wait || {}; S.away = S.away || {}; S.offSince = S.offSince || {};
+    if (S.phase !== 'play') { S.wait = {}; S.away = {}; S.offSince = {}; }
+    else {
+      const need = E.needed(S);
+      Object.keys(S.wait).forEach(n => { if (!need.includes(n)) delete S.wait[n]; });
+      need.forEach(n => { if (!S.wait[n]) S.wait[n] = now; });
+      E.seatOrder(S).forEach(n => { if (on.includes(n)) delete S.offSince[n]; else if (!S.offSince[n]) S.offSince[n] = now; });
+      Object.keys(S.away).forEach(n => { const p = S.players.find(x => x.name === n); if (!p || !p.alive) delete S.away[n]; });
+    }
+    if (S.phase === 'over' && !S.overAt) S.overAt = now;
+    if (S.phase !== 'over') S.overAt = null;
+  }
+  // The current turn's "a bot takes over in…" clock (only for a plain turn — prompts have their own clocks).
+  idleFor(t, on) {
+    const S = this.S; if (S.phase !== 'play' || S.prompt || S.pending) return null;
+    const need = E.needed(S); if (need.length !== 1) return null;
+    const n = need[0], since = S.wait && S.wait[n];
+    if (!since || (S.away && S.away[n]) || !on.includes(n)) return null;
+    return { name: n, ms: Math.max(0, since + IDLE_AWAY_MS - t), total: IDLE_AWAY_MS };
+  }
+  // When does the next away/bot thing happen?
+  awayDue() {
+    const S = this.S, due = [];
+    if (S.phase !== 'play') return due;
+    const on = this.online();
+    for (const n in (S.wait || {})) {
+      const since = S.wait[n];
+      if (S.away[n]) due.push(since + BOT_MS);
+      else if (!on.includes(n)) due.push(Math.max(since, S.offSince[n] || since) + OFFLINE_AWAY_MS);
+      else if (E.needed(S).length === 1) due.push(since + IDLE_AWAY_MS); // only a turn waits on one person; prompts time out by themselves
+    }
+    return due;
+  }
+  // Run every bot move that's due. Returns true when something changed.
+  botStep(now) {
+    const S = this.S; let changed = false;
+    for (let guard = 0; guard < 12 && S.phase === 'play'; guard++) {
+      this.track(now);
+      const on = this.online();
+      let acted = false;
+      for (const n of E.needed(S)) {
+        const since = S.wait[n] || now;
+        if (!S.away[n]) {
+          const off = !on.includes(n) && now >= Math.max(since, S.offSince[n] || since) + OFFLINE_AWAY_MS;
+          const idle = on.includes(n) && E.needed(S).length === 1 && now >= since + IDLE_AWAY_MS;
+          if (off || idle) { S.away[n] = true; S.wait[n] = now; changed = true; S.log.push('🤖 ' + n + ' is away — a bot plays for them'); }
+          continue;
+        }
+        if (now < since + BOT_MS) continue;
+        const m = E.botMove(S, n);
+        if (m) { const err = E.act(S, n, m, now); if (err && m.type !== 'draw') E.act(S, n, { type: 'draw' }, now); }
+        S.wait[n] = now; changed = true; acted = true;
+        break; // state changed: work out who's needed again
+      }
+      if (!acted) break;
+    }
+    if (changed) this.track(now);
+    return changed;
+  }
+
   // One alarm per object: the next game deadline (Đéo! window / stalled prompt),
   // or — when the room is empty — the clean-up time.
   async schedule(skip) {
     const S = this.S;
-    const due = [S.pending && S.pending.deadline, S.prompt && S.prompt.deadline].filter(Boolean);
+    const due = [S.pending && S.pending.deadline, S.prompt && S.prompt.deadline, S.phase === 'over' && S.overAt && S.overAt + LOBBY_MS].filter(Boolean).concat(this.awayDue());
     if (due.length) await this.ctx.storage.setAlarm(Math.min(...due) + 20);
     else if (!this.sockets(skip).length) await this.ctx.storage.setAlarm(Date.now() + IDLE_WIPE_MS);
   }
@@ -74,7 +153,12 @@ export class Room extends DurableObject {
   async alarm() {
     const S = this.S;
     if (!S.pending && !S.prompt && !this.sockets().length) { await this.ctx.storage.deleteAll(); this.S = E.newRoom(); return; }
-    if (E.tick(S, Date.now())) { await this.save(); this.broadcast(); }
+    const now = Date.now();
+    let changed = E.tick(S, now);
+    if (S.phase === 'over' && S.overAt && now >= S.overAt + LOBBY_MS) { E.again(S); changed = true; }
+    this.track(now);
+    if (this.botStep(now)) changed = true;
+    if (changed) { await this.save(); this.broadcast(); }
     await this.schedule();
     await this.report();
   }
@@ -93,6 +177,7 @@ export class Room extends DurableObject {
       switch (msg.kind) {
         case 'start': err = E.start(S); break;
         case 'again': err = E.again(S); break;
+        case 'host': if (S.claims[arg]) S.host = arg; break;
         case 'free': if (S.phase === 'lobby') delete S.claims[arg]; break;
         case 'kick': err = E.kick(S, arg); break;
         case 'abort': if (S.phase === 'play') { S.phase = 'over'; E.again(S); } break;
@@ -117,13 +202,18 @@ export class Room extends DurableObject {
           break;
         }
         case 'release': err = E.release(S, m.cid); break;
-        case 'start': err = name ? E.start(S) : 'Pick your name first'; break;
+        case 'start': err = !name ? 'Pick your name first' : name !== this.hostName() ? 'Only ' + this.hostName() + ' (the host) can start the game' : E.start(S); break;
+        case 'back': if (S.away) { delete S.away[name]; if (S.wait && S.wait[name]) S.wait[name] = now; } break;
         case 'again': err = E.again(S); break;
-        default: err = name ? E.act(S, name, msg, now) : 'Pick your name first';
+        default:
+          if (name && S.away && S.away[name]) err = 'A bot is playing for you — tap “I’m back” first';
+          else { err = name ? E.act(S, name, msg, now) : 'Pick your name first'; if (!err && S.wait && S.wait[name]) S.wait[name] = now; }
       }
     } else return;
 
     if (err) this.send(ws, { type: 'error', msg: err });
+    this.track(now);
+    this.botStep(now);
     await this.save();
     await this.schedule();
     this.broadcast();
@@ -146,6 +236,8 @@ export class Room extends DurableObject {
 
   async webSocketClose(ws, code) {
     try { ws.close(code === 1005 || code === 1006 ? 1000 : code, 'bye'); } catch (e) { /* already closed */ }
+    this.track(Date.now());
+    await this.save();
     this.broadcast(ws);
     await this.schedule(ws);
   }
@@ -177,7 +269,7 @@ export default {
       if (!CODE_RE.test(code)) return new Response('Bad room code', { status: 400 });
       return env.ROOMS.getByName(code).fetch(request);
     }
-    if (url.pathname === '/') return new Response('Pháo Party room server is running 🧨\n', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
+    if (url.pathname === '/') return new Response('Pháo Nổ room server is running 🧨\n', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
     return new Response('Not found', { status: 404 });
   }
 };
