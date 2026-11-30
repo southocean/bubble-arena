@@ -196,6 +196,7 @@
       v.online = on; v.room = 'DEMO'; v.serverTime = t; v.away = Object.keys(F.away);
       if (!on.includes(v.host)) v.host = hostName(on);
       v.lobbyIn = S.phase === 'over' ? F.lobbyIn : null;
+      v.startIn = S.phase === 'over' && F.startIn != null ? F.startIn : null; if (v.startIn != null) v.lobbyIn = null;
       if (S.phase === 'over') v.lobbyView = Gm.view(Object.assign({}, S, { phase: 'lobby', players: [], winner: null, awards: null }), name, t); // like the server
       v.tvs = q.has('tv') ? 1 : F.socks.filter(w => w.role === 'tv').length;
       v.turnIdle = F.turnIdle;

@@ -422,8 +422,12 @@
   }
   // After a game: tapping takes this phone back to the waiting room; everyone else follows when the clock runs out.
   function backBtn(v, rcv, big, label) {
+    const vi = !!label; // the Vietnamese games pass their own label
+    if (v.startIn != null) return '<button class="btn ' + (big ? 'big ' : '') + 'timed ghost starting" disabled>' + icon('play') + ' ' + (vi ? 'Ván mới bắt đầu' : 'New game starting') + ' ' + ring(rcv + v.startIn, 3000) + '</button>';
     return '<button class="btn ' + (big ? 'big ' : '') + 'timed" data-act="again">' + icon('again') + ' ' + (label || 'Back to waiting room') + (v.lobbyIn != null ? ring(rcv + v.lobbyIn, 30000) : '') + '</button>';
   }
+  // the 3 s countdown to a new game, over whatever screen this device shows
+  const startCountdown = (v, rcv) => v && v.startIn != null ? '<div class="start-cd"><span>' + (v.gameId === 'tala' || v.gameId === 'sam' ? 'Ván mới' : 'New game') + '</span><b class="secs" data-end="' + (rcv + v.startIn) + '">' + Math.max(1, Math.ceil(v.startIn / 1000)) + 's</b></div>' : '';
   window.Arena = { backBtn, icon, av, esc, sfx, toast, tbar, ring, paint, colorOf, XSVG };
 
   /* =====================================================================
@@ -583,7 +587,7 @@
       h += '<div class="tv-controls">' +
         (v.phase === 'lobby' ? '<button class="btn" data-admin="start"' + (v.claims.length < 2 ? ' disabled' : '') + '>' + icon('play') + ' Start game</button>' +
           '' : '') +
-        (v.phase === 'over' ? '<button class="btn timed" data-admin="again">' + icon('again') + ' Back to waiting room' + (v.lobbyIn != null ? ring(v.receivedAt + v.lobbyIn, 30000) : '') + '</button>' : '') +
+        (v.phase === 'over' && v.startIn == null ? '<button class="btn timed" data-admin="again">' + icon('again') + ' Back to waiting room' + (v.lobbyIn != null ? ring(v.receivedAt + v.lobbyIn, 30000) : '') + '</button>' : '') +
         (v.phase === 'play' ? '<button class="btn ghost" data-admin="abort">End game</button>' : '') +
         (poker ? '' : '<button class="btn ghost" data-admin="tutorial">' + icon('tutorial') + ' Tutorial</button>' +
         '<button class="btn ghost" data-admin="guide">' + icon('guide') + ' ' + (guideOpen ? 'Hide cards' : 'Card guide') + '</button>') +
@@ -591,7 +595,7 @@
         '<button class="btn ghost" data-admin="newroom">New code</button>' +
         (!(v.online || []).length ? '<button class="btn" data-admin="leave">' + icon('leave') + ' Leave room</button>' : '') + '</div></div>';
       if (guideOpen) h += '<div class="tv-guide" data-admin="guide"><div class="tv-guide-in"><h2>Card guide</h2>' + guideHTML(C.inGame(v.packs)) + ghostRulesHTML() + '<p class="hint">Click anywhere to close</p></div></div>';
-      $app.innerHTML = paint(h);
+      $app.innerHTML = paint(h + startCountdown(v, v.receivedAt));
       renderStatus();
 
       const q = document.getElementById('qr');
@@ -1355,7 +1359,7 @@
       h += view.phase === 'lobby' ? phLobby() : modOf(view) ? modOf(view).phone(view, pkCtx()) : phGame();
       if (me) h += '<button class="react-fab' + (reactOpen ? ' on' : '') + '" data-act="react-open" title="React"><img src="art/emoji/laugh.webp?v=2" alt=""></button>' +
         (reactOpen ? '<div class="react-tray">' + Object.keys(REACT).map(k => '<button data-act="react" data-e="' + k + '"><img src="art/emoji/' + k + '.webp?v=2" alt=""></button>').join('') + '</div>' : '');
-      h += '</div>';
+      h += (view.phase === 'lobby' ? startCountdown(view, receivedAt) : '') + '</div>'; // on the result screen the back button counts down instead
       h = paint(h);
       const inp = document.getElementById('newname'), typed = inp ? inp.value : null, focused = inp && document.activeElement === inp;
       $app.innerHTML = h;

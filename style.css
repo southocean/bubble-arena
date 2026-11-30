@@ -1360,3 +1360,9 @@ h4 small { color: var(--muted); font-weight: 600; font-size: .75em; margin-left:
 .ar-opt small { color: var(--muted); font-size: .78em; line-height: 1.25; }
 .ar-opt.on { border-color: var(--gold); background: rgba(255, 201, 74, .12); }
 @media (max-width: 420px) { .ar-top nav .btn.ghost { display: none; } }
+
+/* a new game is about to start (the host started it while others were still on the result screen) */
+.start-cd { position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: rgba(20, 4, 8, .78); pointer-events: all; animation: zoomin .25s; }
+.start-cd span { font: 800 1.6em/1 'Baloo 2', sans-serif; color: #fff8e7; }
+.start-cd b { font: 800 5em/1 'Baloo 2', sans-serif; color: var(--gold); text-shadow: 0 4px 16px rgba(0, 0, 0, .6); }
+.btn.starting { opacity: 1; }

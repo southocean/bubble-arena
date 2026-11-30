@@ -66,20 +66,27 @@ const AUTOPLAY = `(() => { const F = window.__fake, G = window.Games, me = /cid=
     if (busy) return; const S = F.S, t = S.tl || S.sm; if (!t || S.phase !== 'play') return;
     if (S.sm && S.sm.step === 'sam') { S.players.forEach(p => { if (p.name !== me) F.act(p.name, { type: 'nosam' }); }); if (me) tapq('[data-act=sm-nosam]'); return; }
     const n = G.needed(S)[0]; if (!n) return;
-    const m = G.botMove(S, n); if (!m || m.type === 'ready') return;
+    const m = G.botMove(S, n); if (!m) return;
+    if (m.type === 'ready') { window.__resAt = window.__resAt || Date.now(); if (Date.now() - window.__resAt < 6500) return; } else window.__resAt = 0; // let the result be read
     if (n !== me) { F.act(n, m); return; }
     busy = true;
-    if (S.tl) { if (m.type === 'eat') tapq('[data-act=tl-eat]'); else if (m.type === 'draw') tapq('[data-act=tl-draw]'); else if (m.type === 'u') tapq('[data-act=tl-u]'); else { tapq('.tl-c[data-c="' + m.card + '"]'); setTimeout(() => tapq('[data-act=tl-throw]'), 800); } }
+    if (m.type === 'ready') tapq('[data-act=tl-ready],[data-act=sm-ready]');
+    else if (S.tl) {
+      if (m.type === 'eat') tapq('[data-act=tl-eat]'); else if (m.type === 'draw') tapq('[data-act=tl-draw]'); else if (m.type === 'u') tapq('[data-act=tl-u]');
+      else if (m.type === 'ha') tapq('[data-act=tl-ha]');
+      else if (m.type === 'gui') { tapq('.hc[data-c="' + m.card + '"]'); setTimeout(() => tapq('[data-act=tl-gui]'), 800); }
+      else { tapq('.hc[data-c="' + m.card + '"]'); setTimeout(() => tapq('[data-act=tl-throw]'), 800); }
+    }
     else if (m.type === 'pass') tapq('[data-act=sm-pass]');
-    else { m.cards.forEach((c, i) => setTimeout(() => tapq('.sm-c[data-c="' + c + '"]'), i * 260)); setTimeout(() => tapq('[data-act=sm-play]'), m.cards.length * 260 + 700); }
+    else { m.cards.forEach((c, i) => setTimeout(() => tapq('.hc[data-c="' + c + '"]'), i * 260)); setTimeout(() => tapq('[data-act=sm-play]'), m.cards.length * 260 + 700); }
     setTimeout(() => { busy = false; }, 2000);
   }, ${'${PACE}'}); })()`;
 const PACE = 1300;
 const autoSteps = (ms, reacts) => [[600, 'autoplay', AUTOPLAY.replace('${PACE}', PACE)]].concat(reacts || [], [[ms, 'end', '0']]);
-globalThis.TALA_TV = autoSteps(33000, [[9000, 'reaction', R('Mít', 'shock')], [12000, 'reaction', R('Erik', 'laugh')]]);
-globalThis.TALA_PHONE = autoSteps(40000, [[14000, 'reaction', R('Linh', 'fire')]]);
-globalThis.SAM_TV = autoSteps(24000, [[8000, 'reaction', R('Linh', 'cool')], [10000, 'reaction', R('Nam', 'laugh')]]);
-globalThis.SAM_PHONE = autoSteps(30000, [[12000, 'reaction', R('Erik', 'sweat')]]);
+globalThis.TALA_TV = autoSteps(62000, [[9000, 'reaction', R('Mít', 'shock')], [12000, 'reaction', R('Erik', 'laugh')]]);
+globalThis.TALA_PHONE = autoSteps(72000, [[14000, 'reaction', R('Linh', 'fire')]]);
+globalThis.SAM_TV = autoSteps(34000, [[8000, 'reaction', R('Linh', 'cool')], [10000, 'reaction', R('Nam', 'laugh')]]);
+globalThis.SAM_PHONE = autoSteps(40000, [[12000, 'reaction', R('Erik', 'sweat')]]);
 const STEPS = { swipe: SWIPE_STEPS, pokertv: POKER_TV, pokerphone: POKER_PHONE, talatv: globalThis.TALA_TV, talaphone: globalThis.TALA_PHONE, samtv: globalThis.SAM_TV, samphone: globalThis.SAM_PHONE }[REC] || [
   [1500, 'Nam lifts a Trà Sữa', `${F}.holdT('Nam', 'trasua', 1)`],
   [800, '…and the second one', `${F}.holdT('Nam', 'trasua', 2)`],

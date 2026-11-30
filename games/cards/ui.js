@@ -157,7 +157,7 @@
     if (res) {
       o.net = res.net;
       if (v.result.u === p.name) { o.tag = 'Ù'; o.tagCls = 'u'; }
-      else if (res.mom) { o.tag = 'Móm'; o.tagCls = 'bad'; }
+      else if (res.mom && res.place !== 1) { o.tag = 'Móm'; o.tagCls = 'bad'; }
       else if (res.place) { o.tag = PLACE[res.place - 1] + (res.pts != null ? ' · ' + res.pts : ''); o.tagCls = res.place === 1 ? 'win' : ''; }
       if (v.result.den === p.name) { o.tag = 'Đền'; o.tagCls = 'bad'; }
     } else if (p.laid && !p.laid.length) { o.tag = 'Móm'; o.tagCls = 'bad'; }

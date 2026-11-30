@@ -17,6 +17,7 @@ const OFFLINE_AWAY_MS = 10000;  // the game needs you and your phone has been go
 const IDLE_AWAY_MS = 45000;     // your turn and you haven't touched anything for this long → a bot steps in
 const BOT_MS = 1500;            // how long the bot "thinks" before each move
 const LOBBY_MS = 30000;         // after a game, back to the waiting room by itself
+const START_MS = 3000;          // a new game started while others are still on the result screen: everyone gets a 3 s countdown
 // Emoji reactions (sent as keys, so the art can be reskinned without touching the server).
 const REACTIONS = ['laugh', 'shock', 'sweat', 'rage', 'pray', 'clap', 'fire', 'skull', 'cry', 'love', 'cool', 'ghost'];
 const REACT_GAP_MS = 700;
@@ -72,11 +73,20 @@ export class Room extends DurableObject {
       v.away = Object.keys(this.S.away || {}); v.tvs = tvs;
       if (this.S.phase !== 'lobby' && !on.includes(v.host)) v.host = this.hostName(on);
       v.turnIdle = this.idleFor(t, on);
-      v.lobbyIn = this.S.phase === 'over' && this.S.overAt ? Math.max(0, this.S.overAt + LOBBY_MS - t) : null;
+      v.lobbyIn = this.S.phase === 'over' && this.S.overAt && !this.S.startAt ? Math.max(0, this.S.overAt + LOBBY_MS - t) : null;
+      v.startIn = this.S.startAt ? Math.max(0, this.S.startAt - t) : null;
       // after a game: the waiting room as it will look, for phones that tapped "Back to waiting room" before the clock ran out
       if (this.S.phase === 'over') { const L = Object.assign({}, this.S, { phase: 'lobby', players: [], winner: null, awards: null }); v.lobbyView = G.view(L, name, t); }
       this.send(ws, { type: 'state', view: v });
     }
+  }
+
+  // From the waiting room a game starts at once; while the room is still on the result screen it starts after a countdown
+  startGame(now) {
+    const S = this.S;
+    if (S.phase !== 'over') return G.start(S);
+    if (!S.startAt) S.startAt = now + START_MS;
+    return null;
   }
 
   async save() { await this.ctx.storage.put('state', this.S); }
@@ -102,7 +112,7 @@ export class Room extends DurableObject {
       Object.keys(S.away).forEach(n => { const p = S.players.find(x => x.name === n); if (!p || !p.alive) delete S.away[n]; });
     }
     if (S.phase === 'over' && !S.overAt) S.overAt = now;
-    if (S.phase !== 'over') S.overAt = null;
+    if (S.phase !== 'over') { S.overAt = null; S.startAt = null; }
   }
   // The current turn's "a bot takes over in…" clock (only for a plain turn — prompts have their own clocks).
   idleFor(t, on) {
@@ -157,7 +167,7 @@ export class Room extends DurableObject {
   // or — when the room is empty — the clean-up time.
   async schedule(skip) {
     const S = this.S;
-    const due = [S.pending && S.pending.deadline, S.prompt && S.prompt.deadline, S.phase === 'over' && S.overAt && S.overAt + LOBBY_MS].filter(Boolean).concat(G.due(S), this.awayDue());
+    const due = [S.pending && S.pending.deadline, S.prompt && S.prompt.deadline, S.phase === 'over' && S.overAt && !S.startAt && S.overAt + LOBBY_MS, S.startAt].filter(Boolean).concat(G.due(S), this.awayDue());
     if (due.length) await this.ctx.storage.setAlarm(Math.min(...due) + 20);
     else if (!this.sockets(skip).length) await this.ctx.storage.setAlarm(Date.now() + IDLE_WIPE_MS);
   }
@@ -167,7 +177,8 @@ export class Room extends DurableObject {
     if (!S.pending && !S.prompt && !this.sockets().length) { await this.ctx.storage.deleteAll(); this.S = E.newRoom(); return; }
     const now = Date.now();
     let changed = G.tick(S, now);
-    if (S.phase === 'over' && S.overAt && now >= S.overAt + LOBBY_MS) { G.again(S); changed = true; }
+    if (S.startAt && now >= S.startAt) { S.startAt = null; G.start(S); changed = true; }
+    else if (S.phase === 'over' && S.overAt && now >= S.overAt + LOBBY_MS) { G.again(S); changed = true; }
     this.track(now);
     if (this.botStep(now)) changed = true;
     if (changed) { await this.save(); this.broadcast(); }
@@ -205,7 +216,7 @@ export class Room extends DurableObject {
       // TV controls (any connected screen in the room may use them — it's a friends' game)
       const arg = msg.arg;
       switch (msg.kind) {
-        case 'start': err = G.start(S); break;
+        case 'start': err = this.startGame(now); break;
         case 'again': err = G.again(S); break;
         case 'game': err = G.setGame(S, arg); break;
         case 'pkopts': err = G.setPokerOpts(S, arg); break;
@@ -235,7 +246,7 @@ export class Room extends DurableObject {
           break;
         }
         case 'release': err = E.release(S, m.cid); break;
-        case 'start': err = !name ? 'Pick your name first' : name !== this.hostName() ? 'Only ' + this.hostName() + ' (the host) can start the game' : G.start(S); break;
+        case 'start': err = !name ? 'Pick your name first' : name !== this.hostName() ? 'Only ' + this.hostName() + ' (the host) can start the game' : this.startGame(now); break;
         case 'back': if (S.away) { delete S.away[name]; if (S.wait && S.wait[name]) S.wait[name] = now; } break;
         case 'again': if (S.phase !== 'over') err = G.again(S); break; // after a game each phone goes back to the waiting room by itself (see lobbyView)
         default:
