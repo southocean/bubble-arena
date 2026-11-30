@@ -82,7 +82,7 @@ def cutout(cell, name_hint=''):
     ps = parts(keep, w, h)
     if ps:
         big = max(len(p) for p in ps)
-        frac = 0.3 if name_hint in ('fullscreen', 'menu') else 0.06
+        frac = 0.3 if name_hint in ('fullscreen', 'menu') else 0.03 if name_hint == 'sticker' else 0.06
         keep = {p for part in ps if len(part) >= big * frac for p in part}
     # soft edge that sits on the outline, never outside it (no light rim): erode 1px, then a light blur
     edge = dilate(set(allp) - keep, w, h, N4)

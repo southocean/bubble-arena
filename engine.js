@@ -1001,7 +1001,7 @@
       deckCount: s.deck.length,
       bombs, lethal: bombs + (megaIn ? 1 : 0),
       megaPos, megaIn,
-      discard: s.discard.slice(-5).map(c => c.t),
+      discard: s.discard.slice(-40).map(c => c.t), // enough for the big screen to show the pile as it was before this turn's cards
       pending: pd && { by: pd.by, kind: pd.kind, card: pd.card, count: pd.count, target: pd.target, named: (name === pd.by || name === pd.target) ? pd.named : null, nopes: pd.nopes, nopers: pd.nopers, instant: !!pd.instant, ms: Math.max(0, pd.deadline - now) },
       prompt: pr && { kind: pr.kind, from: pr.from, to: pr.to, player: pr.player, lifted: pr.lifted == null ? null : pr.lifted,
         n: pr.kind === 'pick' || pr.kind === 'arrange' ? byName(s, pr.from).hand.length : pr.kind === 'alter' ? Math.min(pr.n || 3, s.deck.length) : null,

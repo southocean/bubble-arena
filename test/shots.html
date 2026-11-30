@@ -47,7 +47,7 @@
     pairmid10: () => { game(); P('Nam').hand = ['defuse', 'nope', 'attack', 'skip', 'favor', 'pho', 'pho', 'trasua', 'chagio', 'saurieng'].map(C); },
     otherlive: () => { game(); S.turn = 1; P('Mit').hand = ['defuse', 'nope', 'skip', 'favor', 'pho', 'pho', 'attack', 'shuffle'].map(C); P('Erik').hand = ['nope', 'skip', 'banhmi', 'trasua', 'future', 'favor', 'chagio', 'defuse'].map(C); S.log.push('Mit plays Xào Bài'); },
     tvdemo: () => { game(); P('Nam').hand = ['defuse', 'nope', 'attack', 'skip', 'favor', 'shuffle', 'trasua', 'trasua'].map(C); P('Mit').hand = ['nope', 'skip', 'favor', 'pho', 'banhmi', 'future', 'shuffle'].map(C);
-      P('Linh').hand = ['nope', 'skip', 'chagio', 'favor', 'defuse', 'future', 'pho'].map(C); S.deck = S.deck.filter(c => c.t !== 'bomb').slice(0, 9).concat([C('bomb')]); S.log = ['🧨 New game! 4 players', 'Nam goes first.']; },
+      P('Linh').hand = ['nope', 'skip', 'chagio', 'favor', 'defuse', 'future', 'pho'].map(C); P('Erik').hand = ['nope', 'skip', 'pho', 'banhmi', 'favor', 'future', 'shuffle', 'chagio'].map(C); S.deck = S.deck.filter(c => c.t !== 'bomb').slice(0, 9).concat([C('bomb')]); S.log = ['🧨 New game! 4 players', 'Nam goes first.']; },
     boomme: () => { game(); P('Nam').hand = ['skip', 'pho', 'banhmi', 'favor', 'nope'].map(C); S.deck.unshift(C('bomb')); },
     boomlive: () => { game(); S.turn = 3; P('Linh').hand = ['skip', 'pho', 'banhmi', 'favor'].map(C); S.deck.unshift(C('bomb')); },
     zoomfood: () => { game(); P('Nam').hand = ['defuse', 'nope', 'skip', 'shuffle', 'future', 'trasua', 'favor', 'attack'].map(C); },
@@ -92,6 +92,8 @@
   }
   F.hold = (name, idx) => F.socks.forEach(ws => ws.onmessage && ws.onmessage({ data: JSON.stringify({ type: 'hold', name, idx }) }));
   F.act = (name, msg) => { const e = E.act(S, name, msg, Date.now()); F.broadcast(); return e; };
+  // lift cards by name in the player's sorted hand (what their phone would send)
+  F.holdT = (name, t, n) => { const O = window.Cards.ORDER, h = P(name).hand.slice().sort((a, b) => O.indexOf(a.t) - O.indexOf(b.t) || a.id - b.id); F.hold(name, h.map((c, i) => c.t === t ? i : -1).filter(i => i >= 0).slice(0, n || 1)); };
   F.ids = (name, t, n) => P(name).hand.filter(c => c.t === t).slice(0, n || 1).map(c => c.id);
   F.react = (name, e) => F.socks.forEach(ws => ws.onmessage && ws.onmessage({ data: JSON.stringify({ type: 'react', name, e }) }));
   F.broadcast = function () {

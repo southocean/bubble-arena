@@ -16,7 +16,35 @@ SHEETS = [
                                  'snatch', 'shh', 'roof', 'recycle', 'trash', 'charm', 'hourglass', 'chair', 'books', 'check', 'offline', 'handshake']),
     ('emoji-exclusive.png', 4, 3, ['x-dance', 'x-trasua', 'x-banhmi', 'x-durian', 'x-pho', 'x-dragon', 'x-lion', 'x-cat', 'x-smirk', 'x-ghostcash', 'x-lantern', 'x-confetti']),
 ]
-from cut_icons import cutout, fit
+from cut_icons import cutout, fit, parts
+
+PAD = 0.22  # stickers sometimes cross their grid cell (the ghost's hat does), so cut from a padded window
+
+
+def cut_cell(im, box):
+    """Cut the sticker whose shapes are centred in this cell, from a window padded around it."""
+    x0, y0, x1, y1 = box
+    px, py = (x1 - x0) * PAD, (y1 - y0) * PAD
+    win = (max(0, round(x0 - px)), max(0, round(y0 - py)), min(im.width, round(x1 + px)), min(im.height, round(y1 + py)))
+    out = cutout(im.crop(win), 'sticker')
+    alpha = out.getchannel('A')
+    a = alpha.load()
+    w, h = out.size
+    solid = {(x, y) for y in range(h) for x in range(w) if a[x, y] > 0}
+    ix0, iy0, ix1, iy1 = x0 - win[0], y0 - win[1], x1 - win[0], y1 - win[1]
+    inside = []
+    for part in parts(solid, w, h):
+        cx = sum(p[0] for p in part) / len(part); cy = sum(p[1] for p in part) / len(part)
+        if ix0 <= cx < ix1 and iy0 <= cy < iy1:
+            inside.append(part)
+    big = max((len(p) for p in inside), default=0)
+    keep = {p for part in inside if len(part) >= big * 0.03 for p in part}
+    for y in range(h):
+        for x in range(w):
+            if (x, y) not in keep:
+                a[x, y] = 0
+    out.putalpha(alpha)
+    return out
 
 os.makedirs(OUT, exist_ok=True)
 for sheet, cols, rows, names in SHEETS:
@@ -24,6 +52,6 @@ for sheet, cols, rows, names in SHEETS:
     cw, ch = im.width / cols, im.height / rows
     for i, name in enumerate(names):
         c, r = i % cols, i // cols
-        cell = im.crop((round(c * cw), round(r * ch), round((c + 1) * cw), round((r + 1) * ch)))
-        fit(cutout(cell, 'sticker'), 160, 0.03).save(os.path.join(OUT, name + '.webp'), quality=86)
+        box = (round(c * cw), round(r * ch), round((c + 1) * cw), round((r + 1) * ch))
+        fit(cut_cell(im, box), 160, 0.03).save(os.path.join(OUT, name + '.webp'), quality=86)
     print('ok', sheet)

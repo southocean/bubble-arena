@@ -69,7 +69,7 @@
     '🙈': 'blind', '👁️': 'eye', '👁': 'eye', '🔄': 'uturn', '🎲': 'dice', '🫳': 'snatch', '🤫': 'shh', '🏠': 'roof', '♻️': 'recycle', '🗑️': 'trash',
     '🧿': 'charm', '⏳': 'hourglass', '🪑': 'chair', '📚': 'books', '✅': 'check', '📵': 'offline', '👻': 'ghost', '🔥': 'fire', '💀': 'skull', '😂': 'laugh' };
   const EMO_RE = new RegExp(Object.keys(EMO).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
-  const sym = n => '<img class="sym" src="art/emoji/' + n + '.webp?v=1" alt="" draggable="false">';
+  const sym = n => '<img class="sym" src="art/emoji/' + n + '.webp?v=2" alt="" draggable="false">';
   // Only text between tags is touched, never attributes.
   const paint = html => html.split(/(<[^>]*>)/).map(part => part.charAt(0) === '<' ? part : part.replace(EMO_RE, m => sym(EMO[m]))).join('');
 
@@ -81,7 +81,7 @@
     el.className = 'react-fly' + (big ? ' big' : '');
     el.style.setProperty('--s1', sw()); el.style.setProperty('--s2', sw()); el.style.setProperty('--s3', sw());
     if (big) el.style.setProperty('--x', (1.5 + Math.random() * 9).toFixed(1) + '%');
-    el.innerHTML = '<img src="art/emoji/' + m.e + '.webp?v=1" alt="">' + (big ? '<span class="rf-n">' + esc(m.name) + '</span>' : '');
+    el.innerHTML = '<img src="art/emoji/' + m.e + '.webp?v=2" alt="">' + (big ? '<span class="rf-n">' + esc(m.name) + '</span>' : '');
     document.body.appendChild(el);
     setTimeout(() => el.remove(), big ? 3000 : 2200);
   }
@@ -89,8 +89,8 @@
   /* Explosion: a burst hits the player's avatar and it turns into a ghost. Big (full screen) on the TV and on the phone of
      whoever blew up; small (a card under the header) on everyone else's phone — enough to see who is out. */
   function boomStage(name, mega) {
-    return '<div class="bf-stage"><span class="bf-av">' + av(name, 'xl') + '</span><img class="bf-ghost" src="art/emoji/ghost.webp?v=1" alt="">' +
-      '<img class="bf-burst" src="art/emoji/' + (mega ? 'fireworks' : 'boom') + '.webp?v=1" alt=""></div>';
+    return '<div class="bf-stage"><span class="bf-av">' + av(name, 'xl') + '</span><img class="bf-ghost" src="art/emoji/ghost.webp?v=2" alt="">' +
+      '<img class="bf-burst" src="art/emoji/' + (mega ? 'fireworks' : 'boom') + '.webp?v=2" alt=""></div>';
   }
   function boomFX(name, opts) {
     opts = opts || {};
@@ -258,6 +258,17 @@
       '<li>Combos: a <b>pair</b> steals a card, <b>three</b> names one, <b>5 different</b> take one from the discard pile.</li>' +
       '<li>Last player standing wins! ' + icon('trophy') + '</li></ol>';
   }
+  // The rules in six tiles: a picture and a few words each (landing page and phone lobby).
+  function rulesTilesHTML() {
+    const t = (img, txt) => '<li>' + img + '<span>' + txt + '</span></li>';
+    return '<ol class="rule-tiles">' +
+      t(sym('snatch'), 'Play cards, then <b>draw</b> to end your turn') +
+      t(sym('firecracker'), 'Draw a <b>Pháo</b> and you’re out') +
+      t(sym('bucket'), '<b>Xô Nước</b> saves you') +
+      t(sym('stop'), '<b>Đéo!</b> blocks anything') +
+      t(sym('handshake'), '<b>Pairs</b> steal a card') +
+      t(icon('trophy'), 'Last one standing <b>wins</b>') + '</ol>';
+  }
   function guideHTML(list) {
     return '<div class="guide">' + (list || C.ORDER).map(t => C.card(t)).join('') + '</div>';
   }
@@ -393,7 +404,7 @@
       '<a class="btn ghost sm" href="?host">New room on this screen</a>' +
       '<form id="watchf"><input id="wcode" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CODE" aria-label="Room code to watch"><button class="btn ghost sm">Watch</button></form></div>') +
       '<div class="land-links"><a class="entry-link" href="?tutorial">' + icon('tutorial') + ' New here? Watch the tutorial</a></div>' +
-      '<h2 class="sec">How to play</h2>' + rulesHTML() + libraryHTML({ mega: true, bua: true }) + '</div>';
+      '<h2 class="sec">How to play</h2>' + rulesTilesHTML() + libraryHTML({ mega: true, bua: true }) + '</div>';
     document.getElementById('joinf').onsubmit = e => {
       e.preventDefault();
       const c = document.getElementById('code').value.trim().toUpperCase();
@@ -511,11 +522,16 @@
       const lf = v.prompt && v.prompt.kind === 'pick' ? v.prompt.lifted : null;
       if (lf != null && lf !== lastLift) sfx('blip');
       lastLift = lf;
-      // event effects
+      // event effects (only for a real room state: the placeholder drawn before the first update must not mark events as seen,
+      // or a screen joining mid-game would replay the last 30 events as if they just happened)
+      if (!lastV) return;
       const evs = v.events || [];
-      if (lastSeq === null) { lastSeq = evs.length ? evs[evs.length - 1].seq : 0; if (v.phase === 'play') { tableInit(evs); setTimeout(rerender, 0); } }
+      if (lastSeq === null) { lastSeq = evs.length ? evs[evs.length - 1].seq : 0; if (v.phase === 'play') { tableInit(evs, v); setTimeout(rerender, 0); } }
       curView = v;
       evs.forEach(e => { if (e.seq > lastSeq) { lastSeq = e.seq; fx(e, v); } });
+      if (v.phase === 'play' && !v.pending && tableResolve(true)) setTimeout(rerender, 0);
+      tableAim();
+      tbl.prevLen = v.discardCount != null ? v.discardCount : (v.discard || []).length;
     }
 
     function tvLobby(v, joinUrl) {
@@ -541,7 +557,7 @@
       const seats = '<section class="seats' + rev + '">' + v.players.map(p => {
         const isTurn = v.turn === p.name && v.phase === 'play';
         const backs = Array.from({ length: Math.min(p.count, 12) }, (_, i) => '<i style="--i:' + i + '"></i>').join('');
-        return '<div class="seat ' + (isTurn ? 'turn ' : '') + (v.phase === 'play' && !isTurn && v.next === p.name ? 'next ' : '') + (p.alive ? '' : 'dead ') + (on.indexOf(p.name) >= 0 ? '' : 'off ') + (v.winner === p.name ? 'winner' : '') + '">' +
+        return '<div data-seat="' + esc(p.name) + '" class="seat ' + (isTurn ? 'turn ' : '') + (v.phase === 'play' && !isTurn && v.next === p.name ? 'next ' : '') + (p.alive ? '' : 'dead ') + (on.indexOf(p.name) >= 0 ? '' : 'off ') + (v.winner === p.name ? 'winner' : '') + '">' +
           av(p.name, 'lg') + '<div class="seat-name">' + esc(p.name) + (on.indexOf(p.name) >= 0 ? '' : ' <small title="offline">📵</small>') + '</div>' +
           (p.alive ? '<div class="fan">' + backs + '</div><div class="cnt">' + p.count + ' card' + (p.count === 1 ? '' : 's') + (p.blind ? ' · 🙈' : '') + '</div>' +
             (p.marked && p.marked.length ? '<div class="marked" title="Shown by Chỉ Điểm">👁️ ' + p.marked.map(t => C.card(t, { cls: 'mini-card', noDesc: true })).join('') + '</div>' : '')
@@ -554,7 +570,9 @@
       }).join(arrowH) + '</section>' + (v.phase === 'play' ? '<div class="seat-loop' + rev + flip + '"></div>' : '');
 
       const d = danger(v);
-      const top = v.discard[v.discard.length - 1];
+      const onTable = tbl.groups.length || tbl.sweep;
+      const dc = v.discardCount != null ? v.discardCount : v.discard.length, shown = onTable && tbl.base != null ? tbl.base : dc;
+      const top = shown > 0 ? v.discard[v.discard.length - 1 - (dc - shown)] : null; // v.discard holds only the newest cards
       let center = '';
       if (v.phase === 'over') {
         center = '<div class="win-box over2"><div class="ow-left"><h2>' + icon('trophy') + ' ' + esc(v.winner) + ' wins!</h2>' + rankingHTML(v) + '</div>' + highlightHTML(v.highlight) + '</div>';
@@ -578,42 +596,77 @@
         '<div class="danger"><div class="danger-bar"><i style="width:' + Math.min(100, d * 2) + '%"></i></div>🧨 ' + v.bombs + ' Pháo' + (v.megaIn ? ' + 🎆' : '') + ' · <b>' + d + '%</b> boom risk</div>' +
         '</div>' +
         '<div class="center' + (v.prompt && (v.prompt.kind === 'pick' || v.prompt.kind === 'arrange') ? ' compact' : '') + (v.pending || v.prompt ? ' busy' : '') + '">' + center + '</div>' +
-        '<div class="pile discard-pile">' + (top ? C.card(top, { cls: 'tv-top' }) : '<div class="empty-pile">Discard pile</div>') + '<div class="pile-lbl">Last played</div></div>' +
+        '<div class="pile discard-pile">' + (top ? C.card(top, { cls: 'tv-top' }) : '<div class="empty-pile">Discard pile</div>') + '<div class="pile-lbl">Discard pile</div></div>' +
         '</section>';
       const logH = '<aside class="tv-log"><h3>Play-by-play</h3>' + v.log.slice(-14).reverse().map((l, i) => '<div class="ll' + (i === 0 ? ' new' : '') + '">' + esc(l) + '</div>').join('') + '</aside>';
       return '<main class="tv-main">' + seats + '<div class="tv-mid">' + table + logH + '</div></main>';
     }
 
-    /* ---- the table: the player on turn holds their hand up (backs; the cards they lift on their phone rise),
-       played cards flip face-up and slap down (harder for bigger effects), and when the turn passes they are swept to the discard pile ---- */
-    const tbl = { groups: [], sweep: null, holds: null };
+    /* ---- the table ----
+       The player on turn holds their hand up (backs; the cards they lift on their phone rise). Played cards fly out of the player's seat,
+       flip face-up and slap down (harder for bigger cards). A Đéo! lands beside the play it targets; when the Đéo! window closes the
+       Đéo! cards settle on top of it and the play reads CANCELLED (odd number of Đéo!) or GOES THROUGH. The newest pile is marked LAST.
+       When the turn passes, the piles fly to the discard pile in the order they were played; until then the discard pile shows what
+       was on top before this turn, so nothing appears twice. */
+    const tbl = { groups: [], sweep: null, holds: null, base: null, prevLen: 0 };
     const IMPACT = { attack: 1.5, targeted: 1.5, catomic: 1.5, blind: 1.3, garbage: 1.25, favor: 1.15, mark: 1.15, superskip: 1.1, reverse: 1.05, shuffle: 0.95, swap: 0.95, future: 0.85, bigfuture: 0.9, alter: 0.9, bigalter: 0.95, bottom: 0.9, skip: 0.85 };
     const impactOf = e => e.type === 'nope' ? 1.4 : e.count >= 5 ? 1.45 : e.count >= 2 ? 1.15 + 0.08 * e.count : (IMPACT[e.card] || 1);
+    const tableCards = () => tbl.groups.reduce((n, g) => n + g.cards.length + g.nopes.length, 0);
     function tableAdd(e, live) {
-      const cards = e.type === 'nope' ? ['nope'] : (e.cards || Array.from({ length: e.count || 1 }, () => e.card));
-      const g = { seq: e.seq, by: e.by, target: e.target || null, cards, imp: impactOf(e), t: live ? now() : 0, nope: e.type === 'nope' };
-      tbl.groups.push(g);
-      if (tbl.groups.length > 6) tbl.groups.shift();
-      if (live && g.imp >= 1.35) setTimeout(() => { document.body.classList.add('quake-s'); setTimeout(() => document.body.classList.remove('quake-s'), 380); }, 260);
+      if (!tbl.groups.length && !tbl.sweep) tbl.base = live ? tbl.prevLen : null;
+      const t = live ? now() : 0;
+      if (e.type === 'nope') {
+        const g = tbl.groups.slice().reverse().find(x => !x.res);
+        if (g) g.nopes.push({ seq: e.seq, by: e.by, t, from: live ? null : 'none' });
+      } else {
+        const cards = e.cards || Array.from({ length: e.count || 1 }, () => e.card);
+        tbl.groups.push({ seq: e.seq, by: e.by, target: e.target || null, cards, imp: impactOf(e), t, nopes: [], res: null, from: live ? null : 'none' });
+        if (tbl.groups.length > 6) tbl.groups.shift();
+      }
+      if (live && impactOf(e) >= 1.35) setTimeout(() => { document.body.classList.add('quake-s'); setTimeout(() => document.body.classList.remove('quake-s'), 380); }, 420);
+    }
+    function tableResolve(live) { // the Đéo! window is over: every open pile is settled
+      let changed = false;
+      tbl.groups.forEach(g => { if (!g.res) { g.res = { t: live ? now() : 0, cancel: g.nopes.length % 2 === 1 }; changed = true; } });
+      return changed;
     }
     function tableTurn() {
       // an instant card's play event can come right after the turn change in the same update, so the cut is taken once the update is in
       setTimeout(() => tableSweepAt(lastSeq), 0);
     }
     function tableSweepAt(seq) {
-      const last = tbl.groups.reduce((m, g) => Math.max(m, g.t), 0), wait = Math.max(0, last + 1600 - now());
+      const last = tbl.groups.reduce((m, g) => Math.max(m, g.t, g.res ? g.res.t : 0, ...g.nopes.map(n => n.t)), 0), wait = Math.max(0, last + 1600 - now());
       setTimeout(() => {
         const out = tbl.groups.filter(g => g.seq <= seq);
         if (!out.length) return;
+        if (out.some(g => !g.res)) { setTimeout(() => tableSweepAt(seq), 300); return; } // a Đéo! window is still open: let it settle (and show) first
         tbl.groups = tbl.groups.filter(g => g.seq > seq);
         tbl.sweep = { groups: out, t: now() };
         rerender();
-        setTimeout(() => { if (tbl.sweep && tbl.sweep.groups === out) { tbl.sweep = null; rerender(); } }, 700);
+        setTimeout(() => { if (tbl.sweep && tbl.sweep.groups === out) { tbl.sweep = null; if (!tbl.groups.length) tbl.base = null; rerender(); } }, 650 + out.length * 140);
       }, wait);
     }
-    function tableInit(evs) { // joining mid-turn: lay down what was played since the turn began, no animation
+    function tableInit(evs, v) { // joining mid-turn: lay down what was played since the turn began, no animation
       let k = -1; evs.forEach((e, i) => { if (e.type === 'turn') k = i; });
       evs.slice(k + 1).forEach(e => { if (e.type === 'play' || e.type === 'nope') tableAdd(e, false); });
+      if (!v.pending) tableResolve(false);
+      else tbl.groups.slice(0, -1).forEach(g => { g.res = { t: 0, cancel: g.nopes.length % 2 === 1 }; });
+      tbl.base = tbl.groups.length ? (v.discardCount != null ? v.discardCount : (v.discard || []).length) - tableCards() : null;
+    }
+    // where each new card starts its flight: the centre of the seat of whoever played it
+    function tableAim() {
+      const fly = (item, el) => {
+        if (item.from || !el) return;
+        const seat = document.querySelector('.seat[data-seat="' + CSS.escape(item.by) + '"]');
+        if (!seat) { item.from = 'none'; return; }
+        const a = seat.getBoundingClientRect(), b = (el.classList.contains('tpn') ? el.parentElement : el).getBoundingClientRect(); // measure an untransformed box
+        item.from = { x: Math.round(a.left + a.width / 2 - (b.left + b.width / 2)), y: Math.round(a.top + a.height / 2 - (b.top + b.height / 2)) };
+        el.style.setProperty('--fx', item.from.x + 'px'); el.style.setProperty('--fy', item.from.y + 'px');
+      };
+      tbl.groups.forEach(g => {
+        fly(g, document.querySelector('[data-g="' + g.seq + '"]'));
+        g.nopes.forEach(n => fly(n, document.querySelector('[data-n="' + n.seq + '"]')));
+      });
     }
     function turnHandHTML(v) {
       const p = v.players.find(x => x.name === v.turn);
@@ -624,24 +677,35 @@
     }
     function playedHTML() {
       const t = now();
-      const groupHTML = (g, sweeping) => {
-        const age = g.t ? t - g.t : 1e9, live = age < 1200 && !sweeping;
-        return '<div class="tpg' + (g.nope ? ' nope' : '') + '" style="--imp:' + g.imp + '">' + g.cards.map((c, i) =>
-          '<div class="tp' + (live ? ' slap' : '') + '" style="--i:' + i + ';--k:' + g.cards.length + ';--d:' + (i * 90 - age) + 'ms"><div class="tp-in"><div class="tp-f">' + C.card(c, { noDesc: true }) + '</div><div class="tp-b">' + C.back() + '</div></div></div>').join('') +
-          (g.nope ? '<b class="tp-stamp">ĐÉO!</b>' : '') +
-          '<div class="tpg-cap">' + av(g.by, 'sm') + esc(g.by) + (g.target ? ' → ' + esc(g.target) : '') + '</div></div>';
+      const from = it => it.from && it.from !== 'none' ? '--fx:' + it.from.x + 'px;--fy:' + it.from.y + 'px;' : '';
+      const groupHTML = (g, i, sweeping, isLast) => {
+        const age = g.t ? t - g.t : 1e9, live = age < 1400 && !sweeping;
+        const r = g.res, rAge = r && r.t ? t - r.t : 1e9;
+        const nopes = g.nopes.map((n, j) => {
+          const nAge = n.t ? t - n.t : 1e9;
+          return '<div class="tpn' + (nAge < 1400 && !sweeping ? ' slap' : '') + '" data-n="' + n.seq + '" style="--j:' + j + ';--imp:1.4;--d:' + (-nAge) + 'ms;' + from(n) + '">' + C.card('nope', { noDesc: true }) + '</div>';
+        }).join('');
+        return '<div class="tpg' + (isLast ? ' last' : '') + (g.nopes.length && !r ? ' aimed' : '') + (r && g.nopes.length ? (r.cancel ? ' cancel' : ' through') : '') + '" data-g="' + g.seq + '"' +
+          ' style="--imp:' + g.imp + ';--sd:' + (i * 140) + 'ms;--rd:' + (rAge < 2000 ? -rAge : -5000) + 'ms;' + from(g) + '">' +
+          '<div class="tpg-cards">' + g.cards.map((c, k) =>
+            '<div class="tp' + (live ? ' slap' : '') + '" style="--i:' + k + ';--k:' + g.cards.length + ';--d:' + (k * 90 - age) + 'ms"><div class="tp-in"><div class="tp-f">' + C.card(c, { noDesc: true }) + '</div><div class="tp-b">' + C.back() + '</div></div></div>').join('') +
+          (nopes ? '<div class="tp-nopes' + (r ? ' merged' : '') + '">' + nopes + '</div>' : '') +
+          (r && g.nopes.length ? '<b class="tp-res">' + (r.cancel ? 'Cancelled' : 'Goes through') + '</b>' : '') + '</div>' +
+          (isLast ? '<i class="tp-last">last</i>' : '') +
+          '<div class="tpg-cap">' + av(g.by, 'sm') + esc(g.by) + (g.target ? ' → ' + esc(g.target) : '') +
+          (g.nopes.length ? ' <span class="tp-nb">✋' + g.nopes.map(n => esc(n.by)).join(' ✋') + '</span>' : '') + '</div></div>';
       };
       const sw = tbl.sweep;
       if (!tbl.groups.length && !sw) return '<div class="tv-played empty"></div>';
-      return '<div class="tv-played">' + (sw ? '<div class="tp-sweep" style="--d:' + (sw.t - t) + 'ms">' + sw.groups.map(g => groupHTML(g, true)).join('') + '</div>' : '') +
-        tbl.groups.map(g => groupHTML(g, false)).join('') + '</div>';
+      return '<div class="tv-played">' + (sw ? '<div class="tp-sweep" style="--d:' + (sw.t - t) + 'ms">' + sw.groups.map((g, i) => groupHTML(g, i, true, false)).join('') + '</div>' : '') +
+        tbl.groups.map((g, i) => groupHTML(g, i, false, i === tbl.groups.length - 1)).join('') + '</div>';
     }
 
     // ---- big screen effects ----
     const fxQ = []; let fxBusy = false, lastFxView = null, curView = null;
     const PLAY_SFX = { attack: 'attack', targeted: 'targeted', skip: 'skip', reverse: 'flick', bottom: 'bottom', favor: 'favor', future: 'flick', alter: 'flick', shuffle: 'flick', superskip: 'skip', catomic: 'attack', blind: 'miss', mark: 'peek' };
     function fx(e) {
-      if (e.type === 'lobby' || e.type === 'start') { tbl.groups = []; tbl.sweep = null; }
+      if (e.type === 'lobby' || e.type === 'start') { tbl.groups = []; tbl.sweep = null; tbl.base = null; }
       if (e.type === 'lobby') return;
       if (e.type === 'draw') { sfx('draw'); return; }
       if (e.type === 'play' || e.type === 'nope') { tableAdd(e, true); setTimeout(rerender, 0); }
@@ -667,7 +731,7 @@
           sfx('flick'); if (e.count === 1 && PLAY_SFX[e.card] && PLAY_SFX[e.card] !== 'flick') setTimeout(() => sfx(PLAY_SFX[e.card]), 120); break;
         case 'nope': sfx('nope'); setTimeout(() => { fxBusy = false; runFx(); }, 700); return;
         case 'nopeOld': html = '<div class="fx-stamp">ĐÉO!</div><div class="fx-cap">' + esc(e.by) + (e.nopes > 1 ? ' blocks the block!' : ' blocks it!') + '</div>'; sfx('nope'); break;
-        case 'blocked': html = '<div class="fx-big">🚫 Blocked!</div>'; sfx('blocked'); break;
+        case 'blocked': sfx('blocked'); fxBusy = false; runFx(); return; // the pile on the table says CANCELLED
         case 'bomb':
           if (e.mega) { html = C.card('mega', { cls: 'fx-card shake' }) + '<div class="fx-cap">' + esc(e.by) + ' drew the face-up PHÁO CỤ!!</div>'; sfx('rocket'); break; }
           html = C.card('bomb', { cls: 'fx-card shake' }) + '<div class="fx-cap">' + esc(e.by) + ' drew a PHÁO!!</div>'; sfx('fuse'); if (e.saved) fxQ.unshift({ type: 'saved', by: e.by }); break;
@@ -722,7 +786,7 @@
     let autoClaimed = false;
     let sel = new Set(), ui = null, receivedAt = 0, lastNotice = null, lastEvent = null, lastTurnKey = '', guide = false, lastPromptKey = '', alterOrder = [], arrangeOrder = [], lastLiftSeen = null;
     let reactOpen = false, reactTimer = null, blindMin = null, blindKey = '', clubNames = [];
-    let lastDir = 1, dirAt = 0, lastHold = '', phHold = null, phSeenPlay = null;
+    let lastDir = 1, dirAt = 0, lastHold = '', phHold = null, phSeenPlay = null, ghostKey = '', ghostIntroEnd = 0;
     api('/api/club').then(b => { clubNames = (b.players || []).map(r => r.name); if (view && !view.me) render(); }).catch(() => {});
     function send(m) { if (!link || !link.send(m)) toast('Not connected — reconnecting…'); }
 
@@ -968,8 +1032,48 @@
       if (n) send({ type: 'claim', name: n, key: profile().key });
     });
 
+    // ---------- Đổi Vận: drag a card to a slot; the cards in between slide over to make way ----------
+    let alterDrag = null;
+    document.addEventListener('pointerdown', e => {
+      const el = e.target.closest('.alter-h.drag .ah');
+      if (!el) return;
+      const row = el.parentElement, cards = Array.from(row.children);
+      alterDrag = { el, from: +el.dataset.ai, to: +el.dataset.ai, x0: e.clientX, cards, xs: cards.map(c => c.getBoundingClientRect().left), id: e.pointerId, moved: false };
+      try { el.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      el.classList.add('lifted');
+      e.preventDefault();
+    });
+    document.addEventListener('pointermove', e => {
+      const d = alterDrag;
+      if (!d || e.pointerId !== d.id) return;
+      const dx = e.clientX - d.x0;
+      if (Math.abs(dx) > 4) d.moved = true;
+      d.el.style.transform = 'translateX(' + dx + 'px) translateY(-10px) scale(1.06)';
+      const here = d.xs[d.from] + dx;
+      let to = 0, best = 1e9;
+      d.xs.forEach((x, i) => { const k = Math.abs(x - here); if (k < best) { best = k; to = i; } });
+      if (to !== d.to) { d.to = to; sfx('blip', 0.4); buzz(8); }
+      d.cards.forEach((c, i) => {
+        if (i === d.from) return;
+        let j = i;
+        if (d.from < to && i > d.from && i <= to) j = i - 1;
+        else if (d.from > to && i >= to && i < d.from) j = i + 1;
+        c.style.transform = j === i ? '' : 'translateX(' + (d.xs[j] - d.xs[i]) + 'px)';
+      });
+    });
+    function alterDrop(e) {
+      const d = alterDrag;
+      if (!d || e.pointerId !== d.id) return;
+      alterDrag = null;
+      if (d.to !== d.from) { const id = alterOrder.splice(d.from, 1)[0]; alterOrder.splice(d.to, 0, id); sfx('flick', 0.6); }
+      render();
+    }
+    document.addEventListener('pointerup', alterDrop);
+    document.addEventListener('pointercancel', alterDrop);
+
     // ---------- render ----------
     function render() {
+      if (alterDrag) { alterDrag.stale = true; return; }
       if (!view) {
         $app.innerHTML = '<div class="phone"><header class="ph-head"><span class="brand">🧨 Pháo Nổ</span><span class="pill">' + code + '</span></header>' +
           '<div class="connecting"><div class="spin">🧨</div><p>' + esc(status) + '</p><button class="btn ghost" data-act="home">Change code</button></div></div>';
@@ -984,8 +1088,8 @@
         '<span class="pill ' + (view.stale ? 'bad' : 'ok') + '">' + (me ? av(me, 'sm') + esc(me) : 'Spectator') + ' · ' + code + (view.stale ? ' · offline' : '') + '</span></span></header>' +
         '';
       h += view.phase === 'lobby' ? phLobby() : phGame();
-      if (me) h += '<button class="react-fab' + (reactOpen ? ' on' : '') + '" data-act="react-open" title="React"><img src="art/emoji/laugh.webp?v=1" alt=""></button>' +
-        (reactOpen ? '<div class="react-tray">' + Object.keys(REACT).map(k => '<button data-act="react" data-e="' + k + '"><img src="art/emoji/' + k + '.webp?v=1" alt=""></button>').join('') + '</div>' : '');
+      if (me) h += '<button class="react-fab' + (reactOpen ? ' on' : '') + '" data-act="react-open" title="React"><img src="art/emoji/laugh.webp?v=2" alt=""></button>' +
+        (reactOpen ? '<div class="react-tray">' + Object.keys(REACT).map(k => '<button data-act="react" data-e="' + k + '"><img src="art/emoji/' + k + '.webp?v=2" alt=""></button>').join('') + '</div>' : '');
       h += '</div>';
       h = paint(h);
       const inp = document.getElementById('newname'), typed = inp ? inp.value : null, focused = inp && document.activeElement === inp;
@@ -1040,7 +1144,7 @@
       }
       h += packsHTML(view, 'data-act') + seatsHTML(view, 'data-act');
       h += '<div class="learn"><button class="btn" data-act="tutorial">' + icon('tutorial') + ' Tutorial</button></div>';
-      h += '<h3 class="sec">How to play</h3>' + rulesHTML() + libraryHTML(view.packs, true);
+      h += '<h3 class="sec">How to play</h3>' + rulesTilesHTML() + libraryHTML(view.packs, true);
       return h + '</section>';
     }
 
@@ -1061,7 +1165,7 @@
 
       if (v.phase === 'over') {
         h += '<div class="ph-over"><h2>' + icon('trophy') + ' ' + esc(v.winner) + ' wins!</h2>' + rankingHTML(v, me) + highlightHTML(v.highlight) +
-          '<button class="btn big timed" data-act="again">' + icon('again') + ' Back to waiting room' + (v.lobbyIn != null ? ring(receivedAt + v.lobbyIn, 30000) : '') + '</button></div></section>';
+          '<div class="over-bar"><button class="btn big timed" data-act="again">' + icon('again') + ' Back to waiting room' + (v.lobbyIn != null ? ring(receivedAt + v.lobbyIn, 30000) : '') + '</button></div></div></section>';
         return h;
       }
       h += !myTurn && playing && !v.tvs ? tableBoxHTML(v)
@@ -1086,6 +1190,7 @@
       if (!mine) return h + '<p class="hint center">Watching. You’re in next round.</p>';
       if (!mine.alive) {
         const left = v.players.filter(p => p.alive).length, g = v.ghost;
+        const intro = ghostKey !== v.game + ':' + me || Date.now() < ghostIntroEnd;
         let gh = '';
         if (g) {
           const calm = !v.pending && !v.prompt;
@@ -1093,14 +1198,19 @@
             ? '<button class="gp claimed" data-act="ghost-claimed" data-by="' + esc(g.bombBy) + '"><span class="gp-i">' + icon + '</span><b>' + name + '</b><small>claimed by ' + esc(g.bombBy) + '</small>' + (secret ? '<i class="secret">secret</i>' : '') + '</button>'
             : '<button class="gp" data-act="ghost" data-arg="' + k + '"' + (g[k] && calm && !g.waitTurn && (k !== 'lixi' || g.foods) ? '' : ' disabled') + '>' +
             '<span class="gp-i">' + icon + '</span><b>' + name + '</b><small>' + (g[k] ? sub : 'used') + '</small>' + (secret ? '<i class="secret">secret</i>' : '') + '</button>';
-          gh = '<div class="ghost-box"><h3>👻 Your ghost powers</h3><p class="hint">Once each — use them wisely.' +
-            (g.waitTurn ? ' <b>Next one next turn.</b>' : !calm ? ' <b>Wait for the table.</b>' : '') + '</p>' +
+          const wait = g.waitTurn ? 'Next one next turn' : !calm ? 'Wait for the table' : '';
+          gh = '<div class="ghost-box"><h3>👻 Your ghost powers</h3>' + (intro && !g.used ? '<p class="hint">Once each — use them wisely.</p>' : '') +
+            (wait ? '<p class="hint gp-wait">' + icon('timer') + ' ' + wait + '</p>' : '') +
             '<div class="gp-grid">' + btn('peek', '🔮', 'Mở Quẻ', 'peek at the top card', 1) + btn('bomb', '🧨', 'Gài Pháo', 'a Pháo to the top', 1) +
             btn('shuffle', '🔀', 'Xào Bài', 'shuffle the deck', 1) + btn('lixi', '🧧', 'Lì Xì từ cõi âm', g.foods ? 'gift a food card' : 'no food in the discard yet') + '</div></div>';
         }
-        return h + '<div class="ph-out"><div class="out-boom">' + C.img('ghost') + '</div><h2>Bạn đã thành ma!</h2><p class="out-en">You’re out — now you haunt the table</p>' +
-          '<div class="out-place">Finished <b>' + ordinal(mine.place || left + 1) + '</b> of ' + v.players.length + '</div>' + gh +
-          '</div>';
+        // the big intro (ghost, title, where you finished) shows once, for a few seconds; then the powers move up
+        const gk = v.game + ':' + me;
+        if (ghostKey !== gk) { ghostKey = gk; ghostIntroEnd = Date.now() + 8000; setTimeout(render, 8100); }
+        return h + (intro
+          ? '<div class="ph-out"><div class="out-boom">' + C.img('ghost') + '</div><h2>Bạn đã thành ma!</h2><p class="out-en">You’re out — now you haunt the table</p>' +
+            '<div class="out-place">Finished <b>' + ordinal(mine.place || left + 1) + '</b> of ' + v.players.length + '</div>' + gh + '</div>'
+          : '<div class="ph-out compact"><div class="out-row">' + C.img('ghost') + '<b>Bạn đã thành ma!</b></div>' + gh + '</div>');
       }
       if (v.blind) {
         const bk = v.game + ':' + (v.turn === me ? 'mine' : 'wait') + ':' + v.players.map(p => p.blind ? 1 : 0).join('');
@@ -1142,11 +1252,19 @@
       const fresh = plays.filter(e => e.seq > phSeenPlay).map(e => e.seq);
       phSeenPlay = Math.max(phSeenPlay, evs.length ? evs[evs.length - 1].seq : 0);
       const away = (v.away || []).indexOf(p.name) >= 0;
-      const groups = plays.slice(-3).map(e => {
-        const cards = e.type === 'nope' ? ['nope'] : (e.cards || Array.from({ length: e.count || 1 }, () => e.card));
-        return '<div class="pt-g' + (fresh.indexOf(e.seq) >= 0 ? ' slap' : '') + (e.type === 'nope' ? ' nope' : '') + '">' +
-          '<div class="pt-gc">' + cards.map((t, i) => C.card(t, { noDesc: true, cls: 'pt-card', style: '--i:' + i + ';--k:' + cards.length })).join('') + '</div>' +
-          '<small>' + (e.type === 'nope' ? '✋ ' + esc(e.by) : (e.by !== p.name ? esc(e.by) + ' ' : '') + (e.target ? '→ ' + esc(e.target) : '')) + '</small></div>';
+      const piles = [];
+      plays.forEach(e => {
+        if (e.type === 'nope') { if (piles.length) piles[piles.length - 1].nopes.push(e); }
+        else piles.push({ e, cards: e.cards || Array.from({ length: e.count || 1 }, () => e.card), nopes: [] });
+      });
+      const groups = piles.slice(-3).map((pl, i, arr) => {
+        const open = !!v.pending && i === arr.length - 1, e = pl.e;
+        const res = !open && pl.nopes.length ? (pl.nopes.length % 2 ? ' cancel' : ' through') : '';
+        return '<div class="pt-g' + (fresh.indexOf(e.seq) >= 0 ? ' slap' : '') + res + (open && pl.nopes.length ? ' aimed' : '') + '">' +
+          '<div class="pt-gc">' + pl.cards.map((t, k) => C.card(t, { noDesc: true, cls: 'pt-card', style: '--i:' + k + ';--k:' + pl.cards.length })).join('') +
+          (pl.nopes.length ? '<div class="pt-nopes' + (open ? '' : ' merged') + '">' + pl.nopes.map((n, j) => C.card('nope', { noDesc: true, cls: 'pt-card pt-nope' + (fresh.indexOf(n.seq) >= 0 ? ' slap' : ''), style: '--j:' + j })).join('') + '</div>' : '') +
+          (res ? '<b class="pt-res">' + (res === ' cancel' ? 'Cancelled' : 'Goes through') + '</b>' : '') + '</div>' +
+          '<small>' + (e.by !== p.name ? esc(e.by) + ' ' : '') + (e.target ? '→ ' + esc(e.target) : '') + (pl.nopes.length ? ' ✋' + pl.nopes.map(n => esc(n.by)).join(' ✋') : '') + '</small></div>';
       }).join('');
       const last = (v.log || [])[v.log.length - 1] || '';
       return '<div class="ph-turn other table-box"><div class="pt-row">' + av(p.name, 'md') + '<span><b>' + esc(p.name) + '</b>’s turn</span>' +
@@ -1292,10 +1410,10 @@
         const byId = {}; v.alterCards.forEach(c => { byId[c.id] = c; });
         if (alterOrder.length !== v.alterCards.length || alterOrder.some(id => !byId[id])) alterOrder = v.alterCards.map(c => c.id);
         const n = alterOrder.length, aw = Math.min(120, Math.floor((Math.min(document.documentElement.clientWidth || 400, 520) - 64 - (n - 1) * 6) / n));
-        return wrapModal('🔮 Change the future', '<p><b>#1 is drawn next.</b></p><div class="alter-h" style="--w:' + aw + 'px">' +
-          alterOrder.map((id, i) => '<div class="ah"><b class="ah-n">#' + (i + 1) + '</b><div class="ah-top"><button class="mini-btn" data-act="amove" data-i="' + i + '" data-d="-1"' + (i ? '' : ' disabled') + '>‹</button>' +
-            '<button class="mini-btn" data-act="amove" data-i="' + i + '" data-d="1"' + (i < n - 1 ? '' : ' disabled') + '>›</button></div>' +
-            C.card(byId[id].t, { cls: 'alter-card', noDesc: true }) + '</div>').join('') +
+        return wrapModal('🔮 Change the future', '<p><b>Drag</b> cards into place. <b>#1 is drawn next.</b></p>' +
+          '<div class="alter-slots" style="--w:' + aw + 'px">' + alterOrder.map((id, i) => '<b class="as-n">#' + (i + 1) + (i ? '' : ' next') + '</b>').join('') + '</div>' +
+          '<div class="alter-h drag" style="--w:' + aw + 'px">' +
+          alterOrder.map((id, i) => '<div class="ah" data-ai="' + i + '">' + C.card(byId[id].t, { cls: 'alter-card', noDesc: true }) + '</div>').join('') +
           '</div><button class="btn big" data-act="adone">✓ Done</button>', false, tm);
       }
       if (!ui) return '';

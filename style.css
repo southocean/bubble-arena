@@ -1071,3 +1071,98 @@ body.quake-s .table { animation: quakeS .36s ease; }
 @keyframes bfSmall { 0% { opacity: 0; transform: translate(-50%, -20px) scale(.8); } 8% { opacity: 1; transform: translate(-50%, 0) scale(1.04); } 12% { transform: translate(-50%, 0); } 88% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -10px); } }
 .fx-in .boomfx.tvboom { --bs: min(36vh, 26vw); position: relative; }
 @media (prefers-reduced-motion: reduce) { .bf-av, .bf-ghost, .bf-burst, .boomfx.big, .boomfx.small { animation-duration: 1ms; } .bf-ghost { opacity: 1; } .bf-av { opacity: 0; } }
+
+/* ---------- Round 10: rules as six picture tiles ---------- */
+.rule-tiles { list-style: none; padding: 0; margin: .6em auto 1em; max-width: 980px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.rule-tiles li { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 6px 8px; font-size: .92em; line-height: 1.15; }
+.rule-tiles li img.sym, .rule-tiles li img.ico { width: 40px; height: 40px; }
+.rule-tiles b { color: var(--gold); }
+@media (min-width: 700px) { .rule-tiles { grid-template-columns: repeat(6, 1fr); gap: 10px; } .rule-tiles li { font-size: .95em; padding: 12px 8px 10px; } }
+.land .sec { margin-top: 1.1em; }
+/* landscape (laptop, TV, phone on its side): hero sized by height so the card and the rules fit on one screen */
+@media (orientation: landscape) {
+  .land { padding-top: 12px; }
+  .land .hero-art { width: min(150px, 17vh); }
+  .land .hero h1 { font-size: clamp(2em, 7vh, 3.6em); margin: 0; }
+  .land .hero p { margin: 0; }
+  .land .entry { margin-top: 10px; }
+  .land .entry-tv { margin-top: 10px; }
+  .land .land-links { margin: .5em 0; }
+}
+
+/* ---------- Round 10: out screen after the intro — powers first ---------- */
+.ph-out.compact { padding-top: 10px; }
+.ph-out.compact .out-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 8px; }
+.ph-out.compact .out-row img { width: 52px; height: 52px; }
+.ph-out.compact .out-row b { font-size: 1.35em; color: #f4b6c2; }
+.ph-out.compact .ghost-box { margin-top: 0; }
+.gp-wait { display: flex; align-items: center; justify-content: center; gap: .35em; }
+.gp-wait .ico { width: 1.2em; height: 1.2em; }
+/* end screen: "Back to waiting room" stays at the bottom */
+.ph-over { padding-bottom: 96px; }
+.over-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; justify-content: center; padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(transparent, rgba(30, 6, 10, .92) 30%); }
+.over-bar .btn { width: min(100%, 520px); }
+body.phone-body .react-fab { z-index: 45; }
+
+/* ---------- Round 10: Đổi Vận by drag and drop ---------- */
+.alter-slots { display: flex; gap: 8px; justify-content: center; margin-bottom: 4px; }
+.alter-slots .as-n { width: var(--w); text-align: center; color: var(--gold); font-size: .95em; white-space: nowrap; }
+.alter-h.drag { touch-action: none; user-select: none; padding: 12px 0 6px; }
+.alter-h.drag .ah { cursor: grab; transition: transform .18s ease; touch-action: none; }
+.alter-h.drag .ah.lifted { transition: none; cursor: grabbing; z-index: 5; }
+.alter-h.drag .ah.lifted .alter-card { box-shadow: 0 0 0 3px #fff8e7, 0 16px 30px rgba(0, 0, 0, .6); }
+.alter-h.drag > .ah:first-child .alter-card { box-shadow: 0 0 0 3px var(--gold), 0 6px 14px rgba(0, 0, 0, .4); }
+
+/* ---------- Round 10: the table — flights from the seat, Đéo! piles, LAST marker, ordered sweep ---------- */
+.tv-played { --cw: min(7.6vw, 13vh); }
+.tpg { flex-direction: column; flex-wrap: nowrap; max-width: none; }
+.tpg-cards { position: relative; display: flex; }
+.tpg-cards > .tp + .tp { margin-left: calc(var(--cw) * -.62); }
+.tpg > .tp + .tp { margin-left: 0; }
+.tp.slap { animation: tpFly calc(560ms + var(--imp) * 120ms) cubic-bezier(.25, .8, .3, 1.15) both; animation-delay: var(--d); }
+.tp.slap .tp-in { animation: tpFlip 480ms ease-out both; animation-delay: var(--d); }
+@keyframes tpFly {
+  0% { transform: translate(var(--fx, 0px), var(--fy, -14vh)) scale(.42) rotate(-24deg); }
+  55% { transform: translate(0, calc(-4vh * var(--imp))) scale(calc(1 + .3 * var(--imp))) rotate(-6deg); filter: drop-shadow(0 26px 20px rgba(0,0,0,.45)); }
+  80% { transform: translate(0, 0) scale(calc(1 - .05 * var(--imp))) rotate(calc((var(--i) - (var(--k) - 1) / 2) * 7deg)); filter: none; }
+  100% { transform: rotate(calc((var(--i) - (var(--k) - 1) / 2) * 7deg + (var(--imp) - 1) * 6deg)); }
+}
+/* Đéo! cards: beside the pile while the window is open, on top of it once settled */
+.tpg.aimed { margin-right: calc(var(--cw) * .95); }
+.tp-nopes { position: absolute; top: 0; left: calc(100% - var(--cw) * .2); width: var(--cw); height: 100%; z-index: 3; }
+.tp-nopes.merged { left: calc(50% - var(--cw) / 2); animation: nopeMerge .55s cubic-bezier(.3, 1.3, .5, 1) both; animation-delay: var(--rd); }
+@keyframes nopeMerge { from { left: calc(100% - var(--cw) * .2); } }
+.tpn { position: absolute; top: calc(var(--j) * 6px); left: calc(var(--j) * 10px); transform: rotate(calc(-14deg + var(--j) * 9deg)); }
+.tpn .card { --w: var(--cw); box-shadow: 0 6px 14px rgba(0,0,0,.5); }
+.tpn.slap { animation: tpnFly .62s cubic-bezier(.25, .8, .3, 1.2) both; animation-delay: var(--d); }
+@keyframes tpnFly { 0% { transform: translate(var(--fx, 0px), var(--fy, -14vh)) scale(.42) rotate(20deg); } 60% { transform: scale(1.5) rotate(-20deg); } 100% { transform: rotate(calc(-14deg + var(--j) * 9deg)); } }
+.tp-res { position: absolute; left: 50%; top: 42%; z-index: 4; transform: translate(-50%, -50%) rotate(-12deg); white-space: nowrap; font: 800 1.05em/1 'Baloo 2', sans-serif;
+  padding: .2em .55em; border-radius: 8px; border: 3px solid #fff; box-shadow: 0 6px 16px rgba(0,0,0,.5); animation: stampIn .4s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(var(--rd) + 420ms); }
+.tpg.cancel .tp-res { background: var(--red); color: #fff; text-transform: uppercase; letter-spacing: .04em; }
+.tpg.through .tp-res { background: #2a9d4b; color: #fff; }
+.tpg.cancel .tpg-cards > .tp { filter: grayscale(.85) brightness(.55); transition: filter .4s; }
+@keyframes stampIn { from { transform: translate(-50%, -50%) rotate(-12deg) scale(2.2); opacity: 0; } }
+.tp-nb { color: #ffb4b4; }
+/* the newest pile */
+.tp-last { position: absolute; top: -1.5em; left: 50%; transform: translateX(-50%); font-style: normal; font-weight: 800; font-size: .75em; letter-spacing: .08em; text-transform: uppercase;
+  background: var(--gold); color: #2b0a0f; border-radius: 99px; padding: 0 .6em; z-index: 5; }
+.tpg.last .tpg-cards > .tp:last-child .card, .tpg.last .tpn:last-child .card { box-shadow: 0 0 0 3px var(--gold), 0 8px 18px rgba(0,0,0,.55); }
+/* sweep: piles fly to the discard pile one after another, in the order they were played */
+.tp-sweep { animation: none; }
+.tp-sweep .tpg { animation: tpSweep2 .6s ease-in both; animation-delay: calc(var(--d) + var(--sd)); }
+@keyframes tpSweep2 { to { transform: translateX(34vw) translateY(-2vh) scale(.5) rotate(16deg); opacity: 0; } }
+.tp-sweep .tp-last, .tp-sweep .tp-res { display: none; }
+/* phone table box: the same piles, small */
+.pt-gc { position: relative; }
+.pt-g.aimed { margin-right: 30px; }
+.pt-nopes { position: absolute; top: 0; left: calc(100% - 14px); width: 46px; height: 100%; }
+.pt-nopes.merged { left: calc(50% - 23px); }
+.pt-nopes .pt-nope { position: absolute; top: calc(var(--j) * 3px); left: calc(var(--j) * 6px); margin: 0 !important; transform: rotate(calc(-12deg + var(--j) * 9deg)); }
+.pt-nope.slap { animation: ptSlap .45s cubic-bezier(.2, .9, .3, 1.3) both; }
+.pt-g.nope .pt-gc::after { content: none; }
+.pt-res { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%) rotate(-12deg); z-index: 3; font-size: .7em; font-weight: 800; color: #fff; padding: 0 .4em; border-radius: 5px; border: 2px solid #fff; white-space: nowrap; }
+.pt-g.cancel .pt-res { background: var(--red); text-transform: uppercase; }
+.pt-g.through .pt-res { background: #2a9d4b; }
+.pt-g.cancel .pt-gc > .pt-card { filter: grayscale(.85) brightness(.55); }
+@media (prefers-reduced-motion: reduce) { .tp.slap, .tpn.slap, .tp-nopes.merged, .tp-sweep .tpg { animation: none; } }

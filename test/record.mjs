@@ -14,16 +14,21 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 // [wait before (ms), what happens, page expression]
 const F = 'window.__fake';
 const STEPS = [
-  [1500, 'Nam lifts a Trà Sữa', `${F}.hold('Nam', [6])`],
-  [900, '…and the second one', `${F}.hold('Nam', [6, 7])`],
-  [1300, 'Nam plays the pair at Mit', `${F}.act('Nam', { type: 'play', ids: ${F}.ids('Nam', 'trasua', 2), target: 'Mit' })`],
-  [1700, 'Linh blocks it: Đéo!', `${F}.act('Linh', { type: 'nope' })`],
-  [4600, 'Nam lifts Tấn Công', `${F}.hold('Nam', [2])`],
-  [900, 'Nam attacks: Mit owes 2 turns', `${F}.act('Nam', { type: 'play', ids: ${F}.ids('Nam', 'attack') })`],
-  [5200, 'Mit lifts Trốn Tiết', `${F}.hold('Mit', [1])`],
-  [900, 'Mit skips one turn', `${F}.act('Mit', { type: 'play', ids: ${F}.ids('Mit', 'skip') })`],
-  [5200, 'Mit draws… a Pháo', `${F}.S.deck.unshift({ id: 4242, t: 'bomb' }); ${F}.act('Mit', { type: 'draw' })`],
-  [6500, 'end', '0']
+  [1500, 'Nam lifts a Trà Sữa', `${F}.holdT('Nam', 'trasua', 1)`],
+  [800, '…and the second one', `${F}.holdT('Nam', 'trasua', 2)`],
+  [1100, 'Nam plays the pair at Mit (flies from Nam’s seat)', `${F}.act('Nam', { type: 'play', ids: ${F}.ids('Nam', 'trasua', 2), target: 'Mit' })`],
+  [1500, 'Linh: Đéo! (lands beside the pair)', `${F}.act('Linh', { type: 'nope' })`],
+  [1500, 'Nam: Đéo! back', `${F}.act('Nam', { type: 'nope' })`],
+  [4600, 'window closed: Đéo! cards settle on the pair, GOES THROUGH; Mit holds out the hand', `${F}.act('Mit', { type: 'present', order: ${F}.S.players[1].hand.map(c => c.id) })`],
+  [1300, 'Nam reaches for a card', `${F}.act('Nam', { type: 'lift', i: 2 })`],
+  [1000, 'Nam takes it', `${F}.act('Nam', { type: 'take', i: 2 })`],
+  [1500, 'Nam lifts Tấn Công', `${F}.holdT('Nam', 'attack', 1)`],
+  [900, 'Nam attacks: Mit owes 2 turns; the piles fly to the discard pile in order', `${F}.act('Nam', { type: 'play', ids: ${F}.ids('Nam', 'attack') })`],
+  [6200, 'Mit lifts Trốn Tiết', `${F}.holdT('Mit', 'skip', 1)`],
+  [900, 'Mit skips…', `${F}.act('Mit', { type: 'play', ids: ${F}.ids('Mit', 'skip') })`],
+  [1400, 'Erik: Đéo!', `${F}.act('Erik', { type: 'nope' })`],
+  [5400, 'window closed: CANCELLED, Mit still has to draw… a Pháo', `${F}.S.deck.unshift({ id: 4242, t: 'bomb' }); ${F}.act('Mit', { type: 'draw' })`],
+  [7000, 'end', '0']
 ];
 
 const port = 9334;
