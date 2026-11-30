@@ -214,7 +214,7 @@
       s.winner = a[0].name; s.phase = 'over'; s.pending = null; s.prompt = null;
       a[0].lastHand = a[0].hand.map(c => c.t);
       const ms = (s.moments || []).slice().sort((x, y) => y.score - x.score || y.turnNo - x.turnNo);
-      s.highlight = ms[0] || { score: 0, kind: 'win', who: a[0].name, text: a[0].name + ' outlasts everyone', cards: ['defuse'], turnNo: s.turnNo, deck: s.deck.length,
+      s.highlight = ms[0] || { score: 0, kind: 'win', who: a[0].name, text: a[0].name + ' outlasts everyone', cards: ['defuse'], turnNo: s.turnNo, deck: s.deck.length, shot: shot(a[0]),
         table: s.players.map(p => ({ name: p.name, alive: p.alive, count: p.hand.length })) };
       log(s, '🏆 ' + s.winner + ' is the last one standing!');
       ev(s, { type: 'win', who: s.winner });
@@ -244,7 +244,7 @@
     ev(s, { type: 'explode', by: p.name, mega: bomb.t === 'mega' });
     const left = s.deck.length, last = alive(s).length === 2;
     moment(s, (bomb.t === 'mega' ? 75 : 50) + (left <= 3 ? 25 : left <= 8 ? 10 : 0) + (last ? 30 : 0), 'boom', p.name,
-      (bomb.t === 'mega' ? 'MEGA BOOM! ' : 'BOOM! ') + p.name + (last ? ' explodes in the final duel' : ' explodes') + (left <= 8 ? ' with ' + left + ' card' + (left === 1 ? '' : 's') + ' left' : ''), [bomb.t]);
+      (bomb.t === 'mega' ? 'MEGA BOOM! ' : 'BOOM! ') + p.name + (last ? ' explodes in the final duel' : ' explodes') + (left <= 8 ? ' with ' + left + ' card' + (left === 1 ? '' : 's') + ' left' : ''), [bomb.t], null, null, shot(p, [bomb.t], [bomb.t]));
     eliminate(s, p);
   }
 
@@ -390,7 +390,7 @@
     s.pending.nopers.push(p.name);
     s.pending.deadline = now + NOPE_MS;
     stat(s, p.name, 'nopes');
-    if (s.pending.nopes >= 2) moment(s, 18 * s.pending.nopes, 'nope', p.name, p.name + ' gets the last word after ' + s.pending.nopes + ' Đéo! in a row', Array.from({ length: Math.min(s.pending.nopes, 4) }, () => 'nope'), s.pending.by);
+    if (s.pending.nopes >= 2) moment(s, 18 * s.pending.nopes, 'nope', p.name, p.name + ' gets the last word after ' + s.pending.nopes + ' Đéo! in a row', Array.from({ length: Math.min(s.pending.nopes, 4) }, () => 'nope'), s.pending.by, null, shot(p, ['nope'], ['nope']));
     log(s, '✋ ' + p.name + ' plays Đéo!' + (s.pending.nopes > 1 ? ' (blocking the block!)' : ''));
     ev(s, { type: 'nope', by: p.name, nopes: s.pending.nopes });
     const pd = s.pending;
@@ -452,7 +452,7 @@
       // Bùa Hộ Mệnh: the Pháo goes quietly into your hand. Nobody else is told.
       p.hand.push(c);
       stat(s, p.name, 'held');
-      moment(s, 40, 'held', p.name, p.name + ' quietly pockets a live Pháo with the Bùa Hộ Mệnh', ['bomb', 'charm']);
+      moment(s, 40, 'held', p.name, p.name + ' quietly pockets a live Pháo with the Bùa Hộ Mệnh', ['bomb', 'charm'], null, null, shot(p, ['bomb']));
       log(s, p.name + ' draws a card' + where);
       ev(s, { type: 'draw', by: p.name });
       notify(s, p, { kind: 'got', text: 'You drew a Pháo — your Bùa Hộ Mệnh keeps it safe in your hand. Lose the charm and it goes off!', cards: ['bomb'] });
@@ -486,7 +486,7 @@
       stat(s, p.name, 'defused');
       const noneLeft = !p.hand.some(x => x.t === 'defuse');
       moment(s, 28 + (s.deck.length <= 5 ? 20 : 0) + (noneLeft ? 8 : 0) + (midTurn ? 15 : 0), 'save', p.name,
-        p.name + ' douses a Pháo' + (midTurn ? ' they didn’t even draw' : '') + (noneLeft ? ' with their last Xô Nước' : ''), ['bomb', 'defuse']);
+        p.name + ' douses a Pháo' + (midTurn ? ' they didn’t even draw' : '') + (noneLeft ? ' with their last Xô Nước' : ''), ['bomb', 'defuse'], null, null, shot(p, ['bomb', 'defuse'], ['bomb', 'defuse']));
       log(s, '💦 ' + p.name + ' douses it with a Xô Nước!');
       ev(s, { type: 'bomb', by: p.name, saved: true });
     } else {
@@ -592,7 +592,7 @@
     notify(s, p, { kind: 'got', text: 'You took from ' + from.name, cards: [c.t] });
     notify(s, from, { kind: 'lost', text: p.name + ' took your', cards: [c.t] });
     stat(s, p.name, 'stole');
-    if (c.t === 'defuse' || c.t === 'charm') moment(s, 55, 'steal', p.name, p.name + ' pulls the ' + LABEL[c.t] + ' out of ' + from.name + '’s hand', [], from.name, [c.t]);
+    if (c.t === 'defuse' || c.t === 'charm') moment(s, 55, 'steal', p.name, p.name + ' pulls the ' + LABEL[c.t] + ' out of ' + from.name + '’s hand', [], from.name, [c.t], shot(from, [c.t]));
     handOver(s, from, p, c, now);
     return null;
   }
@@ -610,15 +610,19 @@
     log(s, '♻️ ' + p.name + ' takes a ' + LABEL[c.t] + ' from the discard pile');
     ev(s, { type: 'dig', by: p.name, card: c.t });
     notify(s, p, { kind: 'got', text: 'From the discard pile:', cards: [c.t] });
-    if (c.t === 'defuse') moment(s, 50, 'dig', p.name, p.name + ' digs a Xô Nước out of the discard pile', ['defuse']);
+    if (c.t === 'defuse') moment(s, 50, 'dig', p.name, p.name + ' digs a Xô Nước out of the discard pile', ['defuse'], null, null, shot(p, ['defuse']));
     return null;
   }
 
   /* Highlights: notable moments get a score and a frozen picture of the table; the best one is shown when the game ends. */
   // play: cards `who` played (towards `other` if there is one); got: cards that went from `other` to `who`.
-  function moment(s, score, kind, who, text, play, other, got) {
+  // The highlight is shown as a screenshot of the phone that tells it best: whose hand, plus the card(s) lifted in it.
+  function shot(p, lift, add, banner) {
+    return { pov: p.name, hand: p.hand.map(c => c.t).concat(add || []), lift: lift || [], banner: banner || null };
+  }
+  function moment(s, score, kind, who, text, play, other, got, sh) {
     if (!s.moments) s.moments = [];
-    s.moments.push({ score, kind, who, other: other || null, text, play: play || [], got: got || [], cards: (play || []).concat(got || []), turnNo: s.turnNo, deck: s.deck.length,
+    s.moments.push({ score, kind, who, other: other || null, text, play: play || [], got: got || [], cards: (play || []).concat(got || []), turnNo: s.turnNo, deck: s.deck.length, shot: sh || null,
       table: s.players.map(p => ({ name: p.name, alive: p.alive, count: p.hand.length })) });
     if (s.moments.length > 40) { s.moments.sort((a, b) => b.score - a.score); s.moments.length = 30; }
   }
@@ -663,7 +667,7 @@
         const owed = (s.turnsLeft > 1 ? s.turnsLeft : 0) + 2;
         advance(s, owed);
         log(s, '⏩ ' + cur(s).name + ' must take ' + owed + ' turns in a row!');
-        if (owed >= 4) moment(s, 12 * owed, 'attack', pd.by, pd.by + ' stacks it up: ' + cur(s).name + ' owes ' + owed + ' turns', ['attack'], cur(s).name);
+        if (owed >= 4) moment(s, 12 * owed, 'attack', pd.by, pd.by + ' stacks it up: ' + cur(s).name + ' owes ' + owed + ' turns', ['attack'], cur(s).name, null, shot(cur(s), [], null, 'YOUR TURN ×' + owed));
         break;
       }
       case 'targeted': {
@@ -730,7 +734,7 @@
             notify(s, p, { kind: 'got', text: 'You took from ' + tp.name, cards: [c.t] });
             notify(s, tp, { kind: 'lost', text: pd.by + ' took your', cards: [c.t] });
             stat(s, p.name, 'sniped');
-            moment(s, c.t === 'defuse' ? 70 : 42, 'snipe', p.name, p.name + ' names ' + LABEL[c.t] + ' and ' + tp.name + ' had it', [pd.card, pd.card, pd.card], tp.name, [c.t]);
+            moment(s, c.t === 'defuse' ? 70 : 42, 'snipe', p.name, p.name + ' names ' + LABEL[c.t] + ' and ' + tp.name + ' had it', [pd.card, pd.card, pd.card], tp.name, [c.t], shot(tp, [c.t]));
             handOver(s, tp, p, c, now);
           } else {
             log(s, '🙅 ' + tp.name + " didn't have it — " + pd.by + ' gets nothing');
@@ -773,7 +777,7 @@
         const rest = shuffle(s.deck.filter(c => c.t !== 'bomb' && c.t !== 'mega'));
         s.deck = hot.concat(rest);
         log(s, '🏠 Pháo Lên Nóc! All ' + hot.length + ' Pháo are now on TOP of the deck — ' + pd.by + '’s turn ends');
-        moment(s, 30 + 10 * hot.length, 'catomic', pd.by, pd.by + ' sends all ' + hot.length + ' Pháo to the top of the deck', ['catomic']);
+        moment(s, 30 + 10 * hot.length, 'catomic', pd.by, pd.by + ' sends all ' + hot.length + ' Pháo to the top of the deck', ['catomic'], null, null, shot(s.players.find(x => x.name === pd.by), ['catomic'], ['catomic']));
         ev(s, { type: 'catomic', by: pd.by, n: hot.length });
         endTurn(s);
         break;
@@ -866,7 +870,7 @@
       g.lixi = 0; g.used++; g.turn = s.turnNo;
       stat(s, p.name, 'ghost');
       log(s, '👻🧧 ' + p.name + '’s ghost sends ' + to.name + ' a ' + LABEL[c.t] + ' from beyond');
-      moment(s, 22, 'ghost', p.name, p.name + '’s ghost sends ' + to.name + ' a gift from beyond', [c.t], to.name);
+      moment(s, 22, 'ghost', p.name, p.name + '’s ghost sends ' + to.name + ' a gift from beyond', [c.t], to.name, null, shot(to, [c.t]));
       ev(s, { type: 'ghostgift', by: p.name, to: to.name, card: c.t });
       notify(s, to, { kind: 'got', text: p.name + '’s ghost gave you', cards: [c.t] });
       return null;

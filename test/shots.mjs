@@ -15,8 +15,8 @@ const card = (t, nth) => `[...document.querySelectorAll('.in-fan')].filter(e => 
 // [file, group, title, note, scene, device, extra url, steps]
 const P = 'phone', T = 'tv';
 const SHOTS = [
-  ['01-landing-phone', 'Start', 'Landing (phone)', 'One short line under the title — no lonely last word.', 'landing', P, '', []],
-  ['02-landing-desktop', 'Start', 'Landing (laptop/TV)', 'The big-screen option only shows on a computer.', 'landing', T, '', []],
+  ['01-landing-phone', 'Start', 'Landing (phone)', 'One entry card, like Kahoot / Jackbox / skribbl: Start a room on top, join with a code right under it.', 'landing', P, '', []],
+  ['02-landing-desktop', 'Start', 'Landing (laptop/TV)', 'Same card. The big-screen options are one quiet row under it (only on a computer).', 'landing', T, '', []],
   ['03-lobby-new', 'Waiting room', 'Joining — who are you?', 'Only the people in the room are listed. Your name goes in the box; known profiles are bubbles (photos for the regulars).', 'lobbynew', P, '&room=DEMO&cid=c9', []],
   ['04-lobby-typing', 'Waiting room', 'Joining — typing “H”', 'Suggestions narrow as you type (Huy).', 'lobbynew', P, '&room=DEMO&cid=c9', [`(() => { const i = document.getElementById('newname'); i.value = 'h'; i.oninput(); })()`]],
   ['05-lobby-host', 'Waiting room', 'Waiting room — host', 'Only the host (crown) can start.', 'lobby', P, '&room=DEMO&cid=c0', []],
@@ -26,39 +26,52 @@ const SHOTS = [
   ['09-turn-row2', 'Your turn', 'A card picked in the second row', 'The lifted card rises over the first row.', 'turn', P, '&room=DEMO&cid=c0', [click(card('Trà Sữa')), click(`document.querySelector('[data-act=pick]')`)]],
   ['10-zoom-food', 'Your turn', 'Card zoom — food card', '', 'zoomfood', P, '&room=DEMO&cid=c0', [click(card('Trà Sữa'))]],
   ['11-zoom-action', 'Your turn', 'Card zoom — action card', '', 'zoomfood', P, '&room=DEMO&cid=c0', [click(card('Lì Xì'))]],
-  ['12-combo-start', 'Combos', 'Combo — first card picked', 'Matching cards glow. No more auto-pick: you tap each card.', 'combo', P, '&room=DEMO&cid=c0', [click(card('Trà Sữa')), click(`document.querySelector('[data-act=pick]')`)]],
+  ['12-combo-start', 'Combos', 'Combo — first card picked', 'Matching cards glow. The picked card and the glowing ones get more room; the rest squeeze together.', 'combo', P, '&room=DEMO&cid=c0', [click(card('Trà Sữa')), click(`document.querySelector('[data-act=pick]')`)]],
+  ['12b-pair-middle', 'Combos', 'Pair in the middle — first card picked', 'Before: the second Phở was a 1,100 px² sliver behind the picked card. Now it has 8,200 px² and glows; every other card keeps at least 5,000.', 'pairmid', P, '&room=DEMO&cid=c0', [click(card('Phở')), click(`document.querySelector('[data-act=pick]')`)]],
+  ['12c-pair-middle-both', 'Combos', 'Pair in the middle — both picked', 'Picked cards stay in hand order (no jumping on top of their neighbours).', 'pairmid', P, '&room=DEMO&cid=c0', [click(card('Phở')), click(`document.querySelector('[data-act=pick]')`), click(card('Phở', 1))]],
   ['13-combo-three', 'Combos', 'Combo — three of a kind', '', 'combo', P, '&room=DEMO&cid=c0', [click(card('Trà Sữa')), click(`document.querySelector('[data-act=pick]')`), click(card('Trà Sữa', 1)), click(card('Trà Sữa', 2))]],
   ['14-five-start', 'Combos', '5 different — started', 'With 5+ different names in hand, every different card glows too (Xô Nước and the charm never do).', 'five', P, '&room=DEMO&cid=c0', [click(card('Trốn')), click(`document.querySelector('[data-act=pick]')`)]],
   ['15-five-ready', 'Combos', '5 different — ready', 'Five picked: “Play 5 → take from the discard”.', 'five', P, '&room=DEMO&cid=c0', [click(card('Trốn')), click(`document.querySelector('[data-act=pick]')`), click(card('Xào')), click(card('Mở')), click(card('Trà')), click(card('Phở'))]],
   ['16-dig', 'Combos', '5 different — take from the discard pile', 'One of each card in the pile; ×2 when there are more.', 'dig', P, '&room=DEMO&cid=c0', []],
   ['17-target', 'Combos', 'Who are you targeting?', 'Card backs, stacked: who holds the most at a glance.', 'combo', P, '&room=DEMO&cid=c0', [click(card('Trà Sữa')), click(`document.querySelector('[data-act=pick]')`), click(card('Trà Sữa', 1)), click(`document.querySelector('[data-act=play]')`)]],
-  ['18-other-turn', 'Waiting', 'Someone else’s turn', 'Turn order in the player list; “in 2” on your own name says how far away your turn is.', 'other', P, '&room=DEMO&cid=c0', []],
+  ['18-other-turn', 'Waiting', 'Someone else’s turn', 'Two rows: the lower row now always covers the upper one (no corners poking through).', 'other', P, '&room=DEMO&cid=c0', []],
+  ['18b-wait-lift', 'Waiting — live', 'Mit is choosing cards', 'No big screen in the room, so your phone shows the table: Mit’s hand face-down, the two cards Mit has picked on their phone are lifted.', 'otherlive', P, '&room=DEMO&cid=c0', [`window.__fake.hold('Mit', [4, 5])`]],
+  ['18c-wait-pair', 'Waiting — live', 'Mit plays a pair at Linh', 'The pair slaps onto the table. You hold a Đéo!, so the block button appears with its timer.', 'otherlive', P, '&room=DEMO&cid=c0', [`window.__fake.act('Mit', { type: 'play', ids: window.__fake.ids('Mit', 'pho', 2), target: 'Linh' })`]],
+  ['18d-wait-nope', 'Waiting — live', 'Erik blocks Mit’s Lì Xì', 'Erik’s Đéo! lands on top, stamped. Toast at the top says who blocked.', 'otherlive', P, '&room=DEMO&cid=c0', [`window.__fake.act('Mit', { type: 'play', ids: window.__fake.ids('Mit', 'favor'), target: 'Linh' })`, `window.__fake.act('Erik', { type: 'nope' })`]],
+  ['18e-wait-attack', 'Waiting — live', 'Mit attacks: Erik owes 2 turns', 'Instant card: the turn moves on at once, so the box is already on Erik (×2). The log line says what happened.', 'otherlive', P, '&room=DEMO&cid=c0', [`window.__fake.act('Mit', { type: 'play', ids: window.__fake.ids('Mit', 'attack') })`]],
+  ['18f-wait-boom', 'Waiting — live', 'Linh explodes — everyone else’s phone', 'A small card under the header: the burst hits Linh’s avatar and it turns into a ghost. Short buzz.', 'boomlive', P, '&room=DEMO&cid=c0', [`window.__fake.act('Linh', { type: 'draw' })`, 'WAIT:900']],
+  ['18h-boom-me', 'Waiting — live', 'You explode — your own phone', 'Full screen: flash, burst on your avatar, it turns into a ghost. Long buzz.', 'boomme', P, '&room=DEMO&cid=c0', [`window.__fake.act('Nam', { type: 'draw' })`, 'WAIT:1100']],
+  ['18g-wait-tv', 'Waiting — live', 'Same moment with a big screen in the room', 'When a TV is watching, phones stay clean: the table lives on the TV.', 'otherlive', P, '&room=DEMO&cid=c0&tv=1', [`window.__fake.act('Mit', { type: 'play', ids: window.__fake.ids('Mit', 'pho', 2), target: 'Linh' })`]],
   ['19-react', 'Waiting', 'Reactions', 'Painted reactions from your sheet. Button bottom right; faces drift up from it.', 'other', P, '&room=DEMO&cid=c0', [click(`document.querySelector('[data-act=react-open]')`), `window.__fake.react('Mit','laugh'); window.__fake.react('Erik','skull'); window.__fake.react('Linh','fire')`]],
   ['20-nope', 'Đéo!', 'Đéo! window (instant card)', '', 'nope', P, '&room=DEMO&cid=c0', []],
   ['21-arrange', 'Stealing', 'Being stolen from — arrange', 'Just your cards, already shuffled once. Shuffle until you like it.', 'arrange', P, '&room=DEMO&cid=c0', []],
   ['22-pick', 'Stealing', 'Stealing — pick a card', 'No explanation text; more room between cards and the timer.', 'pick', P, '&room=DEMO&cid=c0', []],
   ['23-pick-one', 'Stealing', 'Stealing — only one card', 'One tap takes it.', 'pick1', P, '&room=DEMO&cid=c0', []],
   ['24-being-picked', 'Stealing', 'Victim watching the pick', '', 'picked', P, '&room=DEMO&cid=c0', []],
-  ['25-favor', 'Prompts', 'Lì Xì — 6 cards', '', 'favor', P, '&room=DEMO&cid=c0', []],
-  ['26-favor15', 'Prompts', 'Lì Xì — 15 cards', 'More cards → smaller cards and more columns. Never scrolls.', 'favor15', P, '&room=DEMO&cid=c0', []],
+  ['25-favor', 'Prompts', 'Lì Xì — 6 cards', 'One card per name, ×2 on repeats (same view as taking from the discard pile).', 'favor', P, '&room=DEMO&cid=c0', []],
+  ['26-favor15', 'Prompts', 'Lì Xì — 15 cards', '15 cards → 11 kinds, so bigger cards and nothing to scroll.', 'favor15', P, '&room=DEMO&cid=c0', []],
   ['27-defuse', 'Prompts', 'Saved — hide the Pháo', '', 'defuse', P, '&room=DEMO&cid=c0', []],
   ['28-alter', 'Prompts', 'Đổi Vận — change the future', 'Left to right; arrows on top. #1 is drawn next.', 'alter', P, '&room=DEMO&cid=c0', []],
   ['29-alter5', 'Prompts', 'Đổi Vận Lớn — five cards', '', 'alter5', P, '&room=DEMO&cid=c0', []],
-  ['30-garbage', 'Prompts', 'Gom Rác — throw a card in', '', 'garbage', P, '&room=DEMO&cid=c0', []],
+  ['30-garbage', 'Prompts', 'Gom Rác — throw a card in', 'Grouped the same way as Lì Xì.', 'garbage', P, '&room=DEMO&cid=c0', []],
   ['31-blind', 'Prompts', 'Bịt Mắt — notice', 'Tucks itself away after 6 s.', 'blind', P, '&room=DEMO&cid=c0', []],
   ['32-blind-min', 'Prompts', 'Bịt Mắt — tucked away', 'A small button under the turn box; the layout does not move.', 'blind', P, '&room=DEMO&cid=c0', [click(`document.querySelector('[data-act=blind-min]')`)]],
   ['33-ghost', 'Out', 'First ghost', 'Once each — use them wisely. Secret powers are labelled.', 'ghost', P, '&room=DEMO&cid=c0', [`(() => { const p = window.__fake.S.players[0]; p.ghost.bomb = 1; window.__fake.S.firstGhost = 'Nam'; window.__fake.broadcast(); })()`]],
   ['34-ghost2', 'Out', 'Later ghost', 'Gài Pháo is greyed out: tapping it says Linh (the first ghost) claimed it.', 'ghost2', P, '&room=DEMO&cid=c0', [click(`document.querySelector('[data-act=ghost-claimed]')`)]],
-  ['35-away', 'Away', 'Away', 'Tap anywhere to play again.', 'away', P, '&room=DEMO&cid=c0', []],
-  ['36-over', 'End', 'Game over (phone)', 'Places with the cards each player still held. The highlight shows who did what to whom.', 'over', P, '&room=DEMO&cid=c0', []],
-  ['37-menu', 'Menu', 'Room menu', '', 'other', P, '&room=DEMO&cid=c0', [click(`document.querySelector('[data-act=room]')`)]],
-  ['38-tv-game', 'Big screen', 'Big screen — the turn wheel', 'Arrows between seats show the order; the next player is dashed. No turn box on the table.', 'tvgame', T, '&host&code=DEMO', []],
-  ['39-tv-few', 'Big screen', 'Big screen — 4 cards left, order reversed', 'Arrows turned round after Quay Xe. Every card in the deck shows when 6 or fewer are left.', 'tvfew', T, '&host&code=DEMO', []],
+  ['35-away', 'Away', 'Away', 'A real “I’m back” button. Tapping anywhere still brings you back.', 'away', P, '&room=DEMO&cid=c0', []],
+  ['36-over', 'End', 'Game over (phone)', 'The highlight is a small screenshot of the phone that tells it best (here Nam’s hand, Xô Nước being taken). Tap it to see it big.', 'over', P, '&room=DEMO&cid=c0', []],
+  ['36b-over-zoom', 'End', 'Highlight — tapped', 'Full size. Tap anywhere to close.', 'over', P, '&room=DEMO&cid=c0', [click(`document.querySelector('[data-hl-zoom]')`)]],
+  ['37-menu', 'Menu', 'Room menu', 'The link wraps instead of running off the screen.', 'other', P, '&room=DEMO&cid=c0', [click(`document.querySelector('[data-act=room]')`)]],
+  ['38-tv-game', 'Big screen', 'Big screen — the turn wheel', 'The player on turn holds their hand up on the table, face-down. The deck is a real stack (10 cards drawn when more are left).', 'tvgame', T, '&host&code=DEMO', []],
+  ['38b-tv-hold', 'Big screen', 'Big screen — Mit lifts two cards', 'The player on turn holds their hand up on the table, face-down. Cards they pick on their phone rise here too.', 'tvgame', T, '&host&code=DEMO', [`window.__fake.hold('Nam', [3, 4])`]],
+  ['38c-tv-played', 'Big screen', 'Big screen — cards on the table', 'Played cards flip face-up and slap down (harder for bigger cards); a Đéo! is stamped on top. When the turn passes they are swept to the discard pile. Deck: one card per card left, 9 here.', 'tvplay', T, '&host&code=DEMO', []],
+  ['39-tv-few', 'Big screen', 'Big screen — 4 cards left, order reversed', 'Arrows turned round after Quay Xe. The stack shows every card when 10 or fewer are left.', 'tvfew', T, '&host&code=DEMO', []],
   ['40-tv-two', 'Big screen', 'Big screen — two players', '', 'tv2', T, '&host&code=DEMO', []],
   ['41-tv-nope', 'Big screen', 'Big screen — Đéo! window', '', 'tvnope', T, '&host&code=DEMO', []],
+  ['41b-tv-boom', 'Big screen', 'Big screen — an explosion', 'Big: the same burst-to-ghost as the phone, with the screen shaking.', 'boomlive', T, '&host&code=DEMO', [`window.__fake.act('Linh', { type: 'draw' })`, 'WAIT:2700']],
   ['42-tv-pick', 'Big screen', 'Big screen — a steal in progress', '', 'tvpick', T, '&host&code=DEMO', []],
   ['43-tv-react', 'Big screen', 'Big screen — reactions', '', 'tvgame', T, '&host&code=DEMO', [`window.__fake.react('Mit','laugh'); window.__fake.react('Linh','shock')`]],
-  ['44-tv-over', 'Big screen', 'Big screen — game over', '', 'over', T, '&host&code=DEMO', []],
+  ['44-tv-over', 'Big screen', 'Big screen — game over', 'Highlight screenshot shown bigger on the TV; tap to enlarge.', 'over', T, '&host&code=DEMO', []],
   ['45-tv-empty', 'Big screen', 'Big screen — everyone offline', '', 'lobbyoff', T, '&host&code=DEMO', []]
 ];
 
@@ -75,11 +88,13 @@ await new Promise(r => { ws.onopen = r; });
 let id = 0; const pending = new Map();
 ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); } };
 const cdp = (method, params) => new Promise(r => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params: params || {} })); });
-await cdp('Page.enable'); await cdp('Runtime.enable');
+await cdp('Page.enable'); await cdp('Runtime.enable'); await cdp('Network.enable'); await cdp('Network.setCacheDisabled', { cacheDisabled: true });
 
 mkdirSync(OUT, { recursive: true });
 const index = [];
+const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY) : null; // ONLY=regex re-shoots just those files
 for (const [file, group, title, note, scene, device, extra, steps] of SHOTS) {
+  if (ONLY && !ONLY.test(file)) continue;
   const phone = device === P;
   await cdp('Emulation.setDeviceMetricsOverride', phone ? { width: 390, height: 760, deviceScaleFactor: 2, mobile: true } : { width: 1600, height: 900, deviceScaleFactor: 1, mobile: false });
   await cdp('Emulation.setUserAgentOverride', { userAgent: phone ? PHONE_UA : 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36 Edg/130.0' });
@@ -88,17 +103,18 @@ for (const [file, group, title, note, scene, device, extra, steps] of SHOTS) {
   await wait(1400);
   let err = null;
   for (const s of steps) {
+    if (s.startsWith('WAIT:')) { await wait(+s.slice(5)); continue; } // let an animation reach the frame we want
     const r = await cdp('Runtime.evaluate', { expression: s });
     if (r.result && r.result.exceptionDetails) err = r.result.exceptionDetails.exception && r.result.exceptionDetails.exception.description;
     await wait(250);
   }
-  await cdp('Runtime.evaluate', { expression: "document.getElementById('toasts').innerHTML = ''" });
+  if (group !== 'Waiting — live') await cdp('Runtime.evaluate', { expression: "document.getElementById('toasts').innerHTML = ''" }); // live shots keep their toasts
   await wait(300);
   const shot = await cdp('Page.captureScreenshot', { format: 'png' });
   writeFileSync(join(OUT, file + '.png'), Buffer.from(shot.result.data, 'base64'));
   index.push({ file: file + '.png', group, title, note, device });
   console.log(err ? 'WARN ' + file + ' ' + err : 'ok ' + file);
 }
-writeFileSync(join(OUT, 'index.json'), JSON.stringify(index, null, 1));
+if (!ONLY) writeFileSync(join(OUT, 'index.json'), JSON.stringify(index, null, 1));
 ws.close(); edge.kill();
 process.exit(0);

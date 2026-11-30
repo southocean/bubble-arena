@@ -59,11 +59,12 @@ export class Room extends DurableObject {
 
   broadcast(skip) {
     const t = Date.now(), on = this.online(skip);
+    const tvs = this.sockets(skip).filter(w => this.meta(w).role === 'tv').length; // phones show the table themselves when no big screen watches
     for (const ws of this.sockets(skip)) {
       const m = this.meta(ws);
       const name = m.role === 'player' && m.cid ? E.nameOf(this.S, m.cid) : null;
       const v = E.view(this.S, name, t); v.online = on; v.room = this.code; v.serverTime = t;
-      v.away = Object.keys(this.S.away || {});
+      v.away = Object.keys(this.S.away || {}); v.tvs = tvs;
       if (this.S.phase !== 'lobby' && !on.includes(v.host)) v.host = this.hostName(on);
       v.turnIdle = this.idleFor(t, on);
       v.lobbyIn = this.S.phase === 'over' && this.S.overAt ? Math.max(0, this.S.overAt + LOBBY_MS - t) : null;
@@ -179,6 +180,15 @@ export class Room extends DurableObject {
       this.lastReact[m.cid] = now;
       const out = JSON.stringify({ type: 'react', name, e: msg.e, id: now + '' + Math.floor(Math.random() * 1000) });
       for (const w of this.sockets()) { try { w.send(out); } catch (e) { /* closed */ } }
+      return;
+    }
+    if (msg.type === 'hold') { // which cards the player on turn has lifted (positions in their sorted hand) — for the table view; not stored
+      const name = m.role === 'player' && m.cid ? E.nameOf(S, m.cid) : null;
+      const p = S.phase === 'play' ? S.players[S.turn] : null;
+      if (!name || !p || p.name !== name || !Array.isArray(msg.idx)) return;
+      const idx = msg.idx.filter(i => Number.isInteger(i) && i >= 0 && i < p.hand.length).slice(0, 10);
+      const out = JSON.stringify({ type: 'hold', name, idx });
+      for (const w of this.sockets()) { try { if (this.meta(w).cid !== m.cid) w.send(out); } catch (e) { /* closed */ } } // TVs, and phones when no TV watches
       return;
     }
     let err = null;

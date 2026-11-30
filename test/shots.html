@@ -43,6 +43,13 @@
     lobbyfew: () => { claimAll(['Nam', 'Mit']); },
     lobbyoff: () => { claimAll(); F.offline = NAMES.slice(); },
     turn: () => { game(); F.turnIdle = { name: 'Nam', ms: 31000, total: 45000 }; },
+    pairmid: () => { game(); P('Nam').hand = ['defuse', 'nope', 'attack', 'skip', 'pho', 'pho', 'trasua', 'chagio'].map(C); },
+    pairmid10: () => { game(); P('Nam').hand = ['defuse', 'nope', 'attack', 'skip', 'favor', 'pho', 'pho', 'trasua', 'chagio', 'saurieng'].map(C); },
+    otherlive: () => { game(); S.turn = 1; P('Mit').hand = ['defuse', 'nope', 'skip', 'favor', 'pho', 'pho', 'attack', 'shuffle'].map(C); P('Erik').hand = ['nope', 'skip', 'banhmi', 'trasua', 'future', 'favor', 'chagio', 'defuse'].map(C); S.log.push('Mit plays Xào Bài'); },
+    tvdemo: () => { game(); P('Nam').hand = ['defuse', 'nope', 'attack', 'skip', 'favor', 'shuffle', 'trasua', 'trasua'].map(C); P('Mit').hand = ['nope', 'skip', 'favor', 'pho', 'banhmi', 'future', 'shuffle'].map(C);
+      P('Linh').hand = ['nope', 'skip', 'chagio', 'favor', 'defuse', 'future', 'pho'].map(C); S.deck = S.deck.filter(c => c.t !== 'bomb').slice(0, 9).concat([C('bomb')]); S.log = ['🧨 New game! 4 players', 'Nam goes first.']; },
+    boomme: () => { game(); P('Nam').hand = ['skip', 'pho', 'banhmi', 'favor', 'nope'].map(C); S.deck.unshift(C('bomb')); },
+    boomlive: () => { game(); S.turn = 3; P('Linh').hand = ['skip', 'pho', 'banhmi', 'favor'].map(C); S.deck.unshift(C('bomb')); },
     zoomfood: () => { game(); P('Nam').hand = ['defuse', 'nope', 'skip', 'shuffle', 'future', 'trasua', 'favor', 'attack'].map(C); },
     combo: () => { game(); P('Nam').hand = ['defuse', 'nope', 'skip', 'trasua', 'trasua', 'trasua', 'pho', 'favor'].map(C); },
     combowild: () => { game({ }); S.expansion = true; P('Nam').hand = ['defuse', 'skip', 'trasua', 'nuocmam', 'pho', 'pho', 'favor', 'attack'].map(C); },
@@ -62,6 +69,7 @@
     blind: () => { game({ bua: true }); P('Nam').blind = true; },
     over: () => { game(); S.players.forEach((p, i) => { if (i) { p.alive = false; p.place = 5 - i; } }); S.phase = 'over'; S.winner = 'Nam'; S.awards = { Nam: ['🏆 Lần đầu'] }; F.lobbyIn = 21000; const hands = { Nam: ['defuse', 'nope', 'skip', 'pho', 'trasua'], Mit: ['favor', 'shuffle'], Erik: ['bomb', 'banhmi', 'skip', 'attack'], Linh: ['bomb', 'future', 'nope'] }; S.players.forEach(p => { p.lastHand = hands[p.name]; });
       S.highlight = { score: 82, kind: 'snipe', who: 'Mit', other: 'Nam', text: 'Mit names Xô Nước and Nam had it', play: ['pho', 'pho', 'pho'], got: ['defuse'], turnNo: 37, deck: 6,
+        shot: { pov: 'Nam', hand: ['nope', 'defuse', 'skip', 'pho', 'trasua', 'favor'], lift: ['defuse'], banner: null },
         table: [{ name: 'Nam', alive: true, count: 5 }, { name: 'Mit', alive: true, count: 3 }, { name: 'Erik', alive: true, count: 7 }, { name: 'Linh', alive: false, count: 0 }] }; },
     tvgame: () => { game(); F.turnIdle = { name: 'Nam', ms: 12000, total: 45000 }; F.away = { Erik: true }; F.offline = ['Erik']; },
     tvpick: () => { game(); P('Mit').hand = ['skip', 'pho', 'defuse', 'nope', 'attack'].map(C); S.prompt = { kind: 'pick', from: 'Mit', to: 'Nam', lifted: 2, deadline: later(11000) }; },
@@ -71,6 +79,7 @@
     favor15: () => { game(); P('Nam').hand = ['defuse', 'nope', 'skip', 'skip', 'shuffle', 'shuffle', 'future', 'trasua', 'trasua', 'favor', 'attack', 'pho', 'banhmi', 'chagio', 'saurieng'].map(C); S.turn = 1; S.prompt = { kind: 'favor', from: 'Nam', to: 'Mit', deadline: later(22000) }; },
     alter5: () => { game({ n: 6, bua: true }); S.deck.unshift(C('bomb'), C('pho'), C('skip'), C('defuse'), C('attack')); S.prompt = { kind: 'alter', player: 'Nam', n: 5, deadline: later(20000) }; },
     ghost2: () => { game({ bua: true }); S.turn = 1; S.firstGhost = 'Linh'; const l = P('Linh'); l.alive = false; l.place = 4; l.hand = []; const p = P('Nam'); p.alive = false; p.place = 3; p.hand = []; p.ghost = { peek: 1, bomb: 0, noBomb: true, shuffle: 1, lixi: 1, used: 0 }; S.discard.push(C('pho')); },
+    tvplay: () => { game(); S.turn = 1; P('Mit').hand = P('Mit').hand.slice(0, 9); S.events.push({ seq: 990, type: 'turn', who: 'Mit', turns: 1 }, { seq: 991, type: 'play', by: 'Mit', card: 'pho', count: 2, kind: 'pair', target: 'Linh', cards: ['pho', 'pho'] }, { seq: 992, type: 'play', by: 'Mit', card: 'favor', count: 1, kind: 'favor', target: 'Erik', cards: ['favor'] }, { seq: 993, type: 'nope', by: 'Erik', nopes: 1 }); S.seq = 993; S.deck = S.deck.slice(0, 9); },
     tvfew: () => { game(); S.deck = S.deck.slice(0, 4); S.turn = 2; S.dir = -1; },
     tv2: () => { game({ names: ['Nam', 'Mit'] }); S.turn = 1; },
     tvnope: () => { game(); S.turn = 1; S.pending = { by: 'Mit', kind: 'favor', card: 'favor', count: 1, target: 'Linh', named: null, nopes: 1, nopers: ['Linh'], deadline: later(3200) }; }
@@ -81,6 +90,9 @@
     if (S.host && S.claims[S.host] && on.includes(S.host)) return S.host;
     return E.seatOrder(S).find(n => on.includes(n)) || S.host || null;
   }
+  F.hold = (name, idx) => F.socks.forEach(ws => ws.onmessage && ws.onmessage({ data: JSON.stringify({ type: 'hold', name, idx }) }));
+  F.act = (name, msg) => { const e = E.act(S, name, msg, Date.now()); F.broadcast(); return e; };
+  F.ids = (name, t, n) => P(name).hand.filter(c => c.t === t).slice(0, n || 1).map(c => c.id);
   F.react = (name, e) => F.socks.forEach(ws => ws.onmessage && ws.onmessage({ data: JSON.stringify({ type: 'react', name, e }) }));
   F.broadcast = function () {
     const t = Date.now(), on = Object.keys(S.claims).filter(n => F.offline.indexOf(n) < 0);
@@ -90,6 +102,7 @@
       v.online = on; v.room = 'DEMO'; v.serverTime = t; v.away = Object.keys(F.away);
       if (!on.includes(v.host)) v.host = hostName(on);
       v.lobbyIn = S.phase === 'over' ? F.lobbyIn : null;
+      v.tvs = q.has('tv') ? 1 : F.socks.filter(w => w.role === 'tv').length;
       v.turnIdle = F.turnIdle;
       ws.onmessage && ws.onmessage({ data: JSON.stringify({ type: 'state', view: v }) });
     });
@@ -109,6 +122,7 @@
       else if (m.type === 'admin') { if (m.kind === 'pack') E.setPack(S, m.arg.pack, m.arg.on); }
       else if (m.type === 'back') delete F.away[name];
       else if (m.type === 'react') { F.react(name, m.e); return; }
+      else if (m.type === 'hold') { F.hold(name, m.idx); return; }
       else if (m.type === 'start' || m.type === 'again' || m.type === 'release') { /* frozen */ }
       else if (name) err = E.act(S, name, m, Date.now());
       if (err) this.onmessage && this.onmessage({ data: JSON.stringify({ type: 'error', msg: err }) });
