@@ -192,7 +192,7 @@
       '<ol class="pk-rank">' + ranked.map(p => { const b = busts.find(x => x.who === p.name); return '<li class="' + (p.name === me ? 'mine' : '') + '"><b class="n">' + place(p.place) + '</b>' + A.av(p.name, 'sm') + '<span>' + esc(p.name) + '</span>' +
         '<small>' + (p.place === 1 ? fmt(p.chips) + ' chips' : b ? 'out in hand ' + b.hand + (b.by ? ' · by ' + esc(b.by) : '') : '') + '</small></li>'; }).join('') + '</ol>' +
       '<p class="pk-stats">' + v.handNo + (v.handNo === 1 ? ' hand' : ' hands') + (s.biggest ? ' · biggest pot ' + fmt(s.biggest) + ' (' + esc(s.biggestBy) + ')' : '') + '</p>' +
-      (tvMode ? '' : '<button class="btn big" data-act="again">' + A.icon('again') + ' Back to the waiting room</button>') + '</div>';
+      (tvMode ? '' : A.backBtn(v, v.receivedAt || Date.now(), true)) + '</div>';
   }
   function guideHTML() {
     const ex = ['As Ks Qs Js Ts', '9h 8h 7h 6h 5h', '7c 7d 7h 7s Kd', 'Kc Kd Kh 2s 2d', 'Ad 9d 7d 4d 2d', 'Tc 9d 8h 7s 6c', 'Qc Qd Qh 9s 4c', 'Jc Jd 4h 4s Ac', 'Ac Ad 9h 7s 4c', 'Ac Qd 9h 7s 4c'];

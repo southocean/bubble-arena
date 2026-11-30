@@ -122,20 +122,25 @@
   // bots play (Nam too, unless stopped) until pred() holds; 'now' moves forward so clocks never fire by surprise
   function until(pred, max) { for (let i = 0; i < (max || 400) && !pred(); i++) { const n = Gm.needed(S)[0]; if (!n) break; const m = Gm.botMove(S, n); if (!m || Gm.act(S, n, m, Date.now())) break; } refresh(); }
   function refresh() { const t = S.tl || S.sm; if (t && t.deadline) t.deadline = later(25000); if (t && t.nextAt) t.nextAt = later(60000); }
+  function tlSeek(pred, names) { for (let seed = 1; seed < 80; seed++) { cg('tala', seed, names); until(pred, 400); if (pred()) return; } }
   const turnOf = () => { const t = S.tl || S.sm; return t && t.turn >= 0 ? S.players[t.turn].name : null; };
   Object.assign(SCENES, {
     tllobby: () => { claimAll(); S.gameId = 'tala'; },
-    tlwait: () => { cg('tala', 7); until(() => S.tl.round === 2 && turnOf() === 'Erik'); },
-    tleat: () => { cg('tala', 1); until(() => turnOf() === 'Nam' && S.tl.step === 'draw' && S.tl.last && window.Tala.canEat(S.players.find(p => p.name === 'Nam'), S.tl.last.card), 300); },
-    tlthrow: () => { cg('tala', 7); until(() => S.tl.round >= 2 && turnOf() === 'Nam' && S.tl.step === 'discard', 300); },
-    tlu: () => { cg('tala', 7); until(() => turnOf() === 'Nam' && S.tl.step === 'draw', 300); const p = S.players.find(x => x.name === 'Nam'); p.hand = window.Tala.sortHand(['As', '2s', '3s', '5h', '5d', '5c', '9c', '9d', '9s']); p.eaten = []; Gm.act(S, 'Nam', { type: 'draw' }, Date.now()); p.hand = window.Tala.sortHand(['As', '2s', '3s', '5h', '5d', '5c', '9c', '9d', '9s', 'Kd']); refresh(); },
-    tluden: () => { cg('tala', 7); until(() => turnOf() === 'Erik' && S.tl.step === 'draw', 300); const e = S.players.find(x => x.name === 'Erik');
-      e.hand = window.Tala.sortHand(['As', '2s', '3s', '5h', '5d', '9c', '9d', '9s', 'Kd']); e.eaten = []; S.tl.last = { card: '5c', by: S.players[(S.tl.turn + S.players.length - 1) % S.players.length].name };
+    tlwait: () => { tlSeek(() => turnOf() === 'Erik' && S.tl.step === 'draw' && P('Nam').discards.length >= 2 && S.players.some(p => p.eaten.length)); },
+    tleat: () => { tlSeek(() => turnOf() === 'Nam' && S.tl.step === 'draw' && P('Nam').discards.length >= 1 && S.tl.last && window.Tala.canEat(P('Nam'), S.tl.last.card)); },
+    tlthrow: () => { tlSeek(() => turnOf() === 'Nam' && S.tl.step === 'discard' && P('Nam').discards.length >= 2 && P('Nam').eaten.length > 0); },
+    tlha: () => { tlSeek(() => turnOf() === 'Nam' && S.tl.step === 'ha' && window.Tala.allLays(P('Nam').hand, P('Nam').eaten).length > 1 && S.players.some(p => p.laid && p.laid.length)); },
+    tlgui: () => { tlSeek(() => turnOf() === 'Nam' && S.tl.step === 'gui'); },
+    tlu: () => { cg('tala', 7); until(() => turnOf() === 'Nam' && S.tl.step === 'draw', 300); const p = P('Nam'); p.hand = window.Tala.sortHand(['As', '2s', '3s', '5h', '5d', '5c', '9c', '9d', '9s']); p.eaten = []; Gm.act(S, 'Nam', { type: 'draw' }, Date.now()); p.hand = window.Tala.sortHand(['As', '2s', '3s', '5h', '5d', '5c', '9c', '9d', '9s', 'Kd']); refresh(); },
+    tluden: () => { cg('tala', 7); until(() => turnOf() === 'Erik' && S.tl.step === 'draw' && P('Erik').discards.length >= 1, 300); const e = P('Erik');
+      e.hand = window.Tala.sortHand(['As', '2s', '3s', '5h', '5d', '9c', '9d', '9s', 'Kd']); e.eaten = []; const prev = S.players[(S.tl.turn + S.players.length - 1) % S.players.length]; prev.discards.push('5c'); S.tl.last = { card: '5c', by: prev.name };
       Gm.act(S, 'Erik', { type: 'eat' }, Date.now()); Gm.act(S, 'Erik', { type: 'u' }, Date.now()); refresh(); },
-    tlresult: () => { cg('tala', 11); until(() => !!S.tl.result, 400); refresh(); },
+    tlresult: () => { tlSeek(() => !!S.tl.result && !S.tl.result.u && S.players.some(p => p.recv.length)); },
     tlover: () => { cg('tala', 7); S.phase = 'over'; S.winner = 'Erik'; const ch = { Erik: 14, Nam: 3, Linh: -6, 'Mít': -11 }; S.players.forEach(p => { p.chips = ch[p.name]; }); S.players.slice().sort((a, b) => b.chips - a.chips).forEach((p, i) => { p.place = i + 1; }); S.tl.handNo = 6; },
-    tltv: () => { cg('tala', 7); until(() => S.tl.round === 3 && turnOf() === 'Linh'); },
+    tltv: () => { tlSeek(() => turnOf() === 'Linh' && S.tl.step === 'draw' && S.players.filter(p => p.laid).length >= 1 && S.players.some(p => p.eaten.length)); },
     tlplay: () => { cg('tala', 7); },
+    tl3: () => { tlSeek(() => turnOf() === 'Nam' && S.tl.step === 'draw' && P('Nam').discards.length >= 2, ['Nam', 'Mít', 'Erik']); },
+    tl2: () => { tlSeek(() => turnOf() === 'Nam' && S.tl.step === 'draw' && P('Nam').discards.length >= 2, ['Nam', 'Mít']); },
     smlobby: () => { claimAll(); S.gameId = 'sam'; },
     smask: () => { Math.random = seeded(5); claimAll(); S.gameId = 'sam'; S.smOpts = { hands: 6, turnSec: 30 }; Gm.start(S); if (S.sm.deadline) S.sm.deadline = later(8000); },
     smlead: () => { cg('sam', 5); until(() => turnOf() === 'Nam' && !S.sm.trick, 300); },
@@ -191,6 +196,7 @@
       v.online = on; v.room = 'DEMO'; v.serverTime = t; v.away = Object.keys(F.away);
       if (!on.includes(v.host)) v.host = hostName(on);
       v.lobbyIn = S.phase === 'over' ? F.lobbyIn : null;
+      if (S.phase === 'over') v.lobbyView = Gm.view(Object.assign({}, S, { phase: 'lobby', players: [], winner: null, awards: null }), name, t); // like the server
       v.tvs = q.has('tv') ? 1 : F.socks.filter(w => w.role === 'tv').length;
       v.turnIdle = F.turnIdle;
       if (q.has('demo')) v.demo = { speed: 'normal', paused: false }; // the DEMO cheat menu (demo.js sets this for real)

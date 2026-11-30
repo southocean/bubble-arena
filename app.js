@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const E = window.Engine, C = window.Cards, L = E.LABEL;
-  const COLORS = { Huy: '#ef476f', Nam: '#118ab2', 'Mít': '#06d6a0', Emma: '#ffd166', 'Út': '#9b5de5', Thu: '#f77f00' };
+  const COLORS = { Huy: '#ef476f', Nam: '#118ab2', 'Mít': '#06d6a0', Emma: '#ffd166', 'Út': '#9b5de5', Thu: '#f77f00', Tony: '#8e6c3a', Dauto: '#7a5af0', Joakim: '#c0392b', 'Toàn': '#5d6d7e', 'Sơn': '#2e8b57', 'Xuân': '#e0457b' };
   const PALETTE = ['#ef476f', '#118ab2', '#06d6a0', '#ffd166', '#9b5de5', '#f77f00', '#2a9d8f', '#f15bb5', '#00bbf9', '#e76f51'];
   const colorOf = n => COLORS[n] || COLORS[RENAMED[String(n || '').toLowerCase()]] || (n ? PALETTE[Array.from(String(n)).reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % PALETTE.length] : '#888');
   const $app = document.getElementById('app'), $modal = document.getElementById('modal'),
@@ -20,7 +20,7 @@
   const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } };
   // People who were renamed in the club (old name → new): Dau is Emma now; Mít and Út got their accents.
-  const RENAMED = { dau: 'Emma', mit: 'Mít', ut: 'Út' };
+  const RENAMED = { dau: 'Emma', mit: 'Mít', ut: 'Út', toan: 'Toàn', son: 'Sơn', xuan: 'Xuân', spring: 'Xuân' };
   const baseUrl = () => location.origin + location.pathname;
   // Room server. ?server=ws://localhost:8787 points at a local `wrangler dev` for testing.
   const SERVER = (params.get('server') || window.PHAO_SERVER || 'wss://phao-party.hainam2511.workers.dev').replace(/\/$/, '');
@@ -65,7 +65,7 @@
   }
   const fold = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
   // Known people of the club: their photo stands in for the letter avatar (art/people, from the KambuChia site).
-  const PEOPLE = ['Huy', 'Nam', 'Mít', 'Emma', 'Út', 'Thu'];
+  const PEOPLE = ['Huy', 'Nam', 'Mít', 'Emma', 'Út', 'Thu', 'Tony', 'Dauto', 'Joakim', 'Toàn', 'Sơn', 'Xuân'];
   const photoOf = n => { const k = fold(RENAMED[fold(n)] || n); return PEOPLE.some(x => fold(x) === k) ? 'art/people/' + k + '.webp?v=2' : null; };
   const av = (n, cls) => { const ph = photoOf(n); return ph ? '<span class="av photo ' + (cls || '') + '" style="background:' + colorOf(n) + ' url(' + ph + ') center/cover"></span>'
     : '<span class="av ' + (cls || '') + '" style="background:' + colorOf(n) + '">' + esc(Array.from(String(n || '?'))[0].toUpperCase()) + '</span>'; };
@@ -404,8 +404,8 @@
   const GAMES = {
     phao: { name: 'Pháo Nổ', icon: '🧨', players: '2–8', desc: 'Don’t draw the firecracker. Vietnamese Exploding-style party cards: Đéo! anything, steal, dodge, haunt as a ghost.', modes: 'phones · or big screen + phones' },
     poker: { name: 'Poker', icon: '<img class="gico" src="art/poker/ace-s.webp?v=1" alt="">', players: '2–8', desc: 'No-limit Texas Hold’em with Vietnamese table talk — Theo, Tố, Tất tay. Last one with chips wins.', modes: 'phones · or big screen + phones' },
-    tala: { name: 'Tá Lả · Phỏm', icon: '<img class="gico" src="art/poker/ace-h.webp?v=1" alt="">', players: '2–4', desc: 'Make phỏm — sets and runs. Eat the card thrown before you, draw, throw; lowest points after four rounds wins. Ù to win at once.', modes: 'phones · or big screen + phones' },
-    sam: { name: 'Sâm Lốc', icon: '<img class="gico" src="art/poker/ace-c.webp?v=1" alt="">', players: '2–5', desc: 'Shed your ten cards first: singles, pairs, sám, sảnh; tứ quý cuts the 2. Call “Sâm” if you dare.', modes: 'phones · or big screen + phones' }
+    tala: { name: 'Tá Lả · Phỏm', icon: '<img class="gico" src="art/poker/ace-h.webp?v=1" alt="">', players: '2–4', desc: 'Ăn, bốc, đánh, hạ phỏm, gửi bài. Ít điểm nhất về nhất, ù là thắng ngay.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
+    sam: { name: 'Sâm Lốc', icon: '<img class="gico" src="art/poker/ace-c.webp?v=1" alt="">', players: '2–5', desc: 'Đánh hết 10 lá trước: rác, đôi, sám, sảnh; tứ quý chặt heo. Dám thì báo Sâm.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' }
   };
   const SOON = [];
   const gameOf = v => (v && GAMES[v.gameId] ? v.gameId : 'phao');
@@ -420,7 +420,11 @@
     return '<div class="game-pick">' + Object.keys(GAMES).map(k => '<button class="gp-tile' + (k === cur ? ' on' : '') + '" ' + attr + '="game" data-arg="' + k + '"' + (k === cur ? ' aria-pressed="true"' : '') + '>' +
       '<span class="gp-ico">' + GAMES[k].icon + '</span><b>' + GAMES[k].name + '</b><small>' + GAMES[k].players + ' players</small></button>').join('') + '</div>';
   }
-  window.Arena = { icon, av, esc, sfx, toast, tbar, ring, paint, colorOf, XSVG };
+  // After a game: tapping takes this phone back to the waiting room; everyone else follows when the clock runs out.
+  function backBtn(v, rcv, big, label) {
+    return '<button class="btn ' + (big ? 'big ' : '') + 'timed" data-act="again">' + icon('again') + ' ' + (label || 'Back to waiting room') + (v.lobbyIn != null ? ring(rcv + v.lobbyIn, 30000) : '') + '</button>';
+  }
+  window.Arena = { backBtn, icon, av, esc, sfx, toast, tbar, ring, paint, colorOf, XSVG };
 
   /* =====================================================================
      LANDING
@@ -911,7 +915,7 @@
       }
       if (m.type !== 'state') return;
       const prev = view;
-      view = m.view; receivedAt = Date.now();
+      view = m.view; receivedAt = Date.now(); view.receivedAt = receivedAt;
       const prof = profile();
       if (view.me && prof.name !== view.me) { prof.name = view.me; saveProfile(prof); }
       if (!view.me && !autoClaimed && prof.name) {
@@ -1076,7 +1080,7 @@
       else if (a === 'ghost-claimed') toast('🧨 Gài Pháo was claimed by <b>' + esc(el.dataset.by) + '</b>, the first ghost');
       else if (a === 'start') send({ type: 'start' });
       else if (a === 'back') send({ type: 'back' });
-      else if (a === 'again') send({ type: 'again' });
+      else if (a === 'again') { if (view && view.phase === 'over' && view.lobbyView) { leftGame = (view.gameId || '') + view.game; sfx('blip', 0.4); render(); } else send({ type: 'again' }); }
       else if (a === 'guide') { guide = !guide; render(); }
       else if (a === 'sel') {
         const id = +el.dataset.id;
@@ -1322,7 +1326,17 @@
     document.addEventListener('pointercancel', alterDrop);
 
     // ---------- render ----------
+    // "Back to waiting room" is personal: this phone shows the waiting room (sent by the server as lobbyView) while the
+    // room is still on the result screen for the others; the room itself goes back when the clock runs out.
+    let leftGame = null;
+    const inLobbyEarly = () => view && view.phase === 'over' && view.lobbyView && leftGame === (view.gameId || '') + view.game;
     function render() {
+      if (!inLobbyEarly()) return renderNow();
+      const real = view;
+      view = Object.assign({}, real, real.lobbyView);
+      try { renderNow(); } finally { view = real; }
+    }
+    function renderNow() {
       if (alterDrag) { alterDrag.stale = true; return; }
       if ((zoomDrag && zoomDrag.axis) || zoomAnim) { if (zoomDrag) zoomDrag.stale = true; return; } // never rebuild the cards under a moving finger
       if (!view) {
@@ -1359,6 +1373,7 @@
       // poker: the emoji button floats just above the action panel (thumb reach), and rises with it when the raise sheet opens
       const pkAct = document.querySelector('.pk-act');
       if (pkAct) document.body.style.setProperty('--pk-act-h', Math.max(0, Math.round(innerHeight - pkAct.getBoundingClientRect().top - 8)) + 'px');
+      const ctHand = document.querySelector('.ct-hand'); document.body.style.setProperty('--hand-h', (ctHand ? ctHand.offsetHeight : 0) + 'px');
       // the big screen shows your hand face-down with the cards you lift raised, like at a real table
       if (view.phase === 'play' && view.turn === me && me && link && gameOf(view) === 'phao') {
         const idx = sortedHand().map((c, i) => sel.has(c.id) ? i : -1).filter(i => i >= 0), k = view.game + ':' + idx.join(',');
@@ -1428,7 +1443,7 @@
 
       if (v.phase === 'over') {
         h += '<div class="ph-over"><h2>' + icon('trophy') + ' ' + esc(v.winner) + ' wins!</h2>' + rankingHTML(v, me) + highlightHTML(v.highlight) +
-          '<div class="over-bar"><button class="btn big timed" data-act="again">' + icon('again') + ' Back to waiting room' + (v.lobbyIn != null ? ring(receivedAt + v.lobbyIn, 30000) : '') + '</button></div></div></section>';
+          '<div class="over-bar">' + backBtn(v, receivedAt, true) + '</div></div></section>';
         return h;
       }
       h += !myTurn && playing && !v.tvs ? tableBoxHTML(v)

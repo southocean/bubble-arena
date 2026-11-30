@@ -56,9 +56,9 @@ for (let g = 0; g < 300; g++) {
       assert.ifError(S.act(s, need[0], m, t));
       if (s.events.slice(-3).some(e => e.type === 'chop')) chops++;
       if (!s.sm.result) assert.strictEqual(s.players.reduce((a, p) => a + p.hand.length, 0) + s.players.reduce((a, p) => a, 0) <= n * 10, true);
-    } else { t += 10000; if (s.sm.nextAt) hands++; S.tick(s, t); }
+    } else { t += 10000; S.tick(s, t); }
     assert.strictEqual(s.players.reduce((a, p) => a + p.chips, 0), 0, 'zero-sum');
   }
-  assert.strictEqual(s.phase, 'over', 'game ' + g + ' over');
+  assert.strictEqual(s.phase, 'over', 'game ' + g + ' over'); hands += s.sm.handNo; assert.strictEqual(s.sm.handNo, 4, 'every hand played');
 }
 ok('300 random games (' + hands + ' hands, ' + chops + ' chặt, ' + sams + ' Báo Sâm): chips zero-sum, games end');

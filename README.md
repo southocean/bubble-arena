@@ -6,7 +6,8 @@ Party and card games for a group of friends: everyone plays on their phone, and 
 |---|---|---|
 | 🧨 **Pháo Nổ** — firecracker party cards ("don't draw the bomb" genre, original cards and art) | `games/phao/` | playing |
 | 🃏 **Poker** — no-limit Texas Hold'em with Vietnamese table talk | `games/poker/` | new |
-| 🀄 Tá Lả / Phỏm, 🎴 Sâm Lốc | — | next |
+| 🀄 **Tá Lả · Phỏm** — real-table rules (chuyển bài, hạ, gửi, ăn chốt), portrait four-sided table | `games/tala/` + `games/cards/` | new |
+| 🎴 **Sâm Lốc** — same table | `games/sam/` + `games/cards/` | new |
 
 One room runs one game; anyone in the lobby can switch it. `games/index.js` routes the room to the right engine; the lobby (names, seats, host) is shared. Room code **DEMO** runs entirely in your browser with bots and a cheat menu.
 

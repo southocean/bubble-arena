@@ -60,7 +60,7 @@
       if (s.phase === 'play') return 'Game already running';
       const names = E.seatOrder(s);
       if (names.length < 2) return 'Need at least 2 players';
-      if (names.length > 5) return 'Sâm is for 2–5 players';
+      if (names.length > 5) return 'Sâm chơi 2–5 người';
       s.game = (s.game || 0) + 1;
       s.phase = 'play'; s.winner = null; s.awards = null; s.log = []; s.events = []; s.stats = {};
       s.players = names.map(n => ({ name: n, chips: 0, alive: true, place: null, hand: [], played: 0, out: false, net: 0 }));
@@ -73,7 +73,7 @@
 
     function deal(s, now) {
       const t = s.sm, n = s.players.length, deck = newDeck();
-      t.handNo++; t.nextAt = null; t.result = null; t.trick = null; t.passed = []; t.sam = null; t.pile = []; t.noSam = []; t.den = null; t.lastTrick = null; t.chop = null;
+      t.handNo++; t.ready = []; t.nextAt = null; t.result = null; t.trick = null; t.passed = []; t.sam = null; t.pile = []; t.noSam = []; t.den = null; t.lastTrick = null; t.chop = null;
       s.players.forEach(p => { p.hand = []; p.played = 0; p.net = 0; p.one = false; });
       for (let r = 0; r < 10; r++) for (let k = 0; k < n; k++) s.players[(t.lead + k) % n].hand.push(deck.pop());
       s.players.forEach(p => { p.hand = sortHand(p.hand); });
@@ -106,11 +106,17 @@
       now = now || Date.now();
       if (s.phase !== 'play' || !s.sm) return 'No game running';
       const t = s.sm, p = byName(s, name);
-      if (!p) return 'You are watching this game';
-      if (t.nextAt) return 'The hand is over — next one in a moment';
+      if (!p) return 'Bạn đang xem ván này';
+      if (msg.type === 'ready') { // everyone ready: the next hand starts sooner
+        if (!t.nextAt) return null;
+        if ((t.ready = t.ready || []).indexOf(name) < 0) t.ready.push(name);
+        if (t.ready.length >= s.players.length) { if (t.final) finish(s); else deal(s, now); }
+        return null;
+      }
+      if (t.nextAt) return 'Ván đã xong, chờ ván sau';
       if (msg.type === 'sam') {
-        if (t.step !== 'sam') return 'Too late to báo Sâm';
-        if (t.sam) return t.sam + ' already called Sâm';
+        if (t.step !== 'sam') return 'Đã quá lúc báo Sâm';
+        if (t.sam) return t.sam + ' đã báo Sâm';
         t.sam = name; log(s, '📣 ' + name + ' báo Sâm!'); ev(s, { type: 'sam', who: name });
         beginPlay(s, now); return null;
       }
@@ -120,21 +126,21 @@
         if (t.noSam.length >= s.players.length) { t.noSam = []; beginPlay(s, now); }
         return null;
       }
-      if (t.step !== 'play') return 'Wait for the Báo Sâm call';
-      if (s.players[t.turn] !== p) return 'Not your turn';
+      if (t.step !== 'play') return 'Chờ báo Sâm xong';
+      if (s.players[t.turn] !== p) return 'Chưa đến lượt bạn';
       if (msg.type === 'pass') {
-        if (!t.trick) return 'You lead — play something';
+        if (!t.trick) return 'Bạn đi trước, phải đánh';
         t.passed.push(name); log(s, name + ' bỏ lượt'); ev(s, { type: 'pass', by: name });
         if (t.den && t.den.for === name) t.den = null; // they could not (or did not) go out on that card
         return advance(s, now);
       }
-      if (msg.type !== 'play') return 'Unknown move';
+      if (msg.type !== 'play') return 'Nước đi không hợp lệ';
       const cards = (msg.cards || []).filter((c, i, a) => a.indexOf(c) === i);
-      if (!cards.length || cards.some(c => p.hand.indexOf(c) < 0)) return 'Pick cards from your hand';
+      if (!cards.length || cards.some(c => p.hand.indexOf(c) < 0)) return 'Chọn bài trên tay';
       const k = kindOf(cards);
-      if (!k) return 'That is not a play (single, pair, sám, tứ quý, or a straight of 3+ — A-2-3 and 2-3-4 count, K-A-2 does not)';
+      if (!k) return 'Không thành bộ';
       const prev = t.trick && t.trick.kind;
-      if (t.trick && !beats(prev, k)) return 'Too low — beat ' + describe(t.trick.kind, t.trick.cards) + ' or pass';
+      if (t.trick && !beats(prev, k)) return 'Không chặn được ' + describe(t.trick.kind, t.trick.cards);
       // Sâm broken: someone beats the declarer
       if (t.sam && t.trick && t.trick.by === t.sam && name !== t.sam) {
         commit(s, p, cards, k, now);
@@ -273,7 +279,8 @@
     }
     const due = s => s.sm && s.phase === 'play' ? [s.sm.deadline, s.sm.nextAt].filter(Boolean) : [];
     const needed = s => {
-      if (s.phase !== 'play' || !s.sm || s.sm.nextAt) return [];
+      if (s.phase !== 'play' || !s.sm) return [];
+      if (s.sm.nextAt) return s.players.map(p => p.name).filter(n => (s.sm.ready || []).indexOf(n) < 0);
       if (s.sm.step === 'sam') return s.players.map(p => p.name).filter(n => (s.sm.noSam || []).indexOf(n) < 0);
       return s.sm.step === 'play' && s.sm.turn >= 0 ? [s.players[s.sm.turn].name] : [];
     };
@@ -292,6 +299,7 @@
     }
     function botMove(s, name) {
       const t = s.sm, p = byName(s, name);
+      if (t && p && t.nextAt) return (t.ready || []).indexOf(name) < 0 ? { type: 'ready' } : null;
       if (t && p && t.step === 'sam') return { type: 'nosam' };
       if (!t || !p || t.step !== 'play' || s.players[t.turn] !== p) return null;
       return choose(s, p);
@@ -347,7 +355,7 @@
         pile: (t.pile || []).map(x => ({ by: x.by, cards: x.cards, kind: x.kind })), lastTrick: t.lastTrick || null,
         turn: turnP ? turnP.name : null, ms: t.deadline ? Math.max(0, t.deadline - now) : null, total: t.step === 'sam' ? SAM_MS : o.turnSec * 1000,
         nextMs: t.nextAt ? Math.max(0, t.nextAt - now) : null, result: t.result || null,
-        hand: me ? sortHand(me.hand) : [], options, inGame: !!me,
+        hand: me ? sortHand(me.hand) : [], options, inGame: !!me, ready: t.ready || [],
         log: s.log.slice(-30), events: s.events.slice(), winner: s.winner, awards: s.awards || null, notices: []
       };
     }

@@ -73,6 +73,8 @@ export class Room extends DurableObject {
       if (this.S.phase !== 'lobby' && !on.includes(v.host)) v.host = this.hostName(on);
       v.turnIdle = this.idleFor(t, on);
       v.lobbyIn = this.S.phase === 'over' && this.S.overAt ? Math.max(0, this.S.overAt + LOBBY_MS - t) : null;
+      // after a game: the waiting room as it will look, for phones that tapped "Back to waiting room" before the clock ran out
+      if (this.S.phase === 'over') { const L = Object.assign({}, this.S, { phase: 'lobby', players: [], winner: null, awards: null }); v.lobbyView = G.view(L, name, t); }
       this.send(ws, { type: 'state', view: v });
     }
   }
@@ -235,7 +237,7 @@ export class Room extends DurableObject {
         case 'release': err = E.release(S, m.cid); break;
         case 'start': err = !name ? 'Pick your name first' : name !== this.hostName() ? 'Only ' + this.hostName() + ' (the host) can start the game' : G.start(S); break;
         case 'back': if (S.away) { delete S.away[name]; if (S.wait && S.wait[name]) S.wait[name] = now; } break;
-        case 'again': err = G.again(S); break;
+        case 'again': if (S.phase !== 'over') err = G.again(S); break; // after a game each phone goes back to the waiting room by itself (see lobbyView)
         default:
           if (name && S.away && S.away[name]) err = 'A bot is playing for you — tap “I’m back” first';
           else { err = name ? G.act(S, name, msg, now) : 'Pick your name first'; if (!err && S.wait && S.wait[name]) S.wait[name] = now; }

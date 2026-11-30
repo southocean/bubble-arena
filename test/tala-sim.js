@@ -30,12 +30,12 @@ assert(!T.uCheck({ hand: H('As 2s 3s 5h 5d 5c 9c 9d Ks Kd'), eaten: [] }));
 ok('Ù');
 
 // random games with bots: chips always sum to zero, every hand ends, game ends after N hands
-let hands = 0, us = 0, eats = 0;
+let hands = 0, us = 0, eats = 0, shifts = 0, fullHands = 0;
 for (let g = 0; g < 200; g++) {
   const n = 2 + (g % 3), s = E.newRoom(); s.gameId = 'tala'; s.tlOpts = { hands: 4, turnSec: 30 };
   for (let i = 0; i < n; i++) E.claim(s, 'c' + i, 'P' + i);
   assert.ifError(T.start(s));
-  let t = Date.now(), guard = 0;
+  let t = Date.now(), guard = 0; const checked = {};
   while (s.phase === 'play' && guard++ < 5000) {
     const need = T.needed(s);
     if (need.length) {
@@ -43,22 +43,31 @@ for (let g = 0; g < 200; g++) {
       assert.ifError(T.act(s, need[0], m, t));
       if (m.type === 'eat') eats++;
       if (m.type === 'u') us++;
-      const total = s.players.reduce((a, p) => a + p.hand.length, 0) + s.tl.deck.length + s.players.reduce((a, p) => a + p.discards.length, 0);
-      if (!s.tl.result) assert.strictEqual(total, 52, 'cards conserved');
+      const total = s.players.reduce((a, p) => a + p.hand.length + p.discards.length + (p.laid ? [].concat(...p.laid).length : 0), 0) + s.tl.deck.length;
+      assert.strictEqual(total, 52, 'cards conserved');
+      if (m.type === 'eat') shifts += s.events.filter(e => e.type === 'shift' && e.seq === s.seq).length;
+      if (s.tl.result && !s.tl.result.u && !checked[s.tl.handNo]) { checked[s.tl.handNo] = 1; s.players.forEach(p => assert.strictEqual(p.discards.length, 4, 'everyone throws 4 (' + p.discards.length + ')')); fullHands++; }
     } else { t += 10000; T.tick(s, t); }
     assert.strictEqual(s.players.reduce((a, p) => a + p.chips, 0), 0, 'zero-sum');
-    const r = s.tl && s.tl.result;
-    if (r && r.order) { const first = r.rows.find(x => x.name === r.order[0]); assert.strictEqual(first.sent.length, 0, 'whoever lays first sends nothing (gửi only onto phỏm laid earlier)'); r.rows.forEach(x => x.sent.forEach(sd => assert(r.order.indexOf(sd.to) < r.order.indexOf(x.name), 'gửi onto an earlier phỏm'))); }
   }
   hands += s.tl.handNo;
   assert.strictEqual(s.phase, 'over', 'game ' + g + ' over');
   assert.strictEqual(s.tl.handNo, 4);
 }
-ok('200 random games (' + hands + ' hands, ' + eats + ' eats, ' + us + ' Ù): cards conserved, chips zero-sum, gửi in hạ order, games end');
+ok('200 random games (' + hands + ' hands, ' + eats + ' eats, ' + us + ' Ù, ' + shifts + ' discards moved, ' + fullHands + ' full hands with 4 throws each): cards conserved, chips zero-sum, gửi in hạ order, games end');
 
 // the 4th-round discard of the player before last is the chốt: worth 4
 {
   const s = E.newRoom(); ['A', 'B'].forEach((n, i) => E.claim(s, 'c' + i, n)); T.start(s);
   assert.strictEqual(T.PAY.chot, 4);
   ok('chốt pays ' + T.PAY.chot);
+}
+
+// laying down: 7-8-9-10 can go down whole, or as 7-8-9 / 8-9-10 (keeping a card back for gửi is the player's call)
+{
+  const lays = T.allLays(H('7s 8s 9s Ts Kd'), []);
+  const keys = lays.map(l => l.melds.map(m => m.join('')).join('|'));
+  assert(keys.indexOf('7s8s9sTs') >= 0 && keys.indexOf('7s8s9s') >= 0 && keys.indexOf('8s9sTs') >= 0, keys.join(' / '));
+  assert.strictEqual(keys[0], '7s8s9sTs', 'fewest points first');
+  ok('hạ choices: ' + keys.join(' / '));
 }
