@@ -1166,3 +1166,17 @@ body.phone-body .react-fab { z-index: 45; }
 .pt-g.through .pt-res { background: #2a9d4b; }
 .pt-g.cancel .pt-gc > .pt-card { filter: grayscale(.85) brightness(.55); }
 @media (prefers-reduced-motion: reduce) { .tp.slap, .tpn.slap, .tp-nopes.merged, .tp-sweep .tpg { animation: none; } }
+
+/* ---------- Round 11: breathing outline on the newest card(s); even Đéo! piles stay beside; roomier out screen ---------- */
+.tpg.breathe .tpg-cards > .tp .card, .tpn.breathe .card, .pt-g.breathe > .pt-gc > .pt-card, .pt-nope.breathe { animation: breathe 1.6s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { box-shadow: 0 0 0 2px rgba(255, 201, 74, .35), 0 6px 14px rgba(0, 0, 0, .45); } 50% { box-shadow: 0 0 0 4px var(--gold), 0 0 22px rgba(255, 201, 74, .75); } }
+.tp-last { display: none; }
+.ph-out.compact { padding: 18px 14px 20px; }
+.ph-out.compact .out-row { gap: 12px; margin-bottom: 18px; }
+.ph-out.compact .out-row img { width: 64px; height: 64px; }
+.ph-out.compact .out-row > div { display: flex; flex-direction: column; text-align: left; line-height: 1.15; }
+.ph-out.compact .out-row span { color: var(--muted); font-size: .92em; margin-top: 3px; }
+.ph-out.compact .ghost-box { padding: 16px 14px 18px; }
+.ph-out.compact .ghost-box h3 { margin-bottom: 14px; }
+.ph-out.compact .gp-grid { gap: 14px; }
+@media (prefers-reduced-motion: reduce) { .tpg.breathe .tpg-cards > .tp .card, .tpn.breathe .card, .pt-g.breathe > .pt-gc > .pt-card, .pt-nope.breathe { animation: none; box-shadow: 0 0 0 3px var(--gold); } }

@@ -110,7 +110,7 @@
     const placed = v.players.map(p => ({ name: p.name, place: p.alive ? 1 : (p.place || v.players.length), hand: p.lastHand || [] })).sort((a, b) => a.place - b.place);
     const medal = ['🥇', '🥈', '🥉'];
     return '<ol class="rank">' + placed.map(r => '<li class="' + (r.place === 1 ? 'first ' : '') + (r.name === me ? 'me' : '') + '"><span class="rk">' + (medal[r.place - 1] || r.place) + '</span>' +
-      av(r.name, 'sm') + '<b>' + esc(r.name) + '</b><span class="mf-row">' + r.hand.map(miniFace).join('') + '</span></li>').join('') + '</ol>';
+      av(r.name, 'sm') + '<b>' + esc(r.name) + '</b><span class="mf-row">' + r.hand.filter(t => t !== 'bomb' && t !== 'mega').map(miniFace).join('') + '</span></li>').join('') + '</ol>';
   }
   /* The highlight is a screenshot of the phone that tells the moment best: small, tap to see it big.
      It is drawn as that player's actual screen (their seat strip, the deck, their hand with the card that matters lifted). */
@@ -678,27 +678,29 @@
     function playedHTML() {
       const t = now();
       const from = it => it.from && it.from !== 'none' ? '--fx:' + it.from.x + 'px;--fy:' + it.from.y + 'px;' : '';
-      const groupHTML = (g, i, sweeping, isLast) => {
+      // the newest card(s) on the table breathe: the last Đéo! if one came after the play, else the play itself
+      const lastSeq = tbl.groups.reduce((m, g) => Math.max(m, g.seq, ...g.nopes.map(n => n.seq)), 0);
+      const groupHTML = (g, i, sweeping) => {
         const age = g.t ? t - g.t : 1e9, live = age < 1400 && !sweeping;
         const r = g.res, rAge = r && r.t ? t - r.t : 1e9;
+        const cancel = r && r.cancel, beside = g.nopes.length && !cancel; // an even number of Đéo! cancel each other out: they stay a pile of their own
         const nopes = g.nopes.map((n, j) => {
           const nAge = n.t ? t - n.t : 1e9;
-          return '<div class="tpn' + (nAge < 1400 && !sweeping ? ' slap' : '') + '" data-n="' + n.seq + '" style="--j:' + j + ';--imp:1.4;--d:' + (-nAge) + 'ms;' + from(n) + '">' + C.card('nope', { noDesc: true }) + '</div>';
+          return '<div class="tpn' + (nAge < 1400 && !sweeping ? ' slap' : '') + (n.seq === lastSeq && !sweeping ? ' breathe' : '') + '" data-n="' + n.seq + '" style="--j:' + j + ';--imp:1.4;--d:' + (-nAge) + 'ms;' + from(n) + '">' + C.card('nope', { noDesc: true }) + '</div>';
         }).join('');
-        return '<div class="tpg' + (isLast ? ' last' : '') + (g.nopes.length && !r ? ' aimed' : '') + (r && g.nopes.length ? (r.cancel ? ' cancel' : ' through') : '') + '" data-g="' + g.seq + '"' +
+        return '<div class="tpg' + (g.seq === lastSeq && !sweeping ? ' breathe' : '') + (beside ? ' aimed' : '') + (cancel ? ' cancel' : '') + '" data-g="' + g.seq + '"' +
           ' style="--imp:' + g.imp + ';--sd:' + (i * 140) + 'ms;--rd:' + (rAge < 2000 ? -rAge : -5000) + 'ms;' + from(g) + '">' +
           '<div class="tpg-cards">' + g.cards.map((c, k) =>
             '<div class="tp' + (live ? ' slap' : '') + '" style="--i:' + k + ';--k:' + g.cards.length + ';--d:' + (k * 90 - age) + 'ms"><div class="tp-in"><div class="tp-f">' + C.card(c, { noDesc: true }) + '</div><div class="tp-b">' + C.back() + '</div></div></div>').join('') +
-          (nopes ? '<div class="tp-nopes' + (r ? ' merged' : '') + '">' + nopes + '</div>' : '') +
-          (r && g.nopes.length ? '<b class="tp-res">' + (r.cancel ? 'Cancelled' : 'Goes through') + '</b>' : '') + '</div>' +
-          (isLast ? '<i class="tp-last">last</i>' : '') +
+          (nopes ? '<div class="tp-nopes' + (cancel ? ' merged' : '') + '">' + nopes + '</div>' : '') +
+          (cancel ? '<b class="tp-res">Cancelled</b>' : '') + '</div>' +
           '<div class="tpg-cap">' + av(g.by, 'sm') + esc(g.by) + (g.target ? ' → ' + esc(g.target) : '') +
           (g.nopes.length ? ' <span class="tp-nb">✋' + g.nopes.map(n => esc(n.by)).join(' ✋') + '</span>' : '') + '</div></div>';
       };
       const sw = tbl.sweep;
       if (!tbl.groups.length && !sw) return '<div class="tv-played empty"></div>';
-      return '<div class="tv-played">' + (sw ? '<div class="tp-sweep" style="--d:' + (sw.t - t) + 'ms">' + sw.groups.map((g, i) => groupHTML(g, i, true, false)).join('') + '</div>' : '') +
-        tbl.groups.map((g, i) => groupHTML(g, i, false, i === tbl.groups.length - 1)).join('') + '</div>';
+      return '<div class="tv-played">' + (sw ? '<div class="tp-sweep" style="--d:' + (sw.t - t) + 'ms">' + sw.groups.map((g, i) => groupHTML(g, i, true)).join('') + '</div>' : '') +
+        tbl.groups.map((g, i) => groupHTML(g, i, false)).join('') + '</div>';
     }
 
     // ---- big screen effects ----
@@ -1210,7 +1212,7 @@
         return h + (intro
           ? '<div class="ph-out"><div class="out-boom">' + C.img('ghost') + '</div><h2>Bạn đã thành ma!</h2><p class="out-en">You’re out — now you haunt the table</p>' +
             '<div class="out-place">Finished <b>' + ordinal(mine.place || left + 1) + '</b> of ' + v.players.length + '</div>' + gh + '</div>'
-          : '<div class="ph-out compact"><div class="out-row">' + C.img('ghost') + '<b>Bạn đã thành ma!</b></div>' + gh + '</div>');
+          : '<div class="ph-out compact"><div class="out-row">' + C.img('ghost') + '<div><b>Bạn đã thành ma!</b><span>You’re out — now you haunt the table</span></div></div>' + gh + '</div>');
       }
       if (v.blind) {
         const bk = v.game + ':' + (v.turn === me ? 'mine' : 'wait') + ':' + v.players.map(p => p.blind ? 1 : 0).join('');
@@ -1257,13 +1259,14 @@
         if (e.type === 'nope') { if (piles.length) piles[piles.length - 1].nopes.push(e); }
         else piles.push({ e, cards: e.cards || Array.from({ length: e.count || 1 }, () => e.card), nopes: [] });
       });
+      const newest = plays.length ? plays[plays.length - 1].seq : -1; // the newest card(s) breathe
       const groups = piles.slice(-3).map((pl, i, arr) => {
         const open = !!v.pending && i === arr.length - 1, e = pl.e;
-        const res = !open && pl.nopes.length ? (pl.nopes.length % 2 ? ' cancel' : ' through') : '';
-        return '<div class="pt-g' + (fresh.indexOf(e.seq) >= 0 ? ' slap' : '') + res + (open && pl.nopes.length ? ' aimed' : '') + '">' +
+        const cancel = !open && pl.nopes.length % 2 === 1; // odd: the Đéo! pile goes on top; even: it stays beside (they cancelled each other)
+        return '<div class="pt-g' + (fresh.indexOf(e.seq) >= 0 ? ' slap' : '') + (cancel ? ' cancel' : '') + (pl.nopes.length && !cancel ? ' aimed' : '') + (e.seq === newest ? ' breathe' : '') + '">' +
           '<div class="pt-gc">' + pl.cards.map((t, k) => C.card(t, { noDesc: true, cls: 'pt-card', style: '--i:' + k + ';--k:' + pl.cards.length })).join('') +
-          (pl.nopes.length ? '<div class="pt-nopes' + (open ? '' : ' merged') + '">' + pl.nopes.map((n, j) => C.card('nope', { noDesc: true, cls: 'pt-card pt-nope' + (fresh.indexOf(n.seq) >= 0 ? ' slap' : ''), style: '--j:' + j })).join('') + '</div>' : '') +
-          (res ? '<b class="pt-res">' + (res === ' cancel' ? 'Cancelled' : 'Goes through') + '</b>' : '') + '</div>' +
+          (pl.nopes.length ? '<div class="pt-nopes' + (cancel ? ' merged' : '') + '">' + pl.nopes.map((n, j) => C.card('nope', { noDesc: true, cls: 'pt-card pt-nope' + (fresh.indexOf(n.seq) >= 0 ? ' slap' : '') + (n.seq === newest ? ' breathe' : ''), style: '--j:' + j })).join('') + '</div>' : '') +
+          (cancel ? '<b class="pt-res">Cancelled</b>' : '') + '</div>' +
           '<small>' + (e.by !== p.name ? esc(e.by) + ' ' : '') + (e.target ? '→ ' + esc(e.target) : '') + (pl.nopes.length ? ' ✋' + pl.nopes.map(n => esc(n.by)).join(' ✋') : '') + '</small></div>';
       }).join('');
       const last = (v.log || [])[v.log.length - 1] || '';
