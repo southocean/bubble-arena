@@ -107,6 +107,7 @@
       v.lobbyIn = S.phase === 'over' ? F.lobbyIn : null;
       v.tvs = q.has('tv') ? 1 : F.socks.filter(w => w.role === 'tv').length;
       v.turnIdle = F.turnIdle;
+      if (q.has('demo')) v.demo = { speed: 'normal', paused: false }; // the DEMO cheat menu (demo.js sets this for real)
       ws.onmessage && ws.onmessage({ data: JSON.stringify({ type: 'state', view: v }) });
     });
   };

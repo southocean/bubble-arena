@@ -1228,3 +1228,72 @@ body.phone-body .react-fab { z-index: 45; }
 .tp-sweep { display: none; }
 @media (prefers-reduced-motion: reduce) { .flight { animation-duration: 1ms; } }
 .flight .card { --w: var(--fw); width: var(--fw); }
+
+/* ---------- Round 14: swipeable card zoom, DEMO cheats, centred ✕, smooth emoji float ---------- */
+/* Zoomed card: lifted out of the hand — the neighbours peek from behind it, swipe ‹ › between them, down to put it back */
+.zoom-bg.closing { animation: zbgOut .23s ease-in both; }
+@keyframes zbgOut { to { background: rgba(10, 2, 4, 0); } }
+.zoom-bg.closing .zoom-lift { animation: zDrop .23s cubic-bezier(.5, 0, .9, .5) both !important; }
+.zoom-bg.closing .zoom-nav, .zoom-bg.closing .zoom-tip, .zoom-bg.closing .zoom-btns, .zoom-bg.closing .zpeek, .zoom-bg.closing .zoom-swipe { opacity: 0; transition: opacity .15s; }
+@keyframes zDrop { to { transform: translateY(70%) scale(.45) rotate(4deg); opacity: 0; } }
+.zoom-stage { position: relative; touch-action: none; user-select: none; -webkit-user-select: none; }
+.zoom-hand { position: absolute; left: 50%; top: 50%; --zw: min(70cqw, 300px, calc(100cqh / 1.62)); --pw: calc(var(--zw) * .86);
+  width: var(--zw); height: calc(var(--zw) * 1.4 * 1.13); margin-left: calc(var(--zw) * -.5); margin-top: calc(var(--zw) * 1.4 * 1.13 * -.5);
+  clip-path: inset(-60vh -60vw 0 -60vw); }
+@supports not (width: 1cqh) { .zoom-hand { --zw: min(66vw, 300px, 40vh); } }
+.zoom-card { --w: var(--zw) !important; animation: none; }
+.zoom-lift { position: absolute; left: 0; top: 0; width: var(--zw); z-index: 3; will-change: transform; }
+/* the hand the card was lifted out of: the neighbours' tops only, tilted outwards, cut off at the bottom */
+.zpeek { all: unset; position: absolute; top: calc(var(--zw) * 1.4 * .8); width: var(--pw); z-index: 1; cursor: pointer; transform-origin: 50% 100%; }
+.zpeek .card { --w: var(--pw) !important; filter: brightness(.5) saturate(.75); box-shadow: 0 -4px 14px rgba(0, 0, 0, .45); }
+.zpeek.l { left: calc(var(--zw) * -.08 - var(--pw) * .5); transform: rotate(-11deg); }
+.zpeek.r { left: calc(var(--zw) * 1.08 - var(--pw) * .5); transform: rotate(11deg); }
+.zoom-lift .card { box-shadow: 0 22px 40px rgba(0, 0, 0, .65), 0 0 0 1px rgba(255, 248, 231, .08); }
+.zoom-lift.in-up { animation: zUp .3s cubic-bezier(.2, 1.3, .5, 1) both; animation-delay: var(--d); }
+.zoom-lift.in-r { animation: zInR .28s cubic-bezier(.2, 1.1, .5, 1) both; animation-delay: var(--d); }
+.zoom-lift.in-l { animation: zInL .28s cubic-bezier(.2, 1.1, .5, 1) both; animation-delay: var(--d); }
+.zoom-lift.bump { animation: zBump .3s ease-out; }
+@keyframes zUp { from { transform: translateY(45%) scale(.55); opacity: 0; } }
+@keyframes zInR { from { transform: translateX(55%) translateY(12%) rotate(9deg) scale(.82); opacity: .2; } }
+@keyframes zInL { from { transform: translateX(-55%) translateY(12%) rotate(-9deg) scale(.82); opacity: .2; } }
+@keyframes zBump { 30% { transform: translateX(-10px); } 60% { transform: translateX(8px); } }
+/* the hand behind: the cards either side, tilted, lower, only their tops showing */
+.zpeek:active .card { filter: brightness(.8); }
+.zoom-swipe { position: absolute; left: 0; right: 0; bottom: -2px; margin: 0; text-align: center; font-size: .78em; color: var(--muted); opacity: .75; pointer-events: none; z-index: 4; }
+/* closing: the ✕ gets a big hit area, and the whole top-right corner closes too */
+.zoom-x { width: 46px; height: 46px; right: -6px; }
+.zoom-x::before { content: ''; position: absolute; inset: -14px -14px -18px -22px; }
+.zoom-corner { all: unset; position: absolute; top: 0; right: 0; width: min(30vw, 130px); height: calc(110px + env(safe-area-inset-top)); z-index: 5; cursor: pointer; }
+.zoom { position: relative; z-index: 3; pointer-events: none; }
+.zoom > * { pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { .zoom-lift.in-up, .zoom-lift.in-r, .zoom-lift.in-l, .zoom-bg.closing .zoom-lift { animation: none !important; } }
+
+/* DEMO room cheats */
+.cheats { display: flex; flex-direction: column; gap: 8px; text-align: left; margin-bottom: 12px; }
+.ch-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ch-row > span { color: var(--muted); font-weight: 700; font-size: .9em; margin-right: 2px; }
+.ch-row .btn { display: inline-flex; align-items: center; gap: 5px; }
+.ch-row .btn .av { width: 22px; height: 22px; font-size: 12px; }
+.ch-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 6px; max-height: 190px; overflow-y: auto; padding: 4px; border: 1px solid var(--line); border-radius: 12px; }
+.ch-cards button { all: unset; cursor: pointer; display: grid; place-items: center; border-radius: 8px; }
+.ch-cards button:active { transform: scale(.92); background: rgba(255, 201, 74, .15); }
+.ch-cards .mini-card { --w: 44px !important; }
+h4 small { color: var(--muted); font-weight: 600; font-size: .75em; margin-left: 4px; }
+
+/* lobby / seat ✕: a drawn cross, centred in its circle */
+.mini { display: grid; place-items: center; padding: 0; line-height: 0; }
+.mini svg { width: 12px; height: 12px; display: block; }
+.tv .mini { width: 1.6em; height: 1.6em; }
+.tv .mini svg { width: 46%; height: 46%; }
+
+/* Emoji float: one smooth rise (ease-out) + a separate sine sway, instead of a zig-zag between random points */
+.react-fly, .react-fly.big { animation: rfRise var(--rise) cubic-bezier(.25, .6, .4, 1) forwards, rfFade var(--rise) linear forwards; }
+.react-fly { --rise: 2.3s; --up: -230px; }
+.react-fly.big { --rise: 3s; --up: -30vh; }
+.rf-sway { display: flex; flex-direction: column; align-items: center; animation: rfSway var(--sway, 1.1s) ease-in-out var(--ph, 0s) infinite alternate; }
+.rf-sway img { animation: rfPop .35s cubic-bezier(.2, 1.6, .5, 1) both; }
+@keyframes rfRise { from { transform: translate(0, 0); } to { transform: translate(var(--drift, 0px), var(--up)); } }
+@keyframes rfFade { 0% { opacity: 0; } 8% { opacity: 1; } 65% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes rfSway { from { transform: translateX(calc(var(--amp, 10px) * -1)) rotate(calc(var(--rot, 5deg) * -1)); } to { transform: translateX(var(--amp, 10px)) rotate(var(--rot, 5deg)); } }
+@keyframes rfPop { from { transform: scale(.3); } 70% { transform: scale(1.1); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .rf-sway { animation: none; } }

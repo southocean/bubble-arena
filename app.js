@@ -14,6 +14,8 @@
   const ICON_V = '?v=3';
   const icon = n => '<img class="ico" src="art/icons/' + n + '.webp' + ICON_V + '" alt="" draggable="false">';
 
+  // a drawn ✕ (the text glyph sits off-centre in Baloo 2)
+  const XSVG = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 2.5l5 5M7.5 2.5l-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } };
@@ -34,6 +36,7 @@
 
   // One WebSocket to the room, reconnecting by itself. onMsg gets parsed messages, onStatus 'online' or a message.
   function roomLink(code, role, cid, onMsg, onStatus) {
+    if (code === 'DEMO' && window.PhaoDemo) return window.PhaoDemo.link(role, cid, onMsg, onStatus); // the cheat room runs in this browser (demo.js)
     let ws = null, tries = 0, lastMsg = 0, closed = false;
     function open() {
       if (closed) return;
@@ -77,11 +80,21 @@
   const REACT = { laugh: 1, shock: 1, sweat: 1, rage: 1, pray: 1, clap: 1, fire: 1, skull: 1, cry: 1, love: 1, cool: 1, ghost: 1 };
   function flyReact(m, big) {
     if (!REACT[m.e]) return;
-    const el = document.createElement('div'), sw = () => (Math.random() * 56 - 28).toFixed(0) + 'px';
+    // Smooth, organic path: the rise eases out, a slow sine sway (its own layer) rocks it side to side, and the whole
+    // thing drifts a little one way. Each one gets its own sway size, speed, phase and drift.
+    const el = document.createElement('div'), r = (a, b) => a + Math.random() * (b - a), sign = Math.random() < 0.5 ? -1 : 1, amp = sign * r(8, 16);
     el.className = 'react-fly' + (big ? ' big' : '');
-    el.style.setProperty('--s1', sw()); el.style.setProperty('--s2', sw()); el.style.setProperty('--s3', sw());
+    el.style.setProperty('--amp', amp.toFixed(1) + 'px');
+    el.style.setProperty('--rot', (amp * 0.5).toFixed(1) + 'deg');
+    el.style.setProperty('--drift', (-sign * r(4, 22)).toFixed(1) + 'px');
+    el.style.setProperty('--sway', r(0.9, 1.3).toFixed(2) + 's');
+    el.style.setProperty('--ph', (-r(0, 0.3)).toFixed(2) + 's');
     if (big) el.style.setProperty('--x', (1.5 + Math.random() * 9).toFixed(1) + '%');
-    el.innerHTML = '<img src="art/emoji/' + m.e + '.webp?v=2" alt="">' + (big ? '<span class="rf-n">' + esc(m.name) + '</span>' : '');
+    else { // the emoji tray is open: start above it, so the faces are not hidden behind it
+      const tray = document.querySelector('.react-tray');
+      if (tray) el.style.bottom = Math.round(innerHeight - tray.getBoundingClientRect().top + 4) + 'px';
+    }
+    el.innerHTML = '<span class="rf-sway"><img src="art/emoji/' + m.e + '.webp?v=2" alt="">' + (big ? '<span class="rf-n">' + esc(m.name) + '</span>' : '') + '</span>';
     document.body.appendChild(el);
     setTimeout(() => el.remove(), big ? 3000 : 2200);
   }
@@ -543,7 +556,7 @@
         '<div class="names">' + v.claims.map(n => {
           const live = on.indexOf(n) >= 0;
           return '<div class="name-tile taken">' + av(n, 'xl') + '<b>' + esc(n) + '</b><span>' + (n === v.host ? '' + icon('crown') + ' host · ' : '') + (live ? '✅ ready' : '📵 offline') + '</span>' +
-            '<button class="mini" data-admin="free" data-arg="' + esc(n) + '" title="Free this seat">✕</button></div>';
+            '<button class="mini" data-admin="free" data-arg="' + esc(n) + '" title="Free this seat" aria-label="Free this seat">' + XSVG + '</button></div>';
         }).join('') + (v.claims.length < 8 ? '<div class="name-tile"><span class="av xl join-ico">' + icon('join') + '</span><b>Join</b><span>on your phone</span></div>' : '') + '</div>' +
         '<div class="lobby-info">' + packsHTML(v, 'data-admin') + seatsHTML(v, 'data-admin') + '<h2>How to play</h2>' + rulesHTML() +
         (packList(v.packs).length ? '<h2>🆕 Pack cards in this game</h2><div class="ref-grid exp">' + C.reference(packList(v.packs)) + '</div>' : '') + '</div></main>';
@@ -565,7 +578,7 @@
           ((v.away || []).indexOf(p.name) >= 0 && p.alive ? '<div class="bot-badge">' + icon('bot') + ' bot is playing</div>' : '') +
           (isTurn && v.turnsLeft > 1 ? '<div class="turn-badge">×' + v.turnsLeft + ' turns</div>' : '') +
           (v.phase === 'play' && !isTurn && v.next === p.name ? '<div class="next-badge">next</div>' : '') +
-          (v.phase === 'play' && p.alive ? '<button class="mini kick" data-admin="kick" data-arg="' + p.name + '" title="Remove player">✕</button>' : '') +
+          (v.phase === 'play' && p.alive ? '<button class="mini kick" data-admin="kick" data-arg="' + p.name + '" title="Remove player" aria-label="Remove player">' + XSVG + '</button>' : '') +
           '</div>';
       }).join(arrowH) + '</section>' + (v.phase === 'play' ? '<div class="seat-loop' + rev + flip + '"></div>' : '');
 
@@ -827,6 +840,7 @@
     function onMsg(m) {
       if (m.type === 'react') { flyReact(m, false); if (m.name !== (view && view.me)) buzz(15); return; }
       if (m.type === 'hold') { phHold = { name: m.name, idx: m.idx || [] }; if (view && !view.tvs) render(); return; }
+      if (m.type === 'cheat-peek') { ui = { kind: 'peek', cards: m.cards, cheat: m.count }; render(); return; }
       if (m.type === 'error') {
         if (Date.now() - nopeSentAt < 3000 && /block|Đéo/.test(m.msg)) { nudgeNope(); return; }
         toast('⚠️ ' + esc(m.msg)); return;
@@ -991,12 +1005,10 @@
       } else if (a === 'zoom') {
         const id = +el.dataset.id;
         if (comboTap(id)) return; // building a combo: matching cards go straight in
-        ui = { kind: 'zoom', id }; render();
+        ui = { kind: 'zoom', id, dir: 0, at: Date.now() }; render();
       }
-      else if (a === 'znav') {
-        const hand = sortedHand(), i = hand.findIndex(c => c.id === ui.id), n = hand[i + (+el.dataset.d)];
-        if (n) { ui = { kind: 'zoom', id: n.id }; render(); }
-      } else if (a === 'pick') {
+      else if (a === 'znav') zoomStep(+el.dataset.d);
+      else if (a === 'pick') {
         const id = +el.dataset.id, c = view.hand.find(x => x.id === id);
         if (sel.has(id)) sel.delete(id);
         else if (c) {
@@ -1027,7 +1039,14 @@
       else if (a === 'nope') { el.disabled = true; el.textContent = 'Sending…'; nopeSentAt = Date.now(); send({ type: 'nope' }); }
       else if (a === 'give') send({ type: 'give', id: +el.dataset.id });
       else if (a === 'defuse') send({ type: 'defuse', pos: el.dataset.pos });
-      else if (a === 'close') { ui = null; render(); }
+      else if (a === 'close') { if (ui && ui.kind === 'zoom') zoomClose(); else { ui = null; render(); } }
+      else if (a === 'cheat-mode') { ui = { kind: 'room', cheat: el.dataset.arg }; render(); }
+      else if (a === 'cheat') {
+        const k = el.dataset.k, arg = el.dataset.arg;
+        send({ type: 'cheat', kind: k, arg });
+        if (k === 'give' || k === 'top') toast((k === 'give' ? '🛠 Added ' : '🛠 On top of the deck: ') + '<b>' + C.DEFS[arg].name + '</b>', 1400);
+        else if (k !== 'speed' && k !== 'pause' && k !== 'peek') { ui = null; render(); }
+      }
       else if (a === 'amove') {
         const i = +el.dataset.i, j = i + (+el.dataset.d);
         if (j >= 0 && j < alterOrder.length) { const t = alterOrder[i]; alterOrder[i] = alterOrder[j]; alterOrder[j] = t; sfx('blip', 0.6); render(); }
@@ -1067,6 +1086,51 @@
     });
 
     // ---------- Đổi Vận: drag a card to a slot; the cards in between slide over to make way ----------
+    // Zoomed card: swipe left/right for the neighbours, down to put it back in the hand (arrow keys / Esc on a laptop).
+    let zoomDrag = null;
+    function zoomStep(d) {
+      if (!ui || ui.kind !== 'zoom') return;
+      const hand = sortedHand(), i = hand.findIndex(c => c.id === ui.id), n = hand[i + d];
+      if (n) { ui = { kind: 'zoom', id: n.id, dir: d, at: Date.now() }; sfx('flick', 0.4); render(); }
+      else { const l = document.querySelector('.zoom-lift'); if (l) { l.classList.remove('bump'); void l.offsetWidth; l.classList.add('bump'); } } // the end of the hand
+    }
+    function zoomClose() {
+      const bg = document.querySelector('.zoom-bg');
+      if (!bg) { ui = null; render(); return; }
+      bg.classList.add('closing');
+      setTimeout(() => { if (ui && ui.kind === 'zoom') { ui = null; render(); } }, 230);
+    }
+    document.addEventListener('pointerdown', e => {
+      const st = e.target.closest('.zoom-stage');
+      if (!st || e.target.closest('.zpeek') || !ui || ui.kind !== 'zoom') return;
+      zoomDrag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0, el: st.querySelector('.zoom-lift'), onCard: !!e.target.closest('.zoom-lift') };
+    });
+    document.addEventListener('pointermove', e => {
+      const d = zoomDrag;
+      if (!d || e.pointerId !== d.id || !d.el) return;
+      d.dx = e.clientX - d.x0; d.dy = e.clientY - d.y0;
+      const down = d.dy > 0 && d.dy > Math.abs(d.dx);
+      d.el.style.transition = 'none';
+      d.el.style.transform = down ? 'translateY(' + d.dy + 'px) scale(' + Math.max(0.6, 1 - d.dy / 900) + ')' : 'translateX(' + d.dx + 'px) rotate(' + (d.dx / 30).toFixed(1) + 'deg)';
+    });
+    function zoomDrop(e) {
+      const d = zoomDrag;
+      if (!d || e.pointerId !== d.id) return;
+      zoomDrag = null;
+      const W = Math.min(document.documentElement.clientWidth, 440);
+      if (d.dy > 70 && d.dy > Math.abs(d.dx)) { if (d.el) { d.el.style.transition = ''; d.el.style.transform = ''; } zoomClose(); return; }
+      if (Math.abs(d.dx) > Math.min(70, W * 0.18)) { zoomStep(d.dx < 0 ? 1 : -1); return; }
+      if (!d.onCard && Math.abs(d.dx) < 8 && Math.abs(d.dy) < 8) { zoomClose(); return; } // a tap next to the card puts it back
+      if (d.el) { d.el.style.transition = 'transform .25s cubic-bezier(.3, 1.4, .5, 1)'; d.el.style.transform = ''; }
+      if (d.stale) render();
+    }
+    document.addEventListener('pointerup', zoomDrop);
+    document.addEventListener('pointercancel', zoomDrop);
+    document.addEventListener('keydown', e => {
+      if (!ui || ui.kind !== 'zoom') return;
+      if (e.key === 'ArrowLeft') zoomStep(-1); else if (e.key === 'ArrowRight') zoomStep(1); else if (e.key === 'Escape' || e.key === 'ArrowDown') zoomClose();
+    });
+
     let alterDrag = null;
     document.addEventListener('pointerdown', e => {
       const el = e.target.closest('.alter-h.drag .ah');
@@ -1108,6 +1172,7 @@
     // ---------- render ----------
     function render() {
       if (alterDrag) { alterDrag.stale = true; return; }
+      if (zoomDrag && (Math.abs(zoomDrag.dx) > 4 || Math.abs(zoomDrag.dy) > 4)) { zoomDrag.stale = true; return; }
       if (!view) {
         $app.innerHTML = '<div class="phone"><header class="ph-head"><span class="brand">🧨 Pháo Nổ</span><span class="pill">' + code + '</span></header>' +
           '<div class="connecting"><div class="spin">🧨</div><p>' + esc(status) + '</p><button class="btn ghost" data-act="home">Change code</button></div></div>';
@@ -1369,12 +1434,16 @@
       const playBtn = solo && myTurn ? '<button class="btn" data-act="playnow" data-id="' + c.id + '">▶ Play now</button>' : '';
       const selBtn = keepOnly ? '' : '<button class="btn' + (playBtn ? ' ghost' : '') + '" data-act="pick" data-id="' + c.id + '"' + (canSel ? '' : ' disabled') + '>' + selLabel + '</button>';
       const btns = playBtn ? selBtn + playBtn : '<button class="btn ghost" data-act="close">Close</button>' + selBtn;
-      return '<div class="modal-bg zoom-bg"><div class="zoom">' +
+      const peek = (k, side) => hand[k] ? '<button class="zpeek ' + side + '" data-act="znav" data-d="' + (side === 'l' ? -1 : 1) + '" aria-label="' + (side === 'l' ? 'Previous' : 'Next') + ' card">' + C.card(hand[k].t, { noDesc: true }) + '</button>' : '';
+      const age = ui.at ? Date.now() - ui.at : 1e9, enter = age < 500 ? (ui.dir > 0 ? ' in-r' : ui.dir < 0 ? ' in-l' : ' in-up') : '';
+      return '<div class="modal-bg zoom-bg"><button class="zoom-corner" data-act="close" aria-label="Close"></button><div class="zoom">' +
         '<div class="zoom-nav"><button class="btn ghost sm" data-act="znav" data-d="-1"' + (i ? '' : ' disabled') + '>‹</button>' +
         '<span>' + (i + 1) + ' / ' + hand.length + '</span>' +
         '<button class="btn ghost sm" data-act="znav" data-d="1"' + (i < hand.length - 1 ? '' : ' disabled') + '>›</button>' +
         '<button class="icon-btn zoom-x" data-act="close" title="Close">' + icon('close') + '</button></div>' +
-        '<div class="zoom-stage">' + C.card(c.t, { cls: 'zoom-card' + (picked ? ' sel' : '') }) + '</div>' +
+        '<div class="zoom-stage"><div class="zoom-hand">' + peek(i - 1, 'l') + peek(i + 1, 'r') +
+        '<div class="zoom-lift' + enter + '" style="--d:' + (-Math.min(age, 1e4)) + 'ms">' + C.card(c.t, { cls: 'zoom-card' + (picked ? ' sel' : '') }) + '</div></div>' +
+        '<p class="zoom-swipe">swipe ‹ › for the next card · down to put it back</p></div>' +
         (tip ? '<p class="zoom-tip">' + tip + '</p>' : '') +
         '<div class="zoom-btns">' + btns + '</div></div></div>';
     }
@@ -1392,8 +1461,25 @@
           '<div class="opt-list">' + alive.map(p => '<button class="btn ghost" data-act="kick" data-name="' + p.name + '">' + icon('leave') + ' Remove ' + esc(p.name) + '</button>').join('') +
           '<button class="btn ghost" data-act="abort">⏹ End game for everyone</button></div>';
       }
+      if (v.demo) b += cheatsHTML();
       b += '<button class="btn ghost" data-act="home">' + icon('leave') + ' Leave room</button>';
       return wrapModal('Room ' + code, b, true);
+    }
+    // DEMO room only (demo.js): hand yourself cards, rig the deck, jump the turn, sit in another seat
+    function cheatsHTML() {
+      const v = view, d = v.demo, play = v.phase === 'play', mode = (ui && ui.cheat) || 'give';
+      const types = C.ORDER.concat(['bomb', 'mega']).filter((t, i, a) => a.indexOf(t) === i && C.DEFS[t]);
+      const seat = (play ? v.players.map(p => p.name) : v.claims).filter(n => n !== v.me);
+      return '<h4>🛠 Cheats <small>demo room only</small></h4><div class="cheats">' +
+        '<div class="ch-row"><button class="btn sm' + (mode === 'give' ? '' : ' ghost') + '" data-act="cheat-mode" data-arg="give">Give me</button>' +
+        '<button class="btn sm' + (mode === 'top' ? '' : ' ghost') + '" data-act="cheat-mode" data-arg="top"' + (play ? '' : ' disabled') + '>Put on top of deck</button></div>' +
+        '<div class="ch-cards">' + types.map(t => '<button data-act="cheat" data-k="' + mode + '" data-arg="' + t + '" title="' + esc(C.DEFS[t].name) + '">' + C.card(t, { cls: 'mini-card', noDesc: true }) + '</button>').join('') + '</div>' +
+        (play ? '<div class="ch-row"><button class="btn sm ghost" data-act="cheat" data-k="myturn">▶ My turn now</button><button class="btn sm ghost" data-act="cheat" data-k="peek">Peek deck</button>' +
+          '<button class="btn sm ghost" data-act="cheat" data-k="shortdeck">Deck → 3</button><button class="btn sm ghost" data-act="cheat" data-k="clearhand">Empty my hand</button></div>' : '') +
+        '<div class="ch-row"><span>Bots</span>' + ['fast', 'normal', 'slow'].map(k => '<button class="btn sm' + (d.speed === k ? '' : ' ghost') + '" data-act="cheat" data-k="speed" data-arg="' + k + '">' + k + '</button>').join('') +
+        '<button class="btn sm' + (d.paused ? '' : ' ghost') + '" data-act="cheat" data-k="pause">' + (d.paused ? '▶ resume' : '⏸ pause') + '</button></div>' +
+        (seat.length ? '<div class="ch-row"><span>Play as</span>' + seat.map(n => '<button class="btn sm ghost" data-act="cheat" data-k="seat" data-arg="' + esc(n) + '">' + av(n, 'sm') + esc(n) + '</button>').join('') + '</div>' : '') +
+        '<div class="ch-row"><button class="btn sm ghost" data-act="cheat" data-k="reset">↺ Reset the room</button></div></div>';
     }
 
     function modalHTML() {
