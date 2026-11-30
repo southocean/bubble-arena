@@ -7,7 +7,7 @@ A firecracker-themed party card game for phones plus one TV. It's in the "don't 
 ## How it works
 You don't need a TV. Two ways to play:
 
-- **Phones only.** One person taps **Start a room on my phone**. Their phone shows a code, a QR code and a **Share link** button. Everyone else joins with the code and taps their name: Huy, Nam, Mit, Dau, Ut or Thu. The person who started the room plays too. Room controls (expansion on/off, remove a player, end the game) are on every phone: in the lobby, and under **☰** during a game.
+- **Phones only.** One person taps **Start a room on my phone**. Their phone shows a code, a QR code and a **Share link** button. Everyone else joins with the code and taps their name: Huy, Nam, Mít, Emma, Út or Thu. The person who started the room plays too. Room controls (expansion on/off, remove a player, end the game) are on every phone: in the lobby, and under **☰** during a game.
 - **With a big screen.** On the laptop you cast to the TV, pick **New room on this screen**, or **Watch a room** with the code of a room a phone already started. The screen shows everything public: whose turn it is, card counts, the deck, the explosion odds, a play-by-play log and big animations. It can be added or closed at any time.
 
 Anyone presses **Start**. Each phone shows its own private hand.
@@ -75,7 +75,7 @@ No sign-up: your phone remembers your name and a secret key, and joins rooms as 
 `?tutorial` (or 🎓 on the TV / phone lobby) plays a self-running animated walkthrough.
 
 ## Any name
-Players can type any name (up to 8 players); Huy, Nam, Mit, Dau, Ut, Thu stay as quick picks.
+Players can type any name (up to 8 players); Huy, Nam, Mít, Emma, Út, Thu stay as quick picks.
 
 ## Sound
 Sound effects are synthesized in the browser, with no audio files. On the TV, click **🔊 Click to enable sound** once, because browsers block audio until you click. Phones play quieter cues: your turn, someone targeting you, a chance to play Đéo!, and a card you drew. Each phone has a 🔊 toggle in its header.

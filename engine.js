@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
 
-  const NAMES = ['Huy', 'Nam', 'Mit', 'Dau', 'Ut', 'Thu'];
+  const NAMES = ['Huy', 'Nam', 'Mít', 'Emma', 'Út', 'Thu'];
   const CATS = ['banhmi', 'pho', 'trasua', 'chagio', 'saurieng'];
   const WILD = 'nuocmam';                       // expansion wild combo card
   const EXP = ['mega', 'reverse', 'bottom', 'nuocmam', 'alter', 'targeted'];        // Gói Pháo Cụ

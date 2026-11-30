@@ -2,9 +2,9 @@
 (function () {
   'use strict';
   const E = window.Engine, C = window.Cards, L = E.LABEL;
-  const COLORS = { Huy: '#ef476f', Nam: '#118ab2', Mit: '#06d6a0', Dau: '#ffd166', Ut: '#9b5de5', Thu: '#f77f00' };
+  const COLORS = { Huy: '#ef476f', Nam: '#118ab2', 'Mít': '#06d6a0', Emma: '#ffd166', 'Út': '#9b5de5', Thu: '#f77f00' };
   const PALETTE = ['#ef476f', '#118ab2', '#06d6a0', '#ffd166', '#9b5de5', '#f77f00', '#2a9d8f', '#f15bb5', '#00bbf9', '#e76f51'];
-  const colorOf = n => COLORS[n] || (n ? PALETTE[Array.from(String(n)).reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % PALETTE.length] : '#888');
+  const colorOf = n => COLORS[n] || COLORS[RENAMED[String(n || '').toLowerCase()]] || (n ? PALETTE[Array.from(String(n)).reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % PALETTE.length] : '#888');
   const $app = document.getElementById('app'), $modal = document.getElementById('modal'),
     $toasts = document.getElementById('toasts'), $fx = document.getElementById('fx');
   const params = new URLSearchParams(location.search);
@@ -19,6 +19,8 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } };
+  // People who were renamed in the club (old name → new): Dau is Emma now; Mít and Út got their accents.
+  const RENAMED = { dau: 'Emma', mit: 'Mít', ut: 'Út' };
   const baseUrl = () => location.origin + location.pathname;
   // Room server. ?server=ws://localhost:8787 points at a local `wrangler dev` for testing.
   const SERVER = (params.get('server') || window.PHAO_SERVER || 'wss://phao-party.hainam2511.workers.dev').replace(/\/$/, '');
@@ -27,6 +29,7 @@
   function profile() {
     let p = load('phao-me');
     if (!p || typeof p !== 'object') p = {};
+    if (p.name && RENAMED[String(p.name).toLowerCase()]) { p.name = RENAMED[String(p.name).toLowerCase()]; store('phao-me', p); } // the club renamed you
     if (!/^[a-z0-9]{12,40}$/.test(p.key || '')) { p.key = Array.from({ length: 20 }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 32)]).join(''); store('phao-me', p); }
     return p;
   }
@@ -60,12 +63,12 @@
       close() { closed = true; try { ws && ws.close(); } catch (e) { /* ignore */ } }
     };
   }
+  const fold = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
   // Known people of the club: their photo stands in for the letter avatar (art/people, from the KambuChia site).
-  const PEOPLE = ['Huy', 'Nam', 'Mit', 'Dau', 'Ut', 'Thu'];
-  const photoOf = n => { const k = String(n || '').toLowerCase(); return PEOPLE.some(x => x.toLowerCase() === k) ? 'art/people/' + k + '.webp?v=1' : null; };
+  const PEOPLE = ['Huy', 'Nam', 'Mít', 'Emma', 'Út', 'Thu'];
+  const photoOf = n => { const k = fold(RENAMED[fold(n)] || n); return PEOPLE.some(x => fold(x) === k) ? 'art/people/' + k + '.webp?v=2' : null; };
   const av = (n, cls) => { const ph = photoOf(n); return ph ? '<span class="av photo ' + (cls || '') + '" style="background:' + colorOf(n) + ' url(' + ph + ') center/cover"></span>'
     : '<span class="av ' + (cls || '') + '" style="background:' + colorOf(n) + '">' + esc(Array.from(String(n || '?'))[0].toUpperCase()) + '</span>'; };
-  const fold = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
 
   /* Painted emoji (art/emoji, cut from the sticker sheets by art/cut_stickers.py) replace system emoji in everything we show. */
   const EMO = { '🧨': 'firecracker', '💥': 'boom', '🎆': 'fireworks', '💦': 'bucket', '🧧': 'lixi', '✋': 'stop', '🔀': 'shuffle', '🔮': 'crystal',
@@ -1005,7 +1008,7 @@
       } else if (a === 'zoom') {
         const id = +el.dataset.id;
         if (comboTap(id)) return; // building a combo: matching cards go straight in
-        ui = { kind: 'zoom', id, dir: 0, at: Date.now() }; render();
+        ui = { kind: 'zoom', id, at: Date.now() }; zoomP = 0; render();
       }
       else if (a === 'znav') zoomStep(+el.dataset.d);
       else if (a === 'pick') {
@@ -1086,43 +1089,114 @@
     });
 
     // ---------- Đổi Vận: drag a card to a slot; the cards in between slide over to make way ----------
-    // Zoomed card: swipe left/right for the neighbours, down to put it back in the hand (arrow keys / Esc on a laptop).
-    let zoomDrag = null;
+    /* Zoomed card = a strip of the real cards, lifted out of the hand. zoomP is how far the strip has slid
+       (-1 = the next card is in the middle, +1 = the previous one). Every card's pose comes from its distance to the
+       middle (o), so dragging slides them all continuously: the middle card sinks back into the hand while its neighbour
+       rises out of it, under your finger. Letting go glides on to where it was heading (with the finger's speed);
+       only then does the state change — to exactly what is on screen, so nothing jumps. */
+    let zoomDrag = null, zoomP = 0, zoomAnim = null;
+    function zoomPose(o) {
+      const a = Math.abs(o), sg = o < 0 ? -1 : 1, m = Math.min(a, 1), x = Math.max(0, a - 1);
+      const tx = sg * (m * 64 + x * 48), ty = 73 * Math.pow(m, 1.5) + x * 6, rot = sg * (m * 11 + x * 7), sc = 1 - 0.14 * m;
+      return 'transform:translate(' + tx.toFixed(2) + '%,' + ty.toFixed(2) + '%) rotate(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(3) + ');' +
+        'filter:brightness(' + (1 - 0.5 * m).toFixed(3) + ');opacity:' + (a > 1 ? Math.max(0, 2 - a) : 1).toFixed(3) + ';z-index:' + Math.round(100 - a * 20);
+    }
+    function zoomLayout(p) {
+      zoomP = p;
+      document.querySelectorAll('.zslot').forEach(el => { el.style.cssText = zoomPose(+el.dataset.k + p); });
+    }
+    function zoomLimits() { // how far the strip may slide: not past the first or last card
+      const hand = sortedHand(), i = hand.findIndex(c => c.id === ui.id);
+      return { hand, i, min: i < hand.length - 1 ? -1 : 0, max: i > 0 ? 1 : 0 };
+    }
+    const easeOut = t => 1 - Math.pow(1 - t, 3);
+    function zoomGlide(to, ms, done) {
+      cancelAnimationFrame(zoomAnim && zoomAnim.raf);
+      const from = zoomP, t0 = performance.now(), A = zoomAnim = { raf: 0 };
+      const f = t => {
+        if (zoomAnim !== A) return;
+        const k = Math.min(1, (t - t0) / ms);
+        zoomLayout(from + (to - from) * easeOut(k));
+        if (k < 1) A.raf = requestAnimationFrame(f); else { zoomAnim = null; done && done(); }
+      };
+      A.raf = requestAnimationFrame(f);
+    }
+    function zoomSettle(target, ms) { // glide to -1 / 0 / +1, then make that card the zoomed one
+      const L = zoomLimits();
+      target = Math.max(L.min, Math.min(L.max, target));
+      zoomGlide(target, ms || Math.max(160, Math.min(340, Math.abs(target - zoomP) * 340)), () => {
+        if (target && ui && ui.kind === 'zoom') { const n = L.hand[L.i - target]; if (n) { ui = { kind: 'zoom', id: n.id }; sfx('flick', 0.35); } }
+        zoomP = 0; render();
+      });
+    }
     function zoomStep(d) {
       if (!ui || ui.kind !== 'zoom') return;
-      const hand = sortedHand(), i = hand.findIndex(c => c.id === ui.id), n = hand[i + d];
-      if (n) { ui = { kind: 'zoom', id: n.id, dir: d, at: Date.now() }; sfx('flick', 0.4); render(); }
-      else { const l = document.querySelector('.zoom-lift'); if (l) { l.classList.remove('bump'); void l.offsetWidth; l.classList.add('bump'); } } // the end of the hand
+      const L = zoomLimits();
+      if (L.hand[L.i + d]) zoomSettle(-d);
+      else zoomGlide(-d * 0.12, 120, () => zoomGlide(0, 200)); // the end of the hand: a little nudge
     }
     function zoomClose() {
       const bg = document.querySelector('.zoom-bg');
       if (!bg) { ui = null; render(); return; }
+      // the card flies back to its own spot in the fan below (same size, same tilt)
+      const lift = bg.querySelector('.zslot[data-k="0"]'), hand = bg.querySelector('.zoom-hand'), home = document.querySelector('.in-fan[data-id="' + ui.id + '"]');
+      if (lift && hand && home) {
+        const hr = hand.getBoundingClientRect(), fr = home.getBoundingClientRect(), zw = hand.offsetWidth;
+        const m = /rotate\((-?[\d.]+)deg\)/.exec(getComputedStyle(home).getPropertyValue('--r') ? 'rotate(' + parseFloat(getComputedStyle(home).getPropertyValue('--r')) + 'deg)' : '');
+        lift.style.setProperty('--tx', (fr.left + fr.width / 2 - (hr.left + zw / 2)).toFixed(1) + 'px');
+        lift.style.setProperty('--ty', (fr.top + fr.height / 2 - (hr.top + zw * 0.7)).toFixed(1) + 'px');
+        lift.style.setProperty('--ts', (home.offsetWidth / zw).toFixed(3));
+        lift.style.setProperty('--tr', (m ? +m[1] : 0) + 'deg');
+        bg.classList.add('home');
+      }
       bg.classList.add('closing');
-      setTimeout(() => { if (ui && ui.kind === 'zoom') { ui = null; render(); } }, 230);
+      setTimeout(() => { if (ui && ui.kind === 'zoom') { ui = null; zoomP = 0; render(); } }, 300);
     }
     document.addEventListener('pointerdown', e => {
       const st = e.target.closest('.zoom-stage');
-      if (!st || e.target.closest('.zpeek') || !ui || ui.kind !== 'zoom') return;
-      zoomDrag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0, el: st.querySelector('.zoom-lift'), onCard: !!e.target.closest('.zoom-lift') };
+      if (!st || !ui || ui.kind !== 'zoom') return;
+      if (zoomAnim) { cancelAnimationFrame(zoomAnim.raf); zoomAnim = null; } // catch the strip mid-glide
+      const hand = st.querySelector('.zoom-hand'), slot = e.target.closest('.zslot');
+      zoomDrag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0, p0: zoomP, axis: null, step: (hand ? hand.offsetWidth : 260) * 0.64,
+        slot: slot ? +slot.dataset.k : null, v: 0, lx: e.clientX, lt: performance.now() };
     });
     document.addEventListener('pointermove', e => {
       const d = zoomDrag;
-      if (!d || e.pointerId !== d.id || !d.el) return;
+      if (!d || e.pointerId !== d.id) return;
       d.dx = e.clientX - d.x0; d.dy = e.clientY - d.y0;
-      const down = d.dy > 0 && d.dy > Math.abs(d.dx);
-      d.el.style.transition = 'none';
-      d.el.style.transform = down ? 'translateY(' + d.dy + 'px) scale(' + Math.max(0.6, 1 - d.dy / 900) + ')' : 'translateX(' + d.dx + 'px) rotate(' + (d.dx / 30).toFixed(1) + 'deg)';
+      if (!d.axis && Math.hypot(d.dx, d.dy) > 8) d.axis = d.dy > Math.abs(d.dx) ? 'y' : 'x';
+      const t = performance.now();
+      if (t > d.lt) { d.v = 0.7 * d.v + 0.3 * (e.clientX - d.lx) / (t - d.lt); d.lx = e.clientX; d.lt = t; }
+      if (d.axis === 'x') {
+        const L = zoomLimits();
+        let p = d.p0 + d.dx / d.step;
+        if (p > L.max) p = L.max + (p - L.max) * 0.25; else if (p < L.min) p = L.min + (p - L.min) * 0.25; // rubber band at the ends
+        zoomLayout(p);
+      } else if (d.axis === 'y') {
+        const c = document.querySelector('.zslot[data-k="0"]');
+        if (c) c.style.transform = 'translateY(' + Math.max(0, d.dy) + 'px) scale(' + Math.max(0.6, 1 - Math.max(0, d.dy) / 900) + ')';
+      }
     });
     function zoomDrop(e) {
       const d = zoomDrag;
       if (!d || e.pointerId !== d.id) return;
       zoomDrag = null;
-      const W = Math.min(document.documentElement.clientWidth, 440);
-      if (d.dy > 70 && d.dy > Math.abs(d.dx)) { if (d.el) { d.el.style.transition = ''; d.el.style.transform = ''; } zoomClose(); return; }
-      if (Math.abs(d.dx) > Math.min(70, W * 0.18)) { zoomStep(d.dx < 0 ? 1 : -1); return; }
-      if (!d.onCard && Math.abs(d.dx) < 8 && Math.abs(d.dy) < 8) { zoomClose(); return; } // a tap next to the card puts it back
-      if (d.el) { d.el.style.transition = 'transform .25s cubic-bezier(.3, 1.4, .5, 1)'; d.el.style.transform = ''; }
-      if (d.stale) render();
+      if (d.axis === 'y') {
+        if (d.dy > 70) { zoomClose(); return; }
+        const c = document.querySelector('.zslot[data-k="0"]');
+        if (c) { c.style.transition = 'transform .25s cubic-bezier(.3, 1.4, .5, 1)'; c.style.transform = ''; setTimeout(() => { c.style.transition = ''; zoomLayout(zoomP); }, 260); }
+        if (d.stale) render();
+        return;
+      }
+      if (d.axis === 'x') { // carry on with the finger's speed, settle on the nearest card
+        const proj = zoomP + d.v * 180 / d.step;
+        zoomSettle(Math.round(Math.max(-1, Math.min(1, proj))));
+        return;
+      }
+      // a tap: on a neighbour → slide to it; beside the cards → put it back
+      if (d.slot) zoomSettle(-Math.sign(d.slot));
+      else if (d.slot === null) zoomClose();
+      else if (d.stale) render();
     }
     document.addEventListener('pointerup', zoomDrop);
     document.addEventListener('pointercancel', zoomDrop);
@@ -1172,7 +1246,7 @@
     // ---------- render ----------
     function render() {
       if (alterDrag) { alterDrag.stale = true; return; }
-      if (zoomDrag && (Math.abs(zoomDrag.dx) > 4 || Math.abs(zoomDrag.dy) > 4)) { zoomDrag.stale = true; return; }
+      if ((zoomDrag && zoomDrag.axis) || zoomAnim) { if (zoomDrag) zoomDrag.stale = true; return; } // never rebuild the cards under a moving finger
       if (!view) {
         $app.innerHTML = '<div class="phone"><header class="ph-head"><span class="brand">🧨 Pháo Nổ</span><span class="pill">' + code + '</span></header>' +
           '<div class="connecting"><div class="spin">🧨</div><p>' + esc(status) + '</p><button class="btn ghost" data-act="home">Change code</button></div></div>';
@@ -1434,15 +1508,15 @@
       const playBtn = solo && myTurn ? '<button class="btn" data-act="playnow" data-id="' + c.id + '">▶ Play now</button>' : '';
       const selBtn = keepOnly ? '' : '<button class="btn' + (playBtn ? ' ghost' : '') + '" data-act="pick" data-id="' + c.id + '"' + (canSel ? '' : ' disabled') + '>' + selLabel + '</button>';
       const btns = playBtn ? selBtn + playBtn : '<button class="btn ghost" data-act="close">Close</button>' + selBtn;
-      const peek = (k, side) => hand[k] ? '<button class="zpeek ' + side + '" data-act="znav" data-d="' + (side === 'l' ? -1 : 1) + '" aria-label="' + (side === 'l' ? 'Previous' : 'Next') + ' card">' + C.card(hand[k].t, { noDesc: true }) + '</button>' : '';
-      const age = ui.at ? Date.now() - ui.at : 1e9, enter = age < 500 ? (ui.dir > 0 ? ' in-r' : ui.dir < 0 ? ' in-l' : ' in-up') : '';
+      const age = ui.at ? Date.now() - ui.at : 1e9, enter = age < 500 ? ' in-up' : '';
+      const slots = [-2, -1, 0, 1, 2].filter(k => hand[i + k]).map(k => '<div class="zslot' + (k ? '' : ' zoom-lift') + '" data-k="' + k + '" style="' + zoomPose(k + zoomP) + '">' +
+        C.card(hand[i + k].t, { cls: 'zoom-card' + (sel.has(hand[i + k].id) ? ' sel' : '') }) + '</div>').join('');
       return '<div class="modal-bg zoom-bg"><button class="zoom-corner" data-act="close" aria-label="Close"></button><div class="zoom">' +
         '<div class="zoom-nav"><button class="btn ghost sm" data-act="znav" data-d="-1"' + (i ? '' : ' disabled') + '>‹</button>' +
         '<span>' + (i + 1) + ' / ' + hand.length + '</span>' +
         '<button class="btn ghost sm" data-act="znav" data-d="1"' + (i < hand.length - 1 ? '' : ' disabled') + '>›</button>' +
         '<button class="icon-btn zoom-x" data-act="close" title="Close">' + icon('close') + '</button></div>' +
-        '<div class="zoom-stage"><div class="zoom-hand">' + peek(i - 1, 'l') + peek(i + 1, 'r') +
-        '<div class="zoom-lift' + enter + '" style="--d:' + (-Math.min(age, 1e4)) + 'ms">' + C.card(c.t, { cls: 'zoom-card' + (picked ? ' sel' : '') }) + '</div></div>' +
+        '<div class="zoom-stage"><div class="zoom-hand' + enter + '" style="--d:' + (-Math.min(age, 1e4)) + 'ms">' + slots + '</div>' +
         '<p class="zoom-swipe">swipe ‹ › for the next card · down to put it back</p></div>' +
         (tip ? '<p class="zoom-tip">' + tip + '</p>' : '') +
         '<div class="zoom-btns">' + btns + '</div></div></div>';

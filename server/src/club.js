@@ -34,6 +34,13 @@ export class Club extends DurableObject {
         CREATE TABLE IF NOT EXISTS games (id INTEGER PRIMARY KEY AUTOINCREMENT, room TEXT, at INTEGER, n INTEGER, winner TEXT, packs TEXT);
         CREATE TABLE IF NOT EXISTS results (game INTEGER, pid TEXT, name TEXT, place INTEGER, n INTEGER, stats TEXT);
         CREATE INDEX IF NOT EXISTS results_pid ON results (pid);`);
+      // Renames (idempotent, run on every start): Dau is Emma (her history merges into Emma's), Mit → Mít, Ut → Út.
+      // SQLite's lower() only folds ASCII, so 'mít' never matches 'mit' again once renamed.
+      for (const [from, to] of [['dau', 'Emma'], ['mit', 'Mít'], ['ut', 'Út']]) {
+        this.sql.exec('UPDATE profiles SET name = ? WHERE lower(name) = ?', to, from);
+        this.sql.exec('UPDATE results SET name = ? WHERE lower(name) = ?', to, from);
+        this.sql.exec('UPDATE games SET winner = ? WHERE lower(winner) = ?', to, from);
+      }
     });
   }
 

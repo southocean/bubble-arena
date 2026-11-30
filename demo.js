@@ -6,7 +6,7 @@
   'use strict';
   const E = root.Engine;
   if (!E) return;
-  const BOTS = ['Mit', 'Huy', 'Thu'];
+  const BOTS = ['Mít', 'Huy', 'Thu'];
   const SPEED = { fast: 450, normal: 1500, slow: 3500 }; // how long a bot "thinks" before each move
   const ch = 'BroadcastChannel' in root ? new BroadcastChannel('phao-demo-v1') : null;
   const rnd = n => Math.floor(Math.random() * n);

@@ -20,7 +20,7 @@
    (test/shots.mjs drives it with headless Edge). ?scene=<name>&room=DEMO&cid=c0 (phone) or ?host&code=DEMO&scene=… (TV). */
 (function () {
   const E = window.Engine, q = new URLSearchParams(location.search);
-  const NAMES = ['Nam', 'Mit', 'Erik', 'Linh'];
+  const NAMES = ['Nam', 'Mít', 'Erik', 'Linh'];
   const S = E.newRoom();
   const F = window.__fake = { S, socks: [], offline: [], away: {}, lobbyIn: null, turnIdle: null };
   let nid = 900;
@@ -32,7 +32,7 @@
     claimAll(opts.names);
     if (opts.bua) E.setPack(S, 'bua', true);
     E.start(S);
-    S.turn = 0; S.turnsLeft = 1; S.pending = null; S.prompt = null; S.log = ['🧨 New game! 4 players', 'Nam goes first.', 'Mit plays Trốn Tiết', 'Erik draws a card', 'Linh plays a pair of Phở to steal from Mit'];
+    S.turn = 0; S.turnsLeft = 1; S.pending = null; S.prompt = null; S.log = ['🧨 New game! 4 players', 'Nam goes first.', 'Mít plays Trốn Tiết', 'Erik draws a card', 'Linh plays a pair of Phở to steal from Mít'];
     S.events = [];
     P('Nam').hand = ['defuse', 'nope', 'skip', 'skip', 'shuffle', 'shuffle', 'future', 'trasua', 'trasua', 'favor'].slice(0, opts.n || 10).map(C);
   }
@@ -40,13 +40,13 @@
   const SCENES = {
     landing: () => {},
     lobby: () => { claimAll(); S.events = []; },
-    lobbyfew: () => { claimAll(['Nam', 'Mit']); },
+    lobbyfew: () => { claimAll(['Nam', 'Mít']); },
     lobbyoff: () => { claimAll(); F.offline = NAMES.slice(); },
     turn: () => { game(); F.turnIdle = { name: 'Nam', ms: 31000, total: 45000 }; },
     pairmid: () => { game(); P('Nam').hand = ['defuse', 'nope', 'attack', 'skip', 'pho', 'pho', 'trasua', 'chagio'].map(C); },
     pairmid10: () => { game(); P('Nam').hand = ['defuse', 'nope', 'attack', 'skip', 'favor', 'pho', 'pho', 'trasua', 'chagio', 'saurieng'].map(C); },
-    otherlive: () => { game(); S.turn = 1; P('Mit').hand = ['defuse', 'nope', 'skip', 'favor', 'pho', 'pho', 'attack', 'shuffle'].map(C); P('Erik').hand = ['nope', 'skip', 'banhmi', 'trasua', 'future', 'favor', 'chagio', 'defuse'].map(C); S.log.push('Mit plays Xào Bài'); },
-    tvdemo: () => { game(); P('Nam').hand = ['defuse', 'nope', 'attack', 'skip', 'favor', 'shuffle', 'trasua', 'trasua'].map(C); P('Mit').hand = ['nope', 'skip', 'favor', 'pho', 'banhmi', 'future', 'shuffle'].map(C);
+    otherlive: () => { game(); S.turn = 1; P('Mít').hand = ['defuse', 'nope', 'skip', 'favor', 'pho', 'pho', 'attack', 'shuffle'].map(C); P('Erik').hand = ['nope', 'skip', 'banhmi', 'trasua', 'future', 'favor', 'chagio', 'defuse'].map(C); S.log.push('Mít plays Xào Bài'); },
+    tvdemo: () => { game(); P('Nam').hand = ['defuse', 'nope', 'attack', 'skip', 'favor', 'shuffle', 'trasua', 'trasua'].map(C); P('Mít').hand = ['nope', 'skip', 'favor', 'pho', 'banhmi', 'future', 'shuffle'].map(C);
       P('Linh').hand = ['nope', 'skip', 'chagio', 'favor', 'defuse', 'future', 'pho'].map(C); P('Erik').hand = ['nope', 'skip', 'pho', 'banhmi', 'favor', 'future', 'shuffle', 'chagio'].map(C); S.deck = S.deck.filter(c => c.t !== 'bomb').slice(0, 9).concat([C('bomb')]); S.log = ['🧨 New game! 4 players', 'Nam goes first.']; },
     boomme: () => { game(); P('Nam').hand = ['skip', 'pho', 'banhmi', 'favor', 'nope'].map(C); S.deck.unshift(C('bomb')); },
     boomlive: () => { game(); S.turn = 3; P('Linh').hand = ['skip', 'pho', 'banhmi', 'favor'].map(C); S.deck.unshift(C('bomb')); },
@@ -54,36 +54,36 @@
     combo: () => { game(); P('Nam').hand = ['defuse', 'nope', 'skip', 'trasua', 'trasua', 'trasua', 'pho', 'favor'].map(C); },
     combowild: () => { game({ }); S.expansion = true; P('Nam').hand = ['defuse', 'skip', 'trasua', 'nuocmam', 'pho', 'pho', 'favor', 'attack'].map(C); },
     other: () => { game(); S.turn = 1; F.away = { Erik: true }; F.offline = ['Erik']; },
-    nope: () => { game(); S.turn = 1; S.pending = { by: 'Mit', kind: 'attack', card: 'attack', count: 1, target: null, named: null, nopes: 0, nopers: [], deadline: later(2600), instant: true, before: null, after: null }; },
-    pairpend: () => { game(); S.turn = 1; S.pending = { by: 'Mit', kind: 'pair', card: 'pho', count: 2, target: 'Nam', named: null, nopes: 1, nopers: ['Linh'], deadline: later(3000) }; },
-    arrange: () => { game(); S.turn = 1; P('Nam').hand = ['defuse', 'nope', 'skip', 'trasua', 'favor'].map(C); S.prompt = { kind: 'arrange', from: 'Nam', to: 'Mit', deadline: later(14000) }; },
-    pick: () => { game(); P('Mit').hand = ['skip', 'pho', 'defuse', 'nope', 'attack'].map(C); S.prompt = { kind: 'pick', from: 'Mit', to: 'Nam', lifted: 2, deadline: later(11000) }; },
-    pick1: () => { game(); P('Mit').hand = ['pho'].map(C); S.prompt = { kind: 'pick', from: 'Mit', to: 'Nam', lifted: null, deadline: later(12000) }; },
-    picked: () => { game(); S.turn = 1; P('Nam').hand = ['defuse', 'nope', 'skip', 'trasua', 'favor'].map(C); S.prompt = { kind: 'pick', from: 'Nam', to: 'Mit', lifted: 1, deadline: later(9000) }; },
-    favor: () => { game({ n: 6 }); S.turn = 1; S.prompt = { kind: 'favor', from: 'Nam', to: 'Mit', deadline: later(22000) }; },
+    nope: () => { game(); S.turn = 1; S.pending = { by: 'Mít', kind: 'attack', card: 'attack', count: 1, target: null, named: null, nopes: 0, nopers: [], deadline: later(2600), instant: true, before: null, after: null }; },
+    pairpend: () => { game(); S.turn = 1; S.pending = { by: 'Mít', kind: 'pair', card: 'pho', count: 2, target: 'Nam', named: null, nopes: 1, nopers: ['Linh'], deadline: later(3000) }; },
+    arrange: () => { game(); S.turn = 1; P('Nam').hand = ['defuse', 'nope', 'skip', 'trasua', 'favor'].map(C); S.prompt = { kind: 'arrange', from: 'Nam', to: 'Mít', deadline: later(14000) }; },
+    pick: () => { game(); P('Mít').hand = ['skip', 'pho', 'defuse', 'nope', 'attack'].map(C); S.prompt = { kind: 'pick', from: 'Mít', to: 'Nam', lifted: 2, deadline: later(11000) }; },
+    pick1: () => { game(); P('Mít').hand = ['pho'].map(C); S.prompt = { kind: 'pick', from: 'Mít', to: 'Nam', lifted: null, deadline: later(12000) }; },
+    picked: () => { game(); S.turn = 1; P('Nam').hand = ['defuse', 'nope', 'skip', 'trasua', 'favor'].map(C); S.prompt = { kind: 'pick', from: 'Nam', to: 'Mít', lifted: 1, deadline: later(9000) }; },
+    favor: () => { game({ n: 6 }); S.turn = 1; S.prompt = { kind: 'favor', from: 'Nam', to: 'Mít', deadline: later(22000) }; },
     defuse: () => { game({ n: 6 }); S.prompt = { kind: 'defuse', player: 'Nam', bomb: C('bomb'), deadline: later(25000) }; },
     alter: () => { game({ n: 6 }); S.expansion = true; S.deck.unshift(C('bomb'), C('pho'), C('skip')); S.prompt = { kind: 'alter', player: 'Nam', deadline: later(20000) }; },
-    garbage: () => { game({ n: 6, bua: true }); S.turn = 1; S.prompt = { kind: 'garbage', player: 'Mit', waiting: ['Nam', 'Erik'], deadline: later(18000) }; },
+    garbage: () => { game({ n: 6, bua: true }); S.turn = 1; S.prompt = { kind: 'garbage', player: 'Mít', waiting: ['Nam', 'Erik'], deadline: later(18000) }; },
     ghost: () => { game({ bua: true }); S.turn = 1; const p = P('Nam'); p.alive = false; p.place = 4; p.hand = []; p.ghost = { peek: 1, bomb: 0, shuffle: 1, lixi: 1, used: 1 }; S.discard.push(C('pho')); },
     away: () => { game(); F.away = { Nam: true }; },
     blind: () => { game({ bua: true }); P('Nam').blind = true; },
-    over: () => { game(); S.players.forEach((p, i) => { if (i) { p.alive = false; p.place = 5 - i; } }); S.phase = 'over'; S.winner = 'Nam'; S.awards = { Nam: ['🏆 Lần đầu'] }; F.lobbyIn = 21000; const hands = { Nam: ['defuse', 'nope', 'skip', 'pho', 'trasua'], Mit: ['favor', 'shuffle'], Erik: ['bomb', 'banhmi', 'skip', 'attack'], Linh: ['bomb', 'future', 'nope'] }; S.players.forEach(p => { p.lastHand = hands[p.name]; });
-      S.highlight = { score: 82, kind: 'snipe', who: 'Mit', other: 'Nam', text: 'Mit names Xô Nước and Nam had it', play: ['pho', 'pho', 'pho'], got: ['defuse'], turnNo: 37, deck: 6,
+    over: () => { game(); S.players.forEach((p, i) => { if (i) { p.alive = false; p.place = 5 - i; } }); S.phase = 'over'; S.winner = 'Nam'; S.awards = { Nam: ['🏆 Lần đầu'] }; F.lobbyIn = 21000; const hands = { Nam: ['defuse', 'nope', 'skip', 'pho', 'trasua'], Mít: ['favor', 'shuffle'], Erik: ['bomb', 'banhmi', 'skip', 'attack'], Linh: ['bomb', 'future', 'nope'] }; S.players.forEach(p => { p.lastHand = hands[p.name]; });
+      S.highlight = { score: 82, kind: 'snipe', who: 'Mít', other: 'Nam', text: 'Mít names Xô Nước and Nam had it', play: ['pho', 'pho', 'pho'], got: ['defuse'], turnNo: 37, deck: 6,
         shot: { pov: 'Nam', hand: ['nope', 'defuse', 'skip', 'pho', 'trasua', 'favor'], lift: ['defuse'], banner: null },
-        table: [{ name: 'Nam', alive: true, count: 5 }, { name: 'Mit', alive: true, count: 3 }, { name: 'Erik', alive: true, count: 7 }, { name: 'Linh', alive: false, count: 0 }] }; },
+        table: [{ name: 'Nam', alive: true, count: 5 }, { name: 'Mít', alive: true, count: 3 }, { name: 'Erik', alive: true, count: 7 }, { name: 'Linh', alive: false, count: 0 }] }; },
     tvgame: () => { game(); F.turnIdle = { name: 'Nam', ms: 12000, total: 45000 }; F.away = { Erik: true }; F.offline = ['Erik']; },
-    tvpick: () => { game(); P('Mit').hand = ['skip', 'pho', 'defuse', 'nope', 'attack'].map(C); S.prompt = { kind: 'pick', from: 'Mit', to: 'Nam', lifted: 2, deadline: later(11000) }; },
+    tvpick: () => { game(); P('Mít').hand = ['skip', 'pho', 'defuse', 'nope', 'attack'].map(C); S.prompt = { kind: 'pick', from: 'Mít', to: 'Nam', lifted: 2, deadline: later(11000) }; },
     lobbynew: () => { claimAll(); },
     five: () => { game(); P('Nam').hand = ['defuse', 'nope', 'skip', 'shuffle', 'future', 'trasua', 'pho', 'favor', 'banhmi'].map(C); S.discard = ['defuse', 'attack', 'pho', 'skip'].map(C); },
     dig: () => { game({ n: 6 }); S.discard = ['defuse', 'attack', 'pho', 'skip', 'skip', 'nope', 'future', 'banhmi', 'shuffle'].map(C); S.prompt = { kind: 'dig', player: 'Nam', exclude: [], deadline: later(24000) }; },
-    favor15: () => { game(); P('Nam').hand = ['defuse', 'nope', 'skip', 'skip', 'shuffle', 'shuffle', 'future', 'trasua', 'trasua', 'favor', 'attack', 'pho', 'banhmi', 'chagio', 'saurieng'].map(C); S.turn = 1; S.prompt = { kind: 'favor', from: 'Nam', to: 'Mit', deadline: later(22000) }; },
+    favor15: () => { game(); P('Nam').hand = ['defuse', 'nope', 'skip', 'skip', 'shuffle', 'shuffle', 'future', 'trasua', 'trasua', 'favor', 'attack', 'pho', 'banhmi', 'chagio', 'saurieng'].map(C); S.turn = 1; S.prompt = { kind: 'favor', from: 'Nam', to: 'Mít', deadline: later(22000) }; },
     alter5: () => { game({ n: 6, bua: true }); S.deck.unshift(C('bomb'), C('pho'), C('skip'), C('defuse'), C('attack')); S.prompt = { kind: 'alter', player: 'Nam', n: 5, deadline: later(20000) }; },
     ghost2: () => { game({ bua: true }); S.turn = 1; S.firstGhost = 'Linh'; const l = P('Linh'); l.alive = false; l.place = 4; l.hand = []; const p = P('Nam'); p.alive = false; p.place = 3; p.hand = []; p.ghost = { peek: 1, bomb: 0, noBomb: true, shuffle: 1, lixi: 1, used: 0 }; S.discard.push(C('pho')); },
-    tvplay: () => { game(); S.turn = 1; P('Mit').hand = P('Mit').hand.slice(0, 9); S.events.push({ seq: 990, type: 'turn', who: 'Mit', turns: 1 }, { seq: 991, type: 'play', by: 'Mit', card: 'pho', count: 2, kind: 'pair', target: 'Linh', cards: ['pho', 'pho'] }, { seq: 992, type: 'play', by: 'Mit', card: 'favor', count: 1, kind: 'favor', target: 'Erik', cards: ['favor'] }, { seq: 993, type: 'nope', by: 'Erik', nopes: 1 }); S.seq = 993; S.deck = S.deck.slice(0, 9); },
-    tvplay2: () => { game(); S.turn = 1; S.events.push({ seq: 990, type: 'turn', who: 'Mit', turns: 1 }, { seq: 991, type: 'play', by: 'Mit', card: 'pho', count: 2, kind: 'pair', target: 'Linh', cards: ['pho', 'pho'] }, { seq: 992, type: 'nope', by: 'Linh', nopes: 1 }, { seq: 993, type: 'nope', by: 'Mit', nopes: 2 }, { seq: 994, type: 'play', by: 'Mit', card: 'favor', count: 1, kind: 'favor', target: 'Erik', cards: ['favor'] }, { seq: 995, type: 'nope', by: 'Erik', nopes: 1 }); S.seq = 995; },
+    tvplay: () => { game(); S.turn = 1; P('Mít').hand = P('Mít').hand.slice(0, 9); S.events.push({ seq: 990, type: 'turn', who: 'Mít', turns: 1 }, { seq: 991, type: 'play', by: 'Mít', card: 'pho', count: 2, kind: 'pair', target: 'Linh', cards: ['pho', 'pho'] }, { seq: 992, type: 'play', by: 'Mít', card: 'favor', count: 1, kind: 'favor', target: 'Erik', cards: ['favor'] }, { seq: 993, type: 'nope', by: 'Erik', nopes: 1 }); S.seq = 993; S.deck = S.deck.slice(0, 9); },
+    tvplay2: () => { game(); S.turn = 1; S.events.push({ seq: 990, type: 'turn', who: 'Mít', turns: 1 }, { seq: 991, type: 'play', by: 'Mít', card: 'pho', count: 2, kind: 'pair', target: 'Linh', cards: ['pho', 'pho'] }, { seq: 992, type: 'nope', by: 'Linh', nopes: 1 }, { seq: 993, type: 'nope', by: 'Mít', nopes: 2 }, { seq: 994, type: 'play', by: 'Mít', card: 'favor', count: 1, kind: 'favor', target: 'Erik', cards: ['favor'] }, { seq: 995, type: 'nope', by: 'Erik', nopes: 1 }); S.seq = 995; },
     tvfew: () => { game(); S.deck = S.deck.slice(0, 4); S.turn = 2; S.dir = -1; },
-    tv2: () => { game({ names: ['Nam', 'Mit'] }); S.turn = 1; },
-    tvnope: () => { game(); S.turn = 1; S.pending = { by: 'Mit', kind: 'favor', card: 'favor', count: 1, target: 'Linh', named: null, nopes: 1, nopers: ['Linh'], deadline: later(3200) }; }
+    tv2: () => { game({ names: ['Nam', 'Mít'] }); S.turn = 1; },
+    tvnope: () => { game(); S.turn = 1; S.pending = { by: 'Mít', kind: 'favor', card: 'favor', count: 1, target: 'Linh', named: null, nopes: 1, nopers: ['Linh'], deadline: later(3200) }; }
   };
   const scene = q.get('scene') || 'landing';
   (SCENES[scene] || SCENES.landing)();

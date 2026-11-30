@@ -5,29 +5,48 @@ import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 
 const OUT = resolve(process.argv[2] || 'tv-demo.mp4');
-const BASE = (process.argv[3] || 'http://localhost:5190') + '/test/shots.html?scene=tvdemo&host&code=DEMO';
+const SWIPE = process.env.REC === 'swipe'; // REC=swipe: a phone flicking through the zoomed hand instead of the big screen
+const BASE = (process.argv[3] || 'http://localhost:5190') + (SWIPE ? '/test/shots.html?scene=zoomfood&room=DEMO&cid=c0' : '/test/shots.html?scene=tvdemo&host&code=DEMO');
 const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const FFMPEG = process.env.FFMPEG || 'ffmpeg';
-const W = 1600, H = 900;
+const W = SWIPE ? 390 : 1600, H = SWIPE ? 844 : 900;
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 // [wait before (ms), what happens, page expression]
 const F = 'window.__fake';
-const STEPS = [
+// a finger in the page: pointer events along a path, ~60 per second, easing like a real flick
+const drag = (x0, y0, x1, y1, ms) => `(() => { const n = Math.round(${ms} / 16), el = document.elementFromPoint(${x0}, ${y0}), o = { bubbles: true, pointerId: 9 };
+  el.dispatchEvent(new PointerEvent('pointerdown', Object.assign({ clientX: ${x0}, clientY: ${y0} }, o))); let i = 0;
+  const t = setInterval(() => { i++; const k = Math.min(1, i / n), e = 1 - Math.pow(1 - k, 2), x = ${x0} + (${x1} - ${x0}) * e, y = ${y0} + (${y1} - ${y0}) * e;
+    document.dispatchEvent(new PointerEvent('pointermove', Object.assign({ clientX: x, clientY: y }, o)));
+    if (k >= 1) { clearInterval(t); document.dispatchEvent(new PointerEvent('pointerup', Object.assign({ clientX: x, clientY: y }, o))); } }, 16); })()`;
+const SWIPE_STEPS = [
+  [1200, 'open a card', `document.querySelectorAll('.in-fan')[2].click()`],
+  [1300, 'slow drag left, finger follows', drag(300, 420, 120, 426, 900)],
+  [1500, 'quick flick left', drag(290, 420, 200, 424, 140)],
+  [1200, 'quick flick left', drag(290, 420, 200, 424, 140)],
+  [1200, 'flick right (back)', drag(100, 420, 200, 418, 140)],
+  [1200, 'half drag then let go: springs back', drag(260, 420, 200, 422, 500)],
+  [1300, 'tap the next card peeking from the hand', `(() => { const r = document.querySelector('.zslot[data-k="1"]').getBoundingClientRect(); const x = Math.min(r.right - 20, 370), y = r.top + 30, el = document.elementFromPoint(x, y), o = { bubbles: true, pointerId: 9, clientX: x, clientY: y }; el.dispatchEvent(new PointerEvent('pointerdown', o)); document.dispatchEvent(new PointerEvent('pointerup', o)); })()`],
+  [1300, 'arrow to the end of the hand', `document.querySelector('[data-act=znav][data-d="1"]').click()`],
+  [900, 'drag down: back into the hand', drag(200, 380, 210, 560, 380)],
+  [1500, 'end', '0']
+];
+const STEPS = SWIPE ? SWIPE_STEPS : [
   [1500, 'Nam lifts a Trà Sữa', `${F}.holdT('Nam', 'trasua', 1)`],
   [800, '…and the second one', `${F}.holdT('Nam', 'trasua', 2)`],
-  [1100, 'Nam plays the pair at Mit (flies from Nam’s seat)', `${F}.act('Nam', { type: 'play', ids: ${F}.ids('Nam', 'trasua', 2), target: 'Mit' })`],
+  [1100, 'Nam plays the pair at Mít (flies from Nam’s seat)', `${F}.act('Nam', { type: 'play', ids: ${F}.ids('Nam', 'trasua', 2), target: 'Mít' })`],
   [1500, 'Linh: Đéo! (lands beside the pair)', `${F}.act('Linh', { type: 'nope' })`],
   [1500, 'Nam: Đéo! back', `${F}.act('Nam', { type: 'nope' })`],
-  [4600, 'window closed: the two Đéo! tuck under the pair, which glows blue; Mit holds out the hand', `${F}.act('Mit', { type: 'present', order: ${F}.S.players[1].hand.map(c => c.id) })`],
+  [4600, 'window closed: the two Đéo! tuck under the pair, which glows blue; Mít holds out the hand', `${F}.act('Mít', { type: 'present', order: ${F}.S.players[1].hand.map(c => c.id) })`],
   [1300, 'Nam reaches for a card', `${F}.act('Nam', { type: 'lift', i: 2 })`],
   [1000, 'Nam takes it', `${F}.act('Nam', { type: 'take', i: 2 })`],
   [1500, 'Nam lifts Tấn Công', `${F}.holdT('Nam', 'attack', 1)`],
-  [900, 'Nam attacks: Mit owes 2 turns; the piles fly to the discard pile in order', `${F}.act('Nam', { type: 'play', ids: ${F}.ids('Nam', 'attack') })`],
-  [6200, 'Mit lifts Trốn Tiết', `${F}.holdT('Mit', 'skip', 1)`],
-  [900, 'Mit skips…', `${F}.act('Mit', { type: 'play', ids: ${F}.ids('Mit', 'skip') })`],
+  [900, 'Nam attacks: Mít owes 2 turns; the piles fly to the discard pile in order', `${F}.act('Nam', { type: 'play', ids: ${F}.ids('Nam', 'attack') })`],
+  [6200, 'Mít lifts Trốn Tiết', `${F}.holdT('Mít', 'skip', 1)`],
+  [900, 'Mít skips…', `${F}.act('Mít', { type: 'play', ids: ${F}.ids('Mít', 'skip') })`],
   [1400, 'Erik: Đéo!', `${F}.act('Erik', { type: 'nope' })`],
-  [5400, 'window closed: CANCELLED, Mit still has to draw… a Pháo', `${F}.S.deck.unshift({ id: 4242, t: 'bomb' }); ${F}.act('Mit', { type: 'draw' })`],
+  [5400, 'window closed: CANCELLED, Mít still has to draw… a Pháo', `${F}.S.deck.unshift({ id: 4242, t: 'bomb' }); ${F}.act('Mít', { type: 'draw' })`],
   [7000, 'end', '0']
 ];
 
@@ -52,12 +71,12 @@ ws.onmessage = e => {
   }
 };
 await cdp('Page.enable'); await cdp('Runtime.enable'); await cdp('Network.enable'); await cdp('Network.setCacheDisabled', { cacheDisabled: true });
-await cdp('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false });
+await cdp('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: SWIPE ? 2 : 1, mobile: SWIPE });
 await cdp('Page.navigate', { url: BASE });
 await wait(1800);
 // the fake room has no server clock: tick the engine so Đéo! windows close and turns move on
 await cdp('Runtime.evaluate', { expression: `setInterval(() => { if (window.Engine.tick(${F}.S, Date.now())) ${F}.broadcast(); }, 200); document.getElementById('toasts').innerHTML = ''` });
-await cdp('Page.startScreencast', { format: 'jpeg', quality: 88, maxWidth: W, maxHeight: H, everyNthFrame: 1 });
+await cdp('Page.startScreencast', { format: 'jpeg', quality: 88, maxWidth: W * (SWIPE ? 2 : 1), maxHeight: H * (SWIPE ? 2 : 1), everyNthFrame: 1 });
 for (const [ms, what, expr] of STEPS) {
   await wait(ms);
   const r = await cdp('Runtime.evaluate', { expression: expr });
