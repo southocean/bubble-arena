@@ -1366,3 +1366,7 @@ h4 small { color: var(--muted); font-weight: 600; font-size: .75em; margin-left:
 .start-cd span { font: 800 1.6em/1 'Baloo 2', sans-serif; color: #fff8e7; }
 .start-cd b { font: 800 5em/1 'Baloo 2', sans-serif; color: var(--gold); text-shadow: 0 4px 16px rgba(0, 0, 0, .6); }
 .btn.starting { opacity: 1; }
+
+/* a face-up Pháo Cụ in the deck: shown at its place in the stack, sticking out to the left */
+.stack.few .card.mega-up { translate: -46% 0; rotate: -8deg; box-shadow: 0 0 0 3px #ffc94a, 0 0 22px rgba(255, 120, 40, .9); }
+.stack.few .card.mega-up.on-top { translate: 0 0; rotate: 0deg; }

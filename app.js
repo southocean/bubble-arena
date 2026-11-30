@@ -333,6 +333,12 @@
     return Math.round(100 * (v.lethal != null ? v.lethal : v.bombs) / v.deckCount);
   }
   const ordinal = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
+  // The deck as a stack (top card last). A face-up Pháo Cụ shows at its real place, sticking out so everyone sees it;
+  // one deeper than the drawn cards sits at the bottom of the stack.
+  function deckCards(v) {
+    const n = Math.min(v.deckCount, 10), at = v.megaPos >= 0 ? Math.max(0, n - 1 - v.megaPos) : -1;
+    return Array.from({ length: n }, (_, i) => i === at ? C.card('mega', { cls: 'deck few-card mega-up' + (v.megaPos === 0 ? ' on-top' : ''), style: '--i:' + i, noDesc: true }) : C.back('deck few-card" style="--i:' + i)).join('');
+  }
   function megaWhere(v) {
     if (v.megaPos == null || v.megaPos < 0) return '';
     if (v.megaPos === 0) return 'ON TOP — the next draw!';
@@ -685,7 +691,7 @@
         center = (v.phase === 'play' && !picking ? turnHandHTML(v) : '') + playedHTML() + status;
       }
       const table = '<section class="table">' +
-        '<div class="pile deck-pile"><div class="stack few" style="--n:' + Math.min(v.deckCount, 10) + '">' + (v.deckCount ? Array.from({ length: Math.min(v.deckCount, 10) }, (_, i) => C.back('deck few-card" style="--i:' + i)).join('') : '<div class="empty-pile">Empty</div>') + '</div>' + '<div class="pile-lbl"><b>' + v.deckCount + '</b> card' + (v.deckCount === 1 ? '' : 's') + ' left</div>' +
+        '<div class="pile deck-pile"><div class="stack few' + (v.megaPos >= 0 ? ' has-mega' : '') + '" style="--n:' + Math.min(v.deckCount, 10) + '">' + (v.deckCount ? deckCards(v) : '<div class="empty-pile">Empty</div>') + '</div>' + '<div class="pile-lbl"><b>' + v.deckCount + '</b> card' + (v.deckCount === 1 ? '' : 's') + ' left</div>' +
         '<div class="danger"><div class="danger-bar"><i style="width:' + Math.min(100, d * 2) + '%"></i></div>🧨 ' + v.bombs + ' Pháo' + (v.megaIn ? ' + 🎆' : '') + ' · <b>' + d + '%</b> boom risk</div>' +
         '</div>' +
         '<div class="center' + (v.prompt && (v.prompt.kind === 'pick' || v.prompt.kind === 'arrange') ? ' compact' : '') + (v.pending || v.prompt ? ' busy' : '') + '">' + center + '</div>' +
