@@ -19,7 +19,7 @@ const STEPS = [
   [1100, 'Nam plays the pair at Mit (flies from Nam’s seat)', `${F}.act('Nam', { type: 'play', ids: ${F}.ids('Nam', 'trasua', 2), target: 'Mit' })`],
   [1500, 'Linh: Đéo! (lands beside the pair)', `${F}.act('Linh', { type: 'nope' })`],
   [1500, 'Nam: Đéo! back', `${F}.act('Nam', { type: 'nope' })`],
-  [4600, 'window closed: the two Đéo! cancel out and stay beside the pair; Mit holds out the hand', `${F}.act('Mit', { type: 'present', order: ${F}.S.players[1].hand.map(c => c.id) })`],
+  [4600, 'window closed: the two Đéo! tuck under the pair, which glows blue; Mit holds out the hand', `${F}.act('Mit', { type: 'present', order: ${F}.S.players[1].hand.map(c => c.id) })`],
   [1300, 'Nam reaches for a card', `${F}.act('Nam', { type: 'lift', i: 2 })`],
   [1000, 'Nam takes it', `${F}.act('Nam', { type: 'take', i: 2 })`],
   [1500, 'Nam lifts Tấn Công', `${F}.holdT('Nam', 'attack', 1)`],

@@ -571,8 +571,14 @@
 
       const d = danger(v);
       const onTable = tbl.groups.length || tbl.sweep;
-      const dc = v.discardCount != null ? v.discardCount : v.discard.length, shown = onTable && tbl.base != null ? tbl.base : dc;
-      const top = shown > 0 ? v.discard[v.discard.length - 1 - (dc - shown)] : null; // v.discard holds only the newest cards
+      // the discard pile shows its newest card that is not still lying on the table (counted from the top: the engine can also
+      // slip cards in at the bottom, e.g. an exploded player's hand)
+      let top = null;
+      if (onTable) {
+        const left = {};
+        tbl.groups.concat(tbl.sweep ? tbl.sweep.groups : []).forEach(g => { g.cards.forEach(c => { left[c] = (left[c] || 0) + 1; }); if (g.nopes.length) left.nope = (left.nope || 0) + g.nopes.length; });
+        for (let i = v.discard.length - 1; i >= 0; i--) { const c = v.discard[i]; if (left[c]) left[c]--; else { top = c; break; } }
+      } else top = v.discard[v.discard.length - 1];
       let center = '';
       if (v.phase === 'over') {
         center = '<div class="win-box over2"><div class="ow-left"><h2>' + icon('trophy') + ' ' + esc(v.winner) + ' wins!</h2>' + rankingHTML(v) + '</div>' + highlightHTML(v.highlight) + '</div>';
@@ -678,21 +684,24 @@
     function playedHTML() {
       const t = now();
       const from = it => it.from && it.from !== 'none' ? '--fx:' + it.from.x + 'px;--fy:' + it.from.y + 'px;' : '';
-      // the newest card(s) on the table breathe: the last Đéo! if one came after the play, else the play itself
+      // Glows: gold breathing on the newest card(s) while their Đéo! window is open; once settled, a blue glow marks the
+      // newest pile that actually took effect (a cancelled play gets none, the next play that goes through takes it).
       const lastSeq = tbl.groups.reduce((m, g) => Math.max(m, g.seq, ...g.nopes.map(n => n.seq)), 0);
+      const eff = tbl.groups.filter(g => g.res && !g.res.cancel).reduce((m, g) => Math.max(m, g.seq), -1);
       const groupHTML = (g, i, sweeping) => {
         const age = g.t ? t - g.t : 1e9, live = age < 1400 && !sweeping;
         const r = g.res, rAge = r && r.t ? t - r.t : 1e9;
-        const cancel = r && r.cancel, beside = g.nopes.length && !cancel; // an even number of Đéo! cancel each other out: they stay a pile of their own
+        const cancel = r && r.cancel, under = r && !cancel && g.nopes.length; // an even number of Đéo! cancel each other out: they tuck under the play
+        const beside = g.nopes.length && !r;
         const nopes = g.nopes.map((n, j) => {
           const nAge = n.t ? t - n.t : 1e9;
-          return '<div class="tpn' + (nAge < 1400 && !sweeping ? ' slap' : '') + (n.seq === lastSeq && !sweeping ? ' breathe' : '') + '" data-n="' + n.seq + '" style="--j:' + j + ';--imp:1.4;--d:' + (-nAge) + 'ms;' + from(n) + '">' + C.card('nope', { noDesc: true }) + '</div>';
+          return '<div class="tpn' + (nAge < 1400 && !sweeping ? ' slap' : '') + (n.seq === lastSeq && !r && !sweeping ? ' breathe' : '') + '" data-n="' + n.seq + '" style="--j:' + j + ';--imp:1.4;--d:' + (-nAge) + 'ms;' + from(n) + '">' + C.card('nope', { noDesc: true }) + '</div>';
         }).join('');
-        return '<div class="tpg' + (g.seq === lastSeq && !sweeping ? ' breathe' : '') + (beside ? ' aimed' : '') + (cancel ? ' cancel' : '') + '" data-g="' + g.seq + '"' +
+        return '<div class="tpg' + (g.seq === lastSeq && !r && !sweeping ? ' breathe' : '') + (g.seq === eff && !sweeping ? ' effect' : '') + (beside ? ' aimed' : '') + (cancel ? ' cancel' : '') + (under ? ' under' : '') + '" data-g="' + g.seq + '"' +
           ' style="--imp:' + g.imp + ';--sd:' + (i * 140) + 'ms;--rd:' + (rAge < 2000 ? -rAge : -5000) + 'ms;' + from(g) + '">' +
           '<div class="tpg-cards">' + g.cards.map((c, k) =>
             '<div class="tp' + (live ? ' slap' : '') + '" style="--i:' + k + ';--k:' + g.cards.length + ';--d:' + (k * 90 - age) + 'ms"><div class="tp-in"><div class="tp-f">' + C.card(c, { noDesc: true }) + '</div><div class="tp-b">' + C.back() + '</div></div></div>').join('') +
-          (nopes ? '<div class="tp-nopes' + (cancel ? ' merged' : '') + '">' + nopes + '</div>' : '') +
+          (nopes ? '<div class="tp-nopes' + (cancel ? ' merged' : under ? ' tucked' : '') + '">' + nopes + (under ? '<b class="tp-nres">Cancelled</b>' : '') + '</div>' : '') +
           (cancel ? '<b class="tp-res">Cancelled</b>' : '') + '</div>' +
           '<div class="tpg-cap">' + av(g.by, 'sm') + esc(g.by) + (g.target ? ' → ' + esc(g.target) : '') +
           (g.nopes.length ? ' <span class="tp-nb">✋' + g.nopes.map(n => esc(n.by)).join(' ✋') + '</span>' : '') + '</div></div>';
@@ -1259,13 +1268,16 @@
         if (e.type === 'nope') { if (piles.length) piles[piles.length - 1].nopes.push(e); }
         else piles.push({ e, cards: e.cards || Array.from({ length: e.count || 1 }, () => e.card), nopes: [] });
       });
-      const newest = plays.length ? plays[plays.length - 1].seq : -1; // the newest card(s) breathe
-      const groups = piles.slice(-3).map((pl, i, arr) => {
+      const newest = v.pending && plays.length ? plays[plays.length - 1].seq : -1; // gold: newest card(s) while the Đéo! window is open
+      const shownPiles = piles.slice(-3);
+      let effIdx = -1; shownPiles.forEach((pl, i) => { if (!(v.pending && i === shownPiles.length - 1) && pl.nopes.length % 2 === 0) effIdx = i; });
+      const groups = shownPiles.map((pl, i, arr) => {
         const open = !!v.pending && i === arr.length - 1, e = pl.e;
-        const cancel = !open && pl.nopes.length % 2 === 1; // odd: the Đéo! pile goes on top; even: it stays beside (they cancelled each other)
-        return '<div class="pt-g' + (fresh.indexOf(e.seq) >= 0 ? ' slap' : '') + (cancel ? ' cancel' : '') + (pl.nopes.length && !cancel ? ' aimed' : '') + (e.seq === newest ? ' breathe' : '') + '">' +
+        const cancel = !open && pl.nopes.length % 2 === 1; // odd: the Đéo! pile goes on top; even: it tucks under the play (they cancelled each other)
+        const under = !open && pl.nopes.length && !cancel, effect = !open && !cancel && i === effIdx;
+        return '<div class="pt-g' + (fresh.indexOf(e.seq) >= 0 ? ' slap' : '') + (cancel ? ' cancel' : '') + (open && pl.nopes.length ? ' aimed' : '') + (under ? ' under' : '') + (effect ? ' effect' : '') + (e.seq === newest ? ' breathe' : '') + '">' +
           '<div class="pt-gc">' + pl.cards.map((t, k) => C.card(t, { noDesc: true, cls: 'pt-card', style: '--i:' + k + ';--k:' + pl.cards.length })).join('') +
-          (pl.nopes.length ? '<div class="pt-nopes' + (cancel ? ' merged' : '') + '">' + pl.nopes.map((n, j) => C.card('nope', { noDesc: true, cls: 'pt-card pt-nope' + (fresh.indexOf(n.seq) >= 0 ? ' slap' : '') + (n.seq === newest ? ' breathe' : ''), style: '--j:' + j })).join('') + '</div>' : '') +
+          (pl.nopes.length ? '<div class="pt-nopes' + (cancel ? ' merged' : under ? ' tucked' : '') + '">' + pl.nopes.map((n, j) => C.card('nope', { noDesc: true, cls: 'pt-card pt-nope' + (fresh.indexOf(n.seq) >= 0 ? ' slap' : '') + (n.seq === newest ? ' breathe' : ''), style: '--j:' + j })).join('') + (under ? '<b class="pt-nres">Cancelled</b>' : '') + '</div>' : '') +
           (cancel ? '<b class="pt-res">Cancelled</b>' : '') + '</div>' +
           '<small>' + (e.by !== p.name ? esc(e.by) + ' ' : '') + (e.target ? '→ ' + esc(e.target) : '') + (pl.nopes.length ? ' ✋' + pl.nopes.map(n => esc(n.by)).join(' ✋') : '') + '</small></div>';
       }).join('');
