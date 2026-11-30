@@ -111,3 +111,21 @@ Save each sheet as `sheet1.png` … `sheet5.png` in `C:\projects\friends\bubble-
 | 3 | favor · shuffle · future | future5 · alter · alter5 |
 | 4 | swap · garbage · mark | blind · nuocmam · banhmi |
 | 5 | pho · trasua · chagio | saurieng · ghost · back |
+
+## Table surfaces (one sheet, 6 surfaces): `tables1.png`
+
+Each cell is used whole, stretched over a table (never tiled), so it must be evenly lit with no vignette and no repeating grid.
+
+> Generate the image now, no questions. One landscape image (1536×1024) containing a 3 columns × 2 rows grid of 6 separate square texture swatches for the playing surface of card-game tables in a Vietnamese party game app. Each swatch fills its own square cell edge to edge, with thin plain dark gutters between cells and nothing crossing from one cell to another.
+>
+> Rules for every swatch: seen straight from above; perfectly even, flat lighting from edge to edge (no vignette, no darker corners, no spotlight, no gradient); a fine, low-contrast material texture only; no objects, no cards, no chips, no text, no letters, no numbers, no logos, no borders or frames; no repeating grid of motifs (any decoration must be very faint and placed irregularly, never in rows or columns). Colours must stay mid-to-dark so white playing cards stand out clearly on top.
+>
+> Top row, left to right:
+> 1. Jade-green billiard felt, fine woven fibres, deep emerald (#0f5c44 average).
+> 2. Deep green felt with a very faint, irregularly scattered lotus-petal watermark (barely visible, at most 5% contrast).
+> 3. Midnight-indigo felt (#1d2a52 average), fine fibres.
+>
+> Bottom row, left to right:
+> 4. Dark red lacquer wood tabletop (#4a1016 average), soft satin sheen evenly everywhere, faint long wood grain.
+> 5. Teal felt (#0e5257 average) with a faint scattering of tiny gold flecks, irregular.
+> 6. Dark woven bamboo mat (#3d2a14 average), tight even weave, low contrast.
