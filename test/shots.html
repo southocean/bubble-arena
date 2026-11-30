@@ -60,9 +60,19 @@
     ghost: () => { game({ bua: true }); S.turn = 1; const p = P('Nam'); p.alive = false; p.place = 4; p.hand = []; p.ghost = { peek: 1, bomb: 0, shuffle: 1, lixi: 1, used: 1 }; S.discard.push(C('pho')); },
     away: () => { game(); F.away = { Nam: true }; },
     blind: () => { game({ bua: true }); P('Nam').blind = true; },
-    over: () => { game(); S.players.forEach((p, i) => { if (i) { p.alive = false; p.place = 5 - i; } }); S.phase = 'over'; S.winner = 'Nam'; S.awards = { Nam: ['🏆 Lần đầu'] }; F.lobbyIn = 21000; },
+    over: () => { game(); S.players.forEach((p, i) => { if (i) { p.alive = false; p.place = 5 - i; } }); S.phase = 'over'; S.winner = 'Nam'; S.awards = { Nam: ['🏆 Lần đầu'] }; F.lobbyIn = 21000;
+      S.highlight = { score: 82, kind: 'snipe', who: 'Mit', other: 'Nam', text: 'Mit names Xô Nước — and Nam had it', cards: ['pho', 'pho', 'pho', 'defuse'], turnNo: 37, deck: 6,
+        table: [{ name: 'Nam', alive: true, count: 5 }, { name: 'Mit', alive: true, count: 3 }, { name: 'Erik', alive: true, count: 7 }, { name: 'Linh', alive: false, count: 0 }] }; },
     tvgame: () => { game(); F.turnIdle = { name: 'Nam', ms: 12000, total: 45000 }; F.away = { Erik: true }; F.offline = ['Erik']; },
     tvpick: () => { game(); P('Mit').hand = ['skip', 'pho', 'defuse', 'nope', 'attack'].map(C); S.prompt = { kind: 'pick', from: 'Mit', to: 'Nam', lifted: 2, deadline: later(11000) }; },
+    lobbynew: () => { claimAll(); },
+    five: () => { game(); P('Nam').hand = ['defuse', 'nope', 'skip', 'shuffle', 'future', 'trasua', 'pho', 'favor', 'banhmi'].map(C); S.discard = ['defuse', 'attack', 'pho', 'skip'].map(C); },
+    dig: () => { game({ n: 6 }); S.discard = ['defuse', 'attack', 'pho', 'skip', 'skip', 'nope', 'future', 'banhmi', 'shuffle'].map(C); S.prompt = { kind: 'dig', player: 'Nam', exclude: [], deadline: later(24000) }; },
+    favor15: () => { game(); P('Nam').hand = ['defuse', 'nope', 'skip', 'skip', 'shuffle', 'shuffle', 'future', 'trasua', 'trasua', 'favor', 'attack', 'pho', 'banhmi', 'chagio', 'saurieng'].map(C); S.turn = 1; S.prompt = { kind: 'favor', from: 'Nam', to: 'Mit', deadline: later(22000) }; },
+    alter5: () => { game({ n: 6, bua: true }); S.deck.unshift(C('bomb'), C('pho'), C('skip'), C('defuse'), C('attack')); S.prompt = { kind: 'alter', player: 'Nam', n: 5, deadline: later(20000) }; },
+    ghost2: () => { game({ bua: true }); S.turn = 1; S.firstGhost = 'Linh'; const l = P('Linh'); l.alive = false; l.place = 4; l.hand = []; const p = P('Nam'); p.alive = false; p.place = 3; p.hand = []; p.ghost = { peek: 1, bomb: 0, noBomb: true, shuffle: 1, lixi: 1, used: 0 }; S.discard.push(C('pho')); },
+    tvfew: () => { game(); S.deck = S.deck.slice(0, 4); S.turn = 2; S.dir = -1; },
+    tv2: () => { game({ names: ['Nam', 'Mit'] }); S.turn = 1; },
     tvnope: () => { game(); S.turn = 1; S.pending = { by: 'Mit', kind: 'favor', card: 'favor', count: 1, target: 'Linh', named: null, nopes: 1, nopers: ['Linh'], deadline: later(3200) }; }
   };
   const scene = q.get('scene') || 'landing';
@@ -71,6 +81,7 @@
     if (S.host && S.claims[S.host] && on.includes(S.host)) return S.host;
     return E.seatOrder(S).find(n => on.includes(n)) || S.host || null;
   }
+  F.react = (name, e) => F.socks.forEach(ws => ws.onmessage && ws.onmessage({ data: JSON.stringify({ type: 'react', name, e }) }));
   F.broadcast = function () {
     const t = Date.now(), on = Object.keys(S.claims).filter(n => F.offline.indexOf(n) < 0);
     F.socks.forEach(ws => {
@@ -97,6 +108,7 @@
       if (m.type === 'claim') err = E.claim(S, this.cid, m.name, true);
       else if (m.type === 'admin') { if (m.kind === 'pack') E.setPack(S, m.arg.pack, m.arg.on); }
       else if (m.type === 'back') delete F.away[name];
+      else if (m.type === 'react') { F.react(name, m.e); return; }
       else if (m.type === 'start' || m.type === 'again' || m.type === 'release') { /* frozen */ }
       else if (name) err = E.act(S, name, m, Date.now());
       if (err) this.onmessage && this.onmessage({ data: JSON.stringify({ type: 'error', msg: err }) });

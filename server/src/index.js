@@ -12,6 +12,9 @@ const OFFLINE_AWAY_MS = 10000;  // the game needs you and your phone has been go
 const IDLE_AWAY_MS = 45000;     // your turn and you haven't touched anything for this long → a bot steps in
 const BOT_MS = 1500;            // how long the bot "thinks" before each move
 const LOBBY_MS = 30000;         // after a game, back to the waiting room by itself
+// Emoji reactions (sent as keys, so the art can be reskinned without touching the server).
+const REACTIONS = ['laugh', 'shock', 'sweat', 'rage', 'pray', 'clap', 'fire', 'skull', 'cry', 'love', 'cool', 'ghost'];
+const REACT_GAP_MS = 700;
 
 export class Room extends DurableObject {
   constructor(ctx, env) {
@@ -169,6 +172,15 @@ export class Room extends DurableObject {
     if (!msg || typeof msg !== 'object') return;
     if (msg.type === 'ping') { this.send(ws, { type: 'pong' }); return; }
     const m = this.meta(ws), S = this.S, now = Date.now();
+    if (msg.type === 'react') { // passes straight through to every screen; nothing is stored
+      const name = m.role === 'player' && m.cid ? E.nameOf(S, m.cid) : null;
+      this.lastReact = this.lastReact || {};
+      if (!name || REACTIONS.indexOf(msg.e) < 0 || now - (this.lastReact[m.cid] || 0) < REACT_GAP_MS) return;
+      this.lastReact[m.cid] = now;
+      const out = JSON.stringify({ type: 'react', name, e: msg.e, id: now + '' + Math.floor(Math.random() * 1000) });
+      for (const w of this.sockets()) { try { w.send(out); } catch (e) { /* closed */ } }
+      return;
+    }
     let err = null;
 
     if (msg.type === 'admin') {
@@ -259,7 +271,7 @@ export default {
       let body = {};
       try { body = JSON.parse(await request.text()) || {}; } catch (e) { return json({ error: 'Bad JSON' }, 400); }
       if (!KEY_RE.test(String(body.key || ''))) return json({ error: 'Bad key' }, 400);
-      if (url.pathname === '/api/me') return json(await club.me(body.key));
+      if (url.pathname === '/api/me') return json(await club.me(body.key, body.name ? E.cleanName(body.name) : null));
       if (url.pathname === '/api/rename') return json({ ok: await club.rename(body.key, E.cleanName(body.name) || '?') });
       return json({ error: 'Not found' }, 404);
     }

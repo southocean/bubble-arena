@@ -1,6 +1,6 @@
 """Cut the ChatGPT sheets (3x2 grids, 1536x1024) into card pictures.
 
-python art/cut.py  ->  art/cards/<card>.webp (5:4, transparent background) + back.webp + ghost.webp
+python art/cut.py  ->  art/cards/<card>.webp (cropped tight to the art, transparent background) + back.webp + ghost.webp
 The cream background is removed by flood-filling from each cell's edges, so cream inside the art stays.
 """
 from PIL import Image, ImageDraw, ImageFilter
@@ -15,7 +15,7 @@ SHEETS = {
     'sheet4.png': ['swap', 'garbage', 'mark', 'blind', 'nuocmam', 'banhmi'],
     'sheet5.png': ['pho', 'trasua', 'chagio', 'saurieng', 'ghost', 'back'],
 }
-W, H = 480, 384  # 5:4, sharp enough for the biggest TV card
+MAX = 440  # longest side; cropped tight so the art fills the card (no empty 5:4 margins)
 
 
 def cutout(cell):
@@ -49,6 +49,17 @@ def fit(img, w, h, pad=0.04):
     return c
 
 
+def tight(img, pad=0.02):
+    box = img.getbbox() or (0, 0, img.width, img.height)
+    img = img.crop(box)
+    s = MAX * (1 - 2 * pad) / max(img.width, img.height)
+    img = img.resize((max(1, round(img.width * s)), max(1, round(img.height * s))), Image.LANCZOS)
+    p = round(MAX * pad)
+    c = Image.new('RGBA', (img.width + 2 * p, img.height + 2 * p), (0, 0, 0, 0))
+    c.paste(img, (p, p), img)
+    return c
+
+
 os.makedirs(OUT, exist_ok=True)
 for sheet, names in SHEETS.items():
     p = os.path.join(HERE, sheet)
@@ -61,5 +72,5 @@ for sheet, names in SHEETS.items():
         if name == 'back':  # round medallion: keep it square
             fit(cutout(cell), 400, 400, 0.02).save(os.path.join(OUT, 'back.webp'), quality=82)
         else:
-            fit(cutout(cell), W, H).save(os.path.join(OUT, name + '.webp'), quality=82)
+            tight(cutout(cell)).save(os.path.join(OUT, name + '.webp'), quality=82)
         print('ok', name)

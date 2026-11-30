@@ -269,3 +269,39 @@ console.log('OK first draw is fair for 2–6 players, base and expansion');
   assert.strictEqual(s.prompt.deadline, 90 + E2.PICK_MS);
   console.log('OK away-bot finishes games; host; one-card take; separate pick clock');
 }
+
+// 5 different cards → take any card from the discard pile; only the first ghost gets Gài Pháo; a highlight is picked.
+{
+  const assert = require('assert');
+  const E2 = require('../engine.js');
+  const s = E2.newRoom(); ['A', 'B', 'C'].forEach((n, i) => E2.claim(s, 'c' + i, n)); E2.start(s);
+  s.turn = 0; s.pending = null; s.prompt = null;
+  const A = s.players[0];
+  A.hand = [{ id: 901, t: 'pho' }, { id: 902, t: 'banhmi' }, { id: 903, t: 'skip' }, { id: 904, t: 'trasua' }, { id: 905, t: 'shuffle' }, { id: 906, t: 'pho' }];
+  s.discard = [{ id: 950, t: 'defuse' }, { id: 951, t: 'bomb' }];
+  assert.match(E2.act(s, 'A', { type: 'play', ids: [901, 906, 902, 903, 904] }, 0), /different/);
+  assert.strictEqual(E2.act(s, 'A', { type: 'play', ids: [901, 902, 903, 904, 905] }, 0), null);
+  assert.strictEqual(s.pending.kind, 'five');
+  E2.tick(s, E2.NOPE_MS + 1);
+  assert.strictEqual(s.prompt.kind, 'dig');
+  const v = E2.view(s, 'A', E2.NOPE_MS + 2);
+  assert.deepStrictEqual(Object.keys(v.digCards).sort(), ['defuse']); // own 5 cards and the Pháo can't be taken
+  assert.match(E2.act(s, 'A', { type: 'dig', t: 'bomb' }, 0), /isn/);
+  assert.strictEqual(E2.act(s, 'A', { type: 'dig', t: 'defuse' }, 0), null);
+  assert(A.hand.some(c => c.id === 950) && !s.prompt);
+  // first ghost only
+  const g = E2.newRoom(); ['A', 'B', 'C', 'D', 'E'].forEach((n, i) => E2.claim(g, 'c' + i, n)); E2.start(g);
+  g.pending = null; g.prompt = null;
+  E2.kick(g, 'E'); // leaving doesn't use up the first-ghost power
+  const P = g.players, boom = q => { q.hand = q.hand.filter(c => c.t !== 'defuse'); g.turn = g.players.indexOf(q); g.deck.unshift({ id: 990 + g.players.indexOf(q), t: 'bomb' }); E2.act(g, q.name, { type: 'draw' }, 0); };
+  boom(P[0]); boom(P[1]);
+  assert.strictEqual(g.firstGhost, P[0].name);
+  assert.strictEqual(P[0].ghost.bomb, 1);
+  assert.strictEqual(P[1].ghost.bomb, 0);
+  assert.match(E2.act(g, P[1].name, { type: 'ghost', power: 'bomb' }, 0), /first ghost/);
+  assert(E2.view(g, P[1].name, 0).ghost.bombBy === P[0].name);
+  boom(P[2]);
+  assert.strictEqual(g.phase, 'over');
+  assert(g.highlight && g.highlight.text && g.highlight.table.length === 5, 'highlight picked');
+  console.log('OK 5 different → dig the discard; first ghost only has Gài Pháo; highlight of the game');
+}

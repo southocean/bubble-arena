@@ -37,16 +37,21 @@ export class Club extends DurableObject {
     });
   }
 
+  /* A profile is a name: whoever plays as "Huy" adds to Huy's history, on any phone (no accounts, it's a friends' club).
+     The device key only creates the profile the first time a name is seen. */
   profileFor(key, name) {
-    const row = this.sql.exec('SELECT id FROM profiles WHERE key = ?', key).toArray()[0];
-    if (row) { if (name) this.sql.exec('UPDATE profiles SET name = ?, updated = ? WHERE key = ?', name, Date.now(), key); return row.id; }
+    const byName = name && this.sql.exec('SELECT id FROM profiles WHERE lower(name) = lower(?) LIMIT 1', name).toArray()[0];
+    if (byName) return byName.id;
     const id = rid(8);
-    this.sql.exec('INSERT INTO profiles (key, id, name, created, updated) VALUES (?, ?, ?, ?, ?)', key, id, name || '?', Date.now(), Date.now());
+    const taken = this.sql.exec('SELECT id FROM profiles WHERE key = ?', key).toArray()[0];
+    this.sql.exec('INSERT INTO profiles (key, id, name, created, updated) VALUES (?, ?, ?, ?, ?)', taken ? 'n' + rid(16) : key, id, name || '?', Date.now(), Date.now());
     return id;
   }
 
-  totals(pid) {
-    const rows = this.sql.exec('SELECT place, n, stats FROM results WHERE pid = ? ORDER BY game', pid).toArray();
+  // Every result filed under this name (old rows from before profiles were names count too).
+  totals(name) {
+    const rows = this.sql.exec(`SELECT r.place, r.n, r.stats FROM results r JOIN profiles p ON p.id = r.pid
+      WHERE lower(p.name) = lower(?) ORDER BY r.game`, name).toArray();
     const t = { games: 0, wins: 0, seconds: 0, firstOut: 0, streak: 0, bestStreak: 0 };
     STATS.forEach(k => { t[k] = 0; });
     for (const r of rows) {
@@ -66,7 +71,7 @@ export class Club extends DurableObject {
     const players = (g.players || []).slice(0, 8);
     const before = {};
     const ids = players.map(p => (p.key && /^[a-z0-9]{12,40}$/.test(p.key) ? this.profileFor(p.key, p.name) : null));
-    ids.forEach((pid, i) => { if (pid) before[i] = this.earned(this.totals(pid)); });
+    ids.forEach((pid, i) => { if (pid) before[i] = this.earned(this.totals(players[i].name)); });
     const winner = (players.find(p => p.place === 1) || {}).name || null;
     const gid = this.sql.exec('INSERT INTO games (room, at, n, winner, packs) VALUES (?, ?, ?, ?, ?) RETURNING id',
       g.room || '', Date.now(), players.length, winner, JSON.stringify(g.packs || {})).one().id;
@@ -77,19 +82,20 @@ export class Club extends DurableObject {
     const awards = {};
     ids.forEach((pid, i) => {
       if (!pid) return;
-      const fresh = this.earned(this.totals(pid)).filter(a => before[i].indexOf(a) < 0);
+      const fresh = this.earned(this.totals(players[i].name)).filter(a => before[i].indexOf(a) < 0);
       if (fresh.length) awards[players[i].name] = fresh.map(id => { const a = ACH.find(x => x.id === id); return a.icon + ' ' + a.name; });
     });
     return awards;
   }
 
   /* Everything one phone needs for its profile page. */
-  async me(key) {
-    const row = this.sql.exec('SELECT id, name FROM profiles WHERE key = ?', key).toArray()[0];
-    if (!row) return { profile: null, totals: this.totals('-'), achievements: ACH.map(a => ({ id: a.id, icon: a.icon, name: a.name, desc: a.desc, got: false })), history: [] };
-    const t = this.totals(row.id), got = this.earned(t);
+  async me(key, name) {
+    const row = (name && this.sql.exec('SELECT id, name FROM profiles WHERE lower(name) = lower(?) LIMIT 1', name).toArray()[0]) ||
+      this.sql.exec('SELECT id, name FROM profiles WHERE key = ?', key).toArray()[0];
+    if (!row) return { profile: null, totals: this.totals('\u0000'), achievements: ACH.map(a => ({ id: a.id, icon: a.icon, name: a.name, desc: a.desc, got: false })), history: [] };
+    const t = this.totals(row.name), got = this.earned(t);
     const history = this.sql.exec(`SELECT r.place, r.n, g.at, g.winner, g.room FROM results r JOIN games g ON g.id = r.game
-      WHERE r.pid = ? ORDER BY r.game DESC LIMIT 20`, row.id).toArray();
+      JOIN profiles p ON p.id = r.pid WHERE lower(p.name) = lower(?) ORDER BY r.game DESC LIMIT 20`, row.name).toArray();
     return { profile: row, totals: t, achievements: ACH.map(a => ({ id: a.id, icon: a.icon, name: a.name, desc: a.desc, got: got.indexOf(a.id) >= 0 })), history };
   }
 
@@ -101,9 +107,9 @@ export class Club extends DurableObject {
 
   /* The club leaderboard: everyone with a profile, most wins first. */
   async board() {
-    const rows = this.sql.exec(`SELECT p.id, p.name, COUNT(*) AS games, SUM(r.place = 1) AS wins
-      FROM results r JOIN profiles p ON p.id = r.pid GROUP BY p.id ORDER BY wins DESC, games DESC LIMIT 30`).toArray();
+    const rows = this.sql.exec(`SELECT MIN(p.id) AS id, MIN(p.name) AS name, COUNT(*) AS games, SUM(r.place = 1) AS wins
+      FROM results r JOIN profiles p ON p.id = r.pid GROUP BY lower(p.name) ORDER BY wins DESC, games DESC LIMIT 40`).toArray();
     const recent = this.sql.exec('SELECT at, n, winner FROM games ORDER BY id DESC LIMIT 10').toArray();
-    return { players: rows.map(r => Object.assign(r, { badges: this.earned(this.totals(r.id)).length })), recent, total: ACH.length };
+    return { players: rows.map(r => Object.assign(r, { badges: this.earned(this.totals(r.name)).length })), recent, total: ACH.length };
   }
 }

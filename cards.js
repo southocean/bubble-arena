@@ -195,7 +195,7 @@
     blind:    { sub: 'Blindfold · Play Blind', color: '#343a40', bua: true, desc: 'Pick a player: on their next turn they can’t see their own cards (shuffled, face-down).' },
     hidden:   { sub: 'You can’t see it', color: '#555', desc: 'You are blindfolded — tap a card to try playing it.' }
   };
-  const COMBO_DESC = 'No power alone. Play 2 matching to steal a random card, 3 to name the card you want.';
+  const COMBO_DESC = 'No power alone. Pair: steal a card. Three: name one. 5 different: take one from the discard.';
   Object.keys(DEFS).forEach(k => { DEFS[k].name = L[k] || '???'; if (DEFS[k].combo) DEFS[k].desc = COMBO_DESC; });
 
   const ORDER = ['defuse', 'charm', 'nope', 'attack', 'targeted', 'skip', 'superskip', 'reverse', 'bottom', 'catomic', 'favor', 'shuffle', 'swap', 'garbage',
@@ -210,7 +210,7 @@
   const PAINTED = ['bomb', 'mega', 'defuse', 'nope', 'charm', 'catomic', 'attack', 'targeted', 'skip', 'superskip', 'reverse', 'bottom',
     'favor', 'shuffle', 'future', 'future5', 'alter', 'alter5', 'swap', 'garbage', 'mark', 'blind', 'nuocmam', 'banhmi',
     'pho', 'trasua', 'chagio', 'saurieng', 'ghost'];
-  const V = '?v=1';
+  const V = '?v=2';
   const img = t => '<img class="art-img" src="art/cards/' + t + '.webp' + V + '" alt="" draggable="false" loading="lazy">';
   function art(t) { return PAINTED.indexOf(t) >= 0 ? img(t) : '<svg viewBox="0 0 100 80" aria-hidden="true">' + ART[t] + '</svg>'; }
 
@@ -250,7 +250,7 @@
       .map(t => tile(art(t), DEFS[t].name, DEFS[t].sub, DEFS[t].desc, DEFS[t].color)).join('');
     const combos = ['banhmi', 'pho', 'trasua', 'chagio', 'saurieng'];
     return singles + tile('<div class="ref-combo">' + combos.map(art).join('') + '</div>', 'Combo cards',
-      combos.map(t => DEFS[t].name).join(' · '), 'Pair = steal a random card. Three = name the card you want.', '#bc6c25');
+      combos.map(t => DEFS[t].name).join(' · '), 'Pair = steal a card. Three = name the card you want. 5 different = take one from the discard pile.', '#bc6c25');
   }
 
   window.Cards = { DEFS, ORDER, BASE_ORDER, EXP_ORDER, BUA_ORDER, inGame, art, img, card, back, reference };
