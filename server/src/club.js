@@ -3,25 +3,48 @@
    Every room reports its finished games here; phones read their stats back over /api/me. */
 import { DurableObject } from 'cloudflare:workers';
 
-// Achievements are worked out from the totals, so adding one later counts past games too.
-export const ACH = [
-  { id: 'first', icon: '🎉', name: 'Lần Đầu', desc: 'Play your first game', test: t => t.games >= 1 },
-  { id: 'win1', icon: '🏆', name: 'Chiến Thắng', desc: 'Win a game', test: t => t.wins >= 1 },
-  { id: 'win3', icon: '👑', name: 'Vua Pháo', desc: 'Win 3 games', test: t => t.wins >= 3 },
-  { id: 'win10', icon: '🐉', name: 'Huyền Thoại', desc: 'Win 10 games', test: t => t.wins >= 10 },
-  { id: 'streak3', icon: '🔥', name: 'Chuỗi Thắng', desc: 'Win 3 games in a row', test: t => t.bestStreak >= 3 },
-  { id: 'games10', icon: '🎴', name: 'Dân Chơi', desc: 'Play 10 games', test: t => t.games >= 10 },
-  { id: 'games50', icon: '🧓', name: 'Lão Làng', desc: 'Play 50 games', test: t => t.games >= 50 },
-  { id: 'defuse3', icon: '💦', name: 'Lính Cứu Hỏa', desc: 'Douse 3 Pháo with a Xô Nước', test: t => t.defused >= 3 },
-  { id: 'nope10', icon: '✋', name: 'Đéo Master', desc: 'Play 10 Đéo!', test: t => t.nopes >= 10 },
-  { id: 'steal5', icon: '🫳', name: 'Móc Túi', desc: 'Steal 5 cards with pairs', test: t => t.stole >= 5 },
-  { id: 'snipe', icon: '🎯', name: 'Bắn Tỉa', desc: 'Name the right card with three of a kind', test: t => t.sniped >= 1 },
-  { id: 'held', icon: '🧿', name: 'Ôm Bom', desc: 'Hold a Pháo safely with the Bùa Hộ Mệnh', test: t => t.held >= 1 },
-  { id: 'ghost5', icon: '👻', name: 'Ma Lanh', desc: 'Use 5 ghost powers', test: t => t.ghost >= 5 },
-  { id: 'second3', icon: '🥈', name: 'Về Nhì', desc: 'Finish 2nd three times', test: t => t.seconds >= 3 },
-  { id: 'firstout3', icon: '💥', name: 'Cảm Tử', desc: 'Be the first one out 3 times', test: t => t.firstOut >= 3 }
+/* Trophies: tracks with three levels (đồng, bạc, vàng). Club tracks count every game; each game has its own track.
+   Worked out from the recorded results, so a new track or level counts past games too.
+   val(t) reads the totals (t.all for the club, t.g.<game> for one game); lv = the three thresholds. */
+const G0 = { games: 0, wins: 0, seconds: 0, firstOut: 0 };
+const g = (t, id) => t.g[id] || G0;
+export const TRACKS = [
+  { id: 'games', scope: 'club', icon: '🎴', name: 'Dân Chơi', what: 'games played', val: t => t.all.games, lv: [1, 10, 50] },
+  { id: 'wins', scope: 'club', icon: '🏆', name: 'Chiến Thắng', what: 'games won', val: t => t.all.wins, lv: [1, 5, 25] },
+  { id: 'streak', scope: 'club', icon: '🔥', name: 'Chuỗi Thắng', what: 'wins in a row', val: t => t.all.bestStreak, lv: [2, 3, 5] },
+  { id: 'nights', scope: 'club', icon: '🌙', name: 'Hội Bạn', what: 'nights played', val: t => t.all.nights, lv: [1, 5, 20] },
+  { id: 'allgames', scope: 'club', icon: '🎲', name: 'Đa Tài', what: 'different games played', val: t => t.all.kinds, lv: [2, 3, 4] },
+
+  { id: 'phao-wins', scope: 'phao', icon: '👑', name: 'Vua Pháo', what: 'Pháo Nổ wins', val: t => g(t, 'phao').wins, lv: [1, 3, 10] },
+  { id: 'defuse', scope: 'phao', icon: '💦', name: 'Lính Cứu Hỏa', what: 'Pháo doused with a Xô Nước', val: t => g(t, 'phao').defused || 0, lv: [3, 10, 30] },
+  { id: 'nope', scope: 'phao', icon: '✋', name: 'Đéo Master', what: 'Đéo! played', val: t => g(t, 'phao').nopes || 0, lv: [10, 30, 100] },
+  { id: 'steal', scope: 'phao', icon: '🫳', name: 'Móc Túi', what: 'cards stolen with pairs', val: t => g(t, 'phao').stole || 0, lv: [5, 15, 40] },
+  { id: 'snipe', scope: 'phao', icon: '🎯', name: 'Bắn Tỉa', what: 'right cards named with three of a kind', val: t => g(t, 'phao').sniped || 0, lv: [1, 3, 10] },
+  { id: 'held', scope: 'phao', icon: '🧿', name: 'Ôm Bom', what: 'Pháo held with the Bùa Hộ Mệnh', val: t => g(t, 'phao').held || 0, lv: [1, 3, 5] },
+  { id: 'ghost', scope: 'phao', icon: '👻', name: 'Ma Lanh', what: 'ghost powers used', val: t => g(t, 'phao').ghost || 0, lv: [5, 15, 40] },
+  { id: 'second', scope: 'phao', icon: '🥈', name: 'Về Nhì', what: 'second places', val: t => g(t, 'phao').seconds, lv: [3, 10, 25] },
+  { id: 'firstout', scope: 'phao', icon: '💥', name: 'Cảm Tử', what: 'times first out', val: t => g(t, 'phao').firstOut, lv: [3, 10, 25] },
+
+  { id: 'tala-wins', scope: 'tala', icon: '🀄', name: 'Vua Phỏm', what: 'Tá Lả games won', val: t => g(t, 'tala').wins, lv: [1, 3, 10] },
+  { id: 'tala-hands', scope: 'tala', icon: '🥇', name: 'Về Nhất', what: 'hands won', val: t => g(t, 'tala').handWins || 0, lv: [5, 20, 60] },
+  { id: 'u', scope: 'tala', icon: '🎉', name: 'Ù', what: 'Ù', val: t => g(t, 'tala').u || 0, lv: [1, 3, 10] },
+  { id: 'chot', scope: 'tala', icon: '🥢', name: 'Ăn Chốt', what: 'last cards eaten', val: t => g(t, 'tala').chot || 0, lv: [1, 5, 15] },
+  { id: 'mom', scope: 'tala', icon: '🌧️', name: 'Vua Móm', what: 'hands móm', val: t => g(t, 'tala').mom || 0, lv: [1, 5, 15] },
+
+  { id: 'sam-wins', scope: 'sam', icon: '🎴', name: 'Thánh Sâm', what: 'Sâm games won', val: t => g(t, 'sam').wins, lv: [1, 3, 10] },
+  { id: 'sam-hands', scope: 'sam', icon: '🏁', name: 'Về Đích', what: 'hands won', val: t => g(t, 'sam').handWins || 0, lv: [5, 20, 60] },
+  { id: 'baosam', scope: 'sam', icon: '📣', name: 'Báo Sâm', what: 'Sâm made', val: t => g(t, 'sam').samWin || 0, lv: [1, 3, 5] },
+  { id: 'chop', scope: 'sam', icon: '🪓', name: 'Chặt Heo', what: '2s cut with tứ quý', val: t => g(t, 'sam').chop || 0, lv: [1, 3, 10] },
+  { id: 'cong', scope: 'sam', icon: '🧊', name: 'Cóng', what: 'hands cóng', val: t => g(t, 'sam').cong || 0, lv: [1, 5, 15] },
+
+  { id: 'poker-wins', scope: 'poker', icon: '🃏', name: 'Thần Bài', what: 'Poker games won', val: t => g(t, 'poker').wins, lv: [1, 3, 10] },
+  { id: 'pots', scope: 'poker', icon: '💰', name: 'Ăn Pot', what: 'pots won', val: t => g(t, 'poker').pots || 0, lv: [10, 50, 150] },
+  { id: 'showdowns', scope: 'poker', icon: '🂡', name: 'Lật Bài', what: 'showdowns won', val: t => g(t, 'poker').showdowns || 0, lv: [5, 20, 60] },
+  { id: 'allin', scope: 'poker', icon: '🔥', name: 'Tất Tay', what: 'all-ins survived', val: t => g(t, 'poker').allinSurvived || 0, lv: [1, 5, 15] }
 ];
-const STATS = ['played', 'nopes', 'defused', 'stole', 'sniped', 'held', 'ghost'];
+export const LEVELS = ['Đồng', 'Bạc', 'Vàng'];
+const MEDALS = ['🥉', '🥈', '🥇'];
+const level = (tr, t) => tr.lv.filter(x => tr.val(t) >= x).length;
 
 const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
 
@@ -58,21 +81,30 @@ export class Club extends DurableObject {
 
   // Every result filed under this name (old rows from before profiles were names count too).
   totals(name) {
-    const rows = this.sql.exec(`SELECT r.place, r.n, r.stats FROM results r JOIN profiles p ON p.id = r.pid
+    const rows = this.sql.exec(`SELECT r.place, r.n, r.stats, g.packs, g.at FROM results r JOIN profiles p ON p.id = r.pid JOIN games g ON g.id = r.game
       WHERE lower(p.name) = lower(?) ORDER BY r.game`, name).toArray();
-    const t = { games: 0, wins: 0, seconds: 0, firstOut: 0, streak: 0, bestStreak: 0 };
-    STATS.forEach(k => { t[k] = 0; });
+    const all = { games: 0, wins: 0, streak: 0, bestStreak: 0, nights: 0, kinds: 0 }, days = new Set(), kinds = new Set(), byGame = {};
     for (const r of rows) {
-      t.games++;
-      if (r.place === 1) { t.wins++; t.streak++; t.bestStreak = Math.max(t.bestStreak, t.streak); } else t.streak = 0;
-      if (r.place === 2) t.seconds++;
-      if (r.place === r.n && r.n > 2) t.firstOut++;
+      let pk = {}; try { pk = JSON.parse(r.packs) || {}; } catch (e) { /* old row */ }
+      const id = pk.game || 'phao', gt = byGame[id] || (byGame[id] = { games: 0, wins: 0, seconds: 0, firstOut: 0 });
+      all.games++; gt.games++; kinds.add(id);
+      days.add(new Date((r.at || 0) - 6 * 3600 * 1000).toISOString().slice(0, 10)); // a night runs past midnight
+      if (r.place === 1) { all.wins++; gt.wins++; all.streak++; all.bestStreak = Math.max(all.bestStreak, all.streak); } else all.streak = 0;
+      if (r.place === 2) gt.seconds++;
+      if (r.place === r.n && r.n > 2) gt.firstOut++;
       let st = {}; try { st = JSON.parse(r.stats) || {}; } catch (e) { /* old row */ }
-      STATS.forEach(k => { t[k] += st[k] || 0; });
+      Object.keys(st).forEach(k => { gt[k] = (gt[k] || 0) + (+st[k] || 0); });
     }
-    return t;
+    all.nights = days.size; all.kinds = kinds.size;
+    const ph = byGame.phao || {};
+    // flat fields kept for the leaderboard and older pages
+    return { all, g: byGame, games: all.games, wins: all.wins, bestStreak: all.bestStreak, defused: ph.defused || 0, nopes: ph.nopes || 0, stole: ph.stole || 0, ghost: ph.ghost || 0 };
   }
-  earned(t) { return ACH.filter(a => a.test(t)).map(a => a.id); }
+  earned(t) { const o = {}; TRACKS.forEach(tr => { o[tr.id] = level(tr, t); }); return o; }
+  badges(t) { return TRACKS.reduce((n, tr) => n + level(tr, t), 0); }
+  trophies(t) {
+    return TRACKS.map(tr => { const lvl = level(tr, t), v = tr.val(t); return { id: tr.id, scope: tr.scope, icon: tr.icon, name: tr.name, what: tr.what, level: lvl, value: v, next: lvl < 3 ? tr.lv[lvl] : null, prev: lvl ? tr.lv[lvl - 1] : 0, lv: tr.lv }; });
+  }
 
   /* Called by a room when a game ends. Returns { name: [new achievements] } for the game-over screen. */
   async record(g) {
@@ -90,8 +122,8 @@ export class Club extends DurableObject {
     const awards = {};
     ids.forEach((pid, i) => {
       if (!pid) return;
-      const fresh = this.earned(this.totals(players[i].name)).filter(a => before[i].indexOf(a) < 0);
-      if (fresh.length) awards[players[i].name] = fresh.map(id => { const a = ACH.find(x => x.id === id); return a.icon + ' ' + a.name; });
+      const now = this.earned(this.totals(players[i].name)), up = TRACKS.filter(tr => now[tr.id] > (before[i][tr.id] || 0));
+      if (up.length) awards[players[i].name] = up.map(tr => MEDALS[now[tr.id] - 1] + ' ' + tr.name + ' · ' + LEVELS[now[tr.id] - 1]);
     });
     return awards;
   }
@@ -100,11 +132,12 @@ export class Club extends DurableObject {
   async me(key, name) {
     const row = (name && this.sql.exec('SELECT id, name FROM profiles WHERE lower(name) = lower(?) LIMIT 1', name).toArray()[0]) ||
       this.sql.exec('SELECT id, name FROM profiles WHERE key = ?', key).toArray()[0];
-    if (!row) return { profile: null, totals: this.totals('\u0000'), achievements: ACH.map(a => ({ id: a.id, icon: a.icon, name: a.name, desc: a.desc, got: false })), history: [] };
-    const t = this.totals(row.name), got = this.earned(t);
-    const history = this.sql.exec(`SELECT r.place, r.n, g.at, g.winner, g.room FROM results r JOIN games g ON g.id = r.game
+    if (!row) { const t0 = this.totals('\u0000'); return { profile: null, totals: t0, trophies: this.trophies(t0), history: [] }; }
+    const t = this.totals(row.name);
+    const history = this.sql.exec(`SELECT r.place, r.n, g.at, g.winner, g.room, g.packs FROM results r JOIN games g ON g.id = r.game
       JOIN profiles p ON p.id = r.pid WHERE lower(p.name) = lower(?) ORDER BY r.game DESC LIMIT 20`, row.name).toArray();
-    return { profile: row, totals: t, achievements: ACH.map(a => ({ id: a.id, icon: a.icon, name: a.name, desc: a.desc, got: got.indexOf(a.id) >= 0 })), history };
+    history.forEach(h => { let pk = {}; try { pk = JSON.parse(h.packs) || {}; } catch (e) { /* old row */ } h.game = pk.game || 'phao'; delete h.packs; });
+    return { profile: row, totals: t, trophies: this.trophies(t), history };
   }
 
   /* Swish numbers, by name (lower case): only for the pay breakdown at the end of a card game. A player adds their own. */
@@ -131,6 +164,6 @@ export class Club extends DurableObject {
     const rows = this.sql.exec(`SELECT MIN(p.id) AS id, MIN(p.name) AS name, COUNT(*) AS games, SUM(r.place = 1) AS wins
       FROM results r JOIN profiles p ON p.id = r.pid GROUP BY lower(p.name) ORDER BY wins DESC, games DESC LIMIT 40`).toArray();
     const recent = this.sql.exec('SELECT at, n, winner FROM games ORDER BY id DESC LIMIT 10').toArray();
-    return { players: rows.map(r => Object.assign(r, { badges: this.earned(this.totals(r.name)).length })), recent, total: ACH.length };
+    return { players: rows.map(r => Object.assign(r, { badges: this.badges(this.totals(r.name)) })), recent, total: TRACKS.length * 3 };
   }
 }

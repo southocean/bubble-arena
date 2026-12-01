@@ -137,6 +137,7 @@
       return null;
     }
 
+    const stat = (s, n, k, v) => { const st = (s.stats = s.stats || {})[n] || (s.stats[n] = {}); st[k] = (st[k] || 0) + (v == null ? 1 : v); }; // per-player counts for the club's trophies
     /* ---------- a game = several hands ---------- */
     function start(s) {
       if (s.phase === 'play') return 'Game already running';
@@ -216,7 +217,7 @@
           pile.discards = pile.discards.filter(c => c !== L.card);
           p.hand = sortHand(p.hand.concat(L.card)); p.eaten.push(L.card); p.newCard = L.card; p.ateFrom = from.name;
           const pay = chot ? PAY.chot : 0; // an ordinary eat costs nothing; eating a card thrown after laying down (ăn chốt) is paid at once
-          if (pay) { part(from, 'biAn', -pay); part(p, 'an', pay); }
+          if (pay) { part(from, 'biAn', -pay); part(p, 'an', pay); stat(s, name, 'chot'); }
           log(s, '🍽️ ' + name + ' ăn ' + lbl(L.card) + ' của ' + from.name + (chot ? ' — ăn chốt! ' : ' ') + (pay ? '(+' + pay + ')' : ''));
           ev(s, { type: 'eat', by: name, from: from.name, card: L.card, pay, chot });
           // chuyển bài: one card moves, from the player who carries this eat's extra throw to the pile it was eaten from
@@ -357,6 +358,8 @@
       const t = s.tl;
       t.winner = win.name;
       const rows = t.result.rows, n = s.players.length;
+      s.players.forEach(p => { stat(s, p.name, 'hands'); const r = rows.find(x => x.name === p.name); if (r && r.mom && r.place !== 1) stat(s, p.name, 'mom'); });
+      stat(s, win.name, 'handWins'); if (t.result.u) stat(s, win.name, 'u');
       if (!t.result.u) s.players.forEach(p => { const r = rows.find(x => x.name === p.name); p.lastRun = r && r.place === n ? (p.lastRun || 0) + 1 : 0; });
       t.deadline = null; t.turn = -1; t.step = null;
       t.nextAt = now + NEXT_MS;

@@ -1381,3 +1381,20 @@ h4 small { color: var(--muted); font-weight: 600; font-size: .75em; margin-left:
 .hist, .board { list-style: none; padding: 0; counter-reset: li; }
 .hist li, .board li { counter-increment: li; display: flex; align-items: center; justify-content: center; gap: .4em; flex-wrap: wrap; }
 .hist li::before, .board li::before { content: counter(li) '.'; color: var(--muted); font-weight: 800; min-width: 1.4em; text-align: right; }
+
+/* trophies with levels: grey (none), bronze, silver, gold; a bar to the next level and the three thresholds */
+.tr-scope { margin: 14px 0 6px; color: var(--muted); font-size: 1em; text-align: left; }
+.tr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; text-align: left; }
+.tr { position: relative; display: flex; flex-direction: column; gap: 3px; padding: 10px; border-radius: 14px; background: rgba(255, 248, 231, .05); border: 1.5px solid rgba(255, 248, 231, .1); }
+.tr b { color: var(--ink); font-size: .98em; } .tr small { color: var(--muted); font-size: .76em; line-height: 1.2; }
+.tr-ic { position: relative; font-size: 1.7em; line-height: 1; filter: grayscale(1) opacity(.45); width: max-content; }
+.tr.lv1 .tr-ic, .tr.lv2 .tr-ic, .tr.lv3 .tr-ic { filter: none; }
+.tr-medal { position: absolute; left: 100%; top: 2px; margin-left: 6px; font: 800 .38em/1.6 'Baloo 2', sans-serif; font-style: normal; padding: 0 7px; border-radius: 99px; white-space: nowrap; }
+.tr.lv1 { border-color: #cd7f32; background: linear-gradient(160deg, rgba(205, 127, 50, .22), rgba(255, 248, 231, .04)); } .tr.lv1 .tr-medal { background: #cd7f32; color: #2b0a0f; }
+.tr.lv2 { border-color: #c0c8d2; background: linear-gradient(160deg, rgba(192, 200, 210, .22), rgba(255, 248, 231, .04)); } .tr.lv2 .tr-medal { background: #dfe5ec; color: #2b0a0f; }
+.tr.lv3 { border-color: var(--gold); background: linear-gradient(160deg, rgba(255, 201, 74, .3), rgba(255, 248, 231, .04)); box-shadow: 0 0 14px rgba(255, 201, 74, .35); } .tr.lv3 .tr-medal { background: var(--gold); color: #2b0a0f; }
+.tr-bar { height: 6px; border-radius: 99px; background: rgba(255, 248, 231, .1); overflow: hidden; margin-top: 2px; }
+.tr-bar i { display: block; height: 100%; background: var(--gold); border-radius: 99px; }
+.tr-pips { display: flex; gap: 4px; }
+.tr-pips i { font-style: normal; font-size: .68em; font-weight: 800; color: rgba(255, 248, 231, .35); padding: 0 5px; border-radius: 99px; border: 1px solid rgba(255, 248, 231, .15); }
+.tr-pips i.on { color: #2b0a0f; background: var(--gold); border-color: var(--gold); }

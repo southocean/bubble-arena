@@ -1860,14 +1860,25 @@
       if (err) h += '<p class="hint">⚠️ ' + esc(err) + '</p>';
       if (!data && !err) h += '<p>Loading…</p>';
       if (t) {
-        const stat = (n, l) => '<div class="st"><b>' + n + '</b><span>' + l + '</span></div>';
+        const stat = (n, l) => '<div class="st"><b>' + n + '</b><span>' + l + '</span></div>', A = t.all || {};
         h += '<div class="stats">' + stat(t.games, 'games') + stat(t.wins, 'wins') + stat(t.games ? Math.round(100 * t.wins / t.games) + '%' : '–', 'win rate') +
-          stat(t.bestStreak, 'best streak') + stat(t.defused, 'Pháo doused') + stat(t.nopes, 'Đéo! played') + stat(t.stole, 'cards stolen') + stat(t.ghost, 'ghost powers') + '</div>';
-        const got = data.achievements.filter(a => a.got).length;
-        h += '<h2 class="sec">' + icon('medal') + ' Trophies <small>' + got + ' / ' + data.achievements.length + '</small></h2><div class="ach-grid">' +
-          data.achievements.map(a => '<div class="ach' + (a.got ? ' got' : '') + '"><span>' + (a.got ? a.icon : '🔒') + '</span><b>' + esc(a.name) + '</b><small>' + esc(a.desc) + '</small></div>').join('') + '</div>';
+          stat(t.bestStreak, 'best streak') + stat(A.nights || 0, 'nights') + stat(A.kinds || 0, 'games tried') + '</div>';
+        // trophies: three levels each (đồng, bạc, vàng), grouped club first, then one section per game
+        const tr = data.trophies || [], LV = ['Đồng', 'Bạc', 'Vàng'], gotN = tr.reduce((n, x) => n + x.level, 0);
+        const SCOPES = [['club', '🫧 Câu lạc bộ'], ['phao', '🧨 Pháo Nổ'], ['tala', '🀄 Tá Lả'], ['sam', '🎴 Sâm Lốc'], ['poker', '🃏 Poker']];
+        h += '<h2 class="sec">' + icon('medal') + ' Trophies <small>' + gotN + ' / ' + tr.length * 3 + '</small></h2>';
+        SCOPES.forEach(([sc, title]) => {
+          const list = tr.filter(x => x.scope === sc); if (!list.length) return;
+          h += '<h3 class="tr-scope">' + title + '</h3><div class="tr-grid">' + list.map(x => {
+            const pct = x.next ? Math.round(100 * (x.value - x.prev) / Math.max(1, x.next - x.prev)) : 100;
+            return '<div class="tr lv' + x.level + '"><span class="tr-ic">' + x.icon + '<i class="tr-medal">' + (x.level ? LV[x.level - 1] : '') + '</i></span>' +
+              '<b>' + esc(x.name) + '</b><small>' + (x.next ? x.value + ' / ' + x.next + ' ' + esc(x.what) : x.value + ' ' + esc(x.what) + ' · max') + '</small>' +
+              '<span class="tr-bar"><i style="width:' + Math.max(0, Math.min(100, pct)) + '%"></i></span>' +
+              '<span class="tr-pips">' + x.lv.map((n, i) => '<i class="' + (i < x.level ? 'on' : '') + '">' + n + '</i>').join('') + '</span></div>';
+          }).join('') + '</div>';
+        });
         h += '<h2 class="sec">🕘 Recent games</h2>' + (data.history.length ? '<ol class="hist">' + data.history.map(g =>
-          '<li>' + (g.place === 1 ? '' + icon('trophy') + ' Won' : ordinalOf(g.place) + ' of ' + g.n) + ' <small>' + new Date(g.at).toLocaleDateString() + ' · room ' + esc(g.room) + (g.place !== 1 && g.winner ? ' · ' + esc(g.winner) + ' won' : '') + '</small></li>').join('') + '</ol>'
+          '<li>' + ({ phao: '🧨', poker: '🃏', tala: '🀄', sam: '🎴' }[g.game] || '🧨') + ' ' + (g.place === 1 ? '' + icon('trophy') + ' Won' : ordinalOf(g.place) + ' of ' + g.n) + ' <small>' + new Date(g.at).toLocaleDateString() + ' · room ' + esc(g.room) + (g.place !== 1 && g.winner ? ' · ' + esc(g.winner) + ' won' : '') + '</small></li>').join('') + '</ol>'
           : '<p class="hint">No games yet. Play one with this phone and it shows up here.</p>');
       }
       if (board && board.players.length) {

@@ -273,7 +273,7 @@ export class Room extends DurableObject {
     S.recorded = S.game;
     await this.save();
     const keys = S.keys || {};
-    const players = S.players.map(p => ({ name: p.name, key: keys[p.name] || null, place: p.alive ? 1 : p.place, stats: (S.stats || {})[p.name] || {} }));
+    const players = S.players.map(p => ({ name: p.name, key: keys[p.name] || null, place: G.id(S) === 'phao' ? (p.alive ? 1 : p.place) : (p.place || 1), stats: (S.stats || {})[p.name] || {} }));
     try {
       const awards = await this.env.CLUB.getByName('club').record({ room: this.code, packs: { game: G.id(S), mega: S.expansion !== false, bua: !!(S.packs && S.packs.bua) }, players });
       if (S.recorded === S.game && S.phase === 'over' && awards && Object.keys(awards).length) { S.awards = awards; await this.save(); this.broadcast(); }

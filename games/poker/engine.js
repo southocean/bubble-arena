@@ -246,6 +246,7 @@
       ev(s, { type: 'street', street: pk.street, cards: pk.board.slice(-n) });
     }
 
+    const stat = (s, n, k, v) => { const st = (s.stats = s.stats || {})[n] || (s.stats[n] = {}); st[k] = (st[k] || 0) + (v == null ? 1 : v); }; // per-player counts for the club's trophies
     /* ---------- winning ---------- */
     function winUncontested(s, w, now) {
       const pk = s.pk, amount = potTotal(s);
@@ -287,6 +288,13 @@
     }
     function endHand(s, now, wait) {
       const pk = s.pk;
+      const won = new Set([].concat(...((pk.result && pk.result.pots) || []).filter(r => !r.refund).map(r => r.winners)));
+      s.players.forEach(p => {
+        if (!p.hole || !p.hole.length) return;
+        stat(s, p.name, 'hands');
+        if (won.has(p.name)) { stat(s, p.name, 'pots'); if (pk.result.showdown) stat(s, p.name, 'showdowns'); }
+        if (p.allin && p.chips > 0) stat(s, p.name, 'allinSurvived');
+      });
       // out of chips: whoever started the hand with less finishes lower
       const busted = s.players.filter(p => p.alive && p.chips <= 0).sort((a, b) => a.total - b.total);
       let left = seated(s).length;

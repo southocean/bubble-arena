@@ -181,14 +181,14 @@
         const first = byName(s, t.chop.by), pay = PAY.chat * 2;
         first.chips -= pay; first.net -= pay; p.chips += pay; p.net += pay;
         log(s, '🪓🪓 ' + name + ' chặt chồng over ' + first.name + '! (+' + pay + ')');
-        ev(s, { type: 'chop', by: name, victim: first.name, pay, stack: true });
+        stat(s, name, 'chop'); ev(s, { type: 'chop', by: name, victim: first.name, pay, stack: true });
         t.chop = { by: name };
       }
       if (chop) {
         const victim = byName(s, t.trick.by);
         victim.chips -= PAY.chat; victim.net -= PAY.chat; p.chips += PAY.chat; p.net += PAY.chat;
         log(s, '🪓 ' + name + ' chặt ' + victim.name + '’s 2 with tứ quý! (+' + PAY.chat + ')');
-        ev(s, { type: 'chop', by: name, victim: victim.name, pay: PAY.chat });
+        stat(s, name, 'chop'); ev(s, { type: 'chop', by: name, victim: victim.name, pay: PAY.chat });
         t.chop = { by: name };
       }
       commit(s, p, cards, k, now);
@@ -219,6 +219,7 @@
     }
     const describe = (k, cards) => { const nm = NAMES[k.kind]; return nm[0] + ' ' + sortHand(cards).map(c => c[0] === 'T' ? '10' : c[0]).join(k.kind === 'straight' ? '-' : ' '); };
 
+    const stat = (s, n, k, v) => { const st = (s.stats = s.stats || {})[n] || (s.stats[n] = {}); st[k] = (st[k] || 0) + (v == null ? 1 : v); }; // per-player counts for the club's trophies
     /* ---------- payments ---------- */
     function settle(s, win, now, kindNote) {
       const t = s.sm, rows = [];
@@ -275,6 +276,10 @@
     }
     function endHand(s, now, win) {
       const t = s.sm;
+      s.players.forEach(p => { stat(s, p.name, 'hands'); const r = t.result && (t.result.rows || []).find(x => x.name === p.name); if (r && r.cong) stat(s, p.name, 'cong'); });
+      stat(s, win.name, 'handWins');
+      if (t.result && t.result.how === 'sam') stat(s, win.name, 'samWin');
+      if (t.result && t.result.how === 'toitrang') stat(s, win.name, 'toiTrang');
       t.lead = s.players.indexOf(win); t.turn = -1; t.deadline = null; t.step = 'done';
       t.nextAt = now + NEXT_MS;
       snapshot(s, t);
