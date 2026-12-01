@@ -33,10 +33,11 @@
     const away = botNames(r);
     r.socks.forEach(k => {
       const name = k.role === 'player' && k.cid ? E.nameOf(S, k.cid) : null;
+      if (name) S.host = name; // the demo has no fixed host: each phone is the host of its own view (end game, start)
       const v = G.view(S, name, t);
       // the bots count as online (they are sitting right there); the host is the first human
       v.online = Object.keys(S.claims); v.room = 'DEMO'; v.serverTime = t; v.away = away; v.tvs = tvs; v.turnIdle = null; v.lobbyIn = null; v.demo = { speed: r.speed, paused: r.paused };
-      v.host = on[0] || v.host;
+      v.host = name || on[0] || v.host; // anyone may start the demo: every phone sees itself as host
       k.deliver({ type: 'state', view: v });
     });
   }
@@ -168,7 +169,7 @@
         case 'start': err = G.start(S); break; // anyone may start the demo
         case 'back': break;
         case 'again': err = G.again(S); break;
-        default: err = name ? G.act(S, name, msg, now) : 'Pick your name first';
+        default: if (name) S.host = name; err = name ? G.act(S, name, msg, now) : 'Pick your name first';
       }
     } else return;
     if (err) sock.deliver({ type: 'error', msg: err });
