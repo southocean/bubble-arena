@@ -1377,3 +1377,7 @@ h4 small { color: var(--muted); font-weight: 600; font-size: .75em; margin-left:
 .btn.copied { background: #7be495; color: #2b0a0f; }
 
 .notify-btn { margin-top: 6px; }
+/* profile lists: the number sits right next to its line */
+.hist, .board { list-style: none; padding: 0; counter-reset: li; }
+.hist li, .board li { counter-increment: li; display: flex; align-items: center; justify-content: center; gap: .4em; flex-wrap: wrap; }
+.hist li::before, .board li::before { content: counter(li) '.'; color: var(--muted); font-weight: 800; min-width: 1.4em; text-align: right; }

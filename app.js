@@ -494,7 +494,7 @@
       '<section class="ar-hero"><h1>Game night, <span>one link.</span></h1><p>Pick a game, make a room, everyone joins with their phone. Got a TV or laptop? Make it the big screen.</p>' +
       '<form id="joinf" class="entry-join ar-join"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CODE" aria-label="Room code" value="' + esc(last || '') + '"><button class="btn">' + icon('join') + ' Join room</button></form></section>' +
       '<h2 class="sec ar-sec">Games</h2><div class="ar-games">' + Object.keys(GAMES).map(gameCard).join('') + SOON.map(soonCard).join('') + '</div>' +
-      '<footer class="ar-foot"><a href="?tutorial">' + icon('tutorial') + ' Pháo Nổ tutorial</a> · <a href="?me">Your profile</a></footer></div>' +
+      '<footer class="ar-foot"><a href="?me">Your profile</a></footer></div>' +
       '<div id="ar-dlg"></div>');
     const dlg = document.getElementById('ar-dlg');
     const pick = { game: null, dev: isPhone ? 'player' : 'screen' };
@@ -1207,7 +1207,7 @@
       }
       else if (a === 'share') {
         const url = baseUrl() + '?room=' + code;
-        if (navigator.share) navigator.share({ title: 'Pháo Nổ', text: 'Join my Pháo Nổ room ' + code, url }).catch(() => {});
+        if (navigator.share) navigator.share({ title: 'Bubble Arena', text: 'Join my Bubble Arena room ' + code, url }).catch(() => {});
         else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast('🔗 Link copied'), () => toast(esc(url)));
         else toast(esc(url));
       }
@@ -1854,7 +1854,7 @@
     function draw() {
       const t = data && data.totals, prof = data && data.profile;
       const name = (prof && prof.name) || p.name || '';
-      let h = '<div class="land prof"><p><a href="' + baseUrl() + '" class="btn ghost sm">← Pháo Nổ</a></p>' +
+      let h = '<div class="land prof"><p><a href="' + baseUrl() + '" class="btn ghost sm">← Bubble Arena</a></p>' +
         '<div class="prof-head">' + av(name || '?', 'xxl') + '<div><h1>' + (name ? esc(name) : 'No profile yet') + '</h1>' +
         '<form id="renf"><input id="ren" maxlength="14" value="' + esc(name) + '" placeholder="Your name"><button class="btn sm">Save name</button></form></div></div>';
       if (err) h += '<p class="hint">⚠️ ' + esc(err) + '</p>';
