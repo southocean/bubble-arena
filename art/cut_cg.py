@@ -11,7 +11,35 @@ SHEETS = {
     'art/tienlen/tl1.png': ['cover', 'chat', 'cong', 'toi-trang', 've-nhat', 'thoi-heo'],
     'art/uno/un1.png': ['cover', 'uno', 'caught', 'plus4', 'skipped', 'reverse'],
 }
-SQUARE = {'mat', 'cover'}  # kept as a rectangle (texture / scene), not cut out
+SQUARE = {'mat', 'cover'}
+# stickers with cream trapped inside the outline: clear pockets smaller than max_area whose top is above max_y (cell pixels),
+# so the gaps between the +4 cards and the cushion go, but the card ovals, eyes and teeth stay
+POCKETS = {'plus4': {'max_area': 2500, 'max_y': 260}}
+
+
+def clear_enclosed(img, min_area=60, max_area=10 ** 9, max_y=10 ** 9):
+    """Cream pockets the edge flood never reaches (e.g. between the +4 cards and the cushion): any connected patch of the
+    sheet's cream (#FFF8E7, tight match, so white card ovals stay) bigger than min_area goes transparent."""
+    from collections import deque
+    img = img.convert('RGBA'); w, h = img.size; px = img.load()
+    cream = lambda r, g, b: abs(r - 255) <= 10 and abs(g - 248) <= 12 and abs(b - 231) <= 14 and b < 246
+    seen = bytearray(w * h)
+    for y0 in range(h):
+        for x0 in range(w):
+            i0 = y0 * w + x0
+            if seen[i0]: continue
+            r, g, b, a = px[x0, y0]
+            if a == 0 or not cream(r, g, b): seen[i0] = 1; continue
+            comp, q = [], deque([(x0, y0)]); seen[i0] = 1
+            while q:
+                x, y = q.popleft(); comp.append((x, y))
+                for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                    if 0 <= nx < w and 0 <= ny < h and not seen[ny * w + nx]:
+                        rr, gg, bb, aa = px[nx, ny]
+                        if aa and cream(rr, gg, bb): seen[ny * w + nx] = 1; q.append((nx, ny))
+            if min_area <= len(comp) <= max_area and min(p[1] for p in comp) <= max_y:
+                for x, y in comp: px[x, y] = (0, 0, 0, 0)
+    return img  # kept as a rectangle (texture / scene), not cut out
 
 for src, names in SHEETS.items():
     sheet = Image.open(src).convert('RGB')
@@ -29,5 +57,5 @@ for src, names in SHEETS.items():
             bbox = cutout(cell).getbbox()
             cell.crop(bbox).resize((480, round(480 * (bbox[3] - bbox[1]) / (bbox[2] - bbox[0]))), Image.LANCZOS).save(os.path.join(out, name + '.webp'), 'WEBP', quality=86)
         else:
-            fit(cutout(cell, name), 420).save(os.path.join(out, name + '.webp'), 'WEBP', quality=88)
+            fit(clear_enclosed(cutout(cell, name), **POCKETS[name]) if name in POCKETS else cutout(cell, name), 420).save(os.path.join(out, name + '.webp'), 'WEBP', quality=88)
         print('ok', out, name)
