@@ -33,7 +33,8 @@ export class Club extends DurableObject {
       this.sql.exec(`CREATE TABLE IF NOT EXISTS profiles (key TEXT PRIMARY KEY, id TEXT UNIQUE NOT NULL, name TEXT NOT NULL, created INTEGER, updated INTEGER);
         CREATE TABLE IF NOT EXISTS games (id INTEGER PRIMARY KEY AUTOINCREMENT, room TEXT, at INTEGER, n INTEGER, winner TEXT, packs TEXT);
         CREATE TABLE IF NOT EXISTS results (game INTEGER, pid TEXT, name TEXT, place INTEGER, n INTEGER, stats TEXT);
-        CREATE INDEX IF NOT EXISTS results_pid ON results (pid);`);
+        CREATE INDEX IF NOT EXISTS results_pid ON results (pid);
+        CREATE TABLE IF NOT EXISTS swish (name TEXT PRIMARY KEY, number TEXT NOT NULL, updated INTEGER);`);
       // Renames (idempotent, run on every start): Dau is Emma (her history merges into Emma's), Mit → Mít, Ut → Út.
       // SQLite's lower() only folds ASCII, so 'mít' never matches 'mit' again once renamed.
       for (const [from, to] of [['dau', 'Emma'], ['mit', 'Mít'], ['ut', 'Út']]) {
@@ -106,6 +107,19 @@ export class Club extends DurableObject {
     return { profile: row, totals: t, achievements: ACH.map(a => ({ id: a.id, icon: a.icon, name: a.name, desc: a.desc, got: got.indexOf(a.id) >= 0 })), history };
   }
 
+  /* Swish numbers, by name (lower case): only for the pay breakdown at the end of a card game. A player adds their own. */
+  async setSwish(name, number) {
+    const n = String(number || '').replace(/[^0-9+]/g, '').slice(0, 15);
+    if (!name) return false;
+    if (!n) { this.sql.exec('DELETE FROM swish WHERE name = ?', name.toLowerCase()); return true; }
+    this.sql.exec('INSERT INTO swish (name, number, updated) VALUES (?, ?, ?) ON CONFLICT(name) DO UPDATE SET number = excluded.number, updated = excluded.updated', name.toLowerCase(), n, Date.now());
+    return true;
+  }
+  async getSwish(names) {
+    const out = {};
+    (names || []).slice(0, 12).forEach(nm => { const r = this.sql.exec('SELECT number FROM swish WHERE name = ?', String(nm).toLowerCase()).toArray()[0]; if (r) out[nm] = r.number; });
+    return out;
+  }
   async rename(key, name) {
     const row = this.sql.exec('SELECT id FROM profiles WHERE key = ?', key).toArray()[0];
     if (row) this.sql.exec('UPDATE profiles SET name = ?, updated = ? WHERE key = ?', name, Date.now(), key);

@@ -47,8 +47,8 @@
         const cur = Object.assign({}, MOD[g].DEFAULTS, s[OPTS[g]] || {});
         const ok = {
           poker: { stack: [500, 1000, 2000, 5000], speed: Object.keys(P.SPEEDS), turnSec: [20, 40, 60] },
-          tala: { hands: [4, 6, 10], turnSec: [20, 30, 45] },
-          sam: { hands: [4, 6, 10], turnSec: [20, 30, 45] }
+          tala: { hands: [0, 4, 6, 10], turnSec: [20, 30, 45] },
+          sam: { hands: [0, 4, 6, 10], turnSec: [20, 30, 45] }
         }[g];
         Object.keys(o).forEach(k => {
           if (!ok[k]) return;

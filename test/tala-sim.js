@@ -121,3 +121,18 @@ ok('200 random games (' + hands + ' hands, ' + eats + ' eats, ' + us + ' Ù, ' +
   assert.strictEqual(s.players.indexOf(a), before.indexOf('C'), 'A sits where C sat');
   ok('đổi chỗ: ask after 3 last places, first taker swaps seats');
 }
+
+// ending the game between hands: whoever is host ends it; final scores, the history for the chart, who pays whom
+{
+  const s = E.newRoom(); ['A', 'B', 'C'].forEach((n, i) => E.claim(s, 'c' + i, n)); s.host = 'A'; T.start(s);
+  assert.strictEqual(T.DEFAULTS.hands, 0, 'no fixed number of hands by default');
+  let t = Date.now(), guard = 0;
+  while (!s.tl.nextAt && guard++ < 500) { const n = T.needed(s)[0]; T.act(s, n, T.botMove(s, n), t); }
+  assert(T.act(s, 'B', { type: 'endgame' }), 'only the host ends it');
+  assert.ifError(T.act(s, 'A', { type: 'endgame' }));
+  assert.strictEqual(s.phase, 'over');
+  assert.strictEqual(s.tl.history.length, 2, 'history: start + one hand');
+  const paid = {}; s.tl.settle.forEach(x => { paid[x.from] = (paid[x.from] || 0) - x.amount; paid[x.to] = (paid[x.to] || 0) + x.amount; });
+  s.players.forEach(p => assert.strictEqual(paid[p.name] || 0, p.chips, 'payments settle every score'));
+  ok('end game: host only, history for the chart, payments settle the scores (' + JSON.stringify(s.tl.settle) + ')');
+}

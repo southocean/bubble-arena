@@ -464,7 +464,7 @@
   }
   // the 3 s countdown to a new game, over whatever screen this device shows
   const startCountdown = (v, rcv) => v && v.startIn != null ? '<div class="start-cd"><span>' + (v.gameId === 'tala' || v.gameId === 'sam' ? 'Ván mới' : 'New game') + '</span><b class="secs" data-end="' + (rcv + v.startIn) + '">' + Math.max(1, Math.ceil(v.startIn / 1000)) + 's</b></div>' : '';
-  window.Arena = { backBtn, icon, av, esc, sfx, toast, tbar, ring, paint, colorOf, XSVG };
+  window.Arena = { api, profile, backBtn, icon, av, esc, sfx, toast, tbar, ring, paint, colorOf, XSVG };
 
   /* =====================================================================
      LANDING

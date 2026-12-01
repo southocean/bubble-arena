@@ -10,7 +10,7 @@
 
   function make(E) {
     const ORDER = '3456789TJQKA2', SUITS = 'shdc';
-    const DEFAULTS = { hands: 6, turnSec: 30 };
+    const DEFAULTS = { hands: 0, turnSec: 30 };
     const SAM_MS = 9000, NEXT_MS = 60000; // next hand: when everyone taps Sẵn sàng (60 s is only the fallback)
     const PAY = { card: 1, cong: 15, heo: 5, chat: 5, sam: 20, toiTrang: 20 };
     const rnd = n => Math.floor(Math.random() * n);
@@ -55,6 +55,28 @@
       return null;
     }
 
+
+    /* The score after every hand (for the final chart), who pays whom at the end, and ending the game whenever the
+       table wants (between hands). hands = 0: no fixed number of hands, the table ends it. */
+    function snapshot(s, t) { (t.history = t.history || []).push({ hand: t.handNo, chips: Object.fromEntries(s.players.map(p => [p.name, p.chips])) }); }
+    function whoPaysWhom(players) {
+      const pos = players.filter(p => p.chips > 0).map(p => ({ name: p.name, left: p.chips })).sort((a, b) => b.left - a.left);
+      const neg = players.filter(p => p.chips < 0).map(p => ({ name: p.name, left: -p.chips })).sort((a, b) => b.left - a.left);
+      const out = [];
+      for (const d of neg) for (const c of pos) {
+        if (!d.left) break; if (!c.left) continue;
+        const a = Math.min(d.left, c.left); d.left -= a; c.left -= a; out.push({ from: d.name, to: c.name, amount: a });
+      }
+      return out;
+    }
+    const hostOf = s => (s.host && s.claims && s.claims[s.host] ? s.host : (E.seatOrder(s)[0] || null));
+    function endGame(s, p, t) {
+      if (!t.nextAt) return 'Chỉ kết thúc được giữa hai ván';
+      if (p.name !== hostOf(s) && s.players.some(q => q.name === hostOf(s))) return 'Chỉ chủ phòng (' + hostOf(s) + ') kết thúc được';
+      finish(s);
+      return null;
+    }
+
     /* ---------- a game = several hands ---------- */
     function start(s) {
       if (s.phase === 'play') return 'Game already running';
@@ -64,7 +86,7 @@
       s.game = (s.game || 0) + 1;
       s.phase = 'play'; s.winner = null; s.awards = null; s.log = []; s.events = []; s.stats = {};
       s.players = names.map(n => ({ name: n, chips: 0, alive: true, place: null, hand: [], played: 0, out: false, net: 0 }));
-      s.sm = { handNo: 0, lead: rnd(names.length), turn: -1, trick: null, passed: [], sam: null, step: 'sam', deadline: null, nextAt: null, result: null, pile: [] };
+      s.sm = { history: [{ hand: 0, chips: Object.fromEntries(names.map(n => [n, 0])) }], handNo: 0, lead: rnd(names.length), turn: -1, trick: null, passed: [], sam: null, step: 'sam', deadline: null, nextAt: null, result: null, pile: [] };
       log(s, '🎴 New game of Sâm! ' + names.length + ' players, ' + opts(s).hands + ' hands');
       deal(s, Date.now());
       return null;
@@ -107,6 +129,7 @@
       if (s.phase !== 'play' || !s.sm) return 'No game running';
       const t = s.sm, p = byName(s, name);
       if (!p) return 'Bạn đang xem ván này';
+      if (msg.type === 'endgame') return endGame(s, p, t);
       if (msg.type === 'ready') { // everyone ready: the next hand starts sooner
         if (!t.nextAt) return null;
         if ((t.ready = t.ready || []).indexOf(name) < 0) t.ready.push(name);
@@ -254,13 +277,14 @@
       const t = s.sm;
       t.lead = s.players.indexOf(win); t.turn = -1; t.deadline = null; t.step = 'done';
       t.nextAt = now + NEXT_MS;
-      if (t.handNo >= opts(s).hands) t.final = true;
+      snapshot(s, t);
+      if (opts(s).hands && t.handNo >= opts(s).hands) t.final = true;
       return null;
     }
     function finish(s) {
       const ranked = s.players.slice().sort((a, b) => b.chips - a.chips);
       ranked.forEach((p, i) => { p.place = i + 1; });
-      s.phase = 'over'; s.winner = ranked[0].name; s.sm.nextAt = null;
+      s.phase = 'over'; s.winner = ranked[0].name; s.sm.settle = whoPaysWhom(s.players); s.sm.nextAt = null;
       log(s, '👑 ' + s.winner + ' wins the game with ' + ranked[0].chips + ' chips'); ev(s, { type: 'gameover', winner: s.winner });
     }
 
@@ -355,7 +379,7 @@
         pile: (t.pile || []).map(x => ({ by: x.by, cards: x.cards, kind: x.kind })), lastTrick: t.lastTrick || null,
         turn: turnP ? turnP.name : null, ms: t.deadline ? Math.max(0, t.deadline - now) : null, total: t.step === 'sam' ? SAM_MS : o.turnSec * 1000,
         nextMs: t.nextAt ? Math.max(0, t.nextAt - now) : null, result: t.result || null,
-        hand: me ? sortHand(me.hand) : [], options, inGame: !!me, ready: t.ready || [],
+        hand: me ? sortHand(me.hand) : [], options, inGame: !!me, history: t.history || [], settle: t.settle || null, canEnd: !!(me && t.nextAt && (me.name === hostOf(s) || !s.players.some(q => q.name === hostOf(s)))), handsMax: o.hands, ready: t.ready || [],
         log: s.log.slice(-30), events: s.events.slice(), winner: s.winner, awards: s.awards || null, notices: []
       };
     }

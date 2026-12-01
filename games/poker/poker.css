@@ -1,6 +1,6 @@
 /* Poker — Vietnamese table: jade felt in a lacquer rim, cream cards with a red-and-gold back, chips in the colours of
    the polymer đồng notes, an old coin (round, square hole) for the dealer button. */
-:root { --felt-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E") 0 0 / 160px 160px, radial-gradient(ellipse at 50% 38%, #1c8a64 0%, #0f6a4c 45%, #0a4f39 75%, #073a2a 100%) center / 100% 100% no-repeat, #0d5a43; --felt: #0e5a45; --felt2: #073a2c; --lacq: #5b1a10; --pk-red: #c8102e; --pk-ink: #1f0a0f; --paper: #fff8e7; }
+:root { --felt-bg: radial-gradient(ellipse at 50% 40%, rgba(255, 255, 255, .07), transparent 70%), url(../../art/tables/jade.webp?v=1) center / cover no-repeat, #0f5c44; --felt: #0e5a45; --felt2: #073a2c; --lacq: #5b1a10; --pk-red: #c8102e; --pk-ink: #1f0a0f; --paper: #fff8e7; }
 
 /* ---------- cards ---------- */
 .pc { --pw: 56px; position: relative; width: var(--pw); aspect-ratio: 5 / 7; border-radius: calc(var(--pw) * .1); background: var(--paper); color: var(--pk-ink); flex: none;
@@ -320,3 +320,17 @@ body.pk-on .pk-feed { margin-right: 54px; }
 .tv-wrap.mod-game .tv-controls { position: fixed; right: 1vw; bottom: 1vh; z-index: 20; opacity: .55; transform-origin: right bottom; transform: scale(.8); transition: opacity .2s; }
 .tv-wrap.mod-game .tv-controls:hover { opacity: 1; }
 .pk-over h2 span { font-size: 1.1em; }
+
+/* small cards everywhere (rules, seats, logs): the same face as the table cards: the rank and suit fill the card */
+.pc.xs { --pw: 32px; border-radius: calc(var(--pw) * .12); }
+.pc.xs .pc-pip, .pc.xs .pc-court { display: none; }
+.pc.xs .pc-i { left: 6%; top: 2%; transform: none; line-height: .88; }
+.pc.xs .pc-i b { font-size: calc(var(--pw) * .5); letter-spacing: -.07em; }
+.pc.xs .pc-i i { font-size: calc(var(--pw) * .42); }
+.pc.xs .pc-br { display: flex; right: 6%; bottom: 3%; transform: none; } .pc.xs .pc-br b { display: none; } .pc.xs .pc-br i { font-size: calc(var(--pw) * .5); }
+.pc.xs[data-c^="T"] .pc-i b { font-size: calc(var(--pw) * .4); letter-spacing: -.12em; }
+.pk-side .pc.xs { --pw: 2.2vw; } .pk-side .pc.xs .pc-i b { font-size: calc(var(--pw) * .5); } .pk-side .pc.xs .pc-i i { font-size: calc(var(--pw) * .42); }
+.rk-c { display: flex; gap: 3px; }
+.pk-rk .rk-c .pc.xs { --pw: 36px; }
+/* the bottom-right suit shares .pc-i: give it its own corner (it was drawn over the rank) */
+.pc.xs .pc-br { left: auto; top: auto; }

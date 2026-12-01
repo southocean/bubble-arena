@@ -15,10 +15,10 @@
 
   function make(E) {
     const RANKS = 'A23456789TJQK', SUITS = 'shdc';
-    const DEFAULTS = { hands: 6, turnSec: 30 };
+    const DEFAULTS = { hands: 0, turnSec: 30 };
     const NEXT_MS = 60000; // the next hand starts when everyone taps Sẵn sàng (this is only the fallback)
     const SWAP_MS = 15000; // a seat-change offer stays open this long
-    const PAY = { eat: 1, chot: 4, place: [0, 1, 2, 3], mom: 4, u: 5 }; // nhì 1, ba 2, bét 3 (to the winner); móm 4; Ù 5 from each
+    const PAY = { eat: 0, chot: 4, place: [0, 1, 2, 3], mom: 4, u: 5 }; // nhì 1, ba 2, bét 3 (to the winner); móm 4; Ù 5 from each
     const FINAL = 4; // throws per player
     const rnd = n => Math.floor(Math.random() * n);
     function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -115,6 +115,28 @@
     }
     const done = p => !!p.laid;
 
+
+    /* The score after every hand (for the final chart), who pays whom at the end, and ending the game whenever the
+       table wants (between hands). hands = 0: no fixed number of hands, the table ends it. */
+    function snapshot(s, t) { (t.history = t.history || []).push({ hand: t.handNo, chips: Object.fromEntries(s.players.map(p => [p.name, p.chips])) }); }
+    function whoPaysWhom(players) {
+      const pos = players.filter(p => p.chips > 0).map(p => ({ name: p.name, left: p.chips })).sort((a, b) => b.left - a.left);
+      const neg = players.filter(p => p.chips < 0).map(p => ({ name: p.name, left: -p.chips })).sort((a, b) => b.left - a.left);
+      const out = [];
+      for (const d of neg) for (const c of pos) {
+        if (!d.left) break; if (!c.left) continue;
+        const a = Math.min(d.left, c.left); d.left -= a; c.left -= a; out.push({ from: d.name, to: c.name, amount: a });
+      }
+      return out;
+    }
+    const hostOf = s => (s.host && s.claims && s.claims[s.host] ? s.host : (E.seatOrder(s)[0] || null));
+    function endGame(s, p, t) {
+      if (!t.nextAt) return 'Chỉ kết thúc được giữa hai ván';
+      if (p.name !== hostOf(s) && s.players.some(q => q.name === hostOf(s))) return 'Chỉ chủ phòng (' + hostOf(s) + ') kết thúc được';
+      finish(s);
+      return null;
+    }
+
     /* ---------- a game = several hands ---------- */
     function start(s) {
       if (s.phase === 'play') return 'Game already running';
@@ -124,7 +146,7 @@
       s.game = (s.game || 0) + 1;
       s.phase = 'play'; s.winner = null; s.awards = null; s.log = []; s.events = []; s.stats = {};
       s.players = names.map(n => ({ name: n, chips: 0, alive: true, place: null, hand: [], discards: [], eaten: [], laid: null, net: 0 }));
-      s.tl = { handNo: 0, first: rnd(names.length), deck: [], turn: -1, step: 'discard', last: null, deadline: null, nextAt: null, result: null };
+      s.tl = { history: [{ hand: 0, chips: Object.fromEntries(names.map(n => [n, 0])) }], handNo: 0, first: rnd(names.length), deck: [], turn: -1, step: 'discard', last: null, deadline: null, nextAt: null, result: null };
       log(s, '🀄 New game of Tá Lả! ' + names.length + ' players, ' + opts(s).hands + ' hands');
       deal(s, Date.now());
       return null;
@@ -168,6 +190,7 @@
       const t = s.tl, p = byName(s, name);
       if (!p) return 'Bạn đang xem ván này';
       if (msg.type === 'ready') return ready(s, p, now);
+      if (msg.type === 'endgame') return endGame(s, p, t);
       if (msg.type === 'swapask') return swapAsk(s, p, now);
       if (msg.type === 'swaptake') return swapTake(s, p, now);
       if (t.nextAt) return 'Ván đã xong, chờ ván sau';
@@ -192,9 +215,9 @@
           const chot = !!from.laid; // thrown after laying down: their last card, ăn chốt, paid on the spot
           pile.discards = pile.discards.filter(c => c !== L.card);
           p.hand = sortHand(p.hand.concat(L.card)); p.eaten.push(L.card); p.newCard = L.card; p.ateFrom = from.name;
-          const pay = chot ? PAY.chot : PAY.eat;
-          part(from, 'biAn', -pay); part(p, 'an', pay);
-          log(s, '🍽️ ' + name + ' ăn ' + lbl(L.card) + ' của ' + from.name + (chot ? ' — ăn chốt! ' : ' ') + '(+' + pay + ')');
+          const pay = chot ? PAY.chot : 0; // an ordinary eat costs nothing; eating a card thrown after laying down (ăn chốt) is paid at once
+          if (pay) { part(from, 'biAn', -pay); part(p, 'an', pay); }
+          log(s, '🍽️ ' + name + ' ăn ' + lbl(L.card) + ' của ' + from.name + (chot ? ' — ăn chốt! ' : ' ') + (pay ? '(+' + pay + ')' : ''));
           ev(s, { type: 'eat', by: name, from: from.name, card: L.card, pay, chot });
           // chuyển bài: one card moves, from the player who carries this eat's extra throw to the pile it was eaten from
           const n = s.players.length, carrier = s.players[(t.first + t.eats) % n]; t.eats++;
@@ -337,13 +360,14 @@
       if (!t.result.u) s.players.forEach(p => { const r = rows.find(x => x.name === p.name); p.lastRun = r && r.place === n ? (p.lastRun || 0) + 1 : 0; });
       t.deadline = null; t.turn = -1; t.step = null;
       t.nextAt = now + NEXT_MS;
-      if (t.handNo >= opts(s).hands) t.final = true;
+      snapshot(s, t);
+      if (opts(s).hands && t.handNo >= opts(s).hands) t.final = true;
       return null;
     }
     function finish(s) {
       const ranked = s.players.slice().sort((a, b) => b.chips - a.chips);
       ranked.forEach((p, i) => { p.place = i + 1; });
-      s.phase = 'over'; s.winner = ranked[0].name;
+      s.phase = 'over'; s.winner = ranked[0].name; s.tl.settle = whoPaysWhom(s.players);
       log(s, '👑 ' + s.winner + ' wins the game with ' + ranked[0].chips + ' chips');
       ev(s, { type: 'gameover', winner: s.winner });
       s.tl.nextAt = null;
@@ -428,7 +452,7 @@
         result: res ? { u: res.u || null, den: res.den || null, rows: res.rows.map(r => Object.assign({}, r, { total: (byName(s, r.name) || {}).chips, melds: r.melds.map(m => sortHand(m)) })) } : null,
         hand: me ? sortHand(me.hand) : [], eaten: me ? me.eaten.slice() : [], newCard: me ? me.newCard : null, ready: t.ready || [],
         lay: mineLay ? { melds: mineLay.melds.map(m => sortHand(m)), left: sortHand(mineLay.left), pts: mineLay.pts } : null,
-        options, inGame: !!me, log: s.log.slice(-30), events: s.events.slice(), winner: s.winner, awards: s.awards || null, notices: []
+        options, inGame: !!me, history: t.history || [], settle: t.settle || null, canEnd: !!(me && t.nextAt && (me.name === hostOf(s) || !s.players.some(q => q.name === hostOf(s)))), handsMax: o.hands, log: s.log.slice(-30), events: s.events.slice(), winner: s.winner, awards: s.awards || null, notices: []
       };
     }
 

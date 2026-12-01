@@ -73,7 +73,7 @@ export class Room extends DurableObject {
       v.away = Object.keys(this.S.away || {}); v.tvs = tvs;
       if (this.S.phase !== 'lobby' && !on.includes(v.host)) v.host = this.hostName(on);
       v.turnIdle = this.idleFor(t, on);
-      v.lobbyIn = this.S.phase === 'over' && this.S.overAt && !this.S.startAt ? Math.max(0, this.S.overAt + LOBBY_MS - t) : null;
+      v.lobbyIn = this.S.phase === 'over' && this.S.overAt && !this.S.startAt && !this.pauses() ? Math.max(0, this.S.overAt + LOBBY_MS - t) : null;
       v.startIn = this.S.startAt ? Math.max(0, this.S.startAt - t) : null;
       // after a game: the waiting room as it will look, for phones that tapped "Back to waiting room" before the clock ran out
       if (this.S.phase === 'over') { const L = Object.assign({}, this.S, { phase: 'lobby', players: [], winner: null, awards: null }); v.lobbyView = G.view(L, name, t); }
@@ -81,6 +81,8 @@ export class Room extends DurableObject {
     }
   }
 
+  // Tá Lả and Sâm end on a final screen (scores, chart, who pays whom) that stays until people leave it
+  pauses() { const g = G.id(this.S); return g === 'tala' || g === 'sam'; }
   // From the waiting room a game starts at once; while the room is still on the result screen it starts after a countdown
   startGame(now) {
     const S = this.S;
@@ -167,7 +169,7 @@ export class Room extends DurableObject {
   // or — when the room is empty — the clean-up time.
   async schedule(skip) {
     const S = this.S;
-    const due = [S.pending && S.pending.deadline, S.prompt && S.prompt.deadline, S.phase === 'over' && S.overAt && !S.startAt && S.overAt + LOBBY_MS, S.startAt].filter(Boolean).concat(G.due(S), this.awayDue());
+    const due = [S.pending && S.pending.deadline, S.prompt && S.prompt.deadline, S.phase === 'over' && S.overAt && !S.startAt && !this.pauses() && S.overAt + LOBBY_MS, S.startAt].filter(Boolean).concat(G.due(S), this.awayDue());
     if (due.length) await this.ctx.storage.setAlarm(Math.min(...due) + 20);
     else if (!this.sockets(skip).length) await this.ctx.storage.setAlarm(Date.now() + IDLE_WIPE_MS);
   }
@@ -178,7 +180,7 @@ export class Room extends DurableObject {
     const now = Date.now();
     let changed = G.tick(S, now);
     if (S.startAt && now >= S.startAt) { S.startAt = null; G.start(S); changed = true; }
-    else if (S.phase === 'over' && S.overAt && now >= S.overAt + LOBBY_MS) { G.again(S); changed = true; }
+    else if (S.phase === 'over' && S.overAt && !this.pauses() && now >= S.overAt + LOBBY_MS) { G.again(S); changed = true; }
     this.track(now);
     if (this.botStep(now)) changed = true;
     if (changed) { await this.save(); this.broadcast(); }
@@ -304,6 +306,8 @@ export default {
       try { body = JSON.parse(await request.text()) || {}; } catch (e) { return json({ error: 'Bad JSON' }, 400); }
       if (!KEY_RE.test(String(body.key || ''))) return json({ error: 'Bad key' }, 400);
       if (url.pathname === '/api/me') return json(await club.me(body.key, body.name ? E.cleanName(body.name) : null));
+      if (url.pathname === '/api/swish') return json({ ok: await club.setSwish(E.cleanName(body.name), body.number) });
+      if (url.pathname === '/api/swish-get') return json(await club.getSwish(Array.isArray(body.names) ? body.names.map(n => E.cleanName(n)) : []));
       if (url.pathname === '/api/rename') return json({ ok: await club.rename(body.key, E.cleanName(body.name) || '?') });
       return json({ error: 'Not found' }, 404);
     }
