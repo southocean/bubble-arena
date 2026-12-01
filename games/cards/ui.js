@@ -14,12 +14,12 @@
   const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '±') + fmt(Math.abs(n));
   const lab = c => (c[0] === 'T' ? '10' : c[0]) + { s: '♠', h: '♥', d: '♦', c: '♣' }[c[1]];
   const PLACE = ['Nhất', 'Nhì', 'Ba', 'Bét', 'Bét'];
-  function splash(kind, title, sub, tv, size, img) { PK().splash(kind, { title, sub, tv, size: size || 'big', img: img ? 'art/' + img + '.webp?v=2' : null }); }
+  function splash(kind, title, sub, tv, size, img) { PK().splash(kind, { title, sub, tv, size: size || 'big', img: img ? 'art/' + img + '.webp?v=3' : null }); }
   // a painted sticker pops up by a seat (móm, gửi, báo 1, cóng)
   function stickerAt(name, img, delay) {
     setTimeout(() => {
       const r = spotOf(name); if (!r) return;
-      const d = document.createElement('div'); d.className = 'ct-sticker'; d.innerHTML = '<img src="art/' + img + '.webp?v=2" alt="">';
+      const d = document.createElement('div'); d.className = 'ct-sticker'; d.innerHTML = '<img src="art/' + img + '.webp?v=3" alt="">';
       d.style.left = (r.left + r.width / 2) + 'px'; d.style.top = (r.top + r.height / 2) + 'px';
       document.body.appendChild(d); setTimeout(() => d.remove(), 2200);
     }, delay || 0);

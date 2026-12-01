@@ -59,6 +59,7 @@
       P('Linh').hand = ['nope', 'skip', 'chagio', 'favor', 'defuse', 'future', 'pho'].map(C); P('Erik').hand = ['nope', 'skip', 'pho', 'banhmi', 'favor', 'future', 'shuffle', 'chagio'].map(C); S.deck = S.deck.filter(c => c.t !== 'bomb').slice(0, 9).concat([C('bomb')]); S.log = ['🧨 New game! 4 players', 'Nam goes first.']; },
     boomme: () => { game(); P('Nam').hand = ['skip', 'pho', 'banhmi', 'favor', 'nope'].map(C); S.deck.unshift(C('bomb')); },
     boomlive: () => { game(); S.turn = 3; P('Linh').hand = ['skip', 'pho', 'banhmi', 'favor'].map(C); S.deck.unshift(C('bomb')); },
+    charmhand: () => { game({ bua: true }); P('Nam').hand = ['charm', 'defuse', 'nope', 'skip', 'superskip', 'future5', 'trasua', 'favor'].map(C); },
     zoomfood: () => { game(); P('Nam').hand = ['defuse', 'nope', 'skip', 'shuffle', 'future', 'trasua', 'favor', 'attack'].map(C); },
     combo: () => { game(); P('Nam').hand = ['defuse', 'nope', 'skip', 'trasua', 'trasua', 'trasua', 'pho', 'favor'].map(C); },
     combowild: () => { game({ }); S.expansion = true; P('Nam').hand = ['defuse', 'skip', 'trasua', 'nuocmam', 'pho', 'pho', 'favor', 'attack'].map(C); },

@@ -75,7 +75,7 @@
     '🙈': 'blind', '👁️': 'eye', '👁': 'eye', '🔄': 'uturn', '🎲': 'dice', '🫳': 'snatch', '🤫': 'shh', '🏠': 'roof', '♻️': 'recycle', '🗑️': 'trash',
     '🧿': 'charm', '⏳': 'hourglass', '🪑': 'chair', '📚': 'books', '✅': 'check', '📵': 'offline', '👻': 'ghost', '🔥': 'fire', '💀': 'skull', '😂': 'laugh' };
   const EMO_RE = new RegExp(Object.keys(EMO).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
-  const sym = n => '<img class="sym" src="art/emoji/' + n + '.webp?v=3" alt="" draggable="false">';
+  const sym = n => '<img class="sym" src="art/emoji/' + n + '.webp?v=4" alt="" draggable="false">';
   // Only text between tags is touched, never attributes.
   const paint = html => html.split(/(<[^>]*>)/).map(part => part.charAt(0) === '<' ? part : part.replace(EMO_RE, m => sym(EMO[m]))).join('');
 
@@ -98,7 +98,7 @@
       const tt = tray && tray.getBoundingClientRect().top;
       if (tray && tt > innerHeight * 0.35) el.style.bottom = Math.round(innerHeight - tt + 4) + 'px';
     }
-    el.innerHTML = '<span class="rf-sway"><img src="art/emoji/' + m.e + '.webp?v=3" alt="">' + (big ? '<span class="rf-n">' + esc(m.name) + '</span>' : '') + '</span>';
+    el.innerHTML = '<span class="rf-sway"><img src="art/emoji/' + m.e + '.webp?v=4" alt="">' + (big ? '<span class="rf-n">' + esc(m.name) + '</span>' : '') + '</span>';
     document.body.appendChild(el);
     setTimeout(() => el.remove(), big ? 3000 : 2200);
   }
@@ -106,8 +106,8 @@
   /* Explosion: a burst hits the player's avatar and it turns into a ghost. Big (full screen) on the TV and on the phone of
      whoever blew up; small (a card under the header) on everyone else's phone — enough to see who is out. */
   function boomStage(name, mega) {
-    return '<div class="bf-stage"><span class="bf-av">' + av(name, 'xl') + '</span><img class="bf-ghost" src="art/emoji/ghost.webp?v=3" alt="">' +
-      '<img class="bf-burst" src="art/emoji/' + (mega ? 'fireworks' : 'boom') + '.webp?v=3" alt=""></div>';
+    return '<div class="bf-stage"><span class="bf-av">' + av(name, 'xl') + '</span><img class="bf-ghost" src="art/emoji/ghost.webp?v=4" alt="">' +
+      '<img class="bf-burst" src="art/emoji/' + (mega ? 'fireworks' : 'boom') + '.webp?v=4" alt=""></div>';
   }
   function boomFX(name, opts) {
     opts = opts || {};
@@ -1408,8 +1408,8 @@
         '<span class="pill ' + (view.stale ? 'bad' : 'ok') + '">' + (me ? av(me, 'sm') + esc(me) : 'Spectator') + ' · ' + code + (view.stale ? ' · offline' : '') + '</span></span></header>' +
         '';
       h += view.phase === 'lobby' ? phLobby() : modOf(view) ? modOf(view).phone(view, pkCtx()) : phGame();
-      if (me) h += '<button class="react-fab' + (reactOpen ? ' on' : '') + '" data-act="react-open" title="React"><img src="art/emoji/laugh.webp?v=3" alt=""></button>' +
-        (reactOpen ? '<div class="react-tray">' + Object.keys(REACT).map(k => '<button data-act="react" data-e="' + k + '"><img src="art/emoji/' + k + '.webp?v=3" alt=""></button>').join('') + '</div>' : '');
+      if (me) h += '<button class="react-fab' + (reactOpen ? ' on' : '') + '" data-act="react-open" title="React"><img src="art/emoji/laugh.webp?v=4" alt=""></button>' +
+        (reactOpen ? '<div class="react-tray">' + Object.keys(REACT).map(k => '<button data-act="react" data-e="' + k + '"><img src="art/emoji/' + k + '.webp?v=4" alt=""></button>').join('') + '</div>' : '');
       h += (view.phase === 'lobby' ? startCountdown(view, receivedAt) : '') + '</div>'; // on the result screen the back button counts down instead
       h = paint(h);
       const inp = document.getElementById('newname'), typed = inp ? inp.value : null, focused = inp && document.activeElement === inp;

@@ -17,16 +17,22 @@ SHEETS = [
     ('emoji-exclusive.png', 4, 3, ['x-dance', 'x-trasua', 'x-banhmi', 'x-durian', 'x-pho', 'x-dragon', 'x-lion', 'x-cat', 'x-smirk', 'x-ghostcash', 'x-lantern', 'x-confetti']),
 ]
 from cut_icons import cutout, fit, parts
+from keycut import keycut, defringe, drop_light_specks, drop_patches
+TAN = lambda c: c[0] >= 225 and 185 <= c[1] <= 232 and c[2] >= 118  # boom's puff fill; the star's yellow has b < 118 or g > 232
 
+# per-sticker touch-ups (2026-12-01 review): boom had cream clinging to its cloud lines, snatch a cream gap between
+# finger and card. Only these two: the generic passes would also eat white subjects (ghost, skull) elsewhere.
+KEYED = set()  # stickers cut by an exact key of the flat cream instead (none yet: white subjects like the ghost don't survive it)
+TOUCH = {'boom': lambda im: defringe(drop_patches(drop_light_specks(im, D=45, max_px=600), TAN, max_px=3000)), 'snatch': drop_light_specks}
 PAD = 0.22  # stickers sometimes cross their grid cell (the ghost's hat does), so cut from a padded window
 
 
-def cut_cell(im, box):
+def cut_cell(im, box, name=''):
     """Cut the sticker whose shapes are centred in this cell, from a window padded around it."""
     x0, y0, x1, y1 = box
     px, py = (x1 - x0) * PAD, (y1 - y0) * PAD
     win = (max(0, round(x0 - px)), max(0, round(y0 - py)), min(im.width, round(x1 + px)), min(im.height, round(y1 + py)))
-    out = cutout(im.crop(win), 'sticker', keep_effects=True)
+    out = keycut(im.crop(win), D=70, band=60, drop_edge=False) if name in KEYED else cutout(im.crop(win), 'sticker', keep_effects=True)
     alpha = out.getchannel('A')
     a = alpha.load()
     w, h = out.size
@@ -52,5 +58,6 @@ for sheet, cols, rows, names in SHEETS:
     for i, name in enumerate(names):
         c, r = i % cols, i // cols
         box = (round(c * cw), round(r * ch), round((c + 1) * cw), round((r + 1) * ch))
-        fit(cut_cell(im, box), 160, 0.03).save(os.path.join(OUT, name + '.webp'), quality=86)
+        cut = cut_cell(im, box, name)
+        fit(TOUCH[name](cut) if name in TOUCH else cut, 160, 0.03).save(os.path.join(OUT, name + '.webp'), quality=86)
     print('ok', sheet)

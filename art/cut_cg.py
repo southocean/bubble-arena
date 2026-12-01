@@ -4,6 +4,7 @@ import os, sys
 from PIL import Image
 sys.path.insert(0, os.path.dirname(__file__))
 from cut_icons import cutout, fit
+from keycut import keycut  # exact key of the flat cream: keeps faces, dust puffs and glows
 
 SHEETS = {
     'art/tala/tala1.png': ['mat', 'u', 'mom', 'chot', 'gui', 'cover'],
@@ -13,9 +14,10 @@ SHEETS = {
 }
 SQUARE = {'mat', 'cover'}
 # stickers with cream trapped inside the outline (cell pixels): only compact pockets (filling at least min_fill of their box)
-# lying between min_y and max_y and smaller than max_area go — on +4 that is exactly the gaps between the sticks under the
+# lying between min_y and max_y, between min_area and max_area go (the green card's white bottom border has two
+# thin cream strips under 100 px: they stay) — on +4 that is exactly the gaps between the sticks under the
 # cards; the cards' thin white borders (rings, fill < .3), the ovals (big) and the eyes/teeth (lower down) stay
-POCKETS = {'plus4': {'max_area': 2500, 'min_y': 140, 'max_y': 260, 'min_fill': 0.4}}
+POCKETS = {'plus4': {'min_area': 300, 'max_area': 2500, 'min_y': 140, 'max_y': 260, 'min_fill': 0.4}}
 
 
 def ready_alpha(cell):
@@ -83,5 +85,6 @@ for src, names in SHEETS.items():
         elif ready_alpha(cell) is not None:  # a transparent or magenta sheet: just trim and fit
             fit(ready_alpha(cell), 420).save(os.path.join(out, name + '.webp'), 'WEBP', quality=88)
         else:
-            fit(clear_enclosed(cutout(cell, name, keep_effects=True), **POCKETS[name]) if name in POCKETS else cutout(cell, name, keep_effects=True), 420).save(os.path.join(out, name + '.webp'), 'WEBP', quality=88)
+            cut = keycut(cell, D=70, band=60)
+            fit(clear_enclosed(cut, **POCKETS[name]) if name in POCKETS else cut, 420).save(os.path.join(out, name + '.webp'), 'WEBP', quality=88)
         print('ok', out, name)
