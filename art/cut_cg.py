@@ -12,12 +12,13 @@ SHEETS = {
     'art/uno/un1.png': ['cover', 'uno', 'caught', 'plus4', 'skipped', 'reverse'],
 }
 SQUARE = {'mat', 'cover'}
-# stickers with cream trapped inside the outline: clear pockets smaller than max_area whose top is above max_y (cell pixels),
-# so the gaps between the +4 cards and the cushion go, but the card ovals, eyes and teeth stay
-POCKETS = {'plus4': {'max_area': 2500, 'max_y': 260}}
+# stickers with cream trapped inside the outline (cell pixels): only compact pockets (filling at least min_fill of their box)
+# lying between min_y and max_y and smaller than max_area go — on +4 that is exactly the gaps between the sticks under the
+# cards; the cards' thin white borders (rings, fill < .3), the ovals (big) and the eyes/teeth (lower down) stay
+POCKETS = {'plus4': {'max_area': 2500, 'min_y': 140, 'max_y': 260, 'min_fill': 0.4}}
 
 
-def clear_enclosed(img, min_area=60, max_area=10 ** 9, max_y=10 ** 9):
+def clear_enclosed(img, min_area=60, max_area=10 ** 9, min_y=0, max_y=10 ** 9, min_fill=0):
     """Cream pockets the edge flood never reaches (e.g. between the +4 cards and the cushion): any connected patch of the
     sheet's cream (#FFF8E7, tight match, so white card ovals stay) bigger than min_area goes transparent."""
     from collections import deque
@@ -37,7 +38,9 @@ def clear_enclosed(img, min_area=60, max_area=10 ** 9, max_y=10 ** 9):
                     if 0 <= nx < w and 0 <= ny < h and not seen[ny * w + nx]:
                         rr, gg, bb, aa = px[nx, ny]
                         if aa and cream(rr, gg, bb): seen[ny * w + nx] = 1; q.append((nx, ny))
-            if min_area <= len(comp) <= max_area and min(p[1] for p in comp) <= max_y:
+            xs = [p[0] for p in comp]; ys = [p[1] for p in comp]
+            fill = len(comp) / ((max(xs) - min(xs) + 1) * (max(ys) - min(ys) + 1))
+            if min_area <= len(comp) <= max_area and min(ys) >= min_y and max(ys) <= max_y and fill >= min_fill:
                 for x, y in comp: px[x, y] = (0, 0, 0, 0)
     return img  # kept as a rectangle (texture / scene), not cut out
 
