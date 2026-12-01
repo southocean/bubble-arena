@@ -64,8 +64,11 @@
   const TAKES = { call: 7, catch: 3 }, lastTake = {};
   let preloaded = false;
   function preloadVoice() { const A = K(); if (preloaded || !A.preloadClip) return; preloaded = true; Object.keys(TAKES).forEach(k => { for (let i = 1; i <= TAKES[k]; i++) A.preloadClip('sounds/uno/' + k + '-' + i + '.mp3?v=1'); }); }
+  let voiceAt = 0;
   function voice(kind) {
-    const A = K(); if (!A.clip) return say(kind === 'catch' ? 'Unô! Caught you!' : 'Unô!', 1.2);
+    const A = K(), now = Date.now();
+    if (now - voiceAt < 1200) return; // one voice at a time: two shouts on top of each other sound creepy
+    voiceAt = now; if (!A.clip) return say(kind === 'catch' ? 'Unô! Caught you!' : 'Unô!', 1.2);
     let i; do { i = 1 + Math.floor(Math.random() * TAKES[kind]); } while (TAKES[kind] > 1 && i === lastTake[kind]);
     lastTake[kind] = i; A.clip('sounds/uno/' + kind + '-' + i + '.mp3?v=1', kind === 'catch' ? 1 : 0.9);
   }
@@ -227,8 +230,12 @@
       else if (e.type === 'stack') { A.sfx('snap', 0.9); A.sfx('thump', 0.8); CT.floatAt(e.by, 'Stack +' + e.n, 'note' + (e.n >= 6 ? ' huge' : '')); CT.shake(e.n >= 6 ? 2 : 1, false); }
       else if (e.type === 'keep') { CT.floatAt(e.who, 'Keeps it', 'note'); }
       // Unô! happens often: moderate juice (voice, the word over their seat, a nudge), no splash. Catching is the big one.
+      else if (e.type === 'uno' && e.late) { // pressed for the same Unô! but someone was quicker: a small moment, no voice
+        CT.floatAt(e.by, 'Unô!', 'up late', 120); A.sfx('blip', 0.5);
+        if (e.by === me) K().toast(e.kind === 'catch' ? (e.target === me ? CT.esc(e.winner) + ' caught you first' : CT.esc(e.winner) + ' caught ' + CT.esc(e.target) + ' first') : CT.esc(e.target) + ' called it in time');
+      }
       else if (e.type === 'uno' && e.ok) { voice('call'); A.sfx('shout', 0.35); CT.floatAt(e.by, 'UNÔ!', 'up big unocall'); CT.stickerAt(e.by, 'uno/uno', 100); CT.shake(1, false); if (e.by === me && ctx && ctx.buzz) ctx.buzz([40]); }
-      else if (e.type === 'uno') { say('Unô?', 0.9); A.sfx('nope', 0.8); CT.splash('bust', 'False Unô!', you(v, e.by) + ' had ' + e.cards + ' cards · +2', tvMode, 'mid'); CT.shake(1, e.by === me); }
+      else if (e.type === 'uno') { A.sfx('nope', 0.8); CT.splash('bust', 'False Unô!', you(v, e.by) + ' had ' + e.cards + ' cards · +2', tvMode, 'mid'); CT.shake(1, e.by === me); }
       else if (e.type === 'catch') { voice('catch'); A.sfx('nope', 0.8); CT.splash('bust', 'Caught!', you(v, e.by) + ' caught ' + you(v, e.who) + ' · +' + e.n, tvMode, 'big', 'uno/caught'); CT.shake(3, e.who === me); if (e.who === me && ctx && ctx.buzz) ctx.buzz([200, 80, 200]); }
       else if (e.type === 'reshuffle') { // the pile under the top card is scooped up and shuffled into a new deck
         for (let i = 0; i < 7; i++) CT.fly('pile', 'deck', back(), 'un-fly', i * 70);

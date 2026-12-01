@@ -22,7 +22,7 @@ function room(n) {
 function set(s, hands, topCard, turn) {
   const t = s.un;
   s.players.forEach((p, i) => { p.hand = U.sortHand(hands[i]); p.chips = 0; p.net = 0; });
-  t.pile = [topCard]; t.color = U.colorOf(topCard); t.turn = turn || 0; t.dir = 1; t.drew = null; t.pending = 0; t.unoOpen = null; t.said = []; t.owe = {}; t.oweAt = null;
+  t.pile = [topCard]; t.color = U.colorOf(topCard); t.turn = turn || 0; t.dir = 1; t.drew = null; t.pending = 0; t.unoOpen = null; t.said = []; t.owe = {}; t.oweAt = null; t.race = null;
   t.deck = U.newDeck().filter(c => hands.every(h => h.indexOf(c) < 0) && c !== topCard);
 }
 
@@ -126,6 +126,26 @@ const drawOwed = (s, n, now) => { let k = 0; while ((s.un.owe[n] || 0) > 0) { as
   assert.ifError(U.act(s, 'C', { type: 'uno' }, now));
   assert.strictEqual(s.un.owe.A, 2, 'caught with Unô!'); assert.strictEqual(s.un.owe.C, undefined, 'no false call for C');
   drawOwed(s, 'A', now);
+  // races: only the first Unô! wins; the others pressed for the same moment, so they are late, never a false call
+  const lastEv = () => s.events[s.events.length - 1];
+  set(s, [['r1a', 'r2a'], ['g1a', 'g5a'], ['y1a', 'y5a']], 'r9a'); s.un.race = null;
+  assert.ifError(U.act(s, 'A', { type: 'play', card: 'r1a' }, now));          // A on one card, not called
+  assert.ifError(U.act(s, 'B', { type: 'uno' }, now));                         // B catches first
+  assert.strictEqual(s.un.owe.A, 2);
+  assert.ifError(U.act(s, 'C', { type: 'uno' }, now + 300));                   // C a moment later: late catch
+  assert.ok(lastEv().late && lastEv().winner === 'B'); assert.strictEqual(s.un.owe.C, undefined, 'late catch is no false call');
+  assert.ifError(U.act(s, 'A', { type: 'uno' }, now + 400));                   // A tries to call after being caught
+  assert.ok(lastEv().late); assert.strictEqual(s.un.owe.A, 2, 'no extra penalty, no call');
+  assert.ifError(U.act(s, 'C', { type: 'uno' }, now + 500));                   // pressing again changes nothing
+  drawOwed(s, 'A', now);
+  set(s, [['r1a', 'r2a'], ['g1a', 'g5a'], ['y1a', 'y5a']], 'r9a'); s.un.race = null;
+  assert.ifError(U.act(s, 'A', { type: 'play', card: 'r1a' }, now));
+  assert.ifError(U.act(s, 'A', { type: 'uno' }, now));                         // A calls first
+  assert.ifError(U.act(s, 'B', { type: 'uno' }, now + 200));                   // B's catch arrives late
+  assert.ok(lastEv().late && lastEv().kind === 'call'); assert.strictEqual(s.un.owe.B, undefined);
+  assert.ifError(U.act(s, 'B', { type: 'uno' }, now + 4000));                  // long after: a real false call again
+  assert.strictEqual(s.un.owe.B, 2);
+  drawOwed(s, 'B', now + 4000);
   // a clock draws owed cards nobody draws
   set(s, [['r1a', 'r2a'], ['g1a', 'g5a'], ['y1a', 'y5a']], 'r9a');
   assert.ifError(U.act(s, 'B', { type: 'uno' }, now));

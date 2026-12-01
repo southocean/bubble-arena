@@ -17,7 +17,8 @@
     const DEFAULTS = { hands: 0, turnSec: 20, stack: 0 };
     const NEXT_MS = 60000;
     const CATCH = 2, FALSE_UNO = 2;
-    const OWE_MS = 9000; // owed cards left undrawn after this long are drawn for you
+    const OWE_MS = 9000;
+    const RACE_MS = 2500; // Unô! presses this soon after a call or catch were racing for it: too late, but not a false call // owed cards left undrawn after this long are drawn for you
     const rnd = n => Math.floor(Math.random() * n);
     function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
     function newDeck() {
@@ -88,7 +89,7 @@
     }
     function deal(s, now) {
       const t = s.un, n = s.players.length;
-      t.handNo++; t.nextAt = null; t.result = null; t.ready = []; t.drew = null; t.pending = 0; t.unoOpen = null; t.said = []; t.dir = 1; t.owe = {}; t.oweAt = null;
+      t.handNo++; t.nextAt = null; t.result = null; t.ready = []; t.drew = null; t.pending = 0; t.unoOpen = null; t.said = []; t.dir = 1; t.owe = {}; t.oweAt = null; t.race = null;
       t.deck = newDeck(); t.pile = [];
       t.dealer = (t.dealer + 1) % n;
       s.players.forEach(p => { p.hand = []; p.net = 0; });
@@ -148,6 +149,16 @@
       if (t.nextAt) return 'Hand over, wait for the next one';
       // Unô calls and catches work out of turn
       if (msg.type === 'uno') { // one button, any time: your call, a catch, or a false call
+        // a race: somebody already won this Unô! (the call, or the catch) a moment ago. Everyone else who pressed for it
+        // was right too, just slower: no penalty, and they get their own little moment ("Unô!" over their seat)
+        const rc = t.race;
+        if (rc && now - rc.at < RACE_MS && name !== rc.winner && (name === rc.target || p.hand.length !== 1 || (t.owe[name] || 0) > 0)) {
+          if ((rc.late || []).indexOf(name) >= 0) return null;
+          (rc.late = rc.late || []).push(name);
+          ev(s, { type: 'uno', by: name, late: true, target: rc.target, winner: rc.winner, kind: rc.kind });
+          return null;
+        }
+        if ((t.owe[name] || 0) > 0 && p.hand.length === 1) return null; // caught already: the cards are on their way
         if (p.hand.length === 1 && t.said.indexOf(name) >= 0 && t.unoOpen && t.unoOpen !== name) msg = { type: 'catch' }; // already called: it can only be a catch
         else if (p.hand.length !== 1 && t.unoOpen && t.unoOpen !== name) msg = { type: 'catch' };
       }
@@ -155,6 +166,7 @@
         if (p.hand.length === 1) {
           if (t.said.indexOf(name) >= 0) return null;
           t.said.push(name); if (t.unoOpen === name) t.unoOpen = null;
+          t.race = { target: name, winner: name, kind: 'call', at: now };
           stat(s, name, 'uno'); log(s, '📣 ' + name + ': Unô!'); ev(s, { type: 'uno', by: name, ok: true });
           return null;
         }
@@ -165,6 +177,7 @@
       if (msg.type === 'catch') {
         if (!t.unoOpen || t.unoOpen === name) return 'Nobody to catch';
         const v = byName(s, t.unoOpen); t.unoOpen = null;
+        t.race = { target: v.name, winner: name, kind: 'catch', at: now };
         stat(s, name, 'caught');
         log(s, '🫵 ' + name + ' caught ' + v.name + ' (+' + CATCH + ')'); ev(s, { type: 'catch', by: name, who: v.name, n: CATCH });
         owe(s, v.name, CATCH, 'catch', name, now);
@@ -211,7 +224,7 @@
       log(s, name + ' plays ' + lab(c) + (isWild(c) ? ' → ' + CNAME[t.color] : ''));
       ev(s, { type: 'play', by: name, card: c, color: t.color, left: p.hand.length });
       if (p.hand.length === 1) {
-        if (msg.uno) { t.said.push(name); log(s, '📣 ' + name + ': Unô!'); ev(s, { type: 'uno', by: name, ok: true }); stat(s, name, 'uno'); } // bots call as they play
+        if (msg.uno) { t.said.push(name); t.race = { target: name, winner: name, kind: 'call', at: now }; log(s, '📣 ' + name + ': Unô!'); ev(s, { type: 'uno', by: name, ok: true }); stat(s, name, 'uno'); } // bots call as they play
         else t.unoOpen = name;
       }
       t.said = t.said.filter(x => x !== name || p.hand.length === 1);

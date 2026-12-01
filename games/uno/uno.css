@@ -111,3 +111,4 @@
 .pk-btns .un-owe { grid-column: span 2; }
 .pk-btns.un-wait { grid-template-columns: 2fr 1fr; }
 .btn.un-unobtn:disabled { opacity: .7; }
+.ct-float.late { color: #ffd23f; opacity: .7; font-size: 20px; } /* pressed Unô! for the same moment, just slower */
