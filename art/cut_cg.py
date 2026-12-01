@@ -18,6 +18,26 @@ SQUARE = {'mat', 'cover'}
 POCKETS = {'plus4': {'max_area': 2500, 'min_y': 140, 'max_y': 260, 'min_fill': 0.4}}
 
 
+def ready_alpha(cell):
+    """Sheets made the new way need no guessing: a real transparent PNG is used as is, a solid magenta (#FF00FF) background
+    is keyed out exactly (soft edges kept). Returns None for the old cream sheets, which go through cutout()."""
+    if cell.mode == 'RGBA' and cell.getchannel('A').getextrema()[0] < 250:
+        return cell
+    rgb = cell.convert('RGB'); w, h = rgb.size; px = rgb.load()
+    corners = [px[2, 2], px[w - 3, 2], px[2, h - 3], px[w - 3, h - 3]]
+    if all(r > 200 and g < 70 and b > 200 for r, g, b in corners):
+        out = rgb.convert('RGBA'); op = out.load()
+        for y in range(h):
+            for x in range(w):
+                r, g, b = px[x, y]
+                m = min(r, b) - g  # how magenta: 255 on the key, ~0 on art
+                if m > 120:
+                    a = max(0, min(255, int((235 - m) * 255 / 115)))  # soft edge between key and art
+                    op[x, y] = (r if a else 0, g, b if a else 0, a)
+        return out
+    return None
+
+
 def clear_enclosed(img, min_area=60, max_area=10 ** 9, min_y=0, max_y=10 ** 9, min_fill=0):
     """Cream pockets the edge flood never reaches (e.g. between the +4 cards and the cushion): any connected patch of the
     sheet's cream (#FFF8E7, tight match, so white card ovals stay) bigger than min_area goes transparent."""
@@ -45,7 +65,8 @@ def clear_enclosed(img, min_area=60, max_area=10 ** 9, min_y=0, max_y=10 ** 9, m
     return img  # kept as a rectangle (texture / scene), not cut out
 
 for src, names in SHEETS.items():
-    sheet = Image.open(src).convert('RGB')
+    sheet = Image.open(src)
+    sheet = sheet.convert('RGBA') if sheet.mode in ('RGBA', 'LA', 'P') else sheet.convert('RGB')
     cw, ch = sheet.width // 3, sheet.height // 2
     out = os.path.dirname(src)
     for i, name in enumerate(names):
@@ -59,6 +80,8 @@ for src, names in SHEETS.items():
         elif name in SQUARE:
             bbox = cutout(cell).getbbox()
             cell.crop(bbox).resize((480, round(480 * (bbox[3] - bbox[1]) / (bbox[2] - bbox[0]))), Image.LANCZOS).save(os.path.join(out, name + '.webp'), 'WEBP', quality=86)
+        elif ready_alpha(cell) is not None:  # a transparent or magenta sheet: just trim and fit
+            fit(ready_alpha(cell), 420).save(os.path.join(out, name + '.webp'), 'WEBP', quality=88)
         else:
-            fit(clear_enclosed(cutout(cell, name), **POCKETS[name]) if name in POCKETS else cutout(cell, name), 420).save(os.path.join(out, name + '.webp'), 'WEBP', quality=88)
+            fit(clear_enclosed(cutout(cell, name, keep_effects=True), **POCKETS[name]) if name in POCKETS else cutout(cell, name, keep_effects=True), 420).save(os.path.join(out, name + '.webp'), 'WEBP', quality=88)
         print('ok', out, name)

@@ -26,7 +26,7 @@ def cut_cell(im, box):
     x0, y0, x1, y1 = box
     px, py = (x1 - x0) * PAD, (y1 - y0) * PAD
     win = (max(0, round(x0 - px)), max(0, round(y0 - py)), min(im.width, round(x1 + px)), min(im.height, round(y1 + py)))
-    out = cutout(im.crop(win), 'sticker')
+    out = cutout(im.crop(win), 'sticker', keep_effects=True)
     alpha = out.getchannel('A')
     a = alpha.load()
     w, h = out.size
@@ -37,8 +37,7 @@ def cut_cell(im, box):
         cx = sum(p[0] for p in part) / len(part); cy = sum(p[1] for p in part) / len(part)
         if ix0 <= cx < ix1 and iy0 <= cy < iy1:
             inside.append(part)
-    big = max((len(p) for p in inside), default=0)
-    keep = {p for part in inside if len(part) >= big * 0.03 for p in part}
+    keep = {p for part in inside if len(part) >= 12 for p in part}  # every effect centred in this cell, only specks go
     for y in range(h):
         for x in range(w):
             if (x, y) not in keep:

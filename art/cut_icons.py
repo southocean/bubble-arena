@@ -52,7 +52,7 @@ def parts(mask, w, h):
     return out
 
 
-def cutout(cell, name_hint=''):
+def cutout(cell, name_hint='', keep_effects=False):
     """Everything outside the icon's own outline goes: the cream sheet, its soft peach drop shadows, loose sparkle ticks.
     The outline (and every strong colour) is a wall; background is whatever light, washed-out area reaches the cell edge."""
     rgb = cell.convert('RGB')
@@ -78,9 +78,12 @@ def cutout(cell, name_hint=''):
     for _ in range(2):  # give the band the dilation added back to the background where it is paper
         bg |= {n for n in dilate(bg, w, h, N4) if n in paper}
     keep = set(allp) - bg
-    # drop small loose parts (sparkle ticks); menu and fullscreen are several big parts
+    # drop small loose parts (sparkle ticks) — for UI icons only. Stickers keep their effects (dust puffs, sparks,
+    # motion lines, sweat drops): every detached piece of 12 px or more stays, only specks go.
     ps = parts(keep, w, h)
-    if ps:
+    if ps and keep_effects:
+        keep = {p for part in ps if len(part) >= 12 for p in part}
+    elif ps:
         big = max(len(p) for p in ps)
         frac = 0.3 if name_hint in ('fullscreen', 'menu') else 0.03 if name_hint == 'sticker' else 0.06
         keep = {p for part in ps if len(part) >= big * frac for p in part}
