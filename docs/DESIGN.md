@@ -75,10 +75,25 @@ Colour has meaning, and the meaning stays fixed. Gold means you or a win; red me
 | Results | the result panel | A hand result first, then the overall ranking animating into place. Never one table mixing both scopes. |
 | Ready | ✓ badge on the player's seat | Never inside a panel that re-renders. |
 
+## 4b. Cards and tables
+
+- **One card face everywhere a card is small** (table piles, rules sheets, seats, logs): the rank and suit fill the card (`.pc.tc` / `.pc.xs`: rank ≈ 50% of the card width, suit ≈ 42%, a big suit bottom-right). Never a tiny index in an empty card. "10" gets a narrower setting so it never runs under the next card.
+- Examples in rules sheets sit **on their own row** as the same cards as on the table, never inline in a sentence.
+- Markers (the newest throw, an eatable card) are glows or outlines, never a `transform`, so nothing jumps when they come and go.
+- Table surfaces are painted swatches (`art/tables/`) **stretched** over the table, never tiled; a texture that tiles visibly is replaced, not patched.
+
+## 4c. Results
+
+- Two scopes, two screens: the hand first, then the overall ranking, which starts from the previous totals, pops each +/−, ticks the totals, then slides rows (inside the board) into the new order and reacts to rank changes.
+- Every result is a mood, not a coloured label: medals for places, confetti in the winner's row, a festival for Ù, rain for móm.
+- Results can always be tucked away to look at the table.
+- A game without a fixed length ends from the result screen (host, two taps) on a final screen: ranking, a chart of every score hand by hand, who pays whom (Swish, no amounts: the table decides what a point is worth).
+
 ## 5. Motion and feedback
 
 - **Every action is seen.** A card that moves in the game moves on screen, from where it was to where it goes (FLIP on `data-k`; new cards fly in from their owner's seat via `data-from`). Payments fly as coins. A draw flies a card back from the deck. Nobody should need a log.
 - **A move flies from the player who made it.** Cards slide from the actor's hand or seat, never from the receiver.
+- **Heavy faces don't animate.** When a painted card becomes a plain one (hand → table), fly a copy of the painted face and fade it out over the plain card; only `transform` and `opacity` animate.
 - **Animations play once.** Re-renders happen all the time (timers, other players' taps). Anything with an entrance animation must survive a re-render: compute how long ago it started and continue (`animation-delay: -elapsed`), or drop the animation once it has landed. Test this by forcing a re-render mid-animation.
 - **Never linear.** Use `cubic-bezier(.25,.9,.35,1)` for moves, a springy `cubic-bezier(.2,1.4,.5,1)` for pops, and `cubic-bezier(.3,1.6,.5,1)` for slaps. Durations are 0.2–0.3s for taps, 0.5–0.7s for card flights, 1–1.5s for celebrations.
 - **Celebrations are layered and escalate.** A normal win gets a splash and a sound. Ù or tới trắng adds confetti and a crown. A humiliation (móm, cóng) gets a grey rain cloud, a sad sound and its own splash. It's for fun, and it's part of the game.

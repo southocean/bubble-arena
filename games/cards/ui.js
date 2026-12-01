@@ -417,7 +417,7 @@
   function tlGuide() {
     return '<div class="pk-rules"><img class="rules-cover" src="art/tala/cover.webp?v=1" alt=""><p><b>Tá Lả · Phỏm.</b> Mỗi người 9 lá, người đi đầu 10 lá và đánh trước. Đến lượt: <b>ăn</b> lá người bên trái vừa đánh (chỉ khi lá đó tạo được phỏm với bài trên tay) hoặc <b>bốc</b>, rồi <b>đánh</b> một lá xuống chồng bài của mình.</p>' +
       '<p><b>Phỏm</b>: 3 lá trở lên cùng số, hoặc 3 lá liên tiếp cùng chất (A là 1, không có Q-K-A). Hai lá ăn không được nằm chung một phỏm.</p>' + exRow(['7s', '7h', '7d'], ['4h', '5h', '6h']) +
-      '<p><b>Chuyển bài</b>: lá đánh ra xếp theo vòng, lá thứ nhất trước mặt người đi đầu, lá thứ hai trước mặt người kế tiếp… Khi một lá bị ăn, bài được chuyển để chồng bài của mọi người không bao giờ chênh nhau quá một lá; người ăn được đánh thêm một lượt.</p>' +
+      '<p><b>Chuyển bài</b>: lá ai đánh thì nằm trước mặt người đó. Mỗi lần có người ăn, đúng một lá được chuyển sang chồng của người bị ăn (lá mới nhất của người phải đánh thêm lượt), để chồng bài của mọi người không bao giờ chênh nhau quá một lá.</p>' +
       '<p>Mỗi người đánh 4 lá. Đến lượt cuối của mình: <b>hạ</b> phỏm (chọn cách hạ, ví dụ 7-8-9 hay 8-9-10 từ 7-8-9-10), <b>gửi</b> lá lẻ vào phỏm đã hạ trên bàn, rồi đánh. Ít điểm nhất về nhất (A=1 … K=13). <b>Móm</b> (không có phỏm) về bét. <b>Ù</b>: cả bài đều là phỏm, thắng ngay.</p>' +
       '<p>Tiền: ăn bài thường không mất gì; bị <b>ăn chốt</b> (lá đánh sau khi đã hạ) trả 4 ngay lập tức. Nhì trả nhất 1, ba 2, bét 3, móm 4. Ù: mỗi người trả 5, hoặc người cho ăn lá ù <b>đền làng</b> trả hết.</p>' +
       '<p>Đã hạ mà có người ăn bài, bạn được đánh thêm một lượt (<b>tái</b>) và gửi thêm. Bét 3 ván liền thì được <b>xin đổi chỗ</b>: ai nhận trước thì đổi.</p></div>';
