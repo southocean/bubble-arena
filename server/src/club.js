@@ -13,7 +13,7 @@ export const TRACKS = [
   { id: 'wins', scope: 'club', icon: '🏆', name: 'Chiến Thắng', what: 'games won', val: t => t.all.wins, lv: [1, 5, 25] },
   { id: 'streak', scope: 'club', icon: '🔥', name: 'Chuỗi Thắng', what: 'wins in a row', val: t => t.all.bestStreak, lv: [2, 3, 5] },
   { id: 'nights', scope: 'club', icon: '🌙', name: 'Hội Bạn', what: 'nights played', val: t => t.all.nights, lv: [1, 5, 20] },
-  { id: 'allgames', scope: 'club', icon: '🎲', name: 'Đa Tài', what: 'different games played', val: t => t.all.kinds, lv: [2, 3, 4] },
+  { id: 'allgames', scope: 'club', icon: '🎲', name: 'Đa Tài', what: 'different games played', val: t => t.all.kinds, lv: [2, 4, 6] },
 
   { id: 'phao-wins', scope: 'phao', icon: '👑', name: 'Vua Pháo', what: 'Pháo Nổ wins', val: t => g(t, 'phao').wins, lv: [1, 3, 10] },
   { id: 'defuse', scope: 'phao', icon: '💦', name: 'Lính Cứu Hỏa', what: 'Pháo doused with a Xô Nước', val: t => g(t, 'phao').defused || 0, lv: [3, 10, 30] },
@@ -36,6 +36,18 @@ export const TRACKS = [
   { id: 'baosam', scope: 'sam', icon: '📣', name: 'Báo Sâm', what: 'Sâm made', val: t => g(t, 'sam').samWin || 0, lv: [1, 3, 5] },
   { id: 'chop', scope: 'sam', icon: '🪓', name: 'Chặt Heo', what: '2s cut with tứ quý', val: t => g(t, 'sam').chop || 0, lv: [1, 3, 10] },
   { id: 'cong', scope: 'sam', icon: '🧊', name: 'Cóng', what: 'hands cóng', val: t => g(t, 'sam').cong || 0, lv: [1, 5, 15] },
+
+  { id: 'tienlen-wins', scope: 'tienlen', icon: '🂡', name: 'Vua Tiến Lên', what: 'Tiến Lên games won', val: t => g(t, 'tienlen').wins, lv: [1, 3, 10] },
+  { id: 'tienlen-hands', scope: 'tienlen', icon: '🏃', name: 'Về Nhất', what: 'hands won', val: t => g(t, 'tienlen').handWins || 0, lv: [5, 20, 60] },
+  { id: 'tienlen-chop', scope: 'tienlen', icon: '🪓', name: 'Đồ Tể', what: 'chặt', val: t => g(t, 'tienlen').chop || 0, lv: [1, 5, 15] },
+  { id: 'tienlen-toi', scope: 'tienlen', icon: '✨', name: 'Tới Trắng', what: 'tới trắng', val: t => g(t, 'tienlen').toiTrang || 0, lv: [1, 2, 5] },
+  { id: 'tienlen-cong', scope: 'tienlen', icon: '🥶', name: 'Đóng Băng', what: 'hands cóng', val: t => g(t, 'tienlen').cong || 0, lv: [1, 5, 15] },
+
+  { id: 'uno-wins', scope: 'uno', icon: '🌈', name: 'Unô King', what: 'Unô games won', val: t => g(t, 'uno').wins, lv: [1, 3, 10] },
+  { id: 'uno-hands', scope: 'uno', icon: '🏁', name: 'Out First', what: 'hands won', val: t => g(t, 'uno').handWins || 0, lv: [5, 20, 60] },
+  { id: 'uno-call', scope: 'uno', icon: '📣', name: 'Unô!', what: 'Unô! calls', val: t => g(t, 'uno').uno || 0, lv: [5, 20, 60] },
+  { id: 'uno-catch', scope: 'uno', icon: '🫵', name: 'Gotcha', what: 'players caught', val: t => g(t, 'uno').caught || 0, lv: [1, 5, 15] },
+  { id: 'uno-plus4', scope: 'uno', icon: '💣', name: 'Draw Four', what: 'Wild +4s played', val: t => g(t, 'uno').plus4 || 0, lv: [5, 20, 60] },
 
   { id: 'poker-wins', scope: 'poker', icon: '🃏', name: 'Thần Bài', what: 'Poker games won', val: t => g(t, 'poker').wins, lv: [1, 3, 10] },
   { id: 'pots', scope: 'poker', icon: '💰', name: 'Ăn Pot', what: 'pots won', val: t => g(t, 'poker').pots || 0, lv: [10, 50, 150] },

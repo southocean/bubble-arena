@@ -25,6 +25,20 @@
     }, delay || 0);
   }
   const lastSeen = {};
+  // the games on this table: their data-act prefix, name, and language (Unô speaks English, the Vietnamese games Vietnamese)
+  const ACT = { tala: 'tl', sam: 'sm', tienlen: 'tn', uno: 'un' };
+  const GNAME = { tala: 'Tá Lả', sam: 'Sâm', tienlen: 'Tiến Lên', uno: 'Unô' };
+  const WORDS = {
+    vi: { hand: 'Ván', total: 'Tổng', hide: 'Xem bàn ▾', hideT: 'Ẩn để xem bàn', show: '▴ Kết quả', end: 'Kết thúc trò chơi', endSure: 'Chắc chưa? Bấm lần nữa để kết thúc', you: 'Bạn',
+      up: n => 'Bạn lên hạng ' + n + '!', down: n => 'Bạn tụt xuống hạng ' + n, fUp: n => '▲ lên hạng ' + n, fDown: n => '▼ tụt hạng ' + n, won: ' thắng!', youWon: 'Bạn thắng!', hands: ' ván',
+      chart: 'Điểm qua từng ván', start: 'Bắt đầu', pays: 'Ai trả ai', even: 'Hòa cả làng, không ai trả ai.', back: 'Về phòng chờ', addSw: 'Thêm Swish', noSw: 'chưa có', noSwT: ' chưa có số Swish',
+      next: 'Ván sau tự bắt đầu sau', ready: 'Sẵn sàng', readyDone: 'Đã sẵn sàng', think: ' đang nghĩ…', rules: 'Luật', swTo: 'Swish cho ', pts: ' điểm · số ', open: 'Mở Swish', close: 'Đóng', watch: '👀 Đang xem ván này' },
+    en: { hand: 'Hand', total: 'Total', hide: 'See table ▾', hideT: 'Hide to see the table', show: '▴ Results', end: 'End the game', endSure: 'Sure? Tap again to end', you: 'You',
+      up: n => 'You moved up to #' + n + '!', down: n => 'You dropped to #' + n, fUp: n => '▲ up to #' + n, fDown: n => '▼ down to #' + n, won: ' wins!', youWon: 'You win!', hands: ' hands',
+      chart: 'Scores hand by hand', start: 'Start', pays: 'Who pays whom', even: 'All square, nobody pays.', back: 'Back to waiting room', addSw: 'Add Swish', noSw: 'none yet', noSwT: ' has no Swish number',
+      next: 'Next hand starts in', ready: 'Ready', readyDone: 'Ready', think: ' is thinking…', rules: 'Rules', swTo: 'Swish to ', pts: ' points · ', open: 'Open Swish', close: 'Close', watch: '👀 Watching this game' }
+  };
+  const W = g => WORDS[(g && g.gameId ? g.gameId : g) === 'uno' ? 'en' : 'vi'];
 
   /* ---------------- motion: cards slide between renders ---------------- */
   function snap() {
@@ -146,16 +160,16 @@
     const A = K(), turn = p.name === v.turn;
     return '<div class="ct-plate pos-' + pos + (turn ? ' turn' : '') + (o.cls || '') + '" data-src="' + esc(p.name) + '">' +
       '<span class="ct-av">' + A.av(p.name) + (turn ? ring(v) : '') + (o.badge || '') + (o.rain ? '<i class="ct-rain" aria-hidden="true"><b></b><b></b><b></b><b></b></i>' : '') + (o.crown ? '<i class="ct-crown" aria-hidden="true"></i>' : '') + '</span>' +
-      '<span class="ct-txt"><b class="ct-name">' + (p.name === v.me ? 'Bạn' : esc(p.name)) + '</b>' + (o.count != null && p.name !== v.me ? '<span class="ct-count"><i></i>' + o.count + '</span>' : '') +
+      '<span class="ct-txt"><b class="ct-name">' + (p.name === v.me ? W(v).you : esc(p.name)) + '</b>' + (o.count != null && p.name !== v.me ? '<span class="ct-count"><i></i>' + o.count + '</span>' : '') +
       (o.net != null ? '<span class="ct-net ' + (o.net > 0 ? 'up' : o.net < 0 ? 'down' : '') + '">' + signed(o.net) + '</span>' : '') + '</span>' +
-      (o.tag ? '<span class="ct-tag ' + (o.tagCls || '') + '">' + o.tag + '</span>' : '') + (o.ready ? '<i class="ct-ready" title="Sẵn sàng">✓</i>' : '') + '</div>';
+      (o.tag ? '<span class="ct-tag ' + (o.tagCls || '') + '">' + o.tag + '</span>' : '') + (o.ready ? '<i class="ct-ready" title="' + W(v).ready + '">✓</i>' : '') + '</div>';
   }
   function table(v, game, tv, seatsHTML, midHTML) {
     return '<div class="ct ' + game + ' n' + v.players.length + (tv ? ' tv' : ' ph') + '"><div class="ct-felt"></div>' + seatsHTML + '<div class="ct-mid">' + midHTML + '</div></div>';
   }
   function waitLine(v, ctx) {
     const A = K();
-    if (v.turn) return '<div class="pk-turn">' + (v.ms != null ? A.tbar(ctx.receivedAt + v.ms, v.total, esc(v.turn)) : '<div class="tbar"></div>') + '<div class="pk-btns cols1"><div class="pk-wait-row">' + A.av(v.turn, 'sm') + '<b>' + esc(v.turn) + '</b> đang nghĩ…</div></div></div>';
+    if (v.turn) return '<div class="pk-turn">' + (v.ms != null ? A.tbar(ctx.receivedAt + v.ms, v.total, esc(v.turn)) : '<div class="tbar"></div>') + '<div class="pk-btns cols1"><div class="pk-wait-row">' + A.av(v.turn, 'sm') + '<b>' + esc(v.turn) + '</b>' + W(v).think + '</div></div></div>';
     return '';
   }
   /* After a hand, two results on the table, one after the other:
@@ -175,21 +189,21 @@
   function resultPanel(v, rows, game) {
     const key = game + ':' + v.game + ':' + v.handNo;
     if (panel.hand !== key) { panel.hand = key; panel.hidden = false; panel.tab = null; panel.endAsk = 0; }
-    const A = K(), act = game === 'sam' ? 'sm' : 'tl', now = Date.now();
+    const A = K(), act = ACT[game], w = W(game), now = Date.now();
     if (!resSeen[key]) { resSeen[key] = now; rerenderSoon(HAND_MS + 30); rerenderSoon(HAND_MS + TOT_MS + 60); }
     const el = now - resSeen[key], tab = panel.tab || (el < HAND_MS ? 'hand' : 'total');
-    if (panel.hidden) return '<button class="ct-res-show" data-act="' + act + '-respanel">▴ Kết quả</button>';
+    if (panel.hidden) return '<button class="ct-res-show" data-act="' + act + '-respanel">' + w.show + '</button>';
     const enter = el < 350 ? '' : ' style="animation:none"';
     let h = '<div class="ct-res"' + enter + '><div class="ct-res-head"><div class="ct-res-tabs">' +
-      '<button class="' + (tab === 'hand' ? 'on' : '') + '" data-act="' + act + '-restab" data-tab="hand">Ván ' + v.handNo + '</button>' +
-      '<button class="' + (tab === 'total' ? 'on' : '') + '" data-act="' + act + '-restab" data-tab="total">Tổng</button></div>' +
-      '<button class="ct-res-hide" data-act="' + act + '-respanel" title="Ẩn để xem bàn">Xem bàn ▾</button></div><div class="ct-res-body">';
+      '<button class="' + (tab === 'hand' ? 'on' : '') + '" data-act="' + act + '-restab" data-tab="hand">' + w.hand + ' ' + v.handNo + '</button>' +
+      '<button class="' + (tab === 'total' ? 'on' : '') + '" data-act="' + act + '-restab" data-tab="total">' + w.total + '</button></div>' +
+      '<button class="ct-res-hide" data-act="' + act + '-respanel" title="' + w.hideT + '">' + w.hide + '</button></div><div class="ct-res-body">';
     if (tab === 'hand') {
       rows.forEach((r, i) => {
         const fx = r.kind === 'u' ? sparks(18) : r.kind === 'win' ? sparks(10) : r.kind === 'mom' ? '<i class="rr-rain">' + '<b></b>'.repeat(8) + '</i>' : '';
         h += '<div class="rr hand k-' + r.kind + (r.name === v.me ? ' mine' : '') + '" style="--row:' + i + (el > 1500 ? ';animation:none' : ';animation-delay:' + (i * 90 - el) + 'ms') + '">' + fx +
           '<i class="rr-medal m-' + r.kind + '"><span>' + (r.kind === 'last' ? r.place : MEDAL[r.kind] || '') + '</span></i>' +
-          '<span class="rr-who">' + A.av(r.name, 'sm') + '<span><b>' + (r.name === v.me ? 'Bạn' : esc(r.name)) + '</b><small>' + r.tag + (r.pts != null && r.kind !== 'u' ? ' · ' + r.pts + ' ' + r.ptsLabel : '') + '</small></span></span>' +
+          '<span class="rr-who">' + A.av(r.name, 'sm') + '<span><b>' + (r.name === v.me ? w.you : esc(r.name)) + '</b><small>' + r.tag + (r.pts != null && r.kind !== 'u' ? ' · ' + r.pts + ' ' + r.ptsLabel : '') + '</small></span></span>' +
           '<b class="rr-net ' + (r.net > 0 ? 'up' : r.net < 0 ? 'down' : '') + '">' + signed(r.net) + '</b></div>';
       });
     } else {
@@ -203,7 +217,7 @@
         const st = live ? ' style="--from:' + move + ';--t:' + (-Math.max(0, elT)) + 'ms"' : '';
         h += '<div class="rr total' + (live ? ' slide' : '') + (r.name === v.me ? ' mine' : '') + (move > 0 ? ' climb' : move < 0 ? ' fall' : '') + (i === 0 ? ' lead' : '') + '"' + st + '>' +
           '<i class="rr-rank">' + (i + 1) + '</i>' +
-          '<span class="rr-who">' + A.av(r.name, 'sm') + '<span><b>' + (r.name === v.me ? 'Bạn' : esc(r.name)) + '</b><small class="rr-move">' + (move > 0 ? '▲ ' + move : move < 0 ? '▼ ' + (-move) : '') + '</small></span></span>' +
+          '<span class="rr-who">' + A.av(r.name, 'sm') + '<span><b>' + (r.name === v.me ? w.you : esc(r.name)) + '</b><small class="rr-move">' + (move > 0 ? '▲ ' + move : move < 0 ? '▼ ' + (-move) : '') + '</small></span></span>' +
           '<span class="rr-tot"><s class="' + (live ? 'was' : 'gone') + '">' + signed(r.total - r.net) + '</s><b class="is ' + (r.total > 0 ? 'up' : r.total < 0 ? 'down' : '') + '">' + signed(r.total) + '</b>' +
           '<em class="' + (r.net > 0 ? 'up' : r.net < 0 ? 'down' : '') + '">' + signed(r.net) + '</em></span></div>';
       });
@@ -213,8 +227,8 @@
           after.forEach((r, i) => {
             const move = before.findIndex(x => x.name === r.name) - i;
             if (!move) return;
-            if (r.name === v.me) splash(move > 0 ? 'win' : 'bust', move > 0 ? 'Bạn lên hạng ' + (i + 1) + '!' : 'Bạn tụt xuống hạng ' + (i + 1), '', false, 'mid');
-            floatAt(r.name, move > 0 ? '▲ lên hạng ' + (i + 1) : '▼ tụt hạng ' + (i + 1), move > 0 ? 'up big' : 'down big');
+            if (r.name === v.me) splash(move > 0 ? 'win' : 'bust', move > 0 ? w.up(i + 1) : w.down(i + 1), '', false, 'mid');
+            floatAt(r.name, move > 0 ? w.fUp(i + 1) : w.fDown(i + 1), move > 0 ? 'up big' : 'down big');
           });
           const me = after.findIndex(r => r.name === v.me), meWas = before.findIndex(r => r.name === v.me);
           K().sfx(me >= 0 && me < meWas ? 'win' : me > meWas ? 'miss' : 'give', 0.6);
@@ -227,7 +241,7 @@
       h += '<div class="ct-swap">' + (v.swap.by === v.me ? 'Đang chờ ai đổi chỗ với bạn… ' + left
         : '<span><b>' + esc(v.swap.by) + '</b> bét 3 ván, xin đổi chỗ</span><button class="btn sm" data-act="' + act + '-swaptake">Đổi chỗ ' + left + '</button>') + '</div>';
     } else if (v.canSwap) h += '<div class="ct-swap"><span>Bét 3 ván liền</span><button class="btn sm" data-act="' + act + '-swapask">Xin đổi chỗ</button></div>';
-    if (v.canEnd) h += '<div class="ct-end"><button class="btn sm ' + (panel.endAsk ? '' : 'ghost') + '" data-act="' + act + '-endgame">' + (panel.endAsk ? 'Chắc chưa? Bấm lần nữa để kết thúc' : 'Kết thúc trò chơi') + '</button></div>';
+    if (v.canEnd) h += '<div class="ct-end"><button class="btn sm ' + (panel.endAsk ? '' : 'ghost') + '" data-act="' + act + '-endgame">' + (panel.endAsk ? w.endSure : w.end) + '</button></div>';
     return h + '</div>';
   }
 
@@ -243,6 +257,7 @@
   const swishLink = (n, msg) => 'https://app.swish.nu/1/p/sw/?' + new URLSearchParams({ sw: n, msg: msg.slice(0, 50) }).toString().replace(/\+/g, '%20');
   const LINE = ['#ffc94a', '#ff5d73', '#6ec8ff', '#7be495', '#c77dff']; // one clear colour per player
   function chartHTML(v) {
+    const w = WORDS[v.gameId === 'uno' ? 'en' : 'vi'];
     const hist = v.history || [], names = v.players.map(p => p.name), A = K();
     if (hist.length < 2) return '';
     const W = 320, H = 150, pad = 14, vals = [].concat(...hist.map(hs => names.map(n => hs.chips[n] || 0)));
@@ -257,36 +272,35 @@
     svg += '</svg>';
     const last = hist[hist.length - 1];
     const ends = names.map((n, k) => '<span class="fc-end" style="--c:' + LINE[k % LINE.length] + ';left:' + (X(hist.length - 1) / W * 100).toFixed(1) + '%;top:' + (Y(last.chips[n] || 0) / H * 100).toFixed(1) + '%">' + A.av(n, 'sm') + '</span>').join('');
-    return '<div class="fc"><div class="fc-plot">' + svg + ends + '</div><div class="fc-x"><span>Bắt đầu</span><span>Ván ' + (hist.length - 1) + '</span></div></div>';
+    return '<div class="fc"><div class="fc-plot">' + svg + ends + '</div><div class="fc-x"><span>' + w.start + '</span><span>' + w.hand + ' ' + (hist.length - 1) + '</span></div></div>';
   }
   function finalHTML(v, me, tvMode, game) {
-    const A = K(), act = game === 'sam' ? 'sm' : 'tl', ranked = v.players.slice().sort((a, b) => b.chips - a.chips);
+    const A = K(), act = ACT[game], w = W(game), ranked = v.players.slice().sort((a, b) => b.chips - a.chips);
     if (!tvMode) loadSwish(v);
-    const msg = (game === 'sam' ? 'Sâm' : 'Tá Lả') + ' Bubble Arena';
-    let h = '<div class="ct-final' + (tvMode ? ' tv' : '') + '"><div class="cf-head"><i class="ct-crown big"></i>' + A.av(v.winner, 'lg') + '<h2>' + (v.winner === me ? 'Bạn thắng!' : esc(v.winner) + ' thắng!') + '</h2><small>' + v.handNo + ' ván</small></div>';
+    let h = '<div class="ct-final' + (tvMode ? ' tv' : '') + '"><div class="cf-head"><i class="ct-crown big"></i>' + A.av(v.winner, 'lg') + '<h2>' + (v.winner === me ? w.youWon : esc(v.winner) + w.won) + '</h2><small>' + v.handNo + w.hands + '</small></div>';
     h += '<div class="ct-res-body final">' + ranked.map((p, i) => {
       const kind = i === 0 ? 'win' : i === 1 ? 'p2' : i === 2 ? 'p3' : 'last';
       return '<div class="rr hand k-' + kind + (p.name === me ? ' mine' : '') + '" style="--row:' + i + '">' + (i === 0 ? sparks(12) : '') + '<i class="rr-medal m-' + kind + '"><span>' + (i + 1) + '</span></i>' +
-        '<span class="rr-who">' + A.av(p.name, 'sm') + '<span><b>' + (p.name === me ? 'Bạn' : esc(p.name)) + '</b></span></span><b class="rr-net ' + (p.chips > 0 ? 'up' : p.chips < 0 ? 'down' : '') + '">' + signed(p.chips) + '</b></div>';
+        '<span class="rr-who">' + A.av(p.name, 'sm') + '<span><b>' + (p.name === me ? w.you : esc(p.name)) + '</b></span></span><b class="rr-net ' + (p.chips > 0 ? 'up' : p.chips < 0 ? 'down' : '') + '">' + signed(p.chips) + '</b></div>';
     }).join('') + '</div>';
-    h += '<h3 class="cf-sec">Điểm qua từng ván</h3>' + chartHTML(v);
+    h += '<h3 class="cf-sec">' + w.chart + '</h3>' + chartHTML(v);
     const pays = v.settle || [];
-    h += '<h3 class="cf-sec">Ai trả ai</h3>' + (pays.length ? '<div class="cf-pays">' + pays.map(x => {
+    h += '<h3 class="cf-sec">' + w.pays + '</h3>' + (pays.length ? '<div class="cf-pays">' + pays.map(x => {
       const num = swish.nums[x.to], mine = x.to === me, payer = x.from === me;
       const btn = num ? '<button class="cf-qr on" data-act="' + act + '-swish" data-to="' + esc(x.to) + '" data-amt="' + x.amount + '" title="Swish">' + qrIcon() + '<small>Swish</small></button>'
-        : mine ? '<button class="cf-qr add" data-act="' + act + '-addswish">' + qrIcon() + '<small>Thêm Swish</small></button>'
-          : '<span class="cf-qr off" title="' + esc(x.to) + ' chưa có số Swish">' + qrIcon() + '<small>chưa có</small></span>';
-      return '<div class="cf-pay' + (payer ? ' me-pay' : '') + (mine ? ' me-get' : '') + '">' + A.av(x.from, 'sm') + '<b>' + (payer ? 'Bạn' : esc(x.from)) + '</b><i class="cf-arrow">→</i>' + A.av(x.to, 'sm') + '<b>' + (mine ? 'Bạn' : esc(x.to)) + '</b><b class="cf-amt">' + x.amount + '</b>' + btn + '</div>';
-    }).join('') + '</div>' : '<p class="cf-even">Hòa cả làng, không ai trả ai.</p>');
-    h += tvMode ? '' : '<div class="cf-back">' + A.backBtn(v, v.receivedAt || Date.now(), true, 'Về phòng chờ') + '</div>';
+        : mine ? '<button class="cf-qr add" data-act="' + act + '-addswish">' + qrIcon() + '<small>' + w.addSw + '</small></button>'
+          : '<span class="cf-qr off" title="' + esc(x.to) + w.noSwT + '">' + qrIcon() + '<small>' + w.noSw + '</small></span>';
+      return '<div class="cf-pay' + (payer ? ' me-pay' : '') + (mine ? ' me-get' : '') + '">' + A.av(x.from, 'sm') + '<b>' + (payer ? w.you : esc(x.from)) + '</b><i class="cf-arrow">→</i>' + A.av(x.to, 'sm') + '<b>' + (mine ? w.you : esc(x.to)) + '</b><b class="cf-amt">' + x.amount + '</b>' + btn + '</div>';
+    }).join('') + '</div>' : '<p class="cf-even">' + w.even + '</p>');
+    h += tvMode ? '' : '<div class="cf-back">' + A.backBtn(v, v.receivedAt || Date.now(), true, w.back) + '</div>';
     return h + '</div>';
   }
   const qrIcon = () => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM5 5v3h3V5zM16 5v3h3V5zM5 16v3h3v-3zM14 14h3v3h-3zM18 18h3v3h-3zM14 19h2v2h-2zM19 14h2v2h-2z" fill="currentColor"/></svg>';
   function swishModal(to, amount, game) {
     const num = swish.nums[to]; if (!num) return;
-    const link = swishLink(num, (game === 'sam' ? 'Sâm' : 'Tá Lả') + ' Bubble Arena'); // no amount: the table decides what a point is worth
-    const box = document.createElement('div'); box.className = 'modal-bg cf-swish'; box.innerHTML = '<div class="modal"><h3>Swish cho ' + esc(to) + '</h3><p class="hint">' + amount + ' điểm · số ' + esc(num) + '</p><div class="cf-qrbox" id="cfqr"></div>' +
-      '<a class="btn big" href="' + link + '">Mở Swish</a><button class="btn ghost" data-close>Đóng</button></div>';
+    const w = W(game), link = swishLink(num, GNAME[game] + ' Bubble Arena'); // no amount: the table decides what a point is worth
+    const box = document.createElement('div'); box.className = 'modal-bg cf-swish'; box.innerHTML = '<div class="modal"><h3>' + w.swTo + esc(to) + '</h3><p class="hint">' + amount + w.pts + esc(num) + '</p><div class="cf-qrbox" id="cfqr"></div>' +
+      '<a class="btn big" href="' + link + '">' + w.open + '</a><button class="btn ghost" data-close>' + w.close + '</button></div>';
     document.body.appendChild(box);
     box.addEventListener('click', e => { if (e.target === box || e.target.hasAttribute('data-close')) box.remove(); });
     try { new window.QRCode(box.querySelector('#cfqr'), { text: link, width: 200, height: 200, colorDark: '#2b0a0f', colorLight: '#fff8e7' }); } catch (e) { /* no QR library */ }
@@ -300,12 +314,12 @@
   }
   // between hands: the clock bar says what happens when it runs out; the button just says ready
   function readyBar(v, ctx) {
-    const A = K(), done = v.ready.indexOf(v.me) >= 0, act = v.gameId === 'sam' ? 'sm' : 'tl';
-    return '<div class="pk-turn">' + A.tbar(ctx.receivedAt + v.nextMs, 60000, 'Ván sau tự bắt đầu sau') + '<div class="pk-btns cols1">' +
-      '<button class="btn big' + (done ? ' ghost' : '') + '" data-act="' + act + '-ready"' + (done ? ' disabled' : '') + '>' + (done ? 'Đã sẵn sàng · ' + v.ready.length + '/' + v.players.length : 'Sẵn sàng') + '</button></div></div>';
+    const A = K(), done = v.ready.indexOf(v.me) >= 0, act = ACT[v.gameId], w = W(v);
+    return '<div class="pk-turn">' + A.tbar(ctx.receivedAt + v.nextMs, 60000, w.next) + '<div class="pk-btns cols1">' +
+      '<button class="btn big' + (done ? ' ghost' : '') + '" data-act="' + act + '-ready"' + (done ? ' disabled' : '') + '>' + (done ? w.readyDone + ' · ' + v.ready.length + '/' + v.players.length : w.ready) + '</button></div></div>';
   }
   function overHTML(v, me, tvMode) {
-    if (v.history && v.history.length) return finalHTML(v, me, tvMode, v.gameId === 'sam' ? 'sam' : 'tala');
+    if (v.history && v.history.length) return finalHTML(v, me, tvMode, ACT[v.gameId] ? v.gameId : 'tala');
     const A = K(), ranked = v.players.slice().sort((a, b) => (a.place || 99) - (b.place || 99));
     return '<div class="pk-over' + (tvMode ? ' tv' : '') + '"><img class="pk-crown" src="art/poker/win.webp?v=1" alt=""><h2>' + A.av(v.winner, 'lg') + '<span>' + (v.winner === me ? 'Bạn thắng!' : esc(v.winner) + ' thắng!') + '</span></h2>' +
       '<ol class="pk-rank">' + ranked.map(p => '<li class="' + (p.name === me ? 'mine' : '') + '"><b class="n">' + (PLACE[p.place - 1] || p.place) + '</b>' + A.av(p.name, 'sm') + '<span>' + esc(p.name) + '</span><small class="' + (p.chips > 0 ? 'up' : p.chips < 0 ? 'down' : '') + '">' + signed(p.chips) + '</small></li>').join('') + '</ol>' +
@@ -315,7 +329,7 @@
     return '<div class="pk-opt"><span>' + label + '</span>' + list.map(x => '<button class="btn sm' + (String(o[key]) === String(x[0]) ? '' : ' ghost') + '" ' + attr + '="gopts" data-arg="' + key + '|' + x[0] + '">' + x[1] + '</button>').join('') + '</div>';
   }
   function info(v, extra, guideAct) {
-    return '<div class="ct-info"><span>Ván <b>' + v.handNo + '/' + v.hands + '</b></span>' + (extra || '') + (guideAct ? '<button class="pk-guide-btn" data-act="' + guideAct + '">Luật</button>' : '') + '</div>';
+    return '<div class="ct-info"><span>' + W(v).hand + ' <b>' + v.handNo + (v.hands ? '/' + v.hands : '') + '</b></span>' + (extra || '') + (guideAct ? '<button class="pk-guide-btn" data-act="' + guideAct + '">' + W(v).rules + '</button>' : '') + '</div>';
   }
 
   /* =====================================================================
@@ -633,4 +647,8 @@
     rulesHTML: smGuide
   };
   window.TalaUI = TalaUI; window.SamUI = SamUI;
+  // the shared table for the games that live in their own files (Tiến Lên, Unô)
+  window.CardTable = { ACT, W, card, esc, fmt, signed, lab, splash, stickerAt, withMotion, floatAt, fly, confetti, pay, seating, handVars, tc, plate, table, waitLine,
+    resultPanel, finalHTML, overHTML, readyBar, optsRow, info, exRow, swishModal, addSwish, panel, lastSeen,
+    setPhone: fn => { rerenderPh = fn; }, setTV: fn => { rerenderTV = fn; } };
 })();

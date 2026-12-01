@@ -6,8 +6,10 @@ import E from '../../games/phao/engine.js';
 import makePoker from '../../games/poker/engine.js';
 import makeTala from '../../games/tala/engine.js';
 import makeSam from '../../games/sam/engine.js';
+import makeTienLen from '../../games/tienlen/engine.js';
+import makeUno from '../../games/uno/engine.js';
 import makeGames from '../../games/index.js';
-const G = makeGames(E, makePoker(E), makeTala(E), makeSam(E)); // the room's current game (Pháo Nổ or Poker); the lobby stays E's
+const G = makeGames(E, makePoker(E), makeTala(E), makeSam(E), makeTienLen(E), makeUno(E)); // the room's current game (Pháo Nổ or Poker); the lobby stays E's
 import { Club } from './club.js';
 export { Club };
 
@@ -82,7 +84,7 @@ export class Room extends DurableObject {
   }
 
   // Tá Lả and Sâm end on a final screen (scores, chart, who pays whom) that stays until people leave it
-  pauses() { const g = G.id(this.S); return g === 'tala' || g === 'sam'; }
+  pauses() { const g = G.id(this.S); return g === 'tala' || g === 'sam' || g === 'tienlen' || g === 'uno'; }
   // From the waiting room a game starts at once; while the room is still on the result screen it starts after a countdown
   startGame(now) {
     const S = this.S;

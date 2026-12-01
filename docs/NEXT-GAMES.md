@@ -4,9 +4,9 @@ Ranked by how widely played each kind of game is: a rough estimate for a Vietnam
 
 | # | Game (working name) | Kind of game · reference | Why it works for us | Notes |
 |---|---|---|---|---|
-| 1 | **Tiến Lên** | Shedding card game · Tiến Lên Miền Nam | The most played card game in Vietnam; everyone at the table knows it | Same table, seats and engine family as Sâm (beats, chặt, sweeps); the quickest to build |
+| 1 | **Tiến Lên** ✅ built | Shedding card game · Tiến Lên Miền Nam | The most played card game in Vietnam; everyone at the table knows it | Built on the Sâm table: 13 cards, đôi thông, chặt and chặt chồng, cóng, thối, tới trắng; art prompts waiting |
 | 2 | **Ma Sói** | Hidden-role night/day game · Werewolf, Mafia | The classic group game | The app is the narrator: phones show roles and take night actions privately, the TV or host phone calls the phases with sound, timers run the day. Start with a one-night version (one night, one vote, about 10 minutes, 3–10 players), then a full multi-night game |
-| 3 | **Còn Một!** | Colour-matching shedding game · Uno | One of the best-selling card games ever; everyone knows it, kids too | Our own deck and art: match colour or number, action cards (skip, reverse, draw two, wild), shout Còn Một! on your last card or get caught. Reuses the card table, hands and animations, so quick to build |
+| 3 | **Unô** ✅ built | Colour-matching shedding game · Uno | One of the best-selling card games ever; everyone knows it, kids too | Built: our own CSS deck (108 cards), skip, reverse, +2, wild, +4, draw-then-play, Unô! call and catch, optional stacking; art prompts waiting |
 | 4 | **Vẽ Đoán** | Draw and guess · Pictionary, skribbl.io | Instant fun, no rules to learn | Draw on your phone, the drawing shows live on the TV, the others type guesses |
 | 5 | **Ai Là Gián Điệp** | Odd-one-out word game · Who Is the Undercover, Spyfall | Huge in Vietnam (from the TV show), great with 5–10 people | Everyone gets the same word except the spy(s); describe in turn, vote out the suspect |
 | 6 | **Mật Mã** | Team word-spy game · Codenames | Two teams, one clue each turn; tense and social | A 5×5 word grid on the TV; spymasters see the key on their phones |

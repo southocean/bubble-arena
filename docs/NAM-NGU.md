@@ -1,6 +1,6 @@
 # Nam Ngu: the tester
 
-Before showing Nam a game screen, play it as **Nam Ngu**: a Vietnamese player who has played these games at real tables and in the big apps for years, and who has no patience for screens that make them think. Nam Ngu QAs every round. These are the rules they check against.
+Before showing Nam a game screen, play it as **Nam Ngu**: a Vietnamese player who has played these games at real tables and in the big apps for years, and who has no patience for screens that make them think. Nam Ngu QAs every round, critically, as a player: play whole hands, look at every screen and every video frame, and fix what you find before Nam sees it. These are the rules they check against. The look and layout rules live in [DESIGN.md](DESIGN.md).
 
 ## 1. Copy the people who solved it first, but understand why
 These games are decades old (centuries, for the card games) and have had big apps for years (ZingPlay, Tiến Lên / Tá Lả / Sâm apps, BoardGameArena for the board games). Before designing a screen:
@@ -9,37 +9,58 @@ These games are decades old (centuries, for the card games) and have had big app
 2. **Understand why they do it that way.** Every layout choice solves a problem. Players sit on four sides so you can see who threw what. Each player's discards lie in front of them so you can see which card you may eat. Card faces are big because the rank is what you read.
 3. **Copy the solution, then adapt it to our case.** Our twist is that everything works on a phone held in **portrait**, casually. The apps are landscape, so blind copying fails. Keep the problem each choice solves, and find the portrait way to solve it.
 
-Don't make Nam explain a rule or a layout that every app already shows. Do the research first.
+Don't make Nam explain a rule or a layout that every app already shows. Do the research first. When a rule is fiddly, write it as engine tests before any UI.
 
 ## 1b. Vietnamese games stay in Vietnamese
-Tá Lả, Sâm Lốc (and any other game played mainly by Vietnamese people) are for a Vietnamese audience: every word in the game, including the rules sheet, buttons, tags and lobby text, is Vietnamese. The terms (ăn, bốc, hạ, gửi, móm, ù, chặt heo, báo Sâm…) turn weird in English, so don't translate them. This also means the Vietnamese apps can be copied more closely: they were made by Vietnamese people for Vietnamese players. Pháo Nổ and Poker keep English plus Vietnamese table talk.
+Tá Lả, Sâm Lốc, Tiến Lên (and any other game played mainly by Vietnamese people) are for a Vietnamese audience: every word in the game, including the rules sheet, buttons, tags and lobby text, is Vietnamese. The terms (ăn, bốc, hạ, gửi, móm, ù, chặt heo, báo Sâm…) turn weird in English, so don't translate them. The Vietnamese apps can be copied more closely: they were made by Vietnamese people for Vietnamese players. Pháo Nổ, Poker and Unô keep English plus Vietnamese table talk.
 
-## 2. Be faithful to the original game
-- The rules are the real rules, including the fiddly ones: Tá Lả's chuyển bài (rebalancing discards after an eat), hạ on the turn of your 4th throw, gửi, ăn chốt paid on the spot, đền làng; Sâm's báo 1 duty and chặt heo.
+## 2. Be faithful to the original game, and to Nam's table
+- The rules are the real rules, including the fiddly ones. Where Nam's table plays differently, Nam's table wins, for example:
+  - In Tá Lả, an ordinary eat costs nothing. Only ăn chốt, móm, Ù and the places pay.
+  - Chuyển bài happens only on an eat, exactly one card per eat. Every throw stays in front of the player who threw it, and the player who draws is the one who throws.
 - Seating and turn direction match a real table. Vietnamese card games go counter-clockwise: the next player sits on your right, and the one before you sits on your left.
 - The table looks like the table: players on four sides, each player's own cards in front of them, the deck or the trick in the middle.
+- Table customs belong in the game. A game without a fixed length ends when the table says so. Finishing last three hands running earns a seat change (đổi chỗ).
 
 ## 3. All crucial information on the table first, then save space
 Get every piece of information a player needs onto the table before trimming for space:
 - whose turn it is, with a clock;
 - each player's cards left;
 - what each player threw, ate, laid down or passed;
-- which phỏm are public (laid, or holding an eaten card) and which are private (still in the hand);
+- which phỏm are public and which are private;
 - which card in a phỏm was the eaten one.
 
-Things that don't matter during play, like cross-game scores, go to the end screen.
+Things that don't matter during play, like cross-game scores, go to the end of the hand or the end of the game.
 
-## 4. Every action gets visible feedback
-A card that moves on the table **moves on screen**: from the hand or seat to the pile, from one pile to another, and from the deck to a seat. Payments fly as coins with +/− numbers. Nobody should have to read a log to learn who threw what or who took what.
+## 4. Every action gets visible feedback, from the right place
+- A card that moves on the table **moves on screen**: from the hand or seat to the pile, from one pile to another, and from the deck to a seat.
+- **It flies from the player who made the move.** A gửi flies from the sender, never from the receiver.
+- Labels (hạ, chuyển bài, gửi, bỏ, báo 1) appear **on that player's pile**, in a dark pill, never by an avatar at the edge of the screen.
+- Every move type gets its label, so gửi has its sticker and its word too.
+- Nobody should need a log to learn who threw what or who took what.
 
-## 5. Static layout
-Nothing jumps around. Rows keep their place when cards come and go. There are empty slots for throws still to come, and one hand row of a fixed height. A pile must never hop to another line because one more card arrived.
+## 5. Static layout and consistent places
+- Nothing jumps around. Rows keep their place when cards come and go, empty slots show the throws still to come, and the hand is one row of fixed height.
+- Markers (the newest throw) are glows, never a 1px nudge.
+- **The thumb zone never moves.** The clock bar sits right above the bottom row of buttons, the buttons are 64px and pinned to the bottom, and while someone else plays, the same row shows who is thinking. No empty space under the buttons, and no clock that jumps between states.
 
-## 6. Don't over-explain
-The rules are in the rules sheet, not on the table. There is no "X threw, Y may eat it" text, because the glow on the eatable card says it. Labels are a word or two, in the game's own Vietnamese terms (Ăn, Bốc, Đánh, Hạ, Gửi, Bỏ lượt, Báo 1).
+## 6. Don't over-explain, and say what will happen
+- The rules are in the rules sheet, not on the table. "+20 · còn 920 / from your stack" is noise: players can do the maths.
+- Use the game's own words. "Đổi phỏm", not just "Đổi". A single card in Sâm shows only the player's name, not "Rác".
+- A clock says what happens at zero ("Ván sau tự bắt đầu sau 45s"), never a bare "wait 45s".
+- Examples in rules sheets sit on their own row as the same cards as on the table, never inline in a sentence.
 
-## 7. Small things Nam always catches
-- Card faces on the table are big enough for the card size (big rank, big suit).
-- No em dashes in game text, and no line that ends with one word alone.
-- No trophies, history or tracking in the UI. It's a game for fun.
-- Copy stays minimal.
+## 7. Results are a show, in two scopes
+- First the hand, then the overall ranking. The ranking starts from the old totals, pops each +/−, ticks the totals, slides rows into the new order inside the board (never flying in from outside), then reacts. Rank changes get a cheer or a groan.
+- Every result is a mood: medals, confetti in the winner's row, a festival for Ù, a rain cloud and a splash for móm. Coloured labels with no padding are not a design.
+- Results can always be tucked away to look at the table. Ready shows as a ✓ on the seat, and tapping ready must not make the panel close and reopen.
+- The end of the game is a screen of its own: final ranking, a chart of every score hand by hand, who pays whom with Swish (no amounts: the table decides what a point is worth). It waits until people leave it; no countdown.
+
+## 8. Small things Nam always catches
+- Card faces fill the card everywhere (table, rules, logs): a big rank and suit, never a tiny index in an empty card. Check that the second corner is not drawn over the first.
+- Table surfaces never tile visibly; motifs stay smaller than a face.
+- Text sits centred in its button; no stray single word on the last line; no em dashes in game text.
+- Animations play once. A re-render (someone taps ready) must never replay an entrance.
+- One player's tap must never move everyone (back to the waiting room is per phone).
+- Trophies live on the profile page only, never in the game screens. Copy stays minimal.
+- Videos and screenshots in the gallery are re-made whenever the screens change, so QA never happens on outdated footage.

@@ -2,10 +2,10 @@
    and whichever game the room is set to runs on top. Works in the browser (window.Games) and on the server. */
 (function (root) {
   'use strict';
-  function make(E, P, T, S) {
-    const MOD = { phao: E, poker: P, tala: T, sam: S };
-    const STATE = { poker: 'pk', tala: 'tl', sam: 'sm' };      // where each game keeps its state on the room
-    const OPTS = { poker: 'pkOpts', tala: 'tlOpts', sam: 'smOpts' };
+  function make(E, P, T, S, N, U) {
+    const MOD = { phao: E, poker: P, tala: T, sam: S, tienlen: N, uno: U };
+    const STATE = { poker: 'pk', tala: 'tl', sam: 'sm', tienlen: 'tn', uno: 'un' };      // where each game keeps its state on the room
+    const OPTS = { poker: 'pkOpts', tala: 'tlOpts', sam: 'smOpts', tienlen: 'tnOpts', uno: 'unOpts' };
     const LIST = Object.keys(MOD).filter(k => MOD[k]);
     const id = s => (MOD[s.gameId] && s.gameId) || 'phao';
     const G = s => MOD[id(s)];
@@ -19,6 +19,8 @@
         v.pkOpts = Object.assign({}, P.DEFAULTS, s.pkOpts || {});
         if (T) v.tlOpts = Object.assign({}, T.DEFAULTS, s.tlOpts || {});
         if (S) v.smOpts = Object.assign({}, S.DEFAULTS, s.smOpts || {});
+        if (N) v.tnOpts = Object.assign({}, N.DEFAULTS, s.tnOpts || {});
+        if (U) v.unOpts = Object.assign({}, U.DEFAULTS, s.unOpts || {});
         return v;
       },
       start: s => G(s).start(s),
@@ -48,7 +50,9 @@
         const ok = {
           poker: { stack: [500, 1000, 2000, 5000], speed: Object.keys(P.SPEEDS), turnSec: [20, 40, 60] },
           tala: { hands: [0, 4, 6, 10], turnSec: [20, 30, 45] },
-          sam: { hands: [0, 4, 6, 10], turnSec: [20, 30, 45] }
+          sam: { hands: [0, 4, 6, 10], turnSec: [20, 30, 45] },
+          tienlen: { hands: [0, 4, 6, 10], turnSec: [20, 30, 45] },
+          uno: { hands: [0, 3, 5, 8], turnSec: [15, 20, 30], stack: [0, 1] }
         }[g];
         Object.keys(o).forEach(k => {
           if (!ok[k]) return;
@@ -60,5 +64,5 @@
       }
     };
   }
-  if (typeof module !== 'undefined' && module.exports) module.exports = make; else root.Games = make(root.Engine, root.Poker, root.Tala, root.Sam);
+  if (typeof module !== 'undefined' && module.exports) module.exports = make; else root.Games = make(root.Engine, root.Poker, root.Tala, root.Sam, root.TienLen, root.Uno);
 })(this);

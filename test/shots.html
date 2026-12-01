@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="games/poker/poker.css">
 <link rel="stylesheet" href="games/cards/cards.css">
+<link rel="stylesheet" href="games/uno/uno.css">
 </head>
 <body>
 <div id="app"></div>
@@ -20,6 +21,8 @@
 <script src="games/poker/engine.js"></script>
 <script src="games/tala/engine.js"></script>
 <script src="games/sam/engine.js"></script>
+<script src="games/tienlen/engine.js"></script>
+<script src="games/uno/engine.js"></script>
 <script src="games/index.js"></script>
 <script>
 /* Dev-only: runs the real engine in the page behind a fake WebSocket, so the UI can be put into any state
@@ -118,15 +121,15 @@
   function cg(game, seed, names) {
     Math.random = seeded(seed);
     claimAll(names || NAMES); S.gameId = game;
-    if (game === 'tala') S.tlOpts = { hands: 6, turnSec: 30 }; else S.smOpts = { hands: 6, turnSec: 30 };
+    const O = { hands: 0, turnSec: 30 }; if (game === 'tala') S.tlOpts = O; else if (game === 'sam') S.smOpts = O; else if (game === 'tienlen') S.tnOpts = O; else if (game === 'uno') S.unOpts = { hands: 0, turnSec: 20 };
     Gm.start(S);
     if (game === 'sam' && S.sm.step === 'sam') { S.sm.step = 'play'; S.sm.deadline = null; S.sm.turn = S.sm.lead; S.sm.deadline = later(30000); }
   }
   // bots play (Nam too, unless stopped) until pred() holds; 'now' moves forward so clocks never fire by surprise
   function until(pred, max) { for (let i = 0; i < (max || 400) && !pred(); i++) { const n = Gm.needed(S)[0]; if (!n) break; const m = Gm.botMove(S, n); if (!m || Gm.act(S, n, m, Date.now())) break; } refresh(); }
-  function refresh() { const t = S.tl || S.sm; if (t && t.deadline) t.deadline = later(25000); if (t && t.nextAt) t.nextAt = later(60000); }
+  function refresh() { const t = S.tl || S.sm || S.tn || S.un; if (t && t.deadline) t.deadline = later(25000); if (t && t.nextAt) t.nextAt = later(60000); }
   function tlSeek(pred, names) { for (let seed = 1; seed < 80; seed++) { cg('tala', seed, names); until(pred, 400); if (pred()) return; } }
-  const turnOf = () => { const t = S.tl || S.sm; return t && t.turn >= 0 ? S.players[t.turn].name : null; };
+  const turnOf = () => { const t = S.tl || S.sm || S.tn || S.un; return t && t.turn >= 0 ? S.players[t.turn].name : null; };
   Object.assign(SCENES, {
     tllobby: () => { claimAll(); S.gameId = 'tala'; },
     tlwait: () => { tlSeek(() => turnOf() === 'Erik' && S.tl.step === 'draw' && P('Nam').discards.length >= 2 && S.players.some(p => p.eaten.length)); },
@@ -163,7 +166,40 @@
     smfinal: () => { cg('sam', 9); until(() => S.sm.handNo >= 4 && !!S.sm.result, 4000); for (const p of S.players) { if (!Gm.act(S, p.name, { type: 'endgame' }, Date.now())) break; } refresh(); },
     smover: () => { cg('sam', 5); S.phase = 'over'; S.winner = 'Linh'; const ch = { Linh: 22, Nam: 6, Erik: -9, 'Mít': -19 }; S.players.forEach(p => { p.chips = ch[p.name]; }); S.players.slice().sort((a, b) => b.chips - a.chips).forEach((p, i) => { p.place = i + 1; }); S.sm.handNo = 6; },
     smtv: () => { cg('sam', 5); until(() => S.sm.trick && S.sm.pile.length >= 3 && turnOf() !== null, 200); },
-    smplay: () => { Math.random = seeded(5); claimAll(); S.gameId = 'sam'; S.smOpts = { hands: 6, turnSec: 30 }; Gm.start(S); }
+    smplay: () => { Math.random = seeded(5); claimAll(); S.gameId = 'sam'; S.smOpts = { hands: 6, turnSec: 30 }; Gm.start(S); },
+    /* ---- Tiến Lên ---- */
+    tnlobby: () => { claimAll(); S.gameId = 'tienlen'; },
+    tnfirst: () => { for (let seed = 1; seed < 200; seed++) { S.players = []; S.phase = 'lobby'; cg('tienlen', seed); if (!S.tn.nextAt && turnOf() === 'Nam') break; } refresh(); },
+    tnlead: () => { cg('tienlen', 3); until(() => turnOf() === 'Nam' && !S.tn.trick && S.tn.pile.length === 0 && P('Nam').played >= 1, 400); },
+    tnbeat: () => { cg('tienlen', 3); until(() => turnOf() === 'Nam' && S.tn.trick && S.tn.trick.by !== 'Nam' && S.tn.pile.length >= 2, 400); },
+    tnpairs: () => { cg('tienlen', 3); until(() => turnOf() === 'Nam' && !S.tn.trick, 300); const n = P('Nam'), e = P('Erik');
+      n.hand = window.TienLen.sortHand(['5s', '5h', '6d', '6c', '7s', '7h', '9d', 'Jc', 'Qs', 'Ks', 'Ah']); S.tn.turn = S.players.indexOf(e); S.tn.trick = null; S.tn.passed = []; S.tn.mustCard = null;
+      e.hand = window.TienLen.sortHand(e.hand.filter(c => c[0] !== '2').concat(['2h'])); Gm.act(S, 'Erik', { type: 'play', cards: ['2h'] }, Date.now()); S.tn.passed = S.players.filter(p => p.name !== 'Nam' && p.name !== 'Erik').map(p => p.name); S.tn.turn = S.players.indexOf(n); refresh(); },
+    tnchop: () => { SCENES.tnpairs(); Gm.act(S, 'Nam', { type: 'play', cards: ['5s', '5h', '6d', '6c', '7s', '7h'] }, Date.now()); refresh(); },
+    tnout: () => { cg('tienlen', 3); until(() => S.tn.finished.length === 1 && !S.tn.result && turnOf() === 'Nam', 800); },
+    tnresult: () => { cg('tienlen', 3); until(() => !!S.tn.result && S.tn.result.how === 'out', 800); refresh(); },
+    tntotal: () => { cg('tienlen', 3); until(() => S.tn.handNo >= 3 && !!S.tn.result, 4000); refresh(); },
+    tnfinal: () => { cg('tienlen', 3); until(() => S.tn.handNo >= 4 && !!S.tn.result, 5000); for (const p of S.players) { if (!Gm.act(S, p.name, { type: 'endgame' }, Date.now())) break; } refresh(); },
+    tntoi: () => { for (let seed = 1; seed < 3000; seed++) { S.phase = 'lobby'; cg('tienlen', seed); if (S.tn.result && S.tn.result.how === 'toitrang') break; } refresh(); },
+    tntv: () => { cg('tienlen', 3); until(() => S.tn.trick && S.tn.pile.length >= 3 && turnOf() !== null && S.tn.passed.length >= 1, 400); },
+    tnplay: () => { Math.random = seeded(3); claimAll(); S.gameId = 'tienlen'; S.tnOpts = { hands: 0, turnSec: 30 }; Gm.start(S); },
+    /* ---- Unô ---- */
+    unlobby: () => { claimAll(); S.gameId = 'uno'; },
+    unturn: () => { cg('uno', 4); until(() => turnOf() === 'Nam' && S.un.pile.length >= 4 && window.Uno.view(S, 'Nam').options.playable.length >= 2, 400); },
+    unpick: () => { SCENES.unturn(); },
+    unwild: () => { cg('uno', 4); until(() => turnOf() === 'Nam' && S.un.pile.length >= 3, 400); P('Nam').hand = window.Uno.sortHand(P('Nam').hand.concat(['Fa'])); refresh(); },
+    undraw: () => { cg('uno', 4); until(() => turnOf() === 'Nam' && S.un.pile.length >= 3, 400); const n = P('Nam'); const top = S.un.pile[S.un.pile.length - 1];
+      n.hand = n.hand.filter(c => !window.Uno.canPlay(S, c)); if (n.hand.length < 3) n.hand.push('b1b', 'g8b'); n.hand = window.Uno.sortHand(n.hand.filter(c => !window.Uno.canPlay(S, c))); S.un.deck.push(S.un.color + '9b' === top ? 'Wd' : S.un.color + '9b'); refresh(); },
+    undrew: () => { SCENES.undraw(); Gm.act(S, 'Nam', { type: 'draw' }, Date.now()); refresh(); },
+    uncatch: () => { cg('uno', 4); until(() => turnOf() === 'Erik' && S.un.pile.length >= 3, 400); const e = P('Erik'); const ok = e.hand.filter(c => window.Uno.canPlay(S, c));
+      const keep = e.hand.find(c => c !== ok[0]) || 'b2b'; const play = ok[0] || 'Wb'; e.hand = [play, keep]; if (!ok.length) e.hand[0] = 'Wb'; Gm.act(S, 'Erik', { type: 'play', card: e.hand[0], color: 'g' }, Date.now()); refresh(); },
+    ununo: () => { cg('uno', 4); until(() => turnOf() === 'Nam' && S.un.pile.length >= 3, 400); const n = P('Nam'); const ok = n.hand.filter(c => window.Uno.canPlay(S, c)); n.hand = [ok[0] || 'Wb', n.hand.find(c => c !== ok[0]) || 'b2b']; refresh(); },
+    unwait: () => { cg('uno', 4); until(() => turnOf() === 'Linh' && S.un.pile.length >= 5, 400); },
+    unresult: () => { cg('uno', 4); until(() => !!S.un.result, 1500); refresh(); },
+    untotal: () => { cg('uno', 4); until(() => S.un.handNo >= 3 && !!S.un.result, 5000); refresh(); },
+    unfinal: () => { cg('uno', 4); until(() => S.un.handNo >= 4 && !!S.un.result, 6000); for (const p of S.players) { if (!Gm.act(S, p.name, { type: 'endgame' }, Date.now())) break; } refresh(); },
+    untv: () => { cg('uno', 4); until(() => S.un.pile.length >= 6 && turnOf() !== null, 400); },
+    unplay: () => { Math.random = seeded(4); claimAll(); S.gameId = 'uno'; S.unOpts = { hands: 0, turnSec: 20 }; Gm.start(S); }
   });
   // Poker rig: 4 players (or 6) — Linh deals, Nam small blind, Mít big blind, Erik first to act (6: Huy first after Erik… see seats)
   const NAMES6 = ['Nam', 'Mít', 'Erik', 'Huy', 'Thu', 'Linh'];
@@ -246,6 +282,8 @@
 <script src="games/phao/tutorial.js"></script>
 <script src="games/poker/ui.js"></script>
 <script src="games/cards/ui.js"></script>
+<script src="games/tienlen/ui.js"></script>
+<script src="games/uno/ui.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

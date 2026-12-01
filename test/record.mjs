@@ -10,7 +10,8 @@ const REC = process.env.REC || 'phao';
 const PHONE_REC = /swipe|phone/.test(REC);
 const SWIPE = REC === 'swipe';
 const SCENE = { phao: 'tvdemo&host&code=DEMO', swipe: 'zoomfood&room=DEMO&cid=c0', pokertv: 'pkfresh6&host&code=DEMO', pokerphone: 'pkwait&room=DEMO&cid=c0',
-  talatv: 'tlplay&host&code=DEMO', talaphone: 'tlplay&room=DEMO&cid=c0', samtv: 'smplay&host&code=DEMO', samphone: 'smplay&room=DEMO&cid=c0' }[REC];
+  talatv: 'tlplay&host&code=DEMO', talaphone: 'tlplay&room=DEMO&cid=c0', samtv: 'smplay&host&code=DEMO', samphone: 'smplay&room=DEMO&cid=c0',
+  tienlentv: 'tnplay&host&code=DEMO', tienlenphone: 'tnplay&room=DEMO&cid=c0', unotv: 'unplay&host&code=DEMO', unophone: 'unplay&room=DEMO&cid=c0' }[REC];
 const BASE = (process.argv[3] || 'http://localhost:5190') + '/test/shots.html?scene=' + SCENE;
 const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const FFMPEG = process.env.FFMPEG || 'ffmpeg';
@@ -63,22 +64,30 @@ const POKER_PHONE = [
 const AUTOPLAY = `(() => { const F = window.__fake, G = window.Games, me = /cid=/.test(location.search) ? 'Nam' : null; let busy = false;
   const tapq = sel => { const e = document.querySelector(sel); if (e) e.click(); };
   setInterval(() => {
-    if (busy) return; const S = F.S, t = S.tl || S.sm; if (!t || S.phase !== 'play') return;
+    if (busy) return; const S = F.S, t = S.tl || S.sm || S.tn || S.un; if (!t || S.phase !== 'play') return;
     if (S.sm && S.sm.step === 'sam') { S.players.forEach(p => { if (p.name !== me) F.act(p.name, { type: 'nosam' }); }); if (me) tapq('[data-act=sm-nosam]'); return; }
     const n = G.needed(S)[0]; if (!n) return;
     const m = G.botMove(S, n); if (!m) return;
     if (m.type === 'ready') { window.__resAt = window.__resAt || Date.now(); if (Date.now() - window.__resAt < 6500) return; } else window.__resAt = 0; // let the result be read
     if (n !== me) { F.act(n, m); return; }
     busy = true;
-    if (m.type === 'ready') tapq('[data-act=tl-ready],[data-act=sm-ready]');
+    if (m.type === 'ready') tapq('[data-act=tl-ready],[data-act=sm-ready],[data-act=tn-ready],[data-act=un-ready]');
+    else if (S.un) {
+      if (m.type === 'draw') tapq('[data-act=un-draw]'); else if (m.type === 'keep') tapq('[data-act=un-keep]'); else if (m.type === 'catch') tapq('[data-act=un-catch]');
+      else if (S.un.drew) { tapq('[data-act=un-playdrawn]'); if (m.color) setTimeout(() => tapq('[data-act=un-color][data-col=' + m.color + ']'), 900); }
+      else {
+        const go = () => { tapq('.hc[data-c="' + m.card + '"]'); setTimeout(() => tapq('[data-act=un-play]'), 700); if (m.color) setTimeout(() => tapq('[data-act=un-color][data-col=' + m.color + ']'), 1500); };
+        if (m.uno) { tapq('[data-act=un-uno]'); setTimeout(go, 500); } else go();
+      }
+    }
     else if (S.tl) {
       if (m.type === 'eat') tapq('[data-act=tl-eat]'); else if (m.type === 'draw') tapq('[data-act=tl-draw]'); else if (m.type === 'u') tapq('[data-act=tl-u]');
       else if (m.type === 'ha') tapq('[data-act=tl-ha]');
       else if (m.type === 'gui') { tapq('.hc[data-c="' + m.card + '"]'); setTimeout(() => tapq('[data-act=tl-gui]'), 800); }
       else { tapq('.hc[data-c="' + m.card + '"]'); setTimeout(() => tapq('[data-act=tl-throw]'), 800); }
     }
-    else if (m.type === 'pass') tapq('[data-act=sm-pass]');
-    else { m.cards.forEach((c, i) => setTimeout(() => tapq('.hc[data-c="' + c + '"]'), i * 260)); setTimeout(() => tapq('[data-act=sm-play]'), m.cards.length * 260 + 700); }
+    else { const pre = S.tn ? 'tn' : 'sm'; if (m.type === 'pass') tapq('[data-act=' + pre + '-pass]');
+    else { m.cards.forEach((c, i) => setTimeout(() => tapq('.hc[data-c="' + c + '"]'), i * 260)); setTimeout(() => tapq('[data-act=' + pre + '-play]'), m.cards.length * 260 + 700); } }
     setTimeout(() => { busy = false; }, 2000);
   }, ${'${PACE}'}); })()`;
 const PACE = 1300;
@@ -87,7 +96,11 @@ globalThis.TALA_TV = autoSteps(62000, [[9000, 'reaction', R('Mít', 'shock')], [
 globalThis.TALA_PHONE = autoSteps(72000, [[14000, 'reaction', R('Linh', 'fire')]]);
 globalThis.SAM_TV = autoSteps(34000, [[8000, 'reaction', R('Linh', 'cool')], [10000, 'reaction', R('Nam', 'laugh')]]);
 globalThis.SAM_PHONE = autoSteps(40000, [[12000, 'reaction', R('Erik', 'sweat')]]);
-const STEPS = { swipe: SWIPE_STEPS, pokertv: POKER_TV, pokerphone: POKER_PHONE, talatv: globalThis.TALA_TV, talaphone: globalThis.TALA_PHONE, samtv: globalThis.SAM_TV, samphone: globalThis.SAM_PHONE }[REC] || [
+globalThis.TN_TV = autoSteps(100000, [[9000, 'reaction', R('Erik', 'shock')], [14000, 'reaction', R('Linh', 'laugh')]]);
+globalThis.TN_PHONE = autoSteps(105000, [[12000, 'reaction', R('Mít', 'fire')]]);
+globalThis.UN_TV = autoSteps(60000, [[8000, 'reaction', R('Mít', 'laugh')], [15000, 'reaction', R('Erik', 'shock')]]);
+globalThis.UN_PHONE = autoSteps(65000, [[12000, 'reaction', R('Linh', 'cool')]]);
+const STEPS = { swipe: SWIPE_STEPS, pokertv: POKER_TV, pokerphone: POKER_PHONE, talatv: globalThis.TALA_TV, talaphone: globalThis.TALA_PHONE, samtv: globalThis.SAM_TV, samphone: globalThis.SAM_PHONE, tienlentv: globalThis.TN_TV, tienlenphone: globalThis.TN_PHONE, unotv: globalThis.UN_TV, unophone: globalThis.UN_PHONE }[REC] || [
   [1500, 'Nam lifts a Trà Sữa', `${F}.holdT('Nam', 'trasua', 1)`],
   [800, '…and the second one', `${F}.holdT('Nam', 'trasua', 2)`],
   [1100, 'Nam plays the pair at Mít (flies from Nam’s seat)', `${F}.act('Nam', { type: 'play', ids: ${F}.ids('Nam', 'trasua', 2), target: 'Mít' })`],
