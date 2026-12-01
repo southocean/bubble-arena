@@ -59,6 +59,16 @@
       '<path d="' + (sgn > 0 ? ARROWS.cw : ARROWS.ccw) + '"/></svg></div>';
   }
 
+  /* Nam's own recorded Unô!s (sounds/uno): 7 calls and 3 long drawn-out ones for a catch, a random take each time and
+     never the same one twice in a row, so it doesn't get stale. The speech voice below is only the fallback. */
+  const TAKES = { call: 7, catch: 3 }, lastTake = {};
+  let preloaded = false;
+  function preloadVoice() { const A = K(); if (preloaded || !A.preloadClip) return; preloaded = true; Object.keys(TAKES).forEach(k => { for (let i = 1; i <= TAKES[k]; i++) A.preloadClip('sounds/uno/' + k + '-' + i + '.mp3?v=1'); }); }
+  function voice(kind) {
+    const A = K(); if (!A.clip) return say(kind === 'catch' ? 'Unô! Caught you!' : 'Unô!', 1.2);
+    let i; do { i = 1 + Math.floor(Math.random() * TAKES[kind]); } while (TAKES[kind] > 1 && i === lastTake[kind]);
+    lastTake[kind] = i; A.clip('sounds/uno/' + kind + '-' + i + '.mp3?v=1', kind === 'catch' ? 1 : 0.9);
+  }
   /* The Unô! voice line: the device's own speech voice, pitched up and quick, like someone slapping the table.
      (Muted with the sound toggle; quiet when the browser has no voice.) */
   function say(text, pitch) {
@@ -120,7 +130,7 @@
     return A.table(v, 'uno', tv, seats.map(({ p, pos }) => A.plate(v, p, pos, plateOpts(v, p)) + zone(v, p, pos, !tv && p.name === v.me)).join(''), mid(v));
   }
   function phone(v, ctx) {
-    const A = C(); A.setPhone(ctx.render); un.render = ctx.render;
+    const A = C(); A.setPhone(ctx.render); un.render = ctx.render; preloadVoice();
     const me = v.me, mine = v.players.find(p => p.name === me), o = v.options;
     if (v.handNo !== un.hand) { un.hand = v.handNo; un.sel = null; un.wild = null; }
     if (un.sel && v.hand.indexOf(un.sel) < 0) un.sel = null;
@@ -184,6 +194,7 @@
       '<p>When someone goes out, everyone else pays them the points left in their hand: numbers count their face value, Skip / Reverse / +2 count 20, wilds 50.</p></div>';
   }
   function tvHTML(v) {
+    preloadVoice();
     const A = C();
     if (v.phase === 'over') return '<main class="pk-tv over">' + A.overHTML(v, null, true) + '</main>';
     return A.withMotion('<main class="ct-tv">' + A.info(v, '', '') + tableHTML(v, true) + '</main>');
@@ -216,9 +227,9 @@
       else if (e.type === 'stack') { A.sfx('snap', 0.9); A.sfx('thump', 0.8); CT.floatAt(e.by, 'Stack +' + e.n, 'note' + (e.n >= 6 ? ' huge' : '')); CT.shake(e.n >= 6 ? 2 : 1, false); }
       else if (e.type === 'keep') { CT.floatAt(e.who, 'Keeps it', 'note'); }
       // Unô! happens often: moderate juice (voice, the word over their seat, a nudge), no splash. Catching is the big one.
-      else if (e.type === 'uno' && e.ok) { say('Unô!', 1.25); A.sfx('shout', 0.6); CT.floatAt(e.by, 'UNÔ!', 'up big unocall'); CT.stickerAt(e.by, 'uno/uno', 100); CT.shake(1, false); if (e.by === me && ctx && ctx.buzz) ctx.buzz([40]); }
+      else if (e.type === 'uno' && e.ok) { voice('call'); A.sfx('shout', 0.35); CT.floatAt(e.by, 'UNÔ!', 'up big unocall'); CT.stickerAt(e.by, 'uno/uno', 100); CT.shake(1, false); if (e.by === me && ctx && ctx.buzz) ctx.buzz([40]); }
       else if (e.type === 'uno') { say('Unô?', 0.9); A.sfx('nope', 0.8); CT.splash('bust', 'False Unô!', you(v, e.by) + ' had ' + e.cards + ' cards · +2', tvMode, 'mid'); CT.shake(1, e.by === me); }
-      else if (e.type === 'catch') { say('Unô! Caught you!', 1.15); A.sfx('nope', 0.8); CT.splash('bust', 'Caught!', you(v, e.by) + ' caught ' + you(v, e.who) + ' · +' + e.n, tvMode, 'big', 'uno/caught'); CT.shake(3, e.who === me); if (e.who === me && ctx && ctx.buzz) ctx.buzz([200, 80, 200]); }
+      else if (e.type === 'catch') { voice('catch'); A.sfx('nope', 0.8); CT.splash('bust', 'Caught!', you(v, e.by) + ' caught ' + you(v, e.who) + ' · +' + e.n, tvMode, 'big', 'uno/caught'); CT.shake(3, e.who === me); if (e.who === me && ctx && ctx.buzz) ctx.buzz([200, 80, 200]); }
       else if (e.type === 'reshuffle') { // the pile under the top card is scooped up and shuffled into a new deck
         for (let i = 0; i < 7; i++) CT.fly('pile', 'deck', back(), 'un-fly', i * 70);
         setTimeout(() => CT.floatAt('deck', 'Reshuffled', 'note'), 500); if (!quiet) { A.sfx('shuffle', 0.7); setTimeout(() => A.sfx('shuffle', 0.6), 350); }

@@ -280,9 +280,23 @@
     // any tap unlocks audio (browsers require a gesture)
     ['pointerdown', 'keydown'].forEach(evn => document.addEventListener(evn, () => { if (on) ac(); }, { passive: true }));
     function unlock() { if (ac()) setTimeout(() => LIB.yourturn(), 150); }
-    return { play, toggle, unlock, isOn: () => on, unlocked };
+    // recorded clips (voice lines): fetched once, decoded, played through the same unlocked context as the synth sounds
+    const clips = {};
+    function clip(url, v) {
+      if (!on) return;
+      try {
+        const c = ac(); if (!c) return;
+        const go = buf => { const src = c.createBufferSource(), g = c.createGain(); src.buffer = buf; g.gain.value = v == null ? 1 : v; src.connect(g); g.connect(c.destination); src.start(); };
+        if (clips[url] instanceof AudioBuffer) return go(clips[url]);
+        if (!clips[url]) clips[url] = fetch(url).then(r => r.arrayBuffer()).then(b => new Promise((res, rej) => c.decodeAudioData(b, res, rej))).then(buf => (clips[url] = buf)).catch(() => { delete clips[url]; });
+        clips[url].then && clips[url].then(buf => buf && go(buf));
+      } catch (e) { /* no audio */ }
+    }
+    const preload = url => { try { const c = ac(); if (!c || clips[url]) return; clips[url] = fetch(url).then(r => r.arrayBuffer()).then(b => new Promise((res, rej) => c.decodeAudioData(b, res, rej))).then(buf => (clips[url] = buf)).catch(() => { delete clips[url]; }); } catch (e) { /* none */ } };
+    return { play, toggle, unlock, clip, preload, isOn: () => on, unlocked };
   })();
   const sfx = Sound.play;
+  const clip = Sound.clip, preloadClip = Sound.preload;
 
   /* ---------------- shared bits ---------------- */
   function rulesHTML() {
@@ -478,7 +492,7 @@
   }
   // the 3 s countdown to a new game, over whatever screen this device shows
   const startCountdown = (v, rcv) => v && v.startIn != null ? '<div class="start-cd"><span>' + (v.gameId === 'tala' || v.gameId === 'sam' || v.gameId === 'tienlen' ? 'Ván mới' : 'New game') + '</span><b class="secs" data-end="' + (rcv + v.startIn) + '">' + Math.max(1, Math.ceil(v.startIn / 1000)) + 's</b></div>' : '';
-  window.Arena = { api, profile, backBtn, icon, av, esc, sfx, toast, tbar, ring, paint, colorOf, XSVG };
+  window.Arena = { api, profile, backBtn, icon, av, esc, sfx, clip, preloadClip, toast, tbar, ring, paint, colorOf, XSVG };
 
   /* =====================================================================
      LANDING
