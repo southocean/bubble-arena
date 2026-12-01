@@ -364,3 +364,4 @@ body.pk-on .phone { padding-bottom: calc(var(--pk-act-h, 140px) + 24px); }
 .pk-next .pk-status .av { margin-left: -4px; }
 .pc.court .pc-br { display: none; } /* the name strip already carries the suit at the bottom; the second index only covered it */
 .pk-next .pk-status .av:first-of-type { margin-left: 4px; }
+.pk-next .btn .secs { color: inherit; min-width: 0; } /* gold on the gold button was invisible */
