@@ -91,6 +91,7 @@ Colour has meaning, and the meaning stays fixed. Gold means you or a win; red me
 
 ## 5. Motion and feedback
 - **Never lock the player.** Between hands there is always a button (Next hand → Waiting for …), auto-tapped by the clock; the hand starts once everyone is ready. A tap-to-reveal ritual auto-reveals after 1 to 2 s.
+- **Impactful actions get impactful visuals, scaled to the impact.** `CardTable.shake(1–3, onMe)` shakes the table (a red edge flash when it hits you), `CardTable.slam(sel, level)` punches a card down with a shock ring. See NAM-NGU §0b for each game's list.
 - **Every game has sound.** Shared table sounds live in the sound kit in app.js: `snap` (card on felt), `deal`, `flip`, `chip`, `chips`, `chipsWin`, `knock` (check), `fold`, `thump`, `wild`, `shout`.
 
 - **Every action is seen.** A card that moves in the game moves on screen, from where it was to where it goes (FLIP on `data-k`; new cards fly in from their owner's seat via `data-from`). Payments fly as coins. A draw flies a card back from the deck. Nobody should need a log.

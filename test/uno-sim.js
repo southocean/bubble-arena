@@ -22,9 +22,11 @@ function room(n) {
 function set(s, hands, topCard, turn) {
   const t = s.un;
   s.players.forEach((p, i) => { p.hand = U.sortHand(hands[i]); p.chips = 0; p.net = 0; });
-  t.pile = [topCard]; t.color = U.colorOf(topCard); t.turn = turn || 0; t.dir = 1; t.drew = null; t.pending = 0; t.unoOpen = null; t.said = [];
+  t.pile = [topCard]; t.color = U.colorOf(topCard); t.turn = turn || 0; t.dir = 1; t.drew = null; t.pending = 0; t.unoOpen = null; t.said = []; t.owe = {}; t.oweAt = null;
   t.deck = U.newDeck().filter(c => hands.every(h => h.indexOf(c) < 0) && c !== topCard);
 }
+
+const drawOwed = (s, n, now) => { let k = 0; while ((s.un.owe[n] || 0) > 0) { assert.ifError(U.act(s, n, { type: 'draw' }, now)); k++; } return k; };
 
 // matching colour or symbol, wilds need a colour
 {
@@ -54,11 +56,20 @@ function set(s, hands, topCard, turn) {
   s.players[1].hand.push('rDa');
   const a0 = s.players[0].hand.length;
   assert.ifError(U.act(s, 'B', { type: 'play', card: 'rDa' }, now));
-  assert.strictEqual(s.players[0].hand.length, a0 + 2, 'A draws 2');
+  assert.strictEqual(s.players[0].hand.length, a0, 'A owes 2 but draws them herself');
+  assert.strictEqual(s.un.owe.A, 2);
   assert.strictEqual(s.players[s.un.turn].name, 'D', 'and loses the turn');
+  assert(/must draw first/.test(U.act(s, 'D', { type: 'play', card: 'r7a' }, now)), 'owed cards come first');
+  assert.deepStrictEqual(U.needed(s), ['A']);
+  assert.ifError(U.act(s, 'A', { type: 'draw' }, now));
+  assert.strictEqual(s.players[0].hand.length, a0 + 1, 'one card per tap');
+  assert.ifError(U.act(s, 'A', { type: 'draw' }, now));
+  assert.strictEqual(s.players[0].hand.length, a0 + 2);
+  assert.deepStrictEqual(U.needed(s), ['D']);
   s.players[3].hand.push('Fa');
   const c0 = s.players[2].hand.length;
   assert.ifError(U.act(s, 'D', { type: 'play', card: 'Fa', color: 'y' }, now));
+  assert.strictEqual(drawOwed(s, 'C', now), 4);
   assert.strictEqual(s.players[2].hand.length, c0 + 4, 'C draws 4');
   assert.strictEqual(s.players[s.un.turn].name, 'B');
   ok('skip, reverse, +2, +4');
@@ -94,8 +105,26 @@ function set(s, hands, topCard, turn) {
   assert.ifError(U.act(s, 'A', { type: 'play', card: 'r1a' }, now));
   assert.strictEqual(s.un.unoOpen, 'A');
   assert.ifError(U.act(s, 'C', { type: 'catch' }, now));
+  assert.strictEqual(drawOwed(s, 'A', now), 2);
   assert.strictEqual(s.players[0].hand.length, 3, 'caught: +2');
   assert.strictEqual(s.un.unoOpen, null);
+
+  // Unô is open to everyone at any time: wrong with two or more cards costs 2, and that comes first
+  set(s, [['r1a', 'r2a', 'r3a'], ['g1a', 'g5a'], ['y1a', 'y5a']], 'r9a');
+  assert.ifError(U.act(s, 'C', { type: 'uno' }, now));
+  assert.strictEqual(s.un.owe.C, 2, 'false Unô: +2');
+  assert(/must draw first/.test(U.act(s, 'A', { type: 'play', card: 'r1a' }, now)));
+  drawOwed(s, 'C', now);
+  assert.strictEqual(s.players[2].hand.length, 4);
+  assert.ifError(U.act(s, 'A', { type: 'play', card: 'r1a' }, now));
+  set(s, [['r1a'], ['g1a', 'g5a'], ['y1a', 'y5a']], 'r9a', 1);
+  assert.ifError(U.act(s, 'A', { type: 'uno' }, now)); // one card, out of turn: fine
+  assert.strictEqual(s.un.owe.A, undefined);
+  // a clock draws owed cards nobody draws
+  set(s, [['r1a', 'r2a'], ['g1a', 'g5a'], ['y1a', 'y5a']], 'r9a');
+  assert.ifError(U.act(s, 'B', { type: 'uno' }, now));
+  U.tick(s, s.un.oweAt + 1);
+  assert.strictEqual(s.players[1].hand.length, 4); assert.deepStrictEqual(U.needed(s), ['A']);
 
   set(s, [['r1a', 'r2a'], ['g1a', 'g5a'], ['y1a', 'y5a']], 'r9a');
   assert.ifError(U.act(s, 'A', { type: 'play', card: 'r1a', uno: true }, now));

@@ -41,11 +41,12 @@
 .ct.uno .ct-row .ck.uk + .ck.uk { margin-left: calc(var(--tc) * -.55); }
 .ct.uno .ct-mid { width: 80%; top: 47%; }
 .un-mid { position: relative; display: flex; align-items: center; justify-content: center; gap: clamp(18px, 7vw, 40px); --pw2: clamp(58px, 18vw, 84px); padding: 10px 0; }
-.un-dir { position: absolute; left: 50%; top: 50%; width: calc(var(--pw2) * 3.3); height: calc(var(--pw2) * 3.3); transform: translate(-50%, -50%); pointer-events: none; }
-.un-dir svg marker path { fill: rgba(255, 248, 231, .3); stroke: none; }
-.un-dir svg { width: 100%; height: 100%; fill: none; stroke: rgba(255, 248, 231, .22); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; animation: unSpin 14s linear infinite; }
-@keyframes unSpin { to { rotate: 360deg; } }
-.un-dir.ccw svg { transform: scaleX(-1); }
+.un-dir { position: absolute; left: 50%; top: 50%; width: calc(var(--pw2) * 3.4); height: calc(var(--pw2) * 3.4); transform: translate(-50%, -50%); pointer-events: none; }
+/* one filled shape per arrow (tail tapers into the head), spinning the way play goes, continuously (see dirRing) */
+.un-dir svg { width: 100%; height: 100%; animation: 16s linear infinite; rotate: var(--a0); }
+.un-dir path { fill: rgba(255, 248, 231, .16); stroke: rgba(255, 248, 231, .1); stroke-width: .6; stroke-linejoin: round; }
+@keyframes unSpinCw { from { rotate: var(--a0); } to { rotate: calc(var(--a0) + 360deg); } }
+@keyframes unSpinCcw { from { rotate: var(--a0); } to { rotate: calc(var(--a0) - 360deg); } }
 .un-deck { all: unset; position: relative; width: var(--pw2); height: calc(var(--pw2) * 1.5); cursor: default; }
 .un-deck .uc { --uw: var(--pw2); position: absolute; left: 0; top: 0; }
 .un-deck .uc.d2 { transform: translate(-3px, -3px); } .un-deck .uc.d3 { transform: translate(-6px, -6px); }
@@ -55,8 +56,9 @@
 .un-pile { position: relative; width: var(--pw2); height: calc(var(--pw2) * 1.5); }
 .un-pile .ck { position: absolute; left: 0; top: 0; }
 .un-pile .ck .uc { --uw: var(--pw2); }
-.un-pile .ck.under { transform: translate(calc((var(--i) - 1) * 3px), calc(var(--i) * -2px)) rotate(var(--t)); filter: brightness(.78); }
-.un-pile .ck.top { transform: rotate(var(--t)); z-index: 2; }
+.un-pile .ck .uc { transform: translate(var(--x), var(--y)) rotate(var(--t)); } /* each card lies where it landed, for good */
+.un-pile .ck.top { z-index: 2; }
+.un-pile .ck.under .uc { box-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
 .un-col { position: absolute; inset: -14px; border-radius: 22px; z-index: 0; pointer-events: none; box-shadow: 0 0 0 4px var(--cc), 0 0 28px 6px var(--cc); opacity: .85; transition: box-shadow .3s; }
 .un-mid.col-r { --cc: #e63946; } .un-mid.col-y { --cc: #f5b700; } .un-mid.col-g { --cc: #2bb24c; } .un-mid.col-b { --cc: #2f80ed; }
 .un-pend { position: absolute; right: -6px; top: -4px; z-index: 4; font: 800 22px/1 'Baloo 2', sans-serif; color: #fff; background: #e63946; border-radius: 99px; padding: 4px 10px; box-shadow: 0 2px 8px rgba(0, 0, 0, .5); animation: tagPulseSide 1s ease-in-out infinite; }
@@ -74,7 +76,7 @@
 .pk-btns.cols4 { grid-template-columns: repeat(4, 1fr); }
 .un-cbtn { min-height: 64px; border-radius: 16px; border: 3px solid #fff; box-shadow: 0 3px 0 rgba(0, 0, 0, .35); }
 .un-cbtn.u-r { background: #e63946; } .un-cbtn.u-y { background: #f5b700; } .un-cbtn.u-g { background: #2bb24c; } .un-cbtn.u-b { background: #2f80ed; }
-.btn.un-unobtn { background: linear-gradient(180deg, #ffd23f, #f5a300); color: #2b0a0f; font-weight: 800; }
+.btn.un-unobtn { background: rgba(255, 248, 231, .08); color: var(--ink); border: 2px solid rgba(255, 248, 231, .22); font-weight: 800; } /* never lit: remembering Unô is your job */
 .btn.un-unobtn.ghost { background: transparent; color: var(--muted); }
 .btn.un-unobtn.said { background: rgba(245, 183, 0, .25); color: #ffd23f; }
 .btn.un-unobtn.pulse, .btn.un-catch { animation: unPulse .9s ease-in-out infinite; }
@@ -103,3 +105,9 @@
 .sm-play.top.tn-wide { flex-wrap: nowrap; }
 .sm-play.top.tn-wide .ck + .ck { margin-left: calc(var(--tc) * -.62); }
 .gc-art .gc-fan > .pc { --pw: 52px; margin-left: -14px; }
+
+/* owed cards: the deck glows red and the Draw button takes two slots */
+.un-deck.owed .uc.d3 { box-shadow: 0 0 0 3px #ff5d73, 0 0 18px rgba(255, 93, 115, .9); }
+.pk-btns .un-owe { grid-column: span 2; }
+.pk-btns.un-wait { grid-template-columns: 2fr 1fr; }
+.btn.un-unobtn:disabled { opacity: .7; }

@@ -2,8 +2,10 @@
    108 cards: four colours (r y g b), each with one 0, two of 1–9, two Skip (S), two Reverse (R), two Draw Two (D);
    four Wild (W) and four Wild Draw Four (F). Card ids carry a copy letter so every card is unique: 'r7a', 'gSb', 'Wc', 'Fd'.
    Play a card that matches the top card's colour or symbol, or a wild (pick a colour). Can't or won't play: draw one;
-   if it fits you may play it, otherwise your turn ends. Down to one card: call Unô! Anyone who catches you first makes
-   you draw 2. First out wins the hand and every other player pays the points left in their hand (number = face value,
+   if it fits you may play it, otherwise your turn ends. Cards you are made to take (+2, +4, caught, a false Unô) you
+   draw yourself, one at a time, and they come first: nobody moves until they are drawn (a clock draws them if you don't).
+   Unô! can be called by anyone at any time: right with one card in hand, wrong (two or more) costs 2. Down to one card
+   without calling: anyone who taps Catch before the next player moves makes you draw 2. First out wins the hand and every other player pays the points left in their hand (number = face value,
    action = 20, wild = 50). No fixed number of hands: the host ends the game between hands.
    Browser: window.Uno = make(window.Engine). Node / server: require(...)(E). */
 (function (root) {
@@ -13,7 +15,8 @@
     const COLORS = 'rygb';
     const DEFAULTS = { hands: 0, turnSec: 20, stack: 0 };
     const NEXT_MS = 60000;
-    const CATCH = 2;
+    const CATCH = 2, FALSE_UNO = 2;
+    const OWE_MS = 9000; // owed cards left undrawn after this long are drawn for you
     const rnd = n => Math.floor(Math.random() * n);
     function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
     function newDeck() {
@@ -63,7 +66,7 @@
       s.phase = 'play'; s.winner = null; s.awards = null; s.log = []; s.events = []; s.stats = {};
       s.players = names.map(n => ({ name: n, chips: 0, alive: true, place: null, hand: [], net: 0 }));
       s.un = { history: [{ hand: 0, chips: Object.fromEntries(names.map(n => [n, 0])) }], handNo: 0, dealer: -1, turn: -1, dir: 1, color: null, pile: [], deck: [],
-        drew: null, pending: 0, unoOpen: null, said: [], deadline: null, nextAt: null, result: null, ready: [] };
+        drew: null, pending: 0, unoOpen: null, said: [], owe: {}, oweAt: null, deadline: null, nextAt: null, result: null, ready: [] };
       log(s, '🌈 Unô! ' + names.length + ' players');
       deal(s, Date.now());
       return null;
@@ -84,7 +87,7 @@
     }
     function deal(s, now) {
       const t = s.un, n = s.players.length;
-      t.handNo++; t.nextAt = null; t.result = null; t.ready = []; t.drew = null; t.pending = 0; t.unoOpen = null; t.said = []; t.dir = 1;
+      t.handNo++; t.nextAt = null; t.result = null; t.ready = []; t.drew = null; t.pending = 0; t.unoOpen = null; t.said = []; t.dir = 1; t.owe = {}; t.oweAt = null;
       t.deck = newDeck(); t.pile = [];
       t.dealer = (t.dealer + 1) % n;
       s.players.forEach(p => { p.hand = []; p.net = 0; });
@@ -100,13 +103,31 @@
       const v = valOf(top);
       if (v === 'R') { t.dir = -1; first = n === 2 ? (t.dealer + 1) % n : t.dealer; }
       if (v === 'S') first = (first + 1) % n;
-      if (v === 'D') { const p = s.players[first]; p.hand = sortHand(p.hand.concat(draw(s, 2))); ev(s, { type: 'draw', who: p.name, n: 2, forced: true }); first = (first + 1) % n; }
+      const vic = v === 'D' ? s.players[first] : null;
+      if (vic) first = (first + 1) % n;
       setTurn(s, first, now);
+      if (vic) owe(s, vic.name, 2, 'plus', null, now);
     }
     function setTurn(s, i, now) {
       const t = s.un;
       t.turn = i; t.drew = null; t.deadline = i >= 0 ? now + opts(s).turnSec * 1000 : null;
       if (i >= 0) ev(s, { type: 'turn', who: s.players[i].name });
+    }
+    // cards someone has to take: drawn by them, one tap per card, before anybody else moves
+    const owing = s => Object.keys(s.un.owe || {}).filter(n => s.un.owe[n] > 0);
+    function owe(s, name, n, why, by, now) {
+      const t = s.un; t.owe = t.owe || {};
+      t.owe[name] = (t.owe[name] || 0) + n; t.said = t.said.filter(x => x !== name);
+      t.oweAt = now + OWE_MS; t.deadline = null;
+      ev(s, { type: 'owe', who: name, n, total: t.owe[name], why, by: by || null });
+    }
+    function drawOwed(s, p, now) {
+      const t = s.un, got = draw(s, 1);
+      t.owe[p.name]--;
+      if (got.length) { p.hand = sortHand(p.hand.concat(got)); ev(s, { type: 'draw', who: p.name, n: 1, forced: true, cards: got, left: t.owe[p.name] }); }
+      else t.owe[p.name] = 0; // nothing left to draw anywhere
+      if (t.owe[p.name] <= 0) delete t.owe[p.name];
+      if (!owing(s).length) { t.oweAt = null; if (t.turn >= 0 && !t.nextAt) t.deadline = now + (t.drew ? Math.min(opts(s).turnSec, 10) : opts(s).turnSec) * 1000; }
     }
     const step = (s, from, k) => { const n = s.players.length; return (((from + s.un.dir * k) % n) + n) % n; };
     const top = s => s.un.pile[s.un.pile.length - 1];
@@ -125,29 +146,39 @@
       if (msg.type === 'ready') { if (!t.nextAt) return null; if (t.ready.indexOf(name) < 0) t.ready.push(name); if (t.ready.length >= s.players.length) deal(s, now); return null; }
       if (t.nextAt) return 'Hand over, wait for the next one';
       // Unô calls and catches work out of turn
-      if (msg.type === 'uno') {
-        if (p.hand.length > 2) return 'Only with one card left';
-        if (t.said.indexOf(name) < 0) t.said.push(name);
-        if (t.unoOpen === name) t.unoOpen = null;
-        log(s, '📣 ' + name + ': Unô!'); ev(s, { type: 'uno', by: name });
+      if (msg.type === 'uno') { // anyone, any time: right with one card, wrong costs FALSE_UNO
+        if (p.hand.length === 1) {
+          if (t.said.indexOf(name) >= 0) return null;
+          t.said.push(name); if (t.unoOpen === name) t.unoOpen = null;
+          stat(s, name, 'uno'); log(s, '📣 ' + name + ': Unô!'); ev(s, { type: 'uno', by: name, ok: true });
+          return null;
+        }
+        log(s, '🙊 ' + name + ' called Unô with ' + p.hand.length + ' cards (+' + FALSE_UNO + ')'); ev(s, { type: 'uno', by: name, ok: false, cards: p.hand.length });
+        owe(s, name, FALSE_UNO, 'false', null, now);
         return null;
       }
       if (msg.type === 'catch') {
         if (!t.unoOpen || t.unoOpen === name) return 'Nobody to catch';
         const v = byName(s, t.unoOpen); t.unoOpen = null;
-        v.hand = sortHand(v.hand.concat(draw(s, CATCH)));
         stat(s, name, 'caught');
         log(s, '🫵 ' + name + ' caught ' + v.name + ' (+' + CATCH + ')'); ev(s, { type: 'catch', by: name, who: v.name, n: CATCH });
+        owe(s, v.name, CATCH, 'catch', name, now);
         return null;
+      }
+      const owers = owing(s);
+      if (owers.length) { // owed cards come first
+        if (msg.type !== 'draw' || owers.indexOf(name) < 0) return owers.indexOf(name) >= 0 ? 'Draw your ' + t.owe[name] + ' first' : 'Wait: ' + owers.join(', ') + ' must draw first';
+        drawOwed(s, p, now); return null;
       }
       if (s.players[t.turn] !== p) return 'Not your turn';
       if (msg.type === 'draw') {
         if (t.drew) return 'You already drew';
         t.unoOpen = null;
-        if (t.pending) { // a +2 / +4 waiting (stacking on): take them all, turn over
-          const got = draw(s, t.pending); p.hand = sortHand(p.hand.concat(got));
-          log(s, name + ' draws ' + t.pending); ev(s, { type: 'draw', who: name, n: got.length, forced: true, cards: got });
-          t.pending = 0; return setTurn(s, step(s, t.turn, 1), now);
+        if (t.pending) { // a +2 / +4 waiting (stacking on): you take them all, one by one, and your turn is over
+          const k = t.pending; t.pending = 0;
+          log(s, name + ' takes ' + k);
+          setTurn(s, step(s, t.turn, 1), now); owe(s, name, k, 'plus', t.topBy, now);
+          return null;
         }
         const got = draw(s, 1);
         if (!got.length) return setTurn(s, step(s, t.turn, 1), now);
@@ -175,10 +206,11 @@
       log(s, name + ' plays ' + lab(c) + (isWild(c) ? ' → ' + CNAME[t.color] : ''));
       ev(s, { type: 'play', by: name, card: c, color: t.color, left: p.hand.length });
       if (p.hand.length === 1) {
-        if (msg.uno || t.said.indexOf(name) >= 0) { log(s, '📣 ' + name + ': Unô!'); ev(s, { type: 'uno', by: name }); stat(s, name, 'uno'); }
+        if (msg.uno) { t.said.push(name); log(s, '📣 ' + name + ': Unô!'); ev(s, { type: 'uno', by: name, ok: true }); stat(s, name, 'uno'); } // bots call as they play
         else t.unoOpen = name;
       }
       t.said = t.said.filter(x => x !== name || p.hand.length === 1);
+      let victim = null;
       const n = s.players.length;
       let nxt = step(s, t.turn, 1);
       if (v === 'R') { t.dir = -t.dir; nxt = n === 2 ? t.turn : step(s, t.turn, 1); ev(s, { type: 'reverse', by: name, dir: t.dir }); }
@@ -188,14 +220,17 @@
         if (opts(s).stack && p.hand.length) { t.pending += k; ev(s, { type: 'stack', by: name, n: t.pending }); }
         else {
           const vic = s.players[nxt], take = t.pending + k; t.pending = 0;
-          const got = draw(s, take); vic.hand = sortHand(vic.hand.concat(got)); t.said = t.said.filter(x => x !== vic.name);
           if (v === 'F') stat(s, name, 'plus4');
-          log(s, vic.name + ' draws ' + take); ev(s, { type: 'draw', who: vic.name, n: got.length, forced: true, by: name, cards: got });
+          log(s, vic.name + ' takes ' + take); victim = { name: vic.name, n: take };
           nxt = step(s, nxt, 1);
         }
       }
-      if (!p.hand.length) return endHand(s, p, now);
+      if (!p.hand.length) { // out on a +2 / +4: the cards still land on the next player before the points are counted
+        if (victim) { const vp = byName(s, victim.name), got = draw(s, victim.n); vp.hand = sortHand(vp.hand.concat(got)); ev(s, { type: 'draw', who: vp.name, n: got.length, forced: true, by: name, cards: got }); }
+        return endHand(s, p, now);
+      }
       setTurn(s, nxt, now);
+      if (victim) owe(s, victim.name, victim.n, 'plus', name, now);
       return null;
     }
 
@@ -209,7 +244,7 @@
       t.result = { winner: win.name, rows, last: top(s) };
       s.players.forEach(p => stat(s, p.name, 'hands')); stat(s, win.name, 'handWins');
       log(s, '🏁 ' + win.name + ' wins the hand (+' + win.net + ')'); ev(s, { type: 'win', who: win.name, gain: win.net });
-      t.turn = -1; t.deadline = null; t.unoOpen = null; t.nextAt = now + NEXT_MS;
+      t.turn = -1; t.deadline = null; t.unoOpen = null; t.owe = {}; t.oweAt = null; t.nextAt = now + NEXT_MS;
       snapshot(s, t);
       if (opts(s).hands && t.handNo >= opts(s).hands) finish(s);
       return null;
@@ -231,6 +266,11 @@
       if (s.phase !== 'play' || !s.un) return false;
       const t = s.un;
       if (t.nextAt && now >= t.nextAt) { deal(s, now); return true; }
+      if (t.oweAt && now >= t.oweAt) { // owed cards nobody drew: the clock draws them
+        owing(s).forEach(n => { const p = byName(s, n); while ((s.un.owe[n] || 0) > 0) drawOwed(s, p, now); });
+        t.oweAt = null; return true;
+      }
+      if (owing(s).length) return false;
       if (!t.nextAt && t.deadline && now >= t.deadline) {
         const p = s.players[t.turn];
         log(s, '⏰ ' + p.name + ' ran out of time');
@@ -240,15 +280,17 @@
       }
       return false;
     }
-    const due = s => s.un && s.phase === 'play' ? [s.un.deadline, s.un.nextAt].filter(Boolean) : [];
+    const due = s => s.un && s.phase === 'play' ? [s.un.deadline, s.un.nextAt, s.un.oweAt].filter(Boolean) : [];
     const needed = s => {
       if (s.phase !== 'play' || !s.un) return [];
       if (s.un.nextAt) return s.players.map(p => p.name).filter(n => s.un.ready.indexOf(n) < 0);
+      if (owing(s).length) return owing(s);
       return s.un.turn >= 0 ? [s.players[s.un.turn].name] : [];
     };
     function botMove(s, name) {
       const t = s.un, p = byName(s, name);
       if (t && p && t.nextAt) return t.ready.indexOf(name) < 0 ? { type: 'ready' } : null;
+      if (t && p && owing(s).length) return (t.owe[name] || 0) > 0 ? { type: 'draw' } : null;
       if (!t || !p || s.players[t.turn] !== p) return null;
       if (t.unoOpen && t.unoOpen !== name && Math.random() < 0.6) return { type: 'catch' };
       return choose(s, p);
@@ -257,19 +299,20 @@
     function choose(s, p) {
       const t = s.un;
       const best = () => { const cnt = { r: 0, y: 0, g: 0, b: 0 }; p.hand.forEach(c => { if (colorOf(c)) cnt[colorOf(c)]++; }); return 'rygb'.split('').sort((a, b) => cnt[b] - cnt[a])[0]; };
-      if (t.drew) return { type: 'play', card: t.drew, color: best(), uno: p.hand.length === 2 };
+      const calls = p.hand.length === 2 && Math.random() < 0.8; // bots sometimes forget to call Unô
+      if (t.drew) return { type: 'play', card: t.drew, color: best(), uno: calls };
       const ok = p.hand.filter(c => canPlay(s, c));
       if (!ok.length) return { type: 'draw' };
       const score = c => (isWild(c) ? -100 + (valOf(c) === 'F' ? -10 : 0) : points(c) + (colorOf(c) === t.color ? 1 : 0));
       const c = ok.sort((a, b) => score(b) - score(a))[0];
-      return { type: 'play', card: c, color: isWild(c) ? best() : undefined, uno: p.hand.length === 2 };
+      return { type: 'play', card: c, color: isWild(c) ? best() : undefined, uno: calls };
     }
     function kick(s, name) {
       const p = byName(s, name);
       if (s.phase !== 'play' || !p) return 'Cannot remove';
       log(s, '🚪 ' + name + ' left');
       const i = s.players.indexOf(p), t = s.un;
-      t.deck = t.deck.concat(p.hand);
+      t.deck = t.deck.concat(p.hand); if (t.owe) delete t.owe[name];
       s.players = s.players.filter(q => q !== p);
       if (s.players.length < 2) { finish(s); return null; }
       if (t.nextAt) return null;
@@ -284,7 +327,8 @@
       const t = s.un || {}, me = name ? byName(s, name) : null, o = opts(s);
       const turnP = t.turn >= 0 ? s.players[t.turn] : null;
       let options = null;
-      if (me && turnP === me && !t.nextAt) {
+      const owers = s.un ? owing(s) : [];
+      if (me && turnP === me && !t.nextAt && !owers.length) {
         const playable = t.drew ? [t.drew] : me.hand.filter(c => canPlay(s, c));
         options = { playable, drew: t.drew || null, pending: t.pending || 0 };
       }
@@ -294,7 +338,8 @@
         players: s.players.map((p, i) => ({ name: p.name, chips: p.chips, net: p.net, cards: p.hand.length, place: p.place, alive: true,
           uno: p.hand.length === 1 && t.unoOpen !== p.name, open: t.unoOpen === p.name, dealer: i === t.dealer })),
         handNo: t.handNo || 0, hands: o.hands, dir: t.dir || 1, color: t.color || null,
-        top: t.pile && t.pile.length ? t.pile[t.pile.length - 1] : null, under: (t.pile || []).slice(-4, -1), topBy: t.topBy || null, deck: (t.deck || []).length, pending: t.pending || 0,
+        top: t.pile && t.pile.length ? t.pile[t.pile.length - 1] : null, under: (t.pile || []).slice(-14, -1),
+        owe: Object.assign({}, t.owe || {}), oweMs: t.oweAt ? Math.max(0, t.oweAt - now) : null, oweTotal: OWE_MS, topBy: t.topBy || null, deck: (t.deck || []).length, pending: t.pending || 0,
         turn: turnP ? turnP.name : null, ms: t.deadline ? Math.max(0, t.deadline - now) : null, total: (t.drew ? Math.min(o.turnSec, 10) : o.turnSec) * 1000,
         nextMs: t.nextAt ? Math.max(0, t.nextAt - now) : null, result: t.result || null, ready: t.ready || [],
         hand: me ? sortHand(me.hand) : [], options, inGame: !!me, unoOpen: t.unoOpen || null, said: me ? (t.said || []).indexOf(me.name) >= 0 : false,

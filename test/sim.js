@@ -77,6 +77,7 @@ for (let g = 0; g < 6000; g++) {
     const al = s.players.filter(p => p.alive).length;
     if (s.phase === 'play' && deadly(s) < al - 1) throw 'deadly invariant ' + deadly(s) + ' alive ' + al;
     if (s.phase === 'play' && !s.players[s.turn].alive) throw 'dead turn';
+    if (s.phase === 'play' && !s.deck.length && !s.prompt) throw 'deck ran dry'; // even with a Pháo held by the Bùa Hộ Mệnh
   }
   if (!s.winner) throw 'no winner';
   games++; maxSteps = Math.max(maxSteps, steps);

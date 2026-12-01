@@ -740,7 +740,7 @@
         center = (v.phase === 'play' && !picking ? turnHandHTML(v) : '') + playedHTML() + status;
       }
       const table = '<section class="table">' +
-        '<div class="pile deck-pile"><div class="stack few' + (v.megaPos >= 0 ? ' has-mega' : '') + '" style="--n:' + Math.min(v.deckCount, 10) + '">' + (v.deckCount ? deckCards(v) : '<div class="empty-pile">Empty</div>') + '</div>' + '<div class="pile-lbl"><b>' + v.deckCount + '</b> card' + (v.deckCount === 1 ? '' : 's') + ' left</div>' +
+        '<div class="pile deck-pile"><div class="stack few' + (v.megaPos >= 0 ? ' has-mega' : '') + '" style="--n:' + Math.min(v.deckCount, 10) + '">' + (v.deckCount ? deckCards(v) : '<div class="empty-pile">Empty</div>') + '</div>' + '<div class="pile-lbl"><b>' + v.deckCount + '</b> card' + (v.deckCount === 1 ? '' : 's') + ' left' + (v.deckCount && v.lethal >= v.deckCount ? '<br><b class="all-boom">' + (v.deckCount === 1 ? 'and it’s a Pháo!' : 'all Pháo!') + '</b>' : '') + '</div>' +
         '<div class="danger"><div class="danger-bar"><i style="width:' + Math.min(100, d * 2) + '%"></i></div>🧨 ' + v.bombs + ' Pháo' + (v.megaIn ? ' + 🎆' : '') + ' · <b>' + d + '%</b> boom risk</div>' +
         '</div>' +
         '<div class="center' + (v.prompt && (v.prompt.kind === 'pick' || v.prompt.kind === 'arrange') ? ' compact' : '') + (v.pending || v.prompt ? ' busy' : '') + '">' + center + '</div>' +

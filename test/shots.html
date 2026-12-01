@@ -195,6 +195,8 @@
     uncatch: () => { cg('uno', 4); until(() => turnOf() === 'Erik' && S.un.pile.length >= 3, 400); const e = P('Erik'); const ok = e.hand.filter(c => window.Uno.canPlay(S, c));
       const keep = e.hand.find(c => c !== ok[0]) || 'b2b'; const play = ok[0] || 'Wb'; e.hand = [play, keep]; if (!ok.length) e.hand[0] = 'Wb'; Gm.act(S, 'Erik', { type: 'play', card: e.hand[0], color: 'g' }, Date.now()); refresh(); },
     ununo: () => { cg('uno', 4); until(() => turnOf() === 'Nam' && S.un.pile.length >= 3, 400); const n = P('Nam'); const ok = n.hand.filter(c => window.Uno.canPlay(S, c)); n.hand = [ok[0] || 'Wb', n.hand.find(c => c !== ok[0]) || 'b2b']; refresh(); },
+    unowe: () => { cg('uno', 4); until(() => turnOf() === 'Mít' && S.un.pile.length >= 6, 400); S.un.owe = { Nam: 4 }; S.un.oweAt = Date.now() + 9000; S.un.deadline = null; refresh(); },
+    unowait: () => { cg('uno', 4); until(() => turnOf() === 'Nam' && S.un.pile.length >= 6, 400); S.un.owe = { Linh: 2 }; S.un.oweAt = Date.now() + 9000; S.un.deadline = null; refresh(); },
     unwait: () => { cg('uno', 4); until(() => turnOf() === 'Linh' && S.un.pile.length >= 5, 400); },
     unresult: () => { cg('uno', 4); until(() => !!S.un.result, 1500); refresh(); },
     untotal: () => { cg('uno', 4); until(() => S.un.handNo >= 3 && !!S.un.result, 5000); refresh(); },

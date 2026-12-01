@@ -35,6 +35,10 @@ Apply in this order. The rules themselves live in `docs/DESIGN.md` (look and lay
   - [ ] Rituals never block: face-down cards turn over by themselves after 1 to 2 s.
   - [ ] Every card shows rank AND suit at every size, court cards included.
   - [ ] The DEMO room: bots are never the name you play as; bots can be added and removed from the waiting room.
+  - [ ] Impactful actions (anything that hurts or changes another player) have juice: shake / slam / flash / splash / heavier sound, scaled to the impact (NAM-NGU §0b lists them per game).
+  - [ ] Piles keep their shape: a card that lands stays where it landed; only the new card moves.
+  - [ ] Anything that turns (direction rings, spinners) survives a re-render without restarting.
+  - [ ] Result screens read at table size: names and numbers as big as the Ready button text; rank changes as "#4 ▼".
 
 ## 5. Ship
 - Publish the gallery artifact with the new shots and videos, numbered, so feedback can cite shots.

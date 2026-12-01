@@ -30,11 +30,11 @@
   const GNAME = { tala: 'Tá Lả', sam: 'Sâm', tienlen: 'Tiến Lên', uno: 'Unô' };
   const WORDS = {
     vi: { hand: 'Ván', total: 'Tổng', hide: 'Xem bàn ▾', hideT: 'Ẩn để xem bàn', show: '▴ Kết quả', end: 'Kết thúc trò chơi', endSure: 'Chắc chưa? Bấm lần nữa để kết thúc', you: 'Bạn',
-      up: n => 'Bạn lên hạng ' + n + '!', down: n => 'Bạn tụt xuống hạng ' + n, fUp: n => '▲ lên hạng ' + n, fDown: n => '▼ tụt hạng ' + n, won: ' thắng!', youWon: 'Bạn thắng!', hands: ' ván',
+      up: n => '#' + n + ' ▲', down: n => '#' + n + ' ▼', fUp: n => '#' + n + ' ▲', fDown: n => '#' + n + ' ▼', won: ' thắng!', youWon: 'Bạn thắng!', hands: ' ván',
       chart: 'Điểm qua từng ván', start: 'Bắt đầu', pays: 'Ai trả ai', even: 'Hòa cả làng, không ai trả ai.', back: 'Về phòng chờ', addSw: 'Thêm Swish', noSw: 'chưa có', noSwT: ' chưa có số Swish',
       next: 'Ván sau tự bắt đầu sau', ready: 'Sẵn sàng', readyDone: 'Đã sẵn sàng', think: ' đang nghĩ…', rules: 'Luật', swTo: 'Swish cho ', pts: ' điểm · số ', open: 'Mở Swish', close: 'Đóng', watch: '👀 Đang xem ván này' },
     en: { hand: 'Hand', total: 'Total', hide: 'See table ▾', hideT: 'Hide to see the table', show: '▴ Results', end: 'End the game', endSure: 'Sure? Tap again to end', you: 'You',
-      up: n => 'You moved up to #' + n + '!', down: n => 'You dropped to #' + n, fUp: n => '▲ up to #' + n, fDown: n => '▼ down to #' + n, won: ' wins!', youWon: 'You win!', hands: ' hands',
+      up: n => '#' + n + ' ▲', down: n => '#' + n + ' ▼', fUp: n => '#' + n + ' ▲', fDown: n => '#' + n + ' ▼', won: ' wins!', youWon: 'You win!', hands: ' hands',
       chart: 'Scores hand by hand', start: 'Start', pays: 'Who pays whom', even: 'All square, nobody pays.', back: 'Back to waiting room', addSw: 'Add Swish', noSw: 'none yet', noSwT: ' has no Swish number',
       next: 'Next hand starts in', ready: 'Ready', readyDone: 'Ready', think: ' is thinking…', rules: 'Rules', swTo: 'Swish to ', pts: ' points · ', open: 'Open Swish', close: 'Close', watch: '👀 Watching this game' }
   };
@@ -113,11 +113,41 @@
         { duration: 760 * (window.__slowMo || 1), easing: EASE, fill: 'forwards' }).onfinish = () => d.remove();
     }, delay || 0);
   }
+  /* Impact: the table shakes, scaled to how hard the move hits (1 a nudge, 2 a hit, 3 the table rocks). When it hits you,
+     the screen edge flashes red too. Respects reduced motion (flash only). */
+  function shake(level, onMe) {
+    level = Math.max(1, Math.min(3, level || 1));
+    const el = document.querySelector('.ct') || document.querySelector('main, section');
+    const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (el && !calm) {
+      const a = [0, 4, 8, 14][level], n = [0, 6, 8, 12][level], k = [];
+      for (let i = 0; i <= n; i++) { const f = 1 - i / n, x = (i % 2 ? 1 : -1) * a * f, y = ((i * 7) % 3 - 1) * a * 0.5 * f; k.push({ transform: 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + (x * 0.06).toFixed(2) + 'deg)' }); }
+      el.animate(k, { duration: [0, 320, 460, 720][level], easing: 'ease-out' });
+    }
+    if (onMe || level >= 3) {
+      const d = document.createElement('div'); d.className = 'ct-hit' + (onMe ? ' me' : '');
+      document.body.appendChild(d);
+      d.animate([{ opacity: 0 }, { opacity: level >= 2 ? 1 : 0.6, offset: 0.15 }, { opacity: 0 }], { duration: 500 + level * 150, easing: 'ease-out' }).onfinish = () => d.remove();
+    }
+  }
+  // a card lands hard: it punches in, and from a hit upwards a shock ring spreads from it
+  function slam(sel, level) {
+    const host = typeof sel === 'string' ? document.querySelector(sel) : sel; if (!host) return;
+    const r = host.getBoundingClientRect(); if (!r.width) return;
+    host.animate([{ scale: 1 + 0.08 * level }, { scale: 1 }], { duration: 260, easing: 'cubic-bezier(.3,1.6,.5,1)' });
+    if (level < 2) return;
+    const d = document.createElement('div'); d.className = 'ct-shock';
+    Object.assign(d.style, { left: (r.left + r.width / 2) + 'px', top: (r.top + r.height / 2) + 'px' });
+    document.body.appendChild(d);
+    d.animate([{ transform: 'translate(-50%,-50%) scale(.4)', opacity: 0.9 }, { transform: 'translate(-50%,-50%) scale(' + (1.6 + level * 0.6) + ')', opacity: 0 }], { duration: 520, easing: 'ease-out' }).onfinish = () => d.remove();
+  }
   // +4 / −4 floats up from a seat
   function floatAt(name, text, cls, delay) {
     setTimeout(() => {
-      const r = spotOf(name); if (!r) return;
-      const d = document.createElement('div'); d.className = 'ct-float ' + (cls || ''); d.textContent = text;
+      // while the overall ranking is up, a player's float goes on their row of the board (their seat is under it)
+      const row = document.querySelector('.rr.total[data-rn="' + q(name) + '"]');
+      const r = row ? row.getBoundingClientRect() : spotOf(name); if (!r) return;
+      const d = document.createElement('div'); d.className = 'ct-float ' + (cls || '') + (row ? ' on-row' : ''); d.textContent = text;
       d.style.left = (r.left + r.width / 2) + 'px'; d.style.top = (r.top + r.height / 2 - 14) + 'px';
       document.body.appendChild(d); setTimeout(() => d.remove(), 1700);
     }, delay || 0);
@@ -203,7 +233,7 @@
         const fx = r.kind === 'u' ? sparks(18) : r.kind === 'win' ? sparks(10) : r.kind === 'mom' ? '<i class="rr-rain">' + '<b></b>'.repeat(8) + '</i>' : '';
         h += '<div class="rr hand k-' + r.kind + (r.name === v.me ? ' mine' : '') + '" style="--row:' + i + (el > 1500 ? ';animation:none' : ';animation-delay:' + (i * 90 - el) + 'ms') + '">' + fx +
           '<i class="rr-medal m-' + r.kind + '"><span>' + (r.kind === 'last' ? r.place : MEDAL[r.kind] || '') + '</span></i>' +
-          '<span class="rr-who">' + A.av(r.name, 'sm') + '<span><b>' + (r.name === v.me ? w.you : esc(r.name)) + '</b><small>' + r.tag + (r.pts != null && r.kind !== 'u' ? ' · ' + r.pts + ' ' + r.ptsLabel : '') + '</small></span></span>' +
+          '<span class="rr-who">' + A.av(r.name, 'sm') + '<span><b>' + (r.name === v.me ? w.you : esc(r.name)) + '</b><small>' + [r.tag, r.pts != null && r.kind !== 'u' ? r.pts + ' ' + r.ptsLabel : ''].filter(Boolean).join(' · ') + '</small></span></span>' +
           '<b class="rr-net ' + (r.net > 0 ? 'up' : r.net < 0 ? 'down' : '') + '">' + signed(r.net) + '</b></div>';
       });
     } else {
@@ -215,9 +245,9 @@
       after.forEach((r, i) => {
         const was = before.findIndex(x => x.name === r.name), move = was - i; // > 0: climbed
         const st = live ? ' style="--from:' + move + ';--t:' + (-Math.max(0, elT)) + 'ms"' : '';
-        h += '<div class="rr total' + (live ? ' slide' : '') + (r.name === v.me ? ' mine' : '') + (move > 0 ? ' climb' : move < 0 ? ' fall' : '') + (i === 0 ? ' lead' : '') + '"' + st + '>' +
+        h += '<div data-rn="' + esc(r.name) + '" class="rr total' + (live ? ' slide' : '') + (r.name === v.me ? ' mine' : '') + (move > 0 ? ' climb' : move < 0 ? ' fall' : '') + (i === 0 ? ' lead' : '') + '"' + st + '>' +
           '<i class="rr-rank">' + (i + 1) + '</i>' +
-          '<span class="rr-who">' + A.av(r.name, 'sm') + '<span><b>' + (r.name === v.me ? w.you : esc(r.name)) + '</b><small class="rr-move">' + (move > 0 ? '▲ ' + move : move < 0 ? '▼ ' + (-move) : '') + '</small></span></span>' +
+          '<span class="rr-who">' + A.av(r.name, 'sm') + '<span><b>' + (r.name === v.me ? w.you : esc(r.name)) + '</b><small class="rr-move">' + (move > 0 ? '▲' + move : move < 0 ? '▼' + (-move) : '') + '</small></span></span>' +
           '<span class="rr-tot"><s class="' + (live ? 'was' : 'gone') + '">' + signed(r.total - r.net) + '</s><b class="is ' + (r.total > 0 ? 'up' : r.total < 0 ? 'down' : '') + '">' + signed(r.total) + '</b>' +
           '<em class="' + (r.net > 0 ? 'up' : r.net < 0 ? 'down' : '') + '">' + signed(r.net) + '</em></span></div>';
       });
@@ -445,22 +475,22 @@
     const A = K(), me = v.me, quiet = !tvMode && v.tvs;
     evs.forEach((e, i) => {
       const mine = e.by === me || e.who === me, later = i * 120;
-      if (e.type === 'discard') { if (!quiet || mine) A.sfx('flick', 0.5); }
-      else if (e.type === 'draw') { if (!quiet || mine) A.sfx('draw', 0.4); if (e.by !== me) fly('deck', e.by, card(null, { cls: 'tc' }), 'back', later + 30); }
+      if (e.type === 'discard') { if (!quiet || mine) A.sfx('snap', 0.9); }
+      else if (e.type === 'draw') { if (!quiet || mine) A.sfx('draw', 0.85); if (e.by !== me) fly('deck', e.by, card(null, { cls: 'tc' }), 'back', later + 30); }
       else if (e.type === 'eat') {
-        if (!quiet || mine || e.from === me) A.sfx(e.chot ? 'attack' : 'steal', 0.6);
-        if (e.chot) setTimeout(() => pay(e.from, e.by, e.pay, true), later + 350);
+        if (!quiet || mine || e.from === me) { A.sfx('snap', 0.9); A.sfx(e.chot ? 'thump' : 'steal', e.chot ? 0.9 : 0.5); if (e.chot) setTimeout(() => A.sfx('explode', 0.35), 150); }
+        if (e.chot) { shake(2, e.from === me); setTimeout(() => pay(e.from, e.by, e.pay, true), later + 350); } else shake(1, e.from === me);
         if (e.chot) splash('allin', 'Ăn chốt!', esc(e.from === me ? 'Bạn' : e.from) + ' −' + e.pay, tvMode, 'big', 'tala/chot');
       }
       else if (e.type === 'shift') floatAt(e.to, 'chuyển bài', 'note', later + 250);
-      else if (e.type === 'ha') { if (!quiet || mine) A.sfx(e.mom ? 'miss' : 'give', 0.5); floatAt(e.by, e.mom ? 'Móm' : 'Hạ', e.mom ? 'down' : 'note', later + 300); if (e.mom) stickerAt(e.by, 'tala/mom', later + 200); }
-      else if (e.type === 'gui') { if (!quiet || mine) A.sfx('give', 0.4); stickerAt(e.by, 'tala/gui', later); floatAt(e.by, 'gửi', 'note', later + 150); }
-      else if (e.type === 'u' && e.den === me) { A.sfx('explode', 0.6); splash('bust', 'Đền làng!', '−' + e.gain, tvMode, 'big', 'tala/mom'); if (ctx && ctx.buzz) ctx.buzz([300, 100, 300]); }
-      else if (e.type === 'u') { A.sfx('win', 1); confetti(110); setTimeout(() => confetti(70), 900); splash('win', esc(e.who === me ? 'Bạn' : e.who) + ' Ù!', '+' + e.gain + (e.den ? ' · ' + esc(e.den) + ' đền' : ''), tvMode, 'big', 'tala/u'); if (ctx && ctx.buzz) ctx.buzz([200, 80, 200, 80, 400]); }
+      else if (e.type === 'ha') { if (!quiet || mine) A.sfx(e.mom ? 'miss' : 'deal', e.mom ? 0.7 : 0.9); floatAt(e.by, e.mom ? 'Móm' : 'Hạ', e.mom ? 'down' : 'note', later + 300); if (e.mom) stickerAt(e.by, 'tala/mom', later + 200); }
+      else if (e.type === 'gui') { if (!quiet || mine) A.sfx('snap', 0.8); stickerAt(e.by, 'tala/gui', later); floatAt(e.by, 'gửi', 'note', later + 150); }
+      else if (e.type === 'u' && e.den === me) { A.sfx('explode', 0.6); shake(3, true); splash('bust', 'Đền làng!', '−' + e.gain, tvMode, 'big', 'tala/mom'); if (ctx && ctx.buzz) ctx.buzz([300, 100, 300]); }
+      else if (e.type === 'u') { A.sfx('win', 1); shake(2, false); confetti(110); setTimeout(() => confetti(70), 900); splash('win', esc(e.who === me ? 'Bạn' : e.who) + ' Ù!', '+' + e.gain + (e.den ? ' · ' + esc(e.den) + ' đền' : ''), tvMode, 'big', 'tala/u'); if (ctx && ctx.buzz) ctx.buzz([200, 80, 200, 80, 400]); }
       else if (e.type === 'show') {
         A.sfx('win', e.winner === me ? 0.8 : 0.45); splash('win', (e.winner === me ? 'Bạn' : esc(e.winner)) + ' về nhất', '', tvMode, e.winner === me || tvMode ? 'big' : 'mid');
         const moms = v.result ? v.result.rows.filter(r => r.mom && r.place !== 1) : [];
-        moms.forEach((r, k) => { setTimeout(() => { A.sfx('miss', 0.8); splash('bust', (r.name === me ? 'Bạn' : esc(r.name)) + ' MÓM!', 'không có phỏm nào', tvMode, 'big', 'tala/mom'); }, 2400 + k * 2200); });
+        moms.forEach((r, k) => { setTimeout(() => { A.sfx('miss', 0.8); shake(1, r.name === me); splash('bust', (r.name === me ? 'Bạn' : esc(r.name)) + ' MÓM!', 'không có phỏm nào', tvMode, 'big', 'tala/mom'); }, 2400 + k * 2200); });
       }
       else if (e.type === 'swapask') { A.sfx('blip', 0.6); if (e.by !== me) floatAt(e.by, 'Xin đổi chỗ', 'note'); }
       else if (e.type === 'swap') { A.sfx('give', 0.6); splash('allin', 'Đổi chỗ!', esc(e.a) + ' ⇄ ' + esc(e.b), tvMode, 'mid'); }
@@ -606,16 +636,16 @@
     const A = K(), me = v.me, quiet = !tvMode && v.tvs;
     evs.forEach(e => {
       const mine = e.by === me || e.who === me;
-      if (e.type === 'play') { if (!quiet || mine) A.sfx(e.kind === 'quad' ? 'attack' : e.top === 12 ? 'nope' : e.n >= 5 ? 'steal' : 'flick', e.kind === 'quad' ? 0.7 : 0.5); }
-      else if (e.type === 'pass') { if (!quiet || mine) A.sfx('miss', 0.3); floatAt(e.by, 'Bỏ', 'note'); }
-      else if (e.type === 'trick') { if (!quiet || mine) A.sfx('give', 0.4); }
+      if (e.type === 'play') { if (!quiet || mine) { A.sfx(e.n > 1 ? 'deal' : 'snap', 0.9); if (e.kind === 'quad' || e.top === 12) setTimeout(() => A.sfx('thump', 0.7), 120); } if (e.kind === 'quad') shake(1, false); }
+      else if (e.type === 'pass') { if (!quiet || mine) A.sfx('knock', 0.6); floatAt(e.by, 'Bỏ', 'note'); }
+      else if (e.type === 'trick') { if (!quiet || mine) A.sfx('fold', 0.6); }
       else if (e.type === 'den') { if (e.by === me) A.sfx('miss', 0.6); floatAt(e.by, 'Không chặn', 'down'); }
-      else if (e.type === 'chop') { A.sfx(e.stack ? 'megaBoom' : 'explode', 0.6); splash('allin', e.stack ? 'Chặt chồng!' : 'Chặt heo!', esc(e.victim === me ? 'Bạn' : e.victim) + ' −' + e.pay, tvMode, 'big', 'sam/chat-heo'); setTimeout(() => pay(e.victim, e.by, e.pay, true), 500); if (ctx && ctx.buzz && (e.victim === me || e.by === me)) ctx.buzz([200, 80, 200]); }
+      else if (e.type === 'chop') { A.sfx(e.stack ? 'megaBoom' : 'explode', 0.6); shake(e.stack ? 3 : 2, e.victim === me); splash('allin', e.stack ? 'Chặt chồng!' : 'Chặt heo!', esc(e.victim === me ? 'Bạn' : e.victim) + ' −' + e.pay, tvMode, 'big', 'sam/chat-heo'); setTimeout(() => pay(e.victim, e.by, e.pay, true), 500); if (ctx && ctx.buzz && (e.victim === me || e.by === me)) ctx.buzz([200, 80, 200]); }
       else if (e.type === 'one') { A.sfx('fuse', 0.4); stickerAt(e.who, 'sam/bao-1'); }
-      else if (e.type === 'sam') { A.sfx('megaPlaced', 0.6); splash('allin', esc(e.who) + ' báo Sâm!', '', tvMode, 'big', 'sam/bao-sam'); }
+      else if (e.type === 'sam') { A.sfx('megaPlaced', 0.6); shake(1, false); splash('allin', esc(e.who) + ' báo Sâm!', '', tvMode, 'big', 'sam/bao-sam'); }
       else if (e.type === 'samwin') { A.sfx('win', 1); splash('win', esc(e.who) + ' ăn Sâm!', '+' + e.gain, tvMode, 'big', 'sam/bao-sam'); }
-      else if (e.type === 'samfail') { A.sfx('explode', 0.6); splash('bust', 'Chặn Sâm!', esc(e.by) + ' · ' + esc(e.who) + ' −' + e.pay, tvMode, 'big'); }
-      else if (e.type === 'toitrang') { A.sfx('win', 1); splash('win', esc(e.who) + ' tới trắng!', esc(e.why) + ' +' + e.gain, tvMode, 'big', 'sam/toi-trang'); }
+      else if (e.type === 'samfail') { A.sfx('explode', 0.6); shake(3, e.who === me); splash('bust', 'Chặn Sâm!', esc(e.by) + ' · ' + esc(e.who) + ' −' + e.pay, tvMode, 'big'); }
+      else if (e.type === 'toitrang') { A.sfx('win', 1); shake(2, false); splash('win', esc(e.who) + ' tới trắng!', esc(e.why) + ' +' + e.gain, tvMode, 'big', 'sam/toi-trang'); }
       else if (e.type === 'win') { A.sfx(e.who === me ? 'win' : 'give', e.who === me ? 0.8 : 0.4); splash('win', (e.who === me ? 'Bạn' : esc(e.who)) + ' về nhất', '+' + e.gain, tvMode, e.who === me || tvMode ? 'big' : 'mid'); (v.result && v.result.rows || []).forEach((r, i) => { if (r.cong) stickerAt(r.name, 'sam/cong', 900 + i * 300); }); }
       else if (e.type === 'samask' && !tvMode && ctx && ctx.buzz) ctx.buzz([60, 40, 60]);
       else if (e.type === 'gameover') A.sfx('win', 0.9);
@@ -648,7 +678,7 @@
   };
   window.TalaUI = TalaUI; window.SamUI = SamUI;
   // the shared table for the games that live in their own files (Tiến Lên, Unô)
-  window.CardTable = { ACT, W, card, esc, fmt, signed, lab, splash, stickerAt, withMotion, floatAt, fly, confetti, pay, seating, handVars, tc, plate, table, waitLine,
+  window.CardTable = { ACT, W, shake, slam, card, esc, fmt, signed, lab, splash, stickerAt, withMotion, floatAt, fly, confetti, pay, seating, handVars, tc, plate, table, waitLine,
     resultPanel, finalHTML, overHTML, readyBar, optsRow, info, exRow, swishModal, addSwish, panel, lastSeen,
     setPhone: fn => { rerenderPh = fn; }, setTV: fn => { rerenderTV = fn; } };
 })();

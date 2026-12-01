@@ -37,6 +37,19 @@ Things that don't matter during play, like cross-game scores, go to the end of t
 - Every wait gets a button that moves things along: "Next hand" taps itself when the clock runs out; tapped, it turns into "Waiting for …" with the faces still missing, and once everyone is ready the next hand starts at once. Each game builds this its own way, but the rule holds in all of them.
 - A ritual (cards dealt face down, tap to reveal) is welcome, but it never blocks the game: if the player doesn't tap within 1 to 2 s, the cards turn over by themselves.
 
+## 0b. Impactful actions get impactful visuals (juice)
+- An action that hurts or changes another player is an **impactful action**, and it must *feel* like one: camera shake, a slam on the table, a shock ring, a red flash on the victim's screen, a splash, a heavier sound, a buzz. A game where everything plays out the same way hides its own stakes and turns boring.
+- **The show scales with the impact.** +2 is a nudge; +4 shakes harder; a stacked +6 rocks the table with a splash. A plain card goes down with a snap; a chặt hits like a cleaver.
+- The model is Pháo Nổ's Pháo and Đéo!: the whole room reacts to them.
+- The impactful moves in our roster (each must have its juice):
+  - **Pháo Nổ:** drawing a Pháo, a Xô Nước save, the Pháo Cụ, Đéo! (and Đéo! on a Đéo!), Tấn Công / Úp Sọt, a steal, the charm giving out.
+  - **Poker:** all-in, a big pot, a bust (cháy túi).
+  - **Tá Lả:** ăn chốt, Ù, đền làng, móm.
+  - **Sâm Lốc:** chặt heo / chặt chồng, báo Sâm, chặn Sâm, tới trắng.
+  - **Tiến Lên:** a 2 (heo) slammed down, chặt / chặt chồng, tới trắng, cóng / thối heo.
+  - **Unô:** +2 / +4 (scaled by the stack), Skip, Catch, a false Unô, Unô! itself.
+- Shared tools: `CardTable.shake(level 1–3, onMe)` and `CardTable.slam(selector, level)` (games/cards/ui.js), plus splash, stickers and the sound kit.
+
 ## 4. Every action gets visible feedback, from the right place
 - A card that moves on the table **moves on screen**: from the hand or seat to the pile, from one pile to another, and from the deck to a seat.
 - **It flies from the player who made the move.** A gửi flies from the sender, never from the receiver.

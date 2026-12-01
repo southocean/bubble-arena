@@ -34,7 +34,30 @@
   }
   const back = (cls) => '<span class="uc back' + (cls ? ' ' + cls : '') + '"><span class="uc-oval"><b class="uc-logo">UNÔ</b></span></span>';
   const utc = (c, o) => { o = o || {}; return '<span class="ck uk' + (o.cls ? ' ' + o.cls : '') + '" data-k="' + c + '"' + (o.from ? ' data-from="' + C().esc(o.from) + '"' : '') + (o.style ? ' style="' + o.style + '"' : '') + '>' + ucard(c, { chosen: o.chosen }) + '</span>'; };
-  const tilt = c => { let h = 2166136261; for (const ch of c) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return (h % 31) - 15; };
+  const hash = c => { let h = 2166136261; for (const ch of c) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
+  // where a card lies on the discard pile: fixed by the card itself, so the pile keeps its shape and every new card
+  // just lands on top, a few degrees off like a real throw
+  const lie = c => { const h = hash(c); return '--t:' + ((h % 25) - 12) + 'deg;--x:' + (((h >>> 5) % 11) - 5) + 'px;--y:' + (((h >>> 9) % 9) - 4) + 'px'; };
+  /* The direction ring: three tapered arcs, each drawn as one filled shape (tail to arrowhead), turning the way play goes.
+     The spin is a continuous clock: a re-render picks it up where it was (negative delay), a Reverse turns it round from
+     the angle it had reached. dir 1 = the next player sits on the right = counter-clockwise on screen. */
+  const SPIN_MS = 16000;
+  const spin = { sgn: 0, a0: 0, t0: 0 };
+  const angleAt = t => spin.a0 + spin.sgn * (t - spin.t0) * 360 / SPIN_MS;
+  function arrowPath(a0, a1) {
+    const R0 = 41, W0 = 6.5, HW = 15, HL = 13, N = 26, rad = d => d * Math.PI / 180, pt = (r, a) => (50 + r * Math.cos(rad(a))).toFixed(2) + ' ' + (50 + r * Math.sin(rad(a))).toFixed(2);
+    const sg = a1 > a0 ? 1 : -1, end = a1 - sg * HL, out = [], inn = [];
+    for (let i = 0; i <= N; i++) { const f = i / N, a = a0 + (end - a0) * f, w = W0 * (0.25 + 0.75 * Math.sin(Math.min(1, f * 1.6) * Math.PI / 2)); out.push(pt(R0 + w / 2, a)); inn.push(pt(R0 - w / 2, a)); }
+    return 'M' + out.join('L') + 'L' + pt(R0 + HW / 2, end) + 'L' + pt(R0, a1) + 'L' + pt(R0 - HW / 2, end) + 'L' + inn.reverse().join('L') + 'Z';
+  }
+  const ARROWS = { cw: [0, 120, 240].map(a => arrowPath(a + 8, a + 92)).join(''), ccw: [0, 120, 240].map(a => arrowPath(a + 92, a + 8)).join('') };
+  function dirRing(v) {
+    const now = Date.now(), sgn = v.dir < 0 ? 1 : -1;
+    if (spin.sgn !== sgn) { const a = spin.sgn ? angleAt(now) : 0; spin.a0 = a % 360; spin.t0 = now; spin.sgn = sgn; }
+    const into = (now - spin.t0) % SPIN_MS;
+    return '<div class="un-dir" aria-hidden="true"><svg viewBox="0 0 100 100" style="--a0:' + spin.a0.toFixed(1) + 'deg;animation-name:' + (sgn > 0 ? 'unSpinCw' : 'unSpinCcw') + ';animation-delay:-' + Math.round(into) + 'ms">' +
+      '<path d="' + (sgn > 0 ? ARROWS.cw : ARROWS.ccw) + '"/></svg></div>';
+  }
 
   const res = (v, name) => v.result && v.result.rows.find(x => x.name === name);
   function plateOpts(v, p) {
@@ -46,7 +69,9 @@
       else if (row) { o.tag = row.pts + ' pts'; o.tagCls = row.place === v.players.length ? 'bad' : 'dim'; }
       return o;
     }
-    if (p.open) { o.tag = 'No Unô!'; o.tagCls = 'bad pulse'; }
+    const ow = (v.owe || {})[p.name];
+    if (ow) { o.tag = 'Draw ' + ow; o.tagCls = 'bad pulse'; }
+    else if (p.open) { o.tag = 'No Unô!'; o.tagCls = 'bad pulse'; }
     else if (p.uno) { o.tag = 'UNÔ!'; o.tagCls = 'win pulse'; }
     return o;
   }
@@ -59,7 +84,7 @@
     return r.rows.map(x => {
       const p = v.players.find(q => q.name === x.name) || { net: x.net, chips: x.total }, win = r.winner === x.name;
       const kind = win ? 'win' : x.place === n ? 'last' : x.place === 2 ? 'p2' : x.place === 3 ? 'p3' : 'lose';
-      return { name: x.name, tag: win ? 'Out first' : x.left.length + (x.left.length === 1 ? ' card' : ' cards'), kind, place: x.place, pts: win ? null : x.pts, ptsLabel: 'pts', net: p.net, total: p.chips, win };
+      return { name: x.name, tag: win ? 'Out first' : '' /* the cards left lie face up; the points say the rest */, kind, place: x.place, pts: win ? null : x.pts, ptsLabel: 'pts', net: p.net, total: p.chips, win };
     });
   }
   function mid(v) {
@@ -67,14 +92,14 @@
     if (v.result) return A.resultPanel(v, rows(v), 'uno');
     if (!v.top) return '';
     const col = v.color || 'r';
-    const under = (v.under || []).map((c, i) => utc(c, { cls: 'under', style: '--t:' + tilt(c) + 'deg;--i:' + i })).join('');
-    const top = utc(v.top, { from: v.topBy || null, cls: 'top', style: '--t:' + (tilt(v.top) / 3).toFixed(1) + 'deg', chosen: colorOf(v.top) ? null : col });
-    const myTurn = v.options && !v.options.drew && !v.options.pending;
-    return '<div class="un-mid col-' + col + '">' +
-      '<div class="un-dir ' + (v.dir < 0 ? 'cw' : 'ccw') + '" aria-hidden="true"><svg viewBox="0 0 100 100"><defs><marker id="unArr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M1 1L9 5L1 9z" /></marker></defs>' +
-        '<path d="M26 18A40 40 0 0 1 74 18" marker-end="url(#unArr)" /><path d="M74 82A40 40 0 0 1 26 82" marker-end="url(#unArr)" /><path d="M11.8 62A40 40 0 0 1 11.8 38" marker-end="url(#unArr)" /><path d="M88.2 38A40 40 0 0 1 88.2 62" marker-end="url(#unArr)" /></svg></div>' +
-      '<button class="un-deck' + (myTurn ? ' live' : '') + '" data-src="deck" data-act="un-draw"' + (myTurn ? '' : ' disabled') + ' aria-label="Draw a card">' + back('d1') + back('d2') + back('d3') + '<small>' + v.deck + '</small></button>' +
-      '<div class="un-pile">' + under + top + '<i class="un-col" title="' + CN[col] + '"></i></div>' +
+    // the cards under the top keep the exact place they landed on (no key: they never move); only the new top flies in
+    const under = (v.under || []).map(c => '<span class="ck uk under" style="' + lie(c) + '">' + ucard(c, { chosen: null }) + '</span>').join('');
+    const top = utc(v.top, { from: v.topBy || null, cls: 'top', style: lie(v.top), chosen: colorOf(v.top) ? null : col });
+    const owed = v.me && (v.owe || {})[v.me] > 0;
+    const myTurn = owed || (v.options && !v.options.drew && !v.options.pending);
+    return '<div class="un-mid col-' + col + '">' + dirRing(v) +
+      '<button class="un-deck' + (myTurn ? ' live' : '') + (owed ? ' owed' : '') + '" data-src="deck" data-act="un-draw"' + (myTurn ? '' : ' disabled') + ' aria-label="Draw a card">' + back('d1') + back('d2') + back('d3') + '<small>' + v.deck + '</small></button>' +
+      '<div class="un-pile" data-src="pile">' + under + top + '<i class="un-col" title="' + CN[col] + '"></i></div>' +
       (v.pending ? '<b class="un-pend">+' + v.pending + '</b>' : '') + '</div>';
   }
   function tableHTML(v, tv) {
@@ -105,29 +130,36 @@
     const o = v.options, A = K(), CT = C(), me = v.me;
     if (v.result && v.nextMs != null && me && v.inGame) return CT.readyBar(v, ctx);
     const mine = v.players.find(p => p.name === me);
-    // out of turn: somebody forgot to call Unô (catch them), or it's you (call it before they do)
-    if (!o && mine && v.unoOpen) {
-      const self = v.unoOpen === me;
-      return '<div class="pk-turn">' + (v.ms != null ? A.tbar(ctx.receivedAt + v.ms, v.total, CT.esc(v.turn)) : '<div class="tbar"></div>') + '<div class="pk-btns cols1">' +
-        (self ? '<button class="btn big un-unobtn" data-act="un-uno">Unô! <small>quick, before they catch you</small></button>'
-          : '<button class="btn big un-catch" data-act="un-catch">Catch ' + CT.esc(v.unoOpen) + '! <small>+2 for them</small></button>') + '</div></div>';
+    if (!mine || v.result) return CT.waitLine(v, ctx);
+    // Unô! is always there for everyone and never lights up: remembering it is your job (a wrong call costs 2).
+    // Catch appears for the others once somebody sits on one card without having called it.
+    const said = v.said && v.hand.length === 1;
+    const unoBtn = '<button class="btn un-unobtn" data-act="un-uno"' + (said ? ' disabled' : '') + '>Unô!' + (said ? ' ✓' : '') + '</button>';
+    const catchBtn = v.unoOpen && v.unoOpen !== me ? '<button class="btn un-catch" data-act="un-catch">Catch ' + CT.esc(v.unoOpen) + '!</button>' : '';
+    const owe = v.owe || {}, owers = Object.keys(owe).filter(n => owe[n] > 0), myOwe = owe[me] || 0;
+    const oweBar = label => v.oweMs != null ? A.tbar(ctx.receivedAt + v.oweMs, v.oweTotal, label) : '<div class="tbar"></div>';
+    if (myOwe) // owed cards first: one tap per card (the deck lights up too)
+      return '<div class="pk-turn">' + oweBar('Draw your cards') + '<div class="pk-btns cols3"><button class="btn pk-check un-owe" data-act="un-draw">Draw <small>' + myOwe + ' to go</small></button>' + (catchBtn || unoBtn) + '</div></div>';
+    if (owers.length || !o) {
+      const who = owers.length ? owers[0] : v.turn;
+      const wait = who ? '<div class="pk-wait-row">' + A.av(who, 'sm') + '<b>' + CT.esc(who) + '</b>' + (owers.length ? ' draws ' + owe[who] + '…' : ' is thinking…') + '</div>' : '<div></div>';
+      const bar = owers.length ? oweBar(CT.esc(who) + ' draws first') : v.ms != null ? A.tbar(ctx.receivedAt + v.ms, v.total, CT.esc(v.turn)) : '<div class="tbar"></div>';
+      return '<div class="pk-turn">' + bar + '<div class="pk-btns un-wait">' + (catchBtn || wait) + unoBtn + '</div></div>';
     }
-    if (!o) return CT.waitLine(v, ctx);
     const end = ctx.receivedAt + v.ms;
     if (un.wild) {
       return '<div class="pk-turn">' + A.tbar(end, v.total, 'Pick a colour') + '<div class="pk-btns cols4 un-colors">' +
         ['r', 'y', 'g', 'b'].map(c => '<button class="btn un-cbtn u-' + c + '" data-act="un-color" data-col="' + c + '" aria-label="' + CN[c] + '"></button>').join('') + '</div></div>';
     }
-    const two = v.hand.length === 2, catchBtn = v.unoOpen && v.unoOpen !== me ? '<button class="btn un-catch" data-act="un-catch">Catch ' + CT.esc(v.unoOpen) + '!</button>' : '';
-    const unoBtn = catchBtn || '<button class="btn un-unobtn' + (v.said ? ' said' : two ? ' pulse' : ' ghost') + '" data-act="un-uno"' + (two && !v.said ? '' : ' disabled') + '>' + (v.said ? 'Unô! ✓' : 'Unô!') + '</button>';
+    const mid = catchBtn || unoBtn;
     const sel = un.sel && o.playable.indexOf(un.sel) >= 0;
     if (o.drew) {
       return '<div class="pk-turn">' + A.tbar(end, v.total, 'It fits. Play it?') + '<div class="pk-btns cols3">' +
-        '<button class="btn ghost" data-act="un-keep">Keep</button>' + unoBtn + '<button class="btn pk-check" data-act="un-playdrawn">Play it</button></div></div>';
+        '<button class="btn ghost" data-act="un-keep">Keep</button>' + mid + '<button class="btn pk-check" data-act="un-playdrawn">Play it</button></div></div>';
     }
-    const label = o.pending ? 'Stack or draw ' + o.pending : !o.playable.length ? 'Nothing fits: draw' : '';
+    const label = o.pending ? 'Stack or take ' + o.pending : !o.playable.length ? 'Nothing fits: draw' : '';
     return '<div class="pk-turn">' + A.tbar(end, v.total, label) + '<div class="pk-btns cols3">' +
-      '<button class="btn' + (o.playable.length ? ' ghost' : ' pk-check') + '" data-act="un-draw">' + (o.pending ? 'Draw ' + o.pending : 'Draw') + '</button>' + unoBtn +
+      '<button class="btn' + (o.playable.length ? ' ghost' : ' pk-check') + '" data-act="un-draw">' + (o.pending ? 'Take ' + o.pending : 'Draw') + '</button>' + mid +
       '<button class="btn' + (sel ? ' pk-check' : ' ghost') + '" data-act="un-play"' + (sel ? '' : ' disabled') + '>Play</button></div></div>';
   }
   function guide() {
@@ -136,7 +168,8 @@
       '<p><b>Skip</b>: the next player misses a turn. <b>Reverse</b>: play changes direction (with two players it works like Skip). <b>+2</b>: the next player draws two and misses their turn.</p>' + ex('gSa', 'gRa', 'gDa') +
       '<p><b>Wild</b> goes on anything and you pick the colour. <b>Wild +4</b>: pick the colour, the next player draws four and misses their turn.</p>' + ex('Wa', 'Fa') +
       '<p>Nothing fits, or you don’t want to play? <b>Draw</b> one. If it fits you may play it straight away.</p>' +
-      '<p>Down to one card? Tap <b>Unô!</b> as you play your second-last card. Forget, and anyone who taps <b>Catch</b> before the next player moves makes you draw two.</p>' +
+      '<p>Cards you have to take (+2, +4, caught) you draw yourself, one at a time, and they come first: everyone waits until they are drawn.</p>' +
+      '<p>Down to one card? Tap <b>Unô!</b>. Forget, and anyone who taps <b>Catch</b> before the next player moves makes you draw two. <b>Unô!</b> is always there for everyone: call it with more than one card and you draw two.</p>' +
       '<p>When someone goes out, everyone else pays them the points left in their hand: numbers count their face value, Skip / Reverse / +2 count 20, wilds 50.</p></div>';
   }
   function tvHTML(v) {
@@ -151,22 +184,33 @@
       const mine = e.by === me || e.who === me;
       if (e.type === 'play') {
         const val = valOf(e.card);
-        if (!quiet || mine) { A.sfx('snap', 0.9); if (val === 'F' || val === 'W') setTimeout(() => A.sfx('wild', 0.8), 120); if (val === 'D' || val === 'F') setTimeout(() => A.sfx('thump', 0.7), 200); }
+        if (!quiet || mine) { A.sfx('snap', 0.9); if (val === 'F' || val === 'W') setTimeout(() => A.sfx('wild', 0.8), 120); }
+        CT.slam && setTimeout(() => CT.slam('.un-pile .ck.top', val === 'F' ? 3 : val === 'D' || val === 'W' ? 2 : 1), 600);
         if (val === 'W' || val === 'F') CT.floatAt(e.by, CN[e.color] + '!', 'note col-' + e.color, 250);
       }
-      else if (e.type === 'skip') { if (!quiet || e.who === me) A.sfx('skip', 0.6); CT.floatAt(e.who, 'Skipped', 'down big', 200); CT.stickerAt(e.who, 'uno/skipped', 150); }
+      else if (e.type === 'skip') { if (!quiet || e.who === me) A.sfx('skip', 0.6); CT.shake(1, e.who === me); CT.floatAt(e.who, 'Skipped', 'down big', 200); CT.stickerAt(e.who, 'uno/skipped', 150); }
       else if (e.type === 'reverse') { if (!quiet || mine) A.sfx('reverse', 0.7); CT.floatAt(e.by, '⇄ Reverse', 'note', 200); CT.stickerAt(e.by, 'uno/reverse', 150); }
       else if (e.type === 'draw') {
         const n = Math.min(e.n, 6);
         if (e.who !== me) for (let i = 0; i < n; i++) CT.fly('deck', e.who, back(), 'un-fly', i * 90);
-        if (e.forced) { CT.floatAt(e.who, '+' + e.n, 'down big', 300); if (e.n >= 4) CT.stickerAt(e.who, 'uno/plus4', 250); if (!quiet || mine) { A.sfx('deal', 0.9); A.sfx('thump', 0.6); } if (e.who === me && ctx && ctx.buzz) ctx.buzz([120, 60, 120]); }
-        else if (!quiet || mine) A.sfx('draw', 0.9);
+        if (!quiet || mine) A.sfx(e.forced ? 'snap' : 'draw', 0.9);
+        if (e.forced && e.who === me && ctx && ctx.buzz) ctx.buzz([30]);
       }
-      else if (e.type === 'stack') { A.sfx('snap', 0.9); A.sfx('thump', 0.8); CT.floatAt(e.by, 'Stack +' + e.n, 'note'); }
+      else if (e.type === 'owe') { // the bigger the hit, the bigger the show: +2 shakes, +4 shakes harder, a stacked +6 or more rocks the table
+        const big = e.n >= 6 ? 3 : e.n >= 4 ? 2 : 1;
+        CT.floatAt(e.who, '+' + e.n, 'down big' + (big > 1 ? ' huge' : ''), 150);
+        if (e.why === 'plus') { if (e.n >= 4) CT.stickerAt(e.who, 'uno/plus4', 200); CT.shake(big, e.who === me); if (!quiet || mine || e.by === me) { A.sfx('thump', 0.6 + big * 0.15); if (big >= 2) setTimeout(() => A.sfx(big >= 3 ? 'megaBoom' : 'explode', big >= 3 ? 0.5 : 0.35), 120); } if (big >= 3) CT.splash('bust', '+' + e.n + '!', you(v, e.who) + ' takes ' + e.n, tvMode, 'big', 'uno/plus4'); }
+        if (e.who === me && ctx && ctx.buzz) ctx.buzz(big >= 2 ? [200, 80, 200, 80, 300] : [120, 60, 120]);
+      }
+      else if (e.type === 'stack') { A.sfx('snap', 0.9); A.sfx('thump', 0.8); CT.floatAt(e.by, 'Stack +' + e.n, 'note' + (e.n >= 6 ? ' huge' : '')); CT.shake(e.n >= 6 ? 2 : 1, false); }
       else if (e.type === 'keep') { CT.floatAt(e.who, 'Keeps it', 'note'); }
-      else if (e.type === 'uno') { A.sfx('shout', 0.9); CT.floatAt(e.by, 'UNÔ!', 'up big unocall'); CT.stickerAt(e.by, 'uno/uno', 100); }
-      else if (e.type === 'catch') { A.sfx('nope', 0.8); setTimeout(() => A.sfx('deal', 0.9), 250); CT.splash('bust', 'Caught!', you(v, e.by) + ' caught ' + you(v, e.who) + ' · +' + e.n, tvMode, 'mid', 'uno/caught'); if (e.who === me && ctx && ctx.buzz) ctx.buzz([200, 80, 200]); }
-      else if (e.type === 'reshuffle') { CT.floatAt('deck', 'Reshuffled', 'note'); if (!quiet) A.sfx('shuffle', 0.6); }
+      else if (e.type === 'uno' && e.ok) { A.sfx('shout', 0.9); CT.floatAt(e.by, 'UNÔ!', 'up big unocall'); CT.stickerAt(e.by, 'uno/uno', 100); CT.shake(1, false); }
+      else if (e.type === 'uno') { A.sfx('nope', 0.8); CT.splash('bust', 'False Unô!', you(v, e.by) + ' had ' + e.cards + ' cards · +2', tvMode, 'mid'); CT.shake(1, e.by === me); }
+      else if (e.type === 'catch') { A.sfx('nope', 0.8); CT.splash('bust', 'Caught!', you(v, e.by) + ' caught ' + you(v, e.who) + ' · +' + e.n, tvMode, 'mid', 'uno/caught'); CT.shake(2, e.who === me); if (e.who === me && ctx && ctx.buzz) ctx.buzz([200, 80, 200]); }
+      else if (e.type === 'reshuffle') { // the pile under the top card is scooped up and shuffled into a new deck
+        for (let i = 0; i < 7; i++) CT.fly('pile', 'deck', back(), 'un-fly', i * 70);
+        setTimeout(() => CT.floatAt('deck', 'Reshuffled', 'note'), 500); if (!quiet) { A.sfx('shuffle', 0.7); setTimeout(() => A.sfx('shuffle', 0.6), 350); }
+      }
       else if (e.type === 'deal') { if (!quiet) { A.sfx('shuffle', 0.6); setTimeout(() => A.sfx('deal', 0.9), 450); } }
       else if (e.type === 'win') { A.sfx(e.who === me ? 'win' : 'give', e.who === me ? 0.9 : 0.45); CT.confetti(e.who === me ? 100 : 50); CT.splash('win', (e.who === me ? 'You are' : CT.esc(e.who) + ' is') + ' out!', '+' + e.gain, tvMode, e.who === me || tvMode ? 'big' : 'mid'); }
       else if (e.type === 'turn' && e.who === me && !tvMode && ctx && ctx.buzz) ctx.buzz([40]);
@@ -184,6 +228,7 @@
     if (a === 'un-addswish') { CT.addSwish(); return; }
     if (a === 'un-uno') { ctx.send({ type: 'uno' }); return; }
     if (a === 'un-catch') { ctx.send({ type: 'catch' }); return; }
+    if (a === 'un-draw' && v && (v.owe || {})[v.me] > 0) { ctx.send({ type: 'draw' }); return; } // owed cards: out of turn too
     const o = v && v.options;
     if (a === 'un-pick') {
       const c = el.dataset.c;
@@ -197,12 +242,12 @@
     if (a === 'un-playdrawn' && o.drew) return play(o.drew, v, ctx);
     if (a === 'un-keep') { ctx.send({ type: 'keep' }); return; }
     if (a === 'un-draw') { un.sel = null; un.wild = null; ctx.send({ type: 'draw' }); return; }
-    if (a === 'un-color' && un.wild) { const c = un.wild; un.wild = null; un.sel = null; ctx.send({ type: 'play', card: c, color: el.dataset.col, uno: v.hand.length === 2 && v.said }); }
+    if (a === 'un-color' && un.wild) { const c = un.wild; un.wild = null; un.sel = null; ctx.send({ type: 'play', card: c, color: el.dataset.col }); }
   }
   function play(c, v, ctx) {
     if (!colorOf(c)) { un.wild = c; un.sel = c; ctx.render(); return; }
     un.sel = null;
-    ctx.send({ type: 'play', card: c, uno: v.hand.length === 2 && v.said });
+    ctx.send({ type: 'play', card: c });
   }
   window.UnoUI = {
     phone, tvHTML, onAct, card: ucard,

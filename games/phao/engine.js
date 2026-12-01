@@ -987,7 +987,10 @@
     const pd = s.pending, pr = s.prompt;
     const megaPos = s.deck.findIndex(c => c.t === 'mega' && c.up);
     const megaIn = s.deck.some(c => c.t === 'mega');
-    const bombs = s.deck.filter(c => c.t === 'bomb').length;
+    // a Pháo someone is putting back (Xô Nước, Pháo Cụ) still counts as in the deck: it is on its way back, and showing
+    // "0 cards / Empty" for those seconds made the end of a game look broken
+    const back = pr && pr.bomb && (pr.kind === 'defuse' || pr.kind === 'mega') ? pr.bomb : null;
+    const bombs = s.deck.filter(c => c.t === 'bomb').length + (back && back.t === 'bomb' ? 1 : 0);
     return {
       phase: s.phase, game: s.game, me: name || null, host: s.host && s.claims[s.host] ? s.host : (seatOrder(s)[0] || null), expansion: s.expansion !== false,
       claims: Object.keys(s.claims), seats: seatOrder(s),
@@ -998,8 +1001,8 @@
       turn: s.phase === 'play' && cur(s) ? cur(s).name : null,
       next: s.phase === 'play' && cur(s) ? s.players[nextAlive(s, s.turn)].name : null,
       turnsLeft: s.turnsLeft, again: !!s.again, dir: s.dir || 1,
-      deckCount: s.deck.length,
-      bombs, lethal: bombs + (megaIn ? 1 : 0),
+      deckCount: s.deck.length + (back ? 1 : 0),
+      bombs, lethal: bombs + (megaIn || (back && back.t === 'mega') ? 1 : 0),
       megaPos, megaIn,
       discard: s.discard.slice(-40).map(c => c.t), // enough for the big screen to show the pile as it was before this turn's cards
       pending: pd && { by: pd.by, kind: pd.kind, card: pd.card, count: pd.count, target: pd.target, named: (name === pd.by || name === pd.target) ? pd.named : null, nopes: pd.nopes, nopers: pd.nopers, instant: !!pd.instant, ms: Math.max(0, pd.deadline - now) },

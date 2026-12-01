@@ -256,16 +256,18 @@
     evs.forEach(e => {
       const mineE = e.by === me || e.who === me || (e.winners && e.winners.indexOf(me) >= 0);
       if (e.type === 'act') {
-        if (e.k === 'allin') { if (!tvOn || mineE) { A.sfx('chipsWin', 0.8); A.sfx('attack', 0.5); splash('allin', { title: (e.by === me ? 'Bạn' : esc(e.by)) + ' tất tay!', sub: 'All-in · +' + fmt(e.add), size: mineE ? 'big' : 'mid' }); } }
+        if (e.k === 'allin') { if (window.CardTable) window.CardTable.shake(2, false); if (!tvOn || mineE) { A.sfx('chipsWin', 0.8); A.sfx('attack', 0.5); splash('allin', { title: (e.by === me ? 'Bạn' : esc(e.by)) + ' tất tay!', sub: 'All-in · +' + fmt(e.add), size: mineE ? 'big' : 'mid' }); } }
         else if (!tvOn || mineE) A.sfx(e.k === 'fold' ? 'fold' : e.k === 'check' ? 'knock' : 'chips', 0.9);
       } else if (e.type === 'street') { if (!tvOn) A.sfx(e.cards && e.cards.length > 1 ? 'deal' : 'snap', 0.9); }
       else if (e.type === 'deal') { if (!tvOn) { A.sfx('shuffle', 0.6); setTimeout(() => A.sfx('deal', 0.9), 450); } }
       else if (e.type === 'win') {
         const big = weight(e.amount, v) >= 25;
+        if (big && window.CardTable) window.CardTable.shake(2, false);
         if (mineE) { A.sfx('chipsWin', 1); if (big) A.sfx('win', 0.8); ctx.buzz && ctx.buzz(big ? [150, 60, 150, 60, 300] : [100, 50, 100]); if (big || e.showdown) splash('win', { title: 'Bạn ăn ' + fmt(e.amount) + '!', sub: 'You win the pot', size: big ? 'big' : 'mid' }); }
         else if (!tvOn) { A.sfx('chipsWin', big ? 0.8 : 0.55); if (big) splash('win', { title: e.winners.map(esc).join(' & ') + ' ăn ' + fmt(e.amount), size: 'mid' }); }
       }
       else if (e.type === 'bust') {
+        if (window.CardTable) window.CardTable.shake(e.who === me ? 3 : 1, e.who === me);
         if (e.who === me) { A.sfx('explode', 0.45); ctx.buzz && ctx.buzz([300, 100, 300]); splash('bust', { title: 'Cháy túi!', sub: 'Out in ' + place(e.place) + (e.by ? ' — by ' + esc(e.by) : ''), size: 'big' }); }
         else setTimeout(() => A.toast('💸 <b>' + esc(e.who) + '</b> is out of chips — ' + place(e.place) + (e.by ? ' (by ' + esc(e.by) + ')' : '')), 1800);
       }
