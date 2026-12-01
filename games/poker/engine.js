@@ -129,7 +129,7 @@
 
     function dealHand(s, now) {
       const pk = s.pk, o = opts(s), live = seated(s);
-      pk.nextAt = null; pk.runAt = null; pk.result = null; pk.reveal = false;
+      pk.nextAt = null; pk.runAt = null; pk.result = null; pk.reveal = false; pk.ready = {};
       if (live.length < 2) return finish(s);
       pk.handNo++;
       const every = SPEEDS[o.speed] || 0;
@@ -163,6 +163,12 @@
       if (s.phase !== 'play' || !s.pk) return 'No game running';
       const pk = s.pk, p = byName(s, name);
       if (!p) return 'You are watching this game';
+      if (msg.type === 'next') { // "Next hand": once everyone still at the table taps it, the next hand starts (the clock is only the fallback)
+        if (!pk.nextAt) return 'The hand is still on';
+        pk.ready = pk.ready || {}; pk.ready[name] = true;
+        if (seated(s).every(q => pk.ready[q.name])) { if (pk.final) finish(s); else dealHand(s, now); }
+        return null;
+      }
       if (pk.toAct < 0 || s.players[pk.toAct] !== p) return 'Not your turn';
       const toCall = pk.curBet - p.bet;
       switch (msg.type) {
@@ -308,6 +314,7 @@
         log(s, '💸 ' + p.name + ' is out of chips — ' + ordinal(left) + (by ? ' (knocked out by ' + by + ')' : ''));
         ev(s, { type: 'bust', who: p.name, place: left, by }); left--;
       });
+      pk.ready = {};
       if (left <= 1) { pk.nextAt = now + wait; pk.final = true; return; }
       pk.nextAt = now + wait;
     }
@@ -340,6 +347,7 @@
     }
     const due = s => s.pk && s.phase === 'play' ? [s.pk.deadline, s.pk.runAt, s.pk.nextAt].filter(Boolean) : [];
     function needed(s) {
+      if (s.phase === 'play' && s.pk && s.pk.nextAt) return seated(s).filter(q => !(s.pk.ready || {})[q.name]).map(q => q.name); // between hands: whoever has not tapped Next hand
       if (s.phase !== 'play' || !s.pk || s.pk.toAct < 0 || s.pk.runAt || s.pk.nextAt) return [];
       return [s.players[s.pk.toAct].name];
     }
@@ -347,6 +355,7 @@
     /* A stand-in for an away player (and the DEMO room's bots): plays its cards, not its opponents. */
     function botMove(s, name) {
       const pk = s.pk, p = byName(s, name);
+      if (pk && p && pk.nextAt) return (pk.ready || {})[name] ? null : { type: 'next' };
       if (!pk || !p || s.players[pk.toAct] !== p) return null;
       const toCall = pk.curBet - p.bet, pot = potTotal(s);
       let str;
@@ -400,7 +409,7 @@
         handNo: pk.handNo || 0, level: pk.level || 1, blinds: { sb: pk.sb, bb: pk.bb }, street: pk.street, board: (pk.board || []).slice(),
         pot: s.players.length && !pk.result ? potTotal(s) : 0, wonPot: pk.result ? potTotal(s) : 0, curBet: pk.curBet || 0, stats: pk.stats || null,
         turn: turnP ? turnP.name : null, ms: pk.deadline ? Math.max(0, pk.deadline - now) : null, total: o.turnSec * 1000,
-        nextMs: pk.nextAt ? Math.max(0, pk.nextAt - now) : null, running: !!pk.runAt,
+        nextMs: pk.nextAt ? Math.max(0, pk.nextAt - now) : null, running: !!pk.runAt, ready: pk.nextAt ? Object.keys(pk.ready || {}) : [], final: !!pk.final,
         result: pk.result ? { pots: pk.result.pots.map(r => ({ amount: r.amount, winners: r.winners, cat: r.cat, name: r.cat == null ? null : (r.desc || handName(r.cat)), five: r.five || null, refund: !!r.refund })), showdown: !!pk.result.showdown, uncontested: !!pk.result.uncontested } : null,
         options, inGame: !!me, mine: me && me.hole.length ? (() => { const b = pk.board && pk.board.length >= 3 ? best(me.hole.concat(pk.board)) : null; return b ? { cat: b.cat, name: describe(b), five: b.five } : null; })() : null,
         log: s.log.slice(-30), events: s.events.slice(), winner: s.winner, awards: s.awards || null,

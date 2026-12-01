@@ -90,6 +90,8 @@ Colour has meaning, and the meaning stays fixed. Gold means you or a win; red me
 - A game without a fixed length ends from the result screen (host, two taps) on a final screen: ranking, a chart of every score hand by hand, who pays whom (Swish, no amounts: the table decides what a point is worth).
 
 ## 5. Motion and feedback
+- **Never lock the player.** Between hands there is always a button (Next hand → Waiting for …), auto-tapped by the clock; the hand starts once everyone is ready. A tap-to-reveal ritual auto-reveals after 1 to 2 s.
+- **Every game has sound.** Shared table sounds live in the sound kit in app.js: `snap` (card on felt), `deal`, `flip`, `chip`, `chips`, `chipsWin`, `knock` (check), `fold`, `thump`, `wild`, `shout`.
 
 - **Every action is seen.** A card that moves in the game moves on screen, from where it was to where it goes (FLIP on `data-k`; new cards fly in from their owner's seat via `data-from`). Payments fly as coins. A draw flies a card back from the deck. Nobody should need a log.
 - **A move flies from the player who made it.** Cards slide from the actor's hand or seat, never from the receiver.

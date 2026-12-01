@@ -23,6 +23,9 @@ const START_MS = 3000;          // a new game started while others are still on 
 // Emoji reactions (sent as keys, so the art can be reskinned without touching the server).
 const REACTIONS = ['laugh', 'shock', 'sweat', 'rage', 'pray', 'clap', 'fire', 'skull', 'cry', 'love', 'cool', 'ghost'];
 const REACT_GAP_MS = 700;
+// Bots the host can sit at the table (robot names, so they never land in a real person's club history)
+const BOT_NAMES = ['Bíp', 'Bốp', 'Robo', 'Chíp', 'Tèo', 'Mèo', 'Cún', 'Bơ'];
+const isBot = (S, n) => /^bot:/.test((S.claims || {})[n] || '');
 
 export class Room extends DurableObject {
   constructor(ctx, env) {
@@ -72,7 +75,7 @@ export class Room extends DurableObject {
       const m = this.meta(ws);
       const name = m.role === 'player' && m.cid ? E.nameOf(this.S, m.cid) : null;
       const v = G.view(this.S, name, t); v.online = on; v.room = this.code; v.serverTime = t;
-      v.away = Object.keys(this.S.away || {}); v.tvs = tvs;
+      v.away = Object.keys(this.S.away || {}); v.tvs = tvs; v.bots = Object.keys(this.S.claims).filter(n => isBot(this.S, n)); v.online = on.concat(v.bots); // a bot is always at the table
       if (this.S.phase !== 'lobby' && !on.includes(v.host)) v.host = this.hostName(on);
       v.turnIdle = this.idleFor(t, on);
       v.lobbyIn = this.S.phase === 'over' && this.S.overAt && !this.S.startAt && !this.pauses() ? Math.max(0, this.S.overAt + LOBBY_MS - t) : null;
@@ -114,6 +117,7 @@ export class Room extends DurableObject {
       need.forEach(n => { if (!S.wait[n]) S.wait[n] = now; });
       E.seatOrder(S).forEach(n => { if (on.includes(n)) delete S.offSince[n]; else if (!S.offSince[n]) S.offSince[n] = now; });
       Object.keys(S.away).forEach(n => { const p = S.players.find(x => x.name === n); if (!p || !p.alive) delete S.away[n]; });
+      S.players.forEach(p => { if (p.alive && isBot(S, p.name) && !S.away[p.name]) S.away[p.name] = true; }); // bot seats play by themselves
     }
     if (S.phase === 'over' && !S.overAt) S.overAt = now;
     if (S.phase !== 'over') { S.overAt = null; S.startAt = null; }
@@ -250,6 +254,17 @@ export class Room extends DurableObject {
           break;
         }
         case 'release': err = E.release(S, m.cid); break;
+        case 'bot': { // the host adds or removes a bot seat between games
+          if (!name || name !== this.hostName()) { err = 'Only the host can add bots'; break; }
+          if (S.phase === 'play') { err = 'Between games'; break; }
+          if (msg.op === 'add') {
+            if (Object.keys(S.claims).length >= 8) { err = 'The table is full (8)'; break; }
+            const nm = BOT_NAMES.find(b => !Object.keys(S.claims).some(c => c.toLowerCase() === b.toLowerCase()));
+            if (!nm) { err = 'No more bots'; break; }
+            const host = S.host; err = E.claim(S, 'bot:' + nm, nm, false); S.host = host;
+          } else if (msg.name && isBot(S, msg.name)) { delete S.claims[msg.name]; S.seats = (S.seats || []).filter(n => n !== msg.name); }
+          break;
+        }
         case 'start': err = !name ? 'Pick your name first' : name !== this.hostName() ? 'Only ' + this.hostName() + ' (the host) can start the game' : this.startGame(now); break;
         case 'back': if (S.away) { delete S.away[name]; if (S.wait && S.wait[name]) S.wait[name] = now; } break;
         case 'again': if (S.phase !== 'over') err = G.again(S); break; // after a game each phone goes back to the waiting room by itself (see lobbyView)
@@ -275,7 +290,7 @@ export class Room extends DurableObject {
     S.recorded = S.game;
     await this.save();
     const keys = S.keys || {};
-    const players = S.players.map(p => ({ name: p.name, key: keys[p.name] || null, place: G.id(S) === 'phao' ? (p.alive ? 1 : p.place) : (p.place || 1), stats: (S.stats || {})[p.name] || {} }));
+    const players = S.players.filter(p => !isBot(S, p.name)).map(p => ({ name: p.name, key: keys[p.name] || null, place: G.id(S) === 'phao' ? (p.alive ? 1 : p.place) : (p.place || 1), stats: (S.stats || {})[p.name] || {} }));
     try {
       const awards = await this.env.CLUB.getByName('club').record({ room: this.code, packs: { game: G.id(S), mega: S.expansion !== false, bua: !!(S.packs && S.packs.bua) }, players });
       if (S.recorded === S.game && S.phase === 'over' && awards && Object.keys(awards).length) { S.awards = awards; await this.save(); this.broadcast(); }

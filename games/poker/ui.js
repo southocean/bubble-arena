@@ -24,9 +24,9 @@
     const r = c[0], s = c[1], red = s === 'h' || s === 'd', lab = RANK[r] || r;
     // painted art (art/poker): Già / Đầm / Bồi portraits for the court cards, the lotus / mai / bamboo suit emblems for the rest
     const mid = COURT[r] && r !== 'A'
-      ? '<span class="pc-court"><img src="' + ART + 'court-' + r + '-' + (red ? 'r' : 'b') + '.webp' + AV + '" alt="" draggable="false"><small>' + COURT[r] + '</small></span>'
+      ? '<span class="pc-court"><img src="' + ART + 'court-' + r + '-' + (red ? 'r' : 'b') + '.webp' + AV + '" alt="" draggable="false"><small><i class="pc-cs">' + SUIT[s] + '</i>' + COURT[r] + '</small></span>'
       : '<span class="pc-pip' + (r === 'A' ? ' ace' : '') + '"><img src="' + ART + 'ace-' + s + '.webp' + AV + '" alt="" draggable="false"></span>';
-    return '<div class="' + cls + (red ? ' red' : ' blk') + '" data-c="' + c + '"><span class="pc-i"><b>' + lab + '</b><i>' + SUIT[s] + '</i></span>' + mid +
+    return '<div class="' + cls + (red ? ' red' : ' blk') + (COURT[r] && r !== 'A' ? ' court' : '') + '" data-c="' + c + '"><span class="pc-i"><b>' + lab + '</b><i>' + SUIT[s] + '</i></span>' + mid +
       '<span class="pc-i pc-br"><b>' + lab + '</b><i>' + SUIT[s] + '</i></span></div>';
   }
   // chips in the colours of the Vietnamese polymer notes: 10k ochre, 20k blue, 50k pink, 100k green, 200k brown-orange, 500k teal
@@ -112,7 +112,13 @@
   const st = { peek: false, raise: null, hand: 0, guide: false, boardLen: 0, dealAt: 0, newFrom: null, turnEnd: 0, warned: 0, gain: null };
   function phone(v, ctx) {
     const me = v.me, mine = v.players.find(p => p.name === me), o = v.options, A = K(), now = Date.now();
-    if (v.handNo !== st.hand) { st.hand = v.handNo; st.peek = false; st.raise = null; st.boardLen = 0; }
+    if (v.handNo !== st.hand) {
+      st.hand = v.handNo; st.peek = false; st.raise = null; st.boardLen = 0;
+      // dealt face down, then they turn over by themselves after a moment (tap first to flip them yourself)
+      clearTimeout(st.flipT); st.flipped = false;
+      const h = v.handNo;
+      if (mine && mine.hole) st.flipT = setTimeout(() => { if (st.hand === h && !st.peek && !st.flipped) { st.peek = true; K().sfx('flip', 0.7); ctx.render(); } }, 1500);
+    }
     if (v.board.length > st.boardLen) { st.newFrom = st.boardLen; st.dealAt = now; }
     st.boardLen = v.board.length;
     if (!o) st.raise = null;
@@ -160,7 +166,15 @@
   function actionsHTML(v, ctx) {
     const o = v.options, A = K();
     if (!o) {
-      if (v.result && v.nextMs != null) return '<p class="pk-status">' + A.icon('timer') + ' Next hand in <b class="secs" data-end="' + (ctx.receivedAt + v.nextMs) + '"></b></p>';
+      if (v.result && v.nextMs != null) {
+        // Next hand: tap to be ready (it taps itself when the clock runs out); the hand starts once everyone is ready
+        const meP = v.players.find(p => p.name === v.me), seatedN = v.players.filter(p => p.alive), ready = v.ready || [];
+        const wait = seatedN.filter(p => ready.indexOf(p.name) < 0), secs = '<b class="secs" data-end="' + (ctx.receivedAt + v.nextMs) + '">' + Math.max(1, Math.ceil(v.nextMs / 1000)) + 's</b>';
+        const lab = v.final ? 'See results' : 'Next hand';
+        if (!meP || !meP.alive) return '<p class="pk-status">' + A.icon('timer') + ' ' + lab + ' in ' + secs + '</p>';
+        if (ready.indexOf(v.me) < 0) return '<div class="pk-next"><button class="btn big" data-act="pk-next">' + lab + ' <small class="pk-next-t">' + secs + '</small></button></div>';
+        return '<div class="pk-next"><p class="pk-status">' + A.icon('timer') + ' Waiting for ' + wait.map(p => A.av(p.name, 'sm')).join('') + ' · ' + secs + '</p></div>';
+      }
       if (v.running) return '<p class="pk-status allin">🔥 All-in — the board runs out…</p>';
       // someone else's turn: the clock and the button row keep their places, the row just says who is thinking
       if (v.turn) return '<div class="pk-turn">' + (v.ms != null ? A.tbar(ctx.receivedAt + v.ms, v.total, esc(v.turn)) : '<div class="tbar"></div>') + '<div class="pk-btns cols1"><div class="pk-wait-row">' + A.av(v.turn, 'sm') + '<b>' + esc(v.turn) + '</b> is thinking…</div></div></div>';
@@ -207,7 +221,8 @@
   }
   function onAct(a, el, ctx) {
     const v = ctx.view, o = v && v.options;
-    if (a === 'pk-peek') { st.peek = !st.peek; K().sfx('flick', 0.4); ctx.render(); return; }
+    if (a === 'pk-next') { ctx.send({ type: 'next' }); return; }
+    if (a === 'pk-peek') { st.peek = !st.peek; st.flipped = true; K().sfx('flip', 0.8); ctx.render(); return; }
     if (a === 'pk-guide') { st.guide = !st.guide; ctx.render(); return; }
     if (!o) return;
     if (a === 'pk-do') { ctx.send({ type: el.dataset.t }); st.raise = null; return; }
@@ -241,14 +256,14 @@
     evs.forEach(e => {
       const mineE = e.by === me || e.who === me || (e.winners && e.winners.indexOf(me) >= 0);
       if (e.type === 'act') {
-        if (e.k === 'allin') { if (!tvOn || mineE) { A.sfx('attack', 0.5); splash('allin', { title: (e.by === me ? 'Bạn' : esc(e.by)) + ' tất tay!', sub: 'All-in · +' + fmt(e.add), size: mineE ? 'big' : 'mid' }); } }
-        else if (!tvOn || mineE) A.sfx(e.k === 'fold' ? 'miss' : e.k === 'check' ? 'blip' : 'give', 0.45);
-      } else if (e.type === 'street') { if (!tvOn) A.sfx('draw', 0.45); }
-      else if (e.type === 'deal') { if (!tvOn) A.sfx('shuffle', 0.35); }
+        if (e.k === 'allin') { if (!tvOn || mineE) { A.sfx('chipsWin', 0.8); A.sfx('attack', 0.5); splash('allin', { title: (e.by === me ? 'Bạn' : esc(e.by)) + ' tất tay!', sub: 'All-in · +' + fmt(e.add), size: mineE ? 'big' : 'mid' }); } }
+        else if (!tvOn || mineE) A.sfx(e.k === 'fold' ? 'fold' : e.k === 'check' ? 'knock' : 'chips', 0.9);
+      } else if (e.type === 'street') { if (!tvOn) A.sfx(e.cards && e.cards.length > 1 ? 'deal' : 'snap', 0.9); }
+      else if (e.type === 'deal') { if (!tvOn) { A.sfx('shuffle', 0.6); setTimeout(() => A.sfx('deal', 0.9), 450); } }
       else if (e.type === 'win') {
         const big = weight(e.amount, v) >= 25;
-        if (mineE) { A.sfx('win', big ? 0.9 : 0.5); ctx.buzz && ctx.buzz(big ? [150, 60, 150, 60, 300] : [100, 50, 100]); if (big || e.showdown) splash('win', { title: 'Bạn ăn ' + fmt(e.amount) + '!', sub: 'You win the pot', size: big ? 'big' : 'mid' }); }
-        else if (!tvOn) { A.sfx(big ? 'win' : 'give', big ? 0.45 : 0.35); if (big) splash('win', { title: e.winners.map(esc).join(' & ') + ' ăn ' + fmt(e.amount), size: 'mid' }); }
+        if (mineE) { A.sfx('chipsWin', 1); if (big) A.sfx('win', 0.8); ctx.buzz && ctx.buzz(big ? [150, 60, 150, 60, 300] : [100, 50, 100]); if (big || e.showdown) splash('win', { title: 'Bạn ăn ' + fmt(e.amount) + '!', sub: 'You win the pot', size: big ? 'big' : 'mid' }); }
+        else if (!tvOn) { A.sfx('chipsWin', big ? 0.8 : 0.55); if (big) splash('win', { title: e.winners.map(esc).join(' & ') + ' ăn ' + fmt(e.amount), size: 'mid' }); }
       }
       else if (e.type === 'bust') {
         if (e.who === me) { A.sfx('explode', 0.45); ctx.buzz && ctx.buzz([300, 100, 300]); splash('bust', { title: 'Cháy túi!', sub: 'Out in ' + place(e.place) + (e.by ? ' — by ' + esc(e.by) : ''), size: 'big' }); }
@@ -272,19 +287,19 @@
       tv.seen = e.seq;
       if (first) return;
       if (e.type === 'street') {
-        tv.streetAt = now; tv.streetFrom = v.board.length - e.cards.length; A.sfx('draw', 0.6);
+        tv.streetAt = now; tv.streetFrom = v.board.length - e.cards.length; A.sfx(e.cards.length > 1 ? 'deal' : 'snap', 1);
         if (prev) prev.players.forEach((p, i) => { if (p.bet) tv.flights.push({ from: seatPos(i, n, BET_R), to: POT, amount: p.bet, t: now + i * 60 }); });
       }
       else if (e.type === 'act') {
         tv.actAt[e.by] = now;
-        if (e.k === 'allin') { A.sfx('attack', 0.7); splash('allin', { title: esc(e.by) + ' tất tay!', sub: 'All-in · +' + fmt(e.add), size: 'big', tv: true }); }
-        else A.sfx(e.k === 'fold' ? 'miss' : e.k === 'check' ? 'blip' : 'give', 0.6);
+        if (e.k === 'allin') { A.sfx('chipsWin', 0.9); A.sfx('attack', 0.6); splash('allin', { title: esc(e.by) + ' tất tay!', sub: 'All-in · +' + fmt(e.add), size: 'big', tv: true }); }
+        else A.sfx(e.k === 'fold' ? 'fold' : e.k === 'check' ? 'knock' : 'chips', 1);
       }
-      else if (e.type === 'deal') { tv.dealAt = now; tv.streetFrom = 9; tv.gains = {}; A.sfx('shuffle', 0.5); }
+      else if (e.type === 'deal') { tv.dealAt = now; tv.streetFrom = 9; tv.gains = {}; A.sfx('shuffle', 0.7); setTimeout(() => A.sfx('deal', 1), 450); }
       else if (e.type === 'win') {
         tv.winAt = now;
         const big = weight(e.amount, v) >= 25;
-        A.sfx(big ? 'win' : 'give', big ? 0.8 : 0.5);
+        A.sfx('chipsWin', 1); if (big) A.sfx('win', 0.7);
         // any bets still out in front (an uncontested win mid-street) go in first, then the pot travels to each winner
         if (prev) prev.players.forEach((p, i) => { if (p.bet) tv.flights.push({ from: seatPos(i, n, BET_R), to: POT, amount: p.bet, t: now }); });
         v.players.forEach((p, i) => { if (p.net > 0) { tv.flights.push({ from: POT, to: seatPos(i, n, SEAT_R), amount: p.net, t: now + 500 }); tv.gains[p.name] = { amount: p.net, t: now + 1000 }; } });

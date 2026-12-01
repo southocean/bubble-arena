@@ -151,22 +151,23 @@
       const mine = e.by === me || e.who === me;
       if (e.type === 'play') {
         const val = valOf(e.card);
-        if (!quiet || mine) A.sfx(val === 'F' ? 'attack' : val === 'W' ? 'steal' : val === 'D' ? 'nope' : 'flick', 0.55);
+        if (!quiet || mine) { A.sfx('snap', 0.9); if (val === 'F' || val === 'W') setTimeout(() => A.sfx('wild', 0.8), 120); if (val === 'D' || val === 'F') setTimeout(() => A.sfx('thump', 0.7), 200); }
         if (val === 'W' || val === 'F') CT.floatAt(e.by, CN[e.color] + '!', 'note col-' + e.color, 250);
       }
-      else if (e.type === 'skip') { A.sfx('miss', 0.4); CT.floatAt(e.who, 'Skipped', 'down big', 200); CT.stickerAt(e.who, 'uno/skipped', 150); }
-      else if (e.type === 'reverse') { A.sfx('give', 0.4); CT.floatAt(e.by, '⇄ Reverse', 'note', 200); CT.stickerAt(e.by, 'uno/reverse', 150); }
+      else if (e.type === 'skip') { if (!quiet || e.who === me) A.sfx('skip', 0.6); CT.floatAt(e.who, 'Skipped', 'down big', 200); CT.stickerAt(e.who, 'uno/skipped', 150); }
+      else if (e.type === 'reverse') { if (!quiet || mine) A.sfx('reverse', 0.7); CT.floatAt(e.by, '⇄ Reverse', 'note', 200); CT.stickerAt(e.by, 'uno/reverse', 150); }
       else if (e.type === 'draw') {
         const n = Math.min(e.n, 6);
         if (e.who !== me) for (let i = 0; i < n; i++) CT.fly('deck', e.who, back(), 'un-fly', i * 90);
-        if (e.forced) { CT.floatAt(e.who, '+' + e.n, 'down big', 300); if (e.n >= 4) CT.stickerAt(e.who, 'uno/plus4', 250); if (!quiet || mine) A.sfx('explode', 0.35); if (e.who === me && ctx && ctx.buzz) ctx.buzz([120, 60, 120]); }
-        else if (!quiet || mine) A.sfx('blip', 0.4);
+        if (e.forced) { CT.floatAt(e.who, '+' + e.n, 'down big', 300); if (e.n >= 4) CT.stickerAt(e.who, 'uno/plus4', 250); if (!quiet || mine) { A.sfx('deal', 0.9); A.sfx('thump', 0.6); } if (e.who === me && ctx && ctx.buzz) ctx.buzz([120, 60, 120]); }
+        else if (!quiet || mine) A.sfx('draw', 0.9);
       }
-      else if (e.type === 'stack') { A.sfx('attack', 0.5); CT.floatAt(e.by, 'Stack +' + e.n, 'note'); }
+      else if (e.type === 'stack') { A.sfx('snap', 0.9); A.sfx('thump', 0.8); CT.floatAt(e.by, 'Stack +' + e.n, 'note'); }
       else if (e.type === 'keep') { CT.floatAt(e.who, 'Keeps it', 'note'); }
-      else if (e.type === 'uno') { A.sfx('fuse', 0.5); CT.floatAt(e.by, 'UNÔ!', 'up big unocall'); CT.stickerAt(e.by, 'uno/uno', 100); }
-      else if (e.type === 'catch') { A.sfx('explode', 0.6); CT.splash('bust', 'Caught!', you(v, e.by) + ' caught ' + you(v, e.who) + ' · +' + e.n, tvMode, 'mid', 'uno/caught'); if (e.who === me && ctx && ctx.buzz) ctx.buzz([200, 80, 200]); }
-      else if (e.type === 'reshuffle') CT.floatAt('deck', 'Reshuffled', 'note');
+      else if (e.type === 'uno') { A.sfx('shout', 0.9); CT.floatAt(e.by, 'UNÔ!', 'up big unocall'); CT.stickerAt(e.by, 'uno/uno', 100); }
+      else if (e.type === 'catch') { A.sfx('nope', 0.8); setTimeout(() => A.sfx('deal', 0.9), 250); CT.splash('bust', 'Caught!', you(v, e.by) + ' caught ' + you(v, e.who) + ' · +' + e.n, tvMode, 'mid', 'uno/caught'); if (e.who === me && ctx && ctx.buzz) ctx.buzz([200, 80, 200]); }
+      else if (e.type === 'reshuffle') { CT.floatAt('deck', 'Reshuffled', 'note'); if (!quiet) A.sfx('shuffle', 0.6); }
+      else if (e.type === 'deal') { if (!quiet) { A.sfx('shuffle', 0.6); setTimeout(() => A.sfx('deal', 0.9), 450); } }
       else if (e.type === 'win') { A.sfx(e.who === me ? 'win' : 'give', e.who === me ? 0.9 : 0.45); CT.confetti(e.who === me ? 100 : 50); CT.splash('win', (e.who === me ? 'You are' : CT.esc(e.who) + ' is') + ' out!', '+' + e.gain, tvMode, e.who === me || tvMode ? 'big' : 'mid'); }
       else if (e.type === 'turn' && e.who === me && !tvMode && ctx && ctx.buzz) ctx.buzz([40]);
       else if (e.type === 'gameover') A.sfx('win', 0.9);
@@ -187,9 +188,9 @@
     if (a === 'un-pick') {
       const c = el.dataset.c;
       if (!o) { un.sel = un.sel === c ? null : c; ctx.render(); return; }
-      if (o.playable.indexOf(c) < 0) { K().sfx('miss', 0.25); el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); return; }
+      if (o.playable.indexOf(c) < 0) { K().sfx('miss', 0.4); el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); return; }
       if (un.sel === c) return play(c, v, ctx);
-      un.sel = c; un.wild = null; K().sfx('blip', 0.5); ctx.render(); return;
+      un.sel = c; un.wild = null; K().sfx('flip', 0.6); ctx.render(); return;
     }
     if (!o) return;
     if (a === 'un-play' && un.sel) return play(un.sel, v, ctx);

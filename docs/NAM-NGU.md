@@ -32,6 +32,11 @@ Get every piece of information a player needs onto the table before trimming for
 
 Things that don't matter during play, like cross-game scores, go to the end of the hand or the end of the game.
 
+## 0. The first crime: never take away a player's agency
+- **At no time may a player be locked in a state where they can't do anything, not even for a few seconds.** No dead "Next hand in 7s" with nothing to tap.
+- Every wait gets a button that moves things along: "Next hand" taps itself when the clock runs out; tapped, it turns into "Waiting for …" with the faces still missing, and once everyone is ready the next hand starts at once. Each game builds this its own way, but the rule holds in all of them.
+- A ritual (cards dealt face down, tap to reveal) is welcome, but it never blocks the game: if the player doesn't tap within 1 to 2 s, the cards turn over by themselves.
+
 ## 4. Every action gets visible feedback, from the right place
 - A card that moves on the table **moves on screen**: from the hand or seat to the pile, from one pile to another, and from the deck to a seat.
 - **It flies from the player who made the move.** A gửi flies from the sender, never from the receiver.
@@ -64,3 +69,5 @@ Things that don't matter during play, like cross-game scores, go to the end of t
 - One player's tap must never move everyone (back to the waiting room is per phone).
 - Trophies live on the profile page only, never in the game screens. Copy stays minimal.
 - Videos and screenshots in the gallery are re-made whenever the screens change, so QA never happens on outdated footage.
+- **Every game has sound effects** for every move: cards on the felt, chips, knocks, draws, the big moments. Poker and Unô shipped with near-silent tings once; check each game with the sound on.
+- Court cards (J, Q, K) show their suit as clearly as the number cards: a portrait must never cover the suit.

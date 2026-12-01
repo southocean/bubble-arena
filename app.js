@@ -256,6 +256,18 @@
       hide: () => { [784, 659, 523, 392].forEach((f, i) => tone(f, i * 0.14, 0.12, { type: 'triangle', vol: 0.1 })); },
       kick: () => { noise(0, 0.25, { filter: 'lowpass', f: 400, vol: 0.6 }); tone(80, 0, 0.3, { vol: 0.4 }); },
       win: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.13, 0.5, { type: 'triangle', vol: 0.16 })); [523, 659, 784, 1047].forEach(f => tone(f, 0.6, 1.8, { type: 'triangle', vol: 0.1 })); crackle(0.7, 50, 2.5); },
+      // table sounds for the card games (Poker, Unô, Tiến Lên…): cards on felt, clay chips, knocks
+      snap: () => { noise(0, 0.06, { f: 1800, q: 0.7, vol: 0.75 }); tone(170, 0, 0.09, { to: 80, vol: 0.35 }); },
+      deal: () => { for (let i = 0; i < 4; i++) { noise(i * 0.1, 0.05, { f: 1600 + i * 120, q: 0.8, vol: 0.55 }); tone(150, i * 0.1, 0.07, { to: 80, vol: 0.2 }); } },
+      flip: () => { noise(0, 0.08, { f: 2600, fTo: 1200, q: 1.2, vol: 0.5 }); tone(700, 0.02, 0.06, { type: 'triangle', vol: 0.08 }); },
+      chip: () => { [0, 0.06].forEach((t, i) => { noise(t, 0.035, { f: 4200 - i * 500, q: 5, vol: 0.6 }); tone(2400 - i * 300, t, 0.07, { type: 'triangle', vol: 0.12 }); }); },
+      chips: () => { for (let i = 0; i < 5; i++) { const t = i * 0.045 + Math.random() * 0.02; noise(t, 0.03, { f: 3600 + Math.random() * 1400, q: 5, vol: 0.5 }); tone(2000 + Math.random() * 900, t, 0.06, { type: 'triangle', vol: 0.09 }); } },
+      chipsWin: () => { for (let i = 0; i < 16; i++) { const t = i * 0.05 + Math.random() * 0.03; noise(t, 0.03, { f: 3400 + Math.random() * 1800, q: 5, vol: 0.45 }); tone(1900 + Math.random() * 1100, t, 0.06, { type: 'triangle', vol: 0.08 }); } [784, 988, 1175].forEach((f, i) => tone(f, 0.55 + i * 0.09, 0.5, { type: 'triangle', vol: 0.12 })); },
+      knock: () => { [0, 0.14].forEach(t => { tone(130, t, 0.1, { to: 70, vol: 0.55 }); noise(t, 0.05, { filter: 'lowpass', f: 600, vol: 0.6 }); }); },
+      fold: () => noise(0, 0.28, { f: 1100, fTo: 300, q: 0.9, vol: 0.45, attack: 0.03 }),
+      thump: () => { tone(110, 0, 0.25, { to: 55, vol: 0.7 }); noise(0, 0.12, { filter: 'lowpass', f: 500, vol: 0.7 }); },
+      wild: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.06, 0.35, { type: 'triangle', vol: 0.13 })); noise(0, 0.25, { f: 5000, q: 2, vol: 0.08 }); },
+      shout: () => { [392, 494, 587].forEach(f => tone(f, 0, 0.45, { type: 'sawtooth', to: f * 1.12, slide: 0.2, vol: 0.09 })); tone(784, 0.05, 0.4, { type: 'square', vol: 0.05 }); },
       tick: () => tone(1800, 0, 0.04, { type: 'square', vol: 0.03 }),
       blip: () => tone(1200, 0, 0.08, { type: 'triangle', vol: 0.08 }),
       ghost: () => { tone(440, 0, 1.6, { to: 330, vol: 0.08, attack: 0.4, detune: 12 }); tone(660, 0.2, 1.4, { to: 495, vol: 0.05, attack: 0.4 }); noise(0, 1.4, { f: 900, fTo: 300, q: 6, vol: 0.05, attack: 0.5 }); }
@@ -1108,7 +1120,9 @@
         const prof = profile();
         if (el.dataset.takeover && !el.classList.contains('bubble')) { /* asked above */ }
         send({ type: 'claim', name: n, key: prof.key });
-      } else if (a === 'release') { const prof = profile(); delete prof.name; saveProfile(prof); send({ type: 'release' }); }
+      } else if (a === 'botadd') send({ type: 'bot', op: 'add' });
+      else if (a === 'botrm') { e.stopPropagation(); send({ type: 'bot', op: 'rm', name: el.dataset.name }); }
+      else if (a === 'release') { const prof = profile(); delete prof.name; saveProfile(prof); send({ type: 'release' }); }
       else if (a === 'tutorial') Tutorial.open(view && view.packs);
       else if (a === 'ghost') {
         const pw = el.dataset.arg;
@@ -1439,17 +1453,18 @@
     // Profiles we know (club regulars with photos, everyone with a club history, this phone's own name), filtered as you type.
     const pkCtx = () => ({ view, send, render, receivedAt, buzz });
     function suggHTML(q) {
-      const prof = profile(), here = view.claims.map(x => x.toLowerCase()), on = (view.online || []).map(x => x.toLowerCase());
+      const prof = profile(), here = view.claims.map(x => x.toLowerCase()), bots = (view.bots || []).map(x => x.toLowerCase()), on = (view.online || []).map(x => x.toLowerCase()).filter(x => bots.indexOf(x) < 0);
       const seen = {}, list = [];
       [prof.name].concat(PEOPLE, clubNames).forEach(n => { if (!n) return; const k = n.toLowerCase(); if (seen[k] || (here.indexOf(k) >= 0 && on.indexOf(k) >= 0)) return; seen[k] = 1; list.push(n); });
       const f = fold(q).trim();
       const hits = f ? list.filter(n => fold(n).indexOf(f) === 0).concat(list.filter(n => fold(n).indexOf(f) > 0)) : list;
       if (!hits.length) return f ? '<p class="hint">New name — tap Join to start a profile.</p>' : '';
       return hits.slice(0, 12).map(n => '<button class="bubble' + (prof.name && prof.name.toLowerCase() === n.toLowerCase() ? ' mine' : '') + '" data-act="claim" data-name="' + esc(n) + '"' +
-        (prof.name && prof.name.toLowerCase() === n.toLowerCase() ? ' data-mine="1"' : '') + (here.indexOf(n.toLowerCase()) >= 0 ? ' data-takeover="1"' : '') + '>' + av(n, 'sm') + esc(n) + '</button>').join('');
+        (prof.name && prof.name.toLowerCase() === n.toLowerCase() ? ' data-mine="1"' : '') + (here.indexOf(n.toLowerCase()) >= 0 && bots.indexOf(n.toLowerCase()) < 0 ? ' data-takeover="1"' : '') + '>' + av(n, 'sm') + esc(n) + '</button>').join('');
     }
     function phLobby() {
-      const me = view.me, on = view.online || [];
+      const me = view.me, on = view.online || [], bots = view.bots || [];
+      const canBot = !!me && (view.host === me || !!view.demo); // the host seats bots (anyone in the demo room)
       const prof = profile();
       let h = '<section class="ph-lobby">';
       if (!me) {
@@ -1459,10 +1474,12 @@
       h += '<h3 class="sec">Game</h3>' + gamePickHTML(view, 'data-act');
       h += '<h3 class="sec">In this room <small>' + view.claims.length + ' / 8</small></h3>' +
         (view.claims.length ? '<div class="ph-names">' + view.claims.map(n => {
-          const mine = n === me, live = on.indexOf(n) >= 0, takeover = !mine && !live;
-          return '<button class="ph-name ' + (mine ? 'mine ' : '') + (!mine ? 'taken' : '') + '" data-act="claim" data-name="' + esc(n) + '"' + (takeover ? ' data-takeover="1"' : '') + (!mine && live ? ' disabled' : '') + '>' +
-            av(n, 'lg') + '<b>' + esc(n) + '</b><small>' + (n === view.host ? icon('crown') + ' ' : '') + (mine ? 'you' : live ? 'here' : 'offline · tap to take over') + '</small></button>';
-        }).join('') + '</div>' : '<p class="hint">Nobody yet. Check the code: <b>' + code + '</b></p>');
+          const mine = n === me, bot = bots.indexOf(n) >= 0, live = !bot && on.indexOf(n) >= 0, takeover = !mine && !live && !bot;
+          return '<button class="ph-name ' + (mine ? 'mine ' : '') + (!mine ? 'taken' : '') + (bot ? ' bot' : '') + '" data-act="claim" data-name="' + esc(n) + '"' + (takeover ? ' data-takeover="1"' : '') + (!mine && live ? ' disabled' : '') + '>' +
+            av(n, 'lg') + '<b>' + esc(n) + '</b><small>' + (n === view.host ? icon('crown') + ' ' : '') + (mine ? 'you' : bot ? '🤖 bot' : live ? 'here' : 'offline · tap to take over') + '</small>' +
+            (bot && canBot ? '<span class="bot-x" data-act="botrm" data-name="' + esc(n) + '" title="Remove">✕</span>' : '') + '</button>';
+        }).join('') + '</div>' : '<p class="hint">Nobody yet. Check the code: <b>' + code + '</b></p>') +
+        (canBot && view.phase !== 'play' && view.claims.length < 8 ? '<button class="btn ghost add-bot" data-act="botadd">🤖 Add a bot</button>' : '');
       h += shareHTML();
       if (me) {
         h += (view.host === me

@@ -6,8 +6,13 @@
   'use strict';
   const E = root.Engine, G = root.Games;
   if (!E || !G) return;
-  const BOTS = ['Mít', 'Huy', 'Thu'];
-  const SPARE = ['Út', 'Đậu', 'Tí', 'Lan', 'Bình', 'Sơn', 'Xuân']; // more bots to spawn from the cheat menu (8 seats in all)
+  // Bots are 3 random people from the club, never the name this phone plays as (so you can always sit as yourself).
+  const POOL = ['Huy', 'Nam', 'Mít', 'Emma', 'Út', 'Thu', 'Tony', 'Dauto', 'Joakim', 'Toàn', 'Sơn', 'Xuân'];
+  const myName = () => { try { const p = JSON.parse(localStorage.getItem('phao-me')) || {}; return String(p.name || '').toLowerCase(); } catch (e) { return ''; } };
+  const shuffled = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const BOTS = shuffled(POOL.filter(n => n.toLowerCase() !== myName())).slice(0, 3);
+  const isBot = (S, n) => /^bot\d+$/.test(S.claims[n] || '');
+  const freeBotName = S => { const me = myName(), taken = Object.keys(S.claims).map(n => n.toLowerCase()); return shuffled(POOL).find(n => n.toLowerCase() !== me && taken.indexOf(n.toLowerCase()) < 0); };
   const SPEED = { fast: 450, normal: 1500, slow: 3500 }; // how long a bot "thinks" before each move
   const ch = 'BroadcastChannel' in root ? new BroadcastChannel('phao-demo-v1') : null;
   const rnd = n => Math.floor(Math.random() * n);
@@ -17,7 +22,7 @@
   /* ---------------- the room (lives in one tab) ---------------- */
   function makeRoom() {
     const r = { S: E.newRoom(), socks: new Map(), speed: 'normal', paused: false, wait: {}, botPlays: {}, noped: {}, timer: null };
-    BOTS.forEach((n, i) => E.claim(r.S, 'bot' + i, n));
+    shuffled(POOL.filter(n => n.toLowerCase() !== myName())).slice(0, 3).forEach((n, i) => E.claim(r.S, 'bot' + i, n));
     r.S.host = null;
     r.timer = setInterval(() => step(r), 150);
     return r;
@@ -37,7 +42,7 @@
       if (name) S.host = name; // the demo has no fixed host: each phone is the host of its own view (end game, start)
       const v = G.view(S, name, t);
       // the bots count as online (they are sitting right there); the host is the first human
-      v.online = Object.keys(S.claims); v.room = 'DEMO'; v.serverTime = t; v.away = away; v.tvs = tvs; v.turnIdle = null; v.lobbyIn = null; v.demo = { speed: r.speed, paused: r.paused };
+      v.online = Object.keys(S.claims); v.bots = Object.keys(S.claims).filter(n => isBot(S, n)); v.room = 'DEMO'; v.serverTime = t; v.away = away; v.tvs = tvs; v.turnIdle = null; v.lobbyIn = null; v.demo = { speed: r.speed, paused: r.paused };
       v.host = name || on[0] || v.host; // anyone may start the demo: every phone sees itself as host
       k.deliver({ type: 'state', view: v });
     });
@@ -104,15 +109,16 @@
       case 'addbot': {
         if (S.phase === 'play') return 'Add bots between games';
         if (Object.keys(S.claims).length >= 8) return 'The room is full (8)';
-        const nm = BOTS.concat(SPARE).find(n => !S.claims[n]); if (!nm) return 'No more bot names';
+        const nm = freeBotName(S); if (!nm) return 'No more bot names';
         const host = S.host; let k = 0; while (Object.values(S.claims).indexOf('bot' + k) >= 0) k++;
         const err = E.claim(S, 'bot' + k, nm); S.host = host; return err;
       }
       case 'rmbot': {
         if (S.phase === 'play') return 'Remove bots between games';
-        const on = online(r), bots = Object.keys(S.claims).filter(n => on.indexOf(n) < 0);
+        const bots = Object.keys(S.claims).filter(n => isBot(S, n));
         if (!bots.length) return 'No bots left';
-        delete S.claims[bots[bots.length - 1]]; return null;
+        const out = arg && bots.indexOf(arg) >= 0 ? arg : bots[bots.length - 1];
+        delete S.claims[out]; S.seats = (S.seats || []).filter(n => n !== out); return null;
       }
       case 'clearhand': if (me) me.hand = []; return null;
       case 'shortdeck': S.deck = S.deck.slice(0, 3); return null;
@@ -176,10 +182,16 @@
       switch (msg.type) {
         case 'claim': {
           const want = E.cleanName(msg.name).toLowerCase(), nm = Object.keys(S.claims).find(x => x.toLowerCase() === want);
+          if (nm && isBot(S, nm) && S.phase !== 'play') { // the bot was sitting under your name: it moves to another name
+            const bid = S.claims[nm], host = S.host, alt = freeBotName(S);
+            delete S.claims[nm]; S.seats = (S.seats || []).map(n => n === nm && alt ? alt : n);
+            if (alt) E.claim(S, bid, alt); S.host = host;
+          }
           err = E.claim(S, sock.cid, msg.name, !nm || online(r).indexOf(nm) < 0); // a bot's seat is yours for the taking
           break;
         }
         case 'release': err = E.release(S, sock.cid); break;
+        case 'bot': err = cheat(r, name, sock.cid, msg.op === 'add' ? 'addbot' : 'rmbot', msg.name); break;
         case 'start': err = G.start(S); break; // anyone may start the demo
         case 'back': break;
         case 'again': err = G.again(S); break;

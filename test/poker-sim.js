@@ -108,6 +108,11 @@ for (let g = 0; g < 300; g++) {
     const need = G.needed(s);
     if (need.length) {
       const nm = need[0], v = G.view(s, nm, t), o = v.options, x = Math.random();
+      if (!o) { // between hands: everyone taps Next hand (or the clock does it)
+        assert(v.nextMs != null, 'only the Next hand gate waits on several people');
+        if (x < 0.8) assert.ifError(G.act(s, nm, { type: 'next' }, t)); else { t += 10000; G.tick(s, t); }
+        continue;
+      }
       let m;
       if (x < 0.15) m = { type: 'fold' };
       else if (x < 0.25 && o.canRaise) m = { type: 'allin' };

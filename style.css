@@ -1398,3 +1398,8 @@ h4 small { color: var(--muted); font-weight: 600; font-size: .75em; margin-left:
 .tr-pips { display: flex; gap: 4px; }
 .tr-pips i { font-style: normal; font-size: .68em; font-weight: 800; color: rgba(255, 248, 231, .35); padding: 0 5px; border-radius: 99px; border: 1px solid rgba(255, 248, 231, .15); }
 .tr-pips i.on { color: #2b0a0f; background: var(--gold); border-color: var(--gold); }
+/* bot seats in the waiting room: the host can remove them, or add more */
+.ph-name { position: relative; }
+.ph-name.bot { opacity: .9; border-style: dashed; }
+.ph-name .bot-x { position: absolute; top: 6px; right: 8px; width: 28px; height: 28px; line-height: 28px; border-radius: 50%; background: rgba(0,0,0,.35); color: var(--ink); font-size: .9em; text-align: center; }
+.add-bot { width: 100%; margin-top: 10px; }

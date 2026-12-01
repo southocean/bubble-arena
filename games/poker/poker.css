@@ -350,3 +350,17 @@ body.pk-on .phone { padding-bottom: calc(var(--pk-act-h, 140px) + 24px); }
 .pk-raise { background: none; border: 0; padding: 0; gap: 0; }
 .pr-box { display: flex; flex-direction: column; gap: 10px; background: var(--bg2); border: 2px solid var(--gold); border-radius: 18px; padding: 10px 12px 12px; margin-bottom: 10px; }
 .pk-raise > .tbar { margin: 0 0 8px; }
+/* court cards: the portrait used to cover the corner suit. The corner index now sits on top of the art with a paper halo,
+   and the name strip carries the suit too, so a Q♥ reads as hearts at every size */
+.pc-i { z-index: 2; }
+.pc.court .pc-i i { text-shadow: 0 0 2px var(--paper), 0 0 3px var(--paper), 0 0 5px var(--paper); }
+.pc.court .pc-i { background: radial-gradient(ellipse at 50% 50%, var(--paper) 45%, transparent 75%); border-radius: 30%; padding: 0 2% 4%; }
+.pc-court small .pc-cs { font-style: normal; display: inline-block; margin-right: .3em; padding: 0 .25em; border-radius: .3em; background: var(--paper); color: var(--pk-ink); }
+.pc.red .pc-court small .pc-cs { color: var(--pk-red); }
+/* between hands: Next hand (taps itself when the clock runs out), then who we are still waiting for */
+.pk-next { padding: 6px 0; }
+.pk-next .btn.big { width: 100%; display: flex; align-items: center; justify-content: center; gap: .5em; }
+.pk-next-t { opacity: .75; font-weight: 700; }
+.pk-next .pk-status .av { margin-left: -4px; }
+.pc.court .pc-br { display: none; } /* the name strip already carries the suit at the bottom; the second index only covered it */
+.pk-next .pk-status .av:first-of-type { margin-left: 4px; }

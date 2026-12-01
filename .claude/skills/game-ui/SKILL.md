@@ -29,6 +29,12 @@ Apply in this order. The rules themselves live in `docs/DESIGN.md` (look and lay
 - Record a hand: `REC=<game>phone node test/record.mjs out.mp4` (ffmpeg via `FFMPEG=`), and check frames.
 - Run the engine sims; add assertions for anything Nam reported.
 - Review as Nam Ngu (`docs/NAM-NGU.md`): faithful? everything visible? feedback for every action? static? minimal copy?
+- **Per-game checklist (every game, every time):**
+  - [ ] Sound effects for every move and every big moment, audible on a phone (not just faint tings). Test with sound on.
+  - [ ] No locked states: every wait has a button (Next hand / Ready) that taps itself on the clock and starts as soon as everyone is ready.
+  - [ ] Rituals never block: face-down cards turn over by themselves after 1 to 2 s.
+  - [ ] Every card shows rank AND suit at every size, court cards included.
+  - [ ] The DEMO room: bots are never the name you play as; bots can be added and removed from the waiting room.
 
 ## 5. Ship
 - Publish the gallery artifact with the new shots and videos, numbered, so feedback can cite shots.
