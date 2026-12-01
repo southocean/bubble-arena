@@ -27,6 +27,22 @@ TOUCH = {'boom': lambda im: defringe(drop_patches(drop_light_specks(im, D=45, ma
 PAD = 0.22  # stickers sometimes cross their grid cell (the ghost's hat does), so cut from a padded window
 
 
+def ink_spot(box, min_r=140):
+    """Paint the light pixels inside BOX (on the final 160px sticker) the dark outline colour, keeping their alpha."""
+    def go(im):
+        px = im.load(); x0, y0, x1, y1 = box
+        for y in range(y0, y1):
+            for x in range(x0, x1):
+                r, g, b, a = px[x, y]
+                if a and r >= min_r: px[x, y] = (70, 6, 6, a)
+        return im
+    return go
+
+
+# after the 160px fit: snatch keeps a few cream specks in the outline where the fingertip meets the card corner
+POST = {'snatch': ink_spot((90, 59, 98, 66), min_r=100)}
+
+
 def cut_cell(im, box, name=''):
     """Cut the sticker whose shapes are centred in this cell, from a window padded around it."""
     x0, y0, x1, y1 = box
@@ -59,5 +75,7 @@ for sheet, cols, rows, names in SHEETS:
         c, r = i % cols, i // cols
         box = (round(c * cw), round(r * ch), round((c + 1) * cw), round((r + 1) * ch))
         cut = cut_cell(im, box, name)
-        fit(TOUCH[name](cut) if name in TOUCH else cut, 160, 0.03).save(os.path.join(OUT, name + '.webp'), quality=86)
+        out = fit(TOUCH[name](cut) if name in TOUCH else cut, 160, 0.03)
+        if name in POST: out = POST[name](out)
+        out.save(os.path.join(OUT, name + '.webp'), quality=86)
     print('ok', sheet)

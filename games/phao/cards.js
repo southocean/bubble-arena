@@ -210,7 +210,7 @@
   const PAINTED = ['bomb', 'mega', 'defuse', 'nope', 'charm', 'catomic', 'attack', 'targeted', 'skip', 'superskip', 'reverse', 'bottom',
     'favor', 'shuffle', 'future', 'future5', 'alter', 'alter5', 'swap', 'garbage', 'mark', 'blind', 'nuocmam', 'banhmi',
     'pho', 'trasua', 'chagio', 'saurieng', 'ghost'];
-  const V = '?v=2';
+  const V = '?v=3';
   const img = t => '<img class="art-img" src="art/cards/' + t + '.webp' + V + '" alt="" draggable="false" loading="lazy">';
   function art(t) { return PAINTED.indexOf(t) >= 0 ? img(t) : '<svg viewBox="0 0 100 80" aria-hidden="true">' + ART[t] + '</svg>'; }
 

@@ -5,6 +5,7 @@ The cream background is removed by flood-filling from each cell's edges, so crea
 """
 from PIL import Image, ImageDraw, ImageFilter
 import os
+from charm_cut import cut_charm
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, 'cards')
@@ -71,6 +72,8 @@ for sheet, names in SHEETS.items():
         cell = im.crop(((i % 3) * cw, (i // 3) * ch, (i % 3 + 1) * cw, (i // 3 + 1) * ch))
         if name == 'back':  # round medallion: keep it square
             fit(cutout(cell), 400, 400, 0.02).save(os.path.join(OUT, 'back.webp'), quality=82)
+        elif name == 'charm':  # glow + floor shadow cut away (see charm_cut.py)
+            tight(cut_charm(cell)).save(os.path.join(OUT, name + '.webp'), quality=82)
         else:
             tight(cutout(cell)).save(os.path.join(OUT, name + '.webp'), quality=82)
         print('ok', name)
