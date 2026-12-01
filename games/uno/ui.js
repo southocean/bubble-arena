@@ -59,6 +59,20 @@
       '<path d="' + (sgn > 0 ? ARROWS.cw : ARROWS.ccw) + '"/></svg></div>';
   }
 
+  /* The Unô! voice line: the device's own speech voice, pitched up and quick, like someone slapping the table.
+     (Muted with the sound toggle; quiet when the browser has no voice.) */
+  function say(text, pitch) {
+    try {
+      if (!window.speechSynthesis || localStorage.getItem('phao-sound') === 'false') return;
+      const u = new SpeechSynthesisUtterance(text), vs = speechSynthesis.getVoices();
+      const pick = vs.find(x => /^en/i.test(x.lang) && /female|samantha|zira|aria|jenny|google us/i.test(x.name)) || vs.find(x => /^en/i.test(x.lang));
+      if (pick) u.voice = pick;
+      u.lang = pick ? pick.lang : 'en-US'; u.pitch = pitch || 1.2; u.rate = 1.15; u.volume = 1;
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    } catch (e) { /* no voice */ }
+  }
+  // phones only let a page speak after a tap: the first tap anywhere speaks nothing, which unlocks the voice
+  document.addEventListener('pointerdown', function unlockVoice() { try { if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) { /* none */ } document.removeEventListener('pointerdown', unlockVoice); });
   const res = (v, name) => v.result && v.result.rows.find(x => x.name === name);
   function plateOpts(v, p) {
     const r = v.result, o = { count: r ? null : p.cards, ready: !!(r && (v.ready || []).indexOf(p.name) >= 0) };
@@ -71,8 +85,7 @@
     }
     const ow = (v.owe || {})[p.name];
     if (ow) { o.tag = 'Draw ' + ow; o.tagCls = 'bad pulse'; }
-    else if (p.open) { o.tag = 'No Unô!'; o.tagCls = 'bad pulse'; }
-    else if (p.uno) { o.tag = 'UNÔ!'; o.tagCls = 'win pulse'; }
+    else if (p.uno) { o.tag = 'UNÔ!'; o.tagCls = 'win'; } // called it. One card without this tag = catch them with Unô!
     return o;
   }
   function zone(v, p, pos, mine) {
@@ -131,11 +144,9 @@
     if (v.result && v.nextMs != null && me && v.inGame) return CT.readyBar(v, ctx);
     const mine = v.players.find(p => p.name === me);
     if (!mine || v.result) return CT.waitLine(v, ctx);
-    // Unô! is always there for everyone and never lights up: remembering it is your job (a wrong call costs 2).
-    // Catch appears for the others once somebody sits on one card without having called it.
-    const said = v.said && v.hand.length === 1;
-    const unoBtn = '<button class="btn un-unobtn" data-act="un-uno"' + (said ? ' disabled' : '') + '>Unô!' + (said ? ' ✓' : '') + '</button>';
-    const catchBtn = v.unoOpen && v.unoOpen !== me ? '<button class="btn un-catch" data-act="un-catch">Catch ' + CT.esc(v.unoOpen) + '!</button>' : '';
+    // One Unô! button for everyone, always there and never lit: with one card it is your call, when someone sits on one
+    // card without the UNÔ! tag it catches them, otherwise it is a false call (+2). Spotting it is the game.
+    const unoBtn = '<button class="btn un-unobtn" data-act="un-uno">Unô!</button>', catchBtn = '';
     const owe = v.owe || {}, owers = Object.keys(owe).filter(n => owe[n] > 0), myOwe = owe[me] || 0;
     const oweBar = label => v.oweMs != null ? A.tbar(ctx.receivedAt + v.oweMs, v.oweTotal, label) : '<div class="tbar"></div>';
     if (myOwe) // owed cards first: one tap per card (the deck lights up too)
@@ -169,7 +180,7 @@
       '<p><b>Wild</b> goes on anything and you pick the colour. <b>Wild +4</b>: pick the colour, the next player draws four and misses their turn.</p>' + ex('Wa', 'Fa') +
       '<p>Nothing fits, or you don’t want to play? <b>Draw</b> one. If it fits you may play it straight away.</p>' +
       '<p>Cards you have to take (+2, +4, caught) you draw yourself, one at a time, and they come first: everyone waits until they are drawn.</p>' +
-      '<p>Down to one card? Tap <b>Unô!</b>. Forget, and anyone who taps <b>Catch</b> before the next player moves makes you draw two. <b>Unô!</b> is always there for everyone: call it with more than one card and you draw two.</p>' +
+      '<p>Down to one card? Tap <b>Unô!</b>. Forget, and anyone else who taps <b>Unô!</b> before the next player moves catches you: you draw two. The button is always there for everyone and never lights up; tap it with nothing to call or catch and you draw two yourself.</p>' +
       '<p>When someone goes out, everyone else pays them the points left in their hand: numbers count their face value, Skip / Reverse / +2 count 20, wilds 50.</p></div>';
   }
   function tvHTML(v) {
@@ -204,9 +215,10 @@
       }
       else if (e.type === 'stack') { A.sfx('snap', 0.9); A.sfx('thump', 0.8); CT.floatAt(e.by, 'Stack +' + e.n, 'note' + (e.n >= 6 ? ' huge' : '')); CT.shake(e.n >= 6 ? 2 : 1, false); }
       else if (e.type === 'keep') { CT.floatAt(e.who, 'Keeps it', 'note'); }
-      else if (e.type === 'uno' && e.ok) { A.sfx('shout', 0.9); CT.floatAt(e.by, 'UNÔ!', 'up big unocall'); CT.stickerAt(e.by, 'uno/uno', 100); CT.shake(1, false); }
-      else if (e.type === 'uno') { A.sfx('nope', 0.8); CT.splash('bust', 'False Unô!', you(v, e.by) + ' had ' + e.cards + ' cards · +2', tvMode, 'mid'); CT.shake(1, e.by === me); }
-      else if (e.type === 'catch') { A.sfx('nope', 0.8); CT.splash('bust', 'Caught!', you(v, e.by) + ' caught ' + you(v, e.who) + ' · +' + e.n, tvMode, 'mid', 'uno/caught'); CT.shake(2, e.who === me); if (e.who === me && ctx && ctx.buzz) ctx.buzz([200, 80, 200]); }
+      // every Unô! is an impactful moment, whoever calls it: a voice, a shake, a splash for the whole table
+      else if (e.type === 'uno' && e.ok) { say('Unô!', 1.25); A.sfx('shout', 0.9); CT.floatAt(e.by, 'UNÔ!', 'up big unocall huge'); CT.stickerAt(e.by, 'uno/uno', 100); CT.shake(2, false); CT.splash('win', 'UNÔ!', you(v, e.by) + ' · 1 card left', tvMode, 'mid', 'uno/uno'); if (ctx && ctx.buzz) ctx.buzz([60, 40, 60]); }
+      else if (e.type === 'uno') { say('Unô?', 0.9); A.sfx('nope', 0.8); CT.splash('bust', 'False Unô!', you(v, e.by) + ' had ' + e.cards + ' cards · +2', tvMode, 'mid'); CT.shake(2, e.by === me); }
+      else if (e.type === 'catch') { say('Unô! Caught you!', 1.15); A.sfx('nope', 0.8); CT.splash('bust', 'Caught!', you(v, e.by) + ' caught ' + you(v, e.who) + ' · +' + e.n, tvMode, 'big', 'uno/caught'); CT.shake(3, e.who === me); if (e.who === me && ctx && ctx.buzz) ctx.buzz([200, 80, 200]); }
       else if (e.type === 'reshuffle') { // the pile under the top card is scooped up and shuffled into a new deck
         for (let i = 0; i < 7; i++) CT.fly('pile', 'deck', back(), 'un-fly', i * 70);
         setTimeout(() => CT.floatAt('deck', 'Reshuffled', 'note'), 500); if (!quiet) { A.sfx('shuffle', 0.7); setTimeout(() => A.sfx('shuffle', 0.6), 350); }

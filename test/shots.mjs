@@ -179,7 +179,7 @@ const SHOTS = [
   ['u07-uno', 'Unô — phone', 'Two cards left', 'Unô! is always there and never lights up: remembering it is your job. Call it with more than one card and you draw 2.', 'ununo', P, '&room=DEMO&cid=c0', []],
   ['u07b-owe', 'Unô — phone', 'Hit by a +4', 'You draw the cards yourself, one tap each (the deck glows red too). Everyone waits until they are drawn; the clock draws the rest.', 'unowe', P, '&room=DEMO&cid=c0', []],
   ['u07c-owewait', 'Unô — phone', 'Someone else draws first', 'Even on my turn, owed cards come first: the bar says who draws.', 'unowait', P, '&room=DEMO&cid=c0', []],
-  ['u08-catch', 'Unô — phone', 'Catch!', 'Erik played down to one card without calling: “No Unô!” on his seat, and a Catch button for everyone else until the next player moves.', 'uncatch', P, '&room=DEMO&cid=c0', []],
+  ['u08-catch', 'Unô — phone', 'Catch!', 'Erik is on one card without the UNÔ! tag on his seat: the same Unô! button catches him (+2 for Erik) until the next player moves. Nothing lights up: spotting it is the game.', 'uncatch', P, '&room=DEMO&cid=c0', []],
   ['u09-wait', 'Unô — phone', 'Someone else’s turn', 'The thumb zone shows who is thinking; my hand stays put.', 'unwait', P, '&room=DEMO&cid=c0', []],
   ['u10-result', 'Unô — phone', 'Hand over', 'Everyone pays the winner the points left in their hand (numbers at face value, actions 20, wilds 50); leftover cards lie face up.', 'unresult', P, '&room=DEMO&cid=c0', ['WAIT:1200']],
   ['u11-total', 'Unô — phone', 'Hand over: the overall ranking', '', 'untotal', P, '&room=DEMO&cid=c0', ['WAIT:5600']],

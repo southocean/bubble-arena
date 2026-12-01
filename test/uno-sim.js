@@ -120,6 +120,12 @@ const drawOwed = (s, n, now) => { let k = 0; while ((s.un.owe[n] || 0) > 0) { as
   set(s, [['r1a'], ['g1a', 'g5a'], ['y1a', 'y5a']], 'r9a', 1);
   assert.ifError(U.act(s, 'A', { type: 'uno' }, now)); // one card, out of turn: fine
   assert.strictEqual(s.un.owe.A, undefined);
+  // the same Unô! button catches someone who sits on one card without calling
+  set(s, [['r1a', 'r2a'], ['g1a', 'g5a'], ['y1a', 'y5a']], 'r9a');
+  assert.ifError(U.act(s, 'A', { type: 'play', card: 'r1a' }, now));
+  assert.ifError(U.act(s, 'C', { type: 'uno' }, now));
+  assert.strictEqual(s.un.owe.A, 2, 'caught with Unô!'); assert.strictEqual(s.un.owe.C, undefined, 'no false call for C');
+  drawOwed(s, 'A', now);
   // a clock draws owed cards nobody draws
   set(s, [['r1a', 'r2a'], ['g1a', 'g5a'], ['y1a', 'y5a']], 'r9a');
   assert.ifError(U.act(s, 'B', { type: 'uno' }, now));

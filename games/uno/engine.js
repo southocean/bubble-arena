@@ -4,8 +4,9 @@
    Play a card that matches the top card's colour or symbol, or a wild (pick a colour). Can't or won't play: draw one;
    if it fits you may play it, otherwise your turn ends. Cards you are made to take (+2, +4, caught, a false Unô) you
    draw yourself, one at a time, and they come first: nobody moves until they are drawn (a clock draws them if you don't).
-   Unô! can be called by anyone at any time: right with one card in hand, wrong (two or more) costs 2. Down to one card
-   without calling: anyone who taps Catch before the next player moves makes you draw 2. First out wins the hand and every other player pays the points left in their hand (number = face value,
+   Unô! is one button for everyone, any time: with one card in hand it is your call; when somebody else sits on one card
+   without having called it, it catches them (they draw 2, until the next player moves); otherwise it is a false call
+   and you draw 2. First out wins the hand and every other player pays the points left in their hand (number = face value,
    action = 20, wild = 50). No fixed number of hands: the host ends the game between hands.
    Browser: window.Uno = make(window.Engine). Node / server: require(...)(E). */
 (function (root) {
@@ -146,7 +147,11 @@
       if (msg.type === 'ready') { if (!t.nextAt) return null; if (t.ready.indexOf(name) < 0) t.ready.push(name); if (t.ready.length >= s.players.length) deal(s, now); return null; }
       if (t.nextAt) return 'Hand over, wait for the next one';
       // Unô calls and catches work out of turn
-      if (msg.type === 'uno') { // anyone, any time: right with one card, wrong costs FALSE_UNO
+      if (msg.type === 'uno') { // one button, any time: your call, a catch, or a false call
+        if (p.hand.length === 1 && t.said.indexOf(name) >= 0 && t.unoOpen && t.unoOpen !== name) msg = { type: 'catch' }; // already called: it can only be a catch
+        else if (p.hand.length !== 1 && t.unoOpen && t.unoOpen !== name) msg = { type: 'catch' };
+      }
+      if (msg.type === 'uno') {
         if (p.hand.length === 1) {
           if (t.said.indexOf(name) >= 0) return null;
           t.said.push(name); if (t.unoOpen === name) t.unoOpen = null;
