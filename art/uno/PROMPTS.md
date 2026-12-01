@@ -1,6 +1,6 @@
 # Unô art
 
-Paste into ChatGPT as is (one chat), save the result as `art/uno/un1.png` and tell Claude: it gets cut into the stickers and the cover. The cards themselves are drawn in CSS (games/uno/uno.css), so they stay sharp at every size; until the sheet comes in, the game uses floating words for Unô!, Skipped, +2 and Caught.
+Paste into ChatGPT as is (one chat), save the result as `art/uno/un1.png` and tell Claude: it gets cut into the stickers and the cover. The cards themselves are drawn in CSS (games/uno/uno.css), so they stay sharp at every size; the sheet came in 2026-12-01: cut by art/cut_cg.py into cover, uno, caught, plus4, skipped, reverse (stickers next to the floating words).
 
 ## Sheet 1: cover, Unô!, caught, +4, skipped, reverse
 

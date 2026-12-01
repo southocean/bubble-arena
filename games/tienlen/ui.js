@@ -122,10 +122,10 @@
       if (e.type === 'play') { if (!quiet || mine) A.sfx(e.kind === 'quad' || e.kind === 'pairs' ? 'attack' : Math.floor(e.top / 4) === 12 ? 'nope' : e.n >= 5 ? 'steal' : 'flick', e.kind === 'quad' ? 0.7 : 0.5); }
       else if (e.type === 'pass') { if (!quiet || mine) A.sfx('miss', 0.3); CT.floatAt(e.by, 'Bỏ', 'note'); }
       else if (e.type === 'trick') { if (!quiet || mine) A.sfx('give', 0.4); }
-      else if (e.type === 'chop') { A.sfx(e.stack ? 'megaBoom' : 'explode', 0.6); CT.splash('allin', e.stack ? 'Chặt chồng!' : 'Chặt!', you(v, e.victim) + ' −' + e.pay, tvMode, 'big', 'sam/chat-heo'); setTimeout(() => CT.pay(e.victim, e.by, e.pay, true), 500); if (ctx && ctx.buzz && (e.victim === me || e.by === me)) ctx.buzz([200, 80, 200]); }
-      else if (e.type === 'out') { A.sfx(e.place === 1 ? 'win' : 'give', 0.6); CT.floatAt(e.who, 'Về ' + PLACE[e.place - 1].toLowerCase(), 'up big'); if (e.place === 1) CT.splash('win', you(v, e.who) + ' về nhất', '', tvMode, e.who === me || tvMode ? 'big' : 'mid'); }
-      else if (e.type === 'toitrang') { A.sfx('win', 1); CT.confetti(90); CT.splash('win', you(v, e.who) + ' tới trắng!', CT.esc(e.why) + ' +' + e.gain, tvMode, 'big', 'sam/toi-trang'); }
-      else if (e.type === 'win') { (v.result && v.result.rows || []).forEach((r, i) => { if (r.cong) CT.stickerAt(r.name, 'sam/cong', 900 + i * 300); }); }
+      else if (e.type === 'chop') { A.sfx(e.stack ? 'megaBoom' : 'explode', 0.6); CT.splash('allin', e.stack ? 'Chặt chồng!' : 'Chặt!', you(v, e.victim) + ' −' + e.pay, tvMode, 'big', 'tienlen/chat'); setTimeout(() => CT.pay(e.victim, e.by, e.pay, true), 500); if (ctx && ctx.buzz && (e.victim === me || e.by === me)) ctx.buzz([200, 80, 200]); }
+      else if (e.type === 'out') { A.sfx(e.place === 1 ? 'win' : 'give', 0.6); CT.floatAt(e.who, 'Về ' + PLACE[e.place - 1].toLowerCase(), 'up big'); if (e.place === 1) CT.splash('win', you(v, e.who) + ' về nhất', '', tvMode, e.who === me || tvMode ? 'big' : 'mid', 'tienlen/ve-nhat'); }
+      else if (e.type === 'toitrang') { A.sfx('win', 1); CT.confetti(90); CT.splash('win', you(v, e.who) + ' tới trắng!', CT.esc(e.why) + ' +' + e.gain, tvMode, 'big', 'tienlen/toi-trang'); }
+      else if (e.type === 'win') { (v.result && v.result.rows || []).forEach((r, i) => { if (r.cong) CT.stickerAt(r.name, 'tienlen/cong', 900 + i * 300); else if (r.thoi) CT.stickerAt(r.name, 'tienlen/thoi-heo', 900 + i * 300); }); }
       else if (e.type === 'turn' && e.who === me && !tvMode && ctx && ctx.buzz) ctx.buzz([40]);
       else if (e.type === 'gameover') A.sfx('win', 0.9);
     });

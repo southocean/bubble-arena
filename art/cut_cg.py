@@ -1,4 +1,4 @@
-"""Cut the Tá Lả and Sâm sheets (3 x 2 cells on cream, 1536 x 1024) into transparent webp pieces.
+"""Cut the Tá Lả, Sâm, Tiến Lên and Unô sheets (3 x 2 cells on cream, 1536 x 1024) into transparent webp pieces.
 python art/cut_cg.py   (run from the repo root)"""
 import os, sys
 from PIL import Image
@@ -8,6 +8,8 @@ from cut_icons import cutout, fit
 SHEETS = {
     'art/tala/tala1.png': ['mat', 'u', 'mom', 'chot', 'gui', 'cover'],
     'art/sam/sam1.png': ['bao-sam', 'chat-heo', 'cong', 'toi-trang', 'bao-1', 'cover'],
+    'art/tienlen/tl1.png': ['cover', 'chat', 'cong', 'toi-trang', 've-nhat', 'thoi-heo'],
+    'art/uno/un1.png': ['cover', 'uno', 'caught', 'plus4', 'skipped', 'reverse'],
 }
 SQUARE = {'mat', 'cover'}  # kept as a rectangle (texture / scene), not cut out
 

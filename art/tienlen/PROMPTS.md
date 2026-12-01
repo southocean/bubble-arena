@@ -1,6 +1,6 @@
 # Tiến Lên art
 
-Paste into ChatGPT as is (one chat), save the result as `art/tienlen/tl1.png` and tell Claude: it gets cut into the stickers and the cover. Until then the game uses the Sâm stickers (chặt, cóng, tới trắng) and a fan of cards on the landing card.
+Paste into ChatGPT as is (one chat), save the result as `art/tienlen/tl1.png` and tell Claude: it gets cut into the stickers and the cover. Done 2026-12-01: cut by art/cut_cg.py into cover, chat, cong, toi-trang, ve-nhat, thoi-heo.
 
 ## Sheet 1: cover, chặt, cóng, tới trắng, về nhất, thối heo
 

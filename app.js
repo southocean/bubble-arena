@@ -482,8 +482,8 @@
       poker: '<div class="gc-art poker"><img src="art/poker/cover.webp?v=1" alt=""></div>',
       tala: '<div class="gc-art poker tala"><img src="art/tala/cover.webp?v=1" alt=""></div>',
       sam: '<div class="gc-art poker sam"><img src="art/sam/cover.webp?v=1" alt=""></div>',
-      tienlen: '<div class="gc-art poker tienlen"><div class="gc-fan">' + ['3s', '3h', '4d', '4c', '5s', '5h'].map(c => window.PokerUI.card(c, { cls: 'tc' })).join('') + '</div></div>',
-      uno: '<div class="gc-art uno"><div class="gc-fan">' + ['r7a', 'yRa', 'gDa', 'bSa', 'Fa'].map(c => window.UnoUI.card(c)).join('') + '</div></div>'
+      tienlen: '<div class="gc-art poker tienlen"><img src="art/tienlen/cover.webp?v=1" alt=""></div>',
+      uno: '<div class="gc-art poker uno"><img src="art/uno/cover.webp?v=1" alt=""></div>'
     };
     const gameCard = k => { const g = GAMES[k]; return '<article class="gcard">' + art[k] + '<div class="gc-body"><h3>' + g.icon + ' ' + g.name + '</h3>' +
       '<p class="gc-meta">' + g.players + ' players · ' + g.modes + '</p><p>' + g.desc + '</p>' +
