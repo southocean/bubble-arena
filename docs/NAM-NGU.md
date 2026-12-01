@@ -41,6 +41,7 @@ Things that don't matter during play, like cross-game scores, go to the end of t
 - An action that hurts or changes another player is an **impactful action**, and it must *feel* like one: camera shake, a slam on the table, a shock ring, a red flash on the victim's screen, a splash, a heavier sound, a buzz. A game where everything plays out the same way hides its own stakes and turns boring.
 - **The show scales with the impact.** +2 is a nudge; +4 shakes harder; a stacked +6 rocks the table with a splash. A plain card goes down with a snap; a chặt hits like a cleaver.
 - The model is Pháo Nổ's Pháo and Đéo!: the whole room reacts to them.
+- **But mind the frequency.** Something that happens every few turns (an Unô! call, a +2) gets moderate juice: a voice or sound, a word over the seat, a nudge. Splashes, hard shakes and big buzzes are for the rarer, more exciting moments (catching a missed Unô!, a stacked +6, a chặt). Too much juice everywhere tires people out and the big moments stop standing out.
 - The impactful moves in our roster (each must have its juice):
   - **Pháo Nổ:** drawing a Pháo, a Xô Nước save, the Pháo Cụ, Đéo! (and Đéo! on a Đéo!), Tấn Công / Úp Sọt, a steal, the charm giving out.
   - **Poker:** all-in, a big pot, a bust (cháy túi).

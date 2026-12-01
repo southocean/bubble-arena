@@ -215,9 +215,9 @@
       }
       else if (e.type === 'stack') { A.sfx('snap', 0.9); A.sfx('thump', 0.8); CT.floatAt(e.by, 'Stack +' + e.n, 'note' + (e.n >= 6 ? ' huge' : '')); CT.shake(e.n >= 6 ? 2 : 1, false); }
       else if (e.type === 'keep') { CT.floatAt(e.who, 'Keeps it', 'note'); }
-      // every Unô! is an impactful moment, whoever calls it: a voice, a shake, a splash for the whole table
-      else if (e.type === 'uno' && e.ok) { say('Unô!', 1.25); A.sfx('shout', 0.9); CT.floatAt(e.by, 'UNÔ!', 'up big unocall huge'); CT.stickerAt(e.by, 'uno/uno', 100); CT.shake(2, false); CT.splash('win', 'UNÔ!', you(v, e.by) + ' · 1 card left', tvMode, 'mid', 'uno/uno'); if (ctx && ctx.buzz) ctx.buzz([60, 40, 60]); }
-      else if (e.type === 'uno') { say('Unô?', 0.9); A.sfx('nope', 0.8); CT.splash('bust', 'False Unô!', you(v, e.by) + ' had ' + e.cards + ' cards · +2', tvMode, 'mid'); CT.shake(2, e.by === me); }
+      // Unô! happens often: moderate juice (voice, the word over their seat, a nudge), no splash. Catching is the big one.
+      else if (e.type === 'uno' && e.ok) { say('Unô!', 1.25); A.sfx('shout', 0.6); CT.floatAt(e.by, 'UNÔ!', 'up big unocall'); CT.stickerAt(e.by, 'uno/uno', 100); CT.shake(1, false); if (e.by === me && ctx && ctx.buzz) ctx.buzz([40]); }
+      else if (e.type === 'uno') { say('Unô?', 0.9); A.sfx('nope', 0.8); CT.splash('bust', 'False Unô!', you(v, e.by) + ' had ' + e.cards + ' cards · +2', tvMode, 'mid'); CT.shake(1, e.by === me); }
       else if (e.type === 'catch') { say('Unô! Caught you!', 1.15); A.sfx('nope', 0.8); CT.splash('bust', 'Caught!', you(v, e.by) + ' caught ' + you(v, e.who) + ' · +' + e.n, tvMode, 'big', 'uno/caught'); CT.shake(3, e.who === me); if (e.who === me && ctx && ctx.buzz) ctx.buzz([200, 80, 200]); }
       else if (e.type === 'reshuffle') { // the pile under the top card is scooped up and shuffled into a new deck
         for (let i = 0; i < 7; i++) CT.fly('pile', 'deck', back(), 'un-fly', i * 70);
