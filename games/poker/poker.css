@@ -332,6 +332,7 @@ body.pk-on .pk-feed { margin-right: 54px; }
 .pk-side .pc.xs { --pw: 2.2vw; } .pk-side .pc.xs .pc-i b { font-size: calc(var(--pw) * .5); } .pk-side .pc.xs .pc-i i { font-size: calc(var(--pw) * .42); }
 .rk-c { display: flex; gap: 3px; }
 .pk-rk .rk-c .pc.xs { --pw: 36px; }
+.pk-rk .rk-c { width: calc(5 * 36px + 4 * 3px); } /* a fixed 5-card column, so short hands (pair, high card) line up with the rest */
 /* the bottom-right suit shares .pc-i: give it its own corner (it was drawn over the rank) */
 .pc.xs .pc-br { left: auto; top: auto; }
 

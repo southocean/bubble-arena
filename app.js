@@ -1178,7 +1178,7 @@
         send({ type: 'cheat', kind: k, arg });
         if (k === 'pkhand' || k === 'pkchips') toast('🛠 Done');
         else if (k === 'give' || k === 'top') toast((k === 'give' ? '🛠 Added ' : '🛠 On top of the deck: ') + '<b>' + C.DEFS[arg].name + '</b>', 1400);
-        else if (k !== 'speed' && k !== 'pause' && k !== 'peek') { ui = null; render(); }
+        else if (k !== 'speed' && k !== 'pause' && k !== 'peek' && k !== 'addbot' && k !== 'rmbot') { ui = null; render(); }
       }
       else if (a === 'amove') {
         const i = +el.dataset.i, j = i + (+el.dataset.d);
@@ -1708,6 +1708,7 @@
         return '<h4>🛠 Cheats <small>demo room only</small></h4><div class="cheats">' +
           (play && gameOf(v) === 'poker' ? '<div class="ch-row"><span>Deal me</span>' + [['AA', 'A♠ A♥'], ['KK', 'K♠ K♦'], ['AKs', 'A♥ K♥'], ['72', '7♣ 2♦']].map(x => '<button class="btn sm ghost" data-act="cheat" data-k="pkhand" data-arg="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' +
             '<div class="ch-row"><button class="btn sm ghost" data-act="cheat" data-k="pkchips">+1.000 chips</button><button class="btn sm ghost" data-act="cheat" data-k="pkpeek">See everyone’s cards</button></div>' : '') +
+          (play ? '' : '<div class="ch-row"><span>Seats</span><button class="btn sm ghost" data-act="cheat" data-k="addbot"' + (v.claims.length >= 8 ? ' disabled' : '') + '>+ bot</button><button class="btn sm ghost" data-act="cheat" data-k="rmbot">− bot</button><small>' + v.claims.length + ' / 8</small></div>') +
           '<div class="ch-row"><span>Bots</span>' + ['fast', 'normal', 'slow'].map(k => '<button class="btn sm' + (d.speed === k ? '' : ' ghost') + '" data-act="cheat" data-k="speed" data-arg="' + k + '">' + k + '</button>').join('') +
           '<button class="btn sm' + (d.paused ? '' : ' ghost') + '" data-act="cheat" data-k="pause">' + (d.paused ? '▶ resume' : '⏸ pause') + '</button></div>' +
           (seatP.length ? '<div class="ch-row"><span>Play as</span>' + seatP.map(n => '<button class="btn sm ghost" data-act="cheat" data-k="seat" data-arg="' + esc(n) + '">' + av(n, 'sm') + esc(n) + '</button>').join('') + '</div>' : '') +
@@ -1721,7 +1722,8 @@
         '<div class="ch-cards">' + types.map(t => '<button data-act="cheat" data-k="' + mode + '" data-arg="' + t + '" title="' + esc(C.DEFS[t].name) + '">' + C.card(t, { cls: 'mini-card', noDesc: true }) + '</button>').join('') + '</div>' +
         (play ? '<div class="ch-row"><button class="btn sm ghost" data-act="cheat" data-k="myturn">▶ My turn now</button><button class="btn sm ghost" data-act="cheat" data-k="peek">Peek deck</button>' +
           '<button class="btn sm ghost" data-act="cheat" data-k="shortdeck">Deck → 3</button><button class="btn sm ghost" data-act="cheat" data-k="clearhand">Empty my hand</button></div>' : '') +
-        '<div class="ch-row"><span>Bots</span>' + ['fast', 'normal', 'slow'].map(k => '<button class="btn sm' + (d.speed === k ? '' : ' ghost') + '" data-act="cheat" data-k="speed" data-arg="' + k + '">' + k + '</button>').join('') +
+        (play ? '' : '<div class="ch-row"><span>Seats</span><button class="btn sm ghost" data-act="cheat" data-k="addbot"' + (v.claims.length >= 8 ? ' disabled' : '') + '>+ bot</button><button class="btn sm ghost" data-act="cheat" data-k="rmbot">− bot</button><small>' + v.claims.length + ' / 8</small></div>') +
+          '<div class="ch-row"><span>Bots</span>' + ['fast', 'normal', 'slow'].map(k => '<button class="btn sm' + (d.speed === k ? '' : ' ghost') + '" data-act="cheat" data-k="speed" data-arg="' + k + '">' + k + '</button>').join('') +
         '<button class="btn sm' + (d.paused ? '' : ' ghost') + '" data-act="cheat" data-k="pause">' + (d.paused ? '▶ resume' : '⏸ pause') + '</button></div>' +
         (seat.length ? '<div class="ch-row"><span>Play as</span>' + seat.map(n => '<button class="btn sm ghost" data-act="cheat" data-k="seat" data-arg="' + esc(n) + '">' + av(n, 'sm') + esc(n) + '</button>').join('') + '</div>' : '') +
         '<div class="ch-row"><button class="btn sm ghost" data-act="cheat" data-k="reset">↺ Reset the room</button></div></div>';

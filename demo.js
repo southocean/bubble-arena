@@ -7,6 +7,7 @@
   const E = root.Engine, G = root.Games;
   if (!E || !G) return;
   const BOTS = ['Mít', 'Huy', 'Thu'];
+  const SPARE = ['Út', 'Đậu', 'Tí', 'Lan', 'Bình', 'Sơn', 'Xuân']; // more bots to spawn from the cheat menu (8 seats in all)
   const SPEED = { fast: 450, normal: 1500, slow: 3500 }; // how long a bot "thinks" before each move
   const ch = 'BroadcastChannel' in root ? new BroadcastChannel('phao-demo-v1') : null;
   const rnd = n => Math.floor(Math.random() * n);
@@ -99,6 +100,19 @@
       case 'myturn': {
         if (!me || !me.alive) return 'You are not in the game';
         S.pending = null; S.prompt = null; S.turn = S.players.indexOf(me); S.turnsLeft = 1; return null;
+      }
+      case 'addbot': {
+        if (S.phase === 'play') return 'Add bots between games';
+        if (Object.keys(S.claims).length >= 8) return 'The room is full (8)';
+        const nm = BOTS.concat(SPARE).find(n => !S.claims[n]); if (!nm) return 'No more bot names';
+        const host = S.host; let k = 0; while (Object.values(S.claims).indexOf('bot' + k) >= 0) k++;
+        const err = E.claim(S, 'bot' + k, nm); S.host = host; return err;
+      }
+      case 'rmbot': {
+        if (S.phase === 'play') return 'Remove bots between games';
+        const on = online(r), bots = Object.keys(S.claims).filter(n => on.indexOf(n) < 0);
+        if (!bots.length) return 'No bots left';
+        delete S.claims[bots[bots.length - 1]]; return null;
       }
       case 'clearhand': if (me) me.hand = []; return null;
       case 'shortdeck': S.deck = S.deck.slice(0, 3); return null;

@@ -195,7 +195,7 @@
       (tvMode ? '' : A.backBtn(v, v.receivedAt || Date.now(), true)) + '</div>';
   }
   function guideHTML() {
-    const ex = ['As Ks Qs Js Ts', '9h 8h 7h 6h 5h', '7c 7d 7h 7s Kd', 'Kc Kd Kh 2s 2d', 'Ad 9d 7d 4d 2d', 'Tc 9d 8h 7s 6c', 'Qc Qd Qh 9s 4c', 'Jc Jd 4h 4s Ac', 'Ac Ad 9h 7s 4c', 'Ac Qd 9h 7s 4c'];
+    const ex = ['As Ks Qs Js Ts', '9h 8h 7h 6h 5h', '7c 7d 7h 7s', 'Kc Kd Kh 2s 2d', 'Ad 9d 7d 4d 2d', 'Tc 9d 8h 7s 6c', 'Qc Qd Qh', 'Jc Jd 4h 4s', 'Ac Ad', 'Ac']; // only the cards that make the hand
     const names = window.Poker.HAND_NAMES.slice().reverse();
     return '<div class="pk-ranks">' + ex.map((e, i) => '<div class="pk-rk"><span class="rk-n">' + (i + 1) + '</span><span class="rk-c">' + e.split(' ').map(c => card(c, { cls: 'xs' })).join('') + '</span>' +
       '<span class="rk-t"><b>' + names[i][0] + '</b><small>' + names[i][1] + '</small></span></div>').join('') + '</div>';
