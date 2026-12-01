@@ -159,6 +159,8 @@
       S.sm.trick = null; S.sm.passed = []; S.sm.turn = S.players.indexOf(e); Gm.act(S, 'Erik', { type: 'play', cards: ['2h'] }, Date.now());
       S.sm.passed = S.players.filter(p => p.name !== 'Nam' && p.name !== 'Erik').map(p => p.name); S.sm.turn = S.players.indexOf(n); refresh(); },
     smresult: () => { cg('sam', 9); until(() => !!S.sm.result, 500); refresh(); },
+    smtotal: () => { cg('sam', 9); until(() => S.sm.handNo >= 3 && !!S.sm.result, 4000); refresh(); },
+    smfinal: () => { cg('sam', 9); until(() => S.sm.handNo >= 4 && !!S.sm.result, 4000); for (const p of S.players) { if (!Gm.act(S, p.name, { type: 'endgame' }, Date.now())) break; } refresh(); },
     smover: () => { cg('sam', 5); S.phase = 'over'; S.winner = 'Linh'; const ch = { Linh: 22, Nam: 6, Erik: -9, 'Mít': -19 }; S.players.forEach(p => { p.chips = ch[p.name]; }); S.players.slice().sort((a, b) => b.chips - a.chips).forEach((p, i) => { p.place = i + 1; }); S.sm.handNo = 6; },
     smtv: () => { cg('sam', 5); until(() => S.sm.trick && S.sm.pile.length >= 3 && turnOf() !== null, 200); },
     smplay: () => { Math.random = seeded(5); claimAll(); S.gameId = 'sam'; S.smOpts = { hands: 6, turnSec: 30 }; Gm.start(S); }

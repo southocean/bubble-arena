@@ -1,6 +1,6 @@
 /* Poker — Vietnamese table: jade felt in a lacquer rim, cream cards with a red-and-gold back, chips in the colours of
    the polymer đồng notes, an old coin (round, square hole) for the dealer button. */
-:root { --felt-bg: radial-gradient(ellipse at 50% 40%, rgba(255, 255, 255, .07), transparent 70%), url(../../art/tables/jade.webp?v=1) center / cover no-repeat, #0f5c44; --felt: #0e5a45; --felt2: #073a2c; --lacq: #5b1a10; --pk-red: #c8102e; --pk-ink: #1f0a0f; --paper: #fff8e7; }
+:root { --felt-bg: radial-gradient(ellipse at 50% 40%, rgba(255, 255, 255, .07), transparent 70%), url(../../art/tables/jade-tile.webp?v=1) center / 280px repeat, #0f5c44; --felt: #0e5a45; --felt2: #073a2c; --lacq: #5b1a10; --pk-red: #c8102e; --pk-ink: #1f0a0f; --paper: #fff8e7; }
 
 /* ---------- cards ---------- */
 .pc { --pw: 56px; position: relative; width: var(--pw); aspect-ratio: 5 / 7; border-radius: calc(var(--pw) * .1); background: var(--paper); color: var(--pk-ink); flex: none;
@@ -328,9 +328,24 @@ body.pk-on .pk-feed { margin-right: 54px; }
 .pc.xs .pc-i b { font-size: calc(var(--pw) * .5); letter-spacing: -.07em; }
 .pc.xs .pc-i i { font-size: calc(var(--pw) * .42); }
 .pc.xs .pc-br { display: flex; right: 6%; bottom: 3%; transform: none; } .pc.xs .pc-br b { display: none; } .pc.xs .pc-br i { font-size: calc(var(--pw) * .5); }
-.pc.xs[data-c^="T"] .pc-i b { font-size: calc(var(--pw) * .4); letter-spacing: -.12em; }
+
 .pk-side .pc.xs { --pw: 2.2vw; } .pk-side .pc.xs .pc-i b { font-size: calc(var(--pw) * .5); } .pk-side .pc.xs .pc-i i { font-size: calc(var(--pw) * .42); }
 .rk-c { display: flex; gap: 3px; }
 .pk-rk .rk-c .pc.xs { --pw: 36px; }
 /* the bottom-right suit shares .pc-i: give it its own corner (it was drawn over the rank) */
 .pc.xs .pc-br { left: auto; top: auto; }
+
+/* Pháo Nổ standard: the action block is pinned to the bottom, the clock bar always right above the bottom button row,
+   buttons 64px; nothing in it moves between states (my turn, someone else's turn, the raise sheet grows upward) */
+body.pk-on .pk-act { position: fixed; left: 0; right: 0; bottom: 0; z-index: 12; margin: 0; padding: 18px 12px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 16%); }
+body.pk-on .pk-act > * { max-width: 536px; margin: 0 auto; }
+body.pk-on .phone { padding-bottom: calc(var(--pk-act-h, 140px) + 24px); }
+.pk-act .tbar { margin: 0 0 8px; min-height: 18px; }
+.pk-act .pk-btns .btn, .pk-act .pr-go .btn { min-height: 64px; font-size: 1.2em; border-radius: 16px; }
+.pk-wait-row { min-height: 64px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 16px; border: 2px dashed rgba(255, 248, 231, .14); color: var(--muted); font-weight: 700; }
+.pk-wait-row b { color: var(--ink); }
+.pk-raise .tbar { margin: 2px 0 0; }
+.pr-cost { display: none; }
+.pk-raise { background: none; border: 0; padding: 0; gap: 0; }
+.pr-box { display: flex; flex-direction: column; gap: 10px; background: var(--bg2); border: 2px solid var(--gold); border-radius: 18px; padding: 10px 12px 12px; margin-bottom: 10px; }
+.pk-raise > .tbar { margin: 0 0 8px; }

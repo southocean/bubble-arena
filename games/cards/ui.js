@@ -72,10 +72,10 @@
     Object.assign(g.style, { left: o.left + 'px', top: o.top + 'px', width: o.width + 'px', height: o.height + 'px' });
     document.body.appendChild(g);
     const tx = r.left - o.left, ty = r.top - o.top, ts = r.width / o.width;
-    g.animate([{ transform: 'none', opacity: 1 }, { opacity: 1, offset: 0.45 }, { transform: 'translate(' + tx + 'px,' + ty + 'px) scale(' + ts + ')', opacity: 0 }],
+    g.animate([{ transform: 'none', opacity: 1 }, { opacity: 0, offset: 0.12 }, { transform: 'translate(' + tx + 'px,' + ty + 'px) scale(' + ts + ')', opacity: 0 }],
       { duration: dur, easing: EASE, fill: 'forwards' }).onfinish = () => g.remove();
     el.style.zIndex = 30;
-    el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + s + ')', opacity: 0 }, { opacity: 0, offset: 0.35 }, { transform: 'none', opacity: 1 }],
+    el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + s + ')', opacity: 1 }, { transform: 'none', opacity: 1 }],
       { duration: dur, easing: EASE }).onfinish = () => { el.style.zIndex = ''; };
   }
   function withMotion(html) { const old = snap(); Promise.resolve().then(() => flipAfter(old)); return html; }
@@ -155,7 +155,7 @@
   }
   function waitLine(v, ctx) {
     const A = K();
-    if (v.turn) return '<div class="ct-wait">' + A.av(v.turn, 'sm') + '<b>' + esc(v.turn) + '</b>' + (v.ms != null ? A.tbar(ctx.receivedAt + v.ms, v.total) : '') + '</div>';
+    if (v.turn) return '<div class="pk-turn">' + (v.ms != null ? A.tbar(ctx.receivedAt + v.ms, v.total, esc(v.turn)) : '<div class="tbar"></div>') + '<div class="pk-btns cols1"><div class="pk-wait-row">' + A.av(v.turn, 'sm') + '<b>' + esc(v.turn) + '</b> đang nghĩ…</div></div></div>';
     return '';
   }
   /* After a hand, two results on the table, one after the other:
@@ -374,7 +374,7 @@
     const groups = lay.melds.map(m => ({ cards: m, phom: true })).concat(lay.left.length ? [{ cards: lay.left, phom: false }] : []);
     let h = '<div class="ct-hand' + (throwable ? ' live' : '') + '" style="' + handVars(v.hand.length, Math.max(0, groups.length - 1)) + '">';
     groups.forEach((g, gi) => g.cards.forEach((c, i) => {
-      h += '<button class="hc' + (g.phom ? ' phom' : '') + (i === 0 && gi > 0 ? ' gap' : '') + (i === 0 ? ' g0' : '') + (i === g.cards.length - 1 ? ' g1' : '') + (tl.sel === c ? ' sel' : '') + (v.newCard === c ? ' new' : '') +
+      h += '<button class="hc' + (g.phom ? ' phom' : '') + (i === 0 && gi > 0 ? ' gap' : '') + (i === 0 ? ' g0' : '') + (i === g.cards.length - 1 ? ' g1' + (gi < groups.length - 1 ? ' cut' : '') : '') + (tl.sel === c ? ' sel' : '') + (v.newCard === c ? ' new' : '') +
         (v.eaten.indexOf(c) >= 0 ? ' eaten' : '') + (throwable && throwable.indexOf(c) < 0 ? ' locked' : '') + (sendable.indexOf(c) >= 0 ? ' send' : '') + '" data-act="tl-pick" data-c="' + c + '" data-k="' + c + '" data-from="deck">' + card(c) + '</button>';
     }));
     return h + '<span class="ct-pts">' + lay.pts + '<small>điểm</small></span></div>';
@@ -405,7 +405,7 @@
     if (o.step === 'ha') {
       const n = (o.lays || []).length, L = n ? o.lays[Math.min(tl.lay, n - 1)] : null;
       return '<div class="pk-turn">' + bar + '<div class="pk-btns ' + (uBtn ? 'cols3' : 'cols2') + '">' + uBtn +
-        '<button class="btn ghost" data-act="tl-lay"' + (n > 1 ? '' : ' disabled') + '>Đổi' + (n > 1 ? ' ' + (tl.lay + 1) + '/' + n : '') + '</button>' +
+        '<button class="btn ghost" data-act="tl-lay"' + (n > 1 ? '' : ' disabled') + '>Đổi phỏm' + (n > 1 ? ' ' + (tl.lay + 1) + '/' + n : '') + '</button>' +
         '<button class="btn pk-check" data-act="tl-ha">' + (L && L.melds.length ? 'Hạ' : 'Hạ · móm') + '</button></div></div>';
     }
     const g = o.step === 'gui' && tl.sel && o.gui ? o.gui.find(x => x.card === tl.sel) : null;
@@ -440,7 +440,7 @@
       }
       else if (e.type === 'shift') floatAt(e.to, 'chuyển bài', 'note', later + 250);
       else if (e.type === 'ha') { if (!quiet || mine) A.sfx(e.mom ? 'miss' : 'give', 0.5); floatAt(e.by, e.mom ? 'Móm' : 'Hạ', e.mom ? 'down' : 'note', later + 300); if (e.mom) stickerAt(e.by, 'tala/mom', later + 200); }
-      else if (e.type === 'gui') { if (!quiet || mine) A.sfx('give', 0.4); stickerAt(e.by, 'tala/gui', later); }
+      else if (e.type === 'gui') { if (!quiet || mine) A.sfx('give', 0.4); stickerAt(e.by, 'tala/gui', later); floatAt(e.by, 'gửi', 'note', later + 150); }
       else if (e.type === 'u' && e.den === me) { A.sfx('explode', 0.6); splash('bust', 'Đền làng!', '−' + e.gain, tvMode, 'big', 'tala/mom'); if (ctx && ctx.buzz) ctx.buzz([300, 100, 300]); }
       else if (e.type === 'u') { A.sfx('win', 1); confetti(110); setTimeout(() => confetti(70), 900); splash('win', esc(e.who === me ? 'Bạn' : e.who) + ' Ù!', '+' + e.gain + (e.den ? ' · ' + esc(e.den) + ' đền' : ''), tvMode, 'big', 'tala/u'); if (ctx && ctx.buzz) ctx.buzz([200, 80, 200, 80, 400]); }
       else if (e.type === 'show') {
@@ -540,7 +540,7 @@
     if (!v.trick) return v.turn ? '<div class="sm-lead">' + (v.turn === v.me ? 'Bạn' : esc(v.turn)) + ' đi trước</div>' : '';
     const prev = v.pile.slice(-4, -1);
     return prev.map((x, i) => '<div class="sm-play old" style="--i:' + (prev.length - i) + '">' + x.cards.map(c => tc(c, { leave: true })).join('') + '</div>').join('') +
-      '<div class="sm-play top">' + v.trick.cards.map(c => tc(c, { from: v.trick.by, leave: true })).join('') + '<span class="sm-by">' + (v.trick.by === v.me ? 'Bạn' : esc(v.trick.by)) + ' · ' + v.trick.name[0] + '</span></div>';
+      '<div class="sm-play top">' + v.trick.cards.map(c => tc(c, { from: v.trick.by, leave: true })).join('') + '<span class="sm-by">' + (v.trick.by === v.me ? 'Bạn' : esc(v.trick.by)) + (v.trick.kind === 'single' ? '' : ' · ' + v.trick.name[0]) + '</span></div>';
   }
   function smTable(v, tv) {
     const seats = seating(v);

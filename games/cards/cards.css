@@ -266,11 +266,11 @@ body .tv-wrap ~ .ct-sticker, .ct-sticker.tv { width: 9vw; height: 9vw; }
 .ct.ph { height: clamp(370px, calc(100dvh - 372px), 520px); }
 
 /* table surfaces (art/tables, stretched, never tiled): Tá Lả on green felt with a faint lotus, Sâm on indigo */
-.ct.tala .ct-felt { background: radial-gradient(ellipse at 50% 40%, rgba(255, 255, 255, .06), transparent 70%), url(../../art/tables/lotus.webp?v=1) center / cover no-repeat, #134a2a; }
-.ct.sam .ct-felt { background: radial-gradient(ellipse at 50% 40%, rgba(255, 255, 255, .07), transparent 70%), url(../../art/tables/indigo.webp?v=1) center / cover no-repeat, #1d2a52; }
+.ct.tala .ct-felt { background: radial-gradient(ellipse at 50% 40%, rgba(255, 255, 255, .06), transparent 70%), url(../../art/tables/lotus-tile.webp?v=1) center / 300px repeat, #134a2a; }
+.ct.sam .ct-felt { background: radial-gradient(ellipse at 50% 40%, rgba(255, 255, 255, .07), transparent 70%), url(../../art/tables/indigo-tile.webp?v=1) center / 260px repeat, #1d2a52; }
 
 /* "10" is two digits: narrower so it never runs under the next card */
-.pc.tc[data-c^="T"] .pc-i b { font-size: calc(var(--pw) * .4); letter-spacing: -.12em; margin-left: -.03em; }
+
 /* the newest throw: a glow only, nothing that moves the card */
 .ck.last .pc { outline: 2px solid #fff8e7; outline-offset: 0; box-shadow: 0 0 10px rgba(255, 248, 231, .7), 0 2px 5px rgba(0, 0, 0, .45); }
 .ct-ghost.face { will-change: transform, opacity; }
@@ -397,3 +397,10 @@ body .tv-wrap ~ .ct-sticker, .ct-sticker.tv { width: 9vw; height: 9vw; }
 .rr-who { justify-self: start; }
 .fc-end .av { box-shadow: 0 0 0 2px #1a0609, 0 0 0 4px var(--c); }
 .pc.tc .pc-br { left: auto; top: auto; }
+
+/* the phỏm bar stops before the next group's card */
+.hc.phom.g1.cut::after { width: calc(var(--hw) + var(--step) + 6px); }
+/* đổi chỗ button: text and clock on one centred line */
+.ct-swap .btn { flex-direction: row; align-items: center; gap: 6px; min-height: 40px; }
+/* the móm cloud floats above the name tag */
+.ct-rain { top: -46px; width: 30px; height: 14px; }

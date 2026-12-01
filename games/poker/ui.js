@@ -162,19 +162,19 @@
     if (!o) {
       if (v.result && v.nextMs != null) return '<p class="pk-status">' + A.icon('timer') + ' Next hand in <b class="secs" data-end="' + (ctx.receivedAt + v.nextMs) + '"></b></p>';
       if (v.running) return '<p class="pk-status allin">🔥 All-in — the board runs out…</p>';
-      if (v.turn) return '<div class="pk-status">' + A.av(v.turn, 'sm') + ' <b>' + esc(v.turn) + '</b> is thinking…' + (v.ms != null ? A.tbar(ctx.receivedAt + v.ms, v.total) : '') + '</div>';
+      // someone else's turn: the clock and the button row keep their places, the row just says who is thinking
+      if (v.turn) return '<div class="pk-turn">' + (v.ms != null ? A.tbar(ctx.receivedAt + v.ms, v.total, esc(v.turn)) : '<div class="tbar"></div>') + '<div class="pk-btns cols1"><div class="pk-wait-row">' + A.av(v.turn, 'sm') + '<b>' + esc(v.turn) + '</b> is thinking…</div></div></div>';
       return '';
     }
     const end = ctx.receivedAt + v.ms;
     if (st.raise != null) {
       const amt = Math.max(o.minTo, Math.min(o.maxTo, st.raise)), allin = amt >= o.maxTo;
       const half = Math.max(o.minTo, Math.min(o.maxTo, o.curBet + Math.round((o.pot + o.toCall) / 2))), pot = Math.max(o.minTo, Math.min(o.maxTo, o.curBet + o.pot + o.toCall));
-      return '<div class="pk-raise">' + A.tbar(end, v.total) +
+      return '<div class="pk-raise"><div class="pr-box">' +
         '<div class="pr-amt"><small>' + (o.curBet ? 'Raise to · Tố lên' : 'Bet · Cược') + '</small><b id="pk-amt-v">' + fmt(amt) + '</b>' + (allin ? '<em>All-in</em>' : '') + '</div>' +
-        '<p class="pr-cost" id="pk-cost">' + costLine(amt, o) + '</p>' +
         '<div class="pr-slide"><button class="mini-btn pr-step" data-act="pk-step" data-d="-1" aria-label="Less">−</button><input id="pk-amt" type="range" min="' + o.minTo + '" max="' + o.maxTo + '" step="' + Math.max(1, Math.round(v.blinds.bb / 2)) + '" value="' + amt + '"><button class="mini-btn pr-step" data-act="pk-step" data-d="1" aria-label="More">+</button></div>' +
         '<div class="pr-pre">' + [['Min', o.minTo], ['½ pot', half], ['Pot', pot], ['All-in', o.maxTo]].map(x => '<button class="btn sm ghost' + (x[1] === amt ? ' on' : '') + '" data-act="pk-set" data-to="' + x[1] + '">' + x[0] + '</button>').join('') + '</div>' +
-        '<div class="pr-go"><button class="btn ghost" data-act="pk-raise-x">Back</button><button class="btn" data-act="pk-raise-go">' + (allin ? 'All-in · Tất tay ' : o.curBet ? 'Raise to ' : 'Bet ') + fmt(amt) + '</button></div></div>';
+        '</div>' + A.tbar(end, v.total) + '<div class="pr-go"><button class="btn ghost" data-act="pk-raise-x">Back</button><button class="btn" data-act="pk-raise-go">' + (allin ? 'All-in · Tất tay ' : o.curBet ? 'Raise to ' : 'Bet ') + fmt(amt) + '</button></div></div>';
     }
     return '<div class="pk-turn">' + A.tbar(end, v.total, 'Your turn') + '<div class="pk-btns">' +
       '<button class="btn pk-fold" data-act="pk-do" data-t="fold">Fold<small>Bỏ</small></button>' +
@@ -224,7 +224,7 @@
     st.raise = +e.target.value;
     const o = lastCtx && lastCtx.view && lastCtx.view.options;
     const lab = document.getElementById('pk-amt-v'); if (lab) lab.textContent = fmt(st.raise);
-    const cost = document.getElementById('pk-cost'); if (cost && o) cost.innerHTML = costLine(st.raise, o);
+
     const go = document.querySelector('[data-act="pk-raise-go"]'); if (go) go.textContent = (+e.target.value >= +e.target.max ? 'All-in · Tất tay ' : 'Raise to ') + fmt(st.raise);
   });
   // the clock: ticks in the last 10 s of my turn, a buzz at 5 s, before the game folds for me
