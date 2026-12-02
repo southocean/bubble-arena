@@ -624,7 +624,7 @@
   }
   function smGuide() {
     return '<div class="pk-rules"><img class="rules-cover" src="art/sam/cover.webp?v=1" alt=""><p><b>Sâm Lốc.</b> Mỗi người 10 lá. Thứ tự: 3 &lt; 4 &lt; … &lt; K &lt; A &lt; <b>2 (heo)</b>; không tính chất. Đánh theo vòng ngược chiều kim đồng hồ. Ai đánh hết bài trước thì thắng.</p>' +
-      '<p>Bộ: rác (lẻ), <b>đôi</b>, <b>sám</b>, <b>tứ quý</b>, <b>sảnh</b> từ 3 lá; heo chỉ đứng đầu sảnh: A-2-3, 2-3-4…, không có K-A-2. Chặn bằng bộ cùng loại, cùng số lá, lớn hơn. <b>Bỏ lượt</b> là ra khỏi vòng đó; khi mọi người bỏ, người đánh cuối đi tiếp bất kỳ bộ nào.</p>' + exRow(['8s', '8d'], ['5s', '6h', '7d'], ['Ah', '2c', '3s']) +
+      '<p>Bộ: rác (lẻ), <b>đôi</b>, <b>sám</b>, <b>tứ quý</b>, <b>sảnh</b> từ 3 lá; heo chỉ đứng đầu sảnh: A-2-3, 2-3-4…, không có K-A-2. Chặn bằng bộ cùng loại, cùng số lá, lớn hơn. <b>Bỏ lượt</b> là ra khỏi vòng đó; khi mọi người bỏ, người đánh cuối đi tiếp bất kỳ bộ nào. Trên tay không có bộ nào chặn được (vd. bàn có đôi mà bạn còn 1 lá) thì tự động bỏ lượt.</p>' + exRow(['8s', '8d'], ['5s', '6h', '7d'], ['Ah', '2c', '3s']) +
       '<p><b>Tứ quý chặt heo</b>: chủ heo trả 5. <b>Chặt chồng</b>: tứ quý lớn hơn chặt lại, người chặt trước trả gấp đôi.</p>' +
       '<p><b>Báo 1</b>: khi người sau còn một lá, đánh lẻ thì phải đánh lá cao nhất. Đánh lá nhỏ mà họ về: <b>đền</b> cho cả làng.</p>' +
       '<p><b>Báo Sâm</b> trước lá đầu tiên: về mà không ai chặn được thì mỗi người trả 20; bị chặn thì trả mỗi người 20. <b>Tới trắng</b> (tứ quý heo, 5 đôi, sảnh rồng 10 lá, đồng màu): thắng ngay, mỗi người 20.</p>' +
@@ -640,7 +640,7 @@
     evs.forEach(e => {
       const mine = e.by === me || e.who === me;
       if (e.type === 'play') { if (!quiet || mine) { A.sfx(e.n > 1 ? 'deal' : 'snap', 0.9); if (e.kind === 'quad' || e.top === 12) setTimeout(() => A.sfx('thump', 0.7), 120); } if (e.kind === 'quad') shake(1, false); }
-      else if (e.type === 'pass') { if (!quiet || mine) A.sfx('knock', 0.6); floatAt(e.by, 'Bỏ', 'note'); }
+      else if (e.type === 'pass') { if (!quiet || mine) A.sfx('knock', 0.6); floatAt(e.by, e.auto ? 'Bỏ · không chặn được' : 'Bỏ', 'note'); }
       else if (e.type === 'trick') { if (!quiet || mine) A.sfx('fold', 0.6); }
       else if (e.type === 'den') { if (e.by === me) A.sfx('miss', 0.6); floatAt(e.by, 'Không chặn', 'down'); }
       else if (e.type === 'chop') { A.sfx(e.stack ? 'megaBoom' : 'explode', 0.6); shake(e.stack ? 3 : 2, e.victim === me); splash('allin', e.stack ? 'Chặt chồng!' : 'Chặt heo!', esc(e.victim === me ? 'Bạn' : e.victim) + ' −' + e.pay, tvMode, 'big', 'sam/chat-heo'); setTimeout(() => pay(e.victim, e.by, e.pay, true), 500); if (ctx && ctx.buzz && (e.victim === me || e.by === me)) ctx.buzz([200, 80, 200]); }

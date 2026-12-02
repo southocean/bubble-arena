@@ -40,8 +40,25 @@ ok('plays, beating, chặt, tới trắng');
   ok('Báo Sâm broken: declarer pays ' + S.PAY.sam + ' to each');
 }
 
+// auto bỏ lượt: a pair on the table and one card left → passed for you
+{
+  const s = E.newRoom(); ['A', 'B', 'C'].forEach((n, i) => E.claim(s, 'c' + i, n)); S.start(s);
+  const now = Date.now(), t = s.sm;
+  s.players[0].hand = H('8s 8h 3c 4d'); s.players[1].hand = H('Ks'); s.players[2].hand = H('9s 9h 5d 6c');
+  t.step = 'play'; t.nextAt = null; t.result = null; t.trick = null; t.passed = []; t.pile = []; t.den = null; t.sam = null; t.turn = 0;
+  s.players.forEach(p => { p.chips = 0; p.net = 0; p.played = 1; });
+  assert.ifError(S.act(s, 'A', { type: 'play', cards: H('8s 8h') }, now));
+  assert.strictEqual(s.players[t.turn].name, 'C', 'B (one card) skipped');
+  assert(s.events.some(e => e.type === 'pass' && e.by === 'B' && e.auto), 'auto pass event');
+  assert.ifError(S.act(s, 'C', { type: 'play', cards: H('9s 9h') }, now));
+  // A holds 3 4 (no pair): can't beat → passed; B already out → C leads
+  assert.strictEqual(t.trick, null, 'round over');
+  assert.strictEqual(s.players[t.turn].name, 'C');
+  ok('auto bỏ lượt');
+}
+
 // random games: chips zero-sum, cards conserved, every game ends
-let hands = 0, chops = 0, sams = 0;
+let hands = 0, chops = 0, sams = 0, lastSeq = 0;
 for (let g = 0; g < 300; g++) {
   const n = 2 + (g % 4), s = E.newRoom(); s.gameId = 'sam'; s.smOpts = { hands: 4 };
   for (let i = 0; i < n; i++) E.claim(s, 'c' + i, 'P' + i);
@@ -54,7 +71,7 @@ for (let g = 0; g < 300; g++) {
       const m = S.botMove(s, need[0]);
       const before = s.events.length;
       assert.ifError(S.act(s, need[0], m, t));
-      if (s.events.slice(-3).some(e => e.type === 'chop')) chops++;
+      chops += s.events.filter(e => e.type === 'chop' && e.seq > lastSeq).length; lastSeq = s.seq; // auto-passes can follow a chặt in the same act
       if (!s.sm.result) assert.strictEqual(s.players.reduce((a, p) => a + p.hand.length, 0) + s.players.reduce((a, p) => a, 0) <= n * 10, true);
     } else { t += 10000; S.tick(s, t); }
     assert.strictEqual(s.players.reduce((a, p) => a + p.chips, 0), 0, 'zero-sum');

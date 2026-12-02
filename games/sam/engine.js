@@ -2,6 +2,7 @@
    10 cards each, 2–5 players. Ranks 3 < 4 < … < K < A < 2; suits do not count. Plays: single, pair (đôi), triple (sám),
    four of a kind (tứ quý), straight (sảnh, 3+ in a row, no 2). Beat a play with the same kind and size, higher.
    Tứ quý cuts (chặt) a single 2. Once you pass you are out of that trick. First to empty their hand wins.
+   When nothing in your hand can beat the play on the table, you pass by yourself.
    Báo Sâm: before the first play you can promise to go out without anyone beating you — win big or pay big.
    Tới trắng (instant win at the deal): tứ quý 2, five pairs, or a 10-card dragon straight.
    Browser: window.Sam = make(window.Engine). Node / server: require(...)(E). */
@@ -115,7 +116,14 @@
     function setTurn(s, i, now) {
       const t = s.sm;
       t.turn = i; t.deadline = i >= 0 ? now + opts(s).turnSec * 1000 : null;
-      if (i >= 0) ev(s, { type: 'turn', who: s.players[i].name, lead: !t.trick });
+      if (i < 0) return;
+      const p = s.players[i];
+      if (t.trick && !plays(p.hand).some(x => beats(t.trick.kind, x.k))) { // nothing in hand beats it (e.g. a pair on the table, one card left): pass for them
+        t.passed.push(p.name); log(s, p.name + ' bỏ lượt (không chặn được)'); ev(s, { type: 'pass', by: p.name, auto: true });
+        if (t.den && t.den.for === p.name) t.den = null;
+        return advance(s, now);
+      }
+      ev(s, { type: 'turn', who: p.name, lead: !t.trick });
     }
     function nextAfter(s, from) { const n = s.players.length; for (let k = 1; k <= n; k++) { const i = (from + k) % n; if (s.players[i].hand.length) return i; } return -1; }
     function nextIn(s, from) { // next player still in this trick
