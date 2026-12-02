@@ -125,3 +125,16 @@ Generate the image now, no questions. One wide landscape image (1536×1024), a f
 ```
 Generate the image now, no questions. One wide landscape image (1536×1024), a full background scene with no characters in the middle: the same kind of Vietnamese countryside village by day, seen from slightly above, a ring of thatched houses and bamboo fences around an empty dirt village square in the centre (the centre must stay empty and calm, because the players' names will be placed around it), soft morning sun, rice paddies at the edges, a banyan tree with a small shrine. Cute, polished vector illustration with soft shading and clean outlines, like a premium mobile game; soft gold, fresh green and sky blue. Absolutely no text, letters, numbers or logos anywhere.
 ```
+
+## Round 2 (2026-12-02): dusk, sky + vote pieces, more quiet mornings
+
+### bg-dusk.png — attach bg-night.png in ChatGPT, then:
+```
+Generate the image now, no questions. Recreate the attached image exactly — same composition, same camera angle, the same houses, fences, trees, lanterns and empty village square in the same places, the same art style — but at sunset: a low orange-red sun just above the distant hills on the right where the moon was, a sky fading from warm orange near the horizon to deep purple at the top, long soft shadows across the square, golden-pink light on the thatched roofs, lanterns just being lit (soft glow). Change nothing else: no new buildings, nothing removed or moved. Absolutely no text, letters, numbers or logos anywhere. Same size (1536×1024).
+```
+
+### ms10.png — sun, moon, sunset, ballot, ballot stack, pointing hand (transparent)
+See the chat of 2026-12-02 (same wording): 1 round sun · 2 full moon · 3 setting sun behind hills · 4 flying folded ballot with red seal · 5 tied stack of ballots · 6 chibi pointing hand in an áo bà ba sleeve.
+
+### ms11.png — six "nobody died" mornings (comic panels, bottom fifth calm)
+1 villagers counting each other, relieved · 2 grumpy wolf with an empty bowl at dawn · 3 morning tai chi, wolf copying from a bush · 4 wolf overslept against a haystack, rooster pecking · 5 grandma sweeping, wolf prints that turn back · 6 children to the market, wolf in a bad disguise.

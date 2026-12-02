@@ -232,6 +232,7 @@
     msverdict: () => { msStart('Huy', 9); msUntil(() => S.ms.stage === 'verdict' && !!S.ms.verdict.out); },
     msend: () => { msStart('Huy', 11); msUntil(() => S.phase === 'over', 600); },
     msplay: () => { msStart('Nam', 13); },
+    msnarrend: () => { msStart('Nam', 11); msUntil(() => S.phase === 'over', 600); },
     msday: () => { msStart('Huy', 7); msUntil(() => S.ms.stage === 'day'); S.ms.talkAt = Date.now() - 80000; S.ms.talkEnd = Date.now() + 100000; },
     msdusk: () => { msStart('Huy', 7); msUntil(() => S.ms.stage === 'day'); S.ms.talkAt = Date.now() - 165000; S.ms.talkEnd = Date.now() + 15000; },
     msnarrday: () => { msStart('Nam', 7); msUntil(() => S.ms.stage === 'day'); S.ms.talkAt = Date.now() - 60000; S.ms.talkEnd = Date.now() + 120000; }

@@ -89,3 +89,18 @@ for name, cell in zip(['role-cub', 'role-wild', 'role-white', 'role-piper', 'rol
 for name, p in zip(['end-lovers', 'end-mayor', 'end-elder', 'end-idiot', 'end-two', 'end-scapegoat'], panels('ms9.png')):
     save(square(p), 'strip/' + name, 480)
 print('extra roles cut')
+
+# round 2: the sky (sun, moon, setting sun), vote pieces (ballot, ballot stack, pointing hand), six quiet mornings, the dusk background
+def roundtile(cell, size):
+    """A soft round mask: the dark backdrop fades out; on the big screen these are drawn with mix-blend-mode: screen."""
+    cell = cell.resize((size, size), Image.LANCZOS).convert('RGBA')
+    m = Image.new('L', (size, size), 0); d = ImageDraw.Draw(m); pad = int(size * 0.06)
+    d.ellipse((pad, pad, size - pad, size - pad), fill=255); m = m.filter(ImageFilter.GaussianBlur(size * 0.06))
+    cell.putalpha(m); return cell
+for name, cell in zip(['sky-sun', 'sky-moon', 'sky-sunset', 'ballot', 'ballots', 'point'], grid('ms10.png')):
+    save(roundtile(square(cell), 320), name, 320)
+for i, p in enumerate(panels('ms11.png')):
+    save(square(p), 'strip/quiet-' + str(i + 1), 480)
+im = Image.open(os.path.join(SRC, 'bg-dusk.png')).convert('RGB')
+im.resize((1600, round(im.height * 1600 / im.width)), Image.LANCZOS).save(os.path.join(HERE, 'bg-dusk.webp'), 'WEBP', quality=80, method=6)
+print('round 2 cut')

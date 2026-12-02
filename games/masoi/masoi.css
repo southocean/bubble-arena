@@ -175,3 +175,52 @@
 .ms-suny { bottom: auto; top: 85%; transform: translateY(-50%); animation-name: msSunArc; }
 @keyframes msSunArc { 0% { top: 85%; opacity: .8; } 50% { top: 0%; opacity: 1; } 100% { top: 95%; opacity: .55; } }
 @keyframes msSunArc { 0% { top: 90%; opacity: .8; } 50% { top: 32%; opacity: 1; } 100% { top: 100%; opacity: .55; } }
+
+/* the narrator's replay: the current step stands out; everyone follows it */
+.ms-replay li.cur { box-shadow: inset 0 0 0 2px var(--gold); background: rgba(255, 201, 74, .16); }
+.ms-replay h3 small { color: var(--muted); font-size: .7em; margin-left: .4em; }
+.ms-rp-btns.four { grid-template-columns: 1fr 1.2fr 1.2fr .9fr; }
+.ms-rp-btns .hint { align-self: center; }
+.modal-bg.tv { position: absolute; z-index: 5; }
+.ms-replay.tv { max-width: 60vw; width: 60vw; font-size: 1.5vw; }
+.ms-replay.tv ol { max-height: 58vh; }
+.ms-replay.tv li .ms-rimg { width: 5vw; height: 5vw; }
+
+/* the deck builder */
+.ms-deck h4 { margin: 10px 0 6px; color: var(--gold); font: 800 1.05em 'Baloo 2', sans-serif; }
+.ms-dgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.ms-dc { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px; border-radius: 14px; background: rgba(255, 248, 231, .06); border: 2px solid rgba(255, 248, 231, .14); text-align: center; height: 100%; box-sizing: border-box; }
+.ms-dc.on { border-color: var(--gold); background: rgba(255, 201, 74, .12); }
+.ms-dc.wolf { border-color: #c1121f; background: rgba(193, 18, 31, .18); }
+.ms-dc.off { opacity: .6; } .ms-dc.soon { opacity: .4; filter: grayscale(.7); }
+.ms-dc-art { width: 64px; height: 64px; } .ms-dc-art img { width: 100%; height: 100%; border-radius: 12px; }
+.ms-dc b { font: 800 .95em 'Baloo 2', sans-serif; line-height: 1.1; } .ms-dc small { color: var(--muted); font-size: .72em; line-height: 1.15; }
+.ms-dc-n { display: flex; align-items: center; gap: 6px; margin-top: 2px; } .ms-dc-n em { font: 800 1.4em 'Baloo 2', sans-serif; font-style: normal; min-width: 1em; }
+.ms-dc-b { all: unset; cursor: pointer; display: block; } .ms-dc-b:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 14px; }
+.ms-dc-t { position: absolute; top: 6px; right: 8px; font-style: normal; font-weight: 800; color: var(--gold); }
+.ms-soon { margin-top: 8px; } .ms-soon summary { cursor: pointer; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
+
+/* vote ribbons (replace the thin lines) */
+.ms-vlines path { filter: none; }
+.ms-vote path { fill: none; stroke-linecap: round; stroke-dasharray: 260; stroke-dashoffset: 260; animation: msLine .8s cubic-bezier(.4, 0, .2, 1) forwards; animation-delay: var(--d); }
+.ms-vote .edge { stroke: rgba(30, 8, 16, .75); stroke-width: 1.9; }
+.ms-vote .rib { stroke: #ffd23f; stroke-width: 1.05; }
+.ms-vote .head { fill: #ffd23f; stroke: rgba(30, 8, 16, .75); stroke-width: .35; stroke-dasharray: none; stroke-dashoffset: 0; opacity: 0; animation: msHead .3s ease-out forwards; animation-delay: calc(var(--d) + .75s); }
+@keyframes msHead { from { opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(.4); } to { opacity: 1; transform-box: fill-box; transform-origin: center; transform: none; } }
+.ms-vote .ballot rect { fill: #fff8e7; stroke: #2b0a0f; stroke-width: .25; } .ms-vote .ballot circle { fill: #c1121f; }
+.ms-vote .ballot { opacity: 0; animation: msBallot .95s linear forwards; animation-delay: var(--d); }
+@keyframes msBallot { 0% { opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
+.ms-vc { animation: msPop .4s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: 1.4s; }
+@keyframes msPop { from { transform: scale(0); } to { transform: none; } }
+.ms-rp-btns.four { grid-template-columns: repeat(4, auto); justify-content: stretch; gap: 6px; }
+.ms-rp-btns.four .btn { white-space: nowrap; padding-left: .6em; padding-right: .6em; font-size: .92em; }
+.ms-vlines { z-index: 2; } /* ribbons above the seats: the heads stop just outside the avatar */
+.ms-tvmid { z-index: 3; }
+
+/* round 2 art: painted sky; the sunset picture fades in over the day as the clock runs; dusk while voting */
+.ms-suny img { width: 9vw; height: 9vw; mix-blend-mode: screen; display: block; transform: translate(-50%, -50%); }
+.ms-suny { font-size: 0; }
+.ms-sky { width: 9vw; height: 9vw; mix-blend-mode: screen; display: block; margin: 0 auto -1vw; }
+.ms-dusk { background: url(../../art/masoi/bg-dusk.webp?v=1) center / cover; }
+@keyframes msDusk { 0% { opacity: 0; } 50% { opacity: .05; } 85% { opacity: .7; } 100% { opacity: 1; } }
+.ms-vote .ballot image { mix-blend-mode: screen; }

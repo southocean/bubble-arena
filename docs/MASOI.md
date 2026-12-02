@@ -33,3 +33,10 @@ A real person narrates (người dẫn truyện). The app never narrates for the
 13. **Thầy Đồng (Medium)** — learns the role of the last person voted out. A gentler seer.
 
 Engine notes for later roles: night steps are a list (NIGHT + STEP_ROLE), picks go through `set`, the log carries `vis: god|pub`; new teams need `TEAM` + `checkWin`.
+
+## Round 2 (2026-12-02, Nam's quick QA)
+- **Quiet nights happen** (the guard or the witch saves the victim): the morning shows one of seven "nobody died" panels (end-nobody + quiet-1…6), never the cause.
+- **The day:** the painted sun crosses the sky, the village fades into the sunset picture (bg-dusk) as the talk clock runs out; the vote happens at dusk.
+- **Vote ribbons:** tapered gold ribbons with a dark edge, bent apart when two people vote for each other, the head stops clear of the avatar, a painted ballot flies along each one, the count pops on the seat.
+- **Replay run by the narrator:** open / back / next / auto (3.5 s a step) / close; every phone and the big screen follow the same step, so the narrator can stop and tell the story. A player can still browse the whole game alone.
+- **The deck builder:** wolves −/+ (Auto by table size, up to 6), specials as cards you tap in or out, villagers fill the rest, the 12 roles to come shown greyed with their art.

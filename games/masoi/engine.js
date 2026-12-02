@@ -16,7 +16,8 @@
     const DEFAULTS = { wolves: 0, seer: 1, guard: 1, witch: 1, hunter: 1, reveal: 0, guardSelf: 1, witchSelf: 1, deadSee: 0, narrator: '', talk: 180 }; // talk: seconds of daylight before the vote opens by itself (0 = the narrator opens it)
     const ROLES = ['wolf', 'villager', 'seer', 'guard', 'witch', 'hunter'];
     const TEAM = { wolf: 'wolves', villager: 'village', seer: 'village', guard: 'village', witch: 'village', hunter: 'village' };
-    const NIGHT = ['guard', 'wolves', 'witch', 'seer']; // who wakes, in order (wolves = the wolf role)
+    const NIGHT = ['guard', 'wolves', 'witch', 'seer'];
+    const REPLAY_MS = 3500; // auto replay: one step every 3.5 s // who wakes, in order (wolves = the wolf role)
     const STEP_ROLE = { guard: 'guard', wolves: 'wolf', witch: 'witch', seer: 'seer' };
     const rnd = n => Math.floor(Math.random() * n);
     function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -168,7 +169,7 @@
     }
     function act(s, name, msg, now) {
       now = now || Date.now();
-      if (s.phase !== 'play' && !(s.phase === 'over' && msg.type === 'back' && s.ms)) return 'No game running';
+      if (s.phase !== 'play' && !(s.phase === 'over' && (msg.type === 'back' || msg.type === 'replay') && s.ms)) return 'No game running';
       const t = s.ms;
       if (!t) return 'No game running';
       const narr = name === t.narrator, p = byName(s, name);
@@ -186,6 +187,17 @@
         return 'Only the narrator runs the game';
       }
       // ---- the narrator ----
+      if (msg.type === 'replay') { // the narrator walks everyone through the game: step by step, or on its own, pausing to tell the story
+        if (s.phase !== 'over') return 'After the game';
+        const r = t.replay || (t.replay = { i: 0, auto: false, next: null, open: false }), max = Math.max(0, t.log.length - 1);
+        if (msg.op === 'open') { r.open = true; r.i = 0; r.auto = false; r.next = null; r.openAt = now; }
+        else if (msg.op === 'close') { r.open = false; r.auto = false; r.next = null; }
+        else if (msg.op === 'next') { r.i = Math.min(max, r.i + 1); r.auto = false; r.next = null; }
+        else if (msg.op === 'prev') { r.i = Math.max(0, r.i - 1); r.auto = false; r.next = null; }
+        else if (msg.op === 'auto') { r.auto = !r.auto; r.next = r.auto ? now + REPLAY_MS : null; if (r.auto && r.i >= max) r.i = 0; }
+        else if (msg.op === 'all') { r.i = max; r.auto = false; r.next = null; }
+        return null;
+      }
       if (msg.type === 'back') { // undo the last thing the narrator did
         const h = t.hist.pop(); if (!h) return 'Nothing to undo';
         const keepHist = t.hist;
@@ -261,11 +273,16 @@
       return null;
     }
 
-    function tick(s, now) { // sunset: the vote opens
-      const t = s.ms; if (s.phase !== 'play' || !t || t.stage !== 'day' || !t.talkEnd || now < t.talkEnd) return false;
+    function tick(s, now) { // sunset: the vote opens; after the game, the auto replay steps on
+      const t = s.ms;
+      if (t && s.phase === 'over' && t.replay && t.replay.auto && t.replay.next && now >= t.replay.next) {
+        t.replay.i++; if (t.replay.i >= t.log.length - 1) { t.replay.i = t.log.length - 1; t.replay.auto = false; t.replay.next = null; } else t.replay.next = now + REPLAY_MS;
+        return true;
+      }
+      if (s.phase !== 'play' || !t || t.stage !== 'day' || !t.talkEnd || now < t.talkEnd) return false;
       snapshot(s); openVote(s); return true;
     }
-    const due = s => (s.ms && s.phase === 'play' && s.ms.stage === 'day' && s.ms.talkEnd ? [s.ms.talkEnd] : []);
+    const due = s => (s.ms && s.phase === 'play' && s.ms.stage === 'day' && s.ms.talkEnd ? [s.ms.talkEnd] : s.ms && s.phase === 'over' && s.ms.replay && s.ms.replay.next ? [s.ms.replay.next] : []);
     // who the game is waiting on: the narrator, plus whoever has not seen their card / voted yet
     function needed(s) {
       const t = s.ms; if (s.phase !== 'play' || !t) return [];
@@ -327,7 +344,7 @@
         stepErr: narr ? stepError(s) : null, canUndo: narr && (t.hist || []).length > 0,
         votes: pubVotes || null, votedN: Object.keys(t.votes || {}).length, voters: alive(s).length, myVote: me ? (t.votes || {})[name] || null : null,
         verdict: t.verdict || null, deaths: t.deaths || [], talkMs: t.talkEnd ? Math.max(0, t.talkEnd - now) : null, talkTotal: t.talkEnd && t.talkAt ? t.talkEnd - t.talkAt : null,
-        winner: t.winner || null, log: (t.log || []).filter(e => god || e.vis === 'pub'),
+        winner: t.winner || null, log: (t.log || []).filter(e => god || e.vis === 'pub'), replay: over && t.replay ? Object.assign({}, t.replay) : null,
         events: s.events.slice(), awards: s.awards || null, hand: [], notices: [], handNo: t.day || 0
       };
     }

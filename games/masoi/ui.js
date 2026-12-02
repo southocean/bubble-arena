@@ -172,13 +172,13 @@
   /* ---------- the morning comic strip (same panels on every screen: picked from the game + day) ---------- */
   function seedOf(v) { let h = (v.game || 1) * 131 + (v.day || 1) * 7919; h = (h ^ (h >>> 7)) * 2654435761 >>> 0; return h; }
   function comic(v, tv) {
-    const d = v.deaths || [], s = seedOf(v), o1 = 1 + s % 6, o2 = 1 + (o1 + 1 + (s >>> 5) % 5) % 6, end = d.length > 1 ? 'two' : d.length ? 'wolf-' + (1 + (s >>> 9) % 6) : 'nobody'; // two at once: the two-doorsteps panel
+    const d = v.deaths || [], s = seedOf(v), o1 = 1 + s % 6, o2 = 1 + (o1 + 1 + (s >>> 5) % 5) % 6, end = d.length > 1 ? 'two' : d.length ? 'wolf-' + (1 + (s >>> 9) % 6) : ((s >>> 9) % 7 ? 'quiet-' + ((s >>> 9) % 7) : 'nobody'); // two at once: the two-doorsteps panel
     const key = v.game + ':' + v.day; if (!ms.comicSeen[key]) ms.comicSeen[key] = Date.now();
     const el = Date.now() - ms.comicSeen[key], STEP = 1800;
     const panel = (img, i, fallback, extra) => '<div class="ms-panel" style="animation-delay:' + (i * STEP - el) + 'ms"><img src="' + ART + 'strip/' + img + '.webp' + AV + '" alt="" onerror="this.remove()"><i>' + fallback + '</i>' + (extra || '') + '</div>';
     const names = d.length ? '<div class="ms-banner" style="animation-delay:' + (3 * STEP - el) + 'ms">' + d.map(esc).join(' · ') + (v.opts.reveal ? '<small>' + d.map(n => rname((v.players.find(p => p.name === n) || {}).role)).join(' · ') + '</small>' : '') + '</div>'
       : '<div class="ms-banner calm" style="animation-delay:' + (3 * STEP - el) + 'ms">' + L('Không ai chết', 'Nobody died') + '</div>';
-    return '<div class="ms-comic' + (tv ? ' tv' : '') + '">' + panel('open-' + o1, 0, '🌕🏘️') + panel('open-' + o2, 1, '🐺👀') + panel('end-' + end, 2, d.length ? '👻' : '🐓', names) + '</div>';
+    return '<div class="ms-comic' + (tv ? ' tv' : '') + '">' + panel('open-' + o1, 0, '🌕🏘️') + panel('open-' + o2, 1, '🐺👀') + panel(end.indexOf('quiet') === 0 ? end : 'end-' + end, 2, d.length ? '👻' : '🐓', names) + '</div>';
   }
 
   /* ---------- the end: who won, every role, and the replay ---------- */
@@ -192,7 +192,8 @@
   function replayItems(v) {
     const out = [], cn = { wolf: L('bị Sói cắn', 'eaten by the wolves'), poison: L('bị đầu độc', 'poisoned'), hunter: L('bị Thợ săn bắn', 'shot by the hunter'), vote: L('bị dân làng loại', 'voted out'), narrator: L('bị người dẫn truyện loại', 'removed by the narrator'), left: L('rời ván', 'left') };
     const r = n => { const p = v.players.find(q => q.name === n); return p ? ' ' + tag(p.role) : ''; };
-    v.log.forEach(e => {
+    v.log.forEach((e, li) => {
+      const n0 = out.length;
       if (e.k === 'night') out.push({ big: true, t: '🌙 ' + L('Đêm ', 'Night ') + e.night });
       else if (e.k === 'guard') out.push({ t: '🛡️ ' + L('Bảo vệ canh cho ', 'The bodyguard protected ') + who(e.who) + r(e.who) });
       else if (e.k === 'wolves') out.push({ t: '🐺 ' + list(e.by || []) + L(' chọn cắn ', ' picked ') + who(e.who) + r(e.who) });
@@ -205,14 +206,23 @@
       else if (e.k === 'shot') out.push({ t: '🏹 ' + who(e.by) + L(' bắn ', ' shot ') + (e.who ? who(e.who) : L('không ai', 'nobody')) });
       else if (e.k === 'vote') out.push({ t: '🗳️ ' + Object.keys(e.votes).map(a => esc(a) + '→' + (e.votes[a] === '-' ? '∅' : esc(e.votes[a]))).join(', ') + (e.tie ? ' · ' + L('hòa phiếu', 'a tie') : '') });
       else if (e.k === 'end') out.push({ big: true, t: e.winner === 'wolves' ? '🐺 ' + L('Ma Sói thắng', 'The werewolves win') : '🎉 ' + L('Dân Làng thắng', 'The village wins') });
+      for (let k = n0; k < out.length; k++) out[k].li = li;
     });
     return out;
   }
-  function replayHTML(v) {
-    const items = replayItems(v), el = Date.now() - ms.replayAt, shown = Math.min(items.length, 1 + Math.floor(el / 1400));
-    if (shown < items.length && ms.render) setTimeout(ms.render, 1400 - el % 1400 + 20);
-    return '<div class="modal-bg"><div class="modal ms-replay"><h3>' + L('Xem lại ván', 'Replay') + '</h3><ol>' + items.slice(0, shown).map((x, i) => '<li class="' + (x.big ? 'big' : '') + (x.bad ? ' bad' : '') + (i === shown - 1 && shown < items.length ? ' new' : '') + '">' + (x.img ? '<img class="ms-rimg" src="' + ART + x.img + '.webp' + AV + '" alt="">' : '') + '<span>' + x.t + '</span></li>').join('') + '</ol>' +
-      '<div class="ms-rp-btns"><button class="btn ghost" data-act="ms-replay-all">' + L('Hiện hết', 'Show all') + '</button><button class="btn" data-act="ms-replay-x">' + L('Đóng', 'Close') + '</button></div></div></div>';
+  /* The replay: when the narrator runs it (step by step, or on its own), every phone and the big screen follow the same step,
+     so the narrator can stop and tell what happened at the table. A player can also browse the whole game alone. */
+  function replayHTML(v, tv) {
+    const items = replayItems(v), r = v.replay && v.replay.open ? v.replay : null;
+    const upto = r ? r.i : Infinity, shown = items.filter(x => x.li <= upto), cur = r ? shown.length - 1 : -1;
+    if (r) setTimeout(() => { const el = document.querySelector('.ms-replay li.cur'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 60);
+    const ctrl = v.isNarrator && r
+      ? '<div class="ms-rp-btns four"><button class="btn ghost" data-act="ms-rp" data-op="prev"' + (r.i > 0 ? '' : ' disabled') + '>‹ ' + L('Trước', 'Back') + '</button>' +
+        '<button class="btn' + (r.auto ? '' : ' ghost') + '" data-act="ms-rp" data-op="auto">' + (r.auto ? '⏸ ' + L('Dừng', 'Pause') : '▶ ' + L('Tự chạy', 'Auto')) + '</button>' +
+        '<button class="btn pk-check" data-act="ms-rp" data-op="next">' + L('Tiếp', 'Next') + ' ›</button><button class="btn ghost" data-act="ms-rp" data-op="close">' + L('Đóng', 'Close') + '</button></div>'
+      : '<div class="ms-rp-btns"><span class="hint">' + (r ? '📖 ' + esc(v.narrator) + L(' đang kể lại', ' is telling it') : '') + '</span><button class="btn" data-act="ms-replay-x">' + L('Đóng', 'Close') + '</button></div>';
+    return '<div class="modal-bg' + (tv ? ' tv' : '') + '"><div class="modal ms-replay' + (tv ? ' tv' : '') + '"><h3>' + L('Xem lại ván', 'Replay') + (r ? ' <small>' + (cur + 1) + '/' + items.length + '</small>' : '') + '</h3><ol>' +
+      shown.map((x, k) => '<li class="' + (x.big ? 'big' : '') + (x.bad ? ' bad' : '') + (k === cur ? ' cur new' : '') + '">' + (x.img ? '<img class="ms-rimg" src="' + ART + x.img + '.webp' + AV + '" alt="">' : '') + '<span>' + x.t + '</span></li>').join('') + '</ol>' + (tv ? '' : ctrl) + '</div></div>';
   }
 
   /* ---------- phone ---------- */
@@ -244,6 +254,7 @@
     return '<div class="pk-btns cols2">' + left + right + '</div>';
   }
   function phoneModal(v) {
+    if (v.replay && v.replay.open && ms.rpClosed !== v.replay.openAt) return replayHTML(v); // the narrator's replay: everyone follows
     if (ms.replay) return replayHTML(v);
     if (ms.myrole && v.role) return '<div class="modal-bg" data-act="ms-myrole"><div class="modal ms-mr">' + (ms.peek = true, roleCard(v)) + '</div></div>';
     if (ms.guide) return '<div class="modal-bg" data-act="ms-guide"><div class="modal"><h3>Ma Sói</h3>' + rules() + '<button class="btn ghost" data-act="ms-guide">' + L('Đóng', 'Close') + '</button></div></div>';
@@ -261,10 +272,25 @@
     const vd = v.verdict;
     if (vd && (v.stage === 'verdict' || v.stage === 'hunter') && vd.votes) {
       const idx = nm => v.players.findIndex(p => p.name === nm);
-      lines = '<svg class="ms-vlines" viewBox="0 0 100 100" preserveAspectRatio="none"><defs><marker id="msArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffc94a"/></marker></defs>' +
-        Object.keys(vd.votes).filter(a => vd.votes[a] && vd.votes[a] !== '-' && idx(a) >= 0 && idx(vd.votes[a]) >= 0).map((a, k) => { const p = seatXY(idx(a), n), q = seatXY(idx(vd.votes[a]), n), mx = (p.x + q.x) / 2 + (50 - (p.x + q.x) / 2) * 0.25, my = (p.y + q.y) / 2 + (50 - (p.y + q.y) / 2) * 0.25; return '<path d="M' + p.x + ' ' + p.y + 'Q' + mx + ' ' + my + ' ' + (q.x + (p.x - q.x) * 0.1) + ' ' + (q.y + (p.y - q.y) * 0.12) + '" style="animation-delay:' + k * 120 + 'ms" marker-end="url(#msArr)"/>'; }).join('') + '</svg>';
+      // each vote: a tapered gold ribbon with a dark edge from the voter to their pick, a paper ballot flying along it, then
+      // an arrowhead at the pick (drawn in a 190×100 box ≈ the screen's shape, so heads and ballots are not squashed)
+      const X = x => x * 1.9, votes = Object.keys(vd.votes).filter(a => vd.votes[a] && vd.votes[a] !== '-' && idx(a) >= 0 && idx(vd.votes[a]) >= 0);
+      lines = '<svg class="ms-vlines" viewBox="0 0 190 100" preserveAspectRatio="none">' + votes.map((a, k) => {
+        const p = seatXY(idx(a), n), q = seatXY(idx(vd.votes[a]), n), x1 = X(p.x), y1 = p.y, x2 = X(q.x), y2 = q.y;
+        const L0 = Math.hypot(x2 - x1, y2 - y1) || 1, nx = -(y2 - y1) / L0, ny = (x2 - x1) / L0; // bend each way a little, so A→B and B→A never sit on top of each other
+        const cx = (x1 + x2) / 2 + (95 - (x1 + x2) / 2) * 0.3 + nx * 7, cy = (y1 + y2) / 2 + (50 - (y1 + y2) / 2) * 0.3 + ny * 7;
+        // stop short of the avatars at both ends
+        const len = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / len, uy = (y2 - y1) / len, sx = x1 + ux * 6, sy = y1 + uy * 6, ex0 = x2, ey0 = y2;
+        const tl = Math.hypot(x2 - cx, y2 - cy) || 1, ex = x2 - (x2 - cx) / tl * 11, ey = y2 - (y2 - cy) / tl * 11;
+        const d = 'M' + sx.toFixed(1) + ' ' + sy.toFixed(1) + 'Q' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ' ' + ex.toFixed(1) + ' ' + ey.toFixed(1);
+        const ang = Math.atan2(ey - cy, ex - cx), hx = ex + Math.cos(ang) * 2.4, hy = ey + Math.sin(ang) * 2.4, w = 1.7;
+        const head = 'M' + hx.toFixed(2) + ' ' + hy.toFixed(2) + 'L' + (ex - Math.cos(ang) * 1.2 + Math.cos(ang + Math.PI / 2) * w).toFixed(2) + ' ' + (ey - Math.sin(ang) * 1.2 + Math.sin(ang + Math.PI / 2) * w).toFixed(2) + 'L' + (ex - Math.cos(ang) * 1.2 - Math.cos(ang + Math.PI / 2) * w).toFixed(2) + ' ' + (ey - Math.sin(ang) * 1.2 - Math.sin(ang + Math.PI / 2) * w).toFixed(2) + 'Z';
+        const delay = k * 180;
+        return '<g class="ms-vote" style="--d:' + delay + 'ms"><path class="edge" d="' + d + '"/><path class="rib" d="' + d + '"/><path class="head" d="' + head + '"/>' +
+          '<g class="ballot"><animateMotion dur="0.9s" begin="' + (delay / 1000) + 's" fill="freeze" path="' + d + '"/><image href="' + ART + 'ballot.webp' + AV + '" x="-3.2" y="-3.2" width="6.4" height="6.4" preserveAspectRatio="none"/></g></g>';
+      }).join('') + '</svg>';
     }
-    let mid = '<div class="ms-tvmid">' + (v.stage === 'day' && v.talkTotal ? '' : '<span class="ms-big">' + (night ? '🌙' : v.stage === 'end' ? (v.winner === 'wolves' ? '🐺' : '🎉') : v.stage === 'vote' || v.stage === 'verdict' ? '🌇' : '☀️') + '</span>') + '<h2>' + (v.stage === 'deal' ? L('Mọi người xem vai…', 'Looking at the roles…') : night ? L('Đêm ', 'Night ') + v.night : v.stage === 'end' ? (v.winner === 'wolves' ? L('Ma Sói thắng!', 'The werewolves win!') : L('Dân Làng thắng!', 'The village wins!')) : L('Ngày ', 'Day ') + v.day) + '</h2>' +
+    let mid = '<div class="ms-tvmid">' + (v.stage === 'day' && v.talkTotal || v.stage === 'verdict' ? '' : '<span class="ms-big">' + (night ? '<img class="ms-sky" src="' + ART + 'sky-moon.webp' + AV + '" alt="">' : v.stage === 'end' ? (v.winner === 'wolves' ? '🐺' : '🎉') : v.stage === 'vote' ? '<img class="ms-sky" src="' + ART + 'sky-sunset.webp' + AV + '" alt="">' : '<img class="ms-sky" src="' + ART + 'sky-sun.webp' + AV + '" alt="">') + '</span>') + '<h2>' + (v.stage === 'deal' ? L('Mọi người xem vai…', 'Looking at the roles…') : night ? L('Đêm ', 'Night ') + v.night : v.stage === 'end' ? (v.winner === 'wolves' ? L('Ma Sói thắng!', 'The werewolves win!') : L('Dân Làng thắng!', 'The village wins!')) : L('Ngày ', 'Day ') + v.day) + '</h2>' +
       '<p>' + (night ? L('Cả làng đang ngủ…', 'The village sleeps…') : v.stage === 'vote' ? v.votedN + '/' + v.voters + L(' đã bầu', ' voted') : v.stage === 'verdict' ? (v.verdict && v.verdict.out ? '<img class="ms-scene tv" src="' + ART + 'voted-out.webp' + AV + '" alt="">' : '') + verdictLine(v) : v.stage === 'hunter' ? '🏹 ' + esc(v.hunter || '') + L(' chọn người để bắn…', ' picks who to shoot…') : v.stage === 'day' ? L('Ai là Ma sói?', 'Who are the werewolves?') : v.stage === 'dawn' ? L('Chuyện đêm qua…', 'Last night…') : '') + '</p>' +
       (v.talkMs != null && v.stage === 'day' ? '<p class="ms-talk">🌇 ' + L('Bỏ phiếu sau ', 'Vote in ') + '<b class="secs" data-end="' + (v.receivedAt + v.talkMs) + '">' + Math.ceil(v.talkMs / 1000) + 's</b></p>' : '') + '</div>';
     if (v.stage === 'dawn') mid = comic(v, true);
@@ -274,9 +300,9 @@
     let sky = '';
     if (v.stage === 'day' && v.talkMs != null && v.talkTotal) {
       const el = v.talkTotal - v.talkMs + (Date.now() - (v.receivedAt || Date.now())), anim = 'animation-duration:' + v.talkTotal + 'ms;animation-delay:-' + Math.max(0, Math.round(el)) + 'ms';
-      sky = '<div class="ms-dusk" style="' + anim + '"></div><div class="ms-sunx" style="' + anim + '"><div class="ms-suny" style="' + anim + '">☀️</div></div>';
+      sky = '<div class="ms-dusk" style="' + anim + '"></div><div class="ms-sunx" style="' + anim + '"><div class="ms-suny" style="' + anim + '"><img src="' + ART + 'sky-sun.webp' + AV + '" alt=""></div></div>';
     } else if (v.stage === 'vote' || v.stage === 'verdict') sky = '<div class="ms-dusk set"></div>';
-    return '<main class="ms-tv ' + (night ? 'is-night' : 'is-day') + (dim ? ' dim' : '') + '">' + sky + '<div class="ms-square">' + lines + seats + mid + '</div>' + (ms.replay ? replayHTML(v) : '') + '</main>';
+    return '<main class="ms-tv ' + (night ? 'is-night' : 'is-day') + (dim ? ' dim' : '') + '">' + sky + '<div class="ms-square">' + seats + lines + mid + '</div>' + (v.replay && v.replay.open ? replayHTML(v, true) : '') + '</main>';
   }
 
   /* ---------- sounds and moments ---------- */
@@ -307,9 +333,10 @@
     if (a === 'ms-peek') { ms.peek = !ms.peek; K().sfx('flip', 0.7); ctx.render(); return; }
     if (a === 'ms-myrole') { ms.myrole = !ms.myrole; ms.peek = false; ctx.render(); return; }
     if (a === 'ms-guide') { ms.guide = !ms.guide; ctx.render(); return; }
-    if (a === 'ms-replay') { ms.replay = true; ms.replayAt = Date.now(); ctx.render(); return; }
+    if (a === 'ms-replay') { if (v.isNarrator) { ctx.send({ type: 'replay', op: 'open' }); return; } ms.replay = true; ctx.render(); return; }
+    if (a === 'ms-rp') { ctx.send({ type: 'replay', op: el.dataset.op }); return; }
     if (a === 'ms-replay-all') { ms.replayAt = 0; ctx.render(); return; }
-    if (a === 'ms-replay-x') { ms.replay = false; ctx.render(); return; }
+    if (a === 'ms-replay-x') { ms.replay = false; if (v.replay && v.replay.open) ms.rpClosed = v.replay.openAt; ctx.render(); return; }
     if (a === 'ms-ready') { ctx.send({ type: 'ready' }); return; }
     if (a === 'ms-vote') { K().sfx('blip', 0.6); ctx.send({ type: 'vote', target: el.dataset.v }); return; }
     if (a === 'ms-next') { K().sfx('flick', 0.5); ctx.send({ type: 'next' }); return; }
@@ -334,14 +361,30 @@
     const cnt = roles.reduce((m, r) => (m[r] = (m[r] || 0) + 1, m), {});
     return '<div class="pk-opts ms-opts">' +
       '<div class="pk-opt"><span>' + L('Người dẫn truyện', 'Narrator') + '</span>' + names.map(n => '<button class="btn sm' + (n === nar ? '' : ' ghost') + '" ' + attr + '="gopts" data-arg="narrator|' + esc(n) + '">📖 ' + esc(n) + '</button>').join('') + '</div>' +
-      CT.optsRow(v, attr, 'wolves', L('Số Sói', 'Wolves'), [[0, L('Tự động', 'Auto')], [1, '1'], [2, '2'], [3, '3'], [4, '4']], o) +
-      ['seer', 'guard', 'witch', 'hunter'].map(r => CT.optsRow(v, attr, r, ROLE[r].icon + ' ' + rname(r), [[1, L('Có', 'On')], [0, L('Không', 'Off')]], o)).join('') +
+      deckHTML(v, attr, o, players, cnt) +
       CT.optsRow(v, attr, 'talk', L('Ban ngày (thảo luận)', 'Daytime (talk)'), [[0, L('Tắt', 'Off')], [60, '1′'], [120, '2′'], [180, '3′'], [300, '5′']], o) +
       CT.optsRow(v, attr, 'reveal', L('Lộ vai khi chết', 'Reveal roles on death'), [[1, L('Có', 'Yes')], [0, L('Không', 'No')]], o) +
       CT.optsRow(v, attr, 'guardSelf', L('Bảo vệ tự bảo vệ', 'Bodyguard self-protect'), [[1, L('Được', 'Yes')], [0, L('Không', 'No')]], o) +
       CT.optsRow(v, attr, 'witchSelf', L('Phù thủy tự cứu', 'Witch self-heal'), [[1, L('Được', 'Yes')], [0, L('Không', 'No')]], o) +
       CT.optsRow(v, attr, 'deadSee', L('Người chết xem vai', 'The dead see roles'), [[0, L('Không', 'No')], [1, L('Có', 'Yes')]], o) +
       '<p class="ms-setup">' + (roles.length ? players + L(' người chơi: ', ' players: ') + Object.keys(cnt).map(r => (cnt[r] > 1 ? cnt[r] + ' ' : '') + ROLE[r].icon + ' ' + rname(r)).join(' · ') : L('Cần người dẫn truyện + ít nhất 4 người chơi.', 'Needs a narrator + at least 4 players.')) + '</p></div>';
+  }
+  /* The deck: every role as a card. Wolves have a counter (Auto scales with the table), specials switch in and out, villagers
+     fill the rest. Roles still to come show greyed with their art, so the deck can grow without a new screen. */
+  const SOON = [['cupid', 'Thần Tình Yêu', 'Cupid'], ['mayor', 'Trưởng Làng', 'Mayor'], ['elder', 'Già Làng', 'Elder'], ['cursed', 'Sói Nguyền', 'Cursed Wolf'], ['idiot', 'Thằng Ngốc', 'Village Idiot'], ['girl', 'Cô Bé', 'Little Girl'],
+    ['cub', 'Sói Con', 'Wolf Cub'], ['wild', 'Đứa Trẻ Hoang', 'Wild Child'], ['white', 'Sói Trắng', 'White Wolf'], ['piper', 'Kẻ Thổi Sáo', 'Pied Piper'], ['fox', 'Con Cáo', 'Fox'], ['scapegoat', 'Kẻ Thế Mạng', 'Scapegoat']];
+  function deckHTML(v, attr, o, players, cnt) {
+    const auto = !o.wolves, w = cnt.wolf || (players >= 4 ? M().autoWolves(players) : 1), max = Math.max(1, Math.floor((Math.max(players, 4) - 1) / 2));
+    const card = (r, name, sub, body, cls) => '<div class="ms-dc ' + (cls || '') + '"><span class="ms-dc-art"><img src="' + ART + 'role-' + r + '.webp' + AV + '" alt=""></span><b>' + name + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + body + '</div>';
+    const wolves = card('wolf', rname('wolf'), auto ? L('tự động theo số người', 'auto by table size') : L('tự chọn', 'set by hand'),
+      '<span class="ms-dc-n"><button class="mini-btn" ' + attr + '="gopts" data-arg="wolves|' + Math.max(1, w - 1) + '"' + (w > 1 ? '' : ' disabled') + ' aria-label="Fewer wolves">−</button><em>' + w + '</em>' +
+      '<button class="mini-btn" ' + attr + '="gopts" data-arg="wolves|' + Math.min(6, max, w + 1) + '"' + (w < Math.min(6, max) ? '' : ' disabled') + ' aria-label="More wolves">+</button></span>' +
+      (auto ? '' : '<button class="btn sm ghost" ' + attr + '="gopts" data-arg="wolves|0">' + L('Tự động', 'Auto') + '</button>'), 'on wolf');
+    const specials = ['seer', 'guard', 'witch', 'hunter'].map(r => '<button class="ms-dc-b" ' + attr + '="gopts" data-arg="' + r + '|' + (o[r] ? 0 : 1) + '">' +
+      card(r, rname(r), o[r] ? (cnt[r] ? L('trong bộ bài', 'in the deck') : L('bàn nhỏ: bỏ ra', 'table too small: left out')) : L('chạm để thêm', 'tap to add'), '<i class="ms-dc-t">' + (o[r] && cnt[r] ? '✓' : '+') + '</i>', o[r] && cnt[r] ? 'on' : 'off') + '</button>').join('');
+    const villagers = card('villager', rname('villager'), L('phần còn lại', 'the rest'), '<span class="ms-dc-n"><em>' + (cnt.villager || 0) + '</em></span>', 'on');
+    const soon = SOON.map(x => card(x[0], lang() === 'en' ? x[2] : x[1], L('sắp có', 'coming'), '', 'soon')).join('');
+    return '<div class="ms-deck"><h4>' + L('Bộ bài', 'The deck') + '</h4><div class="ms-dgrid">' + wolves + specials + villagers + '</div><details class="ms-soon"><summary>' + L('Vai sắp có', 'Roles coming next') + ' (' + SOON.length + ')</summary><div class="ms-dgrid">' + soon + '</div></details></div>';
   }
   function rules() {
     return '<div class="pk-rules ms-rules"><img class="rules-cover" src="' + ART + 'cover.webp' + AV + '" alt="" onerror="this.remove()">' +
