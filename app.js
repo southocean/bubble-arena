@@ -268,6 +268,10 @@
       thump: () => { tone(110, 0, 0.25, { to: 55, vol: 0.7 }); noise(0, 0.12, { filter: 'lowpass', f: 500, vol: 0.7 }); },
       wild: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.06, 0.35, { type: 'triangle', vol: 0.13 })); noise(0, 0.25, { f: 5000, q: 2, vol: 0.08 }); },
       shout: () => { [392, 494, 587].forEach(f => tone(f, 0, 0.45, { type: 'sawtooth', to: f * 1.12, slide: 0.2, vol: 0.09 })); tone(784, 0.05, 0.4, { type: 'square', vol: 0.05 }); },
+      // Ma Sói: a wolf's howl at nightfall, a rooster at dawn, a gong when the vote opens
+      howl: () => { tone(330, 0, 1.6, { to: 520, slide: 0.5, type: 'sawtooth', vol: 0.06, attack: 0.25, detune: 8 }); tone(520, 1.2, 1.2, { to: 300, slide: 1.1, type: 'sawtooth', vol: 0.05, attack: 0.05 }); tone(660, 0.1, 1.5, { to: 1040, slide: 0.5, vol: 0.04, attack: 0.3 }); noise(0, 1.8, { f: 900, q: 6, vol: 0.04, attack: 0.4 }); },
+      rooster: () => { [[700, 0, 0.12], [900, 0.14, 0.12], [1100, 0.3, 0.5], [800, 0.82, 0.3]].forEach(x => tone(x[0], x[1], x[2], { to: x[0] * 1.25, slide: x[2] * 0.6, type: 'sawtooth', vol: 0.07 })); },
+      gong: () => { tone(110, 0, 2.4, { vol: 0.4 }); tone(220.5, 0, 1.8, { vol: 0.18 }); tone(331, 0, 1.2, { vol: 0.1 }); tone(497, 0, 0.8, { vol: 0.06 }); noise(0, 0.08, { filter: 'lowpass', f: 400, vol: 0.5 }); },
       tick: () => tone(1800, 0, 0.04, { type: 'square', vol: 0.03 }),
       blip: () => tone(1200, 0, 0.08, { type: 'triangle', vol: 0.08 }),
       ghost: () => { tone(440, 0, 1.6, { to: 330, vol: 0.08, attack: 0.4, detune: 12 }); tone(660, 0.2, 1.4, { to: 495, vol: 0.05, attack: 0.4 }); noise(0, 1.4, { f: 900, fTo: 300, q: 6, vol: 0.05, attack: 0.5 }); }
@@ -446,14 +450,15 @@
     tala: { name: 'Tá Lả · Phỏm', icon: '<img class="gico" src="art/poker/ace-h.webp?v=1" alt="">', players: '2–4', desc: 'Ăn, bốc, đánh, hạ phỏm, gửi bài. Ít điểm nhất về nhất, ù là thắng ngay.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
     sam: { name: 'Sâm Lốc', icon: '<img class="gico" src="art/poker/ace-c.webp?v=1" alt="">', players: '2–5', desc: 'Đánh hết 10 lá trước: rác, đôi, sám, sảnh; tứ quý chặt heo. Dám thì báo Sâm.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
     tienlen: { name: 'Tiến Lên', icon: '<img class="gico" src="art/poker/ace-d.webp?v=1" alt="">', players: '2–4', desc: '13 lá, đánh hết trước là thắng: đôi, sám, sảnh, đôi thông; tứ quý chặt heo. Đừng để cóng.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
-    uno: { name: 'Unô', icon: '<span class="gico un-gico" aria-hidden="true"><i></i><i></i><i></i></span>', players: '2–5', desc: 'Match the colour or the number, hit them with +2 and +4, and shout Unô! on your last card before someone catches you.', modes: 'phones · or big screen + phones' }
+    uno: { name: 'Unô', icon: '<span class="gico un-gico" aria-hidden="true"><i></i><i></i><i></i></span>', players: '2–5', desc: 'Match the colour or the number, hit them with +2 and +4, and shout Unô! on your last card before someone catches you.', modes: 'phones · or big screen + phones' },
+    masoi: { name: 'Ma Sói', icon: '<span class="gico" aria-hidden="true">🐺</span>', players: '5–19', desc: 'One narrator, a village of secret roles. The phones deal the roles, read the narrator the script and keep the books; the big screen shows the village and a comic strip every morning.', modes: 'big screen + phones · one narrator' }
   };
   const SOON = [];
   const gameOf = v => (v && GAMES[v.gameId] ? v.gameId : 'phao');
   // the game modules with their own UI (Pháo's lives in this file); data-act prefixes route clicks to them
-  const MODS = () => ({ poker: window.PokerUI, tala: window.TalaUI, sam: window.SamUI, tienlen: window.TienLenUI, uno: window.UnoUI });
+  const MODS = () => ({ poker: window.PokerUI, tala: window.TalaUI, sam: window.SamUI, tienlen: window.TienLenUI, uno: window.UnoUI, masoi: window.MaSoiUI });
   const modOf = v => MODS()[gameOf(v)] || null;
-  const PREFIX = { pk: 'poker', tl: 'tala', sm: 'sam', tn: 'tienlen', un: 'uno' };
+  const PREFIX = { pk: 'poker', tl: 'tala', sm: 'sam', tn: 'tienlen', un: 'uno', ms: 'masoi' };
   const brandHTML = v => { const g = GAMES[gameOf(v)]; return g.icon + ' ' + g.name; };
   // the game switcher in the lobby (any phone in the room, or the TV)
   function gamePickHTML(v, attr) {
@@ -509,7 +514,8 @@
       tala: '<div class="gc-art poker tala"><img src="art/tala/cover.webp?v=1" alt=""></div>',
       sam: '<div class="gc-art poker sam"><img src="art/sam/cover.webp?v=1" alt=""></div>',
       tienlen: '<div class="gc-art poker tienlen"><img src="art/tienlen/cover.webp?v=1" alt=""></div>',
-      uno: '<div class="gc-art poker uno"><img src="art/uno/cover.webp?v=1" alt=""></div>'
+      uno: '<div class="gc-art poker uno"><img src="art/uno/cover.webp?v=1" alt=""></div>',
+      masoi: '<div class="gc-art poker masoi"><img src="art/masoi/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🐺🌕\'}))"></div>'
     };
     const gameCard = k => { const g = GAMES[k]; return '<article class="gcard">' + art[k] + '<div class="gc-body"><h3>' + g.icon + ' ' + g.name + '</h3>' +
       '<p class="gc-meta">' + g.players + ' players · ' + g.modes + '</p><p>' + g.desc + '</p>' +
@@ -1903,7 +1909,7 @@
           stat(t.bestStreak, 'best streak') + stat(A.nights || 0, 'nights') + stat(A.kinds || 0, 'games tried') + '</div>';
         // trophies: three levels each (đồng, bạc, vàng), grouped club first, then one section per game
         const tr = data.trophies || [], LV = ['Đồng', 'Bạc', 'Vàng'], gotN = tr.reduce((n, x) => n + x.level, 0);
-        const SCOPES = [['club', '🫧 Câu lạc bộ'], ['phao', '🧨 Pháo Nổ'], ['tala', '🀄 Tá Lả'], ['sam', '🎴 Sâm Lốc'], ['tienlen', '🂡 Tiến Lên'], ['uno', '🌈 Unô'], ['poker', '🃏 Poker']];
+        const SCOPES = [['club', '🫧 Câu lạc bộ'], ['phao', '🧨 Pháo Nổ'], ['tala', '🀄 Tá Lả'], ['sam', '🎴 Sâm Lốc'], ['tienlen', '🂡 Tiến Lên'], ['uno', '🌈 Unô'], ['masoi', '🐺 Ma Sói'], ['poker', '🃏 Poker']];
         h += '<h2 class="sec">' + icon('medal') + ' Trophies <small>' + gotN + ' / ' + tr.length * 3 + '</small></h2>';
         SCOPES.forEach(([sc, title]) => {
           const list = tr.filter(x => x.scope === sc); if (!list.length) return;
@@ -1916,7 +1922,7 @@
           }).join('') + '</div>';
         });
         h += '<h2 class="sec">🕘 Recent games</h2>' + (data.history.length ? '<ol class="hist">' + data.history.map(g =>
-          '<li>' + ({ phao: '🧨', poker: '🃏', tala: '🀄', sam: '🎴', tienlen: '🂡', uno: '🌈' }[g.game] || '🧨') + ' ' + (g.place === 1 ? '' + icon('trophy') + ' Won' : ordinalOf(g.place) + ' of ' + g.n) + ' <small>' + new Date(g.at).toLocaleDateString() + ' · room ' + esc(g.room) + (g.place !== 1 && g.winner ? ' · ' + esc(g.winner) + ' won' : '') + '</small></li>').join('') + '</ol>'
+          '<li>' + ({ phao: '🧨', poker: '🃏', tala: '🀄', sam: '🎴', tienlen: '🂡', uno: '🌈', masoi: '🐺' }[g.game] || '🧨') + ' ' + (g.place === 1 ? '' + icon('trophy') + ' Won' : ordinalOf(g.place) + ' of ' + g.n) + ' <small>' + new Date(g.at).toLocaleDateString() + ' · room ' + esc(g.room) + (g.place !== 1 && g.winner ? ' · ' + esc(g.winner) + ' won' : '') + '</small></li>').join('') + '</ol>'
           : '<p class="hint">No games yet. Play one with this phone and it shows up here.</p>');
       }
       if (board && board.players.length) {

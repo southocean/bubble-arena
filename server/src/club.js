@@ -49,6 +49,10 @@ export const TRACKS = [
   { id: 'uno-catch', scope: 'uno', icon: '🫵', name: 'Gotcha', what: 'players caught', val: t => g(t, 'uno').caught || 0, lv: [1, 5, 15] },
   { id: 'uno-plus4', scope: 'uno', icon: '💣', name: 'Draw Four', what: 'Wild +4s played', val: t => g(t, 'uno').plus4 || 0, lv: [5, 20, 60] },
 
+  { id: 'masoi-wins', scope: 'masoi', icon: '🐺', name: 'Trưởng Làng', what: 'Ma Sói games won', val: t => g(t, 'masoi').wins, lv: [1, 5, 15] },
+  { id: 'masoi-wolf', scope: 'masoi', icon: '🌕', name: 'Sói Già', what: 'games won as a werewolf', val: t => g(t, 'masoi').wolfWins || 0, lv: [1, 3, 10] },
+  { id: 'masoi-survive', scope: 'masoi', icon: '🛖', name: 'Sống Sót', what: 'games survived to the end', val: t => g(t, 'masoi').survived || 0, lv: [1, 5, 15] },
+
   { id: 'poker-wins', scope: 'poker', icon: '🃏', name: 'Thần Bài', what: 'Poker games won', val: t => g(t, 'poker').wins, lv: [1, 3, 10] },
   { id: 'pots', scope: 'poker', icon: '💰', name: 'Ăn Pot', what: 'pots won', val: t => g(t, 'poker').pots || 0, lv: [10, 50, 150] },
   { id: 'showdowns', scope: 'poker', icon: '🂡', name: 'Lật Bài', what: 'showdowns won', val: t => g(t, 'poker').showdowns || 0, lv: [5, 20, 60] },

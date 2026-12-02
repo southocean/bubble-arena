@@ -8,8 +8,9 @@ import makeTala from '../../games/tala/engine.js';
 import makeSam from '../../games/sam/engine.js';
 import makeTienLen from '../../games/tienlen/engine.js';
 import makeUno from '../../games/uno/engine.js';
+import makeMaSoi from '../../games/masoi/engine.js';
 import makeGames from '../../games/index.js';
-const G = makeGames(E, makePoker(E), makeTala(E), makeSam(E), makeTienLen(E), makeUno(E)); // the room's current game (Pháo Nổ or Poker); the lobby stays E's
+const G = makeGames(E, makePoker(E), makeTala(E), makeSam(E), makeTienLen(E), makeUno(E), makeMaSoi(E)); // the room's current game (Pháo Nổ or Poker); the lobby stays E's
 import { Club } from './club.js';
 export { Club };
 
@@ -87,7 +88,7 @@ export class Room extends DurableObject {
   }
 
   // Tá Lả and Sâm end on a final screen (scores, chart, who pays whom) that stays until people leave it
-  pauses() { const g = G.id(this.S); return g === 'tala' || g === 'sam' || g === 'tienlen' || g === 'uno'; }
+  pauses() { const g = G.id(this.S); return g === 'tala' || g === 'sam' || g === 'tienlen' || g === 'uno' || g === 'masoi'; }
   // From the waiting room a game starts at once; while the room is still on the result screen it starts after a countdown
   startGame(now) {
     const S = this.S;
@@ -152,6 +153,7 @@ export class Room extends DurableObject {
       const on = this.online();
       let acted = false;
       for (const n of G.needed(S)) {
+        if (G.id(S) === 'masoi' && !isBot(S, n)) continue; // Ma Sói: nobody plays for a missing person (the narrator waits); only bot seats move
         const since = S.wait[n] || now;
         if (!S.away[n]) {
           const off = !on.includes(n) && now >= Math.max(since, S.offSince[n] || since) + OFFLINE_AWAY_MS;

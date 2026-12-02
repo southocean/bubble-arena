@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="games/poker/poker.css">
 <link rel="stylesheet" href="games/cards/cards.css">
 <link rel="stylesheet" href="games/uno/uno.css">
+<link rel="stylesheet" href="games/masoi/masoi.css">
 </head>
 <body>
 <div id="app"></div>
@@ -23,6 +24,7 @@
 <script src="games/sam/engine.js"></script>
 <script src="games/tienlen/engine.js"></script>
 <script src="games/uno/engine.js"></script>
+<script src="games/masoi/engine.js"></script>
 <script src="games/index.js"></script>
 <script>
 /* Dev-only: runs the real engine in the page behind a fake WebSocket, so the UI can be put into any state
@@ -204,6 +206,36 @@
     untv: () => { cg('uno', 4); until(() => S.un.pile.length >= 6 && turnOf() !== null, 400); },
     unplay: () => { Math.random = seeded(4); claimAll(); S.gameId = 'uno'; S.unOpts = { hands: 0, turnSec: 20 }; Gm.start(S); }
   });
+  /* ---- Ma Sói: fixed roles, the bots (and a bot narrator) play until the moment we want ---- */
+  const MS_NAMES = ['Nam', 'Mít', 'Erik', 'Linh', 'Huy', 'Thu', 'Út', 'Emma'];
+  function msStart(narr, seed) {
+    Math.random = seeded(seed || 5); claimAll(MS_NAMES); S.gameId = 'masoi'; S.msOpts = { narrator: narr };
+    Gm.start(S);
+    const R = narr === 'Nam' ? { 'Mít': 'wolf', Erik: 'seer', Linh: 'guard', Huy: 'witch', Thu: 'hunter', 'Út': 'wolf', Emma: 'villager' }
+      : { Nam: 'seer', 'Mít': 'wolf', Erik: 'villager', Linh: 'guard', Thu: 'hunter', 'Út': 'wolf', Emma: 'witch', Huy: 'villager' };
+    Object.keys(S.ms.roles).forEach(n => { S.ms.roles[n] = R[n] || 'villager'; });
+  }
+  const msNar = () => S.ms.narrator;
+  const msA = m => Gm.act(S, msNar(), m, Date.now());
+  function msUntil(pred, max) { for (let i = 0; i < (max || 300) && !pred(); i++) { const need = Gm.needed(S); let moved = false; for (const n of need) { const m = Gm.botMove(S, n); if (m && !Gm.act(S, n, m, Date.now())) { moved = true; break; } } if (!moved) break; } }
+  Object.assign(SCENES, {
+    mslobby: () => { claimAll(MS_NAMES); S.gameId = 'masoi'; S.msOpts = { narrator: 'Nam' }; },
+    mscard: () => { msStart('Huy'); },
+    msnarrdeal: () => { msStart('Nam'); ['Mít', 'Erik', 'Linh'].forEach(n => Gm.act(S, n, { type: 'ready' }, Date.now())); },
+    msnarrguard: () => { msStart('Nam'); msUntil(() => S.ms.stage === 'guard'); msA({ type: 'set', key: 'guard', val: 'Erik' }); },
+    msnarrwitch: () => { msStart('Nam'); msUntil(() => S.ms.stage === 'wolves'); msA({ type: 'set', key: 'wolf', val: 'Erik' }); msA({ type: 'next' }); },
+    msnarrseer: () => { msStart('Nam'); msUntil(() => S.ms.stage === 'seer'); S.ms.n.seer = null; msA({ type: 'set', key: 'seer', val: 'Út' }); },
+    msnight: () => { msStart('Huy'); msUntil(() => S.ms.stage === 'wolves'); },
+    msdawn: () => { msStart('Huy', 7); msUntil(() => S.ms.stage === 'wolves'); msA({ type: 'set', key: 'wolf', val: ['Erik', 'Thu', 'Huy', 'Emma'].find(n => n !== S.ms.n.guard) }); msA({ type: 'next' }); msA({ type: 'set', key: 'heal', val: false }); msA({ type: 'set', key: 'poison', val: null }); msUntil(() => S.ms.stage === 'dawn'); },
+    msvote: () => { msStart('Huy'); msUntil(() => S.ms.stage === 'vote'); ['Mít', 'Erik', 'Linh'].forEach(n => { const m = Gm.botMove(S, n); if (m) Gm.act(S, n, m, Date.now()); }); },
+    msnarrvote: () => { msStart('Nam'); msUntil(() => S.ms.stage === 'vote'); ['Mít', 'Erik', 'Linh', 'Thu'].forEach(n => { const m = Gm.botMove(S, n); if (m) Gm.act(S, n, m, Date.now()); }); },
+    msverdict: () => { msStart('Huy', 9); msUntil(() => S.ms.stage === 'verdict' && !!S.ms.verdict.out); },
+    msend: () => { msStart('Huy', 11); msUntil(() => S.phase === 'over', 600); },
+    msplay: () => { msStart('Nam', 13); },
+    msday: () => { msStart('Huy', 7); msUntil(() => S.ms.stage === 'day'); S.ms.talkAt = Date.now() - 80000; S.ms.talkEnd = Date.now() + 100000; },
+    msdusk: () => { msStart('Huy', 7); msUntil(() => S.ms.stage === 'day'); S.ms.talkAt = Date.now() - 165000; S.ms.talkEnd = Date.now() + 15000; },
+    msnarrday: () => { msStart('Nam', 7); msUntil(() => S.ms.stage === 'day'); S.ms.talkAt = Date.now() - 60000; S.ms.talkEnd = Date.now() + 120000; }
+  });
   // Poker rig: 4 players (or 6) — Linh deals, Nam small blind, Mít big blind, Erik first to act (6: Huy first after Erik… see seats)
   const NAMES6 = ['Nam', 'Mít', 'Erik', 'Huy', 'Thu', 'Linh'];
   const HOLES = { Nam: ['As', 'Kd'], 'Mít': ['7c', '7d'], Erik: ['Qc', 'Qd'], Linh: ['Jh', 'Th'], Huy: ['8s', '6s'], Thu: ['Ac', '5c'] };
@@ -287,6 +319,7 @@
 <script src="games/cards/ui.js"></script>
 <script src="games/tienlen/ui.js"></script>
 <script src="games/uno/ui.js"></script>
+<script src="games/masoi/ui.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

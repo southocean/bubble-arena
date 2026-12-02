@@ -186,7 +186,28 @@ const SHOTS = [
   ['u12-final', 'Unô — phone', 'The end: final result', 'Same ending as the other card games, in English.', 'unfinal', P, '&room=DEMO&cid=c0', ['WAIT:2600']],
   ['u13-rules', 'Unô — phone', 'Rules', 'Examples on their own rows, drawn with the same cards as the table.', 'unturn', P, '&room=DEMO&cid=c0', [click(`document.querySelector('[data-act=un-guide]')`)]],
   ['u20-tv', 'Unô — big screen', 'Big screen — mid-hand', '', 'untv', T, '&host&code=DEMO', []],
-  ['u21-tv-result', 'Unô — big screen', 'Big screen — hand over', '', 'unresult', T, '&host&code=DEMO', ['WAIT:1200']]
+  ['u21-tv-result', 'Unô — big screen', 'Big screen — hand over', '', 'unresult', T, '&host&code=DEMO', ['WAIT:1200']],
+  ['m01-lobby', 'Ma Sói — setup', 'Waiting room set to Ma Sói', 'Pick the narrator, the number of wolves (auto by table size), which roles are in, and the house rules; the line at the bottom shows the exact cards for this table.', 'mslobby', P, '&room=DEMO&cid=c0', [`document.querySelector('.ms-opts').scrollIntoView({ block: 'center' })`]],
+  ['m02-card-back', 'Ma Sói — player', 'Your role, face down', 'Tap to look; nobody beside you sees it by accident.', 'mscard', P, '&room=DEMO&cid=c0', []],
+  ['m03-card', 'Ma Sói — player', 'Your role card', 'The role, the team, and exactly what happens with you at night: the seer learns that the narrator nods for a wolf and shakes their head for anyone else.', 'mscard', P, '&room=DEMO&cid=c0', [click(`document.querySelector('[data-act=ms-peek]')`)]],
+  ['m04-narr-deal', 'Ma Sói — narrator', 'Narrator: dealing', 'The narrator sees every role, who has looked at their card, and can reorder the seats to match the real table.', 'msnarrdeal', P, '&room=DEMO&cid=c0', []],
+  ['m05-narr-guard', 'Ma Sói — narrator', 'Narrator: the bodyguard wakes', 'The lines to read, in order; tap who the bodyguard points at. Last night’s pick is greyed out.', 'msnarrguard', P, '&room=DEMO&cid=c0', []],
+  ['m06-narr-witch', 'Ma Sói — narrator', 'Narrator: the witch', 'The script names the wolves’ victim to point at; heal yes/no and the poison pick, with what is left of each potion.', 'msnarrwitch', P, '&room=DEMO&cid=c0', []],
+  ['m07-narr-seer', 'Ma Sói — narrator', 'Narrator: the seer', 'The narrator taps who the seer points at; the screen says which sign to give: nod (a wolf) or shake (not a wolf).', 'msnarrseer', P, '&room=DEMO&cid=c0', []],
+  ['m08-night', 'Ma Sói — player', 'Night on a player’s phone', 'The same dark screen for everyone: nothing glows, nothing gives a role away.', 'msnight', P, '&room=DEMO&cid=c0', []],
+  ['m09-dawn', 'Ma Sói — player', 'Morning: the comic strip', 'Three panels slide in; the last one names who died.', 'msdawn', P, '&room=DEMO&cid=c0', ['WAIT:6500']],
+  ['m09b-day', 'Ma Sói — player', 'Daytime: talk until sunset', 'The day clock is the sun: when it sets, the vote opens by itself.', 'msday', P, '&room=DEMO&cid=c0', []],
+  ['m09c-narr-day', 'Ma Sói — narrator', 'Narrator: the day', 'The sun bar, +1 minute or stop the clock; Next opens the vote early.', 'msnarrday', P, '&room=DEMO&cid=c0', []],
+  ['m10-vote', 'Ma Sói — player', 'Voting on the phone', 'Tap who to vote out (or skip); you can change it until the narrator closes the vote. Votes stay hidden until then.', 'msvote', P, '&room=DEMO&cid=c0', []],
+  ['m11-narr-vote', 'Ma Sói — narrator', 'Narrator: the vote', 'Live tally, who has not voted yet, and a dropdown per player for anyone voting by hand.', 'msnarrvote', P, '&room=DEMO&cid=c0', []],
+  ['m12-end', 'Ma Sói — player', 'The end', 'Who won, every role revealed, and the replay.', 'msend', P, '&room=DEMO&cid=c0', []],
+  ['m13-replay', 'Ma Sói — player', 'Replay', 'The whole game step by step, with what really happened at night.', 'msend', P, '&room=DEMO&cid=c0', [click(`document.querySelector('[data-act=ms-replay]')`), 'WAIT:400', click(`document.querySelector('[data-act=ms-replay-all]')`)]],
+  ['m20-tv-night', 'Ma Sói — big screen', 'Big screen — night', '', 'msnight', T, '&host&code=DEMO', []],
+  ['m21-tv-dawn', 'Ma Sói — big screen', 'Big screen — morning strip', '', 'msdawn', T, '&host&code=DEMO', ['WAIT:6500']],
+  ['m21b-tv-day', 'Ma Sói — big screen', 'Big screen — the sun crosses the sky', 'Daylight is the talk timer: the sun moves across, the village turns golden.', 'msday', T, '&host&code=DEMO', []],
+  ['m21c-tv-dusk', 'Ma Sói — big screen', 'Big screen — dusk', 'Seconds before sunset: dusk falls, then the vote opens.', 'msdusk', T, '&host&code=DEMO', []],
+  ['m22-tv-verdict', 'Ma Sói — big screen', 'Big screen — the vote lines', 'Every voter’s line to who they voted for, after the vote closes.', 'msverdict', T, '&host&code=DEMO', ['WAIT:1500']],
+  ['m23-tv-end', 'Ma Sói — big screen', 'Big screen — the end', '', 'msend', T, '&host&code=DEMO', []]
 ];
 
 const port = 9333;

@@ -1,0 +1,177 @@
+/* Ma Sói — night indigo, moonlight silver, lantern orange. Phones: role card, dark night screen, votes; narrator: script + picks. */
+.ms { --ms-night: #141a3a; --ms-moon: #e8ecff; --ms-lantern: #ffb347; }
+.ms-head { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 14px; margin: 4px 0 10px; background: rgba(255, 248, 231, .06); }
+.ms-head.night { background: linear-gradient(90deg, #1b2350, #11163a); color: var(--ms-moon); }
+.ms-head b { font: 800 1.15em 'Baloo 2', sans-serif; }
+.ms-moon { font-size: 1.3em; }
+.ms-stage { color: var(--muted); font-weight: 700; flex: 1; }
+.ms-head.night .ms-stage { color: #b9c2ff; }
+.ms-lang { all: unset; cursor: pointer; font: 800 .85em 'Baloo 2', sans-serif; border: 1.5px solid rgba(255, 248, 231, .3); border-radius: 99px; padding: 2px 10px; }
+.ms-you { margin: 0 0 8px; color: var(--gold); font-weight: 800; }
+
+/* the narrator's script: big, readable lines to say out loud */
+.ms-script { background: #fff8e7; color: #2b0a0f; border-radius: 16px; padding: 12px 14px; box-shadow: 0 4px 14px rgba(0, 0, 0, .4); }
+.ms-lines { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; font: 700 1.2em/1.35 'Baloo 2', sans-serif; }
+.ms-lines li::marker { color: #b08a4a; font-size: .8em; }
+.ms-who { background: #ffe9a6; border-radius: 6px; padding: 0 .3em; }
+.ms-fake { margin: 0 0 8px; background: #2b2240; color: #e8ecff; border-radius: 10px; padding: 8px 10px; font-weight: 700; font-size: .92em; }
+.ms-err { color: #ff8a8a; font-weight: 700; text-align: center; margin: 8px 0 0; }
+
+/* picking a player */
+.ms-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin: 12px 0 4px; }
+.ms-p { all: unset; cursor: pointer; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-height: 52px; padding: 6px 10px; border-radius: 14px; background: rgba(255, 248, 231, .07); border: 2px solid rgba(255, 248, 231, .14); }
+.ms-p b { font-size: 1.05em; }
+.ms-p.on { border-color: var(--gold); background: rgba(255, 201, 74, .2); box-shadow: 0 0 0 3px rgba(255, 201, 74, .25); }
+.ms-p.off { opacity: .35; cursor: not-allowed; }
+.ms-p.none { justify-content: center; color: var(--muted); font-weight: 800; }
+.ms-rtag { display: inline-block; font-size: .78em; font-weight: 800; border-radius: 99px; padding: 1px 8px; background: rgba(255, 248, 231, .14); white-space: nowrap; }
+.ms-rtag.r-wolf { background: #7a1f2b; color: #ffd6d6; }
+.ms-rtag.r-seer { background: #4b2c7a; } .ms-rtag.r-guard { background: #7a5a12; } .ms-rtag.r-witch { background: #1f5a3a; } .ms-rtag.r-hunter { background: #5a3a1f; }
+.ms-q { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 12px 0 0; font-weight: 700; }
+.ms-sign { margin: 12px 0 0; text-align: center; font: 800 1.35em 'Baloo 2', sans-serif; padding: 12px; border-radius: 14px; }
+.ms-sign.wolf { background: #7a1f2b; color: #fff; } .ms-sign.not { background: #1f5a3a; color: #fff; }
+.ms-talk { text-align: center; font: 800 2em 'Baloo 2', sans-serif; margin: 8px 0; }
+.ms-talk .secs { font-size: 1em; }
+.ms-roster { display: grid; gap: 6px; margin-top: 12px; }
+.ms-r { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 12px; background: rgba(255, 248, 231, .06); }
+.ms-r b { flex: 1; }
+.ms-ok { font-weight: 800; color: #7be495; width: 1.2em; text-align: center; }
+.ms-votes { display: grid; gap: 6px; margin-top: 12px; }
+.ms-vr { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 12px; background: rgba(255, 248, 231, .06); }
+.ms-vr b { flex: 1; } .ms-vr em { font: 800 1.3em 'Baloo 2', sans-serif; font-style: normal; color: var(--gold); min-width: 1.2em; text-align: right; }
+.ms-vr select { background: #2b1418; color: var(--ink); border: 1px solid rgba(255, 248, 231, .25); border-radius: 8px; padding: 4px; font: inherit; }
+.ms-lines-v { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 4px; }
+.ms-lines-v li { display: flex; align-items: center; gap: 6px; } .ms-lines-v i { color: var(--gold); font-style: normal; font-weight: 800; }
+.dim { color: var(--muted); }
+
+/* the role card */
+.ms-card { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; max-width: 380px; margin: 8px auto; padding: 18px 16px; border-radius: 22px; text-align: center;
+  background: linear-gradient(160deg, #222a5c, #11163a); border: 3px solid #c9a227; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); color: var(--ms-moon); }
+.ms-card.back { min-height: 340px; justify-content: center; }
+.ms-card.back b { font: 800 1.4em 'Baloo 2', sans-serif; } .ms-card.back small { color: #b9c2ff; }
+.ms-cb { position: relative; width: 160px; height: 160px; display: grid; place-items: center; }
+.ms-cb img, .ms-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.ms-cb i { font-size: 90px; font-style: normal; }
+.ms-cb img + i, .ms-art img + i { display: none; }
+.ms-art { position: relative; display: inline-grid; place-items: center; width: 64px; height: 64px; }
+.ms-art i { font-style: normal; font-size: 40px; }
+.ms-art.big { width: 170px; height: 170px; } .ms-art.big i { font-size: 96px; }
+.ms-card h2 { margin: 0; font: 800 2em/1 'Baloo 2', sans-serif; color: var(--gold); display: flex; flex-direction: column; }
+.ms-card h2 small { font-size: .45em; color: #b9c2ff; font-weight: 700; margin-top: 4px; }
+.ms-card.t-wolves { border-color: #c1121f; background: linear-gradient(160deg, #4a1220, #1a0a14); }
+.ms-team { margin: 0; font-weight: 800; color: #b9c2ff; } .t-wolves .ms-team { color: #ff9a9a; }
+.ms-mates { margin: 0; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: center; font-weight: 700; }
+.ms-how { text-align: left; background: rgba(0, 0, 0, .25); border-radius: 14px; padding: 8px 12px; width: 100%; box-sizing: border-box; }
+.ms-how h4 { margin: 6px 0 2px; color: var(--gold); font: 800 1em 'Baloo 2', sans-serif; } .ms-how p { margin: 0 0 4px; line-height: 1.4; }
+.ms-hide { color: #b9c2ff; }
+.ms-mr { padding: 0; background: none; border: 0; box-shadow: none; }
+
+/* night, dead, village list */
+.pk-ph.ms.is-night:not(.narr) { background: radial-gradient(ellipse at 50% 20%, #1b2350, #070a1c 75%); }
+.ms-night { text-align: center; padding: 40px 12px; color: #b9c2ff; }
+.ms-night span { font-size: 80px; display: block; } .ms-night b { font: 800 1.8em 'Baloo 2', sans-serif; color: var(--ms-moon); }
+.ms-ghost { text-align: center; padding: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 1.1em; } .ms-ghost b { font: 800 1.4em 'Baloo 2', sans-serif; } .ms-ghost small { color: var(--muted); }
+.ms-vil { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; margin-top: 12px; }
+.ms-v { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: 14px; background: rgba(255, 248, 231, .06); text-align: center; }
+.ms-v.me { box-shadow: inset 0 0 0 2px var(--gold); }
+.ms-v.dead { opacity: .5; filter: grayscale(.8); }
+.ms-rip, .ms-voted { position: absolute; top: 4px; right: 6px; font-style: normal; }
+.ms-voted { color: #7be495; font-weight: 800; }
+.ms-vq { font: 800 1.3em 'Baloo 2', sans-serif; text-align: center; margin: 8px 0 0; }
+.ms-verdict { font: 700 1.15em/1.4 'Baloo 2', sans-serif; text-align: center; margin: 8px 0; }
+
+/* the comic strip: three panels slide in one after the other; the names land on the last one */
+.ms-comic { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 4px 0 8px; }
+.ms-panel { position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden; border: 3px solid #fff8e7; background: linear-gradient(180deg, #1b2350, #3a2d5c); display: grid; place-items: center; animation: msPanel .5s cubic-bezier(.3, 1.4, .5, 1) both; }
+.ms-panel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ms-panel > i { font-style: normal; font-size: 2.2em; } .ms-panel img + i { display: none; }
+.ms-panel:nth-child(3) { background: linear-gradient(180deg, #ffd6a6, #8fb4d9); }
+@keyframes msPanel { from { opacity: 0; transform: translateY(14px) scale(.9) rotate(-2deg); } to { opacity: 1; transform: none; } }
+.ms-banner { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 4px; background: rgba(26, 4, 8, .85); color: #fff; font: 800 1em/1.1 'Baloo 2', sans-serif; text-align: center; animation: msBanner .6s cubic-bezier(.3, 1.6, .5, 1) both; }
+.ms-banner small { display: block; font-size: .7em; color: var(--gold); }
+.ms-banner.calm { background: rgba(31, 90, 58, .85); }
+@keyframes msBanner { from { opacity: 0; transform: translateY(100%); } to { opacity: 1; transform: none; } }
+
+/* the end + replay */
+.ms-end { text-align: center; padding: 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.ms-end h2 { margin: 0; font: 800 2em 'Baloo 2', sans-serif; color: var(--gold); }
+.ms-end.wolves h2 { color: #ff8a8a; }
+.ms-winners { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.ms-wn { display: inline-flex; align-items: center; gap: 4px; background: rgba(255, 248, 231, .08); border-radius: 99px; padding: 3px 10px 3px 3px; font-weight: 700; }
+.ms-replay ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; max-height: 62vh; overflow: auto; }
+.ms-replay li { padding: 6px 10px; border-radius: 10px; background: rgba(255, 248, 231, .06); line-height: 1.4; }
+.ms-replay li.big { background: rgba(255, 201, 74, .18); font: 800 1.1em 'Baloo 2', sans-serif; }
+.ms-replay li.bad { background: rgba(200, 30, 50, .25); }
+.ms-replay li.new { animation: msPanel .5s both; }
+.ms-rp-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.ms-setup { margin: 8px 0 0; font-weight: 700; color: var(--gold); }
+
+/* the big screen: the village round the square */
+.ms-tv { position: relative; height: calc(100vh - 140px); min-height: 520px; border-radius: 24px; overflow: hidden; background: url(../../art/masoi/bg-day.webp?v=1) center / cover, radial-gradient(ellipse at 50% 45%, #6a8f4f, #2d4a2a 75%); }
+.ms-tv.is-night { background: url(../../art/masoi/bg-night.webp?v=1) center / cover, radial-gradient(ellipse at 50% 40%, #232c66, #070a1c 75%); }
+.ms-square { position: absolute; inset: 0; }
+.ms-seat { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; font-size: 1.2vw; color: #fff; text-shadow: 0 2px 4px #000; }
+.ms-seat b { font: 800 1.2em 'Baloo 2', sans-serif; } .ms-seat.dead { opacity: .45; filter: grayscale(.9); }
+.ms-seat .ms-rip, .ms-seat .ms-voted { position: static; font-size: 1.4em; }
+.ms-tvmid { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; color: #fff; text-shadow: 0 2px 8px #000; width: 46%; }
+.ms-big { font-size: 6vw; display: block; } .ms-tvmid h2 { margin: 0; font: 800 3vw 'Baloo 2', sans-serif; } .ms-tvmid p { font: 700 1.6vw/1.3 'Baloo 2', sans-serif; margin: 6px 0 0; }
+.ms-comic.tv { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 58%; gap: 1vw; }
+.ms-comic.tv .ms-banner { font-size: 1.8vw; }
+.ms-vlines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ms-vlines path { fill: none; stroke: #ffc94a; stroke-width: .35; stroke-dasharray: 200; stroke-dashoffset: 200; animation: msLine 1s ease-out forwards; opacity: .9; }
+@keyframes msLine { to { stroke-dashoffset: 0; } }
+.ms-tvend { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(20, 4, 8, .85); border-radius: 24px; padding: 2vw; font-size: 1.3vw; }
+.gc-art.masoi { background: radial-gradient(ellipse at 50% 30%, #2a3370, #0b0f26 75%); }
+
+.ms-who { color: #2b0a0f; }
+.ms-vlines path { stroke-width: .5; opacity: 1; filter: drop-shadow(0 0 .3px #000); }
+.ms-vc { position: absolute; top: -.6em; right: -.9em; z-index: 2; font: 800 1.4em/1.5em 'Baloo 2', sans-serif; font-style: normal; width: 1.5em; text-align: center; border-radius: 50%; background: #c1121f; color: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .5); text-shadow: none; }
+.ms-seat.out .av { box-shadow: 0 0 0 4px #c1121f, 0 0 24px #c1121f; }
+
+/* art */
+.ms-ico { width: 1.6em; height: 1.6em; vertical-align: -.45em; margin-right: .25em; }
+.ms-you { display: flex; align-items: center; gap: 8px; } .ms-you img { width: 44px; height: 44px; border-radius: 12px; }
+.ms-scene { display: block; width: min(60%, 220px); margin: 6px auto 0; border-radius: 16px; }
+.ms-scene.tv { width: 12vw; margin: 0 auto 1vw; }
+.ms-replay li { display: flex; align-items: center; gap: 10px; }
+.ms-art img { border-radius: 14%; }
+
+/* QA pass 1 */
+.ms-replay li .ms-rimg { width: 54px; height: 54px; border-radius: 10px; flex: none; object-fit: cover; }
+.ms-rip { width: 1.7em; height: 1.7em; border-radius: 6px; }
+.ms-v .ms-rip { width: 30px; height: 30px; top: 2px; right: 2px; }
+.ms-tv::before { content: ''; position: absolute; inset: 0; background: rgba(8, 4, 20, .18); transition: background .6s; pointer-events: none; }
+.ms-tv.dim::before { background: rgba(8, 4, 20, .55); }
+.ms-seat .av { width: 4.6vw; height: 4.6vw; box-shadow: 0 0 0 3px #fff8e7, 0 4px 12px rgba(0, 0, 0, .6); }
+.ms-plate { display: flex; flex-direction: column; align-items: center; gap: 2px; background: rgba(20, 6, 14, .82); border-radius: 12px; padding: 2px 12px 4px; box-shadow: 0 2px 8px rgba(0, 0, 0, .5); }
+.ms-plate b { font: 800 1.35vw 'Baloo 2', sans-serif; color: #fff8e7; text-shadow: none; }
+.ms-seat .ms-rip { width: 2.6vw; height: 2.6vw; position: absolute; top: -.6vw; left: -1.2vw; }
+.ms-seat.dead { opacity: .75; } .ms-seat.dead .av { filter: grayscale(1) brightness(.7); }
+.ms-vlines path { stroke-width: .7; stroke: #ffd23f; filter: drop-shadow(0 0 .35px #000) drop-shadow(0 0 .35px #000); }
+.ms-tvend { font-size: 1.8vw; padding: 2.4vw 3vw; min-width: 34vw; }
+.ms-tvend .ms-art.big { width: 14vw; height: 14vw; }
+.ms-tvmid { z-index: 1; } .ms-tvmid p { background: rgba(20, 6, 14, .6); border-radius: 12px; padding: .3em .6em; display: inline-block; }
+.ms-tvmid p:empty { display: none; }
+.ms-square { z-index: 1; }
+
+/* QA pass 2 */
+.ms-scene.tv { width: 8vw; margin: 0 auto .5vw; }
+.ms-tvmid { top: 46%; }
+.ms-tvend { top: 42%; } /* clear of the bottom seat */
+
+/* daylight: the sun crosses the sky (x linear, y up then down) while the village turns golden, then dusky */
+.ms-sunx { position: absolute; left: 4%; top: 6%; width: 92%; height: 30%; pointer-events: none; z-index: 0; animation-name: msSunX; animation-timing-function: linear; animation-fill-mode: both; }
+.ms-suny { position: absolute; left: 0; bottom: 0; font-size: 5vw; filter: drop-shadow(0 0 2vw rgba(255, 210, 63, .9)); animation-name: msSunY; animation-timing-function: linear; animation-fill-mode: both; }
+@keyframes msSunX { from { transform: translateX(0); } to { transform: translateX(calc(92vw * .86)); } }
+@keyframes msSunY { 0% { transform: translateY(0); } 50% { transform: translateY(-160%); } 100% { transform: translateY(40%); opacity: .6; } }
+.ms-dusk { position: absolute; inset: 0; pointer-events: none; z-index: 0; background: linear-gradient(180deg, rgba(255, 120, 40, .55), rgba(90, 30, 110, .65)); opacity: 0; animation-name: msDusk; animation-timing-function: linear; animation-fill-mode: both; }
+.ms-dusk.set { opacity: 1; animation: none; }
+@keyframes msDusk { 0% { opacity: 0; } 55% { opacity: .08; } 85% { opacity: .55; } 100% { opacity: .9; } }
+.ms-sunbar { margin: 10px 0 4px; }
+.ms-tvmid .ms-talk { font-size: 1.6vw; }
+.ms-sunx { z-index: 1; } .ms-suny { font-size: 7vw; }
+/* the arc stays inside the sky band: top goes 85% → 0% (noon) → 95% (sunset) of the band */
+.ms-sunx { top: 2%; height: 26%; }
+.ms-suny { bottom: auto; top: 85%; transform: translateY(-50%); animation-name: msSunArc; }
+@keyframes msSunArc { 0% { top: 85%; opacity: .8; } 50% { top: 0%; opacity: 1; } 100% { top: 95%; opacity: .55; } }
+@keyframes msSunArc { 0% { top: 90%; opacity: .8; } 50% { top: 32%; opacity: 1; } 100% { top: 100%; opacity: .55; } }

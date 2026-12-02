@@ -29,7 +29,12 @@
   }
   const online = r => { const s = new Set(); r.socks.forEach(k => { const n = k.cid && E.nameOf(r.S, k.cid); if (n) s.add(n); }); return Array.from(s); };
   const humans = r => online(r);
-  const botNames = r => r.S.phase === 'play' ? r.S.players.filter(p => p.alive && humans(r).indexOf(p.name) < 0).map(p => p.name) : [];
+  const botNames = r => {
+    if (r.S.phase !== 'play') return [];
+    const b = r.S.players.filter(p => (p.alive || G.id(r.S) === 'masoi') && humans(r).indexOf(p.name) < 0).map(p => p.name);
+    if (G.id(r.S) === 'masoi' && r.S.ms && humans(r).indexOf(r.S.ms.narrator) < 0) b.push(r.S.ms.narrator); // a bot narrator runs the script
+    return b;
+  };
   const nextId = S => { let m = S.nid || 1; [S.deck, S.discard].concat(S.players.map(p => p.hand)).forEach(a => a.forEach(c => { if (c.id >= m) m = c.id + 1; })); S.nid = m + 1; return m; };
   const P = (S, n) => S.players.find(p => p.name === n);
 

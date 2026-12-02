@@ -11,7 +11,7 @@ const PHONE_REC = /swipe|phone/.test(REC);
 const SWIPE = REC === 'swipe';
 const SCENE = { phao: 'tvdemo&host&code=DEMO', swipe: 'zoomfood&room=DEMO&cid=c0', pokertv: 'pkfresh6&host&code=DEMO', pokerphone: 'pkwait&room=DEMO&cid=c0',
   talatv: 'tlplay&host&code=DEMO', talaphone: 'tlplay&room=DEMO&cid=c0', samtv: 'smplay&host&code=DEMO', samphone: 'smplay&room=DEMO&cid=c0',
-  tienlentv: 'tnplay&host&code=DEMO', tienlenphone: 'tnplay&room=DEMO&cid=c0', unotv: 'unplay&host&code=DEMO', unophone: 'unplay&room=DEMO&cid=c0' }[REC];
+  tienlentv: 'tnplay&host&code=DEMO', tienlenphone: 'tnplay&room=DEMO&cid=c0', unotv: 'unplay&host&code=DEMO', unophone: 'unplay&room=DEMO&cid=c0', masoitv: 'msplay&host&code=DEMO', masoiphone: 'msplay&room=DEMO&cid=c0' }[REC];
 const BASE = (process.argv[3] || 'http://localhost:5190') + '/test/shots.html?scene=' + SCENE;
 const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const FFMPEG = process.env.FFMPEG || 'ffmpeg';
@@ -92,6 +92,26 @@ const AUTOPLAY = `(() => { const F = window.__fake, G = window.Games, me = /cid=
   }, ${'${PACE}'}); })()`;
 const PACE = 1300;
 const autoSteps = (ms, reacts) => [[600, 'autoplay', AUTOPLAY.replace('${PACE}', PACE)]].concat(reacts || [], [[ms, 'end', '0']]);
+// Ma Sói: Nam narrates (on the phone recording his moves are taps on the narrator's buttons), the bots play; the morning strip gets time to play out
+const MS_AUTO = `(() => { window.__errs = []; window.addEventListener('error', e => window.__errs.push(e.message + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno)); const F = window.__fake, G = window.Games, me = null; let busy = false, waitTo = 0;
+  const tapq = sel => { const e = document.querySelector(sel); if (e) e.click(); return !!e; };
+  setInterval(() => { try {
+    const S = F.S, t = S.ms; if (busy || !t || S.phase !== 'play' || Date.now() < waitTo) return;
+    const need = G.needed(S); let n = null, m = null;
+    for (const x of need) { const y = G.botMove(S, x); if (y) { n = x; m = y; break; } }
+    if (!m) return;
+    if (n !== t.narrator) { F.act(n, m); return; }
+    if (m.type === 'next') waitTo = Date.now() + ({ dawn: 7000, verdict: 4500, day: 2500, deal: 1500 }[t.stage] || 1800);
+    if (n !== me) { F.act(n, m); return; }
+    busy = true;
+    if (m.type === 'set' && m.key === 'heal') tapq('[data-act=ms-heal][data-v=' + (m.val ? 1 : 0) + ']');
+    else if (m.type === 'set') { if (!tapq('.ms-p[data-k=' + m.key + '][data-v="' + (m.val || '') + '"]')) F.act(n, m); }
+    else if (m.type === 'next') tapq('[data-act=ms-next]');
+    else F.act(n, m);
+    setTimeout(() => { busy = false; }, 900);
+  } catch (e) { window.__msErr = String(e && e.stack || e); } }, 700); })()`;
+globalThis.MS_TV = [[600, 'autoplay', MS_AUTO], [95000, 'end', '0']];
+globalThis.MS_PHONE = [[600, 'autoplay', MS_AUTO], [5000, 'debug', 'JSON.stringify({ errs: window.__errs, err: window.__msErr || null, stage: window.__fake.S.ms && window.__fake.S.ms.stage, ready: window.__fake.S.ms && window.__fake.S.ms.ready.length })'], [90000, 'end', '0']];
 globalThis.TALA_TV = autoSteps(62000, [[9000, 'reaction', R('Mít', 'shock')], [12000, 'reaction', R('Erik', 'laugh')]]);
 globalThis.TALA_PHONE = autoSteps(72000, [[14000, 'reaction', R('Linh', 'fire')]]);
 globalThis.SAM_TV = autoSteps(34000, [[8000, 'reaction', R('Linh', 'cool')], [10000, 'reaction', R('Nam', 'laugh')]]);
@@ -100,7 +120,7 @@ globalThis.TN_TV = autoSteps(100000, [[9000, 'reaction', R('Erik', 'shock')], [1
 globalThis.TN_PHONE = autoSteps(105000, [[12000, 'reaction', R('Mít', 'fire')]]);
 globalThis.UN_TV = autoSteps(60000, [[8000, 'reaction', R('Mít', 'laugh')], [15000, 'reaction', R('Erik', 'shock')]]);
 globalThis.UN_PHONE = autoSteps(65000, [[12000, 'reaction', R('Linh', 'cool')]]);
-const STEPS = { swipe: SWIPE_STEPS, pokertv: POKER_TV, pokerphone: POKER_PHONE, talatv: globalThis.TALA_TV, talaphone: globalThis.TALA_PHONE, samtv: globalThis.SAM_TV, samphone: globalThis.SAM_PHONE, tienlentv: globalThis.TN_TV, tienlenphone: globalThis.TN_PHONE, unotv: globalThis.UN_TV, unophone: globalThis.UN_PHONE }[REC] || [
+const STEPS = { swipe: SWIPE_STEPS, pokertv: POKER_TV, pokerphone: POKER_PHONE, talatv: globalThis.TALA_TV, talaphone: globalThis.TALA_PHONE, samtv: globalThis.SAM_TV, samphone: globalThis.SAM_PHONE, tienlentv: globalThis.TN_TV, tienlenphone: globalThis.TN_PHONE, unotv: globalThis.UN_TV, unophone: globalThis.UN_PHONE, masoitv: globalThis.MS_TV, masoiphone: globalThis.MS_PHONE }[REC] || [
   [1500, 'Nam lifts a Trà Sữa', `${F}.holdT('Nam', 'trasua', 1)`],
   [800, '…and the second one', `${F}.holdT('Nam', 'trasua', 2)`],
   [1100, 'Nam plays the pair at Mít (flies from Nam’s seat)', `${F}.act('Nam', { type: 'play', ids: ${F}.ids('Nam', 'trasua', 2), target: 'Mít' })`],
@@ -150,6 +170,7 @@ for (const [ms, what, expr] of STEPS) {
   const r = await cdp('Runtime.evaluate', { expression: expr });
   const ex = r.result && r.result.exceptionDetails;
   console.log((ex ? 'WARN ' : 'ok ') + what + (ex ? ' ' + (ex.exception && ex.exception.description) : ''));
+  if (what === 'debug') console.log('  →', r.result && r.result.result && r.result.result.value);
 }
 await cdp('Page.stopScreencast');
 ws.close(); edge.kill();
