@@ -731,18 +731,18 @@
 
     function tvLobby(v, joinUrl) {
       const on = v.online || [];
-      return '<main class="tv-lobby">' +
+      return '<main class="tv-lobby"><div class="tvl-left">' +
         '<div class="join"><div id="qr" class="qr"></div><div class="join-txt"><h2>Scan to join</h2>' +
         '<p><b>' + esc(joinUrl.replace(/^https?:\/\//, '')) + '</b></p>' +
-        '<p class="hint">2–8 players</p>' + notifyBtn('data-admin') + (modOf(v) ? '' : '<button class="btn big" data-admin="tutorial">' + icon('tutorial') + ' Tutorial</button>') + '</div></div>' +
+        '<p class="hint">' + (GAMES[gameOf(v)] ? GAMES[gameOf(v)].players : '2–8') + ' players</p><div class="join-btns">' + notifyBtn('data-admin') + (modOf(v) ? '' : '<button class="btn sm" data-admin="tutorial">' + icon('tutorial') + ' Tutorial</button>') + '</div></div></div>' +
         '<div class="names">' + v.claims.map(n => {
           const live = on.indexOf(n) >= 0;
           return '<div class="name-tile taken">' + av(n, 'xl') + '<b>' + esc(n) + '</b><span>' + (n === v.host ? '' + icon('crown') + ' host · ' : '') + (live ? '✅ ready' : '📵 offline') + '</span>' +
             '<button class="mini" data-admin="free" data-arg="' + esc(n) + '" title="Free this seat" aria-label="Free this seat">' + XSVG + '</button></div>';
-        }).join('') + (v.claims.length < 8 ? '<div class="name-tile"><span class="av xl join-ico">' + icon('join') + '</span><b>Join</b><span>on your phone</span></div>' : '') + '</div>' +
-        '<div class="lobby-info"><h2>Game</h2>' + gamePickHTML(v, 'data-admin') + (modOf(v) ? '<h2>Table settings</h2>' + modOf(v).lobbyOptsHTML(v, 'data-admin') + seatsHTML(v, 'data-admin') + '<h2>How to play</h2>' + modOf(v).rulesHTML() + '</div></main>' :
+        }).join('') + (v.claims.length < 8 ? '<div class="name-tile"><span class="av xl join-ico">' + icon('join') + '</span><b>Join</b><span>on your phone</span></div>' : '') + '</div></div>' +
+        '<div class="tvl-right"><h2>Game</h2>' + gamePickHTML(v, 'data-admin') + '<div class="lobby-info">' + (modOf(v) ? '<h2>Table settings</h2>' + modOf(v).lobbyOptsHTML(v, 'data-admin') + seatsHTML(v, 'data-admin') + '<h2>How to play</h2>' + modOf(v).rulesHTML() + '</div></div></main>' :
         packsHTML(v, 'data-admin') + seatsHTML(v, 'data-admin') + '<h2>How to play</h2>' + rulesHTML() +
-        (packList(v.packs).length ? '<h2>🆕 Pack cards in this game</h2><div class="ref-grid exp">' + C.reference(packList(v.packs)) + '</div>' : '') + '</div></main>');
+        (packList(v.packs).length ? '<h2>🆕 Pack cards in this game</h2><div class="ref-grid exp">' + C.reference(packList(v.packs)) + '</div>' : '') + '</div></div></main>');
     }
 
     function tvGame(v) {

@@ -1413,3 +1413,31 @@ h4 small { color: var(--muted); font-weight: 600; font-size: .75em; margin-left:
 .actionbar .detail > span { flex: 1; min-width: 0; }
 .detail-clear { all: unset; cursor: pointer; flex: none; font-weight: 800; font-size: .95em; color: #2b0a0f; background: rgba(43, 10, 15, .1); border: 1.5px solid rgba(43, 10, 15, .3); border-radius: 99px; padding: 4px 12px; }
 .detail-clear:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* ---------- big screen waiting room: everything fits one TV screen ----------
+   left: join (QR) + players; right: the game (4 × 2 tiles) + its settings and rules in their own scrolling panel;
+   the control bar sits below in the normal flow (never on top of anything), Start game is the main button. */
+.tv-lobby { display: grid; grid-template-columns: minmax(0, 38fr) minmax(0, 62fr); grid-template-rows: minmax(0, 1fr); gap: 2vw; align-items: stretch; min-height: 0; overflow: hidden; }
+.tvl-left, .tvl-right { display: flex; flex-direction: column; gap: 1.2vh; min-height: 0; }
+.tvl-left .join { padding: 1em; gap: 1.2em; }
+.tvl-left .qr img, .tvl-left .qr canvas { width: min(11vw, 22vh) !important; height: auto !important; }
+.join-txt h2 { font-size: 1.9em; margin: 0; }
+.join-txt p { word-break: break-all; }
+.join-btns { display: flex; flex-wrap: wrap; gap: .5em; margin-top: .4em; }
+.join-btns .btn { margin: 0; }
+.tvl-left .names { grid-template-columns: repeat(auto-fill, minmax(10.5em, 1fr)); overflow: auto; min-height: 0; align-content: start; }
+.tvl-left .name-tile { padding: .7em .5em; }
+.tvl-left .name-tile b { font-size: 1.3em; }
+.tvl-right > h2 { margin: 0; color: var(--gold); text-align: left; }
+.tv .tvl-right .game-pick { grid-template-columns: repeat(4, 1fr); max-width: none; margin: 0; gap: .6em; }
+.tvl-right .gp-tile { padding: .55em .3em; font-size: .95em; }
+.tvl-right .lobby-info { flex: 1; min-height: 0; overflow-y: auto; text-align: left; background: rgba(0, 0, 0, .18); border: 1px solid var(--line); border-radius: 18px; padding: .2em 1em 1em; scrollbar-width: thin; }
+.tvl-right .lobby-info h2 { font-size: 1.25em; margin: .8em 0 .4em; color: var(--gold); }
+.tv-wrap.phase-lobby .tv-controls { position: static; transform: none; opacity: 1; flex-wrap: wrap; align-items: center; }
+.tv-wrap.phase-lobby .tv-controls .btn { font-size: .9em; }
+.tv-wrap.phase-lobby .tv-controls [data-admin="start"] { font-size: 1.3em; padding: .45em 1.6em; }
+.tv-wrap.phase-lobby .tv-controls .btn:not([data-admin="start"]) { background: transparent; color: var(--muted); border: 1.5px solid var(--line); box-shadow: none; }
+.tvl-left .names { grid-template-columns: repeat(auto-fill, minmax(8em, 1fr)); gap: .6em; }
+.tvl-left .name-tile .av.xl { width: 3.6em; height: 3.6em; font-size: 1em; }
+.tvl-left .name-tile span { font-size: .85em; }
+.tvl-right .lobby-info .pk-rules, .tvl-right .lobby-info ol, .tvl-right .lobby-info ul { text-align: left; }

@@ -317,7 +317,7 @@ body.pk-on .pk-feed { margin-right: 54px; }
 .pr-cost { display: flex; flex-direction: column; line-height: 1.2; } .pr-cost b { color: var(--ink); } .pr-cost small { color: var(--muted); }
 .pk-side { font-size: 1.15vw; } .pk-side h3 { font-size: 1.3vw; } .pk-log { gap: .5vw; }
 .pk-tv { grid-template-columns: 1fr minmax(220px, 17vw); }
-.tv-wrap.mod-game .tv-controls { position: fixed; right: 1vw; bottom: 1vh; z-index: 20; opacity: .55; transform-origin: right bottom; transform: scale(.8); transition: opacity .2s; }
+.tv-wrap.mod-game:not(.phase-lobby) .tv-controls { position: fixed; right: 1vw; bottom: 1vh; z-index: 20; opacity: .55; transform-origin: right bottom; transform: scale(.8); transition: opacity .2s; }
 .tv-wrap.mod-game .tv-controls:hover { opacity: 1; }
 .pk-over h2 span { font-size: 1.1em; }
 
