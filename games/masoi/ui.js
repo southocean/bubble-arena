@@ -379,7 +379,7 @@
     if (NIGHT_T[st] != null) return NIGHT_T[st];
     if (isNight(st)) return .0;
     if (st === 'dawn') return .25;
-    if (st === 'day') { if (v.talkTotal && v.talkMs != null) { const el = v.talkTotal - v.talkMs + (Date.now() - (v.receivedAt || Date.now())); return .3 + .42 * Math.min(1, Math.max(0, el / v.talkTotal)); } return .42; }
+    if (st === 'day') { if (v.talkTotal && v.talkMs != null) { const el = v.talkTotal - v.talkMs + (Date.now() - (v.receivedAt || Date.now())); return .3 + .42 * Math.min(1, Math.max(0, el / v.talkTotal)); } return .5; }
     if (st === 'vote') return .76;
     if (st === 'verdict') return .79;
     if (st === 'hunter') return v.hunterThen === 'day' ? .27 : .79;
@@ -407,7 +407,7 @@
     const dt = SKY.last ? Math.min(.1, (t - SKY.last) / 1000) : 0; SKY.last = t;
     const goal = skyTarget(SKY.v), fwd = ((goal - SKY.p) % 1 + 1) % 1;
     if (fwd > .7) SKY.p = ((SKY.p - Math.min(1 - fwd, dt * .12)) % 1 + 1) % 1; // a small step back (undo): go back
-    else SKY.p = (SKY.p + Math.min(fwd, dt * (fwd > .2 ? .09 : .045))) % 1;   // otherwise walk forward, faster over long gaps
+    else SKY.p = (SKY.p + Math.min(fwd, dt * (fwd > .2 ? .16 : .08))) % 1;   // otherwise walk forward, faster over long gaps
     skyPaint();
     SKY.raf = requestAnimationFrame(skyLoop);
   }
