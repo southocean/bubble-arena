@@ -40,3 +40,23 @@ Engine notes for later roles: night steps are a list (NIGHT + STEP_ROLE), picks 
 - **Vote ribbons:** tapered gold ribbons with a dark edge, bent apart when two people vote for each other, the head stops clear of the avatar, a painted ballot flies along each one, the count pops on the seat.
 - **Replay run by the narrator:** open / back / next / auto (3.5 s a step) / close; every phone and the big screen follow the same step, so the narrator can stop and tell the story. A player can still browse the whole game alone.
 - **The deck builder:** wolves −/+ (Auto by table size, up to 6), specials as cards you tap in or out, villagers fill the rest, the 12 roles to come shown greyed with their art.
+
+## Round 3 (2026-12-02, Nam's big QA)
+- **The morning comic** (engine `story()`): the real outcome sets the arc — peaceful (0 deaths), bloody (1), massacre (2+) — told honestly or *masked* (a twist that seems to foil the wolves, or a "false alarm" after the chaos), so nobody can tell the ending from the first panels. 4–5 panels: opener → prowl → twist / chaos (a black panel full of action bubbles) → the reveal → sometimes more deaths or the aftermath. Every death is named on the last or second-to-last panel; it never says who did it (poison, wolves and the hunter look the same). 13 shapes; tested over 3000 stories.
+- Big screen: full-screen comic page with slanted panels, captions, starburst sound bubbles, name banners. Phones: the same panels as a strip. The engine holds the narrator (and the bot narrator) on dawn until the strip has played; the narrator's script hides "X died" until then.
+- **Vote: quá bán** is the default (more than half of everyone alive; a lobby option switches back to "most votes"). "X has 2 votes, needs 4: nobody is out." The splash uses the village's own picture, not the poker one.
+- **Narrator**: the role being called glows on the narrator's phone ("📣 Đang gọi: Huy"), without limiting the pick (the guard may protect himself if the rule allows). The witch is two explicit questions, both must be answered ("Không dùng" for the poison); the replay shows her no's.
+- **Nghi ngờ pins**: by day any living player taps someone to pin a suspicion; counts + who show on every phone and the big screen; the dead lose theirs.
+- **The turning day**: one clock on the big screen (stage → time of day); the four village pictures cross-fade as it walks, and with the empty-sky backgrounds (bg2-*) the sun and moon ride an arc and set behind the hills.
+- Vote arrows are one shape (shaft flaring into the head), revealed along the line.
+- Art round 3: `art/masoi/PROMPTS.md`, cut with `art/masoi/cut_round3.py` (2×2 landscape sheets → strip/*.webp 768×512).
+
+### Ideas for a richer player view (not built yet)
+1. **Private notebook**: mark each player wolf / safe / ? only you see; the seer's results fill in by themselves.
+2. **Role claims**: "I claim Tiên tri" — public, shown on the seat; liars get caught at the end screen.
+3. **Vote history**: who voted whom each day, as a small matrix — the best clue in the game.
+4. **"Đang nói"**: the narrator taps who has the floor; their seat glows on the big screen with a talk timer.
+5. **Last words**: whoever dies gets 20 seconds and one line shown on the big screen.
+6. **Night roles on their own phones**: wolves pick together on their phones (silent), the seer sees her answer privately, the witch sees her potions — the narrator just confirms.
+7. **Reactions to the comic** (😱 😂 🕯️) floating on the big screen.
+8. **Ghost view**: the dead see all roles and a ghost chat that the living never see.

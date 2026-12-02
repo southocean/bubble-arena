@@ -11,7 +11,7 @@ const PHONE_REC = /swipe|phone/.test(REC);
 const SWIPE = REC === 'swipe';
 const SCENE = { phao: 'tvdemo&host&code=DEMO', swipe: 'zoomfood&room=DEMO&cid=c0', pokertv: 'pkfresh6&host&code=DEMO', pokerphone: 'pkwait&room=DEMO&cid=c0',
   talatv: 'tlplay&host&code=DEMO', talaphone: 'tlplay&room=DEMO&cid=c0', samtv: 'smplay&host&code=DEMO', samphone: 'smplay&room=DEMO&cid=c0',
-  tienlentv: 'tnplay&host&code=DEMO', tienlenphone: 'tnplay&room=DEMO&cid=c0', unotv: 'unplay&host&code=DEMO', unophone: 'unplay&room=DEMO&cid=c0', masoitv: 'msplay&host&code=DEMO', masoiphone: 'msplay&room=DEMO&cid=c0' }[REC];
+  tienlentv: 'tnplay&host&code=DEMO', tienlenphone: 'tnplay&room=DEMO&cid=c0', unotv: 'unplay&host&code=DEMO', unophone: 'unplay&room=DEMO&cid=c0', masoitv: 'msfastseer&host&code=DEMO', masoiphone: 'msplay&room=DEMO&cid=c0', masoiphonewolf: 'msfastwolf&room=DEMO&cid=c0', masoiphonevill: 'msfastvill&room=DEMO&cid=c0', masoiphoneseer: 'msfastseer&room=DEMO&cid=c0' }[REC];
 const BASE = (process.argv[3] || 'http://localhost:5190') + '/test/shots.html?scene=' + SCENE;
 const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const FFMPEG = process.env.FFMPEG || 'ffmpeg';
@@ -93,15 +93,17 @@ const AUTOPLAY = `(() => { const F = window.__fake, G = window.Games, me = /cid=
 const PACE = 1300;
 const autoSteps = (ms, reacts) => [[600, 'autoplay', AUTOPLAY.replace('${PACE}', PACE)]].concat(reacts || [], [[ms, 'end', '0']]);
 // Ma Sói: Nam narrates (on the phone recording his moves are taps on the narrator's buttons), the bots play; the morning strip gets time to play out
-const MS_AUTO = `(() => { window.__errs = []; window.addEventListener('error', e => window.__errs.push(e.message + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno)); const F = window.__fake, G = window.Games, me = null; let busy = false, waitTo = 0;
+const MS_AUTO = `(() => { window.__errs = []; window.addEventListener('error', e => window.__errs.push(e.message + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno)); const F = window.__fake, G = window.Games, me = null; let busy = false, waitTo = 0, pinDay = -1;
   const tapq = sel => { const e = document.querySelector(sel); if (e) e.click(); return !!e; };
   setInterval(() => { try {
     const S = F.S, t = S.ms; if (busy || !t || S.phase !== 'play' || Date.now() < waitTo) return;
     const need = G.needed(S); let n = null, m = null;
     for (const x of need) { const y = G.botMove(S, x); if (y) { n = x; m = y; break; } }
+    if (t.stage === 'day' && pinDay !== t.day) { pinDay = t.day; const al = S.players.filter(p => p.alive && p.name !== t.narrator).map(p => p.name); // the bots pin suspicions
+      al.forEach((a, i) => { if (i % 2 === 0 || Math.random() < .3) { const b = al[(i + 1 + Math.floor(Math.random() * (al.length - 1))) % al.length]; if (b !== a && a !== 'Nam') setTimeout(() => F.act(a, { type: 'sus', target: b }), 400 + i * 500); } }); waitTo = Date.now() + 4500; return; }
     if (!m) return;
     if (n !== t.narrator) { F.act(n, m); return; }
-    if (m.type === 'next') waitTo = Date.now() + ({ dawn: 7000, verdict: 4500, day: 2500, deal: 1500 }[t.stage] || 1800);
+    if (m.type === 'next') waitTo = Date.now() + ({ dawn: 1200, verdict: 4500, day: 1500, deal: 1500, vote: 1500 }[t.stage] || 1800);
     if (n !== me) { F.act(n, m); return; }
     busy = true;
     if (m.type === 'set' && m.key === 'heal') tapq('[data-act=ms-heal][data-v=' + (m.val ? 1 : 0) + ']');
@@ -110,7 +112,9 @@ const MS_AUTO = `(() => { window.__errs = []; window.addEventListener('error', e
     else F.act(n, m);
     setTimeout(() => { busy = false; }, 900);
   } catch (e) { window.__msErr = String(e && e.stack || e); } }, 700); })()`;
-globalThis.MS_TV = [[600, 'autoplay', MS_AUTO], [95000, 'end', '0']];
+const MS_OVER = 'window.__fake.S.phase === "over"';
+globalThis.MS_TV = [[600, 'autoplay', MS_AUTO], [240000, 'until', MS_OVER], [9000, 'end', '0']];
+globalThis.MS_FAST = [[600, 'autoplay', MS_AUTO], [240000, 'until', MS_OVER], [8000, 'end', '0']];
 globalThis.MS_PHONE = [[600, 'autoplay', MS_AUTO], [5000, 'debug', 'JSON.stringify({ errs: window.__errs, err: window.__msErr || null, stage: window.__fake.S.ms && window.__fake.S.ms.stage, ready: window.__fake.S.ms && window.__fake.S.ms.ready.length })'], [90000, 'end', '0']];
 globalThis.TALA_TV = autoSteps(62000, [[9000, 'reaction', R('Mít', 'shock')], [12000, 'reaction', R('Erik', 'laugh')]]);
 globalThis.TALA_PHONE = autoSteps(72000, [[14000, 'reaction', R('Linh', 'fire')]]);
@@ -120,7 +124,7 @@ globalThis.TN_TV = autoSteps(100000, [[9000, 'reaction', R('Erik', 'shock')], [1
 globalThis.TN_PHONE = autoSteps(105000, [[12000, 'reaction', R('Mít', 'fire')]]);
 globalThis.UN_TV = autoSteps(60000, [[8000, 'reaction', R('Mít', 'laugh')], [15000, 'reaction', R('Erik', 'shock')]]);
 globalThis.UN_PHONE = autoSteps(65000, [[12000, 'reaction', R('Linh', 'cool')]]);
-const STEPS = { swipe: SWIPE_STEPS, pokertv: POKER_TV, pokerphone: POKER_PHONE, talatv: globalThis.TALA_TV, talaphone: globalThis.TALA_PHONE, samtv: globalThis.SAM_TV, samphone: globalThis.SAM_PHONE, tienlentv: globalThis.TN_TV, tienlenphone: globalThis.TN_PHONE, unotv: globalThis.UN_TV, unophone: globalThis.UN_PHONE, masoitv: globalThis.MS_TV, masoiphone: globalThis.MS_PHONE }[REC] || [
+const STEPS = { swipe: SWIPE_STEPS, pokertv: POKER_TV, pokerphone: POKER_PHONE, talatv: globalThis.TALA_TV, talaphone: globalThis.TALA_PHONE, samtv: globalThis.SAM_TV, samphone: globalThis.SAM_PHONE, tienlentv: globalThis.TN_TV, tienlenphone: globalThis.TN_PHONE, unotv: globalThis.UN_TV, unophone: globalThis.UN_PHONE, masoitv: globalThis.MS_TV, masoiphone: globalThis.MS_PHONE, masoiphonewolf: globalThis.MS_FAST, masoiphonevill: globalThis.MS_FAST, masoiphoneseer: globalThis.MS_FAST }[REC] || [
   [1500, 'Nam lifts a Trà Sữa', `${F}.holdT('Nam', 'trasua', 1)`],
   [800, '…and the second one', `${F}.holdT('Nam', 'trasua', 2)`],
   [1100, 'Nam plays the pair at Mít (flies from Nam’s seat)', `${F}.act('Nam', { type: 'play', ids: ${F}.ids('Nam', 'trasua', 2), target: 'Mít' })`],
@@ -166,6 +170,11 @@ await wait(1800);
 await cdp('Runtime.evaluate', { expression: `setInterval(() => { if ((window.Games || window.Engine).tick(${F}.S, Date.now())) ${F}.broadcast(); }, 200); localStorage.setItem('phao-sound', 'false'); document.getElementById('toasts').innerHTML = ''` });
 await cdp('Page.startScreencast', { format: 'jpeg', quality: 88, maxWidth: W * (PHONE_REC ? 2 : 1), maxHeight: H * (PHONE_REC ? 2 : 1), everyNthFrame: 1 });
 for (const [ms, what, expr] of STEPS) {
+  if (what === 'until') { // poll until the expression is true (or ms runs out)
+    const t0 = Date.now(); let ok = false;
+    while (!ok && Date.now() - t0 < ms) { await wait(1000); const r = await cdp('Runtime.evaluate', { expression: expr }); ok = !!(r.result && r.result.result && r.result.result.value); }
+    console.log((ok ? 'ok ' : 'WARN timeout ') + 'until ' + expr + ' after ' + Math.round((Date.now() - t0) / 1000) + 's'); continue;
+  }
   await wait(ms);
   const r = await cdp('Runtime.evaluate', { expression: expr });
   const ex = r.result && r.result.exceptionDetails;

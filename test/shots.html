@@ -209,7 +209,7 @@
   /* ---- Ma Sói: fixed roles, the bots (and a bot narrator) play until the moment we want ---- */
   const MS_NAMES = ['Nam', 'Mít', 'Erik', 'Linh', 'Huy', 'Thu', 'Út', 'Emma'];
   function msStart(narr, seed) {
-    Math.random = seeded(seed || 5); claimAll(MS_NAMES); S.gameId = 'masoi'; S.msOpts = { narrator: narr };
+    Math.random = seeded(seed || 5); claimAll(MS_NAMES); S.gameId = 'masoi'; S.msOpts = { narrator: narr, stripWait: 0 };
     Gm.start(S);
     const R = narr === 'Nam' ? { 'Mít': 'wolf', Erik: 'seer', Linh: 'guard', Huy: 'witch', Thu: 'hunter', 'Út': 'wolf', Emma: 'villager' }
       : { Nam: 'seer', 'Mít': 'wolf', Erik: 'villager', Linh: 'guard', Thu: 'hunter', 'Út': 'wolf', Emma: 'witch', Huy: 'villager' };
@@ -227,6 +227,18 @@
     msnarrseer: () => { msStart('Nam'); msUntil(() => S.ms.stage === 'seer'); S.ms.n.seer = null; msA({ type: 'set', key: 'seer', val: 'Út' }); },
     msnight: () => { msStart('Huy'); msUntil(() => S.ms.stage === 'wolves'); },
     msdawn: () => { msStart('Huy', 7); msUntil(() => S.ms.stage === 'wolves'); msA({ type: 'set', key: 'wolf', val: ['Erik', 'Thu', 'Huy', 'Emma'].find(n => n !== S.ms.n.guard) }); msA({ type: 'next' }); msA({ type: 'set', key: 'heal', val: false }); msA({ type: 'set', key: 'poison', val: null }); msUntil(() => S.ms.stage === 'dawn'); },
+    // the strip, already played to the end (the real one animates over ~16 s); names: who died
+    msdawnN: (names, seed) => { msStart('Huy', 7); msUntil(() => S.ms.stage === 'wolves'); msA({ type: 'set', key: 'wolf', val: ['Erik', 'Thu', 'Huy', 'Emma'].find(n => n !== S.ms.n.guard) }); msA({ type: 'next' }); msA({ type: 'set', key: 'heal', val: false }); msA({ type: 'set', key: 'poison', val: null }); msUntil(() => S.ms.stage === 'dawn');
+      Math.random = seeded(seed || 3); S.ms.deaths = names; S.ms.strip = MaSoi.story(names); S.ms.stripAt = Date.now() - 60000; S.ms.stripEnd = S.ms.stripAt + S.ms.strip.ms; },
+    msdawn1: () => SCENES.msdawnN(['Linh'], 4), msdawn2: () => SCENES.msdawnN(['Linh', 'Erik'], 5), msdawn0: () => SCENES.msdawnN([], 6), msdawn1b: () => SCENES.msdawnN(['Thu'], 11),
+    msnarrdawn: () => { msStart('Nam', 7); msUntil(() => S.ms.stage === 'dawn'); S.ms.stripAt = Date.now() - 6000; S.ms.stripEnd = S.ms.stripAt + S.ms.strip.ms; },
+    msnarrwitch2: () => { msStart('Nam'); msUntil(() => S.ms.stage === 'wolves'); msA({ type: 'set', key: 'wolf', val: 'Erik' }); msA({ type: 'next' }); msA({ type: 'set', key: 'heal', val: false }); },
+    mspins: () => { msStart('Huy', 7); msUntil(() => S.ms.stage === 'day'); S.ms.talkAt = Date.now() - 60000; S.ms.talkEnd = Date.now() + 120000; const al = S.players.filter(p => p.name !== S.ms.narrator).filter(p => p.alive).map(p => p.name); [[0, 1], [2, 1], [3, 1], [1, 0], [4, 2]].forEach(([a, b]) => { if (al[a] && al[b]) Gm.act(S, al[a], { type: 'sus', target: al[b] }, Date.now()); }); },
+    // a quick 6-person game for the recordings: Huy narrates, Nam (c0) holds the role asked for, one wolf
+    msfast: (role, seed) => { Math.random = seeded(seed || 21); const N = ['Nam', 'Mít', 'Erik', 'Linh', 'Huy', 'Thu']; claimAll(N); S.gameId = 'masoi'; S.msOpts = { narrator: 'Huy', talk: 0, vote: 'half', reveal: 1 }; Gm.start(S);
+      const rest = ['wolf', 'seer', 'guard', 'witch', 'villager'].filter(r => r !== role); const R = { Nam: role }; ['Mít', 'Erik', 'Linh', 'Thu'].forEach((n, i) => { R[n] = rest[i]; });
+      Object.keys(S.ms.roles).forEach(n => { S.ms.roles[n] = R[n] || 'villager'; }); },
+    msfastwolf: () => SCENES.msfast('wolf', 21), msfastvill: () => SCENES.msfast('villager', 22), msfastseer: () => SCENES.msfast('seer', 23),
     msvote: () => { msStart('Huy'); msUntil(() => S.ms.stage === 'vote'); ['Mít', 'Erik', 'Linh'].forEach(n => { const m = Gm.botMove(S, n); if (m) Gm.act(S, n, m, Date.now()); }); },
     msnarrvote: () => { msStart('Nam'); msUntil(() => S.ms.stage === 'vote'); ['Mít', 'Erik', 'Linh', 'Thu'].forEach(n => { const m = Gm.botMove(S, n); if (m) Gm.act(S, n, m, Date.now()); }); },
     msverdict: () => { msStart('Huy', 9); msUntil(() => S.ms.stage === 'verdict' && !!S.ms.verdict.out); },

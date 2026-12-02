@@ -202,11 +202,10 @@
 
 /* vote ribbons (replace the thin lines) */
 .ms-vlines path { filter: none; }
-.ms-vote path { fill: none; stroke-linecap: round; stroke-dasharray: 260; stroke-dashoffset: 260; animation: msLine .8s cubic-bezier(.4, 0, .2, 1) forwards; animation-delay: var(--d); }
-.ms-vote .edge { stroke: rgba(30, 8, 16, .75); stroke-width: 1.9; }
-.ms-vote .rib { stroke: #ffd23f; stroke-width: 1.05; }
-.ms-vote .head { fill: #ffd23f; stroke: rgba(30, 8, 16, .75); stroke-width: .35; stroke-dasharray: none; stroke-dashoffset: 0; opacity: 0; animation: msHead .3s ease-out forwards; animation-delay: calc(var(--d) + .75s); }
-@keyframes msHead { from { opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(.4); } to { opacity: 1; transform-box: fill-box; transform-origin: center; transform: none; } }
+/* each vote: one arrow shape (tapered shaft flaring into the head), revealed along its line by a growing mask */
+.ms-vote .arrow { fill: #ffd23f; stroke: rgba(30, 8, 16, .8); stroke-width: .4; stroke-linejoin: round; paint-order: stroke; }
+.ms-vote .grow { fill: none; stroke: #fff; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; animation: msGrow .85s cubic-bezier(.4, 0, .2, 1) forwards; animation-delay: var(--d); }
+@keyframes msGrow { to { stroke-dashoffset: 0; } }
 .ms-vote .ballot rect { fill: #fff8e7; stroke: #2b0a0f; stroke-width: .25; } .ms-vote .ballot circle { fill: #c1121f; }
 .ms-vote .ballot { opacity: 0; animation: msBallot .95s linear forwards; animation-delay: var(--d); }
 @keyframes msBallot { 0% { opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
@@ -224,3 +223,79 @@
 .ms-dusk { background: url(../../art/masoi/bg-dusk.webp?v=1) center / cover; }
 @keyframes msDusk { 0% { opacity: 0; } 50% { opacity: .05; } 85% { opacity: .7; } 100% { opacity: 1; } }
 .ms-vote .ballot image { mix-blend-mode: screen; }
+
+/* ===== round 3: the morning comic ===== */
+.mc-page.tv { position: fixed; inset: 0; z-index: 40; background: #fbf7ec; padding: 1.4vh 1.2vw 52px; box-sizing: border-box; }
+.mc-sheet { position: relative; width: 100%; height: 100%; }
+.mc-p { position: absolute; animation: mcIn .55s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: var(--d); }
+.mc-in { position: absolute; inset: 0; overflow: hidden; background: #1b2350; isolation: isolate; }
+.mc-in > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
+.b-chaos .mc-in { background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 255, 255, .13) 0 1.2deg, transparent 1.2deg 9deg), radial-gradient(circle at 50% 50%, #2a2030, #000 70%); }
+.mc-frames { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.mc-frames polygon { fill: none; stroke: #111; stroke-width: 5px; vector-effect: non-scaling-stroke; stroke-linejoin: round; opacity: 0; animation: mcFade .3s ease-out forwards; animation-delay: var(--d); }
+.mc-cap { position: absolute; left: calc(var(--cl, 0%) + 2.5%); top: 4%; max-width: 62%; z-index: 2; background: #fff6c9; color: #1a1208; border: 3px solid #111; box-shadow: 4px 4px 0 #111; padding: .25em .6em; font: 800 1.45vw/1.2 'Baloo 2', sans-serif; animation: mcPop .35s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: var(--d); }
+.mc-bub { position: absolute; z-index: 1; isolation: isolate; padding: 1.5em 1.7em; color: #c1121f; font: 900 1.9vw/1 'Bangers', 'Baloo 2', sans-serif; letter-spacing: .02em; white-space: nowrap; transform: translate(-50%, -50%) rotate(var(--r)); animation: mcBang .4s cubic-bezier(.3, 1.8, .5, 1) both; animation-delay: var(--d); }
+.mc-bub::before, .mc-bub::after { content: ''; position: absolute; z-index: -1; clip-path: polygon(50.0% 4.1%, 57.8% 16.0%, 70.8% 6.8%, 71.5% 23.1%, 86.9% 20.6%, 82.6% 34.3%, 93.2% 40.1%, 87.0% 50.0%, 93.1% 59.8%, 83.0% 65.9%, 84.7% 77.7%, 71.5% 77.0%, 70.2% 91.9%, 58.7% 88.0%, 50.0% 94.7%, 42.1% 84.5%, 29.3% 93.0%, 25.3% 81.0%, 12.9% 79.6%, 17.2% 65.8%, 1.4% 61.1%, 15.7% 50.0%, 2.1% 39.1%, 17.8% 34.5%, 14.9% 22.0%, 28.4% 22.9%, 30.1% 8.7%, 41.3% 12.1%); }
+.mc-bub::before { inset: -5px; background: #111; }
+.mc-bub::after { inset: 0; background: #ffd23f; }
+.mc-bub.alt { color: #111; } .mc-bub.alt::after { background: #fff; }
+.mc-ban { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: .3em .4em .35em; background: rgba(22, 4, 10, .9); border-top: 4px solid #111; color: #fff; text-align: center; font: 900 2.7vw/1.05 'Baloo 2', sans-serif; animation: mcBan .6s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: var(--d); }
+.mc-ban small { display: block; font: 800 .45em/1.2 'Baloo 2', sans-serif; color: var(--gold, #ffc94a); letter-spacing: .04em; }
+.mc-ban.calm { background: rgba(24, 84, 52, .9); }
+.mc-p.reveal .mc-in > img { animation: mcDim .8s ease-out forwards; animation-delay: calc(var(--d) + 1.1s); }
+@keyframes mcIn { from { opacity: 0; transform: scale(.86) rotate(-1.5deg); } to { opacity: 1; transform: none; } }
+@keyframes mcFade { to { opacity: 1; } }
+@keyframes mcPop { from { opacity: 0; transform: translateY(-8px) scale(.9); } to { opacity: 1; transform: none; } }
+@keyframes mcBang { from { opacity: 0; transform: translate(-50%, -50%) rotate(var(--r)) scale(.1); } to { opacity: 1; transform: translate(-50%, -50%) rotate(var(--r)) scale(1); } }
+@keyframes mcBan { from { opacity: 0; transform: translateY(100%); } to { opacity: 1; transform: none; } }
+@keyframes mcDim { to { filter: saturate(.55) brightness(.85); } }
+/* phones: the same panels, one under the other */
+.mc-page.ph { display: grid; gap: 12px; margin: 6px 2px 12px; }
+.mc-page.ph .mc-p { position: relative; aspect-ratio: 3 / 2; border: 3px solid #111; outline: 3px solid #fbf7ec; border-radius: 3px; transform-origin: center; }
+.mc-page.ph .mc-p { --sk: -1deg; } .mc-page.ph .mc-p.r { --sk: 1deg; }
+.mc-page.ph .mc-p { animation-name: mcInPh; } .mc-page.ph .mc-p.ok { transform: skewY(var(--sk)); }
+@keyframes mcInPh { from { opacity: 0; transform: skewY(var(--sk)) scale(.9); } to { opacity: 1; transform: skewY(var(--sk)); } }
+.mc-page.ph .mc-cap { font-size: .82rem; border-width: 2px; box-shadow: 3px 3px 0 #111; }
+.mc-page.ph .mc-bub { font-size: 1.05rem; padding: 1.3em 1.5em; }
+.mc-page.ph .mc-ban { font-size: 1.35rem; border-top-width: 3px; }
+/* the deaths of last night, by day */
+.ms-lastnight { margin: 0 0 8px; padding: .4em .7em; border-radius: 12px; background: rgba(26, 4, 8, .55); font-weight: 700; }
+.ms-tvmid .ms-lastnight { display: inline-block; font: 800 1.5vw/1.3 'Baloo 2', sans-serif; margin-bottom: .6vw; }
+/* narrator: who is being called */
+.ms-called { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin: 0 0 8px; padding: .35em .7em; border-radius: 12px; background: rgba(127, 211, 255, .14); border: 2px solid rgba(127, 211, 255, .5); font-weight: 700; }
+.ms-p.called { border-color: #7fd3ff; box-shadow: 0 0 0 3px rgba(127, 211, 255, .3); animation: msCalled 1.6s ease-in-out infinite; }
+.ms-p.called.on { border-color: var(--gold); }
+.ms-callme { font-style: normal; margin-left: auto; }
+@keyframes msCalled { 50% { box-shadow: 0 0 0 6px rgba(127, 211, 255, .12); } }
+.ms-wait { padding: .8em 1em; border-radius: 14px; background: rgba(255, 248, 231, .08); font-weight: 700; text-align: center; }
+/* the witch: two questions, each with its answer shown */
+.ms-wq { margin-top: 12px; padding: 10px; border-radius: 14px; background: rgba(255, 248, 231, .05); border: 1px solid rgba(255, 248, 231, .12); }
+.ms-wq h4 { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0; font: 800 1.02em 'Baloo 2', sans-serif; }
+.ms-wq .ms-ico { width: 26px; height: 26px; }
+.ms-wq .ms-q { margin-top: 8px; }
+.ms-ans { margin-left: auto; font-style: normal; font-size: .85em; padding: .1em .6em; border-radius: 999px; }
+.ms-ans.wait { background: rgba(255, 107, 107, .2); color: #ff9b9b; }
+.ms-ans.yes { background: rgba(123, 228, 149, .2); color: #7be495; }
+.ms-ans.no { background: rgba(255, 248, 231, .12); color: var(--muted); }
+/* nghi ngờ pins */
+.ms-vil.pins .ms-v[data-act] { cursor: pointer; border: 2px solid transparent; }
+.ms-vil.pins .ms-v[data-act]:active { transform: scale(.96); }
+.ms-v.pinned { border-color: #ff6b6b !important; background: rgba(255, 107, 107, .12); }
+.ms-pinhint { margin-top: 10px; }
+.ms-sus { position: absolute; top: 3px; left: 3px; display: inline-flex; align-items: center; gap: 2px; padding: 0 6px 0 2px; border-radius: 999px; background: #c1121f; color: #fff; font: 800 .85em/1.4 'Baloo 2', sans-serif; box-shadow: 0 2px 6px rgba(0, 0, 0, .4); }
+.ms-sus img { width: 18px; height: 18px; object-fit: contain; }
+.ms-susby { display: none; }
+.ms-sus.tv { position: absolute; top: -.4vw; left: 50%; transform: translateX(-118%); z-index: 2; font-size: 1.5vw; padding: .05em .45em .05em .1em; border: 2px solid #fff; }
+.ms-sus.tv img { width: 2.2vw; height: 2.2vw; }
+.ms-sus.tv .ms-susby { display: inline-flex; margin-left: 3px; } .ms-sus.tv .av { width: 1.8vw; height: 1.8vw; margin: 0 0 0 -.45vw; font-size: .8vw; border: 2px solid #fff; }
+
+/* ===== round 3: the turning day ===== */
+.ms-sky3 { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.ms-bgl { position: absolute; inset: 0; background: center / cover no-repeat; will-change: opacity; }
+.ms-orbs { position: absolute; left: 0; right: 0; top: 0; height: 34%; overflow: hidden; } /* the sky band: orbs set below its edge */
+.ms-orb { position: absolute; width: 8vw; height: 8vw; transform: translate(-50%, -50%); will-change: left, top, opacity; transition: opacity .6s; }
+.ms-orb img { width: 100%; height: 100%; mix-blend-mode: screen; display: block; }
+.ms-orb.sun img { filter: drop-shadow(0 0 2vw rgba(255, 210, 63, .8)); }
+.ms-hills { display: none; }
+.ms-glow { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 60%, rgba(255, 170, 60, .25), transparent 60%); opacity: var(--glow, 0); mix-blend-mode: screen; }
+.ms-tv::before { z-index: 1; } .ms-tv .ms-square { z-index: 2; }

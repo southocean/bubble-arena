@@ -6,19 +6,22 @@
 
    Roles (basic set): Ma Sói (wolf), Dân Làng (villager), Tiên Tri (seer), Bảo Vệ (bodyguard), Phù Thủy (witch),
    Thợ Săn (hunter). Night order: Bảo Vệ → Ma Sói → Phù Thủy → Tiên Tri, then dawn. Day: talk, vote on the phones,
-   the narrator closes the vote, most votes is out (a tie: nobody). The hunter shoots when he dies. The village wins when
-   every wolf is dead; the wolves win when they are as many as everyone else.
+   the narrator closes the vote; out only with quá bán (more than half of the living), a tie is nobody (house rule: most
+   votes). The hunter shoots when he dies. The village wins when every wolf is dead; the wolves win when they are as many
+   as everyone else. Every morning the big screen plays a comic strip of the night (story(): see below); the narrator
+   moves on only once it has played, so the deaths are always seen.
    Browser: window.MaSoi = make(window.Engine). Node / server: require(...)(E). */
 (function (root) {
   'use strict';
 
   function make(E) {
-    const DEFAULTS = { wolves: 0, seer: 1, guard: 1, witch: 1, hunter: 1, reveal: 0, guardSelf: 1, witchSelf: 1, deadSee: 0, narrator: '', talk: 180 }; // talk: seconds of daylight before the vote opens by itself (0 = the narrator opens it)
+    const DEFAULTS = { wolves: 0, seer: 1, guard: 1, witch: 1, hunter: 1, reveal: 0, guardSelf: 1, witchSelf: 1, deadSee: 0, narrator: '', talk: 180, vote: 'half', stripWait: 1 }; // vote: half = quá bán, most = most votes; stripWait 0 = tests // talk: seconds of daylight before the vote opens by itself (0 = the narrator opens it)
     const ROLES = ['wolf', 'villager', 'seer', 'guard', 'witch', 'hunter'];
     const TEAM = { wolf: 'wolves', villager: 'village', seer: 'village', guard: 'village', witch: 'village', hunter: 'village' };
     const NIGHT = ['guard', 'wolves', 'witch', 'seer'];
     const REPLAY_MS = 3500; // auto replay: one step every 3.5 s // who wakes, in order (wolves = the wolf role)
     const STEP_ROLE = { guard: 'guard', wolves: 'wolf', witch: 'witch', seer: 'seer' };
+    const DAY = ['dawn', 'hunter', 'day', 'vote', 'verdict']; // when the village is awake (pins work)
     const rnd = n => Math.floor(Math.random() * n);
     function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
     const opts = s => Object.assign({}, DEFAULTS, s.msOpts || {});
@@ -67,6 +70,48 @@
     // the game log: pub = everyone sees it now, god = the narrator now, everyone at the end
     function log(s, e) { e.night = s.ms.night; e.day = s.ms.day; s.ms.log.push(e); }
 
+    /* ---------- the morning comic ----------
+       One of three arcs, set by what really happened: peace (nobody died), blood (one), massacre (two or more). Each is
+       told honestly or masked, so nobody can tell the ending before the last panels:
+         peace   honest: night → prowl → a twist foils the wolves → quiet morning   masked: … → chaos (dark panel, action bubbles) → false alarm
+         blood   honest: … → chaos → gone                                         masked: … → a twist (looks like the wolves failed) → gone
+         massacre honest: … → chaos → gone → gone again                           masked: … → twist → gone → gone again (or all at once)
+       Sometimes the reveal comes second to last, so the last panel may be another death… or only the aftermath.
+       The death panels never show who did it (the witch's poison or a wolf look the same). Pictures: art/masoi/strip/<img>. */
+    const POOL = {
+      set: ['open-1', 'open-3', 'set-1', 'set-2', 'set-3', 'set-4'], prowl: ['open-2', 'open-4', 'open-5', 'open-6'],
+      twist: ['tw-geese', 'tw-banana', 'tw-rooster', 'tw-ghost', 'tw-broom', 'tw-scarecrow', 'tw-wine', 'tw-net', 'tw-durian', 'tw-karaoke', 'tw-buffalo', 'tw-dog'],
+      chaos: ['chaos-1', 'chaos-2', 'chaos-3', 'chaos-4'], quiet: ['end-nobody', 'quiet-1', 'quiet-2', 'quiet-3', 'quiet-4', 'quiet-5', 'quiet-6'],
+      false: ['fa-1', 'fa-2', 'fa-3', 'fa-4'], gone: ['gone-1', 'gone-2', 'gone-3', 'gone-4', 'gone-5', 'gone-6', 'end-wolf-3', 'end-wolf-6'],
+      many: ['many-1', 'many-2', 'end-two'], after: ['after-1', 'after-2', 'after-3', 'after-4']
+    };
+    const ARCS = {
+      peace: [[3, 'honest', 'set prowl twist quiet'], [1, 'honest', 'set prowl prowl twist quiet'], [2, 'masked', 'set prowl chaos false'], [1, 'masked', 'set prowl twist chaos false']],
+      blood: [[3, 'honest', 'set prowl chaos gone'], [2, 'honest', 'set prowl chaos gone after'], [2, 'masked', 'set prowl twist gone'], [1, 'masked', 'set prowl twist gone after'], [1, 'masked', 'set prowl twist chaos gone']],
+      massacre: [[2, 'honest', 'set prowl chaos gone more'], [1, 'honest', 'set prowl chaos many'], [2, 'masked', 'set prowl twist gone more'], [1, 'masked', 'set prowl twist chaos many']]
+    };
+    const BEAT_MS = { set: 2600, prowl: 2600, twist: 3400, chaos: 3800, quiet: 4200, false: 4200, gone: 4600, more: 4600, many: 4600, after: 3800 };
+    const REVEAL = { quiet: 1, false: 1, gone: 1, more: 1, many: 1 };
+    const PAUSE = 900; // a breath before a reveal
+    function story(names) {
+      const arc = !names.length ? 'peace' : names.length === 1 ? 'blood' : 'massacre', opts = ARCS[arc];
+      let r = rnd(opts.reduce((a, o) => a + o[0], 0)), pick = opts[0];
+      for (const o of opts) { if (r < o[0]) { pick = o; break; } r -= o[0]; }
+      const order = shuffle(names.slice()), used = {};
+      const img = k => { const l = POOL[k].filter(x => !used[x]); const x = l.length ? l[rnd(l.length)] : POOL[k][0]; used[x] = 1; return x; };
+      const panels = pick[2].split(' ').map(b => {
+        const p = { b, c: rnd(1000) };
+        if (b === 'gone') { p.img = img('gone'); p.names = [order[0]]; }
+        else if (b === 'more') { p.names = order.slice(1); p.img = img(p.names.length > 1 ? 'many' : 'gone'); }
+        else if (b === 'many') { p.img = img('many'); p.names = order.slice(); }
+        else p.img = img(b);
+        return p;
+      });
+      let at = 0;
+      panels.forEach(p => { if (REVEAL[p.b]) at += PAUSE; p.at = at; at += BEAT_MS[p.b]; });
+      return { arc, path: pick[1], panels, ms: at + 1200, seed: rnd(1e9) };
+    }
+
     /* ---------- the night ---------- */
     function startNight(s) {
       const t = s.ms, o = opts(s);
@@ -79,13 +124,13 @@
     }
     // a step is "fake" when its role is dead: the narrator calls it, waits a little, and moves on
     const fakeStep = (s, k) => !aliveRole(s, STEP_ROLE[k]).length;
-    function nextNightStage(s) {
+    function nextNightStage(s, now) {
       const t = s.ms;
       const i = t.stage === 'sleep' ? 0 : t.queue.indexOf(t.stage) + 1;
       if (i < t.queue.length) { t.stage = t.queue[i]; return; }
-      dawn(s);
+      dawn(s, now);
     }
-    function dawn(s) {
+    function dawn(s, now) {
       const t = s.ms, n = t.n, o = opts(s), dead = [];
       // the wolves' victim dies unless the guard stood at their door or the witch healed them
       if (n.wolf && n.wolf !== n.guard && !n.heal) dead.push({ name: n.wolf, cause: 'wolf' });
@@ -94,6 +139,7 @@
       t.lastGuard = n.guard || null;
       t.stage = 'dawn'; t.day++;
       t.deaths = dead.map(d => d.name);
+      t.strip = story(t.deaths); t.stripAt = now || Date.now(); t.stripEnd = t.stripAt + (opts(s).stripWait ? t.strip.ms : 0);
       log(s, { k: 'dawn', vis: 'pub', dead: dead.map(d => ({ name: d.name, role: o.reveal ? roleOf(s, d.name) : null })) });
       dead.forEach(d => kill(s, d.name, d.cause));
       ev(s, { type: 'dawn', dead: dead.map(d => ({ name: d.name, role: o.reveal ? roleOf(s, d.name) : null })), day: t.day });
@@ -101,6 +147,7 @@
     function kill(s, name, cause) {
       const p = byName(s, name); if (!p || !p.alive) return;
       p.alive = false; p.cause = cause; p.diedOn = s.ms.day || 1;
+      const sus = s.ms.sus || {}; delete sus[name]; Object.keys(sus).forEach(k => { sus[k] = sus[k].filter(x => x !== name); }); // the dead keep no pins
       log(s, { k: 'death', vis: 'god', who: name, cause, role: roleOf(s, name) });
       if (roleOf(s, name) === 'hunter') s.ms.hunter = name;
     }
@@ -137,20 +184,25 @@
       const t = s.ms, tally = {};
       Object.keys(t.votes).forEach(v => { const x = t.votes[v]; if (x && x !== '-') tally[x] = (tally[x] || 0) + 1; });
       const top = Math.max(0, ...Object.values(tally)), lead = Object.keys(tally).filter(n => tally[n] === top);
-      const out = top > 0 && lead.length === 1 ? lead[0] : null;
-      t.verdict = { out, tally, votes: Object.assign({}, t.votes), tie: lead.length > 1 ? lead : null };
+      const need = opts(s).vote === 'most' ? 1 : Math.floor(alive(s).length / 2) + 1; // quá bán: more than half of everyone alive
+      const out = top >= need && lead.length === 1 ? lead[0] : null;
+      t.verdict = { out, tally, votes: Object.assign({}, t.votes), tie: lead.length > 1 && top > 0 ? lead : null, need, short: !out && lead.length === 1 && top > 0 ? lead[0] : null };
       t.stage = 'verdict';
-      log(s, { k: 'vote', vis: 'pub', votes: Object.assign({}, t.votes), out, tie: t.verdict.tie, role: out && opts(s).reveal ? roleOf(s, out) : null });
-      ev(s, { type: 'verdict', out, votes: Object.assign({}, t.votes), tie: t.verdict.tie, role: out && opts(s).reveal ? roleOf(s, out) : null });
+      log(s, { k: 'vote', vis: 'pub', votes: Object.assign({}, t.votes), out, tie: t.verdict.tie, need, short: t.verdict.short, role: out && opts(s).reveal ? roleOf(s, out) : null });
+      ev(s, { type: 'verdict', out, votes: Object.assign({}, t.votes), tie: t.verdict.tie, short: t.verdict.short, role: out && opts(s).reveal ? roleOf(s, out) : null });
       if (out) { kill(s, out, 'vote'); stat(s, out, 'votedOut'); }
     }
 
     /* ---------- moves ---------- */
     // what the narrator must have filled in before Next works on each step
-    function stepError(s) {
+    const canHeal = s => { const t = s.ms; return !!(t.heal && t.n.wolf && (opts(s).witchSelf || roleOf(s, t.n.wolf) !== 'witch')); };
+    function stepError(s, now) {
       const t = s.ms, n = t.n, o = opts(s), a = alive(s);
+      if (t.stage === 'dawn' && t.stripEnd && (now || Date.now()) < t.stripEnd) return 'The comic strip is still playing';
       const fake = NIGHT.indexOf(t.stage) >= 0 && fakeStep(s, t.stage);
       if (fake) return null;
+      if (t.stage === 'witch' && canHeal(s) && n.heal === undefined) return 'Does the witch save ' + n.wolf + '? Yes or no';
+      if (t.stage === 'witch' && t.poison && n.poison === undefined) return 'Does the witch use the poison? Pick someone, or No';
       if (t.stage === 'guard') {
         if (!n.guard) return 'Who does the bodyguard protect?';
         if (n.guard === t.lastGuard) return 'Not the same person two nights in a row';
@@ -183,6 +235,14 @@
           const x = msg.target;
           if (x !== '-' && (!byName(s, x) || !byName(s, x).alive || x === name)) return 'Pick someone alive';
           t.votes[name] = x; ev(s, { type: 'voted', n: Object.keys(t.votes).length }); return null;
+        }
+        if (msg.type === 'sus') { // nghi ngờ: pin (or unpin) a suspicion on someone, for everyone to see
+          if (DAY.indexOf(t.stage) < 0) return 'Only by day';
+          if (!p.alive) return 'The dead do not talk';
+          const x = byName(s, msg.target); if (!x || !x.alive || x.name === name) return 'Pick someone alive';
+          const l = (t.sus = t.sus || {})[name] || (t.sus[name] = []), i = l.indexOf(x.name);
+          if (i >= 0) l.splice(i, 1); else l.push(x.name);
+          ev(s, { type: 'sus', by: name, who: x.name, on: i < 0 }); return null;
         }
         return 'Only the narrator runs the game';
       }
@@ -243,20 +303,22 @@
         t.votes[v.name] = msg.target; ev(s, { type: 'voted', n: Object.keys(t.votes).length }); return null;
       }
       if (msg.type !== 'next') return 'Not a move';
-      const err = stepError(s); if (err) return err;
+      const err = stepError(s, now); if (err) return err;
       snapshot(s);
       switch (t.stage) {
         case 'deal': startNight(s); break;
-        case 'sleep': nextNightStage(s); break;
-        case 'guard': if (!fakeStep(s, 'guard')) { log(s, { k: 'guard', vis: 'god', who: t.n.guard }); stat(s, aliveRole(s, 'guard')[0], 'guarded'); } nextNightStage(s); break;
-        case 'wolves': log(s, { k: 'wolves', vis: 'god', who: t.n.wolf, by: aliveRole(s, 'wolf') }); nextNightStage(s); break;
+        case 'sleep': nextNightStage(s, now); break;
+        case 'guard': if (!fakeStep(s, 'guard')) { log(s, { k: 'guard', vis: 'god', who: t.n.guard }); stat(s, aliveRole(s, 'guard')[0], 'guarded'); } nextNightStage(s, now); break;
+        case 'wolves': log(s, { k: 'wolves', vis: 'god', who: t.n.wolf, by: aliveRole(s, 'wolf') }); nextNightStage(s, now); break;
         case 'witch':
           if (!fakeStep(s, 'witch')) {
             if (t.n.heal && t.heal) { t.heal = false; log(s, { k: 'heal', vis: 'god', who: t.n.wolf }); }
+            else if (canHeal(s)) log(s, { k: 'noheal', vis: 'god', who: t.n.wolf });
             if (t.n.poison && t.poison) { t.poison = false; log(s, { k: 'poison', vis: 'god', who: t.n.poison }); }
+            else if (t.poison) log(s, { k: 'nopoison', vis: 'god' });
           }
-          nextNightStage(s); break;
-        case 'seer': if (!fakeStep(s, 'seer')) log(s, { k: 'seer', vis: 'god', who: t.n.seer, wolf: isWolf(s, t.n.seer) }); nextNightStage(s); break;
+          nextNightStage(s, now); break;
+        case 'seer': if (!fakeStep(s, 'seer')) log(s, { k: 'seer', vis: 'god', who: t.n.seer, wolf: isWolf(s, t.n.seer) }); nextNightStage(s, now); break;
         case 'dawn': afterDeaths(s, 'day', now); break;
         case 'hunter': {
           const h = t.hunter, x = t.n.shot; t.hunter = null;
@@ -303,11 +365,12 @@
         return null;
       }
       const fake = NIGHT.indexOf(t.stage) >= 0 && fakeStep(s, t.stage);
+      if (t.stage === 'dawn' && stepError(s, Date.now())) return null; // let the comic play
       if (!fake) {
         if (t.stage === 'deal' && t.ready.length < s.players.length) return null;
         if (t.stage === 'guard' && !t.n.guard) return { type: 'set', key: 'guard', val: pick(a.filter(n => n !== t.lastGuard && (opts(s).guardSelf || roleOf(s, n) !== 'guard'))) };
         if (t.stage === 'wolves' && !t.n.wolf) return { type: 'set', key: 'wolf', val: pick(a.filter(n => !isWolf(s, n))) };
-        if (t.stage === 'witch' && t.n.heal === undefined && t.heal && t.n.wolf && (opts(s).witchSelf || roleOf(s, t.n.wolf) !== 'witch')) return { type: 'set', key: 'heal', val: Math.random() < 0.4 };
+        if (t.stage === 'witch' && t.n.heal === undefined && canHeal(s)) return { type: 'set', key: 'heal', val: Math.random() < 0.4 };
         if (t.stage === 'witch' && t.n.poison === undefined && t.poison) return { type: 'set', key: 'poison', val: Math.random() < 0.2 ? pick(a.filter(n => roleOf(s, n) !== 'witch')) : null };
         if (t.stage === 'seer' && !t.n.seer) return { type: 'set', key: 'seer', val: pick(a.filter(n => roleOf(s, n) !== 'seer')) };
         if (t.stage === 'hunter' && t.n.shot == null) return { type: 'set', key: 'shot', val: Math.random() < 0.9 ? pick(a.filter(n => n !== t.hunter)) : null };
@@ -341,7 +404,9 @@
         // the narrator's working state (and everyone's at the end)
         n: narr ? Object.assign({}, t.n) : null, lastGuard: narr ? t.lastGuard : null, potions: narr || over ? { heal: t.heal, poison: t.poison } : null,
         hunter: t.hunter || null, fake: narr && NIGHT.indexOf(t.stage) >= 0 ? fakeStep(s, t.stage) : false,
-        stepErr: narr ? stepError(s) : null, canUndo: narr && (t.hist || []).length > 0,
+        stepErr: narr ? stepError(s, now) : null, canUndo: narr && (t.hist || []).length > 0,
+        strip: t.stage === 'dawn' || t.stage === 'hunter' && t.hunterThen === 'day' ? t.strip || null : null, stripEl: t.stripAt ? now - t.stripAt : null, stripLeft: t.stripEnd ? Math.max(0, t.stripEnd - now) : 0,
+        sus: t.sus || {},
         votes: pubVotes || null, votedN: Object.keys(t.votes || {}).length, voters: alive(s).length, myVote: me ? (t.votes || {})[name] || null : null,
         verdict: t.verdict || null, deaths: t.deaths || [], talkMs: t.talkEnd ? Math.max(0, t.talkEnd - now) : null, talkTotal: t.talkEnd && t.talkAt ? t.talkEnd - t.talkAt : null,
         winner: t.winner || null, log: (t.log || []).filter(e => god || e.vis === 'pub'), replay: over && t.replay ? Object.assign({}, t.replay) : null,
@@ -349,7 +414,7 @@
       };
     }
 
-    return { DEFAULTS, ROLES, TEAM, NIGHT, autoWolves, roleList, start, again, act, tick, due, needed, botMove, kick, view };
+    return { DEFAULTS, ROLES, TEAM, NIGHT, autoWolves, roleList, start, again, act, tick, due, needed, botMove, kick, view, story, POOL };
   }
 
   if (typeof module !== 'undefined' && module.exports) module.exports = make; else root.MaSoi = make(root.Engine);

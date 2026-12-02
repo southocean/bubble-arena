@@ -54,7 +54,7 @@
           sam: { hands: [0, 4, 6, 10], turnSec: [20, 30, 45] },
           tienlen: { hands: [0, 4, 6, 10], turnSec: [20, 30, 45] },
           uno: { hands: [0, 3, 5, 8], turnSec: [15, 20, 30], stack: [0, 1] },
-          masoi: { wolves: [0, 1, 2, 3, 4, 5, 6], seer: [0, 1], guard: [0, 1], witch: [0, 1], hunter: [0, 1], reveal: [0, 1], guardSelf: [0, 1], witchSelf: [0, 1], deadSee: [0, 1], talk: [0, 60, 120, 180, 300], narrator: [''].concat(Object.keys(s.claims || {})) }
+          masoi: { wolves: [0, 1, 2, 3, 4, 5, 6], seer: [0, 1], guard: [0, 1], witch: [0, 1], hunter: [0, 1], reveal: [0, 1], guardSelf: [0, 1], witchSelf: [0, 1], deadSee: [0, 1], vote: ['half', 'most'], talk: [0, 60, 120, 180, 300], narrator: [''].concat(Object.keys(s.claims || {})) }
         }[g];
         Object.keys(o).forEach(k => {
           if (!ok[k]) return;

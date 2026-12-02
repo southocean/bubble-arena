@@ -6,7 +6,7 @@ const ok = m => console.log('OK ' + m);
 const NAMES = ['Nar', 'A', 'B', 'C', 'D', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'N', 'O', 'P', 'Q', 'R', 'S', 'T'];
 
 function room(n, o) { // n players + the narrator
-  const s = E.newRoom(); s.gameId = 'masoi'; s.msOpts = Object.assign({ narrator: 'Nar' }, o || {});
+  const s = E.newRoom(); s.gameId = 'masoi'; s.msOpts = Object.assign({ narrator: 'Nar', stripWait: 0, vote: 'most' }, o || {});
   NAMES.slice(0, n + 1).forEach((nm, i) => E.claim(s, 'c' + i, nm));
   assert.ifError(M.start(s));
   return s;
@@ -39,7 +39,11 @@ ok('role lists scale with the table; needs a narrator + 4');
   assert.strictEqual(s.ms.stage, 'wolves');
   assert(/eat wolves/.test(M.act(s, 'Nar', { type: 'set', key: 'wolf', val: 'A' })));
   set(s, 'wolf', 'G'); next(s);
-  assert.strictEqual(s.ms.stage, 'witch'); next(s); // witch does nothing
+  assert.strictEqual(s.ms.stage, 'witch');
+  assert(/save G/.test(M.act(s, 'Nar', { type: 'next' })), 'the witch must answer the heal question');
+  set(s, 'heal', false); assert(/poison/.test(M.act(s, 'Nar', { type: 'next' })), '…and the poison question');
+  set(s, 'poison', null); next(s); // witch does nothing
+  assert(s.ms.log.some(e => e.k === 'noheal') && s.ms.log.some(e => e.k === 'nopoison'), 'the replay knows she said no');
   assert.strictEqual(s.ms.stage, 'seer'); set(s, 'seer', 'A'); next(s);
   assert.strictEqual(s.ms.stage, 'dawn');
   assert.deepStrictEqual(s.ms.deaths, [], 'guarded: nobody died');
@@ -68,7 +72,8 @@ ok('role lists scale with the table; needs a narrator + 4');
   alive(s).forEach(n => M.act(s, n, { type: 'vote', target: '-' })); next(s); next(s);
   next(s); set(s, 'guard', 'B'); next(s); set(s, 'wolf', 'F'); next(s);
   assert(/used up/.test(M.act(s, 'Nar', { type: 'set', key: 'heal', val: true })));
-  next(s); set(s, 'seer', 'C'); next(s);
+  next(s); // both potions used: nothing to answer
+  set(s, 'seer', 'C'); next(s);
   assert.deepStrictEqual(s.ms.deaths, ['F']);
   assert.strictEqual(s.ms.stage, 'dawn'); next(s);
   assert.strictEqual(s.ms.stage, 'hunter', 'the hunter died: he shoots');
@@ -94,7 +99,7 @@ ok('role lists scale with the table; needs a narrator + 4');
   next(s); assert.strictEqual(s.ms.verdict.out, 'A');
   assert.strictEqual(s.phase, 'play'); next(s);
   assert.strictEqual(s.phase, 'over'); assert.strictEqual(s.ms.winner, 'village');
-  ok('plurality vote, tie = nobody, undo, narrator-entered votes');
+  ok('most-votes rule: plurality, tie = nobody, undo, narrator-entered votes');
 }
 { // wolves reach parity
   const s = room(4); rig(s, { A: 'wolf', B: 'seer', C: 'guard' });
@@ -128,10 +133,66 @@ ok('role lists scale with the table; needs a narrator + 4');
   ok('sunset opens the vote; +1 minute; undo');
 }
 
+// quá bán: out only with more than half of everyone alive
+{
+  const s = room(7, { vote: 'half' }); rig(s, { A: 'wolf', B: 'seer', C: 'guard' });
+  readyAll(s); next(s); next(s); set(s, 'guard', 'B'); next(s); set(s, 'wolf', 'D'); next(s); set(s, 'seer', 'C'); next(s);
+  next(s); next(s); // 6 alive: needs 4
+  M.act(s, 'A', { type: 'vote', target: 'B' }); M.act(s, 'C', { type: 'vote', target: 'B' }); M.act(s, 'F', { type: 'vote', target: 'G' });
+  next(s);
+  assert.strictEqual(s.ms.verdict.out, null, '2 of 6 is not quá bán'); assert.strictEqual(s.ms.verdict.short, 'B'); assert.strictEqual(s.ms.verdict.need, 4);
+  N(s, { type: 'back' });
+  ['G', 'H'].forEach(n => M.act(s, n, { type: 'vote', target: 'B' })); next(s);
+  assert.strictEqual(s.ms.verdict.out, 'B', '4 of 6 is');
+  ok('quá bán');
+}
+// the morning comic: arcs follow the outcome, the reveal names everyone, the narrator waits for it
+{
+  const seen = {};
+  for (let i = 0; i < 3000; i++) {
+    const names = ['X', 'Y', 'Z'].slice(0, i % 4), st = M.story(names);
+    assert.strictEqual(st.arc, ['peace', 'blood', 'massacre', 'massacre'][i % 4]);
+    const shown = [].concat(...st.panels.map(p => p.names || []));
+    assert.deepStrictEqual(shown.slice().sort(), names.slice().sort(), 'every death is named exactly once');
+    const last = st.panels[st.panels.length - 1], pen = st.panels[st.panels.length - 2];
+    assert(st.panels.length >= 4 && st.panels.length <= 5);
+    if (!names.length) assert(['quiet', 'false'].indexOf(last.b) >= 0 && !shown.length, 'peace ends quiet');
+    else assert((last.names || pen.names), 'a death is on the last or second-to-last panel');
+    assert(st.panels.every(p => p.img && (M.POOL[p.b === 'more' ? (p.names.length > 1 ? 'many' : 'gone') : p.b] || []).indexOf(p.img) >= 0), 'pictures from the right pool');
+    assert(st.panels.every((p, k) => !k || p.at > st.panels[k - 1].at) && st.ms > last.at);
+    seen[st.arc + ':' + st.path + ':' + st.panels.map(p => p.b).join('-')] = 1;
+  }
+  assert(Object.keys(seen).length >= 12, 'many shapes: ' + Object.keys(seen).length);
+  const s = room(5, { stripWait: 1 }); rig(s, { A: 'wolf', B: 'seer', C: 'guard' });
+  readyAll(s); next(s); next(s); set(s, 'guard', 'B'); next(s); set(s, 'wolf', 'D'); next(s); set(s, 'seer', 'C'); next(s);
+  assert.strictEqual(s.ms.stage, 'dawn'); assert(s.ms.strip && s.ms.strip.arc === 'blood');
+  assert(/comic/.test(M.act(s, 'Nar', { type: 'next' })), 'the narrator waits for the strip');
+  assert.strictEqual(M.botMove(s, 'Nar'), null, 'so does the bot narrator');
+  assert(M.view(s, 'A').strip, 'everyone gets the strip');
+  assert.ifError(M.act(s, 'Nar', { type: 'next' }, s.ms.stripEnd + 1));
+  ok('morning comic: ' + Object.keys(seen).length + ' shapes; deaths always named; the narrator waits');
+}
+// nghi ngờ pins: by day, alive players, toggles, the dead lose theirs
+{
+  const s = room(5); rig(s, { A: 'wolf', B: 'seer', C: 'guard' });
+  readyAll(s); next(s);
+  assert(/day/.test(M.act(s, 'B', { type: 'sus', target: 'A' })), 'not at night');
+  next(s); set(s, 'guard', 'B'); next(s); set(s, 'wolf', 'D'); next(s); set(s, 'seer', 'C'); next(s); next(s);
+  assert.ifError(M.act(s, 'B', { type: 'sus', target: 'A' })); assert.ifError(M.act(s, 'C', { type: 'sus', target: 'A' }));
+  assert.ifError(M.act(s, 'A', { type: 'sus', target: 'B' }));
+  assert.deepStrictEqual(M.view(s, 'F').sus, { B: ['A'], C: ['A'], A: ['B'] }, 'everyone sees them');
+  assert(/alive/.test(M.act(s, 'B', { type: 'sus', target: 'D' })), 'not on the dead');
+  assert(/dead/.test(M.act(s, 'D', { type: 'sus', target: 'A' })), 'not by the dead');
+  M.act(s, 'C', { type: 'sus', target: 'A' }); assert.deepStrictEqual(s.ms.sus.C, [], 'tap again to unpin');
+  next(s); ['B', 'C', 'F'].forEach(n => M.act(s, n, { type: 'vote', target: 'A' })); next(s);
+  assert.strictEqual(s.ms.verdict.out, 'A'); assert(!s.ms.sus.A && s.ms.sus.B.indexOf('A') < 0, 'the dead keep no pins');
+  ok('nghi ngờ pins');
+}
+
 // random games with a bot narrator
 let games = 0, nights = 0, wins = { village: 0, wolves: 0 };
 for (let g = 0; g < 400; g++) {
-  const n = 4 + (g % 12), s = room(n, { reveal: g % 2, guardSelf: g % 3 ? 1 : 0, witchSelf: g % 4 ? 1 : 0, deadSee: g % 5 ? 0 : 1 });
+  const n = 4 + (g % 12), s = room(n, { reveal: g % 2, guardSelf: g % 3 ? 1 : 0, witchSelf: g % 4 ? 1 : 0, deadSee: g % 5 ? 0 : 1, vote: g % 2 ? 'half' : 'most' });
   let guard = 0;
   while (s.phase === 'play' && guard++ < 3000) {
     const need = M.needed(s);
