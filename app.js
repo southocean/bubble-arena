@@ -1590,12 +1590,12 @@
       const si = selInfo();
       let detail = '';
       if (sel.size === 1 && si && !si.ok && selCards().some(c => isFood(c.t))) detail = '';
-      else if (sel.size === 1) { const c = v.hand.find(x => sel.has(x.id)); if (c) detail = '<div class="detail"><b>' + C.DEFS[c.t].name + '</b> — ' + C.DEFS[c.t].desc + '</div>'; }
-      else if (si) detail = '<div class="detail">' + sel.size + ' cards selected</div>';
+      // clearing the selection lives on the selection line itself, so the button row stays just Play + Draw
+      const clr = '<button class="detail-clear" data-act="clear" aria-label="Clear the selection">✕ Clear</button>';
+      if (sel.size === 1 && !detail) { const c = v.hand.find(x => sel.has(x.id)); if (c) detail = '<div class="detail">' + clr + '<span><b>' + C.DEFS[c.t].name + '</b> — ' + C.DEFS[c.t].desc + '</span></div>'; }
+      else if (sel.size > 1) detail = '<div class="detail">' + clr + '<span>' + sel.size + ' cards selected</span></div>';
       const canAct = myTurn && !v.pending && !v.prompt;
       h += '<div class="actionbar">' + detail + '<div class="ab-row">' +
-        // the ✕ keeps its slot even with nothing selected (hidden), so Play never changes size or place
-        '<button class="btn ghost sm' + (sel.size ? '' : ' slot-idle') + '" data-act="clear"' + (sel.size ? '' : ' disabled tabindex="-1" aria-hidden="true"') + '>✕</button>' +
         '<button class="btn play" data-act="play"' + (canAct && si && si.ok ? '' : ' disabled') + '>' + (si ? esc(si.label) : (myTurn ? 'Tap cards to play' : 'Play')) + '</button>' +
         '<button class="btn draw' + (canAct && v.turnIdle && v.turnIdle.name === me ? ' timed' : '') + '" data-act="draw"' + (canAct ? '' : ' disabled') + '>' +
         (canAct && v.turnIdle && v.turnIdle.name === me ? ring(receivedAt + v.turnIdle.ms, v.turnIdle.total) : '') + 'DRAW<small>ends turn</small></button>' +
@@ -1675,7 +1675,7 @@
           const style = '--x:' + cx.toFixed(1) + 'px;--r:' + (d * ang).toFixed(1) + 'deg;--y:' + (Math.abs(d) * Math.abs(d) * 2.2).toFixed(1) + 'px;--z:' + (ri * 40 + i + 1) + ';z-index:var(--z)';
           return C.card(c.t, { cls: 'in-fan' + (sel.has(c.id) ? ' picked' : '') + (combo && fits(c) ? ' fits' : ''), attrs: ' data-act="zoom" data-id="' + c.id + '"', style: '--w:' + W + 'px;' + style });
         }).join('') + '</div>';
-      }).join('') + '<p class="fan-hint">' + (combo ? '<b>' + sel.size + ' selected</b> · tap a glowing card to add it' : sel.size ? '<b>' + sel.size + ' selected</b>' : 'Tap a card to see it big') + '</p></section>';
+      }).join('') + '<p class="fan-hint">' + (combo ? 'Tap a glowing card to add it' : sel.size ? '&nbsp;' : 'Tap a card to see it big') + '</p></section>';
     }
     function sortedHand() { return view.hand.slice().sort((a, b) => C.ORDER.indexOf(a.t) - C.ORDER.indexOf(b.t) || a.id - b.id); }
 

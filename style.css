@@ -1405,3 +1405,11 @@ h4 small { color: var(--muted); font-weight: 600; font-size: .75em; margin-left:
 .add-bot { width: 100%; margin-top: 10px; }
 .pile-lbl .all-boom { color: #ff6b6b; animation: tagPulseSide 1s ease-in-out infinite; display: inline-block; }
 .ab-row .slot-idle { visibility: hidden; } /* the ✕ slot stays reserved */
+
+/* a picked card rises but keeps its layer: it never covers the neighbours you still want to tap (picking 5 different) */
+.fan-hand .card.picked, .fan-hand .fan-row + .fan-row .card.picked, .fan-hand.combo .card.picked, .fan-hand.multi .card.picked { z-index: var(--z) !important; }
+/* clearing the selection sits on the selection line, not in the button row (the row stays Play + Draw) */
+.actionbar .detail { display: flex; align-items: center; gap: 10px; }
+.actionbar .detail > span { flex: 1; min-width: 0; }
+.detail-clear { all: unset; cursor: pointer; flex: none; font-weight: 800; font-size: .95em; color: #2b0a0f; background: rgba(43, 10, 15, .1); border: 1.5px solid rgba(43, 10, 15, .3); border-radius: 99px; padding: 4px 12px; }
+.detail-clear:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
