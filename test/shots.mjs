@@ -12,7 +12,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const click = sel => `(() => { const e = ${sel}; if (!e) throw new Error('missing ${sel.replace(/'/g, '')}'); e.click(); })()`;
 // Ma Sói: press and keep holding the card button; drag a role badge from the tray onto the i-th player
 const HOLD = `document.querySelector('[data-hold]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: 100, clientY: 700 }))`;
-const DRAG = (r, i) => `(() => { const b = document.querySelector('.ms-tray [data-badge=${r}]'), t = document.querySelectorAll('.ms-v[data-pl]')[${i}]; t.scrollIntoView({ block: 'center' }); const a = b.getBoundingClientRect(), c = t.getBoundingClientRect(), o = { bubbles: true, pointerId: 5 }, x = c.x + c.width / 2, y = c.y + c.height / 2;
+const DRAG = (r, i) => `(() => { const b = document.querySelector('.ms-tray [data-badge=${r}]'), t = document.querySelectorAll('.ms-v[data-pl]')[${i}]; if (!b || !t) return; t.scrollIntoView({ block: 'center' }); const a = b.getBoundingClientRect(), c = t.getBoundingClientRect(), o = { bubbles: true, pointerId: 5 }, x = c.x + c.width / 2, y = c.y + c.height / 2;
   b.dispatchEvent(new PointerEvent('pointerdown', Object.assign({ clientX: a.x + 10, clientY: a.y + 10 }, o))); document.dispatchEvent(new PointerEvent('pointermove', Object.assign({ clientX: x, clientY: y }, o))); document.dispatchEvent(new PointerEvent('pointerup', Object.assign({ clientX: x, clientY: y }, o))); })()`;
 const card = (t, nth) => `[...document.querySelectorAll('.in-fan')].filter(e => e.querySelector('.ct').textContent.startsWith(${JSON.stringify(t)}))[${nth || 0}]`;
 
@@ -224,7 +224,7 @@ const SHOTS = [
   ['m23-tv-end', 'Ma Sói — big screen', 'Big screen — the end', '', 'msend', T, '&host&code=DEMO', ['WAIT:3500']],
   // round 4
   ['m30-hold-wolf', 'Ma Sói — player', 'Holding the card (a wolf)', '', 'msdaywolf', P, '&room=DEMO&cid=c0', [HOLD]],
-  ['m31-badges', 'Ma Sói — player', 'Role badges dragged onto the village', '', 'mspins', P, '&room=DEMO&cid=c0', [DRAG('wolf', 1), DRAG('seer', 2), DRAG('wolf', 4), 'WAIT:300']],
+  ['m31-badges', 'Ma Sói — player', 'Role badges dragged onto the village', '', 'mspins', P, '&room=DEMO&cid=c0', [DRAG('seer', 1), DRAG('guard', 2), DRAG('hunter', 4), 'WAIT:300']],
   ['m32-verdict', 'Ma Sói — player', 'The verdict, in the page', '', 'msliveverdict', P, '&room=DEMO&cid=c0', ['WAIT:1500']],
   ['m33-dead', 'Ma Sói — player', 'Dead, still following', '', 'msdeadverdict', P, '&room=DEMO&cid=c0', ['WAIT:1500']],
   ['m34-short', 'Ma Sói — player', 'Not more than half', '', 'msshort', P, '&room=DEMO&cid=c0', ['WAIT:800']],
@@ -286,7 +286,7 @@ const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY) : null; // ONLY=reg
 for (const [file, group, title, note, scene, device, extra, steps] of SHOTS) {
   if (ONLY && !ONLY.test(file)) continue;
   const phone = device === P;
-  await cdp('Emulation.setDeviceMetricsOverride', phone ? { width: 390, height: 760, deviceScaleFactor: 2, mobile: true } : { width: 1600, height: 900, deviceScaleFactor: 1, mobile: false });
+  await cdp('Emulation.setDeviceMetricsOverride', phone ? { width: 390, height: 760, deviceScaleFactor: 2, mobile: true } : { width: +(process.env.TVW || 1600), height: +(process.env.TVH || 900), deviceScaleFactor: 1, mobile: false });
   await cdp('Emulation.setUserAgentOverride', { userAgent: phone ? PHONE_UA : 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36 Edg/130.0' });
   await cdp('Emulation.setTouchEmulationEnabled', { enabled: phone, maxTouchPoints: phone ? 5 : 0 });
   await cdp('Page.navigate', { url: BASE + '?scene=' + scene + extra });

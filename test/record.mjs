@@ -100,7 +100,7 @@ const MS_AUTO = `(() => { window.__errs = []; window.addEventListener('error', e
     const need = G.needed(S); let n = null, m = null;
     for (const x of need) { const y = G.botMove(S, x); if (y) { n = x; m = y; break; } }
     if (t.stage === 'day' && pinDay !== t.day) { pinDay = t.day; const al = S.players.filter(p => p.alive && p.name !== t.narrator).map(p => p.name); // the bots pin suspicions
-      al.forEach((a, i) => { if (i % 2 === 0 || Math.random() < .3) { const b = al[(i + 1 + Math.floor(Math.random() * (al.length - 1))) % al.length]; if (b !== a && a !== 'Nam') setTimeout(() => F.act(a, { type: 'sus', target: b }), 400 + i * 500); } }); waitTo = Date.now() + 4500; return; }
+      al.forEach((a, i) => { if (i % 2 === 0 || Math.random() < .3) { const b = al[(i + 1 + Math.floor(Math.random() * (al.length - 1))) % al.length]; if (b !== a && a !== 'Nam') setTimeout(() => F.act(a, { type: 'pin', target: b, x: 15 + Math.random() * 70, y: 15 + Math.random() * 70 }), 400 + i * 500); } }); waitTo = Date.now() + 4500; return; }
     if (!m) return;
     if (n !== t.narrator) { F.act(n, m); return; }
     if (m.type === 'next') waitTo = Date.now() + ({ dawn: 1200, verdict: 4500, day: 1500, deal: 1500, vote: 1500 }[t.stage] || 1800);

@@ -10,8 +10,10 @@
   const ms = { lang: null, peek: false, pick: null, replay: null, replayAt: 0, roster: false, tools: false, comicSeen: {}, lastStage: '' };
   const lang = () => { if (!ms.lang) { try { ms.lang = localStorage.getItem('ms-lang') || 'vi'; } catch (e) { ms.lang = 'vi'; } } return ms.lang; };
   const L = (vi, en) => (lang() === 'en' ? en : vi);
-  const ART = 'art/masoi/', AV = '?v=1';
+  const ART = 'art/masoi/', AV = '?v=5';
   const OUT_IMG = ['strip/out-1', 'strip/out-2', 'strip/out-3']; // the village sends someone away (ms21); a tie: strip/out-tie
+  const msLeft = (v, x) => x > 0 ? Math.max(0, (v.receivedAt || Date.now()) + x - Date.now()) : 0;
+  const narrErr = v => v.stepErr && v.stage !== 'deal' && v.stage !== 'dawn' && !(v.stage === 'verdict' && /reading/.test(v.stepErr)) ? v.stepErr : null;
   const outImg = v => { const vd = v.verdict || {}; return vd.out ? OUT_IMG[(v.day || 0) % OUT_IMG.length] : vd.tie ? 'strip/out-tie' : ''; };
 
   /* ---------- roles ---------- */
@@ -114,28 +116,23 @@
     else if (!v.fake && st === 'witch') {
       // two questions, two answers: both must be answered (Yes / No, then someone / No) before Next
       const canHeal = v.potions.heal && n.wolf && (v.opts.witchSelf || (v.players.find(p => p.name === n.wolf) || {}).role !== 'witch');
-      const ans = (x, yes) => x === undefined ? '<em class="ms-ans wait">' + L('chưa trả lời', 'no answer yet') + '</em>' : '<em class="ms-ans ' + (yes ? 'yes' : 'no') + '">' + x + '</em>';
-      body = '<div class="ms-wq"><h4><img class="ms-ico" src="' + ART + 'icon-heal.webp' + AV + '" alt="">1 · ' + L('Bình cứu', 'Heal') + ': ' + L('cứu ', 'save ') + who(n.wolf || '?') + '?' +
-        (canHeal ? ans(n.heal === undefined ? undefined : n.heal ? L('Có, cứu', 'Yes, save') : L('Không cứu', 'No'), n.heal) : '') + '</h4>' +
+      body = '<div class="ms-wq"><h4><img class="ms-ico" src="' + ART + 'icon-heal.webp' + AV + '" alt="">1 · ' + L('Bình cứu', 'Heal') + ': ' + L('cứu ', 'save ') + who(n.wolf || '?') + '?</h4>' +
         (canHeal ? '<div class="ms-q"><button class="btn sm' + (n.heal === true ? '' : ' ghost') + '" data-act="ms-heal" data-v="1">' + L('Có', 'Yes') + '</button><button class="btn sm' + (n.heal === false ? '' : ' ghost') + '" data-act="ms-heal" data-v="0">' + L('Không', 'No') + '</button></div>'
           : '<p class="hint">' + (v.potions.heal ? L('Không được tự cứu: vẫn hỏi như thường.', 'Cannot heal herself: still ask as usual.') : L('Hết bình cứu: vẫn hỏi như thường.', 'No heal left: still ask as usual.')) + '</p>') + '</div>' +
-        '<div class="ms-wq"><h4><img class="ms-ico" src="' + ART + 'icon-poison.webp' + AV + '" alt="">2 · ' + L('Bình độc: đầu độc ai?', 'Poison: who?') +
-        (v.potions.poison ? ans(n.poison === undefined ? undefined : n.poison ? esc(n.poison) : L('Không dùng', 'Not used'), !!n.poison) : '') + '</h4>' +
-        (v.potions.poison ? picker(v, 'poison', p => p.role === 'witch', true, L('Không dùng', 'Don’t use it')) : '<p class="hint">' + L('Hết bình độc: vẫn hỏi như thường.', 'No poison left: still ask as usual.') + '</p>') + '</div>';
+        '<div class="ms-wq"><h4><img class="ms-ico" src="' + ART + 'icon-poison.webp' + AV + '" alt="">2 · ' + L('Bình độc: đầu độc ai?', 'Poison: who?') + '</h4>' +
+        (v.potions.poison ? picker(v, 'poison', p => p.role === 'witch', true, L('Không', 'No')) : '<p class="hint">' + L('Hết bình độc: vẫn hỏi như thường.', 'No poison left: still ask as usual.') + '</p>') + '</div>';
     } else if (!v.fake && st === 'seer') {
       body = picker(v, 'seer', p => p.role === 'seer');
       if (n.seer) { const w = (v.players.find(p => p.name === n.seer) || {}).role === 'wolf'; body = '<div class="ms-sign ' + (w ? 'wolf' : 'not') + '">' + (w ? '🙂‍↕️ ' + L('GẬT ĐẦU: là Ma sói', 'NOD: a werewolf') : '🙂‍↔️ ' + L('LẮC ĐẦU: không phải Sói', 'SHAKE: not a werewolf')) + '</div>' + body; }
     } else if (st === 'hunter') body = picker(v, 'shot', p => p.name === v.hunter, true);
-    else if (st === 'dawn') { // the strip plays on the big screen first; then the narrator says it
-      if (v.stripLeft > 0) { if (!ms.stripTimer) ms.stripTimer = setTimeout(() => { ms.stripTimer = null; ms.render && ms.render(); }, v.stripLeft + 80); body = '<p class="ms-wait">📺 ' + L('Truyện tranh đang chiếu trên màn hình lớn… đọc sau khi chiếu xong.', 'The comic is playing on the big screen… read this once it ends.') + '</p>'; }
-    }
+    else if (st === 'dawn' && v.strip) body = comic(v, 'narr'); // the comic plays on every screen; the narrator can skip it forward for everyone
     else if (st === 'day') body = sunBar(v, ctx.receivedAt) + '<div class="ms-q">' + (v.talkMs != null ? '<button class="btn sm ghost" data-act="ms-talkadd">+1 ' + L('phút', 'min') + '</button><button class="btn sm ghost" data-act="ms-talk" data-v="0">' + L('Dừng giờ', 'Stop the clock') + '</button>'
       : [2, 3, 5].map(m => '<button class="btn sm ghost" data-act="ms-talk" data-v="' + m * 60 + '">☀️ ' + m + ' ' + L('phút', 'min') + '</button>').join('')) + '</div>';
     else if (st === 'vote') body = voteBoard(v, true);
     else if (st === 'verdict' || st === 'end') body = voteLines(v);
     if (st === 'end') body += endHTML(v);
-    const err = v.stepErr && st !== 'deal' && st !== 'dawn' ? '<p class="ms-err">' + esc(v.stepErr) + '</p>' : '';
-    const hold = st === 'dawn' && v.stripLeft > 0; // don't let the narrator say who died before the comic does
+    const err = narrErr(v) ? '<p class="ms-err">' + esc(narrErr(v)) + '</p>' : '';
+    const hold = st === 'dawn' && msLeft(v, v.stripLeft) > 0; // don't let the narrator say who died before the comic does
     return calledLine(v) + (hold ? '' : '<div class="ms-script">' + script(v) + '</div>') + body + err;
   }
   // the day clock: the sun crossing the sky; at sunset the vote opens by itself
@@ -175,15 +172,23 @@
       (r === 'witch' ? '<p class="dim">' + (v.opts.witchSelf ? L('Bạn được tự cứu mình.', 'You may heal yourself.') : L('Bạn không được tự cứu mình.', 'You may not heal yourself.')) + '</p>' : '') +
       '</div><small class="ms-hide">' + L('Thả tay để úp lại', 'Let go to hide it') + '</small></div>';
   }
-  // who suspects whom (nghi ngờ pins): { target: [names] }
-  function susOn(v) { const o = {}; Object.keys(v.sus || {}).forEach(by => (v.sus[by] || []).forEach(t => { (o[t] = o[t] || []).push(by); })); return o; }
+  /* Ghim (pins): one per wolf in the game, stuck where you touch the card. Everyone sees every pin, nobody sees whose
+     (your own wear a gold ring on your phone only). A pin on someone who dies stays there, spent. */
+  const pinsOn = (v, name) => (v.pins || []).filter(q => q.t === name);
+  const pinHTML = q => '<i class="ms-pin' + (q.mine ? ' mine' : '') + (q.dead ? ' spent' : '') + '" style="left:' + q.x + '%;top:' + q.y + '%"></i>';
+  // the vote: a red X drawn over the one you pick, like on a wanted poster
+  const XMARK = '<svg class="ms-x" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M13 14 C 34 34, 58 60, 87 88"/><path d="M86 12 C 64 36, 38 62, 14 87"/></svg>';
   function village(v, cls) {
-    const on = susOn(v), mine = (v.sus || {})[v.me] || [], pins = /pins/.test(cls || ''), marks = /marks/.test(cls || '');
+    const pins = /pins/.test(cls || ''), marks = /marks/.test(cls || ''), vote = /vote/.test(cls || '');
+    if (marks) marksOf(v);
     return '<div class="ms-vil ' + (cls || '') + '">' + v.players.map(p => {
-      const by = on[p.name] || [], tap = pins && p.alive && p.name !== v.me;
-      return '<div class="ms-v' + (p.alive ? '' : ' dead') + (p.name === v.me ? ' me' : '') + (mine.indexOf(p.name) >= 0 ? ' pinned' : '') + '" data-pl="' + esc(p.name) + '"' + (tap ? ' data-act="ms-sus" data-v="' + esc(p.name) + '" role="button"' : '') + '>' + K().av(p.name, 'sm') + '<b>' + esc(p.name) + '</b>' +
-        (p.alive ? (v.stage === 'vote' && p.voted ? '<i class="ms-voted">✓</i>' : '') : '<img class="ms-rip" src="' + ART + 'grave.webp' + AV + '" alt="dead">') + (seeRole(v, p) ? tag(p.role) : '') + (marks ? marksOn(p.name) : '') +
-        (by.length ? '<span class="ms-sus" title="' + esc(by.join(', ')) + '"><img src="' + ART + 'point.webp' + AV + '" alt="">' + by.length + '<span class="ms-susby">' + by.map(n => K().av(n, 'xs')).join('') + '</span></span>' : '') + '</div>';
+      const on = pinsOn(v, p.name), live = on.filter(q => !q.dead).length, me = p.name === v.me, can = p.alive && !me;
+      const act = vote && can ? ' data-act="ms-vote" data-v="' + esc(p.name) + '" role="button"' : pins && can ? ' data-act="ms-pin" data-v="' + esc(p.name) + '" role="button"' : '';
+      return '<div class="ms-v' + (p.alive ? '' : ' dead') + (me ? ' me' : '') + (on.some(q => q.mine && !q.dead) ? ' pinned' : '') + (vote && v.myVote === p.name ? ' chosen' : '') + '" data-pl="' + esc(p.name) + '"' + act + '>' +
+        (marks ? markBg(p) : '') + K().av(p.name, 'sm') + '<span class="ms-vn"><b>' + esc(p.name) + '</b>' + (p.alive && v.stage === 'vote' ? '<i class="ms-voted' + (p.voted ? '' : ' no') + '">✓</i>' : '') + '</span>' +
+        (p.alive ? '' : '<img class="ms-rip" src="' + ART + 'grave.webp' + AV + '" alt="dead">') + (seeRole(v, p) ? tag(p.role) : '') +
+        on.map(pinHTML).join('') + (live ? '<span class="ms-pinn"><img src="' + ART + 'point.webp' + AV + '" alt="">' + live + '</span>' : '') +
+        (vote && v.myVote === p.name ? XMARK : '') + (marks ? markHandle(p) : '') + '</div>';
     }).join('') + '</div>';
   }
   function nightCard(v) {
@@ -197,17 +202,18 @@
     if (isNight(st)) return h + nightCard(v);
     if (st === 'dawn') return h + comic(v, 'phone');
     h += lastNight(v);
-    if (st === 'vote' && !dead) {
-      h += '<p class="ms-vq">' + L('Bạn bầu loại ai?', 'Who do you vote out?') + '</p><div class="ms-pick">' + v.players.filter(p => p.alive && p.name !== v.me).map(p => '<button class="ms-p' + (v.myVote === p.name ? ' on' : '') + '" data-act="ms-vote" data-v="' + esc(p.name) + '">' + K().av(p.name, 'sm') + '<b>' + esc(p.name) + '</b>' + marksOn(p.name, true) + '</button>').join('') +
-        '<button class="ms-p none' + (v.myVote === '-' ? ' on' : '') + '" data-act="ms-vote" data-v="-">' + L('Bỏ trắng', 'Skip') + '</button></div><p class="hint">' + v.votedN + '/' + v.voters + L(' đã bầu · đổi được đến khi đóng', ' voted · you can change it until it closes') + '</p>';
-      return h;
+    if (st === 'vote' && !dead) { // the same village as the discussion: tap someone to put your X on them
+      h += '<p class="ms-vq">🗳️ ' + L('Chạm vào người bạn muốn loại', 'Tap who you vote out') + '</p>' + village(v, 'vote marks') +
+        '<div class="ms-skiprow"><button class="btn sm' + (v.myVote === '-' ? '' : ' ghost') + '" data-act="ms-vote" data-v="-">' + L('Bỏ trắng', 'Skip') + (v.myVote === '-' ? ' ✓' : '') + '</button><span class="hint">' + v.votedN + '/' + v.voters + L(' đã bầu · đổi được đến khi đóng', ' voted · you can change it until it closes') + '</span></div>';
+      return h + badgeTray(v);
     }
     if (st === 'vote') h += '<p class="ms-verdict">🗳️ ' + L('Dân làng đang bỏ phiếu', 'The village is voting') + ' · ' + v.votedN + '/' + v.voters + '</p>';
     if (st === 'verdict') h += outCard(v) + voteLines(v);
     if (st === 'hunter') h += '<p class="ms-verdict">🏹 ' + who(v.hunter || '?') + L(' (Thợ săn) đang chọn người để bắn…', ' (the Hunter) is choosing who to shoot…') + '</p>';
     if (st === 'day') h += '<p class="ms-verdict">' + L('Thảo luận: ai là Ma sói?', 'Discuss: who are the werewolves?') + '</p>' + sunBar(v, ctx.receivedAt);
     const canPin = me && me.alive && ['dawn', 'hunter', 'day', 'vote', 'verdict'].indexOf(st) >= 0;
-    if (canPin) h += '<p class="hint ms-pinhint">👉 ' + L('Chạm vào một người để ghim <b>nghi ngờ</b> (ai cũng thấy). Kéo huy hiệu vai lên người bạn đoán (chỉ bạn thấy).', 'Tap someone to pin a <b>suspicion</b> (everyone sees it). Drag role badges onto your guesses (only you see them).') + '</p>';
+    if (canPin) { const used = (v.pins || []).filter(q => q.mine && !q.dead).length, left = Math.max(0, (v.pinCap || 0) - used);
+      h += '<p class="hint ms-pinhint">📍 ' + L('Ghim người bạn nghĩ là Sói', 'Pin who you think is a wolf') + ' · <b>' + (v.pinCap > 0 ? (left ? L('còn ' + left + ' ghim', left + (left > 1 ? ' pins left' : ' pin left')) : L('hết ghim: ghim mới lấy ghim cũ nhất', 'none left: a new one moves your oldest')) : L('hết ghim', 'no pins')) + '</b></p>'; }
     return h + village(v, (canPin ? 'pins ' : '') + 'marks') + badgeTray(v);
   }
   // the village's decision as a picture in the page (no pop-up on top of it), and who it was — never their role
@@ -227,25 +233,27 @@
   }
   function saveMarks() { try { sessionStorage.setItem(MK.key, JSON.stringify(MK.marks)); } catch (e) { /* none */ } }
   const badge = (r, attrs, cls) => '<span class="ms-bdg r-' + r + (cls ? ' ' + cls : '') + '" data-badge="' + r + '"' + (attrs || '') + ' title="' + esc(rname(r)) + '"><img src="' + ART + 'role-' + r + '.webp' + AV + '" alt="" draggable="false"></span>';
-  function marksOn(name, still) {
-    const l = (MK.marks || {})[name] || []; if (!l.length) return '';
-    return '<span class="ms-marks">' + l.map((r, i) => still ? '<span class="ms-bdg sm r-' + r + '"><img src="' + ART + 'role-' + r + '.webp' + AV + '" alt=""></span>' : badge(r, ' data-from="' + esc(name) + '" data-i="' + i + '"', 'sm')).join('') + '</span>';
-  }
+  const SPECIAL = ['seer', 'guard', 'witch', 'hunter']; // the default guess is villager; a pin says wolf
+  const markOf = name => ((MK.marks || {})[name] || [])[0] || null;
+  const markBg = p => { const r = markOf(p.name); return r ? '<span class="ms-vbg" style="background-image:url(' + ART + 'role-' + r + '.webp' + AV + ')"></span>' : ''; };
+  // the handle: drag it to another card, or tap it to take the guess back (on the dead it stays, spent)
+  const markHandle = p => { const r = markOf(p.name); if (!r) return ''; return p.alive ? badge(r, ' data-from="' + esc(p.name) + '" data-i="0"', 'sm hdl') : '<span class="ms-bdg sm hdl spent r-' + r + '"><img src="' + ART + 'role-' + r + '.webp' + AV + '" alt=""></span>'; };
   function badgeTray(v) {
-    marksOf(v);
-    const deck = M() && M().roleList ? M().roleList({ msOpts: v.opts }, v.players.length) : [];
-    const roles = ['wolf', 'seer', 'guard', 'witch', 'hunter'].filter(r => deck.indexOf(r) >= 0), nw = deck.filter(x => x === 'wolf').length;
+    const m = marksOf(v), deck = M() && M().roleList ? M().roleList({ msOpts: v.opts }, v.players.length) : [];
+    const used = r => Object.keys(m).filter(n => m[n][0] === r).length, left = r => deck.filter(x => x === r).length - used(r);
+    const roles = SPECIAL.filter(r => deck.indexOf(r) >= 0);
     if (!roles.length) return '';
-    return '<div class="ms-tray"><span class="ms-tray-h">🏷️ ' + L('Kéo lên người bạn đoán', 'Drag onto your guess') + '</span><div class="ms-tray-l">' + roles.map(r => '<span class="ms-tr">' + badge(r) + '<small>' + rname(r) + (r === 'wolf' && nw > 1 ? ' ×' + nw : '') + '</small></span>').join('') + '</div></div>';
+    return '<div class="ms-tray"><span class="ms-tray-h">🏷️ ' + L('Đoán vai: kéo lên một người (chỉ bạn thấy)', 'Guess a role: drag it onto someone (only you see it)') + '</span><div class="ms-tray-l">' + roles.map(r => '<span class="ms-tr' + (left(r) > 0 ? '' : ' used') + '">' + (left(r) > 0 ? badge(r) : '<span class="ms-bdg r-' + r + '"><img src="' + ART + 'role-' + r + '.webp' + AV + '" alt=""></span>') + '<small>' + rname(r) + '</small></span>').join('') + '</div></div>';
   }
   (function dragBadges() {
     if (typeof document === 'undefined') return;
     let d = null;
     const target = (x, y) => { const e = document.elementFromPoint(x, y); return e && e.closest ? e.closest('.ms-v[data-pl]') : null; };
+    document.addEventListener('pointerdown', e => { ms.pt = { x: e.clientX, y: e.clientY }; }, true); // where a pin goes
     document.addEventListener('pointerdown', e => {
       const b = e.target.closest && e.target.closest('[data-badge]'); if (!b || !MK.marks) return;
       e.preventDefault();
-      const g = b.cloneNode(true); g.classList.add('ghost'); g.classList.remove('sm'); document.body.appendChild(g);
+      const g = b.cloneNode(true); g.classList.add('ghost'); g.classList.remove('sm', 'hdl', 'spent'); document.body.appendChild(g);
       d = { r: b.dataset.badge, from: b.dataset.from || null, i: +b.dataset.i, g, x0: e.clientX, y0: e.clientY, moved: false };
       g.style.left = e.clientX + 'px'; g.style.top = e.clientY + 'px';
     });
@@ -261,7 +269,7 @@
       const t = e.type === 'pointerup' ? target(e.clientX, e.clientY) : null, m = MK.marks;
       d.g.remove(); ms.noTap = Date.now();
       if (d.from) { const l = m[d.from] || []; l.splice(d.i, 1); if (!l.length) delete m[d.from]; else m[d.from] = l; } // taken off (a tap), or moved
-      if (t && d.moved) { const n = t.dataset.pl, l = m[n] || (m[n] = []); if (l.indexOf(d.r) < 0) l.push(d.r); K().sfx('blip', 0.4); }
+      if (t && d.moved && !t.classList.contains('dead') && !t.classList.contains('me')) { m[t.dataset.pl] = [d.r]; K().sfx('blip', 0.4); } // one guess per person
       d = null; saveMarks(); if (ms.render) ms.render();
     };
     document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
@@ -356,18 +364,18 @@
     const k = mode + n; if (PAGES[k]) return PAGES[k];
     let rows, wt;
     if (mode === 'tv') { rows = [Math.floor(n / 2), n - Math.floor(n / 2)]; wt = [1, 1]; return (PAGES[k] = makePage(rows, wt, 1.6, 3, 1.2, 2)); }
-    rows = n === 4 ? [1, 2, 1] : n === 5 ? [2, 2, 1] : n === 3 ? [1, 1, 1] : [];
+    rows = n === 4 ? [2, 2] : n === 5 ? [1, 2, 2] : n === 3 ? [1, 2] : [];
     if (!rows.length) { for (let left = n; left > 0; left -= 2) rows.push(Math.min(2, left)); }
     wt = rows.map((c, i) => (c === 1 ? 1.12 : 1) + (i === rows.length - 1 ? .15 : 0));
     return (PAGES[k] = makePage(rows, wt, 3.4, 2.2, 1.6, 4));
   }
   // where to hold each picture when a panel crops it (object-position): most are fine centred
-  const FOCUS = { 'gone-3': '50% 22%', 'set-1': '50% 35%', 'set-2': '55% 40%', 'tw-net': '50% 35%', 'tw-ghost': '60% 45%', 'tw-rooster': '45% 40%', 'chaos-1': '45% 55%', 'after-1': '40% 50%', 'many-2': '50% 60%', 'out-2': '50% 55%' };
+  const FOCUS = { 'gone-3': '50% 0%', 'set-1': '50% 35%', 'set-2': '55% 40%', 'tw-net': '50% 35%', 'tw-ghost': '60% 45%', 'tw-rooster': '45% 40%', 'chaos-1': '45% 55%', 'after-1': '40% 50%', 'many-2': '50% 60%', 'out-2': '50% 55%' };
   function panelsHTML(v, st, el, page) {
     return st.panels.map((p, k) => {
       const q = page[k], xs = q.map(c => c[0]), ys = q.map(c => c[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), w = x1 - x0, h = y1 - y0;
       const clip = 'polygon(' + q.map(c => ((c[0] - x0) / w * 100).toFixed(2) + '% ' + ((c[1] - y0) / h * 100).toFixed(2) + '%').join(',') + ')';
-      return '<div class="mc-p b-' + p.b + (p.names ? ' reveal' : '') + '" style="left:' + x0 + '%;top:' + y0 + '%;width:' + w + '%;height:' + h + '%;--cl:' + ((q[0][0] - x0) / w * 100).toFixed(1) + '%;--d:' + Math.round(p.at - el) + 'ms"><div class="mc-in" style="clip-path:' + clip + '">' + panelBody(v, st, p, k, el) + '</div></div>';
+      return '<div class="mc-p b-' + p.b + (p.names ? ' reveal' : '') + '" style="left:' + x0 + '%;top:' + y0 + '%;width:' + w + '%;height:' + h + '%;--cl:' + ((q[0][0] - x0) / w * 100).toFixed(1) + '%;--ct:' + ((Math.max(q[0][1], q[1][1]) - y0) / h * 100).toFixed(1) + '%;--d:' + Math.round(p.at - el) + 'ms"><div class="mc-in" style="clip-path:' + clip + '">' + panelBody(v, st, p, k, el) + '</div></div>';
     }).join('') + '<svg class="mc-frames" viewBox="0 0 100 100" preserveAspectRatio="none">' + st.panels.map((p, k) => '<polygon style="--d:' + Math.round(p.at - el) + 'ms" points="' + (page[k] || []).map(c => c.join(',')).join(' ') + '"/>').join('') + '</svg>';
   }
   // a phone may skip ahead (tap the page): its own offset into the strip, never sent
@@ -377,9 +385,9 @@
     const st = v.strip; if (!st) return '';
     const n = st.panels.length;
     if (mode === 'tv') { const start = (v.receivedAt || Date.now()) - (v.stripEl || 0); return '<div class="mc-page tv"><div class="mc-sheet">' + panelsHTML(v, st, Date.now() - start, pageFor(n, 'tv')) + '</div></div>'; }
-    const el = stripEl(v), more = st.panels.some(p => p.at > el + 60);
+    const narr = mode === 'narr', el = narr ? Date.now() - ((v.receivedAt || Date.now()) - (v.stripEl || 0)) : stripEl(v), more = st.panels.some(p => p.at > el + 60);
     if (more && !ms.ffTimer) { const nx = st.panels.find(p => p.at > el + 60); ms.ffTimer = setTimeout(() => { ms.ffTimer = null; if (ms.render) ms.render(); }, Math.max(200, nx.at - el + 80)); } // drops the hint after the last panel
-    return '<div class="mc-page ph2" data-act="ms-ff"><div class="mc-sheet">' + panelsHTML(v, st, el, pageFor(n, 'ph')) + '</div>' + (more ? '<span class="mc-more">' + L('Chạm để xem tiếp ›', 'Tap for the next ›') + '</span>' : '') + '</div>';
+    return '<div class="mc-page ph2' + (narr ? ' narr' : '') + '" data-act="' + (narr ? 'ms-ffall' : 'ms-ff') + '"><div class="mc-sheet">' + panelsHTML(v, st, el, pageFor(n, 'ph')) + '</div>' + (more ? '<span class="mc-more">' + (narr ? L('Chạm để tua cho cả làng ⏩', 'Tap to skip ahead for everyone ⏩') : L('Chạm để xem tiếp ›', 'Tap for the next ›')) + '</span>' : '') + '</div>';
   }
   // the deaths of last night, said plainly once the strip has played (day, vote, verdict)
   function lastNight(v) {
@@ -389,13 +397,13 @@
   }
 
   /* ---------- the end: who won, every role, and the replay ---------- */
-  function endHTML(v) {
+  function endHTML(v, tv) {
     const w = v.winner, teamOf = r => (ROLE[r] || {}).team;
     const cards = v.players.map((p, i) => '<div class="ms-rc' + (teamOf(p.role) === w ? ' win' : ' lose') + (p.alive ? '' : ' dead') + '" style="--i:' + i + '"><div class="ms-rc-in"><span class="ms-rc-b"></span><span class="ms-rc-f">' + rart(p.role) + '<b>' + esc(p.name) + '</b><small>' + rname(p.role) + '</small></span></div></div>').join('');
     return '<div class="ms-end ' + w + '"><div class="ms-rays"></div><span class="ms-art big ms-endart"><img src="' + ART + (w === 'wolves' ? 'win-wolves' : 'win-village') + '.webp' + AV + '" alt="" onerror="this.remove()"><i>' + (w === 'wolves' ? '🐺' : '🎉') + '</i></span>' +
       '<h2 class="ms-stamp">' + (w === 'wolves' ? L('Ma Sói thắng!', 'The werewolves win!') : L('Dân Làng thắng!', 'The village wins!')) + '</h2>' +
       '<p class="ms-endsub">' + (w === 'wolves' ? L('Cả làng đã bị ăn thịt.', 'The village has been eaten.') : L('Không còn con Sói nào.', 'Not a single wolf is left.')) + '</p>' +
-      '<div class="ms-rcards">' + cards + '</div></div>';
+      '<div class="ms-rcards">' + cards + '</div>' + (tv ? '' : '<div class="ms-endback">' + K().backBtn(v, v.receivedAt || Date.now(), true, L('Về phòng chờ', 'Back to the lobby')) + '</div>') + '</div>';
   }
   // the whole game, step by step, with what really happened at night (the narrator's log)
   function replayItems(v) {
@@ -454,8 +462,11 @@
     if (v.isNarrator) {
       const left = '<button class="btn ghost" data-act="ms-undo"' + (v.canUndo ? '' : ' disabled') + '>↶ ' + L('Hoàn tác', 'Undo') + '</button>';
       if (st === 'end') return '<div class="pk-btns cols2">' + left + '<button class="btn" data-act="ms-replay">▶ ' + L('Xem lại', 'Replay') + '</button></div>';
-      const lab = st === 'dawn' && v.stripLeft > 0 ? '📺 <b class="secs" data-end="' + ((v.receivedAt || Date.now()) + v.stripLeft) + '">' + Math.ceil(v.stripLeft / 1000) + 's</b>' : (NEXT[st] || ['Tiếp', 'Next'])[lang() === 'en' ? 1 : 0], ready = v.stage === 'deal' ? v.players.every(p => p.ready) : !v.stepErr;
-      return '<div class="pk-btns cols2">' + left + '<button class="btn' + (ready ? ' pk-check' : ' ghost') + '" data-act="ms-next"' + (v.stepErr && st !== 'deal' ? ' disabled' : '') + '>' + lab + '</button></div>';
+      const wait = st === 'dawn' ? msLeft(v, v.stripLeft) : st === 'verdict' ? msLeft(v, v.verdictLeft) : 0, err = narrErr(v);
+      clearTimeout(ms.waitTimer); if (wait > 0) ms.waitTimer = setTimeout(() => { if (ms.render) ms.render(); }, wait + 60);
+      const lab = wait > 0 ? (st === 'dawn' ? '📺 ' : '⏳ ') + '<b class="secs" data-end="' + (Date.now() + wait) + '">' + Math.ceil(wait / 1000) + 's</b>' : (NEXT[st] || ['Tiếp', 'Next'])[lang() === 'en' ? 1 : 0];
+      const ready = st === 'deal' ? v.players.every(p => p.ready) : !err && wait <= 0;
+      return '<div class="pk-btns cols2">' + left + '<button class="btn' + (ready ? ' pk-check' : ' ghost') + '" data-act="ms-next"' + ((err && st !== 'deal') || wait > 0 ? ' disabled' : '') + '>' + lab + '</button></div>';
     }
     const me = v.players.find(p => p.name === v.me); if (!me) return '';
     const left = '<button class="btn ghost ms-holdbtn' + (ms.holding ? ' on' : '') + '" data-hold="1">🂠 ' + L('Giữ để xem vai', 'Hold: my role') + '</button>';
@@ -492,7 +503,7 @@
   }
   const SKY = { p: null, v: null, raf: 0, last: 0, bg2: false };
   (function () { if (typeof Image === 'undefined') return; let n = 0; ['night', 'dawn', 'day', 'dusk'].forEach(k => ['bg2-', 'fg-'].forEach(f => { const i = new Image(); i.onload = () => { if (++n === 8) SKY.bg2 = true; }; i.src = ART + f + k + '.webp' + AV; })); })(); // warm the cache: the old painted fallback had another framing, so the sky jumped when these arrived
-  const tri = (p, c) => { let d = Math.abs(p - c); d = Math.min(d, 1 - d); return Math.max(0, 1 - d / .25); }; // weight of one picture
+  const tri = (p, c) => { let d = Math.abs(p - c); d = Math.min(d, 1 - d); const t = Math.max(0, Math.min(1, (.155 - d) / .06)); return t * t * (3 - 2 * t); }; // weight of one picture: whole near its hour, gone a little past the halfway
   /* The sun and moon live between the sky and the village (fg-* are the same pictures with the sky cut out), in the sky
      window between the palms, and only go UP and DOWN: the sun rises from behind the far hills at dawn, stands high at noon
      and sinks back at sunset; then the moon does the same through the night. Painted as light (soft discs and glows), not
@@ -538,8 +549,8 @@
   function tvHTML(v) {
     const n = v.players.length, night = dark(v.stage);
     const vdt = v.verdict && (v.stage === 'verdict' || v.stage === 'hunter') ? v.verdict.tally || {} : {};
-    const on = night ? {} : susOn(v); // pins are a daytime thing
-    const seats = v.players.map((p, i) => { const q = seatXY(i, n), by = p.alive ? on[p.name] || [] : []; return '<div class="ms-seat' + (p.alive ? '' : ' dead') + (v.verdict && v.verdict.out === p.name && v.stage === 'verdict' ? ' out' : '') + '" style="left:' + q.x + '%;top:' + q.y + '%">' + (vdt[p.name] ? '<em class="ms-vc">' + vdt[p.name] + '</em>' : '') + K().av(p.name, 'lg') + (by.length ? '<span class="ms-sus tv"><img src="' + ART + 'point.webp' + AV + '" alt="">' + by.length + '<span class="ms-susby">' + by.map(x => K().av(x, 'xs')).join('') + '</span></span>' : '') + '<span class="ms-plate"><b>' + esc(p.name) + '</b>' + (p.role && (v.stage === 'end' || (!p.alive && v.opts.reveal)) ? tag(p.role) : '') + '</span>' + (p.alive ? (v.stage === 'vote' && p.voted ? '<i class="ms-voted">✓</i>' : '') : '<img class="ms-rip" src="' + ART + 'grave.webp' + AV + '" alt="dead">') + '</div>'; }).join('');
+    const cnt = {}; if (!night) (v.pins || []).forEach(q => { if (!q.dead) cnt[q.t] = (cnt[q.t] || 0) + 1; }); // pins are a daytime thing
+    const seats = v.players.map((p, i) => { const q = seatXY(i, n), pc = p.alive ? cnt[p.name] || 0 : 0; return '<div class="ms-seat' + (p.alive ? '' : ' dead') + (v.verdict && v.verdict.out === p.name && v.stage === 'verdict' ? ' out' : '') + '" style="left:' + q.x + '%;top:' + q.y + '%">' + (vdt[p.name] ? '<em class="ms-vc">' + vdt[p.name] + '</em>' : '') + K().av(p.name, 'lg') + (pc ? '<span class="ms-sus tv"><img src="' + ART + 'point.webp' + AV + '" alt="">' + pc + '</span>' : '') + '<span class="ms-plate"><span class="ms-pn"><b>' + esc(p.name) + '</b>' + (p.alive && v.stage === 'vote' ? '<i class="ms-voted' + (p.voted ? '' : ' no') + '">✓</i>' : '') + '</span>' + (p.role && (v.stage === 'end' || (!p.alive && v.opts.reveal)) ? tag(p.role) : '') + '</span>' + (p.alive ? '' : '<img class="ms-rip" src="' + ART + 'grave.webp' + AV + '" alt="dead">') + '</div>'; }).join('');
     // after the vote closes: a line from every voter to who they voted for
     let lines = '';
     const vd = v.verdict;
@@ -574,7 +585,7 @@
 '</div>'; // no clock on the big screen: the sun's height tells the time
     if (v.stage === 'dawn' && v.strip) mid = comic(v, 'tv');
     else if (['day', 'vote'].indexOf(v.stage) >= 0) mid = mid.replace('<div class="ms-tvmid">', '<div class="ms-tvmid">' + lastNight(v));
-    if (v.stage === 'end') mid = '<div class="ms-tvend">' + endHTML(v) + '</div>';
+    if (v.stage === 'end') mid = '<div class="ms-tvend">' + endHTML(v, true) + '</div>';
     const dim = ['dawn', 'verdict', 'hunter', 'end'].indexOf(v.stage) >= 0;
     const sky = skyHTML(v);
     return '<main class="ms-tv ' + (night ? 'is-night' : 'is-day') + (dim ? ' dim' : '') + '">' + sky + '<div class="ms-square">' + seats + lines + mid + '</div>' + (v.replay && v.replay.open ? replayHTML(v, true) : '') + '</main>';
@@ -584,6 +595,21 @@
   // the brawl panel: bubbles burst fast, each with its own hit
   const BRAWL = { t0: 220, gap: 150, fx: ['pow', 'growl', 'crash', 'yelp', 'pow', 'honk'] };
   let stopScore = null;
+  function shake(level, onMe) {
+    level = Math.max(1, Math.min(3, level || 1));
+    const el = document.querySelector('.mc-sheet') || document.querySelector('.ms-end') || document.querySelector('.ms-square') || document.querySelector('.ms-vil');
+    const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (el && !calm) {
+      const a = [0, 4, 8, 14][level], n = [0, 6, 8, 12][level], k = [];
+      for (let i = 0; i <= n; i++) { const f = 1 - i / n, x = (i % 2 ? 1 : -1) * a * f, y = ((i * 7) % 3 - 1) * a * 0.5 * f; k.push({ translate: x.toFixed(1) + 'px ' + y.toFixed(1) + 'px', rotate: (x * 0.06).toFixed(2) + 'deg' }); }
+      el.animate(k, { duration: [0, 320, 460, 720][level], easing: 'ease-out' });
+    }
+    if (onMe || level >= 3) {
+      const d = document.createElement('div'); d.className = 'ct-hit' + (onMe ? ' me' : '');
+      document.body.appendChild(d);
+      d.animate([{ opacity: 0 }, { opacity: level >= 2 ? 1 : 0.6, offset: 0.15 }, { opacity: 0 }], { duration: 500 + level * 150, easing: 'ease-out' }).onfinish = () => d.remove();
+    }
+  }
   function events(evs, v, ctx, first, tvMode) {
     if (first) return;
     const A = K(), CT = C(), quiet = !tvMode && v.tvs && !v.isNarrator;
@@ -597,23 +623,23 @@
           const go = (f, extra) => setTimeout(f, at(p.at + (extra || 0)));
           if (p.b === 'prowl') go(() => A.sfx('peek', 0.5));
           else if (p.b === 'twist') go(() => A.sfx('miss', 0.7), 500);
-          else if (p.b === 'chaos') { go(() => A.sfx('boing', 0.5), 60); BRAWL.fx.forEach((f, j) => go(() => { A.sfx(f, 0.55); if (j % 2 === 0) CT && CT.shake(1, false); }, BRAWL.t0 + j * BRAWL.gap)); go(() => A.sfx('explode', 0.35), BRAWL.t0 + 6 * BRAWL.gap); }
+          else if (p.b === 'chaos') { go(() => A.sfx('boing', 0.5), 60); BRAWL.fx.forEach((f, j) => go(() => { A.sfx(f, 0.55); if (j % 2 === 0) shake(1, false); }, BRAWL.t0 + j * BRAWL.gap)); go(() => A.sfx('explode', 0.35), BRAWL.t0 + 6 * BRAWL.gap); }
           else if (p.b === 'quiet' || p.b === 'false') go(() => A.sfx('rooster', 0.6), 300);
-          else if (p.names) go(() => { A.sfx('thump', 0.9); A.sfx('ghost', 0.5); CT && CT.shake(p.names.length > 1 ? 3 : 2, p.names.indexOf(v.me) >= 0); if (p.names.indexOf(v.me) >= 0 && ctx && ctx.buzz) ctx.buzz([300, 100, 300]); }, 1300);
+          else if (p.names) go(() => { A.sfx('thump', 0.9); A.sfx('ghost', 0.5); shake(p.names.length > 1 ? 3 : 2, p.names.indexOf(v.me) >= 0); if (p.names.indexOf(v.me) >= 0 && ctx && ctx.buzz) ctx.buzz([300, 100, 300]); }, 1300);
           else if (p.b === 'after') go(() => A.sfx('knock', 0.5));
         });
       }
       else if (e.type === 'day') { if (stopScore) { stopScore(); stopScore = null; } if (!quiet) A.sfx('rooster', 0.7); }
       else if (e.type === 'vote') { if (!quiet) A.sfx('gong', 0.6); if (ctx && ctx.buzz && v.alive) ctx.buzz([60]); }
       else if (e.type === 'voted') { if (tvMode) A.sfx('blip', 0.4); }
-      else if (e.type === 'verdict') { if (!quiet || e.out === v.me) A.sfx(e.out ? 'thump' : 'miss', 0.8); if (e.out) { CT && CT.shake(2, e.out === v.me); if (e.out === v.me && ctx && ctx.buzz) ctx.buzz([300, 100, 300]); } }
-      else if (e.type === 'shot') { A.sfx('flick', 0.8); setTimeout(() => A.sfx('thump', 0.9), 120); CT && CT.shake(2, e.who === v.me); if (e.who) CT && CT.splash('bust', '🏹 ' + esc(e.who), L('Thợ săn đã bắn', 'The hunter fired'), tvMode, 'mid', 'masoi/strip/end-hunter'); }
-      else if (e.type === 'sus' && tvMode && e.on) A.sfx('knock', 0.3);
+      else if (e.type === 'verdict') { if (!quiet || e.out === v.me) A.sfx(e.out ? 'thump' : 'miss', 0.8); if (e.out) { shake(2, e.out === v.me); if (e.out === v.me && ctx && ctx.buzz) ctx.buzz([300, 100, 300]); } }
+      else if (e.type === 'shot') { A.sfx('flick', 0.8); setTimeout(() => A.sfx('thump', 0.9), 120); shake(2, e.who === v.me); if (e.who) CT && CT.splash('bust', '🏹 ' + esc(e.who), L('Thợ săn đã bắn', 'The hunter fired'), tvMode, 'mid', 'masoi/strip/end-hunter'); }
+      else if (e.type === 'pin' && tvMode && e.on) A.sfx('knock', 0.3);
       else if (e.type === 'end') { // the stamp lands, then every card turns over one by one
         const wolves = e.winner === 'wolves';
-        A.sfx(wolves ? 'howl' : 'gong', 0.9); setTimeout(() => { A.sfx(wolves ? 'gong' : 'win', 1); CT && CT.shake(3, false); CT && CT.confetti(wolves ? 60 : 140); }, 650);
+        A.sfx(wolves ? 'howl' : 'gong', 0.9); setTimeout(() => { A.sfx(wolves ? 'gong' : 'win', 1); shake(3, false); }, 650);
         (v.players || []).forEach((p, i) => setTimeout(() => A.sfx('flip', 0.35), 1250 + i * 180));
-        setTimeout(() => { CT && CT.confetti(wolves ? 40 : 100); if (!wolves) A.sfx('rooster', 0.5); }, 1500 + (v.players || []).length * 180);
+        setTimeout(() => { CT && CT.confetti(wolves ? 70 : 140); if (!wolves) A.sfx('rooster', 0.5); }, 1500 + (v.players || []).length * 180);
         if (ctx && ctx.buzz) ctx.buzz([120, 60, 120, 60, 400]); }
       else if (e.type === 'ready' && v.isNarrator) A.sfx('blip', 0.4);
     });
@@ -633,7 +659,13 @@
     if (a === 'ms-ready') { ctx.send({ type: 'ready' }); return; }
     if (a === 'ms-vote') { K().sfx('blip', 0.6); ctx.send({ type: 'vote', target: el.dataset.v }); return; }
     if (a === 'ms-ff') { const st = v.strip; if (!st) return; const el = stripEl(v), nx = st.panels.find(q => q.at > el + 60); if (nx) { ms.ff = ms.ff || {}; ms.ff[stripKey(v)] = (ms.ff[stripKey(v)] || 0) + nx.at - el + 1; K().sfx('flick', 0.4); ctx.render(); } return; }
-    if (a === 'ms-sus') { if (Date.now() - (ms.noTap || 0) < 400) return; K().sfx('knock', 0.4); ctx.send({ type: 'sus', target: el.dataset.v }); return; }
+    if (a === 'ms-ffall') { if (!v.strip) return; K().sfx('flick', 0.4); ctx.send({ type: 'ff' }); return; }
+    if (a === 'ms-pin') { // the pin goes exactly where the finger touched the card
+      if (Date.now() - (ms.noTap || 0) < 400) return;
+      const r = el.getBoundingClientRect(), pt = ms.pt || {}, inside = pt.x >= r.left && pt.x <= r.right && pt.y >= r.top && pt.y <= r.bottom;
+      const x = inside ? (pt.x - r.left) / r.width * 100 : 50, y = inside ? (pt.y - r.top) / r.height * 100 : 50;
+      K().sfx('knock', 0.4); ctx.send({ type: 'pin', target: el.dataset.v, x: Math.round(x), y: Math.round(y) }); return;
+    }
     if (a === 'ms-next') { K().sfx('flick', 0.5); ctx.send({ type: 'next' }); return; }
     if (a === 'ms-undo') { ctx.send({ type: 'back' }); return; }
     if (a === 'ms-seat') { ctx.send({ type: 'reseat', name: el.dataset.n, d: +el.dataset.d }); return; }

@@ -104,3 +104,8 @@ if __name__ == '__main__':
     if os.path.exists(p):
         Image.open(p).convert('RGB').resize((1920, 1280), Image.LANCZOS).save(os.path.join(D, 'river.webp'), quality=80)
         print('river')
+
+# c76 repainted (the old one showed chopsticks standing in rice, the offering for the dead)
+if os.path.exists(os.path.join(D, 'src', 'tk-c76.png')):
+    cards(os.path.join(D, 'src', 'tk-c76.png'), 76)
+    _c = Image.open(os.path.join(D, 'cards', 'c76.webp')).convert('RGB'); _c.crop((14, 21, 466, 699)).resize((480, 720), Image.LANCZOS).save(os.path.join(D, 'cards', 'c76.webp'), quality=82)

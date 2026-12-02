@@ -11,7 +11,7 @@
 
   function make(E) {
     const DECK = 84;                       // c1 … c84 (14 sheets × 6 paintings)
-    const OUT = ['c76'];                   // kept out of the deck: chopsticks standing in rice is the offering for the dead
+    const OUT = [];                        // c76 was chopsticks standing in rice (the offering for the dead); repainted 2 Dec 2026
     const DEFAULTS = { target: 30, tellSec: 90, pickSec: 60, voteSec: 45 };
     const NEXT_MS = 45000;                 // the result: Ready taps itself after this
     const FINAL_MS = 9000;                 // the winning round: a short look at the coins, then the Dragon Gate

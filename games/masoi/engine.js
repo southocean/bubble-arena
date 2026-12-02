@@ -59,6 +59,7 @@
       ev(s, { type: 'deal' });
       return null;
     }
+    const pinCap = s => Math.max(1, (s.ms.setup || {}).wolf || 1); // one pin per wolf in the game
     const roleCount = roles => roles.reduce((o, r) => (o[r] = (o[r] || 0) + 1, o), {});
     function again(s) { if (s.phase === 'play') return 'Game still running'; s.ms = null; return E.again(s); }
 
@@ -90,9 +91,10 @@
       blood: [[3, 'honest', 'set prowl chaos gone'], [2, 'honest', 'set prowl chaos gone after'], [2, 'masked', 'set prowl twist gone'], [1, 'masked', 'set prowl twist gone after'], [1, 'masked', 'set prowl twist chaos gone']],
       massacre: [[2, 'honest', 'set prowl chaos gone more'], [1, 'honest', 'set prowl chaos many'], [2, 'masked', 'set prowl twist gone more'], [1, 'masked', 'set prowl twist chaos many']]
     };
-    const BEAT_MS = { set: 2600, prowl: 2600, twist: 3400, chaos: 3800, quiet: 4200, false: 4200, gone: 4600, more: 4600, many: 4600, after: 3800 };
+    const BEAT_MS = { set: 1800, prowl: 1800, twist: 2600, chaos: 2600, quiet: 3200, false: 3200, gone: 3400, more: 3200, many: 3400, after: 2600 };
+    const VERDICT_MS = 6000; // the vote result stays up at least this long before night can fall
     const REVEAL = { quiet: 1, false: 1, gone: 1, more: 1, many: 1 };
-    const PAUSE = 900; // a breath before a reveal
+    const PAUSE = 700; // a breath before a reveal (longer right after the brawl panel)
     function story(names) {
       const arc = !names.length ? 'peace' : names.length === 1 ? 'blood' : 'massacre', opts = ARCS[arc];
       let r = rnd(opts.reduce((a, o) => a + o[0], 0)), pick = opts[0];
@@ -108,8 +110,8 @@
         return p;
       });
       let at = 0;
-      panels.forEach(p => { if (REVEAL[p.b]) at += PAUSE; p.at = at; at += BEAT_MS[p.b]; });
-      return { arc, path: pick[1], panels, ms: at + 1200, seed: rnd(1e9) };
+      panels.forEach((p, k) => { if (REVEAL[p.b]) at += PAUSE + ((panels[k - 1] || {}).b === 'chaos' ? 900 : 0); p.at = at; at += BEAT_MS[p.b]; });
+      return { arc, path: pick[1], panels, ms: at + 600, seed: rnd(1e9) };
     }
 
     /* ---------- the night ---------- */
@@ -147,7 +149,7 @@
     function kill(s, name, cause) {
       const p = byName(s, name); if (!p || !p.alive) return;
       p.alive = false; p.cause = cause; p.diedOn = s.ms.day || 1;
-      const sus = s.ms.sus || {}; delete sus[name]; Object.keys(sus).forEach(k => { sus[k] = sus[k].filter(x => x !== name); }); // the dead keep no pins
+      const pins = s.ms.pins || {}; delete pins[name]; Object.keys(pins).forEach(k => pins[k].forEach(q => { if (q.t === name) q.dead = true; })); // the dead keep no pins; a pin on the dead is spent
       log(s, { k: 'death', vis: 'god', who: name, cause, role: roleOf(s, name) });
       if (roleOf(s, name) === 'hunter') s.ms.hunter = name;
     }
@@ -190,6 +192,7 @@
       t.stage = 'verdict';
       log(s, { k: 'vote', vis: 'pub', votes: Object.assign({}, t.votes), out, tie: t.verdict.tie, need, short: t.verdict.short, role: out && opts(s).reveal ? roleOf(s, out) : null });
       ev(s, { type: 'verdict', out, votes: Object.assign({}, t.votes), tie: t.verdict.tie, short: t.verdict.short, role: out && opts(s).reveal ? roleOf(s, out) : null });
+      t.verdictAt = Date.now();
       if (out) { kill(s, out, 'vote'); stat(s, out, 'votedOut'); }
     }
 
@@ -199,6 +202,7 @@
     function stepError(s, now) {
       const t = s.ms, n = t.n, o = opts(s), a = alive(s);
       if (t.stage === 'dawn' && t.stripEnd && (now || Date.now()) < t.stripEnd) return 'The comic strip is still playing';
+      if (t.stage === 'verdict' && o.stripWait && t.verdictAt && (now || Date.now()) < t.verdictAt + VERDICT_MS) return 'The village is still reading the result';
       const fake = NIGHT.indexOf(t.stage) >= 0 && fakeStep(s, t.stage);
       if (fake) return null;
       if (t.stage === 'witch' && canHeal(s) && n.heal === undefined) return 'Does the witch save ' + n.wolf + '? Yes or no';
@@ -236,13 +240,21 @@
           if (x !== '-' && (!byName(s, x) || !byName(s, x).alive || x === name)) return 'Pick someone alive';
           t.votes[name] = x; ev(s, { type: 'voted', n: Object.keys(t.votes).length }); return null;
         }
-        if (msg.type === 'sus') { // nghi ngờ: pin (or unpin) a suspicion on someone, for everyone to see
+        if (msg.type === 'pin' || msg.type === 'unpin') { // ghim: who you think the wolves are (everyone sees the pins, nobody sees whose)
           if (DAY.indexOf(t.stage) < 0) return 'Only by day';
           if (!p.alive) return 'The dead do not talk';
           const x = byName(s, msg.target); if (!x || !x.alive || x.name === name) return 'Pick someone alive';
-          const l = (t.sus = t.sus || {})[name] || (t.sus[name] = []), i = l.indexOf(x.name);
-          if (i >= 0) l.splice(i, 1); else l.push(x.name);
-          ev(s, { type: 'sus', by: name, who: x.name, on: i < 0 }); return null;
+          const l = (t.pins = t.pins || {})[name] || (t.pins[name] = []), here = l.find(q => q.t === x.name && !q.dead);
+          if (msg.type === 'unpin') { if (here) l.splice(l.indexOf(here), 1); ev(s, { type: 'pin', who: x.name, on: false }); return null; }
+          const cl = v => Math.max(6, Math.min(94, isFinite(+v) ? +v : 50)), px = cl(msg.x), py = cl(msg.y);
+          if (here) { here.x = px; here.y = py; } // the same person: the pin only moves
+          else {
+            const cap = pinCap(s) - l.filter(q => q.dead).length, live = l.filter(q => !q.dead);
+            if (cap <= 0) return 'No pins left';
+            if (live.length >= cap) l.splice(l.indexOf(live[0]), 1); // out of pins: the oldest one moves here
+            l.push({ t: x.name, x: px, y: py });
+          }
+          ev(s, { type: 'pin', who: x.name, on: true }); return null;
         }
         return 'Only the narrator runs the game';
       }
@@ -295,6 +307,12 @@
         if (msg.add) { t.talkEnd = Math.max(t.talkEnd || now, now) + msg.add * 1000; }
         else { t.talkEnd = msg.sec ? now + msg.sec * 1000 : null; t.talkAt = now; }
         return null;
+      }
+      if (msg.type === 'ff') { // the narrator skips the comic to its next panel (or its end) for everyone
+        if (t.stage !== 'dawn' || !t.strip || !t.stripAt) return 'No comic playing';
+        const el = now - t.stripAt, nx = t.strip.panels.find(q => q.at > el + 60), shift = nx ? nx.at - el : Math.max(0, t.strip.ms - el);
+        t.stripAt -= shift; if (t.stripEnd) t.stripEnd = Math.max(now, t.stripEnd - shift);
+        ev(s, { type: 'ff' }); return null;
       }
       if (msg.type === 'vote') { // the narrator can enter a vote for someone (a raised hand at the table)
         if (t.stage !== 'vote') return 'Voting is closed';
@@ -406,7 +424,8 @@
         hunter: t.hunter || null, fake: narr && NIGHT.indexOf(t.stage) >= 0 ? fakeStep(s, t.stage) : false,
         stepErr: narr ? stepError(s, now) : null, canUndo: narr && (t.hist || []).length > 0,
         strip: t.stage === 'dawn' || t.stage === 'hunter' && t.hunterThen === 'day' ? t.strip || null : null, stripEl: t.stripAt ? now - t.stripAt : null, stripLeft: t.stripEnd ? Math.max(0, t.stripEnd - now) : 0,
-        sus: t.sus || {},
+        pins: [].concat.apply([], Object.keys(t.pins || {}).map(by => t.pins[by].map(q => ({ t: q.t, x: q.x, y: q.y, dead: !!q.dead, mine: by === name })))),
+        pinCap: me && t.setup ? pinCap(s) - ((t.pins || {})[name] || []).filter(q => q.dead).length : 0, verdictLeft: t.stage === 'verdict' && o.stripWait && t.verdictAt ? Math.max(0, t.verdictAt + VERDICT_MS - now) : 0,
         votes: pubVotes || null, votedN: Object.keys(t.votes || {}).length, voters: alive(s).length, myVote: me ? (t.votes || {})[name] || null : null,
         verdict: t.verdict || null, deaths: t.deaths || [], talkMs: t.talkEnd ? Math.max(0, t.talkEnd - now) : null, talkTotal: t.talkEnd && t.talkAt ? t.talkEnd - t.talkAt : null,
         winner: t.winner || null, log: (t.log || []).filter(e => god || e.vis === 'pub'), replay: over && t.replay ? Object.assign({}, t.replay) : null,

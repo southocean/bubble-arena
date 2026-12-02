@@ -53,7 +53,7 @@ Each round one player is **người kể chuyện** (the storyteller). They pick
 - The river background for the big screen (score track).
 
 ## Built (2 Dec 2026): what changed from the plan
-- **Deck:** 83 cards. Card c76 (chopsticks standing upright in a rice bowl) is kept out: it is the funeral offering sign. Hands of 6; a 3-player table holds 7 and gives 2 cards each (the official 3-player rule).
+- **Deck:** 84 cards. Card c76 used to show chopsticks standing upright in a rice bowl (the funeral offering sign); it was repainted (a girl rowing a lotus leaf through sky lanterns) from src/tk-c76.png. Hands of 6; a 3-player table holds 7 and gives 2 cards each (the official 3-player rule).
 - **The game always reaches the Dragon Gate.** Each round's paintings go to a used pile, shuffled back in when the deck can't refill every hand (a 🔀 toast). Big tables (6–8) no longer stop early; every table plays to the target (10/20/30, default 30) and everyone gets to tell at least once. Measured: about 11–14 rounds a game at 3–8 players (`node test/tranhke-sim.js`).
 - **Storyteller out of time:** the fan passes to the next player (no blind round with a card nobody described). Pickers and voters out of time: the machine gives/votes for them.
 - **Ties:** everyone in first place wins together ("A và B cùng hoá rồng!"); tied scores share a rank on every board.

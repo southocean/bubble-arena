@@ -352,3 +352,15 @@
 .tk-clue.big .tk-who b { max-width: 18vh; }
 /* TV: the cards go down in the slots where they will turn over */
 .tk-slot.empty .tk-card { background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 2px rgba(246, 236, 214, .18); cursor: default; }
+
+/* round 5: wide or short TVs (wider than 16:9): size by height so the cards, names and clock stay inside the panel */
+.tk-mid { max-height: 90vh; }
+@media (min-aspect-ratio: 17/9) {
+  .tk-tv .tk-grid { --tvh: 30vh !important; }
+  .tk-tv .tk-grid:has(> :nth-child(5)) { --tvh: 22vh !important; }
+  .tk-tv .tk-owner { font-size: 2.6vh; }
+  .tk-tv .tk-no { min-width: 5vh; height: 5vh; font-size: 3vh; }
+  .tk-tv .tbar { width: 70vh; font-size: 2.6vh; }
+  .tk-tv .tk-waiters small { font-size: 2.8vh; }
+  .tk-mid { padding: 2vh 4vh; }
+}

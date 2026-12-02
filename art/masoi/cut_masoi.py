@@ -1,4 +1,6 @@
 """Cut the Ma Sói sheets (art/masoi/src/*.png) into the game's pieces.
+NOTE (round 5): the role portraits, icons, narrator, win pictures, grave, ballot and point are now cut with TRUE
+transparency by cut_alpha.py from the white-background *w.png sheets; run it after this script.
 
 - Comic sheets (ms3, ms4, ms5): panels sit on white gutters, so each panel is found as a box of non-white pixels and cut square.
 - Portrait / icon sheets (ms1, ms2, ms6): they came on a dark glowing backdrop (not transparent), so each cell becomes a

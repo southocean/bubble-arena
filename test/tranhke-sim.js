@@ -32,7 +32,7 @@ function round(s, votes) {
 }
 
 // hands
-{ const s = room(5); s.players.forEach(p => assert.strictEqual(p.hand.length, 6)); assert.strictEqual(s.tk.deck.length, 83 - 30); assert(s.tk.deck.indexOf('c76') < 0); }
+{ const s = room(5); s.players.forEach(p => assert.strictEqual(p.hand.length, 6)); assert.strictEqual(s.tk.deck.length, 84 - 30); }
 { const s = room(3); s.players.forEach(p => assert.strictEqual(p.hand.length, 7)); }
 assert(/3/.test((() => { const s = E.newRoom(); s.gameId = 'tranhke'; ['A', 'B'].forEach((n, i) => E.claim(s, 'c' + i, n)); return T.start(s); })()));
 ok('6 cards each (3 players: 7); needs 3+');
@@ -149,7 +149,7 @@ for (let g = 0; g < 300; g++) {
   const told = {}; s.tk.history.forEach(h => { told[h.teller] = (told[h.teller] || 0) + 1; }); if (s.tk.history.length >= n) s.players.forEach(p => assert(told[p.name] >= 1, 'everyone told once'));
   assert.strictEqual(s.players.find(p => p.place === 1).chips, top);
   const allCards = s.tk.deck.length + s.players.reduce((a, p) => a + p.hand.length, 0);
-  assert.strictEqual(allCards + s.tk.used.length, 83, 'every painting is in the deck, a hand or the used pile');
+  assert.strictEqual(allCards + s.tk.used.length, 84, 'every painting is in the deck, a hand or the used pile');
 }
 ok(games + ' bot games, ' + rounds + ' rounds');
 console.log('ALL OK');

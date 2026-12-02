@@ -172,21 +172,34 @@ ok('role lists scale with the table; needs a narrator + 4');
   assert.ifError(M.act(s, 'Nar', { type: 'next' }, s.ms.stripEnd + 1));
   ok('morning comic: ' + Object.keys(seen).length + ' shapes; deaths always named; the narrator waits');
 }
-// nghi ngờ pins: by day, alive players, toggles, the dead lose theirs
+// ghim (pins): by day, alive players, one per wolf, placed where you touch, public but anonymous; spent on the dead
 {
   const s = room(5); rig(s, { A: 'wolf', B: 'seer', C: 'guard' });
   readyAll(s); next(s);
-  assert(/day/.test(M.act(s, 'B', { type: 'sus', target: 'A' })), 'not at night');
+  assert(/day/.test(M.act(s, 'B', { type: 'pin', target: 'A', x: 30, y: 40 })), 'not at night');
   next(s); set(s, 'guard', 'B'); next(s); set(s, 'wolf', 'D'); next(s); set(s, 'seer', 'C'); next(s); next(s);
-  assert.ifError(M.act(s, 'B', { type: 'sus', target: 'A' })); assert.ifError(M.act(s, 'C', { type: 'sus', target: 'A' }));
-  assert.ifError(M.act(s, 'A', { type: 'sus', target: 'B' }));
-  assert.deepStrictEqual(M.view(s, 'F').sus, { B: ['A'], C: ['A'], A: ['B'] }, 'everyone sees them');
-  assert(/alive/.test(M.act(s, 'B', { type: 'sus', target: 'D' })), 'not on the dead');
-  assert(/dead/.test(M.act(s, 'D', { type: 'sus', target: 'A' })), 'not by the dead');
-  M.act(s, 'C', { type: 'sus', target: 'A' }); assert.deepStrictEqual(s.ms.sus.C, [], 'tap again to unpin');
+  const W = s.ms.setup.wolf; assert.strictEqual(W, 1, 'one wolf, one pin');
+  assert.ifError(M.act(s, 'B', { type: 'pin', target: 'A', x: 30, y: 40 })); assert.ifError(M.act(s, 'C', { type: 'pin', target: 'A', x: 70, y: 20 }));
+  assert.ifError(M.act(s, 'A', { type: 'pin', target: 'B', x: 50, y: 50 }));
+  const pv = M.view(s, 'F').pins; assert.strictEqual(pv.length, 3, 'everyone sees them'); assert(pv.every(q => !q.by && !q.mine), 'never whose');
+  assert(M.view(s, 'B').pins.some(q => q.mine && q.t === 'A'), 'your own are marked for you');
+  assert.ifError(M.act(s, 'B', { type: 'pin', target: 'A', x: 80, y: 80 })); assert.strictEqual(s.ms.pins.B.length, 1, 'same person: the pin moves'); assert.strictEqual(s.ms.pins.B[0].x, 80);
+  assert.ifError(M.act(s, 'B', { type: 'pin', target: 'F', x: 50, y: 50 })); assert.deepStrictEqual(s.ms.pins.B.map(q => q.t), ['F'], 'out of pins: the oldest moves');
+  assert(/alive/.test(M.act(s, 'B', { type: 'pin', target: 'D' })), 'not on the dead');
+  assert(/dead/.test(M.act(s, 'D', { type: 'pin', target: 'A' })), 'not by the dead');
   next(s); ['B', 'C', 'F'].forEach(n => M.act(s, n, { type: 'vote', target: 'A' })); next(s);
-  assert.strictEqual(s.ms.verdict.out, 'A'); assert(!s.ms.sus.A && s.ms.sus.B.indexOf('A') < 0, 'the dead keep no pins');
-  ok('nghi ngờ pins');
+  assert.strictEqual(s.ms.verdict.out, 'A'); assert(!s.ms.pins.A, 'the dead keep no pins');
+  assert(s.ms.pins.C[0].dead, 'a pin on the dead is spent'); assert.strictEqual(M.view(s, 'C').pinCap, 0); assert(/No pins/.test(M.act(s, 'C', { type: 'pin', target: 'F' })));
+  ok('ghim pins');
+}
+// the narrator skips the comic forward for everyone
+{
+  const s = room(5, { stripWait: 1 }); rig(s, { A: 'wolf', B: 'seer', C: 'guard' });
+  readyAll(s); next(s); next(s); set(s, 'guard', 'B'); next(s); set(s, 'wolf', 'D'); next(s); set(s, 'seer', 'C'); next(s);
+  assert.strictEqual(s.ms.stage, 'dawn'); const end0 = s.ms.stripEnd, n = s.ms.strip.panels.length;
+  for (let i = 0; i < n + 1; i++) assert.ifError(M.act(s, 'Nar', { type: 'ff' }));
+  assert(s.ms.stripEnd <= Date.now() + 5 && s.ms.stripEnd < end0, 'skipped to the end'); assert.ifError(M.act(s, 'Nar', { type: 'next' }));
+  ok('the narrator skips the comic');
 }
 
 // random games with a bot narrator

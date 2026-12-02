@@ -406,8 +406,59 @@ p.ms-ghost b { font: 800 1.05em 'Baloo 2', sans-serif; }
 .ms-tvend .ms-rcards { grid-template-columns: repeat(auto-fit, minmax(6.4vw, 1fr)); gap: .8vw; }
 
 /* ===== round 4: the brawl panel is fast and loud ===== */
-.mc-p.b-chaos .mc-bub { animation: mcBang .18s cubic-bezier(.3, 2.2, .5, 1) both, mcThrob .26s ease-in-out infinite alternate; animation-delay: var(--d), calc(var(--d) + .18s); }
-.mc-p.b-chaos .mc-in { animation: mcBrawl .09s linear 12 both; animation-delay: calc(var(--d) + .2s); }
+.mc-p.b-chaos .mc-bub { animation: mcBang .18s cubic-bezier(.3, 2.2, .5, 1) both; animation-delay: var(--d); } /* bubbles land and stay put: a comic, not a cartoon */
 @keyframes mcThrob { from { transform: translate(-50%, -50%) rotate(var(--r)) scale(1); } to { transform: translate(-50%, -50%) rotate(calc(var(--r) * -1)) scale(1.12); } }
 @keyframes mcBrawl { 0%, 100% { translate: 0 0; } 25% { translate: -1.5% 1% } 50% { translate: 1.2% -1.2%; } 75% { translate: -.8% -.6%; } }
 @media (prefers-reduced-motion: reduce) { .mc-p.b-chaos .mc-bub, .mc-p.b-chaos .mc-in { animation-iteration-count: 1; } }
+
+
+/* ===== round 5 (Nam's QA): pins, the vote on the village grid, badges as a faint picture, captions, the end ===== */
+.mc-cap { top: calc(var(--ct, 0%) + 3%); }
+.mc-page.ph2.narr { height: calc(100dvh - 300px); min-height: 340px; }
+.ms-vil.pins .ms-v[data-act], .ms-vil.vote .ms-v[data-act] { cursor: pointer; border: 2px solid transparent; }
+.ms-vil.vote .ms-v[data-act]:active, .ms-vil.pins .ms-v[data-act]:active { transform: none; }
+.ms-v { overflow: hidden; isolation: isolate; min-height: 84px; }
+.ms-v > * { position: relative; z-index: 1; }
+.ms-v > .ms-vbg { position: absolute; z-index: 0; inset: 0; background: center 30% / cover no-repeat; opacity: .32; -webkit-mask: linear-gradient(#000 55%, transparent); mask: linear-gradient(#000 55%, transparent); pointer-events: none; }
+.ms-v.pinned { border-color: transparent !important; background: rgba(255, 248, 231, .06); }
+.ms-vn { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; }
+.ms-vn b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ms-v .ms-voted { position: static; font-size: .95em; }
+.ms-voted.no { visibility: hidden; }
+.ms-v .av.sm { width: 40px; height: 40px; font-size: 1.15rem; }
+.ms-v > .ms-pin, .ms-v > .ms-x, .ms-v > .ms-pinn { position: absolute; }
+.ms-pin { z-index: 3; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff8a8a, #c1121f 55%, #6d0610); box-shadow: 0 3px 0 -1px rgba(0, 0, 0, .55), 0 4px 8px rgba(0, 0, 0, .45); pointer-events: none; animation: msPinIn .28s cubic-bezier(.3, 1.8, .5, 1) both; }
+.ms-pin::after { content: ''; position: absolute; left: 50%; top: 13px; width: 2px; height: 7px; margin-left: -1px; background: #222; border-radius: 1px; }
+.ms-pin.mine { box-shadow: 0 0 0 2.5px #ffc94a, 0 3px 0 -1px rgba(0, 0, 0, .55), 0 4px 8px rgba(0, 0, 0, .45); }
+.ms-pin.spent { filter: grayscale(1) brightness(.8); animation: none; }
+@keyframes msPinIn { from { transform: translateY(-10px) scale(1.6); opacity: 0; } }
+.ms-pinn { z-index: 4; top: 3px; left: 3px; display: inline-flex; align-items: center; gap: 2px; padding: 0 7px 0 2px; border-radius: 999px; background: #c1121f; color: #fff; font: 800 .9em/1.45 'Baloo 2', sans-serif; box-shadow: 0 2px 6px rgba(0, 0, 0, .4); pointer-events: none; }
+.ms-pinn img { width: 18px; height: 18px; object-fit: contain; }
+.ms-x { z-index: 4; inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); pointer-events: none; overflow: visible; }
+.ms-x path { fill: none; stroke: #d0121f; stroke-width: 7px; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 200; stroke-dashoffset: 200; animation: msDraw .22s ease-out forwards; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .35)); }
+.ms-x path + path { animation-delay: .2s; }
+@keyframes msDraw { to { stroke-dashoffset: 0; } }
+.ms-v.chosen { background: rgba(208, 18, 31, .14); box-shadow: inset 0 0 0 2px rgba(208, 18, 31, .7); }
+.ms-skiprow { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.ms-skiprow .hint { margin: 0; }
+.ms-vq { margin: 6px 0 0; font-weight: 800; }
+.ms-bdg.hdl { position: absolute; z-index: 4; right: 4px; bottom: 4px; width: 30px; height: 30px; outline: 2px solid rgba(255, 248, 231, .85); }
+.ms-bdg.hdl.spent { filter: grayscale(1); cursor: default; outline-color: rgba(255, 248, 231, .3); }
+.ms-tr.used { opacity: .35; filter: grayscale(1); }
+.ms-pinhint b { color: #ffb3b3; }
+/* TV: the tick next to the name, in the plate; bigger initials */
+.ms-pn { display: inline-flex; align-items: center; gap: .35vw; }
+.ms-seat .ms-pn .ms-voted { position: static; font-size: 1.35vw; line-height: 1; }
+.ms-seat .av { font-size: 2.3vw; }
+.ms-sus.tv { padding: .05em .5em .05em .1em; }
+/* the voted-out picture and its line get room to breathe */
+.pk-ph.ms .ms-outfig { margin: 14px auto 14px; width: calc(100% - 20px); }
+.pk-ph.ms .ms-outfig + .ms-verdict { margin: 0 10px 14px; padding: .7em 1em; line-height: 1.45; }
+.ms-lines-v { margin: 0 10px 12px; }
+/* the end: the winners' picture big, and a way back */
+.ms-end .ms-art.big.ms-endart { width: min(78vw, 300px); height: min(78vw, 300px); }
+.ms-tvend .ms-art.big.ms-endart { width: 17vw; height: 17vw; }
+.ms-endback { margin-top: 12px; width: 100%; display: flex; justify-content: center; }
+.ms-v > .ms-rip { position: absolute; z-index: 2; }
+.ms-rc-f .ms-art { width: 84%; }
+.mc-page.ph2.narr .mc-more { right: auto; left: 12px; }
