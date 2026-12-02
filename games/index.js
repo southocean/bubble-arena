@@ -2,10 +2,10 @@
    and whichever game the room is set to runs on top. Works in the browser (window.Games) and on the server. */
 (function (root) {
   'use strict';
-  function make(E, P, T, S, N, U, M) {
-    const MOD = { phao: E, poker: P, tala: T, sam: S, tienlen: N, uno: U, masoi: M };
-    const STATE = { poker: 'pk', tala: 'tl', sam: 'sm', tienlen: 'tn', uno: 'un', masoi: 'ms' };      // where each game keeps its state on the room
-    const OPTS = { poker: 'pkOpts', tala: 'tlOpts', sam: 'smOpts', tienlen: 'tnOpts', uno: 'unOpts', masoi: 'msOpts' };
+  function make(E, P, T, S, N, U, M, K) {
+    const MOD = { phao: E, poker: P, tala: T, sam: S, tienlen: N, uno: U, masoi: M, tranhke: K };
+    const STATE = { poker: 'pk', tala: 'tl', sam: 'sm', tienlen: 'tn', uno: 'un', masoi: 'ms', tranhke: 'tk' };      // where each game keeps its state on the room
+    const OPTS = { poker: 'pkOpts', tala: 'tlOpts', sam: 'smOpts', tienlen: 'tnOpts', uno: 'unOpts', masoi: 'msOpts', tranhke: 'tkOpts' };
     const LIST = Object.keys(MOD).filter(k => MOD[k]);
     const id = s => (MOD[s.gameId] && s.gameId) || 'phao';
     const G = s => MOD[id(s)];
@@ -22,6 +22,7 @@
         if (N) v.tnOpts = Object.assign({}, N.DEFAULTS, s.tnOpts || {});
         if (U) v.unOpts = Object.assign({}, U.DEFAULTS, s.unOpts || {});
         if (M) v.msOpts = Object.assign({}, M.DEFAULTS, s.msOpts || {});
+        if (K) v.tkOpts = Object.assign({}, K.DEFAULTS, s.tkOpts || {});
         return v;
       },
       start: s => G(s).start(s),
@@ -54,6 +55,7 @@
           sam: { hands: [0, 4, 6, 10], turnSec: [20, 30, 45] },
           tienlen: { hands: [0, 4, 6, 10], turnSec: [20, 30, 45] },
           uno: { hands: [0, 3, 5, 8], turnSec: [15, 20, 30], stack: [0, 1] },
+          tranhke: { target: [10, 20, 30], tellSec: [60, 90, 120], pickSec: [45, 60, 90], voteSec: [30, 45, 60] },
           masoi: { wolves: [0, 1, 2, 3, 4, 5, 6], seer: [0, 1], guard: [0, 1], witch: [0, 1], hunter: [0, 1], reveal: [0, 1], guardSelf: [0, 1], witchSelf: [0, 1], deadSee: [0, 1], vote: ['half', 'most'], talk: [0, 60, 120, 180, 300], narrator: [''].concat(Object.keys(s.claims || {})) }
         }[g];
         Object.keys(o).forEach(k => {
@@ -66,5 +68,5 @@
       }
     };
   }
-  if (typeof module !== 'undefined' && module.exports) module.exports = make; else root.Games = make(root.Engine, root.Poker, root.Tala, root.Sam, root.TienLen, root.Uno, root.MaSoi);
+  if (typeof module !== 'undefined' && module.exports) module.exports = make; else root.Games = make(root.Engine, root.Poker, root.Tala, root.Sam, root.TienLen, root.Uno, root.MaSoi, root.TranhKe);
 })(this);

@@ -7,7 +7,7 @@ Each round one player is **người kể chuyện** (the storyteller). They pick
 - **Everyone or nobody** finds the storyteller's card: the storyteller 0, everyone else **2**.
 - Otherwise: the storyteller and everyone who found it **3**.
 - Every other player: **+1 for each vote on their card** (fooling people pays).
-- First to **30** (or the deck runs out) wins. 3–8 players (2021); big tables (9–12) play the Odyssey rule: two votes each.
+- First to **30** wins (see Built below). 3–8 players (2021); big tables (9–12) play the Odyssey rule: two votes each.
 
 ## Research notes
 - Online versions are plentiful and all keep the same loop: dixit-online (Django + Angular), PiXiT (photo cards instead of paintings), EnvironmentalDixit (custom decks from photo albums), Gdixit (itch.io), and Board Game Arena's *Stella* (a related game: a common clue word, players mark cards on a board). Common to the good ones: a room code, the hand on your own screen, the shared reveal on a big screen.
@@ -51,3 +51,20 @@ Each round one player is **người kể chuyện** (the storyteller). They pick
 - UI sheet: cover, Bà kể, the dragon, the Dragon Gate, the card back, a coin.
 - Carps sheet: 8 carps in player colours.
 - The river background for the big screen (score track).
+
+## Built (2 Dec 2026): what changed from the plan
+- **Deck:** 83 cards. Card c76 (chopsticks standing upright in a rice bowl) is kept out: it is the funeral offering sign. Hands of 6; a 3-player table holds 7 and gives 2 cards each (the official 3-player rule).
+- **The game always reaches the Dragon Gate.** Each round's paintings go to a used pile, shuffled back in when the deck can't refill every hand (a 🔀 toast). Big tables (6–8) no longer stop early; every table plays to the target (10/20/30, default 30) and everyone gets to tell at least once. Measured: about 11–14 rounds a game at 3–8 players (`node test/tranhke-sim.js`).
+- **Storyteller out of time:** the fan passes to the next player (no blind round with a card nobody described). Pickers and voters out of time: the machine gives/votes for them.
+- **Ties:** everyone in first place wins together ("A và B cùng hoá rồng!"); tied scores share a rank on every board.
+- **Clocks say what happens at zero** ("Hết giờ: lượt kể sang người sau", "Hết giờ: máy bầu hộ người chậm"…).
+- **Big screen:** carps queue along the painted river a pill apart and swim after the coins land; the middle panel sits in the meadow; +N per carp, ready ✓ and a next-round clock on the result.
+- **Phones while a TV watches** stay quiet at the big moments (the TV has the show); without a TV, soft ticks and the storyteller's confetti.
+
+## QA rounds
+Three passes, each: my own sweep against DESIGN.md and the game-UI checklist, then Nam Ngu from the seat (screens + a recorded game at human pace), backlog, fix. About 85 items fixed; the last pass also made votes wait until every card has turned over, and shortened the winning round to 9 s with a "X tới Long Môn!" banner.
+Deferred (shared shell or needs a real phone):
+- two-step animated result board (votes first, then the coins);
+- a score-by-round chart on the end screen;
+- English host controls and lobby on the big-screen shell; the "Not me — pick again" dash (shared lobby);
+- iOS keyboard behaviour when the screen re-renders under the clue input (check on a real iPhone).

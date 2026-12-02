@@ -11,7 +11,7 @@ const PHONE_REC = /swipe|phone/.test(REC);
 const SWIPE = REC === 'swipe';
 const SCENE = { phao: 'tvdemo&host&code=DEMO', swipe: 'zoomfood&room=DEMO&cid=c0', pokertv: 'pkfresh6&host&code=DEMO', pokerphone: 'pkwait&room=DEMO&cid=c0',
   talatv: 'tlplay&host&code=DEMO', talaphone: 'tlplay&room=DEMO&cid=c0', samtv: 'smplay&host&code=DEMO', samphone: 'smplay&room=DEMO&cid=c0',
-  tienlentv: 'tnplay&host&code=DEMO', tienlenphone: 'tnplay&room=DEMO&cid=c0', unotv: 'unplay&host&code=DEMO', unophone: 'unplay&room=DEMO&cid=c0', masoitv: 'msfastseer&host&code=DEMO', masoiphone: 'msplay&room=DEMO&cid=c0', masoiphonewolf: 'msfastwolf&room=DEMO&cid=c0', masoiphonevill: 'msfastvill&room=DEMO&cid=c0', masoiphoneseer: 'msfastseer&room=DEMO&cid=c0' }[REC];
+  tienlentv: 'tnplay&host&code=DEMO', tienlenphone: 'tnplay&room=DEMO&cid=c0', unotv: 'unplay&host&code=DEMO', unophone: 'unplay&room=DEMO&cid=c0', masoitv: 'msfastseer&host&code=DEMO', masoiphone: 'msplay&room=DEMO&cid=c0', masoiphonewolf: 'msfastwolf&room=DEMO&cid=c0', masoiphonenarr: 'msfastnarr&room=DEMO&cid=c0', masoiphonevill: 'msfastvill&room=DEMO&cid=c0', masoiphoneseer: 'msfastseer&room=DEMO&cid=c0', tranhketv: 'tkrec&host&code=DEMO', tranhkephone: 'tkrec&room=DEMO&cid=c0' }[REC];
 const BASE = (process.argv[3] || 'http://localhost:5190') + '/test/shots.html?scene=' + SCENE;
 const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const FFMPEG = process.env.FFMPEG || 'ffmpeg';
@@ -93,7 +93,7 @@ const AUTOPLAY = `(() => { const F = window.__fake, G = window.Games, me = /cid=
 const PACE = 1300;
 const autoSteps = (ms, reacts) => [[600, 'autoplay', AUTOPLAY.replace('${PACE}', PACE)]].concat(reacts || [], [[ms, 'end', '0']]);
 // Ma Sói: Nam narrates (on the phone recording his moves are taps on the narrator's buttons), the bots play; the morning strip gets time to play out
-const MS_AUTO = `(() => { window.__errs = []; window.addEventListener('error', e => window.__errs.push(e.message + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno)); const F = window.__fake, G = window.Games, me = null; let busy = false, waitTo = 0, pinDay = -1;
+const MS_AUTO = `(() => { window.__errs = []; window.addEventListener('error', e => window.__errs.push(e.message + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno)); const F = window.__fake, G = window.Games; let me = null; setTimeout(() => { if (F.S.ms && F.S.ms.narrator === 'Nam') me = 'Nam'; }, 300); let busy = false, waitTo = 0, pinDay = -1;
   const tapq = sel => { const e = document.querySelector(sel); if (e) e.click(); return !!e; };
   setInterval(() => { try {
     const S = F.S, t = S.ms; if (busy || !t || S.phase !== 'play' || Date.now() < waitTo) return;
@@ -106,13 +106,29 @@ const MS_AUTO = `(() => { window.__errs = []; window.addEventListener('error', e
     if (m.type === 'next') waitTo = Date.now() + ({ dawn: 1200, verdict: 4500, day: 1500, deal: 1500, vote: 1500 }[t.stage] || 1800);
     if (n !== me) { F.act(n, m); return; }
     busy = true;
-    if (m.type === 'set' && m.key === 'heal') tapq('[data-act=ms-heal][data-v=' + (m.val ? 1 : 0) + ']');
+    if (m.type === 'set' && m.key === 'heal') { if (!tapq('[data-act=ms-heal][data-v="' + (m.val ? 1 : 0) + '"]')) F.act(n, m); }
     else if (m.type === 'set') { if (!tapq('.ms-p[data-k=' + m.key + '][data-v="' + (m.val || '') + '"]')) F.act(n, m); }
     else if (m.type === 'next') tapq('[data-act=ms-next]');
     else F.act(n, m);
     setTimeout(() => { busy = false; }, 900);
-  } catch (e) { window.__msErr = String(e && e.stack || e); } }, 700); })()`;
+  } catch (e) { window.__msErr = String(e && e.stack || e); busy = false; } }, 700); })()`;
 const MS_OVER = 'window.__fake.S.phase === "over"';
+// Tranh Kể: the bots play at a human pace; on the phone, Nam's moves are real taps (pick, type the clue, give, vote, ready)
+const TK_AUTO = `(() => { window.__errs = []; window.addEventListener('error', e => window.__errs.push(e.message)); const F = window.__fake, G = window.Games, phone = !!document.querySelector('.pk-ph'); let busy = 0, last = {};
+  const tap = sel => { const e = document.querySelector(sel); if (e) e.click(); return !!e; };
+  const CL = ['Ngày xửa ngày xưa', 'Thương nhau củ ấu cũng tròn', 'Một mình', 'Đi đâu cũng nhớ quê nhà', 'Trăng tròn'];
+  setInterval(() => { try { const S = F.S, t = S.tk; if (!t || S.phase !== 'play' || Date.now() < busy) return; if (t.stage !== last.stage) { last.stage = t.stage; t.stageAt = Date.now() + (t.stage === 'vote' ? t.table.length * 600 : 0); }
+    const need = G.needed(S); if (!need.length) return;
+    for (const n of need) { if (n === 'Nam' && (phone || true)) continue; const m = G.botMove(S, n); if (!m) continue; const gap = m.type === 'ready' ? 2500 : m.type === 'vote' ? 4500 : 3000; if (Date.now() - (t.stageAt || 0) < gap) continue; F.act(n, m); busy = Date.now() + 1400; return; }
+    if (need.indexOf('Nam') < 0) return; const m = G.botMove(S, 'Nam'); if (!m) return;
+    if (!phone) { if (Date.now() - (last.Nam || 0) > 1500) { last.Nam = Date.now(); F.act('Nam', m); } return; }
+    busy = Date.now() + 1300;
+    if (m.type === 'ready') { tap('[data-act=tk-ready]'); return; }
+    if (m.type === 'tell') { if (!tap('.tk-card.sel')) { const c = document.querySelectorAll('.tk-grid .tk-card')[2]; if (c) c.click(); setTimeout(() => { const i = document.getElementById('tk-clue'); if (i) { i.value = CL[t.round % CL.length]; i.dispatchEvent(new Event('input', { bubbles: true })); } }, 500); setTimeout(() => tap('[data-act=tk-tell]'), 1100); } return; }
+    if (m.type === 'pick') { const c = document.querySelectorAll('.tk-grid .tk-card[data-act=tk-pick]')[1]; if (c) c.click(); setTimeout(() => tap('[data-act=tk-give]'), 700); return; }
+    if (m.type === 'vote') { const ok = document.querySelectorAll('.tk-slot[data-act=tk-vote]'); const want = [...ok].find(x => x.dataset.c === m.card) || ok[0]; if (want) want.click(); setTimeout(() => tap('[data-act=tk-cast]'), 800); return; }
+  } catch (e) { window.__tkErr = String(e && e.stack || e); } }, 400); })()`;
+globalThis.TK_REC = [[600, 'autoplay', TK_AUTO], [230000, 'until', 'window.__fake.S.phase === "over"'], [8000, 'end', '0']];
 globalThis.MS_TV = [[600, 'autoplay', MS_AUTO], [240000, 'until', MS_OVER], [9000, 'end', '0']];
 globalThis.MS_FAST = [[600, 'autoplay', MS_AUTO], [240000, 'until', MS_OVER], [8000, 'end', '0']];
 globalThis.MS_PHONE = [[600, 'autoplay', MS_AUTO], [5000, 'debug', 'JSON.stringify({ errs: window.__errs, err: window.__msErr || null, stage: window.__fake.S.ms && window.__fake.S.ms.stage, ready: window.__fake.S.ms && window.__fake.S.ms.ready.length })'], [90000, 'end', '0']];
@@ -124,7 +140,7 @@ globalThis.TN_TV = autoSteps(100000, [[9000, 'reaction', R('Erik', 'shock')], [1
 globalThis.TN_PHONE = autoSteps(105000, [[12000, 'reaction', R('Mít', 'fire')]]);
 globalThis.UN_TV = autoSteps(60000, [[8000, 'reaction', R('Mít', 'laugh')], [15000, 'reaction', R('Erik', 'shock')]]);
 globalThis.UN_PHONE = autoSteps(65000, [[12000, 'reaction', R('Linh', 'cool')]]);
-const STEPS = { swipe: SWIPE_STEPS, pokertv: POKER_TV, pokerphone: POKER_PHONE, talatv: globalThis.TALA_TV, talaphone: globalThis.TALA_PHONE, samtv: globalThis.SAM_TV, samphone: globalThis.SAM_PHONE, tienlentv: globalThis.TN_TV, tienlenphone: globalThis.TN_PHONE, unotv: globalThis.UN_TV, unophone: globalThis.UN_PHONE, masoitv: globalThis.MS_TV, masoiphone: globalThis.MS_PHONE, masoiphonewolf: globalThis.MS_FAST, masoiphonevill: globalThis.MS_FAST, masoiphoneseer: globalThis.MS_FAST }[REC] || [
+const STEPS = { swipe: SWIPE_STEPS, pokertv: POKER_TV, pokerphone: POKER_PHONE, talatv: globalThis.TALA_TV, talaphone: globalThis.TALA_PHONE, samtv: globalThis.SAM_TV, samphone: globalThis.SAM_PHONE, tienlentv: globalThis.TN_TV, tienlenphone: globalThis.TN_PHONE, unotv: globalThis.UN_TV, unophone: globalThis.UN_PHONE, masoitv: globalThis.MS_TV, masoiphone: globalThis.MS_PHONE, masoiphonewolf: globalThis.MS_FAST, masoiphonenarr: globalThis.MS_FAST, masoiphonevill: globalThis.MS_FAST, masoiphoneseer: globalThis.MS_FAST, tranhketv: globalThis.TK_REC, tranhkephone: globalThis.TK_REC }[REC] || [
   [1500, 'Nam lifts a Trà Sữa', `${F}.holdT('Nam', 'trasua', 1)`],
   [800, '…and the second one', `${F}.holdT('Nam', 'trasua', 2)`],
   [1100, 'Nam plays the pair at Mít (flies from Nam’s seat)', `${F}.act('Nam', { type: 'play', ids: ${F}.ids('Nam', 'trasua', 2), target: 'Mít' })`],

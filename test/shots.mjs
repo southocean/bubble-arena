@@ -10,6 +10,10 @@ const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const PHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const click = sel => `(() => { const e = ${sel}; if (!e) throw new Error('missing ${sel.replace(/'/g, '')}'); e.click(); })()`;
+// Ma Sói: press and keep holding the card button; drag a role badge from the tray onto the i-th player
+const HOLD = `document.querySelector('[data-hold]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: 100, clientY: 700 }))`;
+const DRAG = (r, i) => `(() => { const b = document.querySelector('.ms-tray [data-badge=${r}]'), t = document.querySelectorAll('.ms-v[data-pl]')[${i}]; t.scrollIntoView({ block: 'center' }); const a = b.getBoundingClientRect(), c = t.getBoundingClientRect(), o = { bubbles: true, pointerId: 5 }, x = c.x + c.width / 2, y = c.y + c.height / 2;
+  b.dispatchEvent(new PointerEvent('pointerdown', Object.assign({ clientX: a.x + 10, clientY: a.y + 10 }, o))); document.dispatchEvent(new PointerEvent('pointermove', Object.assign({ clientX: x, clientY: y }, o))); document.dispatchEvent(new PointerEvent('pointerup', Object.assign({ clientX: x, clientY: y }, o))); })()`;
 const card = (t, nth) => `[...document.querySelectorAll('.in-fan')].filter(e => e.querySelector('.ct').textContent.startsWith(${JSON.stringify(t)}))[${nth || 0}]`;
 
 // [file, group, title, note, scene, device, extra url, steps]
@@ -189,7 +193,7 @@ const SHOTS = [
   ['u21-tv-result', 'Unô — big screen', 'Big screen — hand over', '', 'unresult', T, '&host&code=DEMO', ['WAIT:1200']],
   ['m01-lobby', 'Ma Sói — setup', 'Waiting room set to Ma Sói', 'Pick the narrator, the number of wolves (auto by table size), which roles are in, and the house rules; the line at the bottom shows the exact cards for this table.', 'mslobby', P, '&room=DEMO&cid=c0', [`document.querySelector('.ms-opts').scrollIntoView({ block: 'center' })`]],
   ['m02-card-back', 'Ma Sói — player', 'Your role, face down', 'Tap to look; nobody beside you sees it by accident.', 'mscard', P, '&room=DEMO&cid=c0', []],
-  ['m03-card', 'Ma Sói — player', 'Your role card', 'The role, the team, and exactly what happens with you at night: the seer learns that the narrator nods for a wolf and shakes their head for anyone else.', 'mscard', P, '&room=DEMO&cid=c0', [click(`document.querySelector('[data-act=ms-peek]')`)]],
+  ['m03-card', 'Ma Sói — player', 'Your role card', 'The role, the team, and exactly what happens with you at night: the seer learns that the narrator nods for a wolf and shakes their head for anyone else.', 'mscard', P, '&room=DEMO&cid=c0', [HOLD]],
   ['m04-narr-deal', 'Ma Sói — narrator', 'Narrator: dealing', 'The narrator sees every role, who has looked at their card, and can reorder the seats to match the real table.', 'msnarrdeal', P, '&room=DEMO&cid=c0', []],
   ['m05-narr-guard', 'Ma Sói — narrator', 'Narrator: the bodyguard wakes', 'The lines to read, in order; tap who the bodyguard points at. Last night’s pick is greyed out.', 'msnarrguard', P, '&room=DEMO&cid=c0', []],
   ['m06-narr-witch', 'Ma Sói — narrator', 'Narrator: the witch', 'The script names the wolves’ victim to point at; heal yes/no and the poison pick, with what is left of each potion.', 'msnarrwitch', P, '&room=DEMO&cid=c0', []],
@@ -217,7 +221,48 @@ const SHOTS = [
   ['m21b-tv-day', 'Ma Sói — big screen', 'Big screen — the sun crosses the sky', 'Daylight is the talk timer: the sun moves across, the village turns golden.', 'msday', T, '&host&code=DEMO', []],
   ['m21c-tv-dusk', 'Ma Sói — big screen', 'Big screen — dusk', 'Seconds before sunset: dusk falls, then the vote opens.', 'msdusk', T, '&host&code=DEMO', []],
   ['m22-tv-verdict', 'Ma Sói — big screen', 'Big screen — the vote lines', 'Every voter’s line to who they voted for, after the vote closes.', 'msverdict', T, '&host&code=DEMO', ['WAIT:1500']],
-  ['m23-tv-end', 'Ma Sói — big screen', 'Big screen — the end', '', 'msend', T, '&host&code=DEMO', []]
+  ['m23-tv-end', 'Ma Sói — big screen', 'Big screen — the end', '', 'msend', T, '&host&code=DEMO', ['WAIT:3500']],
+  // round 4
+  ['m30-hold-wolf', 'Ma Sói — player', 'Holding the card (a wolf)', '', 'msdaywolf', P, '&room=DEMO&cid=c0', [HOLD]],
+  ['m31-badges', 'Ma Sói — player', 'Role badges dragged onto the village', '', 'mspins', P, '&room=DEMO&cid=c0', [DRAG('wolf', 1), DRAG('seer', 2), DRAG('wolf', 4), 'WAIT:300']],
+  ['m32-verdict', 'Ma Sói — player', 'The verdict, in the page', '', 'msliveverdict', P, '&room=DEMO&cid=c0', ['WAIT:1500']],
+  ['m33-dead', 'Ma Sói — player', 'Dead, still following', '', 'msdeadverdict', P, '&room=DEMO&cid=c0', ['WAIT:1500']],
+  ['m34-short', 'Ma Sói — player', 'Not more than half', '', 'msshort', P, '&room=DEMO&cid=c0', ['WAIT:800']],
+  ['m35-comic-tap', 'Ma Sói — player', 'The comic page, two panels in', '', 'msdawnlive', P, '&room=DEMO&cid=c0', ['WAIT:400', click(`document.querySelector('[data-act=ms-ff]')`), 'WAIT:900']],
+  ['m36-dawn-2', 'Ma Sói — player', 'Comic page: two deaths', '', 'msdawn2', P, '&room=DEMO&cid=c0', ['WAIT:1500']],
+  ['m37-dawn-0', 'Ma Sói — player', 'Comic page: nobody died', '', 'msdawn0', P, '&room=DEMO&cid=c0', ['WAIT:1500']],
+  ['m38-end-wolves', 'Ma Sói — player', 'The end (wolves win)', '', 'msendwolves', P, '&room=DEMO&cid=c0', ['WAIT:3600']],
+  ['m12c-end-mid', 'Ma Sói — player', 'The end, half way', '', 'msend', P, '&room=DEMO&cid=c0', ['WAIT:1500']],
+  ['m24-tv-sunrise', 'Ma Sói — big screen', 'Sunrise', '', 'msday', T, '&host&code=DEMO', ['window.MaSoiUI._sky(.27)', 'WAIT:1500']],
+  ['m25-tv-morning', 'Ma Sói — big screen', 'Morning', '', 'msday', T, '&host&code=DEMO', ['window.MaSoiUI._sky(.36)', 'WAIT:1500']],
+  ['m26-tv-noon', 'Ma Sói — big screen', 'Noon', '', 'msday', T, '&host&code=DEMO', ['window.MaSoiUI._sky(.5)', 'WAIT:1500']],
+  ['m27-tv-sunset', 'Ma Sói — big screen', 'Sunset', '', 'msday', T, '&host&code=DEMO', ['window.MaSoiUI._sky(.735)', 'WAIT:1500']],
+  ['m28-tv-moonrise', 'Ma Sói — big screen', 'Moonrise', '', 'msday', T, '&host&code=DEMO', ['window.MaSoiUI._sky(.8)', 'WAIT:1500']],
+  ['m29-tv-midnight', 'Ma Sói — big screen', 'Midnight', '', 'msday', T, '&host&code=DEMO', ['window.MaSoiUI._sky(.0)', 'WAIT:1500']],
+  ['k01-lobby', 'Tranh Kể — phone', 'Waiting room set to Tranh Kể', '', 'tklobby', P, '&room=DEMO&cid=c0', [`document.querySelector('.pk-opts') && document.querySelector('.pk-opts').scrollIntoView({ block: 'center' })`]],
+  ['k02-tell', 'Tranh Kể — phone', 'Bà kể: choose a painting', '', 'tktell', P, '&room=DEMO&cid=c0', []],
+  ['k03-tell-sel', 'Tranh Kể — phone', 'Bà kể: one chosen, clue typed', '', 'tktell', P, '&room=DEMO&cid=c0', [`document.querySelectorAll('.tk-grid .tk-card')[2].click()`, `document.getElementById('tk-clue').value = 'Nước chảy đá mòn'; document.getElementById('tk-clue').dispatchEvent(new Event('input', { bubbles: true }))`]],
+  ['k04-wait', 'Tranh Kể — phone', 'Waiting for the storyteller', '', 'tkwait', P, '&room=DEMO&cid=c0', []],
+  ['k05-pick', 'Tranh Kể — phone', 'Pick a card for the clue', '', 'tkpick', P, '&room=DEMO&cid=c0', [`document.querySelectorAll('.tk-grid .tk-card')[1].click()`]],
+  ['k06-picked', 'Tranh Kể — phone', 'Picked, waiting for others', '', 'tkpicked', P, '&room=DEMO&cid=c0', []],
+  ['k07-pick3', 'Tranh Kể — phone', '3 players: two cards each', '', 'tkpick3', P, '&room=DEMO&cid=c0', [`document.querySelectorAll('.tk-grid .tk-card')[0].click()`, `document.querySelector('[data-act=tk-give]').click()`]],
+  ['k08-teller-wait', 'Tranh Kể — phone', 'Storyteller waits', '', 'tktellerwait', P, '&room=DEMO&cid=c0', []],
+  ['k09-vote', 'Tranh Kể — phone', 'Vote: find the storyteller painting', '', 'tkvote', P, '&room=DEMO&cid=c0', [`document.querySelectorAll('.tk-slot[data-act]')[0].click()`]],
+  ['k10-voted', 'Tranh Kể — phone', 'Voted', '', 'tkvoted', P, '&room=DEMO&cid=c0', []],
+  ['k11-vote-teller', 'Tranh Kể — phone', 'Storyteller during the vote', '', 'tkvoteteller', P, '&room=DEMO&cid=c0', []],
+  ['k12-result', 'Tranh Kể — phone', 'Result: some found it', '', 'tkresult', P, '&room=DEMO&cid=c0', ['WAIT:2500']],
+  ['k13-result-me', 'Tranh Kể — phone', 'Result: my perfect round', '', 'tkresultme', P, '&room=DEMO&cid=c0', ['WAIT:2500']],
+  ['k14-result-all', 'Tranh Kể — phone', 'Result: everyone found it', '', 'tkresultall', P, '&room=DEMO&cid=c0', ['WAIT:2500']],
+  ['k15-zoom', 'Tranh Kể — phone', 'A painting, big', '', 'tkpick', P, '&room=DEMO&cid=c0', [`document.querySelectorAll('.tk-grid .tk-card')[1].click()`, `document.querySelectorAll('.tk-grid .tk-card')[1].click()`]],
+  ['k16-board', 'Tranh Kể — phone', 'Standings and gallery', '', 'tkmid', P, '&room=DEMO&cid=c0', [`document.querySelector('[data-act=tk-board]').click()`]],
+  ['k17-end', 'Tranh Kể — phone', 'The end: a carp becomes a dragon', '', 'tkend', P, '&room=DEMO&cid=c0', ['WAIT:2500']],
+  ['k18-rules', 'Tranh Kể — phone', 'Rules', '', 'tktell', P, '&room=DEMO&cid=c0', [`document.querySelector('[data-act=tk-guide]').click()`]],
+  ['k20-tv-tell', 'Tranh Kể — big screen', 'Big screen: Bà kể chooses', '', 'tkwait', T, '&host&code=DEMO', []],
+  ['k21-tv-pick', 'Tranh Kể — big screen', 'Big screen: cards going down', '', 'tkpick', T, '&host&code=DEMO', ['WAIT:800']],
+  ['k22-tv-vote', 'Tranh Kể — big screen', 'Big screen: the table', '', 'tkvote', T, '&host&code=DEMO', []],
+  ['k23-tv-result', 'Tranh Kể — big screen', 'Big screen: the coins', '', 'tkresult', T, '&host&code=DEMO', ['WAIT:3000']],
+  ['k24-tv-mid', 'Tranh Kể — big screen', 'Big screen: the river mid-game', '', 'tkmid', T, '&host&code=DEMO', ['WAIT:2000']],
+  ['k25-tv-end', 'Tranh Kể — big screen', 'Big screen: the dragon', '', 'tkend', T, '&host&code=DEMO', ['WAIT:3000']],
 ];
 
 const port = 9333;

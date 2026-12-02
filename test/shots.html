@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="games/cards/cards.css">
 <link rel="stylesheet" href="games/uno/uno.css">
 <link rel="stylesheet" href="games/masoi/masoi.css">
+<link rel="stylesheet" href="games/tranhke/tranhke.css">
 </head>
 <body>
 <div id="app"></div>
@@ -25,6 +26,7 @@
 <script src="games/tienlen/engine.js"></script>
 <script src="games/uno/engine.js"></script>
 <script src="games/masoi/engine.js"></script>
+<script src="games/tranhke/engine.js"></script>
 <script src="games/index.js"></script>
 <script>
 /* Dev-only: runs the real engine in the page behind a fake WebSocket, so the UI can be put into any state
@@ -208,6 +210,18 @@
   });
   /* ---- Ma Sói: fixed roles, the bots (and a bot narrator) play until the moment we want ---- */
   const MS_NAMES = ['Nam', 'Mít', 'Erik', 'Linh', 'Huy', 'Thu', 'Út', 'Emma'];
+  const TK_NAMES = ['Nam', 'Mít', 'Erik', 'Linh', 'Huy'];
+  function tkStart(teller, names, target) {
+    Math.random = seeded(31); names = names || TK_NAMES; claimAll(names); S.gameId = 'tranhke'; S.tkOpts = target ? { target } : {}; Gm.start(S);
+    S.tk.teller = S.players.findIndex(p => p.name === teller); S.events = [];
+    if (!target) S.players.forEach((p, i) => { p.chips = [7, 11, 4, 9, 6][i % 5]; });
+  }
+  function tkTell(clue, who) { const tl = S.players[S.tk.teller]; Gm.act(S, tl.name, { type: 'tell', card: tl.hand[2], clue: clue || '' }, Date.now()); }
+  function tkPick(n) { const p = S.players.find(q => q.name === n); if (!p || S.players[S.tk.teller] === p || S.tk.stage !== 'pick') return; while ((S.tk.played[n] || []).length < (S.players.length === 3 ? 2 : 1) && S.tk.stage === 'pick') Gm.act(S, n, { type: 'pick', card: p.hand[1] }, Date.now()); }
+  function tkVote(n, right) { if (S.tk.stage !== 'vote' || S.players[S.tk.teller].name === n) return; tkSeen(); const own = S.tk.played[n] || [], ok = S.tk.table.filter(c => own.indexOf(c) < 0 && c !== S.tk.card); Gm.act(S, n, { type: 'vote', card: right ? S.tk.card : ok[n.length % ok.length] }, Date.now()); }
+  // votes count only once the cards have turned over: staged scenes skip past the reveal
+  function tkSeen() { if (S.tk && S.tk.stage === 'vote' && Date.now() - S.tk.revealAt < 8000) S.tk.revealAt -= 8000; }
+  function tkBots(pred, max) { for (let i = 0; i < (max || 400) && !pred(); i++) { tkSeen(); const need = Gm.needed(S); let moved = false; for (const n of need) { const m = Gm.botMove(S, n); if (m && !Gm.act(S, n, m, Date.now())) { moved = true; break; } } if (!moved) break; } }
   function msStart(narr, seed) {
     Math.random = seeded(seed || 5); claimAll(MS_NAMES); S.gameId = 'masoi'; S.msOpts = { narrator: narr, stripWait: 0 };
     Gm.start(S);
@@ -235,10 +249,37 @@
     msnarrwitch2: () => { msStart('Nam'); msUntil(() => S.ms.stage === 'wolves'); msA({ type: 'set', key: 'wolf', val: 'Erik' }); msA({ type: 'next' }); msA({ type: 'set', key: 'heal', val: false }); },
     mspins: () => { msStart('Huy', 7); msUntil(() => S.ms.stage === 'day'); S.ms.talkAt = Date.now() - 60000; S.ms.talkEnd = Date.now() + 120000; const al = S.players.filter(p => p.name !== S.ms.narrator).filter(p => p.alive).map(p => p.name); [[0, 1], [2, 1], [3, 1], [1, 0], [4, 2]].forEach(([a, b]) => { if (al[a] && al[b]) Gm.act(S, al[a], { type: 'sus', target: al[b] }, Date.now()); }); },
     // a quick 6-person game for the recordings: Huy narrates, Nam (c0) holds the role asked for, one wolf
-    msfast: (role, seed) => { Math.random = seeded(seed || 21); const N = ['Nam', 'Mít', 'Erik', 'Linh', 'Huy', 'Thu']; claimAll(N); S.gameId = 'masoi'; S.msOpts = { narrator: 'Huy', talk: 0, vote: 'half', reveal: 1 }; Gm.start(S);
+    msfast: (role, seed) => { Math.random = seeded(seed || 21); const N = ['Nam', 'Mít', 'Erik', 'Linh', 'Huy', 'Thu']; claimAll(N); S.gameId = 'masoi'; S.msOpts = { narrator: role === 'narrator' ? 'Nam' : 'Huy', talk: 0, vote: 'half' }; Gm.start(S);
+      if (role === 'narrator') { const R = { 'Mít': 'wolf', Erik: 'seer', Linh: 'guard', Huy: 'witch', Thu: 'villager' }; Object.keys(S.ms.roles).forEach(n => { S.ms.roles[n] = R[n] || 'villager'; }); return; }
       const rest = ['wolf', 'seer', 'guard', 'witch', 'villager'].filter(r => r !== role); const R = { Nam: role }; ['Mít', 'Erik', 'Linh', 'Thu'].forEach((n, i) => { R[n] = rest[i]; });
       Object.keys(S.ms.roles).forEach(n => { S.ms.roles[n] = R[n] || 'villager'; }); },
-    msfastwolf: () => SCENES.msfast('wolf', 21), msfastvill: () => SCENES.msfast('villager', 22), msfastseer: () => SCENES.msfast('seer', 23),
+    msfastnarr: () => SCENES.msfast('narrator', 24), msfastwolf: () => SCENES.msfast('wolf', 21),
+    // round 4
+    msliveverdict: () => { for (let sd = 1; sd < 40; sd++) { msStart('Huy', sd); msUntil(() => S.ms.stage === 'verdict' && !!S.ms.verdict.out); const p = S.players.find(q => q.name === 'Nam'); if (p && p.alive && S.ms.verdict.out && S.phase !== 'over') return; } },
+    msdaywolf: () => { msStart('Huy', 7); S.ms.roles.Nam = 'wolf'; S.ms.roles['Mít'] = 'seer'; msUntil(() => S.ms.stage === 'day'); S.ms.talkAt = Date.now() - 60000; S.ms.talkEnd = Date.now() + 120000; },
+    // Tranh Kể
+    tklobby: () => { claimAll(TK_NAMES); S.gameId = 'tranhke'; S.events = []; },
+    tktell: () => tkStart('Nam'),
+    tkwait: () => tkStart('Mít'),
+    tkpick: () => { tkStart('Mít'); tkTell('Con cò bay lả bay la'); ['Erik', 'Linh'].forEach(tkPick); },
+    tkpicked: () => { tkStart('Mít'); tkTell('Con cò bay lả bay la'); ['Nam', 'Erik'].forEach(tkPick); },
+    tkpick3: () => { tkStart('Mít', ['Nam', 'Mít', 'Erik']); tkTell('Trăng tròn'); },
+    tktellerwait: () => { tkStart('Nam'); tkTell('Nước chảy đá mòn', 'Nam'); tkPick('Mít'); },
+    tkvote: () => { tkStart('Mít'); tkTell('Con cò bay lả bay la'); TK_NAMES.forEach(tkPick); S.tk.revealAt -= 8000; tkVote('Erik'); },
+    tkvoteflip: () => { tkStart('Mít'); tkTell('Con cò bay lả bay la'); TK_NAMES.forEach(tkPick); },
+    tkvoted: () => { SCENES.tkvote(); const ok = S.tk.table.filter(c => S.tk.played.Nam.indexOf(c) < 0); Gm.act(S, 'Nam', { type: 'vote', card: ok[1] }, Date.now()); },
+    tkvoteteller: () => { tkStart('Nam'); tkTell('Nước chảy đá mòn', 'Nam'); TK_NAMES.forEach(tkPick); S.tk.revealAt -= 8000; tkVote('Mít'); },
+    tkresult: () => { tkStart('Mít'); tkTell('Con cò bay lả bay la'); TK_NAMES.forEach(tkPick); TK_NAMES.forEach(n => tkVote(n, n === 'Nam' || n === 'Linh')); },
+    tkresultme: () => { tkStart('Nam'); tkTell('Nước chảy đá mòn', 'Nam'); TK_NAMES.forEach(tkPick); TK_NAMES.forEach(n => tkVote(n, n === 'Erik')); },
+    tkresultall: () => { tkStart('Nam'); tkTell('Mặt trời', 'Nam'); TK_NAMES.forEach(tkPick); TK_NAMES.forEach(n => tkVote(n, true)); },
+    tkmid: () => { tkStart('Nam'); for (let r = 0; r < 5; r++) { tkBots(() => S.tk.stage === 'result'); S.players.forEach(p => Gm.act(S, p.name, { type: 'ready' }, Date.now())); } },
+    tkrec: () => { tkStart('Nam', null, 10); S.players.forEach(p => { p.chips = 0; }); S.tk.teller = 1; },
+    tkend: () => { tkStart('Nam', null, 10); tkBots(() => S.phase === 'over', 3000); },
+    msdeadverdict: () => { SCENES.msverdict(); const p = S.players.find(q => q.name === 'Nam'); if (p) p.alive = false; },
+    msshort: () => { msStart('Huy', 9); msUntil(() => S.ms.stage === 'vote'); const al = S.players.filter(p => p.alive && p.name !== S.ms.narrator).map(p => p.name), x = al[2];
+      al.forEach((n, i) => Gm.act(S, n, { type: 'vote', target: i < 2 ? x : (n === x ? '-' : '-') }, Date.now())); msA({ type: 'next' }); },
+    msdawnlive: () => { SCENES.msdawnN(['Linh'], 4); S.ms.stripAt = Date.now() - 2200; S.ms.stripEnd = S.ms.stripAt + S.ms.strip.ms; },
+    msendwolves: () => { SCENES.msend(); S.ms.winner = 'wolves'; }, msfastvill: () => SCENES.msfast('villager', 22), msfastseer: () => SCENES.msfast('seer', 23),
     msvote: () => { msStart('Huy'); msUntil(() => S.ms.stage === 'vote'); ['Mít', 'Erik', 'Linh'].forEach(n => { const m = Gm.botMove(S, n); if (m) Gm.act(S, n, m, Date.now()); }); },
     msnarrvote: () => { msStart('Nam'); msUntil(() => S.ms.stage === 'vote'); ['Mít', 'Erik', 'Linh', 'Thu'].forEach(n => { const m = Gm.botMove(S, n); if (m) Gm.act(S, n, m, Date.now()); }); },
     msverdict: () => { msStart('Huy', 9); msUntil(() => S.ms.stage === 'verdict' && !!S.ms.verdict.out); },
@@ -333,6 +374,7 @@
 <script src="games/tienlen/ui.js"></script>
 <script src="games/uno/ui.js"></script>
 <script src="games/masoi/ui.js"></script>
+<script src="games/tranhke/ui.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

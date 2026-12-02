@@ -216,7 +216,7 @@
       const v = o.vol == null ? 0.3 : o.vol;
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + (o.attack || 0.004));
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      src.connect(f); f.connect(g); g.connect(master); src.start(t); src.stop(t + dur + 0.05);
+      src.connect(f); f.connect(g); g.connect(o.dest || master); src.start(t); src.stop(t + dur + 0.05);
     }
     const bell = (f, t0, v) => { tone(f, t0, 1.2, { vol: v || 0.15 }); tone(f * 2.76, t0, 0.5, { vol: (v || 0.15) * 0.35 }); tone(f * 5.4, t0, 0.25, { vol: (v || 0.15) * 0.15 }); };
     const crackle = (t0, n, spread) => { for (let i = 0; i < n; i++) noise(t0 + Math.random() * spread, 0.03 + Math.random() * 0.04, { f: 2500 + Math.random() * 5000, q: 3, vol: 0.12 + Math.random() * 0.15 }); };
@@ -274,8 +274,42 @@
       gong: () => { tone(110, 0, 2.4, { vol: 0.4 }); tone(220.5, 0, 1.8, { vol: 0.18 }); tone(331, 0, 1.2, { vol: 0.1 }); tone(497, 0, 0.8, { vol: 0.06 }); noise(0, 0.08, { filter: 'lowpass', f: 400, vol: 0.5 }); },
       tick: () => tone(1800, 0, 0.04, { type: 'square', vol: 0.03 }),
       blip: () => tone(1200, 0, 0.08, { type: 'triangle', vol: 0.08 }),
-      ghost: () => { tone(440, 0, 1.6, { to: 330, vol: 0.08, attack: 0.4, detune: 12 }); tone(660, 0.2, 1.4, { to: 495, vol: 0.05, attack: 0.4 }); noise(0, 1.4, { f: 900, fTo: 300, q: 6, vol: 0.05, attack: 0.5 }); }
+      ghost: () => { tone(440, 0, 1.6, { to: 330, vol: 0.08, attack: 0.4, detune: 12 }); tone(660, 0.2, 1.4, { to: 495, vol: 0.05, attack: 0.4 }); noise(0, 1.4, { f: 900, fTo: 300, q: 6, vol: 0.05, attack: 0.5 }); },
+      // the brawl panel (Ma Sói): cartoon fight sounds, one per action bubble
+      pow: () => { noise(0, 0.09, { f: 1800, q: 0.6, vol: 0.9 }); tone(160, 0, 0.18, { to: 60, vol: 0.8 }); noise(0.02, 0.2, { filter: 'lowpass', f: 700, fTo: 120, vol: 0.6 }); },
+      crash: () => { noise(0, 0.5, { filter: 'highpass', f: 2500, vol: 0.35 }); crackle(0.02, 10, 0.35); tone(90, 0, 0.3, { to: 45, vol: 0.6 }); },
+      growl: () => { tone(85, 0, 0.55, { to: 70, type: 'sawtooth', vol: 0.22, attack: 0.03, detune: 20 }); tone(88, 0, 0.55, { to: 66, type: 'square', vol: 0.08 }); noise(0, 0.55, { f: 400, q: 3, vol: 0.25, attack: 0.04 }); },
+      yelp: () => { tone(700, 0, 0.22, { to: 1500, slide: 0.12, type: 'triangle', vol: 0.18 }); tone(1400, 0.12, 0.2, { to: 900, type: 'triangle', vol: 0.1 }); },
+      honk: () => { [0, 0.2].forEach(t => { tone(420, t, 0.16, { to: 360, type: 'sawtooth', vol: 0.14 }); tone(840, t, 0.16, { to: 720, type: 'square', vol: 0.05 }); noise(t, 0.12, { f: 1100, q: 4, vol: 0.12 }); }); },
+      boing: () => { tone(180, 0, 0.5, { to: 520, slide: 0.08, type: 'triangle', vol: 0.18 }); tone(520, 0.08, 0.4, { to: 260, type: 'triangle', vol: 0.1 }); },
+      // Tranh Kể: the carps jump in the river, the winner's dragon roars
+      splash: () => { noise(0, 0.35, { f: 1400, fTo: 500, q: 0.8, vol: 0.45, attack: 0.01 }); for (let i = 0; i < 6; i++) tone(900 + Math.random() * 900, 0.08 + i * 0.04, 0.05, { to: 400, type: 'sine', vol: 0.06 }); },
+      roar: () => { tone(70, 0, 1.4, { to: 50, type: 'sawtooth', vol: 0.25, attack: 0.08, detune: 25 }); tone(140, 0.05, 1.2, { to: 95, type: 'square', vol: 0.07 }); noise(0, 1.4, { f: 500, fTo: 220, q: 2, vol: 0.4, attack: 0.1 }); [523, 659, 784].forEach((f, i) => tone(f, 1.1 + i * 0.1, 0.6, { type: 'triangle', vol: 0.1 })); }
     };
+    // a tense underscore for a cutscene: drone + heartbeat + a creeping minor ostinato, swelling, then fading out.
+    // Goes straight to the speakers (not the shared sfx master, whose level each sfx call resets). Returns stop().
+    function score(sec, v) {
+      if (!on) return () => {};
+      try {
+        const c = ac(); if (!c) return () => {};
+        const out = c.createGain(), lp = c.createBiquadFilter(), t0 = c.currentTime, end = Math.max(3, sec || 16), V = v == null ? 1 : v;
+        lp.type = 'lowpass'; lp.frequency.setValueAtTime(500, t0); lp.frequency.exponentialRampToValueAtTime(3500, t0 + end * 0.8);
+        out.gain.setValueAtTime(0.0001, t0); out.gain.exponentialRampToValueAtTime(0.55 * V, t0 + 1.2);
+        out.gain.setValueAtTime(0.55 * V, t0 + end - 1.2); out.gain.exponentialRampToValueAtTime(0.0001, t0 + end);
+        lp.connect(out); out.connect(c.destination);
+        const o = x => Object.assign({ dest: lp }, x), beat = 60 / 128, q = beat / 2;
+        tone(55, 0, end, o({ type: 'sawtooth', vol: 0.1, attack: 1.5 })); tone(55.4, 0, end, o({ type: 'sawtooth', vol: 0.08, attack: 1.5 })); tone(82.4, end * 0.5, end * 0.5, o({ type: 'sawtooth', vol: 0.05, attack: 2 }));
+        const riff = [110, 110, 131, 110, 156, 110, 165, 131], lift = [1, 1, 1.0595, 1.0595, 1.1225, 1.1892];
+        for (let i = 0, t = 0; t < end - 0.4; i++, t = i * q) {
+          const bar = Math.floor(i / 16), f = riff[i % 8] * lift[Math.min(bar, lift.length - 1)];
+          tone(f, t, 0.16, o({ type: 'triangle', vol: 0.12 })); tone(f * 2, t, 0.08, o({ type: 'square', vol: 0.02 }));
+          if (i % 2 === 0) { tone(62, t, 0.16, o({ to: 38, vol: 0.5 })); if (i % 4 === 0) tone(58, t + 0.16, 0.14, o({ to: 36, vol: 0.32 })); }
+          if (i % 16 === 8 && t > 2) noise(t, 0.4, o({ f: 6000, fTo: 1500, q: 1, vol: 0.06, attack: 0.3 }));
+        }
+        let stopped = false;
+        return () => { if (stopped) return; stopped = true; const n = c.currentTime; out.gain.cancelScheduledValues(n); out.gain.setValueAtTime(Math.max(0.0001, out.gain.value), n); out.gain.exponentialRampToValueAtTime(0.0001, n + 0.6); setTimeout(() => out.disconnect(), 800); };
+      } catch (e) { return () => {}; }
+    }
     function play(name, v) {
       if (!on || !LIB[name]) return;
       try { if (!ac()) return; const old = vol; vol = v || 1; master.gain.value = 0.9 * vol; LIB[name](); vol = old; } catch (e) { /* no audio */ }
@@ -297,10 +331,10 @@
       } catch (e) { /* no audio */ }
     }
     const preload = url => { try { const c = ac(); if (!c || clips[url]) return; clips[url] = fetch(url).then(r => r.arrayBuffer()).then(b => new Promise((res, rej) => c.decodeAudioData(b, res, rej))).then(buf => (clips[url] = buf)).catch(() => { delete clips[url]; }); } catch (e) { /* none */ } };
-    return { play, toggle, unlock, clip, preload, isOn: () => on, unlocked };
+    return { play, score, toggle, unlock, clip, preload, isOn: () => on, unlocked };
   })();
   const sfx = Sound.play;
-  const clip = Sound.clip, preloadClip = Sound.preload;
+  const clip = Sound.clip, preloadClip = Sound.preload, score = Sound.score;
 
   /* ---------------- shared bits ---------------- */
   function rulesHTML() {
@@ -451,14 +485,15 @@
     sam: { name: 'Sâm Lốc', icon: '<img class="gico" src="art/poker/ace-c.webp?v=1" alt="">', players: '2–5', desc: 'Đánh hết 10 lá trước: rác, đôi, sám, sảnh; tứ quý chặt heo. Dám thì báo Sâm.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
     tienlen: { name: 'Tiến Lên', icon: '<img class="gico" src="art/poker/ace-d.webp?v=1" alt="">', players: '2–4', desc: '13 lá, đánh hết trước là thắng: đôi, sám, sảnh, đôi thông; tứ quý chặt heo. Đừng để cóng.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
     uno: { name: 'Unô', icon: '<span class="gico un-gico" aria-hidden="true"><i></i><i></i><i></i></span>', players: '2–5', desc: 'Match the colour or the number, hit them with +2 and +4, and shout Unô! on your last card before someone catches you.', modes: 'phones · or big screen + phones' },
+    tranhke: { name: 'Tranh Kể', icon: '<span class="gico" aria-hidden="true">🎨</span>', players: '3–8', desc: 'Bà kể chọn một bức tranh và nói một câu gợi ý. Mọi người góp tranh hợp câu đó, rồi đoán tranh nào của Bà kể. Rõ quá hay khó quá đều mất điểm.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
     masoi: { name: 'Ma Sói', icon: '<span class="gico" aria-hidden="true">🐺</span>', players: '5–19', desc: 'One narrator, a village of secret roles. The phones deal the roles, read the narrator the script and keep the books; the big screen shows the village and a comic strip every morning.', modes: 'big screen + phones · one narrator' }
   };
   const SOON = [];
   const gameOf = v => (v && GAMES[v.gameId] ? v.gameId : 'phao');
   // the game modules with their own UI (Pháo's lives in this file); data-act prefixes route clicks to them
-  const MODS = () => ({ poker: window.PokerUI, tala: window.TalaUI, sam: window.SamUI, tienlen: window.TienLenUI, uno: window.UnoUI, masoi: window.MaSoiUI });
+  const MODS = () => ({ poker: window.PokerUI, tala: window.TalaUI, sam: window.SamUI, tienlen: window.TienLenUI, uno: window.UnoUI, masoi: window.MaSoiUI, tranhke: window.TranhKeUI });
   const modOf = v => MODS()[gameOf(v)] || null;
-  const PREFIX = { pk: 'poker', tl: 'tala', sm: 'sam', tn: 'tienlen', un: 'uno', ms: 'masoi' };
+  const PREFIX = { pk: 'poker', tl: 'tala', sm: 'sam', tn: 'tienlen', un: 'uno', ms: 'masoi', tk: 'tranhke' };
   const brandHTML = v => { const g = GAMES[gameOf(v)]; return g.icon + ' ' + g.name; };
   // the game switcher in the lobby (any phone in the room, or the TV)
   function gamePickHTML(v, attr) {
@@ -496,8 +531,8 @@
     return '<button class="btn ' + (big ? 'big ' : '') + 'timed" data-act="again">' + icon('again') + ' ' + (label || 'Back to waiting room') + (v.lobbyIn != null ? ring(rcv + v.lobbyIn, 30000) : '') + '</button>';
   }
   // the 3 s countdown to a new game, over whatever screen this device shows
-  const startCountdown = (v, rcv) => v && v.startIn != null ? '<div class="start-cd"><span>' + (v.gameId === 'tala' || v.gameId === 'sam' || v.gameId === 'tienlen' ? 'Ván mới' : 'New game') + '</span><b class="secs" data-end="' + (rcv + v.startIn) + '">' + Math.max(1, Math.ceil(v.startIn / 1000)) + 's</b></div>' : '';
-  window.Arena = { api, profile, backBtn, icon, av, esc, sfx, clip, preloadClip, toast, tbar, ring, paint, colorOf, XSVG };
+  const startCountdown = (v, rcv) => v && v.startIn != null ? '<div class="start-cd"><span>' + (v.gameId === 'tala' || v.gameId === 'sam' || v.gameId === 'tienlen' || v.gameId === 'tranhke' ? 'Ván mới' : 'New game') + '</span><b class="secs" data-end="' + (rcv + v.startIn) + '">' + Math.max(1, Math.ceil(v.startIn / 1000)) + 's</b></div>' : '';
+  window.Arena = { api, profile, backBtn, icon, av, esc, sfx, score, clip, preloadClip, toast, tbar, ring, paint, colorOf, XSVG };
 
   /* =====================================================================
      LANDING
@@ -515,6 +550,7 @@
       sam: '<div class="gc-art poker sam"><img src="art/sam/cover.webp?v=1" alt=""></div>',
       tienlen: '<div class="gc-art poker tienlen"><img src="art/tienlen/cover.webp?v=1" alt=""></div>',
       uno: '<div class="gc-art poker uno"><img src="art/uno/cover.webp?v=1" alt=""></div>',
+      tranhke: '<div class="gc-art poker tranhke"><img src="art/tranhke/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🎨🐉\'}))"></div>',
       masoi: '<div class="gc-art poker masoi"><img src="art/masoi/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🐺🌕\'}))"></div>'
     };
     const gameCard = k => { const g = GAMES[k]; return '<article class="gcard">' + art[k] + '<div class="gc-body"><h3>' + g.icon + ' ' + g.name + '</h3>' +

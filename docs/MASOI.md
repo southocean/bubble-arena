@@ -51,6 +51,17 @@ Engine notes for later roles: night steps are a list (NIGHT + STEP_ROLE), picks 
 - Vote arrows are one shape (shaft flaring into the head), revealed along the line.
 - Art round 3: `art/masoi/PROMPTS.md`, cut with `art/masoi/cut_round3.py` (2×2 landscape sheets → strip/*.webp 768×512).
 
+## Round 4 (2026-12-02, Nam's QA)
+- **No role is ever shown** in play, not in the comic, the verdict, a TV seat or a dead player's view; only the end screen reveals roles. Every phone shows the same generic view. **Hold 🂠 Giữ để xem vai** to see your card (and, for a wolf, the other wolves); let go and it hides.
+- **The dead** keep following the night, the comic, the votes and the verdict in the page, with a ghost strip ("đừng nói gì nhé") and no vote.
+- **Role badges**: a tray of every special role in this game; drag a badge onto a player to note your guess, and drag again to move or remove it. Front end only (sessionStorage), never sent.
+- **Verdict**: one line. "X bị dân làng loại, N phiếu." / "X, N phiếu, chưa quá bán. Không ai bị loại." The picture has no caption. No ballot travels on the arrows.
+- **Comic pages** are generated per panel count (`makePage`/`pageFor`): two slanted rows on the big screen, a vertical stack on phones that fits one screen; tap the phone page to jump to the next panel. `FOCUS` sets each picture's object-position.
+- **The brawl panel** is fast: bubbles every 150 ms, each with its own cartoon hit (pow, growl, crash, yelp, honk), with the panel shaking. A synthesized tense underscore (`Arena.score`: drone, heartbeat, creeping minor riff) plays under the comic until day.
+- **The sky**: the four bg2 pictures (pixel-aligned; checked with SIFT) are stacked with `fg-*` copies that have the sky cut out (`art/masoi/sky_mask.py`, a shared hill line from the day and dusk masks). A soft, realistic sun and moon rise and set straight up and down *between* the two layers (sunrise .25, noon .5, sunset .75, midnight 0). No timer on the big screen. The old painted fallback was removed: its different framing made the village jump when the new pictures arrived.
+- **Night phone** is rounded, with the night picture and the moon. **The end** is a moment: rays, a stamped title, and every role card flipping over in turn with sound.
+- Recordings from now on: only the narrator, a wolf and the big screen. Other views are QA'd with screenshots.
+
 ### Ideas for a richer player view (not built yet)
 1. **Private notebook**: mark each player wolf / safe / ? only you see; the seer's results fill in by themselves.
 2. **Role claims**: "I claim Tiên tri" — public, shown on the seat; liars get caught at the end screen.
