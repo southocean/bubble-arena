@@ -41,7 +41,7 @@
 .ct.uno .ct-row .ck.uk + .ck.uk { margin-left: calc(var(--tc) * -.55); }
 .ct.uno .ct-mid { width: 80%; top: 47%; }
 .un-mid { position: relative; display: flex; align-items: center; justify-content: center; gap: clamp(18px, 7vw, 40px); --pw2: clamp(58px, 18vw, 84px); padding: 10px 0; }
-.un-dir { position: absolute; left: 50%; top: 50%; width: calc(var(--pw2) * 3.4); height: calc(var(--pw2) * 3.4); transform: translate(-50%, -50%); pointer-events: none; }
+.un-dir { position: absolute; left: 50%; top: 50%; width: calc(var(--pw2) * 4.3); height: calc(var(--pw2) * 4.3); transform: translate(-50%, -50%); pointer-events: none; }
 /* one filled shape per arrow (tail tapers into the head), spinning the way play goes, continuously (see dirRing) */
 .un-dir svg { width: 100%; height: 100%; animation: 16s linear infinite; rotate: var(--a0); }
 .un-dir path { fill: rgba(255, 248, 231, .16); stroke: rgba(255, 248, 231, .1); stroke-width: .6; stroke-linejoin: round; }

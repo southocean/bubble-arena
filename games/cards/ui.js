@@ -442,20 +442,22 @@
     if (v.result && v.nextMs != null && v.me && v.inGame) return readyBar(v, ctx);
     if (!o) return waitLine(v, ctx);
     const bar = A.tbar(ctx.receivedAt + v.ms, v.total);
-    const uBtn = o.u ? '<button class="btn tl-u" data-act="tl-u">Ù!</button>' : '';
-    if (o.step === 'draw') return '<div class="pk-turn">' + bar + '<div class="pk-btns cols2">' +
-      '<button class="btn' + (o.eat ? ' pk-check' : ' ghost') + '" data-act="tl-eat"' + (o.eat ? '' : ' disabled') + '>Ăn' + (o.eat ? ' ' + lab(o.eat) : '') + '</button>' +
-      '<button class="btn" data-act="tl-draw"' + (o.draw ? '' : ' disabled') + '>Bốc</button></div></div>';
+    // Two fixed slots on your turn: the right one always carries the turn on (Bốc → Hạ → Đánh), the left one holds the
+    // alternative (Ăn / Đổi phỏm / Gửi) and stays as an empty slot when there is none. Ù! is rare: it gets its own place
+    // above the row, so it never shifts the other buttons.
+    const uRow = o.u ? '<button class="btn tl-u tl-u-row" data-act="tl-u">Ù!</button>' : '';
+    const row = (left, right) => '<div class="pk-turn">' + bar + uRow + '<div class="pk-btns cols2">' + (left || '<div class="pk-slot"></div>') + right + '</div></div>';
+    if (o.step === 'draw') return row(
+      '<button class="btn' + (o.eat ? ' pk-check' : ' ghost') + '" data-act="tl-eat"' + (o.eat ? '' : ' disabled') + '>Ăn' + (o.eat ? ' ' + lab(o.eat) : '') + '</button>',
+      '<button class="btn" data-act="tl-draw"' + (o.draw ? '' : ' disabled') + '>Bốc</button>');
     if (o.step === 'ha') {
       const n = (o.lays || []).length, L = n ? o.lays[Math.min(tl.lay, n - 1)] : null;
-      return '<div class="pk-turn">' + bar + '<div class="pk-btns ' + (uBtn ? 'cols3' : 'cols2') + '">' + uBtn +
-        '<button class="btn ghost" data-act="tl-lay"' + (n > 1 ? '' : ' disabled') + '>Đổi phỏm' + (n > 1 ? ' ' + (tl.lay + 1) + '/' + n : '') + '</button>' +
-        '<button class="btn pk-check" data-act="tl-ha">' + (L && L.melds.length ? 'Hạ' : 'Hạ · móm') + '</button></div></div>';
+      return row('<button class="btn ghost" data-act="tl-lay"' + (n > 1 ? '' : ' disabled') + '>Đổi phỏm' + (n > 1 ? ' ' + (tl.lay + 1) + '/' + n : '') + '</button>',
+        '<button class="btn pk-check" data-act="tl-ha">' + (L && L.melds.length ? 'Hạ' : 'Hạ · móm') + '</button>');
     }
     const g = o.step === 'gui' && tl.sel && o.gui ? o.gui.find(x => x.card === tl.sel) : null;
-    return '<div class="pk-turn">' + bar + '<div class="pk-btns ' + (uBtn || o.step === 'gui' ? 'cols2' : 'cols1') + '">' + uBtn +
-      (o.step === 'gui' ? '<button class="btn' + (g ? ' pk-check' : ' ghost') + '" data-act="tl-gui"' + (g ? '' : ' disabled') + '>Gửi' + (g ? ' → ' + esc(g.to) : '') + '</button>' : '') +
-      '<button class="btn' + (tl.sel ? '' : ' ghost') + '" data-act="tl-throw"' + (tl.sel ? '' : ' disabled') + '>Đánh' + (tl.sel ? ' ' + lab(tl.sel) : '') + '</button></div></div>';
+    return row(o.step === 'gui' ? '<button class="btn' + (g ? ' pk-check' : ' ghost') + '" data-act="tl-gui"' + (g ? '' : ' disabled') + '>Gửi' + (g ? ' → ' + esc(g.to) : '') + '</button>' : '',
+      '<button class="btn' + (tl.sel ? '' : ' ghost') + '" data-act="tl-throw"' + (tl.sel ? '' : ' disabled') + '>Đánh' + (tl.sel ? ' ' + lab(tl.sel) : '') + '</button>');
   }
   const exRow = (...groups) => '<span class="rule-ex">' + groups.map(g => '<span class="rule-meld">' + g.map(c => card(c, { cls: 'tc' })).join('') + '</span>').join('') + '</span>';
   function tlGuide() {

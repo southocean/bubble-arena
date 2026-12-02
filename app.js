@@ -1594,7 +1594,8 @@
       else if (si) detail = '<div class="detail">' + sel.size + ' cards selected</div>';
       const canAct = myTurn && !v.pending && !v.prompt;
       h += '<div class="actionbar">' + detail + '<div class="ab-row">' +
-        (sel.size ? '<button class="btn ghost sm" data-act="clear">✕</button>' : '') +
+        // the ✕ keeps its slot even with nothing selected (hidden), so Play never changes size or place
+        '<button class="btn ghost sm' + (sel.size ? '' : ' slot-idle') + '" data-act="clear"' + (sel.size ? '' : ' disabled tabindex="-1" aria-hidden="true"') + '>✕</button>' +
         '<button class="btn play" data-act="play"' + (canAct && si && si.ok ? '' : ' disabled') + '>' + (si ? esc(si.label) : (myTurn ? 'Tap cards to play' : 'Play')) + '</button>' +
         '<button class="btn draw' + (canAct && v.turnIdle && v.turnIdle.name === me ? ' timed' : '') + '" data-act="draw"' + (canAct ? '' : ' disabled') + '>' +
         (canAct && v.turnIdle && v.turnIdle.name === me ? ring(receivedAt + v.turnIdle.ms, v.turnIdle.total) : '') + 'DRAW<small>ends turn</small></button>' +

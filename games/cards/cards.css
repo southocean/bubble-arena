@@ -431,3 +431,7 @@ body .tv-wrap ~ .ct-sticker, .ct-sticker.tv { width: 9vw; height: 9vw; }
 .ct-res-tabs button { font-size: 1em; padding: 4px 12px; }
 .ct.ph .ct-res-hide { font-size: .82em; }
 .ct-float.on-row { margin-left: 18%; z-index: 90; }
+/* an action slot with nothing in it this moment: it keeps its place so the buttons around it never move */
+.pk-slot { min-height: 64px; border-radius: 16px; border: 2px dashed rgba(255, 248, 231, .1); }
+/* Ù! is rare: its own row above the buttons, never shifting them */
+.btn.tl-u-row { width: 100%; min-height: 56px; margin-bottom: 8px; font-size: 1.3em; }

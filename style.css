@@ -1404,3 +1404,4 @@ h4 small { color: var(--muted); font-weight: 600; font-size: .75em; margin-left:
 .ph-name .bot-x { position: absolute; top: 6px; right: 8px; width: 28px; height: 28px; line-height: 28px; border-radius: 50%; background: rgba(0,0,0,.35); color: var(--ink); font-size: .9em; text-align: center; }
 .add-bot { width: 100%; margin-top: 10px; }
 .pile-lbl .all-boom { color: #ff6b6b; animation: tagPulseSide 1s ease-in-out infinite; display: inline-block; }
+.ab-row .slot-idle { visibility: hidden; } /* the ✕ slot stays reserved */
