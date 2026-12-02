@@ -159,32 +159,31 @@
     if (!mine || v.result) return CT.waitLine(v, ctx);
     // One Unô! button for everyone, always there and never lit: with one card it is your call, when someone sits on one
     // card without the UNÔ! tag it catches them, otherwise it is a false call (+2). Spotting it is the game.
-    const unoBtn = '<button class="btn un-unobtn" data-act="un-uno">Unô!</button>', catchBtn = '';
+    const unoBtn = '<button class="btn un-unobtn" data-act="un-uno">Unô!</button>';
+    // Unô! always sits in the same left slot; the right side holds whatever this moment needs (consistent places = less to learn)
+    const row = (right, n) => '<div class="pk-btns un-row">' + unoBtn + '<div class="un-right" style="--n:' + (n || 1) + '">' + right + '</div></div>';
     const owe = v.owe || {}, owers = Object.keys(owe).filter(n => owe[n] > 0), myOwe = owe[me] || 0;
     const oweBar = label => v.oweMs != null ? A.tbar(ctx.receivedAt + v.oweMs, v.oweTotal, label) : '<div class="tbar"></div>';
     if (myOwe) // owed cards first: one tap per card (the deck lights up too)
-      return '<div class="pk-turn">' + oweBar('Draw your cards') + '<div class="pk-btns cols3"><button class="btn pk-check un-owe" data-act="un-draw">Draw <small>' + myOwe + ' to go</small></button>' + (catchBtn || unoBtn) + '</div></div>';
+      return '<div class="pk-turn">' + oweBar('Draw your cards') + row('<button class="btn pk-check" data-act="un-draw">Draw <small>' + myOwe + ' to go</small></button>') + '</div>';
     if (owers.length || !o) {
       const who = owers.length ? owers[0] : v.turn;
-      const wait = who ? '<div class="pk-wait-row">' + A.av(who, 'sm') + '<b>' + CT.esc(who) + '</b>' + (owers.length ? ' draws ' + owe[who] + '…' : ' is thinking…') + '</div>' : '<div></div>';
+      const wait = who ? '<div class="pk-wait-row">' + A.av(who, 'sm') + '<b>' + CT.esc(who) + '</b>' + (owers.length ? ' draws ' + owe[who] + '…' : ' is thinking…') + '</div>' : '<div class="pk-wait-row"></div>';
       const bar = owers.length ? oweBar(CT.esc(who) + ' draws first') : v.ms != null ? A.tbar(ctx.receivedAt + v.ms, v.total, CT.esc(v.turn)) : '<div class="tbar"></div>';
-      return '<div class="pk-turn">' + bar + '<div class="pk-btns un-wait">' + (catchBtn || wait) + unoBtn + '</div></div>';
+      return '<div class="pk-turn">' + bar + row(wait) + '</div>';
     }
     const end = ctx.receivedAt + v.ms;
     if (un.wild) {
-      return '<div class="pk-turn">' + A.tbar(end, v.total, 'Pick a colour') + '<div class="pk-btns cols4 un-colors">' +
-        ['r', 'y', 'g', 'b'].map(c => '<button class="btn un-cbtn u-' + c + '" data-act="un-color" data-col="' + c + '" aria-label="' + CN[c] + '"></button>').join('') + '</div></div>';
+      return '<div class="pk-turn">' + A.tbar(end, v.total, 'Pick a colour') + row(['r', 'y', 'g', 'b'].map(c => '<button class="btn un-cbtn u-' + c + '" data-act="un-color" data-col="' + c + '" aria-label="' + CN[c] + '"></button>').join(''), 4) + '</div>';
     }
-    const mid = catchBtn || unoBtn;
     const sel = un.sel && o.playable.indexOf(un.sel) >= 0;
     if (o.drew) {
-      return '<div class="pk-turn">' + A.tbar(end, v.total, 'It fits. Play it?') + '<div class="pk-btns cols3">' +
-        '<button class="btn ghost" data-act="un-keep">Keep</button>' + mid + '<button class="btn pk-check" data-act="un-playdrawn">Play it</button></div></div>';
+      return '<div class="pk-turn">' + A.tbar(end, v.total, 'It fits. Play it?') + row('<button class="btn ghost" data-act="un-keep">Keep</button><button class="btn pk-check" data-act="un-playdrawn">Play it</button>', 2) + '</div>';
     }
     const label = o.pending ? 'Stack or take ' + o.pending : !o.playable.length ? 'Nothing fits: draw' : '';
-    return '<div class="pk-turn">' + A.tbar(end, v.total, label) + '<div class="pk-btns cols3">' +
-      '<button class="btn' + (o.playable.length ? ' ghost' : ' pk-check') + '" data-act="un-draw">' + (o.pending ? 'Take ' + o.pending : 'Draw') + '</button>' + mid +
-      '<button class="btn' + (sel ? ' pk-check' : ' ghost') + '" data-act="un-play"' + (sel ? '' : ' disabled') + '>Play</button></div></div>';
+    return '<div class="pk-turn">' + A.tbar(end, v.total, label) + row(
+      '<button class="btn' + (o.playable.length ? ' ghost' : ' pk-check') + '" data-act="un-draw">' + (o.pending ? 'Take ' + o.pending : 'Draw') + '</button>' +
+      '<button class="btn' + (sel ? ' pk-check' : ' ghost') + '" data-act="un-play"' + (sel ? '' : ' disabled') + '>Play</button>', 2) + '</div>';
   }
   function guide() {
     const ex = (...cs) => '<span class="rule-ex">' + cs.map(c => '<span class="rule-meld">' + ucard(c, { cls: 'ex' }) + '</span>').join('') + '</span>';

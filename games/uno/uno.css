@@ -112,3 +112,7 @@
 .pk-btns.un-wait { grid-template-columns: 2fr 1fr; }
 .btn.un-unobtn:disabled { opacity: .7; }
 .ct-float.late { color: #ffd23f; opacity: .7; font-size: 20px; } /* pressed Unô! for the same moment, just slower */
+/* the action row: Unô! in a fixed slot on the left in every state, the moment's buttons on the right */
+.pk-btns.un-row { grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr); }
+.un-right { display: grid; grid-template-columns: repeat(var(--n, 1), minmax(0, 1fr)); gap: 8px; }
+.un-right .un-cbtn { min-height: 64px; }

@@ -38,6 +38,7 @@ Apply in this order. The rules themselves live in `docs/DESIGN.md` (look and lay
   - [ ] Impactful actions (anything that hurts or changes another player) have juice: shake / slam / flash / splash / heavier sound, scaled to the impact (NAM-NGU §0b lists them per game).
   - [ ] Piles keep their shape: a card that lands stays where it landed; only the new card moves.
   - [ ] Anything that turns (direction rings, spinners) survives a re-render without restarting.
+  - [ ] A button that appears in several states (on turn / off turn / drawing / picking) keeps the same slot in all of them.
   - [ ] Result screens read at table size: names and numbers as big as the Ready button text; rank changes as "#4 ▼".
 
 ## 5. Ship

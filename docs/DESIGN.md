@@ -90,6 +90,7 @@ Colour has meaning, and the meaning stays fixed. Gold means you or a win; red me
 - A game without a fixed length ends from the result screen (host, two taps) on a final screen: ranking, a chart of every score hand by hand, who pays whom (Swish, no amounts: the table decides what a point is worth).
 
 ## 5. Motion and feedback
+- **Same button, same slot.** A button that appears in more than one state keeps its slot in all of them; the state-specific buttons fill the rest of the row (Unô!: left slot always, `un-row` = fixed slot + `un-right` grid).
 - **Never lock the player.** Between hands there is always a button (Next hand → Waiting for …), auto-tapped by the clock; the hand starts once everyone is ready. A tap-to-reveal ritual auto-reveals after 1 to 2 s.
 - **Impactful actions get impactful visuals, scaled to the impact.** `CardTable.shake(1–3, onMe)` shakes the table (a red edge flash when it hits you), `CardTable.slam(sel, level)` punches a card down with a shock ring. See NAM-NGU §0b for each game's list.
 - **Every game has sound.** Shared table sounds live in the sound kit in app.js: `snap` (card on felt), `deal`, `flip`, `chip`, `chips`, `chipsWin`, `knock` (check), `fold`, `thump`, `wild`, `shout`.

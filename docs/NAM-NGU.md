@@ -61,6 +61,7 @@ Things that don't matter during play, like cross-game scores, go to the end of t
 ## 5. Static layout and consistent places
 - Nothing jumps around. Rows keep their place when cards come and go, empty slots show the throws still to come, and the hand is one row of fixed height.
 - Markers (the newest throw) are glows, never a 1px nudge.
+- **A button lives in one place, in every state.** A button that exists in several states (Unô!, Hand ranks, Ready) keeps the exact same slot in all of them: on your turn, off your turn, while drawing, while picking a colour. The changing part of the row fills the space around it. Example: Unô! is always the left slot; your turn's buttons, or the "… is thinking" box, fill the right. Why: every new position is one more thing to learn and look for. Consistency is laziness done right: people (and we) learn a place once and stop thinking about it.
 - **The thumb zone never moves.** The clock bar sits right above the bottom row of buttons, the buttons are 64px and pinned to the bottom, and while someone else plays, the same row shows who is thinking. No empty space under the buttons, and no clock that jumps between states.
 
 ## 6. Don't over-explain, and say what will happen
