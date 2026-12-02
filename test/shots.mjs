@@ -210,7 +210,7 @@ const SHOTS = [
   ['m11-narr-vote', 'Ma Sói — narrator', 'Narrator: the vote', 'Live tally, who has not voted yet, and a dropdown per player for anyone voting by hand.', 'msnarrvote', P, '&room=DEMO&cid=c0', []],
   ['m12b-narr-replay', 'Ma Sói — narrator', 'Narrator: the replay', 'The narrator steps through the game (or lets it run) and every screen follows, so they can stop and tell what happened at the table.', 'msnarrend', P, '&room=DEMO&cid=c0', [click(`document.querySelector('[data-act=ms-replay]')`), 'WAIT:300', click(`document.querySelector('[data-op=next]')`), 'WAIT:200', click(`document.querySelector('[data-op=next]')`), 'WAIT:200', click(`document.querySelector('[data-op=next]')`), 'WAIT:500']],
   ['m12-end', 'Ma Sói — player', 'The end', 'Who won, every role revealed, and the replay.', 'msend', P, '&room=DEMO&cid=c0', []],
-  ['m13-replay', 'Ma Sói — player', 'Replay', 'The whole game step by step, with what really happened at night.', 'msend', P, '&room=DEMO&cid=c0', [click(`document.querySelector('[data-act=ms-replay]')`), 'WAIT:400', click(`document.querySelector('[data-act=ms-replay-all]')`)]],
+  ['m13-replay', 'Ma Sói — player', 'Replay', 'The whole game step by step, with what really happened at night.', 'msend', P, '&room=DEMO&cid=c0', [click(`document.querySelector('[data-act=ms-replay]')`), 'WAIT:600']],
   ['m20-tv-night', 'Ma Sói — big screen', 'Big screen — night', '', 'msnight', T, '&host&code=DEMO', []],
   ['m21-tv-dawn', 'Ma Sói — big screen', 'Big screen — morning strip', '', 'msdawn', T, '&host&code=DEMO', ['WAIT:6500']],
   ['m21d-tv-comic-1', 'Ma Sói — big screen', 'Comic: one death', '', 'msdawn1', T, '&host&code=DEMO', ['WAIT:1500']],
@@ -220,9 +220,23 @@ const SHOTS = [
   ['m21h-tv-pins', 'Ma Sói — big screen', 'Day with suspicion pins', '', 'mspins', T, '&host&code=DEMO', []],
   ['m21b-tv-day', 'Ma Sói — big screen', 'Big screen — the sun crosses the sky', 'Daylight is the talk timer: the sun moves across, the village turns golden.', 'msday', T, '&host&code=DEMO', []],
   ['m21c-tv-dusk', 'Ma Sói — big screen', 'Big screen — dusk', 'Seconds before sunset: dusk falls, then the vote opens.', 'msdusk', T, '&host&code=DEMO', []],
+  ['m22b-tv-vote', 'Ma Sói — big screen', 'Big screen — voting', 'Who has voted gets a stamp; nobody sees for whom until the result.', 'msvote', T, '&host&code=DEMO', ['WAIT:1200']],
   ['m22-tv-verdict', 'Ma Sói — big screen', 'Big screen — the vote lines', 'Every voter’s line to who they voted for, after the vote closes.', 'msverdict', T, '&host&code=DEMO', ['WAIT:1500']],
   ['m23-tv-end', 'Ma Sói — big screen', 'Big screen — the end', '', 'msend', T, '&host&code=DEMO', ['WAIT:3500']],
   // round 4
+  ['o01-deal', 'Ma Sói — online', 'Online: look at your role', 'The clock ring: the night starts when everyone has looked, or at zero.', 'msadeal', P, '&room=DEMO&cid=c0', ['WAIT:900']],
+  ['o02-guard', 'Ma Sói — online', 'Online: the bodyguard picks', 'The job is on the phone; the bar says what happens at zero.', 'msaguard', P, '&room=DEMO&cid=c0', ['WAIT:900']],
+  ['o03-wolf-split', 'Ma Sói — online', 'Online: the pack disagrees', 'Each wolf sees the others’ picks; split = nobody eaten.', 'msawolf', P, '&room=DEMO&cid=c0', ['WAIT:900']],
+  ['o04-wolf-ok', 'Ma Sói — online', 'Online: the pack agrees', '', 'msawolfok', P, '&room=DEMO&cid=c0', ['WAIT:900']],
+  ['o05-seer', 'Ma Sói — online', 'Online: the seer sees at once', '', 'msaseer', P, '&room=DEMO&cid=c0', ['WAIT:900']],
+  ['o06-witch', 'Ma Sói — online', 'Online: the witch decides', '', 'msawitch', P, '&room=DEMO&cid=c0', ['WAIT:900']],
+  ['o07-night', 'Ma Sói — online', 'Online: nothing to do tonight', '', 'msanight', P, '&room=DEMO&cid=c0', ['WAIT:900']],
+  ['o08-wake', 'Ma Sói — online', 'Online: morning comic', '', 'msawake', P, '&room=DEMO&cid=c0', ['WAIT:900']],
+  ['o09-day', 'Ma Sói — online', 'Online: talk, then ready to vote', 'The vote opens when every living player taps Ready, or at sunset.', 'msaday', P, '&room=DEMO&cid=c0', ['WAIT:900']],
+  ['o10-vote', 'Ma Sói — online', 'Online: the vote', '', 'msavote', P, '&room=DEMO&cid=c0', ['WAIT:900']],
+  ['o11-verdict', 'Ma Sói — online', 'Online: the result, then sleep', 'The night starts when everyone taps Sleep, or at zero.', 'msaverdict', P, '&room=DEMO&cid=c0', ['WAIT:900']],
+  ['o12-end', 'Ma Sói — online', 'Online: the end', '', 'msaend', P, '&room=DEMO&cid=c0', ['WAIT:900']],
+  ['o20-tv-verdict', 'Ma Sói — online', 'Online: big screen (if any)', '', 'msaverdict', T, '&host&code=DEMO', ['WAIT:2500']],
   ['m30-hold-wolf', 'Ma Sói — player', 'Holding the card (a wolf)', '', 'msdaywolf', P, '&room=DEMO&cid=c0', [HOLD]],
   ['m31-badges', 'Ma Sói — player', 'Role badges dragged onto the village', '', 'mspins', P, '&room=DEMO&cid=c0', [DRAG('seer', 1), DRAG('guard', 2), DRAG('hunter', 4), 'WAIT:300']],
   ['m32-verdict', 'Ma Sói — player', 'The verdict, in the page', '', 'msliveverdict', P, '&room=DEMO&cid=c0', ['WAIT:1500']],
@@ -276,7 +290,7 @@ if (!wsUrl) { console.error('Edge did not start'); edge.kill(); process.exit(1);
 const ws = new WebSocket(wsUrl);
 await new Promise(r => { ws.onopen = r; });
 let id = 0; const pending = new Map();
-ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); } };
+ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); } if (m.method === 'Runtime.exceptionThrown') console.log('PAGE ERROR', (m.params.exceptionDetails.exception || {}).description || m.params.exceptionDetails.text); };
 const cdp = (method, params) => new Promise(r => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params: params || {} })); });
 await cdp('Page.enable'); await cdp('Runtime.enable'); await cdp('Network.enable'); await cdp('Network.setCacheDisabled', { cacheDisabled: true });
 
@@ -300,6 +314,10 @@ for (const [file, group, title, note, scene, device, extra, steps] of SHOTS) {
   }
   if (group !== 'Waiting — live') await cdp('Runtime.evaluate', { expression: "document.getElementById('toasts').innerHTML = ''" }); // live shots keep their toasts
   await wait(300);
+  // nothing may scroll on a phone (round 6): report the page and the game panel when they are taller than the screen
+  const ov = phone ? await cdp('Runtime.evaluate', { expression: "(() => { const d = document.scrollingElement, q = document.querySelector('.pk-ph'); return [d.scrollHeight - innerHeight, q ? q.scrollHeight - q.clientHeight : 0].join(',') })()", returnByValue: true }) : null;
+  const over = ov && ov.result && ov.result.result ? ov.result.result.value.split(',').map(Number) : [0, 0];
+  if (over[0] > 1 || over[1] > 1) console.log('OVERFLOW ' + file + ' page+' + over[0] + ' panel+' + over[1]);
   const shot = await cdp('Page.captureScreenshot', { format: 'png' });
   writeFileSync(join(OUT, file + '.png'), Buffer.from(shot.result.data, 'base64'));
   index.push({ file: file + '.png', group, title, note, device });

@@ -281,6 +281,9 @@
       growl: () => { tone(85, 0, 0.55, { to: 70, type: 'sawtooth', vol: 0.22, attack: 0.03, detune: 20 }); tone(88, 0, 0.55, { to: 66, type: 'square', vol: 0.08 }); noise(0, 0.55, { f: 400, q: 3, vol: 0.25, attack: 0.04 }); },
       yelp: () => { tone(700, 0, 0.22, { to: 1500, slide: 0.12, type: 'triangle', vol: 0.18 }); tone(1400, 0.12, 0.2, { to: 900, type: 'triangle', vol: 0.1 }); },
       honk: () => { [0, 0.2].forEach(t => { tone(420, t, 0.16, { to: 360, type: 'sawtooth', vol: 0.14 }); tone(840, t, 0.16, { to: 720, type: 'square', vol: 0.05 }); noise(t, 0.12, { f: 1100, q: 4, vol: 0.12 }); }); },
+      // Ma Sói votes: a villager scratches a name out (two strokes); a wolf claws it (three fast slashes)
+      scratch: () => { [0, 0.17].forEach((t, i) => noise(t, 0.13, { f: 2700 + i * 300, fTo: 900, q: 0.9, vol: 0.55, attack: 0.01 })); },
+      claw: () => { [0, 0.055, 0.11].forEach((t, i) => { noise(t, 0.12, { f: 3900 - i * 400, fTo: 650, q: 1.2, vol: 0.7, attack: 0.004 }); tone(250 - i * 30, t, 0.1, { to: 85, type: 'sawtooth', vol: 0.12 }); }); },
       boing: () => { tone(180, 0, 0.5, { to: 520, slide: 0.08, type: 'triangle', vol: 0.18 }); tone(520, 0.08, 0.4, { to: 260, type: 'triangle', vol: 0.1 }); },
       // Tranh Kể: the carps jump in the river, the winner's dragon roars
       splash: () => { noise(0, 0.35, { f: 1400, fTo: 500, q: 0.8, vol: 0.45, attack: 0.01 }); for (let i = 0; i < 6; i++) tone(900 + Math.random() * 900, 0.08 + i * 0.04, 0.05, { to: 400, type: 'sine', vol: 0.06 }); },
@@ -648,7 +651,7 @@
       if (kind === 'seat') { const p = String(arg).split('|'); link.send({ type: 'admin', kind: 'seat', arg: { name: p[0], d: +p[1] } }); return; }
       if (kind === 'pack') { const p = String(arg).split('|'); link.send({ type: 'admin', kind: 'pack', arg: { pack: p[0], on: p[1] === '1' } }); return; }
       if (kind === 'tutorial') { Tutorial.open(lastV && lastV.packs); return; }
-      if (kind === 'gopts') { const p = String(arg).split('|'); link.send({ type: 'admin', kind: 'gopts', arg: { [p[0]]: p[1] } }); return; }
+      if (kind === 'gopts') { const o = {}; String(arg).split(';').forEach(kv => { const p = kv.split('|'); o[p[0]] = p[1]; }); link.send({ type: 'admin', kind: 'gopts', arg: o }); return; } // 'k|v' or 'k|v;k2|v2'
       if (kind === 'pkopts') { const p = String(arg).split('|'); link.send({ type: 'admin', kind: 'pkopts', arg: { [p[0]]: p[1] } }); return; }
       if (['start', 'again', 'free', 'kick', 'abort', 'exp', 'seats-shuffle', 'game'].indexOf(kind) >= 0) {
         if (!link.send({ type: 'admin', kind, arg })) toast('Not connected — reconnecting…');
@@ -1167,7 +1170,7 @@
       const a = el.dataset.act;
       const pre = PREFIX[a.split('-')[0]];
       if (pre && a.indexOf('-') > 0) { MODS()[pre].onAct(a, el, pkCtx()); return; }
-      if (a === 'gopts') { const p = el.dataset.arg.split('|'); send({ type: 'admin', kind: 'gopts', arg: { [p[0]]: p[1] } }); return; }
+      if (a === 'gopts') { const o = {}; el.dataset.arg.split(';').forEach(kv => { const p = kv.split('|'); o[p[0]] = p[1]; }); send({ type: 'admin', kind: 'gopts', arg: o }); return; }
       if (a === 'game') { send({ type: 'admin', kind: 'game', arg: el.dataset.arg }); return; }
       if (a === 'pkopts') { const p = el.dataset.arg.split('|'); send({ type: 'admin', kind: 'pkopts', arg: { [p[0]]: p[1] } }); return; }
       if (a === 'claim') {

@@ -86,6 +86,8 @@ Things that don't matter during play, like cross-game scores, go to the end of t
 - One player's tap must never move everyone (back to the waiting room is per phone).
 - Trophies live on the profile page only, never in the game screens. Copy stays minimal.
 - Videos and screenshots in the gallery are re-made whenever the screens change, so QA never happens on outdated footage.
+- **Every action serves the game.** No interaction just for fun: pins go in a fixed place on the card, not where you tapped.
+- **The whole game view fits one screen.** No scrolling during play on a 390×760 phone; the shooter prints `OVERFLOW` when a view is taller.
 - **Every game has sound effects** for every move: cards on the felt, chips, knocks, draws, the big moments. Poker and Unô shipped with near-silent tings once; check each game with the sound on.
 - A picked card rises but **keeps its layer** in the fan: pulled to the front it covers the neighbours you still want to tap (picking 5 different cards). Clearing a selection lives on the selection line, never as an extra button in the row.
 - Court cards (J, Q, K) show their suit as clearly as the number cards: a portrait must never cover the suit.

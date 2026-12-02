@@ -62,12 +62,31 @@ Engine notes for later roles: night steps are a list (NIGHT + STEP_ROLE), picks 
 - **Night phone** is rounded, with the night picture and the moon. **The end** is a moment: rays, a stamped title, and every role card flipping over in turn with sound.
 - Recordings from now on: only the narrator, a wolf and the big screen. Other views are QA'd with screenshots.
 
+## Round 6 (2026-12-02, Nam's QA + the online mode)
+- **Narrator**: after the last role sleeps there is one more step, **☀️ Đánh thức cả làng** (stage `wake`), so everyone looks up before the comic starts. Lines that no longer apply (a used potion, the witch who may not save herself) still print in full, followed by *(đã dùng)* in amber. The step hint is Vietnamese (`ERR_VI`) and short.
+- **One screen, no scrolling** on any phone view (checked by `test/shots.mjs`, which prints `OVERFLOW` for a phone page or panel taller than the screen). The village grid takes what is left; more than 12 players go 4 across.
+- **Pins** sit in a fixed cluster at the top left of a card (no tap position). Your pins show in the tools bar as N pin icons (one per wolf), full = still to place; when they run out, pinning someone new moves your oldest pin. Tap a pinned player again to take your pin back.
+- **Votes are scratches**: a villager draws two crossing strokes, a wolf three claw marks; both are tapered shapes revealed by a growing mask, with sound and shake (`voteJuice`; the wolf gets a growl and a buzz).
+- **Đã bầu** is a stamp slapped on the voter's card (phone) and seat (TV), never a tick.
+- **The result** (`board`): one row per target, its voters as small chips ("Erik: Nam, Mít"), the voted-out row scratched like the vote; blank votes are one count, not a list.
+- **Comic pages** are fitted to the real sheet size (`fitPage`, measured after drawing): rows of 1–3 panels with each panel kept between 1.2:1 and 1.95:1, so the 3:2 pictures are barely cropped; spare space goes into wider slanted gutters.
+- **Big screen**: more padding around the verdict line, no text shadow on initials, the vote arrows no longer replay (delays come from `verdictEl`).
+- **Sound**: deal and undo got sounds; `test/comic-audio.mjs` renders the comic's sound (underscore + panel cues) to MP3 from the real page.
+
+## The online mode: the game narrates (`auto: 1`)
+For remote play (Discord), usually with no big screen. Picked in the lobby as **🤖 Máy dẫn (chơi online)**; everyone is a player.
+- **Night is one stage (`act`)**: each role does its job on its own phone at the same time (bodyguard, wolves, seer); then the witch gets her own short step (only if she is alive, or roles are hidden, so her death is never given away by the timing). Nobody with nothing to do gets a tell: the night always lasts at least 12 s, the witch step at least 7 s plus a random 0–7 s.
+- **Wolves see each other's picks** and must agree on one person; a split pack eats nobody (logged as `wolfsplit`). Agreement waits 3 s (`WOLF_SETTLE`) so a wolf can still change.
+- **The seer** sees her answer at once, and her past results stay on the village cards.
+- **Transitions, by kind**: checkpoints everyone readies for wear the clock as a ring (Đã xem at the deal, 🗳️ Bỏ phiếu ngay in the day, 🌙 Đi ngủ after the verdict; tapped, they turn into "Chờ …" with who is missing); fixed timers with the bar saying what happens at zero (night 45 s, witch 30 s, hunter 30 s, vote 75 s); the comic plays on every phone at once and the day starts when it ends.
+- Day talk is 1–5 min (no "Tắt"). The clock is the engine's (`autoStep`/`autoDue` on the Worker alarm).
+
 ### Ideas for a richer player view (not built yet)
 1. **Private notebook**: mark each player wolf / safe / ? only you see; the seer's results fill in by themselves.
 2. **Role claims**: "I claim Tiên tri" — public, shown on the seat; liars get caught at the end screen.
 3. **Vote history**: who voted whom each day, as a small matrix — the best clue in the game.
 4. **"Đang nói"**: the narrator taps who has the floor; their seat glows on the big screen with a talk timer.
 5. **Last words**: whoever dies gets 20 seconds and one line shown on the big screen.
-6. **Night roles on their own phones**: wolves pick together on their phones (silent), the seer sees her answer privately, the witch sees her potions — the narrator just confirms.
+6. ~~Night roles on their own phones~~: built as the online mode (round 6).
 7. **Reactions to the comic** (😱 😂 🕯️) floating on the big screen.
 8. **Ghost view**: the dead see all roles and a ghost chat that the living never see.

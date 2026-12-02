@@ -14,7 +14,7 @@ function room(n, o) { // n players + the narrator
 // give fixed roles: { A: 'wolf', ... }, the rest villagers
 function rig(s, roles) { Object.keys(s.ms.roles).forEach(n => { s.ms.roles[n] = roles[n] || 'villager'; }); }
 const N = (s, m) => assert.ifError(M.act(s, 'Nar', m));
-const next = s => N(s, { type: 'next' });
+const next = s => { N(s, { type: 'next' }); if (s.ms && s.ms.stage === 'wake') { assert(!s.ms.strip || s.ms.night > (s.ms.day || 0), 'the comic waits for the wake-up'); N(s, { type: 'next' }); } }; // the narrator wakes the village, then the comic plays
 const set = (s, key, val) => N(s, { type: 'set', key, val });
 const alive = s => s.players.filter(p => p.alive).map(p => p.name);
 function readyAll(s) { s.players.forEach(p => assert.ifError(M.act(s, p.name, { type: 'ready' }))); }
@@ -183,13 +183,14 @@ ok('role lists scale with the table; needs a narrator + 4');
   assert.ifError(M.act(s, 'A', { type: 'pin', target: 'B', x: 50, y: 50 }));
   const pv = M.view(s, 'F').pins; assert.strictEqual(pv.length, 3, 'everyone sees them'); assert(pv.every(q => !q.by && !q.mine), 'never whose');
   assert(M.view(s, 'B').pins.some(q => q.mine && q.t === 'A'), 'your own are marked for you');
-  assert.ifError(M.act(s, 'B', { type: 'pin', target: 'A', x: 80, y: 80 })); assert.strictEqual(s.ms.pins.B.length, 1, 'same person: the pin moves'); assert.strictEqual(s.ms.pins.B[0].x, 80);
+  assert.ifError(M.act(s, 'B', { type: 'pin', target: 'A', x: 80, y: 80 })); assert.strictEqual(s.ms.pins.B.length, 1, 'same person again: nothing changes'); assert(!('x' in s.ms.pins.B[0]), 'pins sit in a fixed place');
   assert.ifError(M.act(s, 'B', { type: 'pin', target: 'F', x: 50, y: 50 })); assert.deepStrictEqual(s.ms.pins.B.map(q => q.t), ['F'], 'out of pins: the oldest moves');
   assert(/alive/.test(M.act(s, 'B', { type: 'pin', target: 'D' })), 'not on the dead');
   assert(/dead/.test(M.act(s, 'D', { type: 'pin', target: 'A' })), 'not by the dead');
   next(s); ['B', 'C', 'F'].forEach(n => M.act(s, n, { type: 'vote', target: 'A' })); next(s);
   assert.strictEqual(s.ms.verdict.out, 'A'); assert(!s.ms.pins.A, 'the dead keep no pins');
   assert(s.ms.pins.C[0].dead, 'a pin on the dead is spent'); assert.strictEqual(M.view(s, 'C').pinCap, 0); assert(/No pins/.test(M.act(s, 'C', { type: 'pin', target: 'F' })));
+  assert.ifError(M.act(s, 'B', { type: 'unpin', target: 'F' })); assert.strictEqual(s.ms.pins.B.length, 0, 'tap again: the pin comes back');
   ok('ghim pins');
 }
 // the narrator skips the comic forward for everyone
@@ -224,4 +225,64 @@ for (let g = 0; g < 400; g++) {
   games++; nights += s.ms.night; wins[s.ms.winner]++;
 }
 ok(games + ' random games (4–15 players), ' + nights + ' nights; village ' + wins.village + ' · wolves ' + wins.wolves);
+// ---------- the game narrates (online) ----------
+function autoRoom(n, o) {
+  const s = E.newRoom(); s.gameId = 'masoi'; s.msOpts = Object.assign({ auto: 1, stripWait: 1, vote: 'half' }, o || {});
+  NAMES.slice(1, n + 1).forEach((nm, i) => E.claim(s, 'c' + i, nm));
+  assert.ifError(M.start(s)); return s;
+}
+{
+  let T = Date.now(); const s = autoRoom(6); rig(s, { A: 'wolf', B: 'wolf', C: 'seer', D: 'guard', F: 'witch', G: 'hunter' });
+  const A = (n, m) => assert.ifError(M.act(s, n, m, T)), nt = (n, key, val) => A(n, { type: 'night', key, val });
+  assert.strictEqual(s.ms.narrator, null); assert.strictEqual(s.players.length, 6, 'everyone plays');
+  assert.deepStrictEqual(M.needed(s).sort(), ['A', 'B', 'C', 'D', 'F', 'G']);
+  ['A', 'B', 'C', 'D', 'F'].forEach(n => A(n, { type: 'ready' })); assert.strictEqual(s.ms.stage, 'deal', 'waits for everyone');
+  T += 90001; M.tick(s, T); assert.strictEqual(s.ms.stage, 'act', 'the deal clock taps for whoever is away');
+  assert(/Not your turn/.test(M.act(s, 'G', { type: 'night', key: 'wolf', val: 'C' }, T)), 'a villager has nothing to do');
+  nt('D', 'guard', 'C'); nt('C', 'seer', 'A');
+  assert.strictEqual(M.view(s, 'C', T).task.wolf, true, 'the seer sees her answer at once');
+  assert(/looked/.test(M.act(s, 'C', { type: 'night', key: 'seer', val: 'B' }, T)), 'once a night');
+  nt('A', 'wolf', 'F'); nt('B', 'wolf', 'G');
+  assert.deepStrictEqual(M.view(s, 'B', T).task.picks, { A: 'F', B: 'G' }, 'the pack sees each other');
+  assert(!M.view(s, 'C', T).task.picks, 'nobody else does');
+  T += 20000; M.tick(s, T); assert.strictEqual(s.ms.stage, 'act', 'still disagreeing: the night goes on');
+  T += 30000; M.tick(s, T); assert.strictEqual(s.ms.stage, 'witch', 'clock out');
+  assert.strictEqual(s.ms.n.wolf, null, 'no agreement: nobody is eaten'); assert(s.ms.log.some(e => e.k === 'wolfsplit'));
+  assert.strictEqual(M.view(s, 'F', T).task.victim, null);
+  nt('F', 'poison', null); T += 2000; M.tick(s, T); assert.strictEqual(s.ms.stage, 'witch', 'the witch step has a minimum length');
+  T += 15000; M.tick(s, T); assert.strictEqual(s.ms.stage, 'dawn'); assert.deepStrictEqual(s.ms.deaths, []);
+  T = s.ms.stripEnd + 1; M.tick(s, T); assert.strictEqual(s.ms.stage, 'day', 'the comic plays out, then the day');
+  ['A', 'B', 'C', 'D', 'F'].forEach(n => A(n, { type: 'vready' })); assert.strictEqual(s.ms.stage, 'day');
+  A('G', { type: 'vready' }); assert.strictEqual(s.ms.stage, 'vote', 'everyone ready: the vote opens early');
+  A('A', { type: 'vote', target: 'C' }); ['B', 'C', 'D', 'F'].forEach(n => A(n, { type: 'vote', target: 'A' }));
+  A('G', { type: 'vote', target: 'A' }); assert.strictEqual(s.ms.stage, 'vote', 'a short grace to change your mind');
+  T += 2600; M.tick(s, T); assert.strictEqual(s.ms.stage, 'verdict'); assert.strictEqual(s.ms.verdict.out, 'A');
+  ['B', 'C', 'D', 'F', 'G'].forEach(n => A(n, { type: 'sleep' })); assert.strictEqual(s.ms.stage, 'verdict', 'the result stays a moment');
+  T += 6100; M.tick(s, T); assert.strictEqual(s.ms.stage, 'act', 'everyone tapped Đi ngủ: night 2'); assert.strictEqual(s.ms.night, 2);
+  assert(/two nights/.test(M.act(s, 'D', { type: 'night', key: 'guard', val: 'C' }, T)));
+  nt('D', 'guard', 'D'); nt('C', 'seer', 'B'); nt('B', 'wolf', 'G');
+  assert.deepStrictEqual(M.needed(s), [], 'only one wolf left, and it picked');
+  T += 2000; M.tick(s, T); assert.strictEqual(s.ms.stage, 'act', 'a night lasts at least a little while');
+  T += 11000; M.tick(s, T); assert.strictEqual(s.ms.stage, 'witch'); assert.strictEqual(M.view(s, 'F', T).task.victim, 'G');
+  nt('F', 'heal', false); nt('F', 'poison', null); T += 15000; M.tick(s, T);
+  assert.strictEqual(s.ms.stage, 'dawn'); T = s.ms.stripEnd + 1; M.tick(s, T);
+  assert.strictEqual(s.ms.stage, 'hunter', 'the hunter shoots on his own phone'); assert.strictEqual(M.view(s, 'G', T).task.kind, 'hunter');
+  nt('G', 'shot', 'B'); assert.strictEqual(s.phase, 'over'); assert.strictEqual(s.ms.winner, 'village');
+  ok('the game narrates: checkpoints, clocks, the pack must agree, the witch, the hunter');
+}
+{ // random online games, moved only by the bots and the clock
+  let g2 = 0;
+  for (let g = 0; g < 300; g++) {
+    const n = 4 + (g % 12), s = autoRoom(n, { reveal: g % 2, guardSelf: g % 3 ? 1 : 0, witchSelf: g % 4 ? 1 : 0, vote: g % 2 ? 'half' : 'most', talk: g % 3 ? 0 : 60 });
+    let T = Date.now(), guard = 0;
+    while (s.phase === 'play' && guard++ < 5000) {
+      const need = M.needed(s); let moved = false;
+      for (const w of need) { const m = Math.random() < 0.85 && M.botMove(s, w); if (m) { assert.ifError(M.act(s, w, m, T)); moved = true; break; } }
+      if (!moved) { const d = M.due(s).filter(x => x > T); assert(d.length || M.tick(s, T), 'something is always due (' + s.ms.stage + ')'); T = d.length ? Math.min(...d) + 1 : T + 1000; M.tick(s, T); }
+      else T += 300;
+    }
+    assert.strictEqual(s.phase, 'over', 'online game ended'); g2++;
+  }
+  ok(g2 + ' random online games end on their own');
+}
 console.log('ALL OK');

@@ -7,15 +7,29 @@
   const C = () => window.CardTable;
   const M = () => window.MaSoi;
   const esc = s => K().esc(s);
-  const ms = { lang: null, peek: false, pick: null, replay: null, replayAt: 0, roster: false, tools: false, comicSeen: {}, lastStage: '' };
+  const ms = { lang: null, peek: false, pick: null, replay: null, replayAt: 0, roster: false, tools: false, comicSeen: {}, lastStage: '', mid: 0, mark: {}, votedAt: {} };
   const lang = () => { if (!ms.lang) { try { ms.lang = localStorage.getItem('ms-lang') || 'vi'; } catch (e) { ms.lang = 'vi'; } } return ms.lang; };
   const L = (vi, en) => (lang() === 'en' ? en : vi);
   const ART = 'art/masoi/', AV = '?v=5';
   const OUT_IMG = ['strip/out-1', 'strip/out-2', 'strip/out-3']; // the village sends someone away (ms21); a tie: strip/out-tie
   const msLeft = (v, x) => x > 0 ? Math.max(0, (v.receivedAt || Date.now()) + x - Date.now()) : 0;
-  const narrErr = v => v.stepErr && v.stage !== 'deal' && v.stage !== 'dawn' && !(v.stage === 'verdict' && /reading/.test(v.stepErr)) ? v.stepErr : null;
+  // the engine explains in English; the narrator reads Vietnamese
+  const ERR_VI = [[/^Does the witch save (.+)\? Yes or no$/, 'Chưa trả lời: cứu $1?'], [/^Does the witch use the poison/, 'Chưa trả lời: bình độc'],
+    [/^Who does the bodyguard protect/, 'Bảo vệ chọn ai?'], [/^Not the same person two nights/, 'Không được bảo vệ một người hai đêm liền'], [/^The bodyguard cannot protect themselves/, 'Bảo vệ không được tự bảo vệ'],
+    [/^Who do the wolves pick/, 'Sói chọn ai?'], [/^Who does the seer check/, 'Tiên tri xem ai?'], [/^Who does the hunter shoot/, 'Thợ săn bắn ai?'], [/^They are dead/, 'Người này đã chết'],
+    [/^The comic strip is still playing/, 'Truyện tranh đang chạy'], [/^The village is still reading/, 'Cả làng đang xem kết quả']];
+  const trErr = e => { if (lang() === 'en') return e; for (const [re, vi] of ERR_VI) { const m = e.match(re); if (m) return vi.replace('$1', m[1] || ''); } return e; };
+  const narrErr = v => v.stepErr && v.stage !== 'deal' && v.stage !== 'dawn' && !(v.stage === 'verdict' && /reading/.test(v.stepErr)) ? trErr(v.stepErr) : null;
   const outImg = v => { const vd = v.verdict || {}; return vd.out ? OUT_IMG[(v.day || 0) % OUT_IMG.length] : vd.tie ? 'strip/out-tie' : ''; };
 
+  /* the night, when the game narrates (online): what each role does on the phone */
+  const AUTO_DO = {
+    wolf: ['Mỗi đêm, chọn trên điện thoại <b>một người</b> để cắn. Bạn thấy đồng bọn chọn ai: cả bầy phải chọn cùng một người, không thì đêm đó không cắn được ai.', 'Every night, pick <b>one person</b> on your phone. You see your pack’s picks: the whole pack must pick the same person, or nobody is eaten.'],
+    villager: ['Bạn không có năng lực ban đêm: chờ trời sáng.', 'You have no night power: wait for morning.'],
+    seer: ['Mỗi đêm, chọn một người trên điện thoại: bạn thấy ngay người đó có phải Ma sói không.', 'Every night, pick someone on your phone: you see at once whether they are a werewolf.'],
+    guard: ['Mỗi đêm, chọn một người để bảo vệ. Nếu Sói cắn người đó, họ sống. <b>Không được bảo vệ cùng một người hai đêm liền.</b>', 'Every night, pick someone to protect. If the wolves pick them, they live. <b>Not the same person two nights in a row.</b>'],
+    witch: ['Bạn có <b>một bình cứu</b> và <b>một bình độc</b>, mỗi bình dùng một lần cả ván. Sau khi Sói chọn, điện thoại cho bạn biết ai bị cắn: cứu hay không, rồi độc ai hay không.', 'You have <b>one heal</b> and <b>one poison</b>, each once per game. After the wolves pick, your phone shows who was bitten: heal or not, then poison someone or not.'],
+    hunter: ['Bạn ngủ suốt đêm.', 'You sleep all night.'] };
   /* ---------- roles ---------- */
   const ROLE = {
     wolf: { vi: 'Ma Sói', en: 'Werewolf', icon: '🐺', team: 'wolves',
@@ -44,11 +58,12 @@
   /* ---------- the narrator's script ---------- */
   const NEXT = {
     deal: ['Bắt đầu đêm 1', 'Start night 1'], sleep: ['Tiếp', 'Next'], guard: ['Bảo vệ đi ngủ', 'Bodyguard sleeps'], wolves: ['Ma sói đi ngủ', 'Wolves sleep'],
-    witch: ['Phù thủy đi ngủ', 'Witch sleeps'], seer: ['Tiên tri đi ngủ', 'Seer sleeps'], dawn: ['Sang ban ngày', 'To the day'], hunter: ['Bắn', 'Shoot'],
+    witch: ['Phù thủy đi ngủ', 'Witch sleeps'], seer: ['Tiên tri đi ngủ', 'Seer sleeps'], wake: ['☀️ Đánh thức cả làng', '☀️ Wake the village'], dawn: ['Sang ban ngày', 'To the day'], hunter: ['Bắn', 'Shoot'],
     day: ['Mở bỏ phiếu', 'Open the vote'], vote: ['Đóng bỏ phiếu', 'Close the vote'], verdict: ['Đêm xuống', 'Night falls']
   };
   const who = n => '<b class="ms-who">' + esc(n) + '</b>';
   const list = ns => ns.map(who).join(L(' và ', ' and '));
+  const used = t => ' <span class="ms-used">(' + t + ')</span>'; // a line that no longer applies is still read out, marked
   function script(v) {
     const n = v.n || {}, st = v.stage, rl = r => rname(r), first = v.night === 1, dead = v.deaths || [];
     const fake = v.fake ? '<p class="ms-fake">' + L('Vai này đã chết. Vẫn đọc như bình thường, chờ vài giây rồi bấm Tiếp, để không ai đoán ra.', 'This role is dead. Read it as usual, wait a few seconds, then Next, so nobody can tell.') + '</p>' : '';
@@ -59,12 +74,12 @@
       wolves: [L('Ma sói ơi, dậy đi.', 'Werewolves, wake up.') + (first ? ' ' + L('Các bạn nhìn mặt nhau nhé.', 'Look at each other.') : ''), L('Đêm nay các bạn muốn cắn ai? Thống nhất chỉ vào một người.', 'Who do you eat tonight? Agree and point at one person.'), L('Ma sói đi ngủ.', 'Werewolves, go to sleep.')],
       witch: [L('Phù thủy ơi, dậy đi.', 'Witch, wake up.'),
         (v.fake ? L('Đêm nay người này bị cắn (chỉ vào một người bất kỳ).', 'Tonight this person was attacked (point at anyone).') : L('Đêm nay người này bị cắn: ', 'Tonight this person was attacked: ') + (n.wolf ? who(n.wolf) + ' ' + L('(chỉ vào họ)', '(point at them)') : '—')),
-        (v.potions && v.potions.heal ? L('Bạn có muốn dùng bình cứu không?', 'Do you use your heal potion?') : L('(Bình cứu đã dùng: vẫn hỏi như thường.)', '(Heal used up: still ask as usual.)')),
-        (v.potions && v.potions.poison ? L('Bạn có muốn dùng bình độc không? Nếu có, chỉ vào người đó.', 'Do you use your poison? If so, point at them.') : L('(Bình độc đã dùng: vẫn hỏi như thường.)', '(Poison used up: still ask as usual.)')),
+        L('Bạn có muốn dùng bình cứu không?', 'Do you use your heal potion?') + (v.potions && !v.potions.heal ? used(L('đã dùng', 'used')) : n.wolf && !v.opts.witchSelf && (v.players.find(p => p.name === n.wolf) || {}).role === 'witch' ? used(L('không được tự cứu', 'cannot heal herself')) : ''),
+        L('Bạn có muốn dùng bình độc không? Nếu có, chỉ vào người đó.', 'Do you use your poison? If so, point at them.') + (v.potions && !v.potions.poison ? used(L('đã dùng', 'used')) : ''),
         L('Phù thủy đi ngủ.', 'Witch, go to sleep.')],
       seer: [L('Tiên tri ơi, dậy đi.', 'Seer, wake up.'), L('Bạn muốn xem ai?', 'Whose role do you want to see?'), L('Tiên tri đi ngủ.', 'Seer, go to sleep.')],
-      dawn: [L('Trời sáng rồi, cả làng mở mắt ra.', 'Morning! Everyone, open your eyes.'),
-        dead.length ? L('Đêm qua, ', 'Last night, ') + list(dead) + L(' đã chết.', (dead.length > 1 ? ' died.' : ' died.')) + (v.opts.reveal ? ' ' + dead.map(d => esc(d) + ': ' + rl((v.players.find(p => p.name === d) || {}).role)).join(' · ') : '')
+      wake: [L('Trời sáng rồi, cả làng mở mắt ra.', 'Morning! Everyone, open your eyes.'), L('Cả làng xem chuyện đêm qua trên màn hình lớn hoặc điện thoại.', 'Everyone, watch last night’s story on the big screen or your phone.')],
+      dawn: [dead.length ? L('Đêm qua, ', 'Last night, ') + list(dead) + L(' đã chết.', (dead.length > 1 ? ' died.' : ' died.')) + (v.opts.reveal ? ' ' + dead.map(d => esc(d) + ': ' + rl((v.players.find(p => p.name === d) || {}).role)).join(' · ') : '')
           : L('Đêm qua là một đêm bình yên: không ai chết.', 'Last night was quiet: nobody died.')],
       hunter: [who(v.hunter || '?') + L(' là Thợ săn. Trước khi chết, Thợ săn được bắn một người.', ' is the Hunter. Before dying, the hunter shoots one person.'), L('Thợ săn, bạn bắn ai?', 'Hunter, who do you shoot?')],
       day: [L('Mặt trời mọc. Cả làng thảo luận: ai là Ma sói?', 'The sun rises. Village, discuss: who are the werewolves?') + (v.talkTotal ? ' ' + L('Khi mặt trời lặn, mọi người bỏ phiếu.', 'When the sun sets, everyone votes.') : '')],
@@ -82,10 +97,10 @@
     if (vd.tie) return L('Hòa phiếu: ', 'A tie: ') + list(vd.tie) + L('. Không ai bị loại.', '. Nobody is out.');
     return L('Không ai bị loại.', 'Nobody is out.');
   }
-  const STAGE = st => ({ deal: L('Chia vai', 'Dealing roles'), sleep: L('Đêm', 'Night'), guard: rname('guard'), wolves: rname('wolf'), witch: rname('witch'), seer: rname('seer'), dawn: L('Bình minh', 'Morning'), hunter: rname('hunter'), day: L('Thảo luận', 'Discussion'), vote: L('Bỏ phiếu', 'Vote'), verdict: L('Kết quả', 'Result'), end: L('Kết thúc', 'The end') })[st] || st;
+  const STAGE = st => ({ deal: L('Chia vai', 'Dealing roles'), sleep: L('Đêm', 'Night'), act: L('Đêm', 'Night'), wake: L('Sắp sáng', 'Before dawn'), guard: rname('guard'), wolves: rname('wolf'), witch: rname('witch'), seer: rname('seer'), dawn: L('Bình minh', 'Morning'), hunter: rname('hunter'), day: L('Thảo luận', 'Discussion'), vote: L('Bỏ phiếu', 'Vote'), verdict: L('Kết quả', 'Result'), end: L('Kết thúc', 'The end') })[st] || st;
   const ICON = { guard: 'shield', witch: 'heal', seer: 'seer', hunter: 'crossbow', vote: 'vote', verdict: 'vote' };
   const icon = (k, cls) => ICON[k] ? '<img class="ms-ico ' + (cls || '') + '" src="' + ART + 'icon-' + ICON[k] + '.webp' + AV + '" alt="">' : '';
-  const isNight = st => ['sleep', 'guard', 'wolves', 'witch', 'seer'].indexOf(st) >= 0;
+  const isNight = st => ['sleep', 'guard', 'wolves', 'witch', 'seer', 'wake', 'act'].indexOf(st) >= 0;
   const dark = st => isNight(st) || st === 'dawn' || st === 'hunter' && false;
   const head = v => '<div class="ms-head ' + (dark(v.stage) ? 'night' : 'day') + '"><span class="ms-moon">' + (dark(v.stage) ? '🌙' : v.stage === 'vote' || v.stage === 'verdict' ? '🌇' : '☀️') + '</span><b>' + (isNight(v.stage) || v.stage === 'dawn' ? L('Đêm ', 'Night ') + v.night : v.stage === 'deal' ? '' : L('Ngày ', 'Day ') + v.day) + '</b><span class="ms-stage">' + (isNight(v.stage) && !v.isNarrator ? L('Cả làng đang ngủ', 'The village sleeps') : icon(v.stage) + STAGE(v.stage)) + '</span>' + // players never see which role is awake
     '<button class="ms-lang" data-act="ms-lang">' + (lang() === 'en' ? 'VI' : 'EN') + '</button></div>';
@@ -129,7 +144,7 @@
     else if (st === 'day') body = sunBar(v, ctx.receivedAt) + '<div class="ms-q">' + (v.talkMs != null ? '<button class="btn sm ghost" data-act="ms-talkadd">+1 ' + L('phút', 'min') + '</button><button class="btn sm ghost" data-act="ms-talk" data-v="0">' + L('Dừng giờ', 'Stop the clock') + '</button>'
       : [2, 3, 5].map(m => '<button class="btn sm ghost" data-act="ms-talk" data-v="' + m * 60 + '">☀️ ' + m + ' ' + L('phút', 'min') + '</button>').join('')) + '</div>';
     else if (st === 'vote') body = voteBoard(v, true);
-    else if (st === 'verdict' || st === 'end') body = voteLines(v);
+    else if (st === 'verdict' || st === 'end') body = board(v);
     if (st === 'end') body += endHTML(v);
     const err = narrErr(v) ? '<p class="ms-err">' + esc(narrErr(v)) + '</p>' : '';
     const hold = st === 'dawn' && msLeft(v, v.stripLeft) > 0; // don't let the narrator say who died before the comic does
@@ -167,60 +182,131 @@
     return '<div class="ms-card front t-' + R.team + '">' + rart(r, 'big') + '<h2>' + rname(r) + '<small>' + (i ? R.vi : R.en) + '</small></h2>' +
       '<p class="ms-team">' + (R.team === 'wolves' ? L('Phe Sói', 'Wolf team') : L('Phe Dân làng', 'Village team')) + '</p>' +
       (v.wolves && v.wolves.length ? '<p class="ms-mates">' + L('Đồng bọn: ', 'Your pack: ') + v.wolves.map(n => K().av(n, 'sm') + esc(n)).join(' ') + '</p>' : '') +
-      '<div class="ms-how"><h4>' + L('Ban đêm', 'At night') + '</h4><p>' + R.do[i] + '</p><h4>' + L('Ban ngày', 'By day') + '</h4><p>' + R.day[i] + '</p>' +
+      '<div class="ms-how"><h4>' + L('Ban đêm', 'At night') + '</h4><p>' + (v.auto && AUTO_DO[r] ? AUTO_DO[r][i] : R.do[i]) + '</p><h4>' + L('Ban ngày', 'By day') + '</h4><p>' + R.day[i] + '</p>' +
       (r === 'guard' ? '<p class="dim">' + (v.opts.guardSelf ? L('Bạn được tự bảo vệ mình.', 'You may protect yourself.') : L('Bạn không được tự bảo vệ mình.', 'You may not protect yourself.')) + '</p>' : '') +
       (r === 'witch' ? '<p class="dim">' + (v.opts.witchSelf ? L('Bạn được tự cứu mình.', 'You may heal yourself.') : L('Bạn không được tự cứu mình.', 'You may not heal yourself.')) + '</p>' : '') +
       '</div><small class="ms-hide">' + L('Thả tay để úp lại', 'Let go to hide it') + '</small></div>';
   }
   /* Ghim (pins): one per wolf in the game, stuck where you touch the card. Everyone sees every pin, nobody sees whose
      (your own wear a gold ring on your phone only). A pin on someone who dies stays there, spent. */
-  const pinsOn = (v, name) => (v.pins || []).filter(q => q.t === name);
-  const pinHTML = q => '<i class="ms-pin' + (q.mine ? ' mine' : '') + (q.dead ? ' spent' : '') + '" style="left:' + q.x + '%;top:' + q.y + '%"></i>';
-  // the vote: a red X drawn over the one you pick, like on a wanted poster
-  const XMARK = '<svg class="ms-x" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M13 14 C 34 34, 58 60, 87 88"/><path d="M86 12 C 64 36, 38 62, 14 87"/></svg>';
-  function village(v, cls) {
-    const pins = /pins/.test(cls || ''), marks = /marks/.test(cls || ''), vote = /vote/.test(cls || '');
+  const pinsOn = (v, name) => (v.pins || []).filter(q => q.t === name).sort((a, b) => (b.mine ? 1 : 0) - (a.mine ? 1 : 0));
+  // the pins on a card sit in one fixed place (top left), yours first with a gold ring
+  const pinsHTML = on => on.length ? '<span class="ms-pins">' + on.slice(0, 6).map(q => '<i class="ms-pin' + (q.mine ? ' mine' : '') + (q.dead ? ' spent' : '') + '"></i>').join('') + (on.length > 6 ? '<b>+' + (on.length - 6) + '</b>' : '') + '</span>' : '';
+  /* The vote: a scratch over the one you pick. A villager's is two rough strokes crossing; a wolf's is three claw marks.
+     Drawn once: `el` is how long ago it landed, so a re-render carries on instead of drawing it again. */
+  function scratch(q, w, seed, claw) {
+    const r = lcg(seed * 7919), x1 = q[0], y1 = q[1], x2 = q[2], y2 = q[3], dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, a = [], b = [], N = 16;
+    for (let i = 0; i <= N; i++) {
+      const u = i / N, prof = claw ? Math.min(1, u * 5) * Math.pow(1 - u, 0.6) : Math.pow(Math.sin(Math.PI * u), 0.55), hw = w / 2 * prof * (0.8 + r() * 0.4) + 0.3;
+      const cx = x1 + dx * u + nx * (r() - 0.5) * 1.2, cy = y1 + dy * u + ny * (r() - 0.5) * 1.2;
+      a.push([cx + nx * hw, cy + ny * hw]); b.push([cx - nx * hw, cy - ny * hw]);
+    }
+    return 'M' + a.concat(b.reverse()).map(c => c[0].toFixed(1) + ' ' + c[1].toFixed(1)).join('L') + 'Z';
+  }
+  function markSVG(kind, el) {
+    const claw = kind === 'wolf', S = claw ? [[46, 4, 16, 94], [63, 4, 33, 94], [80, 4, 50, 94]] : [[14, 12, 86, 88], [86, 10, 14, 90]], id = 'sc' + (++ms.mid);
+    return '<svg class="ms-x ' + kind + '" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + S.map((q, i) => '<mask id="' + id + i + '" maskUnits="userSpaceOnUse" x="-10" y="-10" width="120" height="120"><path class="grow" pathLength="100" d="M' + q[0] + ' ' + q[1] + 'L' + q[2] + ' ' + q[3] + '" style="animation-delay:' + Math.round((claw ? i * 60 : i * 190) - el) + 'ms"/></mask>' +
+      '<path class="sc" d="' + scratch(q, claw ? 9 : 12, i + 2, claw) + '" mask="url(#' + id + i + ')"/>').join('') + '</svg>';
+  }
+  // "Đã bầu", slapped on a card once: the stamp remembers when it first landed on this phone
+  function votedStamp(v, name, tv) {
+    const k = v.day + ':' + name; ms.votedAt = ms.votedAt || {}; if (!ms.votedAt[k]) ms.votedAt[k] = Date.now();
+    return '<i class="ms-stampv' + (tv ? ' tv' : '') + '" style="animation-delay:' + (ms.votedAt[k] - Date.now()) + 'ms">' + L('Đã bầu', 'Voted') + '</i>';
+  }
+  function village(v, cls, o) {
+    o = o || {};
+    const pins = /pins/.test(cls || ''), marks = /marks/.test(cls || ''), vote = /vote/.test(cls || ''), pick = !!o.key;
     if (marks) marksOf(v);
-    return '<div class="ms-vil ' + (cls || '') + '">' + v.players.map(p => {
-      const on = pinsOn(v, p.name), live = on.filter(q => !q.dead).length, me = p.name === v.me, can = p.alive && !me;
-      const act = vote && can ? ' data-act="ms-vote" data-v="' + esc(p.name) + '" role="button"' : pins && can ? ' data-act="ms-pin" data-v="' + esc(p.name) + '" role="button"' : '';
-      return '<div class="ms-v' + (p.alive ? '' : ' dead') + (me ? ' me' : '') + (on.some(q => q.mine && !q.dead) ? ' pinned' : '') + (vote && v.myVote === p.name ? ' chosen' : '') + '" data-pl="' + esc(p.name) + '"' + act + '>' +
-        (marks ? markBg(p) : '') + K().av(p.name, 'sm') + '<span class="ms-vn"><b>' + esc(p.name) + '</b>' + (p.alive && v.stage === 'vote' ? '<i class="ms-voted' + (p.voted ? '' : ' no') + '">✓</i>' : '') + '</span>' +
-        (p.alive ? '' : '<img class="ms-rip" src="' + ART + 'grave.webp' + AV + '" alt="dead">') + (seeRole(v, p) ? tag(p.role) : '') +
-        on.map(pinHTML).join('') + (live ? '<span class="ms-pinn"><img src="' + ART + 'point.webp' + AV + '" alt="">' + live + '</span>' : '') +
-        (vote && v.myVote === p.name ? XMARK : '') + (marks ? markHandle(p) : '') + '</div>';
+    if (vote && v.myVote && v.myVote !== '-' && (ms.mark || {}).who !== v.myVote) ms.mark = { who: v.myVote, at: Date.now() };
+    const big = v.players.length > 12 ? ' many' : '';
+    return '<div class="ms-vil ' + (cls || '') + big + '">' + v.players.map(p => {
+      const on = pinsOn(v, p.name), me = p.name === v.me, can = p.alive && !me, bad = pick && (!p.alive || (o.bad && o.bad(p)));
+      const act = pick ? (bad ? '' : ' data-act="ms-night" data-k="' + o.key + '" data-v="' + esc(p.name) + '" role="button"') : vote && can ? ' data-act="ms-vote" data-v="' + esc(p.name) + '" role="button"' : pins && can ? ' data-act="ms-pin" data-v="' + esc(p.name) + '" role="button"' : '';
+      const chosen = (vote && v.myVote === p.name) || (pick && o.chosen === p.name);
+      return '<div class="ms-v' + (p.alive ? '' : ' dead') + (me ? ' me' : '') + (chosen ? ' chosen' : '') + (bad ? ' off' : '') + '" data-pl="' + esc(p.name) + '"' + act + '>' +
+        (marks ? markBg(p) : '') + K().av(p.name, 'sm') + '<span class="ms-vn"><b>' + esc(p.name) + '</b></span>' +
+        (p.alive ? '' : '<img class="ms-rip" src="' + ART + 'grave.webp' + AV + '" alt="dead">') + (seeRole(v, p) ? tag(p.role) : '') + seerMark(v, p.name) +
+        (pins || !pick ? pinsHTML(on) : '') + (o.deco ? o.deco(p) : '') + (p.alive && v.stage === 'vote' && p.voted ? votedStamp(v, p.name) : '') +
+        (vote && v.myVote === p.name ? markSVG(v.role === 'wolf' ? 'wolf' : 'human', Date.now() - ms.mark.at) : '') + (pick && o.chosen === p.name && o.mark ? o.mark : '') + (marks ? markHandle(p) : '') + '</div>';
     }).join('') + '</div>';
   }
+  // the seer's notebook (online): what she has seen stays on the cards, only on her phone
+  const seerMark = (v, name) => { const x = (v.seen || []).filter(q => q.who === name).pop(); return x ? '<span class="ms-seen ' + (x.wolf ? 'wolf' : 'ok') + '">' + (x.wolf ? '🐺' : '✓') + '</span>' : ''; };
   function nightCard(v) {
-    return '<div class="ms-night"><div class="ms-nsky"><i class="ms-nmoon"></i><span class="ms-stars"></span></div><b>' + L('Đêm ', 'Night ') + v.night + '</b><p>' + L('Nhắm mắt lại. Mở mắt khi người dẫn truyện gọi vai của bạn.', 'Close your eyes. Open them only when the narrator calls your role.') + '</p></div>';
+    return '<div class="ms-night"><div class="ms-nsky"><i class="ms-nmoon"></i><span class="ms-stars"></span></div><b>' + L('Đêm ', 'Night ') + v.night + '</b><p>' + (v.auto ? (['villager', 'hunter'].indexOf(v.role) < 0 && v.alive !== false ? L('Xong việc đêm nay. Chờ trời sáng.', 'Your night is done. Wait for morning.') : L('Đêm nay bạn không có việc gì. Chờ trời sáng.', 'Nothing to do for you tonight. Wait for morning.')) : L('Nhắm mắt lại. Mở mắt khi người dẫn truyện gọi vai của bạn.', 'Close your eyes. Open them only when the narrator calls your role.')) + '</p></div>';
   }
   function playerBody(v, ctx) {
     const st = v.stage, me = meOf(v), dead = me && !me.alive;
     if (st === 'deal') return cardBack();
     if (st === 'end') return endHTML(v);
     let h = dead ? '<p class="ms-ghost">👻 <b>' + L('Bạn đã chết', 'You are dead') + '</b> · ' + L('cứ xem tiếp, nhưng đừng nói gì nhé', 'keep watching, but say nothing') + '</p>' : '';
+    if (v.task) return h + taskBody(v); // the game narrates: this player's night job (or the hunter's shot)
     if (isNight(st)) return h + nightCard(v);
     if (st === 'dawn') return h + comic(v, 'phone');
+    if (st === 'verdict') return h + outCard(v) + board(v);
     h += lastNight(v);
-    if (st === 'vote' && !dead) { // the same village as the discussion: tap someone to put your X on them
-      h += '<p class="ms-vq">🗳️ ' + L('Chạm vào người bạn muốn loại', 'Tap who you vote out') + '</p>' + village(v, 'vote marks') +
-        '<div class="ms-skiprow"><button class="btn sm' + (v.myVote === '-' ? '' : ' ghost') + '" data-act="ms-vote" data-v="-">' + L('Bỏ trắng', 'Skip') + (v.myVote === '-' ? ' ✓' : '') + '</button><span class="hint">' + v.votedN + '/' + v.voters + L(' đã bầu · đổi được đến khi đóng', ' voted · you can change it until it closes') + '</span></div>';
-      return h + badgeTray(v);
+    if (st === 'vote' && !dead) { // the same village as the discussion: tap someone to scratch them out
+      h += '<div class="ms-vq"><b>🗳️ ' + L('Chạm vào người bạn muốn loại', 'Tap who you vote out') + '</b><button class="btn sm' + (v.myVote === '-' ? '' : ' ghost') + '" data-act="ms-vote" data-v="-">' + L('Bỏ trắng', 'Skip') + (v.myVote === '-' ? ' ✓' : '') + '</button></div>' + village(v, 'vote marks');
+      return h + tools(v, false);
     }
     if (st === 'vote') h += '<p class="ms-verdict">🗳️ ' + L('Dân làng đang bỏ phiếu', 'The village is voting') + ' · ' + v.votedN + '/' + v.voters + '</p>';
-    if (st === 'verdict') h += outCard(v) + voteLines(v);
     if (st === 'hunter') h += '<p class="ms-verdict">🏹 ' + who(v.hunter || '?') + L(' (Thợ săn) đang chọn người để bắn…', ' (the Hunter) is choosing who to shoot…') + '</p>';
-    if (st === 'day') h += '<p class="ms-verdict">' + L('Thảo luận: ai là Ma sói?', 'Discuss: who are the werewolves?') + '</p>' + sunBar(v, ctx.receivedAt);
+    if (st === 'day') h += '<p class="ms-verdict">' + L('Thảo luận: ai là Ma sói?', 'Discuss: who are the werewolves?') + '</p>' + (v.auto ? '' : sunBar(v, ctx.receivedAt));
     const canPin = me && me.alive && ['dawn', 'hunter', 'day', 'vote', 'verdict'].indexOf(st) >= 0;
-    if (canPin) { const used = (v.pins || []).filter(q => q.mine && !q.dead).length, left = Math.max(0, (v.pinCap || 0) - used);
-      h += '<p class="hint ms-pinhint">📍 ' + L('Ghim người bạn nghĩ là Sói', 'Pin who you think is a wolf') + ' · <b>' + (v.pinCap > 0 ? (left ? L('còn ' + left + ' ghim', left + (left > 1 ? ' pins left' : ' pin left')) : L('hết ghim: ghim mới lấy ghim cũ nhất', 'none left: a new one moves your oldest')) : L('hết ghim', 'no pins')) + '</b></p>'; }
-    return h + village(v, (canPin ? 'pins ' : '') + 'marks') + badgeTray(v);
+    return h + village(v, (canPin ? 'pins ' : '') + 'marks') + tools(v, canPin);
+  }
+  // the bottom tools: your pins (one per wolf: full = still to place, ring = on someone) and your role guesses
+  function tools(v, canPin) {
+    const used = (v.pins || []).filter(q => q.mine && !q.dead).length, cap = Math.max(0, v.pinCap || 0), left = Math.max(0, cap - used);
+    const pins = canPin ? '<div class="ms-pt"><small>' + L('Ghim Sói', 'Wolf pins') + '</small><span>' + Array.from({ length: cap }, (x, i) => '<i class="ms-pin' + (i < left ? ' mine' : ' slot') + '"></i>').join('') + '</span></div>' : '';
+    const tray = badgeTray(v);
+    return pins || tray ? '<div class="ms-tools">' + pins + tray + '</div>' : '';
+  }
+  /* ---------- the game narrates: each night job on its own phone ---------- */
+  function taskBody(v) {
+    const t = v.task, P = n => v.players.find(p => p.name === n) || {};
+    if (t.kind === 'guard') return '<div class="ms-task"><img class="ms-ico" src="' + ART + 'icon-shield.webp' + AV + '" alt=""><b>' + L('Đêm nay bạn bảo vệ ai?', 'Who do you protect tonight?') + '</b></div>' +
+      village(v, 'pick', { key: 'guard', chosen: t.pick, bad: p => p.name === t.last || (!t.self && p.name === v.me), deco: p => p.name === t.last ? '<span class="ms-tdeco">' + L('đêm qua', 'last night') + '</span>' : '', mark: '<img class="ms-pickico" src="' + ART + 'icon-shield.webp' + AV + '" alt="">' });
+    if (t.kind === 'wolf') {
+      const by = {}; Object.keys(t.picks).forEach(w => { (by[t.picks[w]] = by[t.picks[w]] || []).push(w); });
+      const st = t.agreed ? '<p class="ms-wstate ok">✓ ' + L('Cả bầy đã chọn ', 'The pack agrees on ') + who(t.agreed) + '</p>' : '<p class="ms-wstate">' + (t.pack.length > 1 && Object.keys(t.picks || {}).some(n => t.picks[n]) ? L('Chưa thống nhất: ', 'Not agreed: ') + Object.keys(t.picks).filter(n => t.picks[n]).map(n => '<b>' + (n === v.me ? L('bạn', 'you') : esc(n)) + '</b> ' + L('chọn', 'pick') + ' ' + esc(t.picks[n])).join(', ') + '. ' + L('Cả bầy phải chọn cùng một người.', 'The whole pack must pick the same person.') : t.pack.length > 1 ? L('Cả bầy phải chọn cùng một người, không thì đêm nay không cắn được ai.', 'The whole pack must pick the same person, or nobody is eaten tonight.') : L('Chọn người để cắn.', 'Pick who to eat.')) + '</p>';
+      return '<div class="ms-task wolf"><span>🐺</span><b>' + L('Đêm nay cắn ai?', 'Who do you eat tonight?') + '</b></div>' + st +
+        village(v, 'pick wolf', { key: 'wolf', chosen: t.picks[v.me], bad: p => t.pack.indexOf(p.name) >= 0 || (v.wolves || []).indexOf(p.name) >= 0 || p.name === v.me,
+          deco: p => (t.pack.indexOf(p.name) >= 0 || p.name === v.me ? '<span class="ms-tdeco wolf">🐺 ' + L('bầy', 'pack') + '</span>' : '') + (by[p.name] ? '<span class="ms-wby">' + by[p.name].map(w => K().av(w, 'xs')).join('') + '</span>' : ''),
+          mark: markSVG('wolf', 400) });
+    }
+    if (t.kind === 'seer') {
+      const res = t.pick ? '<div class="ms-sign ' + (t.wolf ? 'wolf' : 'not') + '">' + who(t.pick) + ' ' + (t.wolf ? L('là Ma Sói!', 'is a werewolf!') : L('không phải Sói', 'is not a werewolf')) + '</div>' : '';
+      return '<div class="ms-task"><img class="ms-ico" src="' + ART + 'icon-seer.webp' + AV + '" alt=""><b>' + (t.pick ? L('Bạn đã xem', 'You looked') : L('Đêm nay bạn muốn xem ai?', 'Whose role do you look at tonight?')) + '</b></div>' + res +
+        village(v, 'pick', { key: 'seer', chosen: t.pick, bad: p => !!t.pick || p.name === v.me });
+    }
+    if (t.kind === 'witch') {
+      const vic = t.victim ? '<p class="ms-wstate">' + L('Đêm nay Sói cắn ', 'Tonight the wolves attacked ') + who(t.victim) + '</p>' : '<p class="ms-wstate ok">' + L('Đêm nay không ai bị cắn.', 'Nobody was attacked tonight.') + '</p>';
+      const heal = t.victim ? '<div class="ms-wq"><h4><img class="ms-ico" src="' + ART + 'icon-heal.webp' + AV + '" alt="">' + L('Cứu ', 'Save ') + who(t.victim) + '?' + (t.potions.heal ? (t.canHeal ? '' : used(L('không được tự cứu', 'cannot heal yourself'))) : used(L('đã dùng', 'used'))) + '</h4>' +
+        (t.canHeal ? '<div class="ms-q"><button class="btn sm' + (t.heal === true ? '' : ' ghost') + '" data-act="ms-night" data-k="heal" data-v="1">' + L('Cứu', 'Save') + '</button><button class="btn sm' + (t.heal === false ? '' : ' ghost') + '" data-act="ms-night" data-k="heal" data-v="0">' + L('Không', 'No') + '</button></div>' : '') + '</div>' : '';
+      const poison = '<div class="ms-wq"><h4><img class="ms-ico" src="' + ART + 'icon-poison.webp' + AV + '" alt="">' + L('Đầu độc ai?', 'Poison someone?') + (t.potions.poison ? '<button class="btn sm' + (t.poison === null ? '' : ' ghost') + '" data-act="ms-night" data-k="poison" data-v="">' + L('Không', 'No') + '</button>' : used(L('đã dùng', 'used'))) + '</h4></div>';
+      return '<div class="ms-task"><img class="ms-ico" src="' + ART + 'role-witch.webp' + AV + '" alt=""><b>' + L('Phù thủy ơi', 'Witch') + '</b></div>' + vic + heal + poison +
+        (t.potions.poison ? village(v, 'pick', { key: 'poison', chosen: typeof t.poison === 'string' && t.poison !== '?' ? t.poison : null, bad: p => p.name === v.me, mark: '<img class="ms-pickico" src="' + ART + 'icon-poison.webp' + AV + '" alt="">' }) : '');
+    }
+    if (t.kind === 'hunter') return '<div class="ms-task"><img class="ms-ico" src="' + ART + 'icon-crossbow.webp' + AV + '" alt=""><b>' + L('Trước khi chết, bạn bắn ai?', 'Before you die: who do you shoot?') + '</b><button class="btn sm ghost" data-act="ms-night" data-k="shot" data-v="">' + L('Không bắn', 'Nobody') + '</button></div>' +
+      village(v, 'pick', { key: 'shot', bad: p => p.name === v.me });
+    return nightCard(v);
   }
   // the village's decision as a picture in the page (no pop-up on top of it), and who it was — never their role
   function outCard(v) {
     const vd = v.verdict || {}, img = outImg(v);
     return (img ? '<figure class="ms-outfig"><img src="' + ART + img + '.webp' + SV + '" alt=""></figure>' : '') +
-      '<p class="ms-verdict">' + verdictLine(v) + '</p>';
+      '<p class="ms-verdict ms-vline">' + verdictLine(v) + '</p>';
+  }
+  /* The result, person by person: who got votes and from whom (the one out is scratched off), then the blank votes. */
+  function board(v) {
+    const vd = v.verdict; if (!vd) return '';
+    const by = {}, skip = [], el = (v.verdictEl || 0) + (Date.now() - (v.receivedAt || Date.now()));
+    Object.keys(vd.votes || {}).forEach(a => { const x = vd.votes[a]; if (x === '-') skip.push(a); else if (x) (by[x] = by[x] || []).push(a); });
+    const chip = a => '<span class="ms-bc">' + K().av(a, 'xs') + esc(a) + '</span>';
+    const rows = Object.keys(by).sort((a, b) => by[b].length - by[a].length).map((x, i) => '<div class="ms-br' + (x === vd.out ? ' out' : '') + '" style="animation-delay:' + (i * 120 - el) + 'ms"><span class="ms-bt"><span class="ms-bav">' + K().av(x, 'sm') + (x === vd.out ? markSVG('human', el - 900) : '') + '</span><b>' + esc(x) + '</b><em>' + by[x].length + '</em></span><span class="ms-bv">' + by[x].map(chip).join('') + '</span></div>');
+    if (skip.length) rows.push('<div class="ms-br skip" style="animation-delay:' + (rows.length * 120 - el) + 'ms"><span class="ms-bt"><b>' + L('Bỏ trắng', 'Blank') + '</b><em>' + skip.length + '</em></span></div>');
+    return rows.length ? '<div class="ms-board">' + rows.join('') + '</div>' : '';
   }
 
   /* ---------- role badges: each player's own guesses, dragged onto the village (only on this phone, never sent) ---------- */
@@ -243,7 +329,7 @@
     const used = r => Object.keys(m).filter(n => m[n][0] === r).length, left = r => deck.filter(x => x === r).length - used(r);
     const roles = SPECIAL.filter(r => deck.indexOf(r) >= 0);
     if (!roles.length) return '';
-    return '<div class="ms-tray"><span class="ms-tray-h">🏷️ ' + L('Đoán vai: kéo lên một người (chỉ bạn thấy)', 'Guess a role: drag it onto someone (only you see it)') + '</span><div class="ms-tray-l">' + roles.map(r => '<span class="ms-tr' + (left(r) > 0 ? '' : ' used') + '">' + (left(r) > 0 ? badge(r) : '<span class="ms-bdg r-' + r + '"><img src="' + ART + 'role-' + r + '.webp' + AV + '" alt=""></span>') + '<small>' + rname(r) + '</small></span>').join('') + '</div></div>';
+    return '<div class="ms-tray"><small>' + L('Đoán vai: kéo lên một người', 'Guess a role: drag it onto someone') + '</small><div class="ms-tray-l">' + roles.map(r => '<span class="ms-tr' + (left(r) > 0 ? '' : ' used') + '">' + (left(r) > 0 ? badge(r) : '<span class="ms-bdg r-' + r + '"><img src="' + ART + 'role-' + r + '.webp' + AV + '" alt=""></span>') + '</span>').join('') + '</div></div>';
   }
   (function dragBadges() {
     if (typeof document === 'undefined') return;
@@ -359,15 +445,53 @@
     });
     return out;
   }
-  const PAGES = {};
+  /* The page fitted to its sheet (round 6). The pictures are 3:2, so a panel is kept between 1.2:1 and 1.95:1: the rows
+     (1–3 panels each) are chosen for the sheet's shape, and when the sheet is too tall or too wide for the panels the
+     spare space goes into wider gutters instead of stretching the panels. The gutters stay slanted, like a comic. */
+  const PAGES = {}, PAN = { A: 1.5, lo: 1.2, hi: 1.95 };
+  function rowsFor(n) { const out = []; (function go(left, acc) { if (!left) { out.push(acc); return; } if (acc.length >= 4) return; for (let c = 1; c <= Math.min(3, left); c++) go(left - c, acc.concat([c])); })(n, []); return out; }
+  function fitPage(n, W, H, g, sl, cs) {
+    let best = null;
+    rowsFor(n).forEach(rows => {
+      const R = rows.length, availH = H - g * (R - 1), ideal = rows.map(c => (W - g * (c - 1)) / c / PAN.A), k = availH / ideal.reduce((a, b) => a + b, 0);
+      let used = 0, dist = 0; const bands = rows.map((c, i) => { const pw = (W - g * (c - 1)) / c; let h = ideal[i] * k, w = pw; if (w / h < PAN.lo) h = w / PAN.lo; if (w / h > PAN.hi) w = h * PAN.hi; used += w * h * c; dist += Math.pow(Math.log(w / h / PAN.A), 2); return { c, w, h }; });
+      const score = dist / R + 1.6 * (1 - used / (W * H)) + (rows[0] === 1 && n > 3 ? 0 : 0.02); // a wide opening panel reads well: a small nudge for it
+      if (!best || score < best.score) best = { score, bands };
+    });
+    // spare height between the rows (and at the edges once the gaps get big); spare width inside each row the same way
+    const B = best.bands, R = B.length, spareH = H - B.reduce((a, b) => a + b.h, 0);
+    const edgeY = R === 1 || spareH / (R - 1) > 3 * g ? (R === 1 ? spareH / 2 : (spareH - (R - 1) * 3 * g) / 2) : 0, gapY = R > 1 ? (spareH - 2 * edgeY) / (R - 1) : 0;
+    const out = []; let y = edgeY;
+    B.forEach((b, i) => {
+      const y0 = y, y1 = y + b.h; y = y1 + gapY;
+      const spareW = W - b.c * b.w, edgeX = b.c === 1 || spareW / (b.c - 1) > 3 * g ? (b.c === 1 ? spareW / 2 : (spareW - (b.c - 1) * 3 * g) / 2) : 0, gapX = b.c > 1 ? (spareW - 2 * edgeX) / (b.c - 1) : 0;
+      const tTop = i > 0 ? (i % 2 ? sl : -sl) : 0, tBot = i < R - 1 ? ((i + 1) % 2 ? sl : -sl) : 0; // slant of the gutter above / below this row
+      const yT = x => y0 + tTop * (x / W * 2 - 1), yB = x => y1 + tBot * (x / W * 2 - 1);
+      for (let j = 0; j < b.c; j++) {
+        const x0 = edgeX + j * (b.w + gapX), x1 = x0 + b.w, sL = j > 0 ? ((j + i) % 2 ? cs : -cs) : 0, sR = j < b.c - 1 ? ((j + 1 + i) % 2 ? cs : -cs) : 0;
+        const q = [[x0 + sL, null], [x1 + sR, null], [x1 - sR, null], [x0 - sL, null]];
+        q[0][1] = yT(q[0][0]); q[1][1] = yT(q[1][0]); q[2][1] = yB(q[2][0]); q[3][1] = yB(q[3][0]);
+        out.push(q.map(c => [+(c[0] / W * 100).toFixed(2), +(c[1] / H * 100).toFixed(2)]));
+      }
+    });
+    return out;
+  }
+  // the sheet's real size, measured after it is drawn (the first draw uses a guess; a wrong guess draws once more)
+  const SHEET = {};
+  function sheetSize(mode) {
+    if (SHEET[mode]) return SHEET[mode];
+    const w = typeof innerWidth !== 'undefined' ? innerWidth : 390, h = typeof innerHeight !== 'undefined' ? innerHeight : 760;
+    return mode === 'tv' ? { w: w * 0.976, h: h - 52 - h * 0.028 } : { w: Math.min(w, 560) - 40, h: h - (mode === 'narr' ? 330 : 250) };
+  }
   function pageFor(n, mode) {
-    const k = mode + n; if (PAGES[k]) return PAGES[k];
-    let rows, wt;
-    if (mode === 'tv') { rows = [Math.floor(n / 2), n - Math.floor(n / 2)]; wt = [1, 1]; return (PAGES[k] = makePage(rows, wt, 1.6, 3, 1.2, 2)); }
-    rows = n === 4 ? [2, 2] : n === 5 ? [1, 2, 2] : n === 3 ? [1, 2] : [];
-    if (!rows.length) { for (let left = n; left > 0; left -= 2) rows.push(Math.min(2, left)); }
-    wt = rows.map((c, i) => (c === 1 ? 1.12 : 1) + (i === rows.length - 1 ? .15 : 0));
-    return (PAGES[k] = makePage(rows, wt, 3.4, 2.2, 1.6, 4));
+    const z = sheetSize(mode), k = mode + n + ':' + Math.round(z.w) + 'x' + Math.round(z.h); if (PAGES[k]) return PAGES[k];
+    return (PAGES[k] = mode === 'tv' ? fitPage(n, z.w, z.h, z.w * 0.012, z.h * 0.014, z.w * 0.018) : fitPage(n, z.w, z.h, 9, 7, 10));
+  }
+  function measureSheets() {
+    if (ms.measuring || typeof document === 'undefined') return; ms.measuring = true;
+    setTimeout(() => { ms.measuring = false; let again = false;
+      document.querySelectorAll('.mc-sheet[data-mode]').forEach(el => { const r = el.getBoundingClientRect(), m = el.dataset.mode, o = SHEET[m]; if (r.width > 40 && r.height > 40 && (!o || Math.abs(o.w - r.width) > 6 || Math.abs(o.h - r.height) > 6)) { SHEET[m] = { w: r.width, h: r.height }; again = true; } });
+      if (again && ms.render) ms.render(); }, 30);
   }
   // where to hold each picture when a panel crops it (object-position): most are fine centred
   const FOCUS = { 'gone-3': '50% 0%', 'set-1': '50% 35%', 'set-2': '55% 40%', 'tw-net': '50% 35%', 'tw-ghost': '60% 45%', 'tw-rooster': '45% 40%', 'chaos-1': '45% 55%', 'after-1': '40% 50%', 'many-2': '50% 60%', 'out-2': '50% 55%' };
@@ -384,10 +508,11 @@
   function comic(v, mode) {
     const st = v.strip; if (!st) return '';
     const n = st.panels.length;
-    if (mode === 'tv') { const start = (v.receivedAt || Date.now()) - (v.stripEl || 0); return '<div class="mc-page tv"><div class="mc-sheet">' + panelsHTML(v, st, Date.now() - start, pageFor(n, 'tv')) + '</div></div>'; }
+    measureSheets();
+    if (mode === 'tv') { const start = (v.receivedAt || Date.now()) - (v.stripEl || 0); return '<div class="mc-page tv"><div class="mc-sheet" data-mode="tv">' + panelsHTML(v, st, Date.now() - start, pageFor(n, 'tv')) + '</div></div>'; }
     const narr = mode === 'narr', el = narr ? Date.now() - ((v.receivedAt || Date.now()) - (v.stripEl || 0)) : stripEl(v), more = st.panels.some(p => p.at > el + 60);
     if (more && !ms.ffTimer) { const nx = st.panels.find(p => p.at > el + 60); ms.ffTimer = setTimeout(() => { ms.ffTimer = null; if (ms.render) ms.render(); }, Math.max(200, nx.at - el + 80)); } // drops the hint after the last panel
-    return '<div class="mc-page ph2' + (narr ? ' narr' : '') + '" data-act="' + (narr ? 'ms-ffall' : 'ms-ff') + '"><div class="mc-sheet">' + panelsHTML(v, st, el, pageFor(n, 'ph')) + '</div>' + (more ? '<span class="mc-more">' + (narr ? L('Chạm để tua cho cả làng ⏩', 'Tap to skip ahead for everyone ⏩') : L('Chạm để xem tiếp ›', 'Tap for the next ›')) + '</span>' : '') + '</div>';
+    return '<div class="mc-page ph2' + (narr ? ' narr' : '') + '" data-act="' + (narr ? 'ms-ffall' : 'ms-ff') + '"><div class="mc-sheet" data-mode="' + (narr ? 'narr' : 'ph') + '">' + panelsHTML(v, st, el, pageFor(n, narr ? 'narr' : 'ph')) + '</div>' + (more ? '<span class="mc-more">' + (narr ? L('Chạm để tua cho cả làng ⏩', 'Tap to skip ahead for everyone ⏩') : L('Chạm để xem tiếp ›', 'Tap for the next ›')) + '</span>' : '') + '</div>';
   }
   // the deaths of last night, said plainly once the strip has played (day, vote, verdict)
   function lastNight(v) {
@@ -413,6 +538,7 @@
       const n0 = out.length;
       if (e.k === 'night') out.push({ big: true, t: '🌙 ' + L('Đêm ', 'Night ') + e.night });
       else if (e.k === 'guard') out.push({ t: '🛡️ ' + L('Bảo vệ canh cho ', 'The bodyguard protected ') + who(e.who) + r(e.who) });
+      else if (e.k === 'wolfsplit') out.push({ t: '🐺 ' + L('Bầy Sói không thống nhất: đêm đó không cắn ai', 'The pack could not agree: nobody was eaten') });
       else if (e.k === 'wolves') out.push({ t: '🐺 ' + list(e.by || []) + L(' chọn cắn ', ' picked ') + who(e.who) + r(e.who) });
       else if (e.k === 'heal') out.push({ t: '💗 ' + L('Phù thủy cứu ', 'The witch healed ') + who(e.who) });
       else if (e.k === 'poison') out.push({ t: '☠️ ' + L('Phù thủy đầu độc ', 'The witch poisoned ') + who(e.who) + r(e.who) });
@@ -470,10 +596,26 @@
     }
     const me = v.players.find(p => p.name === v.me); if (!me) return '';
     const left = '<button class="btn ghost ms-holdbtn' + (ms.holding ? ' on' : '') + '" data-hold="1">🂠 ' + L('Giữ để xem vai', 'Hold: my role') + '</button>';
+    const end = v.auto && st !== 'end' && v.stageLeft != null ? (v.receivedAt || Date.now()) + v.stageLeft : 0, ring = end ? K().ring(end, v.stageTotal || 30000) : '';
+    const waitFor = l => { const miss = v.players.filter(p => p.alive && l.indexOf(p.name) < 0).map(p => p.name); return miss.length ? L('Chờ ', 'Waiting for ') + miss.slice(0, 3).map(esc).join(', ') + (miss.length > 3 ? ' +' + (miss.length - 3) : '') : '…'; };
+    const cp = (on, act, label, list) => on ? '<button class="btn ghost ms-cpw" disabled>' + waitFor(list) + '</button>' : '<button class="btn pk-check timed" data-act="' + act + '">' + ring + label + '</button>';
     let right = '';
-    if (st === 'deal') { const done = me.ready; right = '<button class="btn' + (done ? ' ghost' : ' pk-check') + '" data-act="ms-ready"' + (done ? ' disabled' : '') + '>' + (done ? L('Đã xem ✓', 'Seen ✓') : L('Đã xem', 'Seen it')) + '</button>'; }
+    if (st === 'deal') { const done = me.ready; right = v.auto && !done ? '<button class="btn pk-check timed" data-act="ms-ready">' + ring + L('Đã xem', 'Seen it') + '</button>' : '<button class="btn' + (done ? ' ghost' : ' pk-check') + '" data-act="ms-ready"' + (done ? ' disabled' : '') + '>' + (done ? L('Đã xem ✓', 'Seen ✓') : L('Đã xem', 'Seen it')) + '</button>'; }
     else if (st === 'end') right = '<button class="btn" data-act="ms-replay">▶ ' + L('Xem lại', 'Replay') + '</button>';
-    return '<div class="pk-btns ' + (right ? 'cols2' : 'cols1') + '">' + left + right + '</div>';
+    else if (v.auto && me.alive && st === 'day') right = cp(v.vready.indexOf(v.me) >= 0, 'ms-vready', '🗳️ ' + L('Bỏ phiếu ngay', 'Vote now'), v.vready);
+    else if (v.auto && me.alive && st === 'verdict') right = cp(v.sleepy.indexOf(v.me) >= 0, 'ms-sleep', '🌙 ' + L('Đi ngủ', 'Go to sleep'), v.sleepy);
+    return autoBar(v, end) + '<div class="pk-btns ' + (right ? 'cols2' : 'cols1') + '">' + left + right + '</div>';
+  }
+  // the game narrates: one clock above the buttons, saying what happens at zero
+  function autoBar(v, end) {
+    const t = v.task, k = t ? t.kind : '', st = v.stage, me = meOf(v) || {};
+    const waiting = (st === 'day' && v.vready.indexOf(v.me) >= 0) || (st === 'verdict' && v.sleepy.indexOf(v.me) >= 0) || (st === 'deal' && me.ready);
+    if (!end || st === 'dawn' || (['deal', 'day', 'verdict'].indexOf(st) >= 0 && me.alive && !waiting)) return ''; // the checkpoint button wears the clock itself
+    if (st === 'deal') return K().tbar(end, v.stageTotal || 30000, L('Hết giờ: đêm bắt đầu', 'At zero: night falls'));
+    if (st === 'verdict') return K().tbar(end, v.stageTotal || 30000, L('Hết giờ: đêm xuống', 'At zero: night falls'));
+    const lab = k === 'guard' ? L('Hết giờ: không bảo vệ ai', 'At zero: nobody protected') : k === 'wolf' && !t.agreed ? L('Hết giờ: chưa thống nhất thì không cắn ai', 'At zero: no agreement, nobody eaten') : k === 'seer' && !t.pick ? L('Hết giờ: không xem được ai', 'At zero: no look tonight')
+      : k === 'witch' ? L('Hết giờ: không dùng thuốc', 'At zero: no potion') : k === 'hunter' ? L('Hết giờ: không bắn', 'At zero: no shot') : st === 'vote' ? L('Hết giờ: đóng bỏ phiếu', 'At zero: the vote closes') : st === 'day' ? L('Mặt trời lặn: bỏ phiếu', 'Sunset: the vote') : L('Trời sắp sáng', 'Dawn is coming');
+    return K().tbar(end, v.stageTotal || 30000, lab);
   }
   function phoneModal(v) {
     if (v.replay && v.replay.open && ms.rpClosed !== v.replay.openAt) return replayHTML(v); // the narrator's replay: everyone follows
@@ -549,8 +691,9 @@
   function tvHTML(v) {
     const n = v.players.length, night = dark(v.stage);
     const vdt = v.verdict && (v.stage === 'verdict' || v.stage === 'hunter') ? v.verdict.tally || {} : {};
+    const vel = v.verdictEl != null ? v.verdictEl + (Date.now() - (v.receivedAt || Date.now())) : 0; // the TV re-renders often: the arrows carry on, never start over
     const cnt = {}; if (!night) (v.pins || []).forEach(q => { if (!q.dead) cnt[q.t] = (cnt[q.t] || 0) + 1; }); // pins are a daytime thing
-    const seats = v.players.map((p, i) => { const q = seatXY(i, n), pc = p.alive ? cnt[p.name] || 0 : 0; return '<div class="ms-seat' + (p.alive ? '' : ' dead') + (v.verdict && v.verdict.out === p.name && v.stage === 'verdict' ? ' out' : '') + '" style="left:' + q.x + '%;top:' + q.y + '%">' + (vdt[p.name] ? '<em class="ms-vc">' + vdt[p.name] + '</em>' : '') + K().av(p.name, 'lg') + (pc ? '<span class="ms-sus tv"><img src="' + ART + 'point.webp' + AV + '" alt="">' + pc + '</span>' : '') + '<span class="ms-plate"><span class="ms-pn"><b>' + esc(p.name) + '</b>' + (p.alive && v.stage === 'vote' ? '<i class="ms-voted' + (p.voted ? '' : ' no') + '">✓</i>' : '') + '</span>' + (p.role && (v.stage === 'end' || (!p.alive && v.opts.reveal)) ? tag(p.role) : '') + '</span>' + (p.alive ? '' : '<img class="ms-rip" src="' + ART + 'grave.webp' + AV + '" alt="dead">') + '</div>'; }).join('');
+    const seats = v.players.map((p, i) => { const q = seatXY(i, n), pc = p.alive ? cnt[p.name] || 0 : 0; return '<div class="ms-seat' + (p.alive ? '' : ' dead') + (v.verdict && v.verdict.out === p.name && v.stage === 'verdict' ? ' out' : '') + '" style="left:' + q.x + '%;top:' + q.y + '%">' + (vdt[p.name] ? '<em class="ms-vc" style="animation-delay:' + (1400 - vel) + 'ms">' + vdt[p.name] + '</em>' : '') + K().av(p.name, 'lg') + (pc ? '<span class="ms-sus tv"><img src="' + ART + 'point.webp' + AV + '" alt="">' + pc + '</span>' : '') + (p.alive && v.stage === 'vote' && p.voted ? votedStamp(v, p.name, true) : '') + '<span class="ms-plate"><span class="ms-pn"><b>' + esc(p.name) + '</b></span>' + (p.role && (v.stage === 'end' || (!p.alive && v.opts.reveal)) ? tag(p.role) : '') + '</span>' + (p.alive ? '' : '<img class="ms-rip" src="' + ART + 'grave.webp' + AV + '" alt="dead">') + '</div>'; }).join('');
     // after the vote closes: a line from every voter to who they voted for
     let lines = '';
     const vd = v.verdict;
@@ -576,7 +719,7 @@
         const f = q => q[0].toFixed(2) + ' ' + q[1].toFixed(2);
         const outline = 'M' + side[0].map(f).join('L') + 'L' + f([nk.x - te.y * HW, nk.y + te.x * HW]) + 'L' + f([ex + te.x * HL, ey + te.y * HL]) + 'L' + f([nk.x + te.y * HW, nk.y - te.x * HW]) + 'L' + side[1].slice().reverse().map(f).join('L') + 'Z';
         const reveal = 'M' + f([sx, sy]) + 'Q' + f([cx, cy]) + ' ' + f([ex + te.x * HL, ey + te.y * HL]);
-        const delay = k * 180, mid = 'mv' + k;
+        const delay = k * 180 - vel, mid = 'mv' + k;
         return '<g class="ms-vote" style="--d:' + delay + 'ms"><mask id="' + mid + '" maskUnits="userSpaceOnUse" x="0" y="0" width="190" height="100"><path class="grow" pathLength="100" d="' + reveal + '"/></mask><path class="arrow" d="' + outline + '" mask="url(#' + mid + ')"/></g>';
       }).join('') + '</svg>';
     }
@@ -615,6 +758,8 @@
     const A = K(), CT = C(), quiet = !tvMode && v.tvs && !v.isNarrator;
     evs.forEach(e => {
       if (e.type === 'night') { if (!quiet) A.sfx('howl', 0.7); }
+      else if (e.type === 'deal') { A.sfx('draw', 0.6); setTimeout(() => A.sfx('draw', 0.45), 160); }
+      else if (e.type === 'undo') { if (v.isNarrator) A.sfx('flick', 0.5); }
       else if (e.type === 'dawn') {
         const st = v.strip; if (!st || quiet) return;
         const t0 = Date.now() - ((v.stripEl || 0) + (Date.now() - (v.receivedAt || Date.now()))), at = ms => Math.max(0, t0 + ms - Date.now());
@@ -642,6 +787,8 @@
         setTimeout(() => { CT && CT.confetti(wolves ? 70 : 140); if (!wolves) A.sfx('rooster', 0.5); }, 1500 + (v.players || []).length * 180);
         if (ctx && ctx.buzz) ctx.buzz([120, 60, 120, 60, 400]); }
       else if (e.type === 'ready' && v.isNarrator) A.sfx('blip', 0.4);
+      else if (e.type === 'cp' && !quiet) A.sfx('blip', 0.3);
+      else if (e.type === 'wagree' && v.role === 'wolf' && v.auto && !tvMode) A.sfx('growl', 0.5);
     });
   }
 
@@ -657,14 +804,15 @@
     if (a === 'ms-replay-all') { ms.replayAt = 0; ctx.render(); return; }
     if (a === 'ms-replay-x') { ms.replay = false; if (v.replay && v.replay.open) ms.rpClosed = v.replay.openAt; ctx.render(); return; }
     if (a === 'ms-ready') { ctx.send({ type: 'ready' }); return; }
-    if (a === 'ms-vote') { K().sfx('blip', 0.6); ctx.send({ type: 'vote', target: el.dataset.v }); return; }
+    if (a === 'ms-vote') { const x = el.dataset.v; if (x !== '-' && x !== v.myVote) voteJuice(v, ctx); else K().sfx('blip', 0.6); ctx.send({ type: 'vote', target: x }); return; }
+    if (a === 'ms-night') { const k = el.dataset.k, x = el.dataset.v; K().sfx(k === 'wolf' ? 'growl' : k === 'shot' ? 'flick' : 'blip', k === 'wolf' ? 0.35 : 0.6); ctx.send({ type: 'night', key: k, val: k === 'heal' ? x === '1' : (x || null) }); return; }
+    if (a === 'ms-vready' || a === 'ms-sleep') { K().sfx('blip', 0.6); ctx.send({ type: a === 'ms-vready' ? 'vready' : 'sleep' }); return; }
     if (a === 'ms-ff') { const st = v.strip; if (!st) return; const el = stripEl(v), nx = st.panels.find(q => q.at > el + 60); if (nx) { ms.ff = ms.ff || {}; ms.ff[stripKey(v)] = (ms.ff[stripKey(v)] || 0) + nx.at - el + 1; K().sfx('flick', 0.4); ctx.render(); } return; }
     if (a === 'ms-ffall') { if (!v.strip) return; K().sfx('flick', 0.4); ctx.send({ type: 'ff' }); return; }
-    if (a === 'ms-pin') { // the pin goes exactly where the finger touched the card
+    if (a === 'ms-pin') { // tap a card: one of your pins goes on it (out of pins: your oldest moves); tap it again to take it back
       if (Date.now() - (ms.noTap || 0) < 400) return;
-      const r = el.getBoundingClientRect(), pt = ms.pt || {}, inside = pt.x >= r.left && pt.x <= r.right && pt.y >= r.top && pt.y <= r.bottom;
-      const x = inside ? (pt.x - r.left) / r.width * 100 : 50, y = inside ? (pt.y - r.top) / r.height * 100 : 50;
-      K().sfx('knock', 0.4); ctx.send({ type: 'pin', target: el.dataset.v, x: Math.round(x), y: Math.round(y) }); return;
+      const mine = (v.pins || []).some(q => q.t === el.dataset.v && q.mine && !q.dead);
+      K().sfx('knock', mine ? 0.25 : 0.45); ctx.send({ type: mine ? 'unpin' : 'pin', target: el.dataset.v }); return;
     }
     if (a === 'ms-next') { K().sfx('flick', 0.5); ctx.send({ type: 'next' }); return; }
     if (a === 'ms-undo') { ctx.send({ type: 'back' }); return; }
@@ -674,6 +822,13 @@
     if (a === 'ms-talk') { ctx.send({ type: 'talk', sec: +el.dataset.v }); return; }
     if (a === 'ms-talkadd') { ctx.send({ type: 'talk', add: 60 }); return; }
   }
+  // your vote lands: a scratch (a villager) or a claw (a wolf: heavier, it shakes); private, on your phone only
+  function voteJuice(v, ctx) {
+    const wolf = v.role === 'wolf';
+    K().sfx(wolf ? 'claw' : 'scratch', wolf ? 0.9 : 0.7); if (wolf) setTimeout(() => K().sfx('growl', 0.45), 90);
+    setTimeout(() => shake(wolf ? 2 : 1, false), wolf ? 120 : 160);
+    if (ctx && ctx.buzz) ctx.buzz(wolf ? [40, 30, 40, 30, 90] : [35]);
+  }
   // the narrator's per-voter dropdown (votes for someone raising a hand)
   document.addEventListener('change', e => {
     const el = e.target; if (!el.matches || !el.matches('select[data-act="ms-vfor"]') || !ms.send) return;
@@ -682,20 +837,21 @@
 
   /* ---------- lobby + rules ---------- */
   function lobbyOptsHTML(v, attr) {
-    const o = v.msOpts || {}, CT = C(), names = v.claims || [], nar = names.indexOf(o.narrator) >= 0 ? o.narrator : v.host;
+    const o = v.msOpts || {}, CT = C(), names = v.claims || [], nar = o.auto ? null : names.indexOf(o.narrator) >= 0 ? o.narrator : v.host;
     const players = names.filter(n => n !== nar).length;
     const roles = players >= 4 && M() ? M().roleList({ msOpts: o }, players) : [];
     const cnt = roles.reduce((m, r) => (m[r] = (m[r] || 0) + 1, m), {});
     return '<div class="pk-opts ms-opts">' +
-      '<div class="pk-opt"><span>' + L('Người dẫn truyện', 'Narrator') + '</span>' + names.map(n => '<button class="btn sm' + (n === nar ? '' : ' ghost') + '" ' + attr + '="gopts" data-arg="narrator|' + esc(n) + '">📖 ' + esc(n) + '</button>').join('') + '</div>' +
+      '<div class="pk-opt"><span>' + L('Người dẫn truyện', 'Narrator') + '</span>' + names.map(n => '<button class="btn sm' + (n === nar && !o.auto ? '' : ' ghost') + '" ' + attr + '="gopts" data-arg="narrator|' + esc(n) + ';auto|0">📖 ' + esc(n) + '</button>').join('') +
+        '<button class="btn sm' + (o.auto ? '' : ' ghost') + '" ' + attr + '="gopts" data-arg="auto|1">🤖 ' + L('Máy dẫn (chơi online)', 'The game (online)') + '</button></div>' +
       deckHTML(v, attr, o, players, cnt) +
-      CT.optsRow(v, attr, 'talk', L('Ban ngày (thảo luận)', 'Daytime (talk)'), [[0, L('Tắt', 'Off')], [60, '1′'], [120, '2′'], [180, '3′'], [300, '5′']], o) +
+      CT.optsRow(v, attr, 'talk', L('Ban ngày (thảo luận)', 'Daytime (talk)'), (o.auto ? [] : [[0, L('Tắt', 'Off')]]).concat([[60, '1′'], [120, '2′'], [180, '3′'], [300, '5′']]), o.auto && !o.talk ? Object.assign({}, o, { talk: 180 }) : o) +
       CT.optsRow(v, attr, 'vote', L('Bị loại khi', 'Voted out with'), [['half', L('Quá bán', 'More than half')], ['most', L('Nhiều phiếu nhất', 'Most votes')]], o) +
       CT.optsRow(v, attr, 'reveal', L('Lộ vai khi chết', 'Reveal roles on death'), [[1, L('Có', 'Yes')], [0, L('Không', 'No')]], o) +
       CT.optsRow(v, attr, 'guardSelf', L('Bảo vệ tự bảo vệ', 'Bodyguard self-protect'), [[1, L('Được', 'Yes')], [0, L('Không', 'No')]], o) +
       CT.optsRow(v, attr, 'witchSelf', L('Phù thủy tự cứu', 'Witch self-heal'), [[1, L('Được', 'Yes')], [0, L('Không', 'No')]], o) +
       CT.optsRow(v, attr, 'deadSee', L('Người chết xem vai', 'The dead see roles'), [[0, L('Không', 'No')], [1, L('Có', 'Yes')]], o) +
-      '<p class="ms-setup">' + (roles.length ? players + L(' người chơi: ', ' players: ') + Object.keys(cnt).map(r => (cnt[r] > 1 ? cnt[r] + ' ' : '') + ROLE[r].icon + ' ' + rname(r)).join(' · ') : L('Cần người dẫn truyện + ít nhất 4 người chơi.', 'Needs a narrator + at least 4 players.')) + '</p></div>';
+      '<p class="ms-setup">' + (roles.length ? players + L(' người chơi: ', ' players: ') + Object.keys(cnt).map(r => (cnt[r] > 1 ? cnt[r] + ' ' : '') + ROLE[r].icon + ' ' + rname(r)).join(' · ') : (o.auto ? L('Cần ít nhất 4 người chơi.', 'Needs at least 4 players.') : L('Cần người dẫn truyện + ít nhất 4 người chơi.', 'Needs a narrator + at least 4 players.'))) + '</p></div>';
   }
   /* The deck: every role as a card. Wolves have a counter (Auto scales with the table), specials switch in and out, villagers
      fill the rest. Roles still to come show greyed with their art, so the deck can grow without a new screen. */

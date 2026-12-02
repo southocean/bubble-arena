@@ -232,7 +232,46 @@
   const msNar = () => S.ms.narrator;
   const msA = m => Gm.act(S, msNar(), m, Date.now());
   function msUntil(pred, max) { for (let i = 0; i < (max || 300) && !pred(); i++) { const need = Gm.needed(S); let moved = false; for (const n of need) { const m = Gm.botMove(S, n); if (m && !Gm.act(S, n, m, Date.now())) { moved = true; break; } } if (!moved) break; } }
+  // the game narrates (online): everyone plays; Nam gets the role the scene is about. ?live keeps the engine's clock running.
+  function msaStart(role, seed) {
+    Math.random = seeded(seed || 5); claimAll(MS_NAMES); S.gameId = 'masoi'; S.msOpts = { auto: 1 };
+    Gm.start(S);
+    const R = { Nam: role || 'villager', 'Mít': 'wolf', Erik: 'seer', Linh: 'guard', Huy: 'witch', Thu: 'hunter', 'Út': 'wolf', Emma: 'villager' };
+    const taken = Object.values(R).filter((r, i) => i > 0); if (role && role !== 'villager' && taken.indexOf(role) >= 0) { const k = Object.keys(R).find((n, i) => i > 0 && R[n] === role && (role !== 'wolf' || n === 'Út')); R[k] = 'villager'; }
+    Object.keys(S.ms.roles).forEach(n => { S.ms.roles[n] = R[n] || 'villager'; });
+  }
+  const msaMove = (n, m) => Gm.act(S, n, m, Date.now());
+  const msaNight = () => { MS_NAMES.forEach(n => msaMove(n, { type: 'ready' })); Gm.tick(S, Date.now()); };
+  const msaOld = ms => { S.ms.stageAt -= ms; }; // pretend the stage began earlier (so the minimum wait has passed)
+  // play on with bots (except `keep`), fast-forwarding every clock, until pred holds
+  function msaUntil(pred, keep, max) {
+    keep = keep || [];
+    for (let i = 0; i < (max || 120) && !pred() && S.phase === 'play'; i++) {
+      let moved = false;
+      Gm.needed(S).forEach(n => { if (keep.indexOf(n) >= 0) return; const m = Gm.botMove(S, n); if (m && !Gm.act(S, n, m, Date.now())) moved = true; });
+      if (moved) { Gm.tick(S, Date.now()); continue; } // the bots moved: let the engine react before any clock is skipped
+      const t = S.ms, past = Date.now() - 1;
+      t.stageAt = (t.stageAt || Date.now()) - 120000; if (t.wAt) t.wAt -= 120000; if (t.witchMin) t.witchMin -= 120000; if (t.lastVoteAt) t.lastVoteAt -= 120000; if (t.verdictAt) t.verdictAt -= 120000;
+      if (!Gm.tick(S, Date.now())) { if (t.stageEnd) t.stageEnd = past; if (t.stage === 'dawn' && t.stripEnd) { t.stripAt -= 120000; t.stripEnd = past; } if (t.talkEnd && t.stage === 'day') t.talkEnd = past; Gm.tick(S, Date.now()); }
+    }
+  }
+  window.MS_LIVE = q.has('live');
   Object.assign(SCENES, {
+    msadeal: () => { msaStart('seer'); ['Mít', 'Erik', 'Linh', 'Thu'].forEach(n => msaMove(n, { type: 'ready' })); },
+    msaguard: () => { msaStart('guard'); msaNight(); },
+    msawolf: () => { msaStart('wolf'); msaNight(); msaMove('Mít', { type: 'night', key: 'wolf', val: 'Erik' }); msaMove('Nam', { type: 'night', key: 'wolf', val: 'Thu' }); },
+    msawolfok: () => { msaStart('wolf'); msaNight(); msaMove('Mít', { type: 'night', key: 'wolf', val: 'Erik' }); msaMove('Nam', { type: 'night', key: 'wolf', val: 'Erik' }); },
+    msaseer: () => { msaStart('seer'); msaNight(); msaMove('Nam', { type: 'night', key: 'seer', val: 'Mít' }); },
+    msawitch: () => { msaStart('witch'); msaNight(); msaMove('Mít', { type: 'night', key: 'wolf', val: 'Erik' }); msaMove('Út', { type: 'night', key: 'wolf', val: 'Erik' }); msaUntil(() => S.ms.stage === 'witch', ['Nam']); },
+    msanight: () => { msaStart('villager'); msaNight(); },
+    msawake: () => { msaStart('villager', 7); msaUntil(() => S.ms.stage === 'dawn'); S.ms.stripAt = Date.now() - 3000; },
+    msaday: () => { msaStart('villager', 7); msaUntil(() => S.ms.stage === 'day', ['Nam']); ['Mít', 'Linh'].forEach(n => msaMove(n, { type: 'vready' })); },
+    msavote: () => { msaStart('villager', 7); msaUntil(() => S.ms.stage === 'vote', ['Nam']); const al = S.players.filter(p => p.alive && p.name !== 'Nam').map(p => p.name); msaMove(al[0], { type: 'vote', target: al[1] }); msaMove(al[2], { type: 'vote', target: al[1] }); msaMove(al[1], { type: 'vote', target: al[0] }); },
+    msaverdict: () => { msaStart('villager', 7); msaUntil(() => S.ms.stage === 'verdict'); S.ms.verdictAt = Date.now() - 9000; ['Mít', 'Út'].forEach(n => msaMove(n, { type: 'sleep' })); },
+    msaend: () => { msaStart('villager', 7); msaUntil(() => S.phase === 'over', [], 400); },
+    // the online recording: six players, Nam is a wolf; record.mjs drives the bots and taps for Nam
+    msonline: () => { Math.random = seeded(44); const N = ['Nam', 'Mít', 'Erik', 'Linh', 'Huy', 'Thu']; claimAll(N); S.gameId = 'masoi'; S.msOpts = { auto: 1, talk: 60 }; Gm.start(S);
+      const R = { Nam: 'wolf', 'Mít': 'wolf', Erik: 'seer', Linh: 'guard', Huy: 'witch', Thu: 'villager' }; Object.keys(S.ms.roles).forEach(n => { S.ms.roles[n] = R[n] || 'villager'; }); },
     mslobby: () => { claimAll(MS_NAMES); S.gameId = 'masoi'; S.msOpts = { narrator: 'Nam' }; },
     mscard: () => { msStart('Huy'); },
     msnarrdeal: () => { msStart('Nam'); ['Mít', 'Erik', 'Linh'].forEach(n => Gm.act(S, n, { type: 'ready' }, Date.now())); },
@@ -362,7 +401,9 @@
     }
     close() { this.readyState = 3; }
   }
-  window.WebSocket = FakeWS;
+  window.WebSocket = FakeWS; window.__S = () => S;
+  // ?live: the engine's clock keeps running (the online mode moves on by itself)
+  if (q.has('live')) setInterval(() => { if (S.gameId === 'masoi' && Gm.tick(S, Date.now())) F.broadcast(); }, 400);
   window.PHAO_SERVER = 'ws://fake';
   try { localStorage.clear(); localStorage.setItem('phao-sound', 'false'); if (q.get('ref') === '1') localStorage.setItem('phao-ref', 'true'); } catch (e) { /* */ }
 })();
