@@ -315,6 +315,7 @@
         ev(s, { type: 'bust', who: p.name, place: left, by }); left--;
       });
       pk.ready = {};
+      pk.nextWait = wait;
       if (left <= 1) { pk.nextAt = now + wait; pk.final = true; return; }
       pk.nextAt = now + wait;
     }
@@ -409,7 +410,7 @@
         handNo: pk.handNo || 0, level: pk.level || 1, blinds: { sb: pk.sb, bb: pk.bb }, street: pk.street, board: (pk.board || []).slice(),
         pot: s.players.length && !pk.result ? potTotal(s) : 0, wonPot: pk.result ? potTotal(s) : 0, curBet: pk.curBet || 0, stats: pk.stats || null,
         turn: turnP ? turnP.name : null, ms: pk.deadline ? Math.max(0, pk.deadline - now) : null, total: o.turnSec * 1000,
-        nextMs: pk.nextAt ? Math.max(0, pk.nextAt - now) : null, running: !!pk.runAt, ready: pk.nextAt ? Object.keys(pk.ready || {}) : [], final: !!pk.final,
+        nextMs: pk.nextAt ? Math.max(0, pk.nextAt - now) : null, running: !!pk.runAt, ready: pk.nextAt ? Object.keys(pk.ready || {}) : [], nextTotal: pk.nextWait || 7000, final: !!pk.final,
         result: pk.result ? { pots: pk.result.pots.map(r => ({ amount: r.amount, winners: r.winners, cat: r.cat, name: r.cat == null ? null : (r.desc || handName(r.cat)), five: r.five || null, refund: !!r.refund })), showdown: !!pk.result.showdown, uncontested: !!pk.result.uncontested } : null,
         options, inGame: !!me, mine: me && me.hole.length ? (() => { const b = pk.board && pk.board.length >= 3 ? best(me.hole.concat(pk.board)) : null; return b ? { cat: b.cat, name: describe(b), five: b.five } : null; })() : null,
         log: s.log.slice(-30), events: s.events.slice(), winner: s.winner, awards: s.awards || null,

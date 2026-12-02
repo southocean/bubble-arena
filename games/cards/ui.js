@@ -345,8 +345,9 @@
   // between hands: the clock bar says what happens when it runs out; the button just says ready
   function readyBar(v, ctx) {
     const A = K(), done = v.ready.indexOf(v.me) >= 0, act = ACT[v.gameId], w = W(v);
-    return '<div class="pk-turn">' + A.tbar(ctx.receivedAt + v.nextMs, 60000, w.next) + '<div class="pk-btns cols1">' +
-      '<button class="btn big' + (done ? ' ghost' : '') + '" data-act="' + act + '-ready"' + (done ? ' disabled' : '') + '>' + (done ? w.readyDone + ' · ' + v.ready.length + '/' + v.players.length : w.ready) + '</button></div></div>';
+    // the clock that will tap Ready for you is a ring round the button itself (same as Pháo Nổ's DRAW, Poker's Next hand)
+    return '<div class="pk-turn"><div class="pk-btns cols1">' +
+      '<button class="btn timed' + (done ? ' ghost' : '') + '" data-act="' + act + '-ready"' + (done ? ' disabled' : '') + '>' + (done ? w.readyDone + ' · ' + v.ready.length + '/' + v.players.length : w.ready) + A.ring(ctx.receivedAt + v.nextMs, 60000) + '</button></div></div>';
   }
   function overHTML(v, me, tvMode) {
     if (v.history && v.history.length) return finalHTML(v, me, tvMode, ACT[v.gameId] ? v.gameId : 'tala');

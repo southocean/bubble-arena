@@ -431,7 +431,7 @@
   }
   function ring(end, total) {
     const left = Math.max(0, Math.min(total, end - Date.now()));
-    return '<i class="tring" aria-hidden="true" style="animation-duration:' + total + 'ms;animation-delay:-' + (total - left) + 'ms"></i><b class="secs ring-secs" data-end="' + end + '"></b>';
+    return '<i class="tring" aria-hidden="true" style="animation-duration:' + total + 'ms;animation-delay:-' + (total - left) + 'ms"></i><b class="secs ring-secs" data-end="' + end + '">' + Math.max(0, Math.ceil((end - Date.now()) / 1000)) + 's</b>';
   }
   setInterval(() => document.querySelectorAll('[data-end]').forEach(el => {
     const n = Math.max(0, Math.ceil((+el.dataset.end - Date.now()) / 1000));

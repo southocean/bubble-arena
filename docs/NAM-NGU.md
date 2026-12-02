@@ -35,6 +35,8 @@ Things that don't matter during play, like cross-game scores, go to the end of t
 ## 0. The first crime: never take away a player's agency
 - **At no time may a player be locked in a state where they can't do anything, not even for a few seconds.** No dead "Next hand in 7s" with nothing to tap.
 - Every wait gets a button that moves things along: "Next hand" taps itself when the clock runs out; tapped, it turns into "Waiting for …" with the faces still missing, and once everyone is ready the next hand starts at once. Each game builds this its own way, but the rule holds in all of them.
+- **A button the clock will press for you wears that clock**: a ring running round its edge and the seconds in its corner (Pháo Nổ's DRAW, Next hand, Sẵn sàng / Ready, Back to waiting room). One look tells you what happens and when, and it is the same look in every game.
+- Every button in the action row has the same size and type: Next hand is as big as Raise.
 - A ritual (cards dealt face down, tap to reveal) is welcome, but it never blocks the game: if the player doesn't tap within 1 to 2 s, the cards turn over by themselves.
 
 ## 0b. Impactful actions get impactful visuals (juice)

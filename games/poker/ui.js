@@ -171,9 +171,11 @@
         const meP = v.players.find(p => p.name === v.me), seatedN = v.players.filter(p => p.alive), ready = v.ready || [];
         const wait = seatedN.filter(p => ready.indexOf(p.name) < 0), secs = '<b class="secs" data-end="' + (ctx.receivedAt + v.nextMs) + '">' + Math.max(1, Math.ceil(v.nextMs / 1000)) + 's</b>';
         const lab = v.final ? 'See results' : 'Next hand';
+        // a button the clock will press for you shows that clock as a ring round itself (same as Pháo Nổ's DRAW)
+        const ring = A.ring(ctx.receivedAt + v.nextMs, v.nextTotal || 7000);
         if (!meP || !meP.alive) return '<p class="pk-status">' + A.icon('timer') + ' ' + lab + ' in ' + secs + '</p>';
-        if (ready.indexOf(v.me) < 0) return '<div class="pk-next"><button class="btn big" data-act="pk-next">' + lab + ' <small class="pk-next-t">' + secs + '</small></button></div>';
-        return '<div class="pk-next"><p class="pk-status">' + A.icon('timer') + ' Waiting for ' + wait.map(p => A.av(p.name, 'sm')).join('') + ' · ' + secs + '</p></div>';
+        if (ready.indexOf(v.me) < 0) return '<div class="pk-btns cols1"><button class="btn timed" data-act="pk-next">' + lab + ring + '</button></div>';
+        return '<div class="pk-btns cols1"><div class="pk-wait-row">Waiting for ' + wait.map(p => A.av(p.name, 'sm')).join('') + '</div></div>';
       }
       if (v.running) return '<p class="pk-status allin">🔥 All-in — the board runs out…</p>';
       // someone else's turn: the clock and the button row keep their places, the row just says who is thinking
