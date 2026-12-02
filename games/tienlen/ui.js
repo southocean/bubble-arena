@@ -29,13 +29,14 @@
       if (r.winner === p.name) { o.tag = r.how === 'toitrang' ? 'Tới trắng' : 'Về nhất'; o.tagCls = 'win'; }
       else if (row) {
         const t = [];
-        if (row.cong) { t.push('Cóng'); o.rain = true; } else if (r.how !== 'toitrang') t.push(PLACE[row.place - 1]);
+        if (row.cong) { t.push('Cóng'); o.rain = true; } else if (row.heo) t.push('Về heo · bét'); else if (r.how !== 'toitrang') t.push(PLACE[row.place - 1]);
         if (row.thoi) t.push('Thối ' + row.thoi);
         if (t.length) { o.tag = t.join(' · '); o.tagCls = row.cong || row.thoi || row.place === v.players.length ? 'bad' : 'dim'; }
       }
       return o;
     }
-    if (p.out) { o.tag = 'Về ' + PLACE[p.out - 1].toLowerCase(); o.tagCls = 'win'; o.count = null; }
+    if (p.heoOut) { o.tag = 'Về heo · bét'; o.tagCls = 'bad'; o.count = null; }
+    else if (p.out) { o.tag = 'Về ' + PLACE[p.out - 1].toLowerCase(); o.tagCls = 'win'; o.count = null; }
     else if (p.cards === 1) { o.tag = 'Báo 1'; o.tagCls = 'bad pulse'; }
     else if (p.passed) { o.tag = 'Bỏ'; o.tagCls = 'dim'; o.cls = ' passed'; }
     return o;
@@ -51,6 +52,7 @@
       let tag = win ? (r.how === 'toitrang' ? 'Tới trắng · ' + (r.why || '') : 'Về nhất') : PLACE[x.place - 1];
       let kind = win ? 'win' : x.place === 2 ? 'p2' : x.place === 3 && v.players.length > 3 ? 'p3' : 'last';
       if (x.cong) { tag = 'Cóng'; kind = 'mom'; }
+      if (x.heo) { tag = 'Về bằng heo · bét'; kind = 'last'; }
       if (x.thoi) tag += ' · thối ' + x.thoi;
       if (r.how === 'toitrang' && !win) { tag = 'Thua'; kind = 'lose'; }
       return { name: x.name, tag, kind, place: x.place, pts: win || !x.left || !x.left.length || r.how === 'toitrang' ? null : x.left.length, ptsLabel: 'lá', net: p.net, total: p.chips, win };
@@ -104,9 +106,9 @@
   function guide() {
     const ex = C().exRow;
     return '<div class="pk-rules"><img class="rules-cover" src="art/tienlen/cover.webp?v=1" alt="" onerror="this.remove()"><p><b>Tiến Lên Miền Nam.</b> 2–4 người, mỗi người 13 lá. Thứ tự: 3 &lt; 4 &lt; … &lt; K &lt; A &lt; <b>2 (heo)</b>. Cùng số thì so chất: ♠ &lt; ♣ &lt; ♦ &lt; ♥. Đánh ngược chiều kim đồng hồ; ai hết bài trước về nhất, người còn lại đánh tiếp để phân nhì, ba, bét.</p>' +
-      '<p>Bộ: rác, <b>đôi</b>, <b>sám</b>, <b>tứ quý</b>, <b>sảnh</b> từ 3 lá liền nhau (không có heo), <b>đôi thông</b> từ 3 đôi liền nhau. Chặn bằng bộ cùng loại, cùng số lá, lớn hơn. <b>Bỏ lượt</b> là ra khỏi vòng đó; khi mọi người bỏ, người đánh cuối đi tiếp.</p>' + ex(['8s', '8h'], ['5s', '6h', '7d'], ['9c', '9d', 'Ts', 'Th', 'Js', 'Jd']) +
+      '<p>Bộ: rác, <b>đôi</b>, <b>sám</b>, <b>tứ quý</b>, <b>sảnh</b> từ 3 lá liền nhau (không có heo), <b>đôi thông</b> từ 3 đôi liền nhau. Chặn bằng bộ cùng loại, cùng số lá, lớn hơn. <b>Bỏ lượt</b> là ra khỏi vòng đó; khi mọi người bỏ, người đánh cuối đi tiếp. Trên tay không có bộ nào chặn được (vd. bàn có đôi mà bạn còn 1 lá) thì tự động bỏ lượt.</p>' + ex(['8s', '8h'], ['5s', '6h', '7d'], ['9c', '9d', 'Ts', 'Th', 'Js', 'Jd']) +
       '<p><b>Chặt</b>: 3 đôi thông chặt một heo; tứ quý chặt heo, đôi heo, 3 đôi thông; 4 đôi thông chặt tất cả. Bị chặt heo trả ngay: heo đen 1, heo đỏ 2; chặt hàng 3. <b>Chặt chồng</b>: người bị chặt sau cùng trả hết.</p>' +
-      '<p>Ván đầu, ai có lá nhỏ nhất (3♠) đi trước và phải đánh lá đó. Ván sau người về nhất đi trước.</p>' +
+      '<p>Ván đầu, ai có lá nhỏ nhất (3♠) đi trước và phải đánh lá đó. Ván sau người về nhất đi trước.</p><p><b>Không về bằng heo</b>: đánh lá cuối mà có heo thì vẫn hết bài, nhưng bị xử <b>bét</b>; những người còn lại đánh tiếp để phân nhất, nhì, ba.</p>' +
       '<p>Cuối ván: bét trả nhất 2, ba trả nhì 1. Chưa đánh lá nào khi có người về: <b>cóng</b>, trả 4. Bét còn heo hay tứ quý trên tay: <b>thối</b>, trả thêm. <b>Tới trắng</b> (tứ quý heo, sảnh rồng, 6 đôi, 5 đôi thông): thắng ngay, mỗi người trả 4.</p></div>';
   }
   function tvHTML(v) {
@@ -120,7 +122,8 @@
     evs.forEach(e => {
       const mine = e.by === me || e.who === me;
       if (e.type === 'play') { if (!quiet || mine) { A.sfx(e.n > 1 ? 'deal' : 'snap', 0.9); if (Math.floor(e.top / 4) === 12) setTimeout(() => A.sfx('thump', 0.7), 120); } if (Math.floor(e.top / 4) === 12) setTimeout(() => CT.slam('.sm-play.top', 2), 620); }
-      else if (e.type === 'pass') { if (!quiet || mine) A.sfx('knock', 0.6); CT.floatAt(e.by, 'Bỏ', 'note'); }
+      else if (e.type === 'pass') { if (!quiet || mine) A.sfx('knock', 0.6); CT.floatAt(e.by, e.auto ? 'Bỏ · không chặn được' : 'Bỏ', 'note'); }
+      else if (e.type === 'heoOut') { A.sfx('give', 0.6); CT.floatAt(e.who, 'Về bằng heo · bét', 'note big'); CT.stickerAt(e.who, 'tienlen/thoi-heo', 300); }
       else if (e.type === 'trick') { if (!quiet || mine) A.sfx('fold', 0.6); }
       else if (e.type === 'chop') { A.sfx(e.stack ? 'megaBoom' : 'explode', 0.6); CT.shake(e.stack ? 3 : 2, e.victim === me); setTimeout(() => CT.slam('.sm-play.top', 3), 620); CT.splash('allin', e.stack ? 'Chặt chồng!' : 'Chặt!', you(v, e.victim) + ' −' + e.pay, tvMode, 'big', 'tienlen/chat'); setTimeout(() => CT.pay(e.victim, e.by, e.pay, true), 500); if (ctx && ctx.buzz && (e.victim === me || e.by === me)) ctx.buzz([200, 80, 200]); }
       else if (e.type === 'out') { A.sfx(e.place === 1 ? 'win' : 'give', 0.6); CT.floatAt(e.who, 'Về ' + PLACE[e.place - 1].toLowerCase(), 'up big'); if (e.place === 1) CT.splash('win', you(v, e.who) + ' về nhất', '', tvMode, e.who === me || tvMode ? 'big' : 'mid', 'tienlen/ve-nhat'); }

@@ -123,16 +123,17 @@ function setHands(s, hands, lead, must) {
   assert.strictEqual(s.players[s.tn.turn].name, 'C');
   T.act(s, 'C', { type: 'play', cards: ['5s'] }, now);
   assert(s.players[2].out === 1, 'C nhất');
-  // A: 4h can't beat 5s; pass. B beats with 2s
-  assert.strictEqual(s.players[s.tn.turn].name, 'A');
-  T.act(s, 'A', { type: 'pass' }, now);
+  // A: 4h can't beat 5s, so A passes by itself (no button); B beats with 2s
+  assert.strictEqual(s.players[s.tn.turn].name, 'B', 'A auto-passed');
+  assert(s.events.some(e => e.type === 'pass' && e.by === 'A' && e.auto), 'auto pass event');
   T.act(s, 'B', { type: 'play', cards: ['2s'] }, now);
   // round: C out, A passed → B leads again
   assert.strictEqual(s.players[s.tn.turn].name, 'B');
   T.act(s, 'B', { type: 'play', cards: ['2h'] }, now);
   const r = s.tn.result;
   assert(r && r.winner === 'C', 'C wins');
-  assert.deepStrictEqual(r.rows.map(x => x.name), ['C', 'B', 'A']);
+  assert.deepStrictEqual(r.rows.map(x => x.name), ['C', 'A', 'B'], 'B went out on a 2: bét');
+  assert(r.rows[2].heo, 'về bằng heo flagged');
   assert.strictEqual(s.players.reduce((a, p) => a + p.chips, 0), 0);
   ok('places in order of going out');
 }
@@ -145,6 +146,64 @@ function setHands(s, hands, lead, must) {
   assert.strictEqual(r.rows[1].thoi, 2 * T.PAY.heoRed);
   assert.strictEqual(s.players[0].chips, T.PAY.cong + 2 * T.PAY.heoRed);
   ok('thối heo');
+}
+
+// về bằng heo: going out on a 2 ranks you bét, the rest play on
+{
+  const s = room(3); T.start(s);
+  setHands(s, ['2h', '5s 9h', '6s 7d Kc'], 0);
+  const now = Date.now();
+  assert.ifError(T.act(s, 'A', { type: 'play', cards: ['2h'] }, now));
+  assert(!s.tn.result, 'hand goes on');
+  assert(s.players[0].heoOut && !s.players[0].out, 'A out on heo, not placed');
+  assert(T.view(s, 'B', now).players[0].heoOut);
+  // B and C can't beat a 2: both pass by themselves, B leads (the next one holding cards)
+  assert.strictEqual(s.tn.trick, null);
+  assert.strictEqual(s.players[s.tn.turn].name, 'B');
+  T.act(s, 'B', { type: 'play', cards: ['5s'] }, now);
+  T.act(s, 'C', { type: 'play', cards: ['6s'] }, now);
+  T.act(s, 'B', { type: 'play', cards: ['9h'] }, now); // B out: nhất
+  const r = s.tn.result;
+  assert(r && r.winner === 'B');
+  assert.deepStrictEqual(r.rows.map(x => x.name), ['B', 'C', 'A']);
+  assert.strictEqual(s.players.reduce((a, p) => a + p.chips, 0), 0);
+  ok('về bằng heo = bét');
+}
+{ // two players: going out on a heo hands the win to the other
+  const s = room(2); T.start(s);
+  setHands(s, ['3s 2s', '9h Kd'], 0);
+  const now = Date.now();
+  T.act(s, 'A', { type: 'play', cards: ['3s'] }, now);
+  T.act(s, 'B', { type: 'play', cards: ['9h'] }, now);
+  T.act(s, 'A', { type: 'play', cards: ['2s'] }, now);
+  assert(s.tn.result && s.tn.result.winner === 'B', 'B wins');
+  ok('về bằng heo, two players');
+}
+// auto bỏ lượt: a pair on the table and one card left
+{
+  const s = room(3); T.start(s);
+  setHands(s, ['8s 8h 3c', 'Ks', '9s 9h 4d'], 0);
+  const now = Date.now();
+  T.act(s, 'A', { type: 'play', cards: ['8s', '8h'] }, now);
+  assert.strictEqual(s.players[s.tn.turn].name, 'C', 'B (one card) skipped');
+  assert(s.tn.passed.indexOf('B') >= 0);
+  T.act(s, 'C', { type: 'play', cards: ['9s', '9h'] }, now);
+  // A holds 3c only: can't beat a pair; B already out of the round → C leads
+  assert.strictEqual(s.tn.trick, null, 'round over');
+  assert.strictEqual(s.players[s.tn.turn].name, 'C');
+  ok('auto bỏ lượt');
+}
+// the bot keeps its 2 rather than go out on it
+{
+  const s = room(2); T.start(s);
+  setHands(s, ['5s', '2s'], 0);
+  T.act(s, 'A', { type: 'play', cards: ['5s'] }, Date.now());
+  assert(s.tn.result && s.tn.result.winner === 'A');
+  const s2 = room(3); T.start(s2);
+  setHands(s2, ['5s 6h', '2s', '9c Jd'], 0);
+  T.act(s2, 'A', { type: 'play', cards: ['5s'] }, Date.now());
+  assert.deepStrictEqual(T.botMove(s2, 'B'), { type: 'pass' }, 'bot passes instead of going out on heo');
+  ok('bot avoids về bằng heo');
 }
 
 // random games: zero-sum, cards conserved, every game ends, host can end
@@ -160,7 +219,7 @@ for (let g = 0; g < 400; g++) {
       assert(m, 'bot has a move');
       const err = T.act(s, need[0], m, t);
       assert.ifError(err);
-      if (s.events.slice(-3).some(e => e.type === 'chop' && e.seq > lastSeq)) chops++; lastSeq = s.seq;
+      chops += s.events.filter(e => e.type === 'chop' && e.seq > lastSeq).length; lastSeq = s.seq; // auto-passes can follow a chặt in the same act
       if (!s.tn.nextAt) {
         const total = s.players.reduce((a, p) => a + p.hand.length, 0);
         assert(total <= n * 13);

@@ -5,6 +5,8 @@
    tứ quý cuts a 2, a pair of 2s, 3 đôi thông or a lower tứ quý; 4 đôi thông cut all of those and a lower 4 đôi thông.
    Pass and you sit out the rest of that round. The first hand starts with whoever holds 3♠, and that play must use it;
    after that the last winner leads. When someone goes out, the rest play on for nhì, ba, bét.
+   Về bằng heo: going out on a play that holds a 2 is allowed, but you're ranked bét for the hand (the rest play on).
+   Bỏ lượt tự động: when nothing in your hand can beat the play on the table, you pass by yourself.
    Pay: bét pays nhất 2, ba pays nhì 1; cóng (never played) pays 4; thối (bét still holding 2s or bombs) pays more;
    chặt is paid on the spot; tới trắng (dealt a winning hand) takes 4 from each. No fixed number of hands: the host
    ends the game between hands. Browser: window.TienLen = make(window.Engine). Node / server: require(...)(E). */
@@ -130,8 +132,8 @@
 
     function deal(s, now) {
       const t = s.tn, n = s.players.length, deck = newDeck();
-      t.handNo++; t.nextAt = null; t.result = null; t.trick = null; t.passed = []; t.pile = []; t.lastTrick = null; t.ready = []; t.finished = []; t.chop = null;
-      s.players.forEach(p => { p.hand = []; p.played = 0; p.out = 0; p.net = 0; p.parts = {}; });
+      t.handNo++; t.nextAt = null; t.result = null; t.trick = null; t.passed = []; t.pile = []; t.lastTrick = null; t.ready = []; t.finished = []; t.chop = null; t.heoOut = [];
+      s.players.forEach(p => { p.hand = []; p.played = 0; p.out = 0; p.net = 0; p.parts = {}; p.heoOut = false; });
       for (let r = 0; r < 13; r++) s.players.forEach(p => p.hand.push(deck.pop()));
       s.players.forEach(p => { p.hand = sortHand(p.hand); });
       t.first3 = t.handNo === 1; // the first hand: whoever holds the lowest card (3♠ with four players) leads and must play it
@@ -148,8 +150,15 @@
     function setTurn(s, i, now) {
       const t = s.tn;
       t.turn = i; t.deadline = i >= 0 ? now + opts(s).turnSec * 1000 : null;
-      if (i >= 0) ev(s, { type: 'turn', who: s.players[i].name, lead: !t.trick });
+      if (i < 0) return;
+      const p = s.players[i];
+      if (t.trick && !canBeat(p.hand, t.trick.kind)) { // nothing in hand beats it (e.g. a pair on the table, one card left): pass for them
+        t.passed.push(p.name); log(s, p.name + ' bỏ lượt (không chặn được)'); ev(s, { type: 'pass', by: p.name, auto: true });
+        return advance(s, now);
+      }
+      ev(s, { type: 'turn', who: p.name, lead: !t.trick });
     }
+    const canBeat = (hand, kind) => plays(hand).some(x => beats(kind, x.k));
     const inHand = p => p.hand.length > 0 && !p.cong; // a cóng player sits out once someone has gone out
     function nextIn(s, from) { // next player still holding cards and still in this round
       const t = s.tn, n = s.players.length;
@@ -196,7 +205,13 @@
       t.lastTrick = null;
       log(s, name + ' đánh ' + NAMES[k.kind][0] + ' ' + sortHand(cards).map(lab).join(' '));
       ev(s, { type: 'play', by: name, cards: sortHand(cards), kind: k.kind, n: k.n, top: k.top });
-      if (!p.hand.length) {
+      if (!p.hand.length && cards.some(c => c[0] === '2')) {
+        // về bằng heo: out of the hand, but ranked bét (placed in endHandNow, after everyone still playing)
+        p.heoOut = true; (t.heoOut = t.heoOut || []).unshift(name); stat(s, name, 'heoOut');
+        log(s, '🐷 ' + name + ' về bằng heo — xử bét'); ev(s, { type: 'heoOut', who: name });
+        const left = s.players.filter(inHand);
+        if (left.length <= 1 || left.every(q => q.cong)) return endHandNow(s, now);
+      } else if (!p.hand.length) {
         t.finished.push(name); p.out = t.finished.length;
         log(s, '🏁 ' + name + ' về ' + ['nhất', 'nhì', 'ba', 'bét'][p.out - 1]); ev(s, { type: 'out', who: name, place: p.out });
         const left = s.players.filter(inHand);
@@ -222,10 +237,11 @@
     function endHandNow(s, now) {
       const t = s.tn, n = s.players.length;
       // places: who went out, in order; then the rest by fewest cards (cóng last)
-      const rest = s.players.filter(p => !p.out).sort((a, b) => (a.cong ? 1 : 0) - (b.cong ? 1 : 0) || a.hand.length - b.hand.length);
+      const rest = s.players.filter(p => !p.out && !p.heoOut).sort((a, b) => (a.cong ? 1 : 0) - (b.cong ? 1 : 0) || a.hand.length - b.hand.length);
       rest.forEach(p => { t.finished.push(p.name); p.out = t.finished.length; });
+      (t.heoOut || []).forEach(nm => { const p = byName(s, nm); t.finished.push(nm); p.out = t.finished.length; }); // về bằng heo: bét (the latest one lowest)
       const ranked = t.finished.map(nm => byName(s, nm)), win = ranked[0];
-      const rows = ranked.map(p => ({ name: p.name, place: p.out, left: sortHand(p.hand), cong: !!p.cong, thoi: 0 }));
+      const rows = ranked.map(p => ({ name: p.name, place: p.out, left: sortHand(p.hand), cong: !!p.cong, thoi: 0, heo: !!p.heoOut }));
       // nhất ăn bét, nhì ăn ba (with 4 players)
       (PAY.place[n] || []).forEach(([from, to, amt]) => {
         const a = ranked[from], b = ranked[to];
@@ -305,10 +321,12 @@
       const t = s.tn, all = plays(p.hand).filter(x => !t.mustCard || x.cards.indexOf(t.mustCard) >= 0);
       if (!t.trick) {
         const score = x => Math.floor(x.k.top / 4) - (x.k.n - 1) * 1.6 + (Math.floor(x.k.top / 4) >= 11 ? 8 : 0) + (x.k.kind === 'quad' || x.k.kind === 'pairs' ? 20 : 0);
-        const pick = all.slice().sort((a, b) => score(a) - score(b))[0] || all[0];
+        const keep = all.filter(x => !(x.cards.length === p.hand.length && x.cards.some(c => c[0] === '2'))); // về bằng heo only if nothing else
+        const pick = (keep.length ? keep : all).slice().sort((a, b) => score(a) - score(b))[0] || all[0];
         return { type: 'play', cards: pick.cards };
       }
-      const ok = all.filter(x => beats(t.trick.kind, x.k)).sort((a, b) => a.k.top - b.k.top);
+      const heoOut = x => x.cards.length === p.hand.length && x.cards.some(c => c[0] === '2'); // would go out on a 2 = bét
+      const ok = all.filter(x => beats(t.trick.kind, x.k) && !heoOut(x)).sort((a, b) => a.k.top - b.k.top);
       const heoOnTable = isHeo(t.trick.kind) || isHeoPair(t.trick.kind);
       const cheap = ok.filter(x => heoOnTable || (Math.floor(x.k.top / 4) < 12 && x.k.kind !== 'quad' && x.k.kind !== 'pairs') || p.hand.length <= 4);
       return cheap.length ? { type: 'play', cards: cheap[0].cards } : { type: 'pass' };
@@ -337,7 +355,7 @@
         gameId: 'tienlen', phase: s.phase, game: s.game, me: name || null, host: hostOf(s),
         claims: Object.keys(s.claims), seats: E.seatOrder(s), opts: o,
         players: s.players.map((p, i) => ({ name: p.name, chips: p.chips, net: p.net, cards: p.hand.length, passed: (t.passed || []).indexOf(p.name) >= 0,
-          out: p.out || 0, place: p.place, alive: true, lead: i === t.lead })),
+          out: p.out || 0, heoOut: !!p.heoOut, place: p.place, alive: true, lead: i === t.lead })),
         handNo: t.handNo || 0, hands: o.hands,
         trick: t.trick ? { by: t.trick.by, cards: t.trick.cards, kind: t.trick.kind.kind, name: NAMES[t.trick.kind.kind] } : null,
         must: t.mustCard || null, pile: (t.pile || []).map(x => ({ by: x.by, cards: x.cards, kind: x.kind })), lastTrick: t.lastTrick || null,
