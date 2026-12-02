@@ -299,3 +299,8 @@
 .ms-hills { display: none; }
 .ms-glow { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 60%, rgba(255, 170, 60, .25), transparent 60%); opacity: var(--glow, 0); mix-blend-mode: screen; }
 .ms-tv::before { z-index: 1; } .ms-tv .ms-square { z-index: 2; }
+.ms-scene.wide { width: min(92%, 360px); aspect-ratio: 3 / 2; object-fit: cover; border: 3px solid #111; outline: 3px solid #fbf7ec; border-radius: 4px; }
+.ms-scene.tv.wide { width: 22vw; margin: 0 auto 1vw; }
+.ms-orbs { height: 21%; }
+.ms-orb { width: 6vw; height: 6vw; }
+.ms-tv:has(.ms-sky3.b2) .ms-big:has(.ms-sky) { display: none; } /* the sky already has the sun / moon */

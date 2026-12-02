@@ -11,7 +11,8 @@
   const lang = () => { if (!ms.lang) { try { ms.lang = localStorage.getItem('ms-lang') || 'vi'; } catch (e) { ms.lang = 'vi'; } } return ms.lang; };
   const L = (vi, en) => (lang() === 'en' ? en : vi);
   const ART = 'art/masoi/', AV = '?v=1';
-  const OUT_IMG = ['voted-out', 'strip/out-1', 'strip/out-2', 'strip/out-3'].slice(0, 1); // round 3 adds out-1…3 (ms21) once painted
+  const OUT_IMG = ['strip/out-1', 'strip/out-2', 'strip/out-3']; // the village sends someone away (ms21); a tie: strip/out-tie
+  const outImg = v => { const vd = v.verdict || {}; return vd.out ? OUT_IMG[(v.day || 0) % OUT_IMG.length] : vd.tie ? 'strip/out-tie' : ''; };
 
   /* ---------- roles ---------- */
   const ROLE = {
@@ -193,7 +194,7 @@
         '<button class="ms-p none' + (v.myVote === '-' ? ' on' : '') + '" data-act="ms-vote" data-v="-">' + L('Bỏ trắng', 'Skip') + '</button></div><p class="hint">' + v.votedN + '/' + v.voters + L(' đã bầu · đổi được đến khi đóng', ' voted · you can change it until it closes') + '</p>';
       return h;
     }
-    if (st === 'verdict') h += (v.verdict && v.verdict.out ? '<img class="ms-scene" src="' + ART + 'voted-out.webp' + AV + '" alt="">' : '') + '<p class="ms-verdict">' + verdictLine(v) + '</p>' + voteLines(v);
+    if (st === 'verdict') h += (outImg(v) ? '<img class="ms-scene wide" src="' + ART + outImg(v) + '.webp' + SV + '" alt="">' : '') + '<p class="ms-verdict">' + verdictLine(v) + '</p>' + voteLines(v);
     if (st === 'hunter') h += '<p class="ms-verdict">🏹 ' + who(v.hunter || '?') + L(' (Thợ săn) đang chọn người để bắn…', ' (the Hunter) is choosing who to shoot…') + '</p>';
     if (st === 'day') h += '<p class="ms-verdict">' + L('Thảo luận: ai là Ma sói?', 'Discuss: who are the werewolves?') + '</p>' + sunBar(v, ctx.receivedAt);
     const canPin = me && me.alive && ['dawn', 'hunter', 'day', 'vote', 'verdict'].indexOf(st) >= 0;
@@ -308,7 +309,7 @@
       else if (e.k === 'seer') out.push({ t: '🔮 ' + L('Tiên tri xem ', 'The seer checked ') + who(e.who) + ': ' + (e.wolf ? L('là Sói!', 'a werewolf!') : L('không phải Sói', 'not a werewolf')) });
       else if (e.k === 'saved') out.push({ img: 'strip/end-' + (e.by === 'guard' ? 'guard' : 'witch'), t: '✨ ' + who(e.who) + L(' thoát chết nhờ ', ' survived thanks to the ') + (e.by === 'guard' ? rname('guard') : rname('witch')) });
       else if (e.k === 'dawn') out.push({ big: true, t: '☀️ ' + L('Ngày ', 'Day ') + e.day + (e.dead.length ? '' : ': ' + L('không ai chết đêm qua', 'nobody died last night')) });
-      else if (e.k === 'death') out.push({ bad: true, img: { wolf: 'strip/end-wolf-' + (1 + (e.who.length + e.night) % 6), poison: 'strip/end-poison', hunter: 'strip/end-hunter', vote: 'voted-out' }[e.cause] || 'grave', t: '🪦 ' + who(e.who) + r(e.who) + ' ' + (cn[e.cause] || '') });
+      else if (e.k === 'death') out.push({ bad: true, img: { wolf: 'strip/end-wolf-' + (1 + (e.who.length + e.night) % 6), poison: 'strip/end-poison', hunter: 'strip/end-hunter', vote: 'strip/out-' + (1 + e.night % 3) }[e.cause] || 'grave', t: '🪦 ' + who(e.who) + r(e.who) + ' ' + (cn[e.cause] || '') });
       else if (e.k === 'shot') out.push({ t: '🏹 ' + who(e.by) + L(' bắn ', ' shot ') + (e.who ? who(e.who) : L('không ai', 'nobody')) });
       else if (e.k === 'vote') out.push({ t: '🗳️ ' + Object.keys(e.votes).map(a => esc(a) + '→' + (e.votes[a] === '-' ? '∅' : esc(e.votes[a]))).join(', ') + (e.tie ? ' · ' + L('hòa phiếu', 'a tie') : e.short ? ' · ' + L('chưa quá bán', 'not more than half') : '') });
       else if (e.k === 'end') out.push({ big: true, t: e.winner === 'wolves' ? '🐺 ' + L('Ma Sói thắng', 'The werewolves win') : '🎉 ' + L('Dân Làng thắng', 'The village wins') });
@@ -371,10 +372,10 @@
      Each stage has a time of day; the clock walks forward to it (never back, unless undo), the four village pictures
      cross-fade with it, and the sun and moon ride an arc and set behind the hills. A requestAnimationFrame loop keeps
      moving it across re-renders. The empty-sky pictures (bg2-*) come with round 3; until then the painted ones fade. */
-  const NIGHT_T = { guard: .9, wolves: .96, witch: .03, seer: .1 };
+  const NIGHT_T = { guard: .95, wolves: .99, witch: .02, seer: .05 };
   function skyTarget(v) {
     const st = v.stage;
-    if (st === 'deal') return .8;
+    if (st === 'deal') return .85;
     if (NIGHT_T[st] != null) return NIGHT_T[st];
     if (isNight(st)) return .0;
     if (st === 'dawn') return .25;
@@ -414,7 +415,7 @@
     if (SKY.p == null) SKY.p = skyTarget(v);
     SKY.v = v;
     if (typeof requestAnimationFrame !== 'undefined' && !SKY.raf) { SKY.last = 0; SKY.raf = requestAnimationFrame(skyLoop); }
-    const q = skyStyles(SKY.p), b2 = SKY.bg2, src = k => ART + (b2 ? 'bg2-' + k : 'bg-' + (k === 'dawn' ? 'dusk' : k)) + '.webp' + AV;
+    const q = skyStyles(SKY.p), b2 = SKY.bg2, src = k => ART + (b2 ? 'bg2-' + k : 'bg-' + (k === 'dawn' ? 'day' : k)) + '.webp' + AV;
     const orb = (k, a, img) => b2 ? '<span class="ms-orb ' + k + '" style="left:' + a.x.toFixed(2) + '%;top:' + a.y.toFixed(2) + '%;opacity:' + (a.on ? 1 : 0) + '"><img src="' + ART + img + '.webp' + AV + '" alt=""></span>' : '';
     return '<div class="ms-sky3' + (b2 ? ' b2' : '') + '" style="--glow:' + (q.w.night * .55).toFixed(3) + '">' + ['night', 'dawn', 'day', 'dusk'].map(k => '<div class="ms-bgl" data-sky="' + k + '" style="opacity:' + q.w[k].toFixed(3) + ';background-image:url(' + src(k) + ')"></div>').join('') +
       '<div class="ms-orbs">' + orb('sun', q.sun, 'sky-sun') + orb('moon', q.moon, 'sky-moon') + '</div><div class="ms-hills" style="background-image:url(' + src('day') + ')"></div><div class="ms-glow"></div></div>';
@@ -458,7 +459,7 @@
       }).join('') + '</svg>';
     }
     let mid = '<div class="ms-tvmid">' + (v.stage === 'day' && v.talkTotal || v.stage === 'verdict' ? '' : '<span class="ms-big">' + (night ? '<img class="ms-sky" src="' + ART + 'sky-moon.webp' + AV + '" alt="">' : v.stage === 'end' ? (v.winner === 'wolves' ? '🐺' : '🎉') : v.stage === 'vote' ? '<img class="ms-sky" src="' + ART + 'sky-sunset.webp' + AV + '" alt="">' : '<img class="ms-sky" src="' + ART + 'sky-sun.webp' + AV + '" alt="">') + '</span>') + '<h2>' + (v.stage === 'deal' ? L('Mọi người xem vai…', 'Looking at the roles…') : night ? L('Đêm ', 'Night ') + v.night : v.stage === 'end' ? (v.winner === 'wolves' ? L('Ma Sói thắng!', 'The werewolves win!') : L('Dân Làng thắng!', 'The village wins!')) : L('Ngày ', 'Day ') + v.day) + '</h2>' +
-      '<p>' + (night ? L('Cả làng đang ngủ…', 'The village sleeps…') : v.stage === 'vote' ? v.votedN + '/' + v.voters + L(' đã bầu', ' voted') : v.stage === 'verdict' ? (v.verdict && v.verdict.out ? '<img class="ms-scene tv" src="' + ART + 'voted-out.webp' + AV + '" alt="">' : '') + verdictLine(v) : v.stage === 'hunter' ? '🏹 ' + esc(v.hunter || '') + L(' chọn người để bắn…', ' picks who to shoot…') : v.stage === 'day' ? L('Ai là Ma sói?', 'Who are the werewolves?') : v.stage === 'dawn' ? L('Chuyện đêm qua…', 'Last night…') : '') + '</p>' +
+      '<p>' + (night ? L('Cả làng đang ngủ…', 'The village sleeps…') : v.stage === 'vote' ? v.votedN + '/' + v.voters + L(' đã bầu', ' voted') : v.stage === 'verdict' ? (outImg(v) ? '<img class="ms-scene tv wide" src="' + ART + outImg(v) + '.webp' + SV + '" alt="">' : '') + verdictLine(v) : v.stage === 'hunter' ? '🏹 ' + esc(v.hunter || '') + L(' chọn người để bắn…', ' picks who to shoot…') : v.stage === 'day' ? L('Ai là Ma sói?', 'Who are the werewolves?') : v.stage === 'dawn' ? L('Chuyện đêm qua…', 'Last night…') : '') + '</p>' +
       (v.talkMs != null && v.stage === 'day' ? '<p class="ms-talk">🌇 ' + L('Bỏ phiếu sau ', 'Vote in ') + '<b class="secs" data-end="' + (v.receivedAt + v.talkMs) + '">' + Math.ceil(v.talkMs / 1000) + 's</b></p>' : '') + '</div>';
     if (v.stage === 'dawn' && v.strip) mid = comic(v, 'tv');
     else if (['day', 'vote'].indexOf(v.stage) >= 0) mid = mid.replace('<div class="ms-tvmid">', '<div class="ms-tvmid">' + lastNight(v));
