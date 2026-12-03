@@ -259,8 +259,30 @@
   Object.assign(SCENES, {
     msadeal: () => { msaStart('seer'); ['Mít', 'Erik', 'Linh', 'Thu'].forEach(n => msaMove(n, { type: 'ready' })); },
     msaguard: () => { msaStart('guard'); msaNight(); },
+    /* round 9: the expansion */
+    msacupid: () => { msaStart('cupid'); msaNight(); msaMove('Nam', { type: 'night', key: 'love', val: 'Thu' }); msaMove('Nam', { type: 'night', key: 'love', val: 'Emma' }); },
+    msafox: () => { msaStart('fox'); msaNight(); msaMove('Nam', { type: 'night', key: 'fox', val: 'Linh' }); },
+    msapiper: () => { msaStart('piper'); msaNight(); msaMove('Nam', { type: 'night', key: 'charm', val: 'Erik' }); },
+    msagirl: () => { msaStart('girl'); msaNight(); msaMove('Mít', { type: 'night', key: 'wolf', val: 'Erik' }); msaMove('Nam', { type: 'night', key: 'peek', val: true }); S.ms.n.peek.on -= 2600; }, // holding: 3 s in, two wolves seen
+    msagirl0: () => { msaStart('girl'); msaNight(); },
+    msagoat: () => { msaStart('scapegoat', 7); msaUntil(() => S.ms.stage === 'vote', ['Nam']); const p = S.players.find(q => q.name === 'Nam'); p.alive = false; p.when = 'day'; p.cause = 'vote'; S.ms.goatBy = 'Nam'; S.ms.goatThen = 'night'; S.ms.stage = 'goat'; S.ms.n.goat = ['Linh', 'Thu']; S.ms.stageAt = Date.now(); S.ms.stageEnd = Date.now() + 30000; },
+    msagoatban: () => { msaStart('villager', 7); msaUntil(() => S.ms.stage === 'vote', ['Nam']); S.ms.goatBan = S.players.filter(p => p.alive && ['Linh', 'Thu', 'Mít'].indexOf(p.name) < 0).map(p => p.name); },
+    msarage: () => { msaStart('wolf'); msaNight(); S.ms.need = 2; S.ms.bites = ['Erik']; msaMove('Mít', { type: 'night', key: 'wolf', val: 'Thu' }); },
+    msaelect: () => { msaStart('villager'); S.msOpts.mayor = 1; msaNight(); msaUntil(() => S.ms.stage === 'elect', ['Nam']); ['Mít', 'Erik', 'Linh'].forEach(n => msaMove(n, { type: 'vote', target: 'Linh' })); msaMove('Huy', { type: 'vote', target: 'Nam' }); },
+    msamayor: () => { msaStart('villager'); S.msOpts.mayor = 1; msaNight(); msaUntil(() => S.ms.stage === 'elect', ['Nam']); msaMove('Nam', { type: 'vote', target: 'Linh' }); msaUntil(() => S.ms.stage === 'day', ['Nam']); },
+    msawhite: () => { msaStart('white'); S.players.forEach(p => { if (p.name !== 'Nam') { p.alive = false; p.when = 'night'; } }); S.ms.stage = 'end'; S.ms.winner = 'white'; S.phase = 'over'; S.players.forEach(p => { p.place = p.name === 'Nam' ? 1 : 2; }); },
+    /* round 10: the VN favourites */
+    msathief: () => { msaStart('thief'); S.ms.thiefOf = 'Nam'; S.ms.thiefDone = false; S.ms.spares = ['witch', 'wolf']; msaNight(); },
+    msathiefw: () => { msaStart('thief'); S.ms.thiefOf = 'Nam'; S.ms.thiefDone = false; S.ms.spares = ['wolf', 'cub']; msaNight(); },
+    msawseer: () => { msaStart('wseer'); S.ms.roles['Út'] = 'wolf'; msaNight(); msaMove('Nam', { type: 'night', key: 'wsee', val: 'Erik' }); },
+    msatwins: () => { msaStart('twins'); S.ms.roles.Emma = 'twins'; ['Nam'].forEach(n => msaMove(n, { type: 'ready' })); },
+    msntief: () => { msStart('Nam'); S.ms.roles.Thu = 'thief'; S.ms.thiefOf = 'Thu'; S.ms.thiefDone = false; S.ms.spares = ['witch', 'villager']; S.players.forEach(p => Gm.act(S, p.name, { type: 'ready' }, Date.now())); msA({ type: 'next' }); msA({ type: 'next' }); msA({ type: 'set', key: 'steal', val: 0 }); },
+    msatanner: () => { msaStart('tanner'); S.ms.stage = 'end'; S.ms.winner = 'tanner'; S.ms.tannerWin = 'Nam'; S.phase = 'over'; S.players.forEach(p => { p.place = p.name === 'Nam' ? 1 : 2; if (p.name === 'Nam') { p.alive = false; p.when = 'day'; p.cause = 'vote'; } }); },
+    mslobbyx10: () => { claimAll(MS_NAMES); S.gameId = 'masoi'; S.msOpts = { narrator: 'Nam', thief: 1, wseer: 1, lycan: 1, knight: 1, twins: 1, tanner: 1 }; },
+    mslobbyx: () => { claimAll(MS_NAMES); S.gameId = 'masoi'; S.msOpts = { narrator: 'Nam', cupid: 1, mayor: 1, elder: 1, fox: 1, cub: 1 }; },
     msawolf: () => { msaStart('wolf'); msaNight(); msaMove('Mít', { type: 'night', key: 'wolf', val: 'Erik' }); msaMove('Nam', { type: 'night', key: 'wolf', val: 'Thu' }); },
     msawolfok: () => { msaStart('wolf'); msaNight(); msaMove('Mít', { type: 'night', key: 'wolf', val: 'Erik' }); msaMove('Nam', { type: 'night', key: 'wolf', val: 'Erik' }); },
+    msawolfbit: () => { msaStart('wolf'); msaNight(); msaMove('Mít', { type: 'night', key: 'wolf', val: 'Erik' }); msaMove('Nam', { type: 'night', key: 'wolf', val: 'Erik' }); msaMove('Mít', { type: 'night', key: 'bite' }); },
     msaseer: () => { msaStart('seer'); msaNight(); msaMove('Nam', { type: 'night', key: 'seer', val: 'Mít' }); },
     msawitch: () => { msaStart('witch'); msaNight(); msaMove('Mít', { type: 'night', key: 'wolf', val: 'Erik' }); msaMove('Út', { type: 'night', key: 'wolf', val: 'Erik' }); msaUntil(() => S.ms.stage === 'witch', ['Nam']); },
     msanight: () => { msaStart('villager'); msaNight(); },
@@ -283,6 +305,7 @@
     // the strip, already played to the end (the real one animates over ~16 s); names: who died
     msdawnN: (names, seed) => { msStart('Huy', 7); msUntil(() => S.ms.stage === 'wolves'); msA({ type: 'set', key: 'wolf', val: ['Erik', 'Thu', 'Huy', 'Emma'].find(n => n !== S.ms.n.guard) }); msA({ type: 'next' }); msA({ type: 'set', key: 'heal', val: false }); msA({ type: 'set', key: 'poison', val: null }); msUntil(() => S.ms.stage === 'dawn');
       Math.random = seeded(seed || 3); S.ms.deaths = names; S.ms.strip = MaSoi.story(names); S.ms.stripAt = Date.now() - 60000; S.ms.stripEnd = S.ms.stripAt + S.ms.strip.ms; },
+    mslab: () => { const a = JSON.parse(q.get('lab') || '[[],6]'); SCENES.msdawnN(a[0], a[1]); }, // test/comic-lab.mjs
     msdawn1: () => SCENES.msdawnN(['Linh'], 4), msdawn2: () => SCENES.msdawnN(['Linh', 'Erik'], 5), msdawn0: () => SCENES.msdawnN([], 6), msdawn1b: () => SCENES.msdawnN(['Thu'], 11),
     msnarrdawn: () => { msStart('Nam', 7); msUntil(() => S.ms.stage === 'dawn'); S.ms.stripAt = Date.now() - 6000; S.ms.stripEnd = S.ms.stripAt + S.ms.strip.ms; },
     msnarrwitch2: () => { msStart('Nam'); msUntil(() => S.ms.stage === 'wolves'); msA({ type: 'set', key: 'wolf', val: 'Erik' }); msA({ type: 'next' }); msA({ type: 'set', key: 'heal', val: false }); },
@@ -312,8 +335,10 @@
     tkresultme: () => { tkStart('Nam'); tkTell('Nước chảy đá mòn', 'Nam'); TK_NAMES.forEach(tkPick); TK_NAMES.forEach(n => tkVote(n, n === 'Erik')); },
     tkresultall: () => { tkStart('Nam'); tkTell('Mặt trời', 'Nam'); TK_NAMES.forEach(tkPick); TK_NAMES.forEach(n => tkVote(n, true)); },
     tkmid: () => { tkStart('Nam'); for (let r = 0; r < 5; r++) { tkBots(() => S.tk.stage === 'result'); S.players.forEach(p => Gm.act(S, p.name, { type: 'ready' }, Date.now())); } },
+    tkready: () => { SCENES.tkresult(); ['Erik', 'Linh', 'Huy'].forEach(n => Gm.act(S, n, { type: 'ready' }, Date.now())); },
     tkrec: () => { tkStart('Nam', null, 10); S.players.forEach(p => { p.chips = 0; }); S.tk.teller = 1; },
     tkend: () => { tkStart('Nam', null, 10); tkBots(() => S.phase === 'over', 3000); },
+    tkend2: () => { tkStart('Nam', null, 10); tkBots(() => S.phase === 'over', 3000); const r = S.players.slice().sort((a, b) => b.chips - a.chips); if (r[1].chips < 10) r[1].chips = 10; }, // two cross in the same round
     msdeadverdict: () => { SCENES.msverdict(); const p = S.players.find(q => q.name === 'Nam'); if (p) p.alive = false; },
     msshort: () => { msStart('Huy', 9); msUntil(() => S.ms.stage === 'vote'); const al = S.players.filter(p => p.alive && p.name !== S.ms.narrator).map(p => p.name), x = al[2];
       al.forEach((n, i) => Gm.act(S, n, { type: 'vote', target: i < 2 ? x : (n === x ? '-' : '-') }, Date.now())); msA({ type: 'next' }); },
@@ -414,6 +439,7 @@
 <script src="games/cards/ui.js"></script>
 <script src="games/tienlen/ui.js"></script>
 <script src="games/uno/ui.js"></script>
+<script src="games/masoi/comic.js"></script>
 <script src="games/masoi/ui.js"></script>
 <script src="games/tranhke/ui.js"></script>
 <script src="app.js"></script>

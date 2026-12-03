@@ -1775,7 +1775,7 @@
       }
       if (v.demo) b += cheatsHTML();
       b += '<button class="btn ghost" data-act="home">' + icon('leave') + ' Leave room</button>';
-      return wrapModal('Room ' + code, b, true);
+      return wrapModal('Room ' + code, b, true, null, 'Close'); // a menu: nothing to cancel
     }
     // DEMO room only (demo.js): hand yourself cards, rig the deck, jump the turn, sit in another seat
     function cheatsHTML() {
@@ -1908,9 +1908,9 @@
       return '<div class="fit-grid" style="--w:' + w + 'px;grid-template-columns:repeat(' + best.cols + ',' + w + 'px)">' +
         items.map(it => '<div class="fg">' + C.card(it[0], { attrs: it[1], cls: 'pick', noDesc: w < 115 }) + (it[2] ? '<b class="fg-n">' + it[2] + '</b>' : '') + '</div>').join('') + '</div>';
     }
-    function wrapModal(title, body, closable, timer) {
+    function wrapModal(title, body, closable, timer, closeLabel) {
       return '<div class="modal-bg"><div class="modal"><h3>' + title + '</h3>' + (timer ? tbar(timer.end, timer.total) : '') + body +
-        (closable ? '<button class="btn ghost" data-act="close">Cancel</button>' : '') + '</div></div>';
+        (closable ? '<button class="btn ghost" data-act="close">' + (closeLabel || 'Cancel') + '</button>' : '') + '</div></div>';
     }
 
     render();

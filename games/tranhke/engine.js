@@ -140,7 +140,7 @@
       const cards = t.table.map(c => ({ card: c, owner: ownerOf(s, c), votes: voters.filter(p => t.votes[p.name] === c).map(p => p.name) }));
       const kind = all ? 'all' : none ? 'none' : 'some';
       t.result = { teller: tl.name, card: t.card, clue: t.clue, kind, finders, gain, before, cards };
-      t.history.push({ round: t.round, teller: tl.name, card: t.card, clue: t.clue, kind, cards });
+      t.history.push({ round: t.round, teller: tl.name, card: t.card, clue: t.clue, kind, cards, gain: Object.assign({}, gain) });
       if (kind === 'some') stat(s, tl.name, 'perfect');
       finders.forEach(n => stat(s, n, 'found'));
       log(s, kind === 'all' ? '😅 Ai cũng đoán ra' : kind === 'none' ? '🙈 Không ai đoán ra' : '🎯 ' + finders.length + ' người đoán ra');

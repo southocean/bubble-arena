@@ -261,7 +261,9 @@ function autoRoom(n, o) {
   T += 6100; M.tick(s, T); assert.strictEqual(s.ms.stage, 'act', 'everyone tapped Đi ngủ: night 2'); assert.strictEqual(s.ms.night, 2);
   assert(/two nights/.test(M.act(s, 'D', { type: 'night', key: 'guard', val: 'C' }, T)));
   nt('D', 'guard', 'D'); nt('C', 'seer', 'B'); nt('B', 'wolf', 'G');
-  assert.deepStrictEqual(M.needed(s), [], 'only one wolf left, and it picked');
+  assert.deepStrictEqual(M.needed(s), ['B'], 'picked, but has not pressed Cắn');
+  nt('B', 'bite'); assert(/bitten/.test(M.act(s, 'B', { type: 'night', key: 'wolf', val: 'C' }, T)), 'after Cắn the pick is locked');
+  assert.deepStrictEqual(M.needed(s), [], 'only one wolf left, and it bit');
   T += 2000; M.tick(s, T); assert.strictEqual(s.ms.stage, 'act', 'a night lasts at least a little while');
   T += 11000; M.tick(s, T); assert.strictEqual(s.ms.stage, 'witch'); assert.strictEqual(M.view(s, 'F', T).task.victim, 'G');
   nt('F', 'heal', false); nt('F', 'poison', null); T += 15000; M.tick(s, T);
@@ -284,5 +286,213 @@ function autoRoom(n, o) {
     assert.strictEqual(s.phase, 'over', 'online game ended'); g2++;
   }
   ok(g2 + ' random online games end on their own');
+}
+// ---------- round 9: the expansion (Vai mở rộng) ----------
+const EXP = ['cupid', 'mayor', 'elder', 'cursed', 'idiot', 'girl', 'cub', 'wild', 'white', 'piper', 'fox', 'scapegoat', 'thief', 'wseer', 'lycan', 'knight', 'twins', 'tanner'];
+const WINS = ['village', 'wolves', 'white', 'piper', 'lovers', 'nobody', 'tanner'];
+function expOpts(g) { const o = {}; EXP.forEach((r, i) => { o[r] = (g >> (i % 6)) & 1 || Math.random() < .35 ? 1 : 0; }); return o; }
+{ // role lists with the expansion
+  const s = room(12, { cub: 1, white: 1, cupid: 1, elder: 1, piper: 1, fox: 1, idiot: 1, girl: 1, wild: 1, cursed: 1, scapegoat: 1 });
+  const l = M.roleList(s, 12);
+  assert.strictEqual(l.length, 12); assert(l.indexOf('cub') >= 0 && l.indexOf('white') >= 0, 'cub and white take wolf seats');
+  assert(l.indexOf('villager') >= 0, 'always one plain villager');
+  const l2 = M.roleList(room(5, { white: 1 }), 5); assert(l2.indexOf('white') < 0, 'no White Wolf in a pack of one');
+  ok('expansion role lists: ' + l.join(','));
+}
+{ // Sói Nguyền turns; Già Làng survives the first bite; lovers die together; Sói Con's rage = two victims
+  const s = room(8, { cupid: 1, elder: 1, cursed: 1, cub: 1 });
+  rig(s, { A: 'cub', B: 'wolf', C: 'cupid', D: 'elder', F: 'cursed', G: 'seer', H: 'villager' });
+  readyAll(s); next(s); next(s);
+  assert.strictEqual(s.ms.stage, 'cupid'); set(s, 'love', 'H'); set(s, 'love', 'C'); next(s);
+  assert.deepStrictEqual(s.ms.lovers, ['H', 'C']);
+  // guard step skipped (no guard card); wolves bite the cursed
+  while (s.ms.stage !== 'wolves') next(s);
+  set(s, 'wolf', 'F'); next(s); while (s.ms.stage !== 'dawn') { if (s.ms.stage === 'seer') set(s, 'seer', 'A'); next(s); }
+  assert.deepStrictEqual(s.ms.deaths, [], 'the cursed does not die'); assert(s.ms.turned.F, 'she turned');
+  assert(M.view(s, 'A').wolves.indexOf('F') >= 0 && M.view(s, 'F').wolves.indexOf('A') >= 0, 'the pack knows its new wolf');
+  next(s); assert.strictEqual(s.ms.stage, 'day'); next(s);
+  // vote out the cub → rage
+  alive(s).forEach(n => M.act(s, n, { type: 'vote', target: n === 'A' ? 'G' : 'A' })); next(s);
+  assert.strictEqual(s.ms.verdict.out, 'A'); next(s); while (s.ms.stage !== 'wolves') next(s);
+  assert.strictEqual(s.ms.need, 2, 'the cub died: two victims');
+  set(s, 'wolf', 'D'); assert(/second/.test(M.act(s, 'Nar', { type: 'next' })));
+  set(s, 'wolf2', 'H'); next(s); while (s.ms.stage !== 'dawn') { if (s.ms.stage === 'seer') set(s, 'seer', 'B'); next(s); }
+  assert(alive(s).indexOf('D') >= 0, 'the elder survives his first bite'); assert(s.ms.elderHit);
+  assert(s.ms.deaths.indexOf('H') >= 0 && s.ms.deaths.indexOf('C') >= 0, 'H was eaten and C died of grief');
+  ok('Sói Nguyền turns · Già Làng shrugs off a bite · lovers die together · Sói Con rage = two victims');
+}
+{ // Trưởng Làng: elected on day 1, counts twice, breaks ties, passes the sash; Thằng Ngốc; Kẻ Thế Mạng
+  const s = room(7, { mayor: 1, idiot: 1, scapegoat: 1 });
+  rig(s, { A: 'wolf', B: 'idiot', C: 'scapegoat', D: 'seer', F: 'villager', G: 'villager', H: 'villager' });
+  readyAll(s); next(s); next(s); while (s.ms.stage !== 'wolves') next(s);
+  set(s, 'wolf', 'H'); next(s); while (s.ms.stage !== 'dawn') { if (s.ms.stage === 'seer') set(s, 'seer', 'A'); next(s); }
+  next(s); assert.strictEqual(s.ms.stage, 'elect', 'the first morning elects a mayor');
+  alive(s).forEach(n => M.act(s, n, { type: 'vote', target: 'D' })); next(s);
+  assert.strictEqual(s.ms.mayor, 'D'); assert.strictEqual(s.ms.stage, 'day'); next(s);
+  // tie A–F, the mayor (D) votes F → F out
+  M.act(s, 'D', { type: 'vote', target: 'F' }); M.act(s, 'A', { type: 'vote', target: 'F' });
+  ['B', 'C'].forEach(n => M.act(s, n, { type: 'vote', target: 'A' })); M.act(s, 'F', { type: 'vote', target: 'A' }); M.act(s, 'G', { type: 'vote', target: '-' });
+  next(s); assert.strictEqual(s.ms.verdict.out, 'F', 'D counts twice: 3–3, the mayor breaks it'); next(s);
+  while (s.ms.stage !== 'wolves') next(s); set(s, 'wolf', 'D'); next(s); while (s.ms.stage !== 'dawn') { if (s.ms.stage === 'seer') set(s, 'seer', 'B'); next(s); }
+  next(s); assert.strictEqual(s.ms.stage, 'heir', 'the dying mayor passes the sash'); set(s, 'heir', 'G'); next(s);
+  assert.strictEqual(s.ms.mayor, 'G'); assert.strictEqual(s.ms.stage, 'day'); next(s);
+  alive(s).forEach(n => M.act(s, n, { type: 'vote', target: n === 'B' ? 'A' : 'B' })); next(s);
+  assert(s.ms.verdict.idiot && alive(s).indexOf('B') >= 0, 'the idiot is spared'); assert.strictEqual(s.ms.idiotOut, 'B');
+  next(s); while (s.ms.stage !== 'vote') { if (s.ms.stage === 'wolves') set(s, 'wolf', 'G'); if (s.ms.stage === 'heir') set(s, 'heir', 'C'); next(s); }
+  assert(/lost his vote/.test(M.act(s, 'B', { type: 'vote', target: 'A' })));
+  const v = alive(s).filter(n => n !== 'B'); // force a tie → the scapegoat
+  if (v.length >= 2) { M.act(s, v[0], { type: 'vote', target: v[1] }); M.act(s, v[1], { type: 'vote', target: v[0] }); v.slice(2).forEach(n => M.act(s, n, { type: 'vote', target: '-' })); next(s);
+    assert(s.ms.verdict.goat ? s.ms.verdict.out === 'C' : true, 'a tie kills the scapegoat'); }
+  ok('Trưởng Làng elected, double vote, tie-break, sash · Thằng Ngốc spared & silenced · Kẻ Thế Mạng');
+}
+{ // Già Làng voted out → the village loses its powers; the hunter keeps his shot
+  const s = room(6, { elder: 1 }); rig(s, { A: 'wolf', B: 'elder', C: 'seer', D: 'guard', F: 'hunter', G: 'villager' });
+  readyAll(s); next(s); next(s); while (s.ms.stage !== 'dawn') { const st = s.ms.stage; if (st === 'guard') set(s, 'guard', 'C'); if (st === 'wolves') set(s, 'wolf', 'C'); if (st === 'seer') set(s, 'seer', 'A'); if (st === 'witch') { } next(s); }
+  next(s); next(s); alive(s).forEach(n => M.act(s, n, { type: 'vote', target: 'B' })); next(s);
+  assert(s.ms.powerless, 'the village lost its powers'); next(s);
+  next(s); assert.strictEqual(s.ms.stage === 'guard' || s.ms.stage === 'wolves', true);
+  assert(M.view(s, 'Nar').fake || s.ms.stage === 'wolves', 'the guard is called but does nothing');
+  ok('Già Làng voted out → powers gone (hunter keeps his shot)');
+}
+{ // Kẻ Thổi Sáo wins when everyone alive is charmed
+  const s = room(4, { piper: 1, guard: 0, witch: 0, hunter: 0 }); rig(s, { A: 'wolf', B: 'piper', C: 'seer', D: 'villager' });
+  readyAll(s); next(s); next(s);
+  while (s.phase === 'play' && s.ms.night === 1) { const st = s.ms.stage; if (st === 'wolves') set(s, 'wolf', 'D'); if (st === 'seer') set(s, 'seer', 'A'); if (st === 'piper') { set(s, 'charm', 'A'); set(s, 'charm', 'C'); } next(s); }
+  assert.strictEqual(s.phase, 'over'); assert.strictEqual(s.ms.winner, 'piper');
+  ok('Kẻ Thổi Sáo charms everyone left → wins alone');
+}
+{ // lovers across the teams win as the last two
+  const s = room(4, { cupid: 1, guard: 0, witch: 0, hunter: 0 }); rig(s, { A: 'wolf', B: 'cupid', C: 'seer', D: 'villager' });
+  readyAll(s); next(s); next(s); set(s, 'love', 'A'); set(s, 'love', 'D'); next(s);
+  while (s.ms.stage !== 'dawn') { if (s.ms.stage === 'wolves') set(s, 'wolf', 'B'); if (s.ms.stage === 'seer') set(s, 'seer', 'A'); next(s); }
+  next(s); next(s); M.act(s, 'A', { type: 'vote', target: 'C' }); M.act(s, 'D', { type: 'vote', target: 'C' }); M.act(s, 'C', { type: 'vote', target: 'A' }); next(s);
+  next(s); assert.strictEqual(s.ms.winner, 'lovers'); assert.strictEqual(byP(s, 'B').place, 1, 'cupid wins with them');
+  ok('wolf + villager lovers win as the last two (with Cupid)');
+}
+function byP(s, n) { return s.players.find(p => p.name === n); }
+{ // Con Cáo: smells a wolf among three; loses the nose on a miss
+  const s = room(6, { fox: 1 }); rig(s, { A: 'wolf', B: 'fox', C: 'seer', D: 'guard', F: 'villager', G: 'villager' });
+  readyAll(s); next(s); next(s); while (s.ms.stage !== 'fox') { if (s.ms.stage === 'guard') set(s, 'guard', 'C'); next(s); }
+  set(s, 'fox', 'D'); const near = s.ms.n.foxRes; next(s);
+  assert.strictEqual(s.ms.foxOff, !near, 'a miss costs the nose');
+  ok('Con Cáo sniffs three (' + (near ? 'hit' : 'miss') + ')');
+}
+// ---------- round 10: the VN favourites ----------
+{ // role lists: twins are two cards, the wolf seer takes a wolf seat
+  const l = M.roleList(room(10, { twins: 1, wseer: 1 }), 10);
+  assert.strictEqual(l.length, 10); assert.strictEqual(l.filter(r => r === 'twins').length, 2, 'two Anh Em cards'); assert(l.indexOf('wseer') >= 0);
+  const s = room(8, { twins: 1 }); const tw = Object.keys(s.ms.roles).filter(n => s.ms.roles[n] === 'twins');
+  if (tw.length) assert.deepStrictEqual(M.view(s, tw[0]).twins, [tw[1]], 'a twin sees the other');
+  ok('Anh Em = two cards that know each other · Sói Tiên Tri takes a wolf seat');
+}
+{ // Ăn Trộm: two spares in the middle; night 1 he swaps; the card he took is his
+  for (let g = 0; g < 60; g++) { const s = room(8 + g % 8, { thief: 1 }); if (M.roleList(s, s.players.length).indexOf('thief') < 0) continue; assert(s.ms.thiefOf, 'the thief is dealt to a player'); assert.strictEqual(s.ms.spares.length, 2);
+    assert(Object.values(s.ms.roles).some(r => r === 'wolf' || r === 'cub' || r === 'white' || r === 'wseer'), 'a wolf is always in play'); }
+  const s = room(6, { thief: 1 }); rig(s, { A: 'wolf', B: 'thief', C: 'seer' }); s.ms.thiefOf = 'B'; s.ms.thiefDone = false; s.ms.spares = ['witch', 'villager'];
+  readyAll(s); next(s); next(s); assert.strictEqual(s.ms.stage, 'thief');
+  assert(/thief/.test(M.act(s, 'Nar', { type: 'next' })), 'he must answer'); set(s, 'steal', 0); next(s);
+  assert.strictEqual(s.ms.roles.B, 'witch'); assert.deepStrictEqual(s.ms.spares, ['thief', 'villager']);
+  assert(s.ms.queue.indexOf('witch') >= 0, 'the witch wakes tonight');
+  const s2 = room(6, { thief: 1 }); rig(s2, { A: 'wolf', B: 'thief' }); s2.ms.thiefOf = 'B'; s2.ms.thiefDone = false; s2.ms.spares = ['wolf', 'wolf'];
+  readyAll(s2); next(s2); next(s2); assert(/take one/.test(M.act(s2, 'Nar', { type: 'set', key: 'steal', val: null })), 'two wolves: he must take one');
+  set(s2, 'steal', 1); next(s2); assert.strictEqual(s2.ms.roles.B, 'wolf');
+  ok('Ăn Trộm swaps on night 1 (must take a wolf when both spares are wolves)');
+}
+{ // Sói Tiên Tri sees an exact role; Bán Sói reads as a wolf to the seer
+  const s = room(6, { wseer: 1, lycan: 1 }); rig(s, { A: 'wseer', B: 'lycan', C: 'seer', D: 'witch' });
+  readyAll(s); next(s); next(s);
+  while (s.ms.stage !== 'dawn') { const st = s.ms.stage; if (st === 'wolves') set(s, 'wolf', 'F'); if (st === 'wseer') set(s, 'wsee', 'C'); if (st === 'witch') { set(s, 'heal', false); set(s, 'poison', null); } if (st === 'seer') set(s, 'seer', 'B'); next(s); }
+  assert(s.ms.wseen.some(x => x.who === 'C' && x.role === 'seer'), 'the wolf seer found the seer');
+  assert.deepStrictEqual(M.view(s, 'A').wseen.map(x => x.role), ['seer']);
+  assert(s.ms.log.some(e => e.k === 'seer' && e.who === 'B' && e.wolf === true), 'the lycan reads as a wolf');
+  ok('Sói Tiên Tri sees the seer · Bán Sói reads as a wolf');
+}
+{ // Hiệp Sĩ: eaten → the first wolf on his left dies the next night
+  const s = room(6, { knight: 1 }); rig(s, { A: 'villager', B: 'knight', C: 'villager', D: 'wolf', F: 'wolf', G: 'seer' });
+  readyAll(s); next(s); next(s);
+  while (s.ms.stage !== 'dawn') { if (s.ms.stage === 'wolves') set(s, 'wolf', 'B'); if (s.ms.stage === 'seer') set(s, 'seer', 'A'); next(s); }
+  assert.deepStrictEqual(s.ms.deaths, ['B']); assert.strictEqual(s.ms.rust, 'D', 'D is the first wolf on his left');
+  next(s); next(s); alive(s).forEach(n => M.act(s, n, { type: 'vote', target: '-' })); next(s); next(s); next(s);
+  while (s.ms.stage !== 'dawn') { if (s.ms.stage === 'wolves') set(s, 'wolf', 'A'); if (s.ms.stage === 'seer') set(s, 'seer', 'C'); next(s); }
+  assert(s.ms.deaths.indexOf('D') >= 0, 'the rusty sword got him');
+  ok('Hiệp Sĩ: the rusty sword kills the wolf the next night');
+}
+{ // Chán Đời: voted out → he alone wins
+  const s = room(6, { tanner: 1 }); rig(s, { A: 'wolf', B: 'tanner', C: 'seer' });
+  readyAll(s); next(s); next(s);
+  while (s.ms.stage !== 'dawn') { if (s.ms.stage === 'wolves') set(s, 'wolf', 'D'); if (s.ms.stage === 'seer') set(s, 'seer', 'F'); next(s); }
+  next(s); next(s); alive(s).forEach(n => M.act(s, n, { type: 'vote', target: 'B' })); next(s); next(s);
+  assert.strictEqual(s.ms.winner, 'tanner'); assert.strictEqual(byP(s, 'B').place, 1);
+  ok('Chán Đời voted out → wins alone');
+}
+{ // Kẻ Thế Mạng dies for a tie, and names who may vote tomorrow; the others sit out that one vote
+  const s = room(6, { scapegoat: 1 }); rig(s, { A: 'wolf', B: 'scapegoat', C: 'seer' });
+  readyAll(s); next(s); next(s);
+  while (s.ms.stage !== 'dawn') { if (s.ms.stage === 'wolves') set(s, 'wolf', 'D'); if (s.ms.stage === 'seer') set(s, 'seer', 'F'); next(s); }
+  next(s); next(s); M.act(s, 'A', { type: 'vote', target: 'C' }); M.act(s, 'C', { type: 'vote', target: 'A' }); ['B', 'F', 'G'].forEach(n => M.act(s, n, { type: 'vote', target: '-' }));
+  next(s); assert(s.ms.verdict.goat && s.ms.verdict.out === 'B', 'the tie kills the scapegoat');
+  next(s); assert.strictEqual(s.ms.stage, 'goat', 'he names who may vote tomorrow');
+  assert(/at least one/.test(M.act(s, 'Nar', { type: 'next' })), 'he must name someone');
+  set(s, 'goat', 'A'); set(s, 'goat', 'C'); set(s, 'goat', 'G'); set(s, 'goat', 'G'); next(s);
+  assert.deepStrictEqual(s.ms.goatBan.slice().sort(), ['F', 'G'], 'F and G sit out'); assert(s.ms.log.some(e => e.k === 'goat' && e.by === 'B'));
+  while (s.ms.stage !== 'dawn') { if (s.ms.stage === 'wolves') set(s, 'wolf', 'C'); if (s.ms.stage === 'seer') set(s, 'seer', 'A'); next(s); }
+  next(s); next(s); assert.strictEqual(s.ms.stage, 'vote');
+  assert(/scapegoat/.test(M.act(s, 'F', { type: 'vote', target: 'A' })), 'F may not vote');
+  assert.strictEqual(M.view(s, 'A').voters, 1, 'only A still votes (C was eaten)');
+  M.act(s, 'A', { type: 'vote', target: 'F' }); next(s);
+  assert.strictEqual(s.ms.verdict.out, 'F'); assert.strictEqual(s.ms.goatBan, null, 'the ban lasts one vote');
+  ok('Kẻ Thế Mạng: dies for the tie, names who may vote; the rest sit out one vote');
+}
+{ // Cô Bé online: holds her eyes open while the pack chooses; sees one more wolf every 1.2 s; risk grows with time
+  let T = Date.now(); const s = autoRoom(6, { girl: 1 }); rig(s, { A: 'wolf', B: 'wolf', C: 'girl', D: 'seer' });
+  const A = (n, m) => assert.ifError(M.act(s, n, m, T)), nt = (n, key, val) => A(n, { type: 'night', key, val });
+  s.players.forEach(p => A(p.name, { type: 'ready' })); assert.strictEqual(s.ms.stage, 'act');
+  nt('A', 'wolf', 'F'); nt('C', 'peek', true);
+  assert.strictEqual(M.view(s, 'A', T).task.peeking, true, 'the pack sees something stir');
+  T += 500; let g = M.view(s, 'C', T).task; assert.strictEqual(g.kind, 'girl'); assert.strictEqual(g.seen.length, 0, 'not yet'); assert.deepStrictEqual(g.picks, { A: 'F' }, 'she watches who points at whom');
+  T += 2000; g = M.view(s, 'C', T).task; assert.strictEqual(g.seen.length, 2, 'both wolves made out'); assert(g.risk > .25 && g.risk < .35);
+  nt('C', 'peek', false); T += 3000; g = M.view(s, 'C', T).task;
+  assert.strictEqual(g.on, false); assert.strictEqual(g.picks, null, 'eyes shut: no more picks'); assert.strictEqual(g.ms, 2500); assert.strictEqual(M.view(s, 'A', T).task.peeking, false);
+  nt('B', 'wolf', 'F'); nt('A', 'bite'); T += 60000; M.tick(s, T);
+  const e = s.ms.log.find(x => x.k === 'peek'); assert(e && e.ms === 2500 && e.seen.length === 2, 'logged for the replay');
+  let caught = 0; for (let i = 0; i < 400; i++) { const r = autoRoom(6, { girl: 1 }); rig(r, { A: 'wolf', B: 'wolf', C: 'girl' }); let t = Date.now(); r.players.forEach(p => M.act(r, p.name, { type: 'ready' }, t));
+    M.act(r, 'C', { type: 'night', key: 'peek', val: true }, t); M.act(r, 'C', { type: 'night', key: 'peek', val: false }, t + 3000); t += 90000; M.tick(r, t); if (r.ms.log.some(x => x.k === 'peek' && x.caught)) caught++; }
+  assert(caught > 100 && caught < 190, '3 s held ≈ 36% caught: ' + caught + '/400');
+  ok('Cô Bé hé mắt: hold to watch the pack, a wolf every 1.2 s, ' + Math.round(caught / 4) + '% caught after 3 s');
+}
+// random narrator games with the expansion
+{
+  let games = 0, w2 = {};
+  for (let g = 0; g < 600; g++) {
+    const n = 4 + (g % 14), s = room(n, Object.assign(expOpts(g), { reveal: g % 2, vote: g % 2 ? 'half' : 'most' }));
+    let k = 0;
+    while (s.phase === 'play' && k++ < 6000) {
+      const need = M.needed(s); let moved = false;
+      for (const w of need) { const m = M.botMove(s, w); if (m) { const e = M.act(s, w, m); assert.ifError(e && (s.ms.stage + ': ' + e + ' ' + JSON.stringify(m))); moved = true; break; } }
+      assert(moved, 'someone can always move (' + s.ms.stage + ', need ' + need + ')');
+    }
+    assert.strictEqual(s.phase, 'over', 'expansion game ended (' + s.ms.stage + ')');
+    assert(WINS.indexOf(s.ms.winner) >= 0, 'winner ' + s.ms.winner);
+    assert(s.players.some(p => p.place === 1) || s.ms.winner === 'nobody', 'someone won');
+    games++; w2[s.ms.winner] = (w2[s.ms.winner] || 0) + 1;
+  }
+  ok(games + ' random expansion games (narrator): ' + JSON.stringify(w2));
+}
+{ // random online games with the expansion
+  let games = 0, w2 = {};
+  for (let g = 0; g < 500; g++) {
+    const n = 4 + (g % 14), s = autoRoom(n, Object.assign(expOpts(g), { reveal: g % 2, vote: g % 2 ? 'half' : 'most', talk: g % 3 ? 0 : 60 }));
+    let T = Date.now(), k = 0;
+    while (s.phase === 'play' && k++ < 8000) {
+      const need = M.needed(s); let moved = false;
+      for (const w of need) { const m = Math.random() < 0.85 && M.botMove(s, w); if (m) { const e = M.act(s, w, m, T); assert.ifError(e && (s.ms.stage + ': ' + e + ' ' + JSON.stringify(m))); moved = true; break; } }
+      if (!moved) { const d = M.due(s).filter(x => x > T); assert(d.length || M.tick(s, T), 'something is always due (' + s.ms.stage + ')'); T = d.length ? Math.min(...d) + 1 : T + 1000; M.tick(s, T); }
+      else T += 300;
+      if (s.phase === 'play') M.view(s, s.players[k % s.players.length].name, T); // every phone's view renders
+    }
+    assert.strictEqual(s.phase, 'over', 'online expansion game ended (' + s.ms.stage + ')');
+    games++; w2[s.ms.winner] = (w2[s.ms.winner] || 0) + 1;
+  }
+  ok(games + ' random expansion games (online): ' + JSON.stringify(w2));
 }
 console.log('ALL OK');

@@ -74,8 +74,10 @@ SHEETS = [
     ('ms8w.png', ['role-cub', 'role-wild', 'role-white', 'role-piper', 'role-fox', 'role-scapegoat'], 420),
     ('ms6w.png', ['icon-shield', 'icon-heal', 'icon-poison', 'icon-seer', 'icon-crossbow', 'icon-vote'], 160),
     ('ms2w.png', ['narrator', 'win-village', 'win-wolves', 'grave', 'ballot', 'point'], None),
+    ('ms9w.png', ['role-thief', 'role-wseer', 'role-lycan', 'role-knight', 'role-twins', 'role-tanner'], 420),
+    ('ms22w.png', ['win-white', 'win-piper', 'win-lovers', 'win-tanner', 'win-nobody', 'icon-thief'], None),
 ]
-SIZE2 = {'narrator': 480, 'win-village': 600, 'win-wolves': 600, 'grave': 240, 'ballot': 320, 'point': 160}
+SIZE2 = {'narrator': 480, 'win-village': 600, 'win-wolves': 600, 'grave': 240, 'ballot': 320, 'point': 160, 'win-white': 600, 'win-piper': 600, 'win-lovers': 600, 'win-tanner': 600, 'win-nobody': 600, 'icon-thief': 240}
 
 if __name__ == '__main__':
     preview = sys.argv[2] if len(sys.argv) > 2 and sys.argv[1] == '--preview' else None

@@ -11,7 +11,7 @@ const PHONE_REC = /swipe|phone|online/.test(REC);
 const SWIPE = REC === 'swipe';
 const SCENE = { phao: 'tvdemo&host&code=DEMO', swipe: 'zoomfood&room=DEMO&cid=c0', pokertv: 'pkfresh6&host&code=DEMO', pokerphone: 'pkwait&room=DEMO&cid=c0',
   talatv: 'tlplay&host&code=DEMO', talaphone: 'tlplay&room=DEMO&cid=c0', samtv: 'smplay&host&code=DEMO', samphone: 'smplay&room=DEMO&cid=c0',
-  tienlentv: 'tnplay&host&code=DEMO', tienlenphone: 'tnplay&room=DEMO&cid=c0', unotv: 'unplay&host&code=DEMO', unophone: 'unplay&room=DEMO&cid=c0', masoitv: 'msfastseer&host&code=DEMO', masoiphone: 'msplay&room=DEMO&cid=c0', masoiphonewolf: 'msfastwolf&room=DEMO&cid=c0', masoiphonenarr: 'msfastnarr&room=DEMO&cid=c0', masoiphonevill: 'msfastvill&room=DEMO&cid=c0', masoiphoneseer: 'msfastseer&room=DEMO&cid=c0', masoionline: 'msonline&live&room=DEMO&cid=c0', tranhketv: 'tkrec&host&code=DEMO', tranhkephone: 'tkrec&room=DEMO&cid=c0' }[REC];
+  tienlentv: 'tnplay&host&code=DEMO', tienlenphone: 'tnplay&room=DEMO&cid=c0', unotv: 'unplay&host&code=DEMO', unophone: 'unplay&room=DEMO&cid=c0', masoitv: 'msfastseer&host&code=DEMO', masoiphone: 'msplay&room=DEMO&cid=c0', masoiphonewolf: 'msfastwolf&room=DEMO&cid=c0', masoiphonenarr: 'msfastnarr&room=DEMO&cid=c0', masoiphonevill: 'msfastvill&room=DEMO&cid=c0', masoiphoneseer: 'msfastseer&room=DEMO&cid=c0', masoionline: 'msonline&live&room=DEMO&cid=c0', tranhketv: 'tkrec&host&code=DEMO', tranhkephone: 'tkrec&room=DEMO&cid=c0', tkcuttv: 'tkend&host&code=DEMO', tkcutphone: 'tkend&room=DEMO&cid=c0' }[REC];
 const BASE = (process.argv[3] || 'http://localhost:5190') + '/test/shots.html?scene=' + SCENE;
 const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const FFMPEG = process.env.FFMPEG || 'ffmpeg';
@@ -150,7 +150,7 @@ const TK_AUTO = `(() => { window.__errs = []; window.addEventListener('error', e
     if (m.type === 'pick') { const c = document.querySelectorAll('.tk-grid .tk-card[data-act=tk-pick]')[1]; if (c) c.click(); setTimeout(() => tap('[data-act=tk-give]'), 700); return; }
     if (m.type === 'vote') { const ok = document.querySelectorAll('.tk-slot[data-act=tk-vote]'); const want = [...ok].find(x => x.dataset.c === m.card) || ok[0]; if (want) want.click(); setTimeout(() => tap('[data-act=tk-cast]'), 800); return; }
   } catch (e) { window.__tkErr = String(e && e.stack || e); } }, 400); })()`;
-globalThis.TK_REC = [[600, 'autoplay', TK_AUTO], [230000, 'until', 'window.__fake.S.phase === "over"'], [8000, 'end', '0']];
+globalThis.TK_REC = [[600, 'autoplay', TK_AUTO], [230000, 'until', 'window.__fake.S.phase === "over"'], [18000, 'end', '0']];
 globalThis.MS_TV = [[600, 'autoplay', MS_AUTO], [240000, 'until', MS_OVER], [9000, 'end', '0']];
 globalThis.MSO_REC = [[600, 'autoplay', MSO_AUTO], [400000, 'until', MS_OVER], [9000, 'end', '0']];
 globalThis.MS_FAST = [[600, 'autoplay', MS_AUTO], [240000, 'until', MS_OVER], [8000, 'end', '0']];
@@ -163,7 +163,7 @@ globalThis.TN_TV = autoSteps(100000, [[9000, 'reaction', R('Erik', 'shock')], [1
 globalThis.TN_PHONE = autoSteps(105000, [[12000, 'reaction', R('Mít', 'fire')]]);
 globalThis.UN_TV = autoSteps(60000, [[8000, 'reaction', R('Mít', 'laugh')], [15000, 'reaction', R('Erik', 'shock')]]);
 globalThis.UN_PHONE = autoSteps(65000, [[12000, 'reaction', R('Linh', 'cool')]]);
-const STEPS = { swipe: SWIPE_STEPS, pokertv: POKER_TV, pokerphone: POKER_PHONE, talatv: globalThis.TALA_TV, talaphone: globalThis.TALA_PHONE, samtv: globalThis.SAM_TV, samphone: globalThis.SAM_PHONE, tienlentv: globalThis.TN_TV, tienlenphone: globalThis.TN_PHONE, unotv: globalThis.UN_TV, unophone: globalThis.UN_PHONE, masoitv: globalThis.MS_TV, masoiphone: globalThis.MS_PHONE, masoiphonewolf: globalThis.MS_FAST, masoiphonenarr: globalThis.MS_FAST, masoiphonevill: globalThis.MS_FAST, masoiphoneseer: globalThis.MS_FAST, masoionline: globalThis.MSO_REC, tranhketv: globalThis.TK_REC, tranhkephone: globalThis.TK_REC }[REC] || [
+const STEPS = { swipe: SWIPE_STEPS, pokertv: POKER_TV, pokerphone: POKER_PHONE, talatv: globalThis.TALA_TV, talaphone: globalThis.TALA_PHONE, samtv: globalThis.SAM_TV, samphone: globalThis.SAM_PHONE, tienlentv: globalThis.TN_TV, tienlenphone: globalThis.TN_PHONE, unotv: globalThis.UN_TV, unophone: globalThis.UN_PHONE, masoitv: globalThis.MS_TV, masoiphone: globalThis.MS_PHONE, masoiphonewolf: globalThis.MS_FAST, masoiphonenarr: globalThis.MS_FAST, masoiphonevill: globalThis.MS_FAST, masoiphoneseer: globalThis.MS_FAST, masoionline: globalThis.MSO_REC, tranhketv: globalThis.TK_REC, tranhkephone: globalThis.TK_REC, tkcuttv: [[11000, 'end', '0']], tkcutphone: [[11000, 'end', '0']] }[REC] || [
   [1500, 'Nam lifts a Trà Sữa', `${F}.holdT('Nam', 'trasua', 1)`],
   [800, '…and the second one', `${F}.holdT('Nam', 'trasua', 2)`],
   [1100, 'Nam plays the pair at Mít (flies from Nam’s seat)', `${F}.act('Nam', { type: 'play', ids: ${F}.ids('Nam', 'trasua', 2), target: 'Mít' })`],
@@ -181,8 +181,8 @@ const STEPS = { swipe: SWIPE_STEPS, pokertv: POKER_TV, pokerphone: POKER_PHONE, 
   [7000, 'end', '0']
 ];
 
-const port = 9334;
-const edge = spawn(EDGE, ['--headless=new', '--remote-debugging-port=' + port, '--disable-gpu', '--no-first-run', '--hide-scrollbars', '--user-data-dir=' + join(process.env.TEMP || '.', 'phao-rec-edge'), 'about:blank'], { stdio: 'ignore' });
+const port = +(process.env.REC_PORT || 9334); // set REC_PORT to run two recordings at once
+const edge = spawn(EDGE, ['--headless=new', '--remote-debugging-port=' + port, '--disable-gpu', '--no-first-run', '--hide-scrollbars', '--user-data-dir=' + join(process.env.TEMP || '.', 'phao-rec-edge' + (process.env.REC_PORT || '')), 'about:blank'], { stdio: 'ignore' });
 let wsUrl = null;
 for (let i = 0; i < 50 && !wsUrl; i++) {
   await wait(200);
@@ -203,11 +203,14 @@ ws.onmessage = e => {
 };
 await cdp('Page.enable'); await cdp('Runtime.enable'); await cdp('Network.enable'); await cdp('Network.setCacheDisabled', { cacheDisabled: true });
 await cdp('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: PHONE_REC ? 2 : 1, mobile: PHONE_REC });
+const FILM_REC = /^tkcut/.test(REC); // the Dragon Gate film starts the moment the page renders: capture from the start
+if (FILM_REC) await cdp('Page.startScreencast', { format: 'jpeg', quality: 88, maxWidth: W * (PHONE_REC ? 2 : 1), maxHeight: H * (PHONE_REC ? 2 : 1), everyNthFrame: 1 });
 await cdp('Page.navigate', { url: BASE });
-await wait(1800);
+await wait(FILM_REC ? 300 : 1800);
+for (let i = 0; i < 60 && !FILM_REC; i++) { const r = await cdp('Runtime.evaluate', { expression: '!!(window.Games && window.__fake && window.__fake.S && window.__fake.S.gameId)' }); if (r.result && r.result.result && r.result.result.value) break; if (i === 10) await cdp('Page.reload', {}); await wait(500); } // a slow CDN script can hold the games back
 // the fake room has no server clock: tick the engine so Đéo! windows close and turns move on
 await cdp('Runtime.evaluate', { expression: `setInterval(() => { if ((window.Games || window.Engine).tick(${F}.S, Date.now())) ${F}.broadcast(); }, 200); localStorage.setItem('phao-sound', 'false'); document.getElementById('toasts').innerHTML = ''` });
-await cdp('Page.startScreencast', { format: 'jpeg', quality: 88, maxWidth: W * (PHONE_REC ? 2 : 1), maxHeight: H * (PHONE_REC ? 2 : 1), everyNthFrame: 1 });
+if (!FILM_REC) await cdp('Page.startScreencast', { format: 'jpeg', quality: 88, maxWidth: W * (PHONE_REC ? 2 : 1), maxHeight: H * (PHONE_REC ? 2 : 1), everyNthFrame: 1 });
 for (const [ms, what, expr] of STEPS) {
   if (what === 'until') { // poll until the expression is true (or ms runs out)
     const t0 = Date.now(); let ok = false;
@@ -224,7 +227,7 @@ await cdp('Page.stopScreencast');
 ws.close(); edge.kill();
 
 // frames → constant 30 fps video (each frame held until the next one arrived)
-const dir = join(dirname(OUT), 'rec-frames');
+const dir = join(dirname(OUT), 'rec-frames' + (process.env.REC_PORT || ''));
 rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
 let list = 'ffconcat version 1.0\n';
 frames.forEach((f, i) => {
