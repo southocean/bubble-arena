@@ -561,3 +561,15 @@
 /* round 13: a tag nudged clear of its neighbour (set by layoutTags); 7-8 cards on the big screen's result: smaller cards so the
    two rows and their names stay above the river's tags */
 .tk-tag.grp > .tk-gl { translate: calc(-50% + var(--nx, 0px)) var(--ny, 0px); transition: translate .3s ease; }
+
+/* round 14: the zoomed painting is a strip you swipe (like Pháo Nổ): the neighbours peek out, tilted and dimmed */
+.tk-zstage { position: relative; width: min(86vw, 62vh); aspect-ratio: 2 / 3; touch-action: none; user-select: none; -webkit-user-select: none; }
+.tk-zhand { position: absolute; inset: 0; }
+.tk-zs { position: absolute; inset: 0; transform-origin: 50% 50%; will-change: transform, filter; cursor: grab; }
+.tk-zs:not([data-k="0"]) { cursor: pointer; }
+.tk-zs .tk-card.huge { width: 100%; box-shadow: 0 18px 36px rgba(0, 0, 0, .6); }
+.tk-zoombg { overflow: hidden; }
+.tk-zdots { position: relative; z-index: 200; display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 2px; max-width: 86vw; }
+.tk-zdot { width: 26px; height: 26px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.tk-zdot::after { content: ''; width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 255, 255, .32); transition: width .2s, background .2s; }
+.tk-zdot.on::after { width: 22px; border-radius: 5px; background: var(--gold, #f5c542); box-shadow: 0 0 8px rgba(245, 197, 66, .6); }

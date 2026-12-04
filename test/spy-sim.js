@@ -26,7 +26,9 @@ const next = s => { if (s.sp.stage === 'out') Y.tick(s, s.sp.deadline); };
 ok('1 spy for 4–6, 2 for 7+; Mũ Trắng only at 6+ and gets no word; nobody is told their role');
 
 // describing: one at a time in order; the clock skips a slow speaker; then the vote opens
-{ const s = room(5); seeAll(s); assert.strictEqual(s.sp.stage, 'desc'); const sp = Y.view(s, null).speaker; const other = s.players.find(p => p.name !== sp).name;
+{ const s = room(5); assert.strictEqual(s.sp.deadline, null); seeAll(s); assert.strictEqual(s.sp.deadline, null); speakAll(s); assert.strictEqual(s.sp.stage, 'vote'); assert.strictEqual(s.sp.deadline, null); assert.strictEqual(Y.tick(s, Date.now() + 1e9), false); }
+ok('no clock by default: looking, describing and voting wait for the players');
+{ const s = room(5, { descSec: 20, voteSec: 45 }); seeAll(s); assert.strictEqual(s.sp.stage, 'desc'); const sp = Y.view(s, null).speaker; const other = s.players.find(p => p.name !== sp).name;
   assert(Y.act(s, other, { type: 'done' })); act(s, sp, { type: 'done' }); assert.notStrictEqual(Y.view(s, null).speaker, sp);
   Y.tick(s, s.sp.deadline); assert.strictEqual(s.events.filter(e => e.type === 'spoke').pop().skipped, true);
   speakAll(s); assert.strictEqual(s.sp.stage, 'vote'); }
@@ -55,7 +57,7 @@ ok('the spy survives to 1 vs 1 → Gián điệp win');
   assert(Y.act(s, 'X', { type: 'guess', text: 'x' })); act(s, b, { type: 'guess', text: ' ' + s.sp.pair[0].toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '') + ' ' });
   assert.strictEqual(s.phase, 'over'); assert.strictEqual(s.winner, 'blank'); assert.deepStrictEqual(s.sp.winners, [b]); }
 { const s = room(6, { blank: 1 }); seeAll(s); speakAll(s); const b = role(s, 'blank')[0]; voteOut(s, b); act(s, b, { type: 'guess', text: 'zzz' }); assert.strictEqual(s.sp.stage, 'out'); next(s); assert.strictEqual(s.phase, 'play'); }
-{ const s = room(6, { blank: 1 }); seeAll(s); speakAll(s); const b = role(s, 'blank')[0]; voteOut(s, b); Y.tick(s, s.sp.deadline); assert.strictEqual(s.sp.stage, 'out'); }
+{ const s = room(6, { blank: 1, descSec: 20 }); seeAll(s); speakAll(s); const b = role(s, 'blank')[0]; voteOut(s, b); Y.tick(s, s.sp.deadline); assert.strictEqual(s.sp.stage, 'out'); }
 ok('Mũ Trắng guess: tone marks and case ignored; right wins alone, wrong or late goes on');
 
 // the dead can't vote or speak; kick moves on

@@ -322,6 +322,7 @@ const SHOTS = [
   ['b10-board', 'Bầu Cua — phone', 'Bảng: purses and past rolls', '', 'bcwin', P, '&room=DEMO&cid=c0', [`document.querySelector('[data-act=bc-board]').click()`]],
   ['b11-rules', 'Bầu Cua — phone', 'Rules', '', 'bcbet', P, '&room=DEMO&cid=c0', [`document.querySelector('[data-act=bc-guide]').click()`]],
   ['b12-end', 'Bầu Cua — phone', 'The end', '', 'bcend', P, '&room=DEMO&cid=c0', []],
+  ['b12b-more', 'Bầu Cua — phone', 'The end: Một ván nữa', 'Three want one more: their avatars pile on Ván nữa (green: you are in). When everyone still here taps it, the next game starts by itself.', 'bcend', P, '&room=DEMO&cid=c0&more=Mít,Huy,Nam', []],
   ['b20-tv-bet', 'Bầu Cua — big screen', 'Big screen: betting', '', 'bcbet', T, '&host&code=DEMO', []],
   ['b21-tv-roll', 'Bầu Cua — big screen', 'Big screen: the bowl shakes', '', 'bcroll', T, '&host&code=DEMO', []],
   ['b22-tv-win', 'Bầu Cua — big screen', 'Big screen: the bowl lifts', '', 'bcwin', T, '&host&code=DEMO', []],

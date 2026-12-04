@@ -110,3 +110,5 @@ b.t-r { color: #ff7b6e; } b.t-b { color: #8fb6ff; } b.k { color: #fff; backgroun
 .pk-ph.mm.st-teams { min-height: calc(100dvh - 290px); }
 .pk-ph.mm .pk-btns > .pk-wait-row:only-child { grid-column: 1 / -1; }
 .mm-endart img { max-width: 120px; }
+/* the end card: its buttons keep clear of the card's border */
+.mm-endback { margin: 10px 0 8px; }

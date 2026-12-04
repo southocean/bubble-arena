@@ -85,6 +85,7 @@ export class Room extends DurableObject {
       v.turnIdle = this.idleFor(t, on);
       v.lobbyIn = this.S.phase === 'over' && this.S.overAt && !this.S.startAt && !this.pauses() ? Math.max(0, this.S.overAt + LOBBY_MS - t) : null;
       v.startIn = this.S.startAt ? Math.max(0, this.S.startAt - t) : null;
+      v.more = this.S.phase === 'over' ? (this.S.more || []).concat(v.bots.filter(b => this.S.claims[b])) : [];
       // after a game: the waiting room as it will look, for phones that tapped "Back to waiting room" before the clock ran out
       if (this.S.phase === 'over') { const L = Object.assign({}, this.S, { phase: 'lobby', players: [], winner: null, awards: null }); v.lobbyView = G.view(L, name, t); }
       this.send(ws, { type: 'state', view: v });
@@ -98,6 +99,24 @@ export class Room extends DurableObject {
     const S = this.S;
     if (S.phase !== 'over') return G.start(S);
     if (!S.startAt) S.startAt = now + START_MS;
+    return null;
+  }
+
+  /* Một ván nữa: on the result screen each phone may ask for one more game (a toggle; its avatar piles on the button).
+     Once every online player still on the result screen asks, the next game starts after the usual 3 s countdown,
+     with no host needed. Bots always agree; a phone that went back to the waiting room ('left') is not waited for. */
+  oneMore(name, now, kind) {
+    const S = this.S;
+    if (!name || !S.claims[name]) return 'Pick your name first';
+    if (S.phase !== 'over') return 'The game is still on';
+    S.more = S.more || []; S.left = S.left || [];
+    const i = S.more.indexOf(name);
+    if (kind === 'left') { if (i >= 0) S.more.splice(i, 1); if (S.left.indexOf(name) < 0) S.left.push(name); }
+    else { if (i >= 0) S.more.splice(i, 1); else S.more.push(name); const j = S.left.indexOf(name); if (j >= 0) S.left.splice(j, 1); }
+    const on = this.online(), stay = Object.keys(S.claims).filter(n => !isBot(S, n) && on.includes(n) && S.left.indexOf(n) < 0);
+    const all = S.more.length > 0 && stay.every(n => S.more.indexOf(n) >= 0);
+    if (all && !S.startAt) { S.moreGo = true; return this.startGame(now); }
+    if (!all && S.moreGo && S.startAt) { S.startAt = null; S.moreGo = false; } // someone changed their mind during the countdown
     return null;
   }
 
@@ -125,7 +144,7 @@ export class Room extends DurableObject {
       S.players.forEach(p => { if (p.alive && isBot(S, p.name) && !S.away[p.name]) S.away[p.name] = true; }); // bot seats play by themselves
     }
     if (S.phase === 'over' && !S.overAt) S.overAt = now;
-    if (S.phase !== 'over') { S.overAt = null; S.startAt = null; }
+    if (S.phase !== 'over') { S.overAt = null; S.startAt = null; S.more = []; S.left = []; S.moreGo = false; }
   }
   // The current turn's "a bot takes over in…" clock (only for a plain turn — prompts have their own clocks).
   idleFor(t, on) {
@@ -273,7 +292,8 @@ export class Room extends DurableObject {
         }
         case 'start': err = !name ? 'Pick your name first' : name !== this.hostName() ? 'Only ' + this.hostName() + ' (the host) can start the game' : this.startGame(now); break;
         case 'back': if (S.away) { delete S.away[name]; if (S.wait && S.wait[name]) S.wait[name] = now; } break;
-        case 'again': if (S.phase !== 'over') err = G.again(S); break; // after a game each phone goes back to the waiting room by itself (see lobbyView)
+        case 'again': if (S.phase !== 'over') err = G.again(S); else this.oneMore(name, now, 'left'); break; // after a game each phone goes back to the waiting room by itself (see lobbyView)
+        case 'more': err = this.oneMore(name, now, 'more'); break; // Một ván nữa: everyone who stays on the result screen taps it → the next game starts by itself
         default:
           if (name && S.away && S.away[name]) err = 'A bot is playing for you — tap “I’m back” first';
           else { err = name ? G.act(S, name, msg, now) : 'Pick your name first'; if (!err && S.wait && S.wait[name]) S.wait[name] = now; }

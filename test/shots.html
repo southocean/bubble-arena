@@ -495,6 +495,8 @@
       if (!on.includes(v.host)) v.host = hostName(on);
       v.lobbyIn = S.phase === 'over' ? F.lobbyIn : null;
       v.startIn = S.phase === 'over' && F.startIn != null ? F.startIn : null; if (v.startIn != null) v.lobbyIn = null;
+      if (q.get('more') && !F.moreSet) { F.moreSet = 1; S.more = q.get('more').split(','); } // ?more=Mít,Huy: those already asked for one more
+      v.more = S.phase === 'over' ? (S.more || []) : [];
       if (S.phase === 'over') v.lobbyView = Gm.view(Object.assign({}, S, { phase: 'lobby', players: [], winner: null, awards: null }), name, t); // like the server
       v.tvs = q.has('tv') ? 1 : F.socks.filter(w => w.role === 'tv').length;
       v.turnIdle = F.turnIdle;
@@ -518,6 +520,7 @@
       else if (m.type === 'back') delete F.away[name];
       else if (m.type === 'react') { F.react(name, m.e); return; }
       else if (m.type === 'hold') { F.hold(name, m.idx); return; }
+      else if (m.type === 'more' && name && S.phase === 'over') { S.more = S.more || []; const i = S.more.indexOf(name); if (i >= 0) S.more.splice(i, 1); else S.more.push(name); }
       else if (m.type === 'start' || m.type === 'again' || m.type === 'release') { /* frozen */ }
       else if (name) err = Gm.act(S, name, m, Date.now());
       if (err) this.onmessage && this.onmessage({ data: JSON.stringify({ type: 'error', msg: err }) });

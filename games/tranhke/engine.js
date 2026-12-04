@@ -15,6 +15,7 @@
     const DEFAULTS = { target: 30, tellSec: 90, pickSec: 60, voteSec: 45 };
     const NEXT_MS = 45000;                 // the result: Ready taps itself after this
     const FINAL_MS = 9000;                 // the winning round: a short look at the coins, then the Dragon Gate
+    const REVEAL_LEAD = 900;               // after the last painting is handed in: it lands face down on the big screen before the turning starts
     const REVEAL_MS = 600;                 // per card: the big screen turns them over one by one before votes count
     const rnd = n => Math.floor(Math.random() * n);
     function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -121,7 +122,7 @@
     function reveal(s, now) {
       const t = s.tk;
       t.table = shuffle([].concat.apply([], Object.keys(t.played).map(n => t.played[n])));
-      t.stage = 'vote'; t.revealAt = now; t.deadline = now + t.table.length * REVEAL_MS + opts(s).voteSec * 1000;
+      t.stage = 'vote'; t.revealAt = now + REVEAL_LEAD; t.deadline = t.revealAt + t.table.length * REVEAL_MS + opts(s).voteSec * 1000; // the last painting lands face down first
       log(s, '🂠 ' + t.table.length + ' tranh lật lên');
       ev(s, { type: 'reveal', n: t.table.length });
     }

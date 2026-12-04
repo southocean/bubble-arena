@@ -10,7 +10,8 @@
 
   function make(E, W) {
     if (!W && typeof require === 'function') W = require('./words.js');
-    const DEFAULTS = { spies: 0, blank: 0, descSec: 20, voteSec: 45 };
+    const DEFAULTS = { spies: 0, blank: 0, descSec: 0, voteSec: 0 }; // 0 = no clock: a talking game, people take their time (the host may set one)
+    const clk = (now, sec) => sec ? now + sec * 1000 : null;
     const SEE_MS = 30000;            // everyone looks at their word (or Đã xem)
     const OUT_MS = 7000;             // the reveal of who was put out
     const MIN_OUT_MS = 2500;         // everyone tapped Vòng sau: still let the card turn over
@@ -49,7 +50,7 @@
       const pair = pickPair(s), nSpy = Math.min(spiesFor(names.length, o), Math.floor((names.length - 1) / 2)), blank = o.blank && names.length >= 6 ? 1 : 0;
       const deal = shuffle(names.slice()), roles = {}, words = {};
       deal.forEach((n, i) => { roles[n] = i < nSpy ? 'spy' : i < nSpy + blank ? 'blank' : 'civ'; words[n] = roles[n] === 'spy' ? pair[1] : roles[n] === 'blank' ? null : pair[0]; });
-      s.sp = { round: 0, stage: 'see', pair: pair.slice(), theme: pair.theme, roles, words, nSpy, blank, seen: [], order: shuffle(names.slice()), first: 0, turn: 0, spoken: [], deadline: Date.now() + SEE_MS,
+      s.sp = { round: 0, stage: 'see', pair: pair.slice(), theme: pair.theme, roles, words, nSpy, blank, seen: [], order: shuffle(names.slice()), first: 0, turn: 0, spoken: [], deadline: null,
         votes: {}, revote: null, out: null, outs: [], guess: null, why: null };
       log(s, '🕵️ Ai Là Gián Điệp · ' + names.length + ' người · ' + nSpy + ' gián điệp' + (blank ? ' · 1 Mũ Trắng' : ''));
       ev(s, { type: 'deal' });
@@ -65,7 +66,7 @@
       const t = s.sp;
       t.round++; t.stage = 'desc'; t.turn = 0; t.spoken = []; t.votes = {}; t.revote = null; t.out = null; t.guess = null;
       if (t.round > 1) t.first++;
-      t.deadline = now + opts(s).descSec * 1000;
+      t.deadline = clk(now, opts(s).descSec);
       ev(s, { type: 'round', round: t.round, speaker: speaker(s) });
     }
     function nextSpeaker(s, now, skipped) {
@@ -73,11 +74,11 @@
       if (who) { t.spoken.push(who); ev(s, { type: 'spoke', who, skipped: !!skipped }); }
       t.turn++;
       if (t.turn >= speakers(s).length) { openVote(s, now, null); return; }
-      t.deadline = now + opts(s).descSec * 1000;
+      t.deadline = clk(now, opts(s).descSec);
       ev(s, { type: 'speaker', who: speaker(s) });
     }
     function openVote(s, now, tied) {
-      const t = s.sp; t.stage = 'vote'; t.votes = {}; t.revote = tied; t.deadline = now + (tied ? Math.min(30, opts(s).voteSec) : opts(s).voteSec) * 1000;
+      const t = s.sp; t.stage = 'vote'; t.votes = {}; t.revote = tied; t.deadline = clk(now, tied && opts(s).voteSec ? Math.min(30, opts(s).voteSec) : opts(s).voteSec);
       ev(s, { type: 'vote', revote: tied ? tied.slice() : null });
     }
     const voters = s => alive(s).map(p => p.name);
@@ -103,7 +104,7 @@
       t.out = { name, role, word: t.words[name], board, round: t.round }; t.outs.push({ name, role, round: t.round });
       log(s, '🚪 ' + name + ' bị loại: ' + ROLE[role]);
       ev(s, { type: 'out', name, role });
-      if (role === 'blank') { t.stage = 'guess'; t.deadline = now + GUESS_MS; t.guess = { who: name, text: null, ok: null }; }
+      if (role === 'blank') { t.stage = 'guess'; t.deadline = opts(s).descSec ? now + GUESS_MS : null; t.guess = { who: name, text: null, ok: null }; }
     }
     function winnerOf(s) {
       const t = s.sp, al = alive(s), n = r => al.filter(p => t.roles[p.name] === r).length;

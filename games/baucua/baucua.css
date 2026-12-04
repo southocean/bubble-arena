@@ -176,3 +176,11 @@
 .pk-ph.bc.over .bc-endfig { height: 104px; } .pk-ph.bc.over .bc-endtt { height: 104px; } .pk-ph.bc.over .bc-endsub { font-size: .9em; }
 .pk-ph.bc.over { min-height: 0; }
 .pk-ph.bc.over .bc-end { padding-bottom: 6px; }
+
+/* QA 12/04: room to breathe: the fixed bottom bar keeps its side gutters, the coins sit clear of the mat, the end card's button clear of its edge */
+body.pk-on .pk-ph.bc .pk-act { margin: 0; padding: 18px 16px calc(12px + env(safe-area-inset-bottom)); }
+body.pk-on.myturn .pk-ph.bc .pk-act { padding-left: 22px; padding-right: 22px; padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+.pk-ph.bc .pk-act .btn > span { white-space: nowrap; }
+.bc-tray { margin-top: 12px; }
+.bc-endback { margin-top: 10px; }
+.pk-ph.bc.over .bc-end { padding: 8px 14px 22px; }

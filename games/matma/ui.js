@@ -70,7 +70,7 @@
       const host = v.host === v.me, ok = v.teams.r.length >= 2 && v.teams.b.length >= 2;
       return '<div class="pk-turn">' + bar('Hết giờ: tự bắt đầu') + '<div class="pk-btns cols2"><button class="btn ghost" data-act="mm-swap">⇄ Sang đội ' + TN[v.myTeam === 'r' ? 'b' : 'r'] + '</button>' +
         (v.iAmBoss ? '<button class="btn ghost" disabled>👑 Bạn là Trùm</button>' : '<button class="btn ghost" data-act="mm-boss">👑 Làm Trùm</button>') + '</div>' +
-        (host ? '<div class="pk-btns cols2"><button class="btn ghost" data-act="mm-shuffle">🔀 Chia lại</button><button class="btn timed" data-act="mm-go"' + (ok ? '' : ' disabled') + '>' + (ok ? '▶ Bắt đầu' : 'Mỗi đội ≥ 2 người') + (ok && v.ms != null ? A.ring(end, v.msTotal) : '') + '</button></div>' : '<div class="pk-btns"><div class="pk-wait-row">Chờ ' + esc(v.host) + ' bắt đầu</div></div>') + '</div>';
+        (host ? '<div class="pk-btns cols2"><button class="btn ghost" data-act="mm-shuffle">🔀 Chia lại</button><button class="btn timed" data-act="mm-go"' + (ok ? '' : ' disabled') + '>' + (ok ? '▶ Bắt đầu' : 'Mỗi đội ≥ 2 người') + '</button></div>' : '<div class="pk-btns"><div class="pk-wait-row">Chờ ' + esc(v.host) + ' bắt đầu</div></div>') + '</div>';
     }
     const t = v.turn, mineTurn = v.myTeam === t;
     if (v.stage === 'clue') {

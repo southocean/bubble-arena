@@ -257,8 +257,10 @@
   function phoneModal(v) {
     if (tk.zoom) {
       const list = zoomList(v), i = Math.max(0, list.indexOf(tk.zoom));
-      return '<div class="modal-bg tk-zoombg" data-act="tk-unzoom"><div class="tk-zoomed">' + card(tk.zoom, { cls: 'huge' }) +
-        (list.length > 1 ? '<div class="tk-znav"><button class="btn ghost" data-act="tk-zprev">‹</button><span>' + (i + 1) + '/' + list.length + '</span><button class="btn ghost" data-act="tk-znext">›</button></div>' : '') +
+      const ks = [-2, -1, 0, 1, 2].filter(k => list[i + k]); // a strip of the paintings: swipe slides them all (like Pháo Nổ's zoomed card)
+      return '<div class="modal-bg tk-zoombg" data-act="tk-unzoom"><div class="tk-zoomed"><div class="tk-zstage" data-act="tk-znop"><div class="tk-zhand">' +
+        ks.map(k => '<div class="tk-zs" data-k="' + k + '" style="' + zPose(k + (tk.zp || 0)) + '">' + card(list[i + k], { cls: 'huge' }) + '</div>').join('') + '</div></div>' +
+        (list.length > 1 ? '<div class="tk-zdots">' + list.map((c, j) => '<button class="tk-zdot' + (j === i ? ' on' : '') + '" data-act="tk-zdot" data-i="' + j + '" aria-label="Tranh ' + (j + 1) + '"></button>').join('') + '</div>' : '') +
         zoomAct(v) + (v.ms != null ? K().tbar((v.receivedAt || Date.now()) + v.ms, v.total, ZCLOCK[v.stage] || '') : '') + '<button class="tk-x" data-act="tk-unzoom" aria-label="Đóng">✕</button></div></div>';
     }
     if (tk.board) return '<div class="modal-bg" data-act="tk-board"><div class="modal tk-modal"><div class="tk-mscroll"><h3>🐟 Đường lên Long Môn</h3>' + board(v, false) +
@@ -370,7 +372,7 @@
       return P;
     }
     P.bob = Math.sin(now / 650 + F.ph) * .18; P.pitch = Math.sin(now / 1300 + F.ph) * 4;
-    if (F.ready) { // a jump straight up, turning round at the top
+    if (F.ready || (F.readyEnd && now < F.readyEnd)) { // a jump straight up, turning round at the top (a jump under way finishes)
       const T = 2600, t = now + F.ph * 300, n = Math.floor(t / T), c = (t % T) / 950;
       P.face = (F.face0 || 1) * (n % 2 ? -1 : 1);
       if (c < 1) {
@@ -435,7 +437,9 @@
         // bridge) may be one leap; a long one may open with a leap over its first point or two, then slips under for the rest
         F.mode = pts <= 2 ? (!bridged && h % 2 ? 'jump' : 'dive') : h % 3 === 0 ? 'leapdive' : 'dive'; F.hops = 1; F.uj = pts > 2 ? Math.max(.12, Math.min(.3, 1.5 / pts)) : 0;
       }
-      const rd = v.stage === 'result' && p.ready; if (rd && !F.ready) F.face0 = F.face >= 0 ? 1 : -1; F.ready = rd;
+      const rd = v.stage === 'result' && p.ready; if (rd && !F.ready) { F.face0 = F.face >= 0 ? 1 : -1; F.readyEnd = 0; }
+      if (!rd && F.ready) { const c = ((now + F.ph * 300) % 2600) / 950; F.readyEnd = c < 1 ? now + (1 - c) * 950 + 20 : 0; } // a new round: a fish mid-jump lands first
+      F.ready = rd;
     });
     if (fresh) tk.intro[v.game] = 1;
     startFish(); tk.tagsDirty = true;
@@ -792,6 +796,10 @@
       const down = v.players.reduce((a, p) => a + (p.teller ? 1 : Math.min(p.picked, v.perPlayer)), 0);
       const n = 1 + (v.players.length - 1) * v.perPlayer;
       mid = clueBox(v, true) + grid(Array.from({ length: n }, (_, i) => i < down ? '<span class="tk-slot">' + back('d' + i, 'animation:tkDeal .45s ' + (-born('d' + v.round + ':' + i)) + 'ms cubic-bezier(.2,1.4,.5,1) both') + '</span>' : '<span class="tk-slot empty"><span class="tk-card"></span></span>').join(''), n, true) + waiters(v, 'picked') + clock('Hết giờ: máy góp hộ người chậm');
+    } else if (st === 'vote' && (v.receivedAt || Date.now()) - (v.revealMs || 0) > Date.now()) { // the lead before the turning: every painting face down, the last one landing
+      const n = v.table.length, wait = (v.receivedAt || Date.now()) - (v.revealMs || 0) - Date.now();
+      if (!tk['lead' + v.round]) { tk['lead' + v.round] = 1; setTimeout(() => { tk.tvRender && tk.tvRender(); tk.render && tk.render(); }, wait + 30); }
+      mid = clueBox(v, true) + grid(Array.from({ length: n }, (_, i) => '<span class="tk-slot">' + back('d' + i, 'animation:tkDeal .45s ' + (-born('d' + v.round + ':' + i)) + 'ms cubic-bezier(.2,1.4,.5,1) both') + '</span>').join(''), n, true) + waiters(Object.assign({}, v, { players: v.players.map(p => Object.assign({}, p, { picked: v.perPlayer })) }), 'picked') + clock('Hết giờ: máy bầu hộ người chậm');
     } else if (st === 'vote') mid = clueBox(v, true) + tableGrid(Object.assign({}, v, { mine: [], isTeller: true }), true) + waiters(v, 'voted') + clock('Hết giờ: máy bầu hộ người chậm');
     else if (st === 'result') mid = clueBox(v, true) + resultHTML(v, null, true) + (v.nextMs != null ? A.tbar((v.receivedAt || Date.now()) + v.nextMs, v.total || 45000, v.final ? gateLine(v) : 'Vòng sau tự bắt đầu sau') : '');
     return '<main class="tk-tv st-' + st + '">' + bg() + river(v) + '<div class="tk-mid">' + mid + '</div></main>';
@@ -826,8 +834,9 @@
       else if (e.type === 'skip') { if (!quiet || e.who === me) A.sfx('skip', 0.6); if (tvMode || e.who !== me) A.toast('⏰ ' + esc(e.who) + ' hết giờ: lượt kể chuyển sang người sau'); }
       else if (e.type === 'reshuffle') { if (!quiet) A.sfx('shuffle', 0.6); }
       else if (e.type === 'reveal') { // the gong, then each card turns over
-        if (!quiet) { A.sfx('shuffle', 0.6); setTimeout(() => A.sfx('gong', 0.5), 350); }
-        if (!quiet) for (let i = 0; i < e.n; i++) setTimeout(() => A.sfx('flip', 0.55), 500 + i * (v.revealEach || 600));
+        const lead = Math.max(0, -(v.revealMs || 0)); // the last painting lands first
+        if (!quiet) { setTimeout(() => A.sfx('shuffle', 0.6), lead); setTimeout(() => A.sfx('gong', 0.5), lead + 350); }
+        if (!quiet) for (let i = 0; i < e.n; i++) setTimeout(() => A.sfx('flip', 0.55), lead + 500 + i * (v.revealEach || 600));
         if (!tvMode && ctx && ctx.buzz) ctx.buzz([40]);
       } else if (e.type === 'voted') { if (tvMode || e.who === me) A.sfx('chip', 0.5); else if (!quiet) A.sfx('tick', 0.6); }
       else if (e.type === 'score') {
@@ -865,7 +874,8 @@
     if (a === 'tk-ready') { ctx.send({ type: 'ready' }); return; }
     if (a === 'tk-zoom') { tk.zoom = el.dataset.c; K().sfx('flip', 0.4); ctx.render(); return; }
     if (a === 'tk-unzoom') { tk.zoom = null; ctx.render(); return; }
-    if (a === 'tk-zprev' || a === 'tk-znext') { const l = zoomList(v), i = l.indexOf(tk.zoom); tk.zoom = l[(i + (a === 'tk-znext' ? 1 : -1) + l.length) % l.length]; ctx.render(); return; }
+    if (a === 'tk-zdot') { const L = zLimits(), d = +el.dataset.i - L.i; if (Math.abs(d) === 1) zStep(d); else if (d && L.l[+el.dataset.i]) { tk.zoom = L.l[+el.dataset.i]; tk.zp = 0; K().sfx('flip', 0.35); ctx.render(); } return; }
+    if (a === 'tk-znop') return;
     if (!v) return;
     if (a === 'tk-pick' || a === 'tk-look') { // tap to choose; tap the chosen one again to see it big
       const c = el.dataset.c;
@@ -882,13 +892,55 @@
     if (a === 'tk-vote') { const c = el.dataset.c; if (tk.voteSel === c) { tk.zoom = c; ctx.render(); return; } tk.voteSel = c; K().sfx('flip', 0.5); ctx.render(); return; }
     if (a === 'tk-cast' && tk.voteSel) { if (ownVote(tk.voteSel)) return; const c = tk.voteSel; tk.voteSel = null; K().sfx('chip', 0.7); ctx.send({ type: 'vote', card: c }); }
   }
-  // swipe between paintings in the big view
-  let sx = null;
-  document.addEventListener('touchstart', e => { sx = e.target.closest && e.target.closest('.tk-zoomed') ? e.touches[0].clientX : null; }, { passive: true });
-  document.addEventListener('touchend', e => {
-    if (sx == null || !tk.zoom || !tk.render) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) < 50) return;
-    const v = tk.lastV, l = v ? zoomList(v) : []; if (l.length < 2) return; const i = l.indexOf(tk.zoom); tk.zoom = l[(i + (dx < 0 ? 1 : -1) + l.length) % l.length]; tk.render();
+  /* swipe between paintings in the big view: a strip of the real paintings. tk.zp is how far it has slid (-1 = the next
+     painting is in the middle). Every painting's pose comes from its distance to the middle, so a drag slides them all at
+     once; letting go glides on (with the finger's speed) and only then does the zoomed painting change. Down puts it away. */
+  function zPose(o) {
+    const a = Math.abs(o), sg = o < 0 ? -1 : 1, m = Math.min(a, 1), x = Math.max(0, a - 1);
+    const tx = sg * (m * 70 + x * 50), ty = 10 * Math.pow(m, 1.5) + x * 3, rot = sg * (m * 9 + x * 6), sc = 1 - 0.16 * m;
+    return 'transform:translate(' + tx.toFixed(2) + '%,' + ty.toFixed(2) + '%) rotate(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(3) + ');' +
+      'filter:brightness(' + (1 - 0.5 * m).toFixed(3) + ');opacity:' + (a > 1 ? Math.max(0, 2 - a) : 1).toFixed(3) + ';z-index:' + Math.round(100 - a * 20);
+  }
+  function zLayout(p) { tk.zp = p; document.querySelectorAll('.tk-zs').forEach(el => { el.style.cssText = zPose(+el.dataset.k + p); }); }
+  function zLimits() { const l = tk.lastV ? zoomList(tk.lastV) : [], i = l.indexOf(tk.zoom); return { l, i, min: i < l.length - 1 ? -1 : 0, max: i > 0 ? 1 : 0 }; }
+  let zAnim = null, zDrag = null;
+  function zGlide(to, ms, done) {
+    if (zAnim) cancelAnimationFrame(zAnim.raf);
+    const from = tk.zp || 0, t0 = performance.now(), A = zAnim = { raf: 0 };
+    const f = t => { if (zAnim !== A) return; const k = Math.min(1, (t - t0) / ms); zLayout(from + (to - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) A.raf = requestAnimationFrame(f); else { zAnim = null; done && done(); } };
+    A.raf = requestAnimationFrame(f);
+  }
+  function zSettle(target) {
+    const L = zLimits(); target = Math.max(L.min, Math.min(L.max, target));
+    zGlide(target, Math.max(160, Math.min(340, Math.abs(target - (tk.zp || 0)) * 340)), () => {
+      if (target && tk.zoom) { const n = L.l[L.i - target]; if (n) { tk.zoom = n; K().sfx('flip', 0.35); } }
+      tk.zp = 0; tk.render && tk.render();
+    });
+  }
+  function zStep(d) { const L = zLimits(); if (L.l[L.i + d]) zSettle(-d); else zGlide(-d * .12, 120, () => zGlide(0, 200)); }
+  tk.zBusy = () => !!(zAnim || (zDrag && zDrag.axis)); // a re-render must not rebuild the strip under a moving finger
+  document.addEventListener('pointerdown', e => {
+    const st = e.target.closest && e.target.closest('.tk-zstage'); if (!st || !tk.zoom) return;
+    if (zAnim) { cancelAnimationFrame(zAnim.raf); zAnim = null; }
+    const slot = e.target.closest('.tk-zs');
+    zDrag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0, p0: tk.zp || 0, axis: null, step: st.offsetWidth * .7, slot: slot ? +slot.dataset.k : null, v: 0, lx: e.clientX, lt: performance.now() };
   });
+  document.addEventListener('pointermove', e => {
+    const d = zDrag; if (!d || e.pointerId !== d.id) return;
+    d.dx = e.clientX - d.x0; d.dy = e.clientY - d.y0;
+    if (!d.axis && Math.hypot(d.dx, d.dy) > 8) d.axis = d.dy > Math.abs(d.dx) ? 'y' : 'x';
+    const t = performance.now(); if (t > d.lt) { d.v = .7 * d.v + .3 * (e.clientX - d.lx) / (t - d.lt); d.lx = e.clientX; d.lt = t; }
+    if (d.axis === 'x') { const L = zLimits(); let p = d.p0 + d.dx / d.step; if (p > L.max) p = L.max + (p - L.max) * .25; else if (p < L.min) p = L.min + (p - L.min) * .25; zLayout(p); }
+    else if (d.axis === 'y') { const c = document.querySelector('.tk-zs[data-k="0"]'); if (c) c.style.transform = 'translateY(' + Math.max(0, d.dy) + 'px) scale(' + Math.max(.6, 1 - Math.max(0, d.dy) / 900) + ')'; }
+  });
+  function zDrop(e) {
+    const d = zDrag; if (!d || e.pointerId !== d.id) return; zDrag = null;
+    if (d.axis === 'y') { if (d.dy > 70) { tk.zoom = null; tk.zp = 0; tk.render && tk.render(); return; } zLayout(tk.zp || 0); return; }
+    if (d.axis === 'x') { zSettle(Math.round(Math.max(-1, Math.min(1, (tk.zp || 0) + d.v * 180 / d.step)))); return; }
+    if (d.slot) zSettle(-Math.sign(d.slot)); // a tap on a neighbour: slide to it
+  }
+  document.addEventListener('pointerup', zDrop);
+  document.addEventListener('pointercancel', zDrop);
   // the clue box keeps what you type (re-renders rebuild the input)
   document.addEventListener('input', e => { if (e.target && e.target.id === 'tk-clue') tk.clue = e.target.value; });
 

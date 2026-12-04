@@ -102,6 +102,11 @@ const MS_AUTO = `(() => { window.__errs = []; window.addEventListener('error', e
     if (t.stage === 'day' && pinDay !== t.day) { pinDay = t.day; const al = S.players.filter(p => p.alive && p.name !== t.narrator).map(p => p.name); // the bots pin suspicions
       al.forEach((a, i) => { if (i % 2 === 0 || Math.random() < .3) { const b = al[(i + 1 + Math.floor(Math.random() * (al.length - 1))) % al.length]; if (b !== a && a !== 'Nam') setTimeout(() => F.act(a, { type: 'pin', target: b, x: 15 + Math.random() * 70, y: 15 + Math.random() * 70 }), 400 + i * 500); } }); waitTo = Date.now() + 4500; return; }
     if (!m) return;
+    if (n === 'Nam' && m.type === 'vote' && m.target !== '-' && document.querySelector('[data-act=ms-vsel]')) { // a player's phone: tap someone, change his mind, then 🔒 Chốt
+      const other = S.players.find(p => p.alive && p.name !== 'Nam' && p.name !== m.target && document.querySelector('[data-act=ms-vsel][data-v="' + p.name + '"]'));
+      busy = true; if (other) tapq('[data-act=ms-vsel][data-v="' + other.name + '"]');
+      setTimeout(() => tapq('[data-act=ms-vsel][data-v="' + m.target + '"]'), other ? 1600 : 0);
+      setTimeout(() => { if (!tapq('[data-act=ms-vote]')) F.act(n, m); busy = false; }, other ? 3400 : 1800); return; }
     if (n !== t.narrator) { F.act(n, m); return; }
     if (m.type === 'next') waitTo = Date.now() + ({ dawn: 1200, verdict: 4500, day: 1500, deal: 1500, vote: 1500 }[t.stage] || 1800);
     if (n !== me) { F.act(n, m); return; }
@@ -129,7 +134,10 @@ const MSO_AUTO = `(() => { window.__errs = []; window.addEventListener('error', 
     if (m.type === 'ready') { tap('[data-act=ms-ready]'); return; }
     if (m.type === 'vready') { tap('[data-act=ms-vready]'); return; }
     if (m.type === 'sleep') { tap('[data-act=ms-sleep]'); return; }
-    if (m.type === 'vote') { if (!tap('.ms-v[data-act=ms-vote][data-v="' + m.target + '"]')) F.act('Nam', m); return; }
+    if (m.type === 'vote') { // the real phone flow: tap someone, change his mind, tap the one he wants, then 🔒 Chốt
+      const sel = n => tap('[data-act=ms-vsel][data-v="' + n + '"]'), other = S.players.find(p => p.alive && p.name !== 'Nam' && p.name !== m.target);
+      if (m.target === '-' || !sel(other ? other.name : m.target)) { F.act('Nam', m); return; }
+      nam = Date.now() + 6000; setTimeout(() => sel(m.target), 1600); setTimeout(() => { if (!tap('[data-act=ms-vote]')) F.act('Nam', m); }, 3400); return; }
     if (m.type === 'night' && m.key === 'bite') { // the pack agrees: Cắn lights up and stays lit a few seconds, then a real tap
       if (!agreeAt) agreeAt = Date.now(); if (Date.now() - agreeAt < 3500) { nam = 0; return; } tap('[data-act=ms-bite]'); return; }
     if (m.type === 'night' && m.key === 'wolf') { // the first night Nam picks someone else first: the pack disagrees, then he follows Mít

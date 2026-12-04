@@ -117,13 +117,13 @@
       const staked = Object.keys(v.myBets).reduce((a, k) => a + v.myBets[k], 0);
       const late = v.players.filter(p => !p.done).map(p => p.name).filter(n => n !== v.me);
       if (v.myDone) return '<div class="pk-turn">' + bar('Hết giờ: mở bát') + row('<button class="btn ghost" data-act="bc-undone">' + (late.length ? 'Chờ ' + (late.length <= 2 ? late.map(esc).join(', ') : late.length + ' người') : 'Mở bát…') + '<small>chạm để đặt thêm</small></button>') + '</div>';
-      return '<div class="pk-turn">' + bar('Hết giờ: mở bát') + row('<button class="btn timed" data-act="bc-done">' + (staked ? '✓ Xong · ' + staked + ' xu' : 'Ván này không đặt') + (v.ms != null ? A.ring(end, v.total) : '') + '</button>') + '</div>';
+      return '<div class="pk-turn">' + bar('Hết giờ: mở bát') + row('<button class="btn timed" data-act="bc-done">' + (staked ? '✓ Xong · ' + staked + ' xu' : 'Bỏ qua') + '</button>') + '</div>';
     }
     if (v.stage === 'roll') return '<div class="pk-turn"><div class="tbar"></div>' + row('<div class="pk-wait-row">🥣 Đang lắc bát…</div>') + '</div>';
     if (v.stage === 'show') {
       const done = v.ready.indexOf(v.me) >= 0, late = v.players.filter(p => v.ready.indexOf(p.name) < 0).map(p => esc(p.name));
       return '<div class="pk-turn">' + bar(v.final ? 'Hết giờ: xem ai thắng lớn' : 'Hết giờ: ván sau tự bắt đầu') + row('<button class="btn timed' + (done ? ' ghost' : '') + '" data-act="bc-next"' + (done ? ' disabled' : '') + '>' +
-        (done ? 'Chờ ' + (late.length <= 2 ? late.join(', ') : late.length + ' người') : v.final ? '🏮 Xem kết quả' : '🎲 Ván sau') + A.ring(end, v.total) + '</button>') + '</div>';
+        '<span>' + (done ? 'Chờ ' + (late.length <= 2 ? late.join(', ') : late.length + ' người') : v.final ? '🏮 Xem kết quả' : '🎲 Ván sau') + '</span>' + '</button>') + '</div>';
     }
     return '';
   }

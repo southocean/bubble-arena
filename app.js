@@ -77,6 +77,38 @@
   const EMO_RE = new RegExp(Object.keys(EMO).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
   const sym = n => '<img class="sym" src="art/emoji/' + n + '.webp?v=5" alt="" draggable="false">';
   // Only text between tags is touched, never attributes.
+  /* morph(el, html): put new HTML on screen by changing only what changed. Every state update re-renders the whole
+     screen; with innerHTML every element was rebuilt and every running CSS animation restarted (Unô's arrow on any
+     discard, Tranh Kể's fish on a new round, the vote lock when someone else voted). Here an element that is the same
+     tag at the same place keeps living: its animation runs on, and only differing attributes and text are written.
+     An animation therefore replays only on its own trigger: a class or attribute it depends on changes, or the element
+     is new. To force a fresh element, give it a different data-key (or id). data-keep="x": left untouched entirely.
+     data-own: its children are drawn by script (a QR code), so they are not cleared when the HTML leaves it empty. */
+  function morph(el, html) {
+    const t = document.createElement('div'); t.innerHTML = html; morphKids(el, t);
+  }
+  const mKey = n => n.nodeType === 1 ? (n.id || n.getAttribute('data-key') || '') : '';
+  function morphKids(o, n) {
+    const nk = Array.from(n.childNodes);
+    for (let i = 0; i < nk.length; i++) {
+      const a = o.childNodes[i], b = nk[i];
+      if (!a) o.appendChild(b);
+      else if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName || mKey(a) !== mKey(b)) o.replaceChild(b, a);
+      else morphNode(a, b);
+    }
+    while (o.childNodes.length > nk.length) o.removeChild(o.lastChild);
+  }
+  function morphNode(a, b) {
+    if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+    if (a.hasAttribute('data-keep') && a.getAttribute('data-keep') === b.getAttribute('data-keep')) return;
+    for (const at of Array.from(a.attributes)) if (!b.hasAttribute(at.name)) a.removeAttribute(at.name);
+    for (const at of Array.from(b.attributes)) if (a.getAttribute(at.name) !== at.value) a.setAttribute(at.name, at.value);
+    if (!(b.hasAttribute('data-own') && !b.childNodes.length)) morphKids(a, b);
+    if (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT') {
+      if (document.activeElement !== a && a.value !== b.value) a.value = b.value;
+      if (a.checked !== b.checked) a.checked = b.checked;
+    }
+  }
   const paint = html => html.split(/(<[^>]*>)/).map(part => part.charAt(0) === '<' ? part : part.replace(EMO_RE, m => sym(EMO[m]))).join('');
 
   /* Emoji reactions: tap the button (bottom right) and the face floats up on every screen. Sent as keys, drawn from art/emoji. */
@@ -585,10 +617,25 @@
     } catch (e) { /* some browsers only allow notifications from a service worker */ }
   }
   // After a game: tapping takes this phone back to the waiting room; everyone else follows when the clock runs out.
+  // The react button floats in a corner; on a result screen it must never sit on Về phòng / Ván nữa: if it would, it rises above them.
+  function placeFab() {
+    const f = document.querySelector('.react-fab'), r = document.querySelector('.again-row'); if (!f) return;
+    f.style.bottom = ''; if (!r) return;
+    const a = f.getBoundingClientRect(), b = r.getBoundingClientRect();
+    if (a.right > b.left && a.left < b.right && a.bottom > b.top - 10 && a.top < b.bottom + 10) f.style.bottom = Math.round(innerHeight - b.top + 12) + 'px';
+  }
+  let fabRaf = 0; addEventListener('scroll', () => { if (!fabRaf) fabRaf = requestAnimationFrame(() => { fabRaf = 0; placeFab(); }); }, true);
+  addEventListener('resize', () => placeFab());
+  new MutationObserver(() => { if (!fabRaf) fabRaf = requestAnimationFrame(() => { fabRaf = 0; placeFab(); }); }).observe(document.documentElement, { childList: true, subtree: true }); // games that redraw themselves (Ma Sói)
+  // …or taps Một ván nữa: the avatars of everyone who wants one more pile up on it; when all do, the next game starts by itself.
   function backBtn(v, rcv, big, label) {
-    const vi = !!label; // the Vietnamese games pass their own label
+    const vi = !!label && /Về|phòng/.test(label); // the Vietnamese games pass their own label
     if (v.startIn != null) return '<button class="btn ' + (big ? 'big ' : '') + 'timed ghost starting" disabled>' + icon('play') + ' ' + (vi ? 'Ván mới bắt đầu' : 'New game starting') + ' ' + ring(rcv + v.startIn, 3000) + '</button>';
-    return '<button class="btn ' + (big ? 'big ' : '') + 'timed" data-act="again">' + icon('again') + ' ' + (label || 'Back to waiting room') + (v.lobbyIn != null ? ring(rcv + v.lobbyIn, 30000) : '') + '</button>';
+    const more = v.more || [], mine = more.indexOf(v.me) >= 0;
+    const pile = more.length ? '<span class="more-pile">' + more.slice(0, 6).map(p => av(p, 'sm')).join('') + (more.length > 6 ? '<em>+' + (more.length - 6) + '</em>' : '') + '</span>' : '';
+    return '<div class="again-row">' +
+      '<button class="btn ' + (big ? 'big ' : '') + 'ghost' + (v.lobbyIn != null ? ' timed' : '') + '" data-act="again"><span class="more-l">' + icon('again') + ' ' + (vi ? 'Về phòng' : 'Lobby') + '</span>' + (v.lobbyIn != null ? ring(rcv + v.lobbyIn, 30000) : '') + '</button>' +
+      '<button class="btn ' + (big ? 'big ' : '') + 'more-btn' + (mine ? ' on' : '') + '" data-act="more">' + pile + '<span class="more-l">' + (mine ? '✓ ' : icon('play') + ' ') + (vi ? 'Ván nữa' : 'One more') + '</span></button></div>';
   }
   // the 3 s countdown to a new game, over whatever screen this device shows
   const startCountdown = (v, rcv) => v && v.startIn != null ? '<div class="start-cd"><span>' + (v.gameId === 'tala' || v.gameId === 'sam' || v.gameId === 'tienlen' || v.gameId === 'tranhke' || v.gameId === 'baucua' || v.gameId === 'spy' || v.gameId === 'matma' ? 'Ván mới' : 'New game') + '</span><b class="secs" data-end="' + (rcv + v.startIn) + '">' + Math.max(1, Math.ceil(v.startIn / 1000)) + 's</b></div>' : '';
@@ -784,9 +831,7 @@
         '<button class="btn ghost" data-admin="newroom">New code</button>' +
         (!(v.online || []).length ? '<button class="btn" data-admin="leave">' + icon('leave') + ' Leave room</button>' : '') + '</div></div>';
       if (guideOpen) h += '<div class="tv-guide" data-admin="guide"><div class="tv-guide-in"><h2>Card guide</h2>' + guideHTML(C.inGame(v.packs)) + ghostRulesHTML() + '<p class="hint">Click anywhere to close</p></div></div>';
-      const kept = {}; $app.querySelectorAll('[data-keep]').forEach(e => { kept[e.dataset.keep] = e; }); // the Ma Sói sky lives across renders: no re-decoded pictures, no blink
-      $app.innerHTML = paint(h + startCountdown(v, v.receivedAt));
-      $app.querySelectorAll('[data-keep]').forEach(e => { const o = kept[e.dataset.keep]; if (o) e.replaceWith(o); });
+      morph($app, paint(h + startCountdown(v, v.receivedAt))); // only what changed is touched: running animations run on (the Ma Sói sky is data-keep)
       renderStatus();
 
       const q = document.getElementById('qr');
@@ -1279,7 +1324,8 @@
       else if (a === 'ghost-claimed') toast('🧨 Gài Pháo was claimed by <b>' + esc(el.dataset.by) + '</b>, the first ghost');
       else if (a === 'start') send({ type: 'start' });
       else if (a === 'back') send({ type: 'back' });
-      else if (a === 'again') { if (view && view.phase === 'over' && view.lobbyView) { leftGame = (view.gameId || '') + view.game; sfx('blip', 0.4); render(); } else send({ type: 'again' }); }
+      else if (a === 'again') { if (view && view.phase === 'over' && view.lobbyView) { leftGame = (view.gameId || '') + view.game; sfx('blip', 0.4); send({ type: 'again' }); render(); } else send({ type: 'again' }); }
+      else if (a === 'more') { sfx('blip', 0.5); send({ type: 'more' }); }
       else if (a === 'guide') { guide = !guide; render(); }
       else if (a === 'sel') {
         const id = +el.dataset.id;
@@ -1564,13 +1610,13 @@
       h += (view.phase === 'lobby' ? startCountdown(view, receivedAt) : '') + '</div>'; // on the result screen the back button counts down instead
       h = paint(h);
       const inp = document.getElementById('newname'), typed = inp ? inp.value : null, focused = inp && document.activeElement === inp;
-      $app.innerHTML = h;
+      morph($app, h); placeFab(); // only what changed is touched: running animations run on
       const inp2 = document.getElementById('newname');
       if (inp2 && typed != null) { inp2.value = typed; if (focused) { inp2.focus(); try { inp2.setSelectionRange(typed.length, typed.length); } catch (e) { /* ignore */ } } }
       if (inp2) { inp2.oninput = () => { const g = document.getElementById('sugg'); if (g) g.innerHTML = suggHTML(inp2.value); }; }
-      $modal.innerHTML = paint((view.phase === 'play' && me && (view.away || []).indexOf(me) >= 0)
+      morph($modal, paint((view.phase === 'play' && me && (view.away || []).indexOf(me) >= 0)
         ? '<div class="away-ov" data-act="back"><div class="away-in"><div class="away-bot">' + icon('bot') + '</div><h2>You’re away</h2><p>A bot is playing for you.</p><button class="btn big away-back" data-act="back">' + icon('play') + ' I’m back</button></div></div>'
-        : (ui && ui.kind === 'room') || !modOf(view) || view.phase === 'lobby' ? modalHTML() : modOf(view).phoneModal(view, pkCtx()));
+        : (ui && ui.kind === 'room') || !modOf(view) || view.phase === 'lobby' ? modalHTML() : modOf(view).phoneModal(view, pkCtx())));
       const q = document.getElementById('pqr');
       if (q && window.QRCode) new QRCode(q, { text: baseUrl() + '?room=' + code, width: 120, height: 120, colorDark: '#2b0a0f', colorLight: '#fff8e7' });
       document.body.classList.toggle('myturn', view.phase === 'play' && view.turn === me && !!me);

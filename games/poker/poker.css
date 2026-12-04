@@ -338,8 +338,9 @@ body.pk-on .pk-feed { margin-right: 54px; }
 
 /* Pháo Nổ standard: the action block is pinned to the bottom, the clock bar always right above the bottom button row,
    buttons 64px; nothing in it moves between states (my turn, someone else's turn, the raise sheet grows upward) */
-body.pk-on .pk-act { position: fixed; left: 0; right: 0; bottom: 0; z-index: 12; margin: 0; padding: 18px 12px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 16%); }
+body.pk-on .pk-act { position: fixed; left: 0; right: 0; bottom: 0; z-index: 12; margin: 0; padding: 18px 16px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 16%); }
 body.pk-on .pk-act > * { max-width: 536px; margin: 0 auto; }
+body.pk-on.myturn .pk-act { padding-left: 22px; padding-right: 22px; padding-bottom: calc(18px + env(safe-area-inset-bottom)); } /* the yellow your-turn frame (5px) must not crowd the buttons */
 body.pk-on .phone { padding-bottom: calc(var(--pk-act-h, 140px) + 24px); }
 .pk-act .tbar { margin: 0 0 8px; min-height: 18px; }
 .pk-act .pk-btns .btn, .pk-act .pr-go .btn { min-height: 64px; font-size: 1.2em; border-radius: 16px; }

@@ -85,15 +85,15 @@
     const A = K(), me = v.players.find(p => p.name === v.me);
     if (!me) return '';
     const end = (v.receivedAt || Date.now()) + (v.ms || 0);
-    const bar = label => v.ms != null ? A.tbar(end, v.total, label) : '<div class="tbar"></div>';
+    const bar = label => v.ms != null ? A.tbar(end, v.total, label) : ''; // no clock (the default): no bar at all
     const left = '<button class="btn ghost" data-act="sp-board">🕵️ Bàn</button>';
     const row = right => '<div class="pk-btns cols2">' + left + right + '</div>';
     if (v.stage === 'see') {
       const done = v.players.find(p => p.name === v.me).seen, late = v.players.filter(p => !p.seen).length;
-      return '<div class="pk-turn">' + bar('Hết giờ: bắt đầu tả') + row(done ? '<button class="btn ghost" disabled>Chờ ' + late + ' người</button>' : '<button class="btn timed" data-act="sp-seen">👀 Đã xem' + A.ring(end, v.total) + '</button>') + '</div>';
+      return '<div class="pk-turn">' + bar('Hết giờ: bắt đầu tả') + row(done ? '<button class="btn ghost" disabled>Chờ ' + late + ' người</button>' : '<button class="btn timed" data-act="sp-seen">👀 Đã xem' + '</button>') + '</div>';
     }
     if (v.stage === 'desc') {
-      if (v.speaker === v.me) return '<div class="pk-turn">' + bar('Hết giờ: sang người sau') + row('<button class="btn timed" data-act="sp-done">✓ Xong' + A.ring(end, v.total) + '</button>') + '</div>';
+      if (v.speaker === v.me) return '<div class="pk-turn">' + bar('Hết giờ: sang người sau') + row('<button class="btn timed" data-act="sp-done">✓ Xong' + '</button>') + '</div>';
       return '<div class="pk-turn">' + bar('Lượt của ' + esc(v.speaker)) + row('<div class="pk-wait-row">' + A.av(v.speaker, 'sm') + '<b>' + esc(v.speaker) + '</b> đang tả</div>') + '</div>';
     }
     if (v.stage === 'vote') {
@@ -109,7 +109,7 @@
     if (v.stage === 'out') {
       const done = v.ready.indexOf(v.me) >= 0, late = v.players.filter(p => v.ready.indexOf(p.name) < 0).map(p => esc(p.name));
       return '<div class="pk-turn">' + bar('Hết giờ: vòng sau tự bắt đầu') + row('<button class="btn timed' + (done ? ' ghost' : '') + '" data-act="sp-next"' + (done ? ' disabled' : '') + '>' +
-        (done ? 'Chờ ' + (late.length <= 2 ? late.join(', ') : late.length + ' người') : '▶ Vòng sau') + A.ring(end, v.total) + '</button>') + '</div>';
+        (done ? 'Chờ ' + (late.length <= 2 ? late.join(', ') : late.length + ' người') : '▶ Vòng sau') + '</button>') + '</div>';
     }
     return '';
   }
@@ -231,7 +231,7 @@
     phone, tvHTML, onAct, phoneModal,
     onEvents: (evs, v, ctx, first) => { if (v.stage !== 'vote') sp.sel = null; events(evs, v, ctx, first, false); },
     tvEvents: (evs, v, first) => { const L0 = sp.seen || 0; events(evs.filter(e => e.seq > L0), v, null, first, true); sp.seen = evs.length ? evs[evs.length - 1].seq : L0; },
-    lobbyOptsHTML: (v, attr) => { const o = v.spOpts || {}, R = (k, l, list) => C().optsRow(v, attr, k, l, list, o); return '<div class="pk-opts">' + R('spies', 'Gián điệp', [[0, 'Tự động'], [1, '1'], [2, '2']]) + R('blank', 'Mũ Trắng', [[0, 'Không'], [1, 'Có (6+)']]) + R('descSec', 'Giờ tả', [[15, '15s'], [20, '20s'], [30, '30s']]) + R('voteSec', 'Giờ bầu', [[30, '30s'], [45, '45s'], [60, '60s']]) + '</div>'; },
+    lobbyOptsHTML: (v, attr) => { const o = v.spOpts || {}, R = (k, l, list) => C().optsRow(v, attr, k, l, list, o); return '<div class="pk-opts">' + R('spies', 'Gián điệp', [[0, 'Tự động'], [1, '1'], [2, '2']]) + R('blank', 'Mũ Trắng', [[0, 'Không'], [1, 'Có (6+)']]) + R('descSec', 'Giờ tả', [[0, 'Thong thả'], [30, '30s'], [60, '60s']]) + R('voteSec', 'Giờ bầu', [[0, 'Thong thả'], [45, '45s'], [90, '90s']]) + '</div>'; },
     rulesHTML: rules
   };
 })();

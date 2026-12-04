@@ -1468,3 +1468,18 @@ h4 small { color: var(--muted); font-weight: 600; font-size: .75em; margin-left:
 .gr-btns { display: flex; flex-direction: column; gap: 6px; } .gr-btns .btn { white-space: nowrap; }
 @media (max-width: 560px) { .grow { grid-template-columns: 84px 1fr; } .gr-art .gc-art { height: 60px; } .gr-btns { grid-column: 1 / -1; flex-direction: row; } .gr-btns .btn { flex: 1; } }
 .tv .tvl-right .game-pick.all { grid-template-columns: repeat(4, 1fr); }
+
+/* after a game: Về phòng | Ván nữa (the avatars of who wants one more pile up on it) */
+.again-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; align-items: stretch; }
+.again-row .btn { margin: 0; width: 100%; min-width: 0; white-space: nowrap; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding-left: 10px; padding-right: 10px; }
+.again-row .btn.timed { position: relative; }
+.again-row .more-l { display: inline-flex; align-items: center; gap: 6px; }
+/* the result screens have no bottom bar: the react button drops to the corner and the page keeps room for it, so it never sits on Ván nữa */
+body:has(.again-row):not(:has(.pk-act)) .react-fab { bottom: calc(14px + env(safe-area-inset-bottom)); }
+body:has(.again-row):not(:has(.pk-act)) .phone { padding-bottom: 80px; }
+.more-btn:not(.on) { background: var(--gold); color: #3a0c12; }
+.more-btn.on { background: #2e9e5b; color: #fff; box-shadow: 0 4px 0 #1d6b3c; }
+.more-pile { display: flex; align-items: center; padding-left: 8px; }
+.more-pile .av { width: 26px; height: 26px; margin-left: -8px; box-shadow: 0 0 0 2px #fff8e7; animation: morePop .35s cubic-bezier(.2, 1.6, .5, 1) both; font-size: 12px; }
+.more-pile em { margin-left: 4px; font-style: normal; font-size: .75em; font-weight: 800; }
+@keyframes morePop { from { transform: translateY(-14px) scale(.4); opacity: 0; } }
