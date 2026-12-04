@@ -25,3 +25,21 @@ Two teams race to find their own agents on a 5×5 grid of words, guided by one-w
   - §6 clocks say what happens at zero (“Hết giờ: đổi lượt”, “Hết giờ: đội Đỏ mất lượt”).
   - TV: grid sized by height so the clue banner always shows; avatars stay round.
 - Open: bots give random clue words (fine for tests, silly in a demo); per-team chat is out of scope (the table talks).
+
+## Round 2 (Nam's QA, 4 Dec 2026)
+- **Pins.** A guesser taps a card to pin it; the whole room sees whose faces sit on which card (several pins per player). The card you tapped last is your pick (gold frame); **Lật thẻ** at the bottom opens it. Anyone on the team can flip; nobody has to agree. Tap your pick again to take the pin off. Pins clear when the turn ends.
+- **What a flip meant**, on the card and over the board: ✓ Chuẩn! (own agent, green), Người qua đường (grey, turn over), Điệp viên Xanh/Đỏ! (the other team's colour, turn over), SÁT THỦ! (black, the team loses). Self-removing overlays, so no re-render replays them.
+- **No Bàn button.** The play view carries what it held: both teams (agents left, crew, the Trùm crowned, your team marked, the team on turn glowing) and every earlier clue with coloured dots for what it opened. The host ends a game from the room menu.
+- **Buttons are actions only** (DESIGN §4a): Đổi đội / Làm Trùm / Chia lại / Bắt đầu; Gửi; Dừng / Lật thẻ. Status lives in the banner and the hint line.
+- **Big screen:** each team is a dossier (name band, agents left with card pips, the Trùm, the crew in a grid, that team's clues).
+- **The end** tells the story: score, best clue, sharpest guesser, the Sát thủ, every clue in order with the cards it opened, the final board; Về phòng (30 s countdown, like Pháo Nổ) + Ván nữa stay pinned at the bottom.
+- Card backs: an engraved rosette and fine hatching on the paper.
+
+## Round 3 (Nam's QA, 5 Dec 2026)
+- **Word packs**, multi-select in the lobby (`packs` option, comma list; at least one stays on): Cổ điển (397 words), Thành phố (58 cities Vietnamese people know and travel to), plus every Gián Điệp pack flattened from its pairs and filtered to short words (≤2 words, ≤11 letters, ≥12 per pack). Mixing packs is the point: one clue that spans two categories. Short packs are topped up from Cổ điển to fill the 25. No word counts on the tiles.
+- **No seating order** in setup: teams are made inside the game, so the order means nothing (same for Bầu Cua).
+- **Card backs:** the centred rosette is gone (it sat behind the word). Four faint corner flourishes and a thin frame, so the middle stays clean.
+- **Flip verdict on the tile itself** (✓ Chuẩn! / – Hụt / ✗ Đỏ!/Xanh! / 💀 Sát thủ!) with two rings; nothing covers the board.
+- **Clue log in two columns**, Đỏ | Xanh, newest first, filling the space between the grid and the buttons; the whole play view fits one phone screen.
+- **Waiting = a plain status line** at the bottom (`.pk-status`, a dot and text, never button-shaped).
+- **Result:** "Số lượt" counts only the winning team's clues.

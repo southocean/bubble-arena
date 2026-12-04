@@ -2,12 +2,12 @@
    and whichever game the room is set to runs on top. Works in the browser (window.Games) and on the server. */
 (function (root) {
   'use strict';
-  function make(E, P, T, S, N, U, M, K, B, Y, D) {
-    const MOD = { phao: E, poker: P, tala: T, sam: S, tienlen: N, uno: U, masoi: M, tranhke: K, baucua: B, spy: Y, matma: D };
-    const STATE = { poker: 'pk', tala: 'tl', sam: 'sm', tienlen: 'tn', uno: 'un', masoi: 'ms', tranhke: 'tk', baucua: 'bc', spy: 'sp', matma: 'mm' };      // where each game keeps its state on the room
-    const OPTS = { poker: 'pkOpts', tala: 'tlOpts', sam: 'smOpts', tienlen: 'tnOpts', uno: 'unOpts', masoi: 'msOpts', tranhke: 'tkOpts', baucua: 'bcOpts', spy: 'spOpts', matma: 'mmOpts' };
+  function make(E, P, T, S, N, U, M, K, B, Y, D, GH, NG, KH, XV) {
+    const MOD = { phao: E, poker: P, tala: T, sam: S, tienlen: N, uno: U, masoi: M, tranhke: K, baucua: B, spy: Y, matma: D, giangho: GH, noigian: NG, khanhoang: KH, xuyenviet: XV };
+    const STATE = { poker: 'pk', tala: 'tl', sam: 'sm', tienlen: 'tn', uno: 'un', masoi: 'ms', tranhke: 'tk', baucua: 'bc', spy: 'sp', matma: 'mm', giangho: 'gh', noigian: 'ng', khanhoang: 'kh', xuyenviet: 'xv' };      // where each game keeps its state on the room
+    const OPTS = { poker: 'pkOpts', tala: 'tlOpts', sam: 'smOpts', tienlen: 'tnOpts', uno: 'unOpts', masoi: 'msOpts', tranhke: 'tkOpts', baucua: 'bcOpts', spy: 'spOpts', matma: 'mmOpts', giangho: 'ghOpts', noigian: 'ngOpts', khanhoang: 'khOpts', xuyenviet: 'xvOpts' };
     // seats per game (the lobby holds up to the biggest; the rest of the games are for 8)
-    const CAP = { masoi: 19, baucua: 12, spy: 12, matma: 12 };
+    const CAP = { masoi: 19, baucua: 12, spy: 12, matma: 12, giangho: 7, noigian: 10, khanhoang: 4, xuyenviet: 5 };
     const cap = g => CAP[g] || 8;
     const LIST = Object.keys(MOD).filter(k => MOD[k]);
     const id = s => (MOD[s.gameId] && s.gameId) || 'phao';
@@ -30,6 +30,7 @@
         if (B) v.bcOpts = Object.assign({}, B.DEFAULTS, s.bcOpts || {});
         if (Y) v.spOpts = Object.assign({}, Y.DEFAULTS, s.spOpts || {});
         if (D) v.mmOpts = Object.assign({}, D.DEFAULTS, s.mmOpts || {});
+        [['giangho', GH], ['noigian', NG], ['khanhoang', KH], ['xuyenviet', XV]].forEach(x => { if (x[1]) v[OPTS[x[0]]] = Object.assign({}, x[1].DEFAULTS, s[OPTS[x[0]]] || {}); });
         v.seatCap = cap(g);
         return v;
       },
@@ -65,11 +66,17 @@
           tienlen: { hands: [0, 4, 6, 10], turnSec: [20, 30, 45] },
           uno: { hands: [0, 3, 5, 8], turnSec: [15, 20, 30], stack: [0, 1] },
           baucua: { rounds: [0, 10, 15, 20], betSec: [15, 20, 30] },
-          spy: { spies: [0, 1, 2], blank: [0, 1], descSec: [15, 20, 30], voteSec: [30, 45, 60] },
+          spy: { pack: ['all', 'food', 'drink', 'fruit', 'animal', 'place', 'travel', 'thing', 'vehicle', 'job', 'sport', 'hobby', 'film', 'brand', 'school', 'tet', 'love', 'life'], spies: [0, 1, 2], blank: [0, 1], spyGuess: [0, 1], descSec: [0, 30, 60], voteSec: [0, 45, 90] },
           matma: { clueSec: [0, 60, 90, 120], guessSec: [0, 90, 120, 180] },
           tranhke: { target: [10, 20, 30], tellSec: [60, 90, 120], pickSec: [45, 60, 90], voteSec: [30, 45, 60] },
           masoi: { wolves: [0, 1, 2, 3, 4, 5, 6], seer: [0, 1], guard: [0, 1], witch: [0, 1], hunter: [0, 1], cupid: [0, 1], mayor: [0, 1], elder: [0, 1], cursed: [0, 1], idiot: [0, 1], girl: [0, 1], cub: [0, 1], wild: [0, 1], white: [0, 1], piper: [0, 1], fox: [0, 1], scapegoat: [0, 1], thief: [0, 1], wseer: [0, 1], lycan: [0, 1], knight: [0, 1], twins: [0, 1], tanner: [0, 1], reveal: [0, 1], guardSelf: [0, 1], witchSelf: [0, 1], deadSee: [0, 1], auto: [0, 1], vote: ['half', 'most'], talk: [0, 60, 120, 180, 300], narrator: [''].concat(Object.keys(s.claims || {})) }
-        }[g];
+        }[g] || MOD[g].OPTS_OK || {}; // newer games list their own allowed values (OPTS_OK)
+        // Mật Mã packs: several at once; a tap toggles one, at least one stays on
+        if (g === 'matma' && o.pack && MOD.matma.PACK_IDS && MOD.matma.PACK_IDS.indexOf(String(o.pack)) >= 0) {
+          const on = String(cur.packs || 'classic').split(',').filter(k => MOD.matma.PACK_IDS.indexOf(k) >= 0), k = String(o.pack), i = on.indexOf(k);
+          if (i >= 0) { if (on.length > 1) on.splice(i, 1); } else on.push(k);
+          cur.packs = MOD.matma.PACK_IDS.filter(x => on.indexOf(x) >= 0).join(',');
+        }
         Object.keys(o).forEach(k => {
           if (!ok[k]) return;
           const want = typeof ok[k][0] === 'number' ? +o[k] : String(o[k]);
@@ -80,5 +87,5 @@
       }
     };
   }
-  if (typeof module !== 'undefined' && module.exports) module.exports = make; else root.Games = make(root.Engine, root.Poker, root.Tala, root.Sam, root.TienLen, root.Uno, root.MaSoi, root.TranhKe, root.BauCua, root.Spy, root.MatMa);
+  if (typeof module !== 'undefined' && module.exports) module.exports = make; else root.Games = make(root.Engine, root.Poker, root.Tala, root.Sam, root.TienLen, root.Uno, root.MaSoi, root.TranhKe, root.BauCua, root.Spy, root.MatMa, root.GiangHo, root.NoiGian, root.KhanHoang, root.XuyenViet);
 })(this);

@@ -98,7 +98,7 @@
         (r && r.bet ? '<small>' + (r.back ? 'Đặt ' + r.bet + ', về ' + r.back : 'Mất ' + r.bet + ' xu') + '</small>' : '<small>Ván này bạn không đặt</small>') + '</div>';
     }
     if (v.stage === 'roll') return '<div class="bc-side"><b class="bc-shake-t">Lắc, lắc, lắc…</b></div>';
-    return '<div class="bc-side">' + (v.history.length ? '<small>Mấy ván trước</small>' + history(v, 3) : '<small>Chạm vào con vật để đặt xu</small>') + '</div>';
+    return '<div class="bc-side">' + (v.history.length ? '<small>Ván trước</small>' + history(v, 3) : '<small>Chạm vào con vật để đặt xu</small>') + '</div>';
   }
   // under the mat: the coin tray while betting
   function lower(v) {
@@ -115,16 +115,11 @@
     const bar = label => v.ms != null ? A.tbar(end, v.total, label) : '<div class="tbar"></div>';
     if (v.stage === 'bet') {
       const staked = Object.keys(v.myBets).reduce((a, k) => a + v.myBets[k], 0);
-      const late = v.players.filter(p => !p.done).map(p => p.name).filter(n => n !== v.me);
-      if (v.myDone) return '<div class="pk-turn">' + bar('Hết giờ: mở bát') + row('<button class="btn ghost" data-act="bc-undone">' + (late.length ? 'Chờ ' + (late.length <= 2 ? late.map(esc).join(', ') : late.length + ' người') : 'Mở bát…') + '<small>chạm để đặt thêm</small></button>') + '</div>';
+      if (v.myDone) return '<div class="pk-turn">' + bar('Hết giờ: mở bát') + row('<button class="btn ghost" data-act="bc-undone">↶ Đặt thêm</button>') + '</div>'; // who is still betting shows on the mat, not in a button
       return '<div class="pk-turn">' + bar('Hết giờ: mở bát') + row('<button class="btn timed" data-act="bc-done">' + (staked ? '✓ Xong · ' + staked + ' xu' : 'Bỏ qua') + '</button>') + '</div>';
     }
-    if (v.stage === 'roll') return '<div class="pk-turn"><div class="tbar"></div>' + row('<div class="pk-wait-row">🥣 Đang lắc bát…</div>') + '</div>';
-    if (v.stage === 'show') {
-      const done = v.ready.indexOf(v.me) >= 0, late = v.players.filter(p => v.ready.indexOf(p.name) < 0).map(p => esc(p.name));
-      return '<div class="pk-turn">' + bar(v.final ? 'Hết giờ: xem ai thắng lớn' : 'Hết giờ: ván sau tự bắt đầu') + row('<button class="btn timed' + (done ? ' ghost' : '') + '" data-act="bc-next"' + (done ? ' disabled' : '') + '>' +
-        '<span>' + (done ? 'Chờ ' + (late.length <= 2 ? late.join(', ') : late.length + ' người') : v.final ? '🏮 Xem kết quả' : '🎲 Ván sau') + '</span>' + '</button>') + '</div>';
-    }
+    // the bowl shaking and the result are moments to watch: no button, no clock; the next round starts when the result has played
+    if (v.stage === 'roll' || v.stage === 'show') return '<div class="pk-turn"><div class="tbar"></div>' + row('') + '</div>';
     return '';
   }
 
@@ -165,9 +160,9 @@
     const msg = st === 'bet' ? 'Đặt cược đi! Chạm vào con vật trên điện thoại' : st === 'roll' ? 'Lắc, lắc, lắc…' : tvLine(v);
     return '<main class="bc-tv st-' + st + '">' + bg() + head +
       '<div class="bc-tcenter"><div class="bc-tbowl">' + bowl(v, true) + '<p class="bc-tmsg">' + msg + '</p>' +
-      '<div class="bc-tclock">' + (st === 'bet' ? clock('Hết giờ: mở bát') : st === 'show' ? clock(v.final ? 'Ván cuối' : 'Ván sau') : '') + '</div></div>' + mat(v, true) + '</div>' +
-      '<aside class="bc-tside"><h3>Túi xu</h3>' + board(v, true) + '</aside>' +
-      '<div class="bc-tfoot">' + (v.history.length ? '<small>Các ván trước</small>' + history(v, 8) : '') + '</div>' + tvSpirits(v) + '</main>';
+      '<div class="bc-tclock">' + (st === 'bet' ? clock('Hết giờ: mở bát') : '') + '</div></div>' + mat(v, true) + '</div>' +
+      '<aside class="bc-tside"><h3>Túi xu</h3>' + board(v, true) + tvSpirits(v) + '</aside>' +
+      '<div class="bc-tfoot">' + (v.history.length ? '<small>Các ván trước</small>' + history(v, 8) : '') + '</div></main>';
   }
   // the room's line when the bowl lifts: the biggest winner, or the bank's day
   function tvLine(v) {
@@ -206,6 +201,43 @@
   }
 
   /* ---------- moments ---------- */
+  // a one-off shout over the screen ("ĐÔI!", "BA CON!"): it removes itself, so no re-render can replay it
+  // on a phone, effects play between the header and the button bar: the buttons stay visible and tappable
+  function zone(el, clip) {
+    const h = document.querySelector('.ph-head'), a = document.querySelector('.pk-ph.bc .pk-act'); if (!h && !a) return;
+    const top = h ? Math.max(0, h.getBoundingClientRect().bottom) : 0, bot = a ? Math.max(0, innerHeight - a.getBoundingClientRect().top) : 0;
+    if (clip) el.style.clipPath = 'inset(' + top + 'px 0 ' + bot + 'px 0)'; else { el.style.top = top + 'px'; el.style.bottom = bot + 'px'; }
+  }
+  function bang(html, cls, ms) {
+    const d = document.createElement('div'); d.className = 'bc-bang ' + (cls || ''); d.innerHTML = html; if (!document.querySelector('.bc-mat.tv')) zone(d); document.body.appendChild(d);
+    setTimeout(() => d.remove(), ms || 2000);
+  }
+  // lightning onto the winning tile: one bolt for a double, three for a triple. A self-removing overlay (the sky darkens,
+  // the bolt flickers in, white flash, a burst and sparks where it lands), so no re-render can replay it.
+  function strike(tile, n, A, tvMode, ctx) {
+    if (!tile || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    const r = tile.getBoundingClientRect(), W = innerWidth, H = innerHeight, cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const ov = document.createElement('div'); ov.className = 'bc-strike x' + n; ov.style.setProperty('--x', cx + 'px'); ov.style.setProperty('--y', cy + 'px');
+    const path = pts => 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L');
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">';
+    for (let b = 0; b < n; b++) {
+      const tx = r.left + r.width * (0.25 + 0.5 * Math.random()), ty = r.top + r.height * 0.4;
+      let x = tx + (Math.random() - 0.5) * Math.min(W, 700) * 0.6; const pts = [[x, -20]], steps = 10;
+      for (let i = 1; i <= steps; i++) { x += (tx - x) / (steps - i + 1) + (i < steps ? (Math.random() - 0.5) * 70 : 0); pts.push([x, -20 + (ty + 20) * i / steps]); }
+      const f = pts[4], fork = [f]; let fx = f[0], fy = f[1]; for (let i = 0; i < 4; i++) { fx += (Math.random() < 0.5 ? -1 : 1) * (20 + Math.random() * 30); fy += 30 + Math.random() * 30; fork.push([fx, fy]); }
+      const dly = 'style="animation-delay:' + (b * 0.24) + 's"';
+      svg += '<g class="bolt" ' + dly + '><path class="glow" d="' + path(pts) + '"/><path class="core" d="' + path(pts) + '"/><path class="fork" d="' + path(fork) + '"/></g>';
+    }
+    let sparks = ''; for (let i = 0; i < 6 + n * 4; i++) sparks += '<i class="bc-spark"></i>';
+    ov.innerHTML = '<i class="bc-dim"></i>' + svg + '</svg><i class="bc-flashw"></i><b class="bc-impact"></b>' + sparks;
+    if (!tvMode) zone(ov, true);
+    document.body.appendChild(ov);
+    for (let b = 0; b < n; b++) setTimeout(() => { A.sfx('boom', n === 3 ? 0.55 : 0.4); if (!tvMode && ctx && ctx.buzz) ctx.buzz([60, 40, 90]); }, b * 240);
+    ov.querySelectorAll('.bc-spark').forEach((el, i) => { const a = Math.random() * Math.PI * 2, d = 50 + Math.random() * (n === 3 ? 140 : 90);
+      el.animate([{ transform: 'translate(-50%, -50%) scale(1)', opacity: 1 }, { transform: 'translate(calc(-50% + ' + (Math.cos(a) * d).toFixed(0) + 'px), calc(-50% + ' + (Math.sin(a) * d).toFixed(0) + 'px)) scale(.2)', opacity: 0 }], { duration: 520 + Math.random() * 380, delay: 80 + (i % n) * 240, easing: 'cubic-bezier(.1, .7, .3, 1)', fill: 'both' }); });
+    setTimeout(() => ov.remove(), 1300 + n * 260);
+  }
+  function jolt(sel, big) { const el = document.querySelector(sel); if (el && el.animate) el.animate([{ transform: 'none' }, { transform: 'translate(-' + (big ? 12 : 7) + 'px, 4px) rotate(-.8deg)' }, { transform: 'translate(' + (big ? 11 : 6) + 'px, -5px) rotate(.7deg)' }, { transform: 'translate(-6px, 3px)' }, { transform: 'none' }], { duration: big ? 620 : 420, easing: 'ease-out' }); }
   // a coin flies from an element to another (the tile to your purse)
   function flyCoin(from, to, delay) {
     setTimeout(() => {
@@ -240,13 +272,23 @@
       } else if (e.type === 'show') {
         if (!quiet) A.sfx('lift', 0.7);
         if (!quiet) e.dice.forEach((d, i) => setTimeout(() => A.sfx('thump', 0.35), 250 + i * 120));
-        if (e.triple && !quiet) setTimeout(() => { A.sfx('crackers', 0.7); CT && CT.shake(1, false); }, 700);
-        const r = v.result && me ? v.result[me] : null;
+        // the bigger the hit, the bigger the moment: ×2 = a shout and a jolt, ×3 = fireworks
+        const most = Math.max(...e.dice.map(k => e.dice.filter(x => x === k).length)), sym = e.dice.find(k => e.dice.filter(x => x === k).length === most);
+        const r = v.result && me ? v.result[me] : null, myHit = !tvMode && r && v.myBets && v.myBets[sym] > 0;
+        // the sky cracks first (lightning onto the tile), then the shout lands
+        if (most >= 2) setTimeout(() => strike(document.querySelector((tvMode ? '.bc-mat.tv' : '.pk-ph.bc .bc-mat') + ' .bc-tile.hit.h' + most), most, A, tvMode, ctx), 620);
+        if (most >= 2) setTimeout(() => {
+          if (!quiet || myHit) A.sfx(most === 3 ? 'crackers' : 'chipsWin', 0.8);
+          bang('<b>' + (most === 3 ? 'BA CON!' : 'ĐÔI!') + '</b><i>' + img(sym) + '×' + most + '</i>' + (myHit ? '<small>Bạn trúng!</small>' : ''), 'x' + most + (myHit ? ' mine' : ''), most === 3 ? 2300 : 1800);
+          jolt(tvMode ? '.bc-mat.tv' : '.pk-ph.bc .bc-mat', most === 3);
+          if (most === 3) setTimeout(() => CT && CT.confetti(tvMode || myHit ? 110 : 40), 200); // no screen shake: it carried the pinned button bar off screen (the mat jolts instead)
+        }, most === 3 ? 1150 : 850);
         if (!tvMode && r && r.bet) setTimeout(() => {
           if (r.net > 0) {
             A.sfx(r.net >= 30 ? 'chipsWin' : 'chips', 0.8); if (r.net >= 30) CT && CT.confetti(60);
             const purse = document.getElementById('bc-purse');
-            document.querySelectorAll('.bc-mat:not(.tv) .bc-tile.hit.mine').forEach((t, i) => { for (let j = 0; j < 4; j++) flyCoin(t, purse, i * 120 + j * 90); });
+            // more coins for a double or a triple: they fly as many times as the animal came up
+            document.querySelectorAll('.bc-mat:not(.tv) .bc-tile.hit.mine').forEach((t, i) => { const n = t.classList.contains('h3') ? 14 : t.classList.contains('h2') ? 9 : 4; for (let j = 0; j < n; j++) flyCoin(t, purse, i * 120 + j * 70); });
             ctx && ctx.buzz && ctx.buzz([50]);
           } else if (r.net < 0) { A.sfx('skip', 0.5); }
         }, 900);

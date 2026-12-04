@@ -44,7 +44,18 @@ ok('describe in turn; not your turn is refused; the clock moves on; then the vot
 ok('no voting for yourself; majority out; tie → revote between the tied; second tie → nobody out');
 
 // the spy caught → Dân thường win
-{ const s = room(5); seeAll(s); speakAll(s); voteOut(s, role(s, 'spy')[0]); next(s); assert.strictEqual(s.phase, 'over'); assert.strictEqual(s.winner, 'civ');
+{ const s = room(5, { spyGuess: 0 }); seeAll(s); speakAll(s); voteOut(s, role(s, 'spy')[0]); assert.strictEqual(s.sp.out.word, undefined); next(s); assert.strictEqual(s.phase, 'over'); assert.strictEqual(s.winner, 'civ'); }
+ok('the reveal shows the role, never the word');
+// the caught spy gets a last guess at the Dân thường word (on by default): wrong → Dân thường win, right → spies win
+{ const s = room(5); seeAll(s); speakAll(s); const sp = role(s, 'spy')[0]; voteOut(s, sp); assert.strictEqual(s.sp.stage, 'guess'); assert.strictEqual(Y.view(s, 'A').out.word, undefined);
+  act(s, sp, { type: 'guess', text: 'nope' }); assert.strictEqual(s.sp.stage, 'out'); next(s); assert.strictEqual(s.phase, 'over'); assert.strictEqual(s.winner, 'civ'); }
+{ const s = room(5); seeAll(s); speakAll(s); const sp = role(s, 'spy')[0]; voteOut(s, sp); act(s, sp, { type: 'guess', text: s.sp.pair[0] }); assert.strictEqual(s.phase, 'over'); assert.strictEqual(s.winner, 'spy'); assert.strictEqual(s.sp.why, 'guess'); assert.deepStrictEqual(s.sp.winners, [sp]); }
+ok('a caught spy guesses: right wins for the spies, wrong loses');
+// word packs: only that pack's pairs; the topic is shown; mixed keeps it secret until the end
+{ const W = require('../games/spy/words.js'); for (let g = 0; g < 30; g++) { const s = room(5, { pack: 'animal' }); assert(W.byId.animal.pairs.some(p => p.indexOf(s.sp.pair[0]) >= 0)); assert.strictEqual(Y.view(s, 'A').theme, 'Con vật'); }
+  const s = room(5); assert.strictEqual(Y.view(s, 'A').theme, null); }
+ok('a pack limits the words and everyone sees its name; Trộn tất cả hides it');
+{ const s = room(5); seeAll(s); speakAll(s); const sp = role(s, 'spy')[0]; voteOut(s, sp); act(s, sp, { type: 'guess', text: 'nope' }); next(s); assert.strictEqual(s.phase, 'over'); assert.strictEqual(s.winner, 'civ');
   const v = Y.view(s, 'A'); assert(v.pair); assert(v.players.every(p => p.role && (p.word || p.role === 'blank'))); assert(s.players.filter(p => p.place === 1).every(p => s.sp.roles[p.name] === 'civ')); }
 ok('the spy put out → Dân thường win; all roles and words shown at the end');
 

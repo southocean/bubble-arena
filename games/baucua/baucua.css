@@ -116,7 +116,7 @@
 .bc-rays { position: absolute; left: 50%; top: 90px; width: 900px; height: 900px; margin: -450px 0 0 -450px; background: repeating-conic-gradient(rgba(255, 210, 90, .16) 0 10deg, transparent 10deg 20deg); animation: spin 40s linear infinite; pointer-events: none; mask: radial-gradient(closest-side, #000 30%, transparent); }
 @keyframes spin { to { transform: rotate(360deg); } }
 .bc-endfig { position: relative; height: 170px; width: 100%; }
-.bc-endtt { position: absolute; left: 50%; bottom: 0; height: 170px; transform: translateX(-50%); animation: bcSpirit 1.1s cubic-bezier(.2, 1.5, .5, 1) both; filter: drop-shadow(0 10px 10px rgba(0, 0, 0, .5)); }
+.bc-endtt { position: absolute; left: 50%; bottom: 0; height: 170px; translate: -50% 0; animation: bcSpirit 1.1s cubic-bezier(.2, 1.5, .5, 1) both; filter: drop-shadow(0 10px 10px rgba(0, 0, 0, .5)); }
 .bc-endfc { position: absolute; bottom: 30px; height: 84px; animation: bcSwing 1.2s ease-in-out infinite alternate; transform-origin: 50% 0; }
 .bc-endfc.l { left: 1%; } .bc-endfc.r { right: 1%; transform: scaleX(-1); animation-delay: -.6s; }
 @keyframes bcSwing { from { rotate: -8deg; } to { rotate: 8deg; } }
@@ -184,3 +184,67 @@ body.pk-on.myturn .pk-ph.bc .pk-act { padding-left: 22px; padding-right: 22px; p
 .bc-tray { margin-top: 12px; }
 .bc-endback { margin-top: 10px; }
 .pk-ph.bc.over .bc-end { padding: 8px 14px 22px; }
+
+/* ---------- the hit scales with the dice (2026-12-04): ×1 glows, ×2 bursts, ×3 erupts ---------- */
+.bc-mat.lifted .bc-tile.hit.h2 { z-index: 2; animation: bcHit2 1.3s cubic-bezier(.2, 1.5, .4, 1) .6s both; }
+.bc-mat.lifted .bc-tile.hit.h3 { z-index: 3; animation: bcHit3 1.5s cubic-bezier(.2, 1.5, .4, 1) .6s both; }
+@keyframes bcHit2 { 0% { transform: none; } 30% { transform: scale(1.26) rotate(-4deg); } 55% { transform: scale(1.1) rotate(2deg); } 100% { transform: scale(1.12); } }
+@keyframes bcHit3 { 0% { transform: none; } 20% { transform: scale(1.4) rotate(-6deg); } 40% { transform: scale(1.12) rotate(5deg); } 60% { transform: scale(1.24) rotate(-2deg); } 100% { transform: scale(1.18); } }
+.bc-mat.lifted .bc-tile.hit.h2::after { box-shadow: 0 0 0 4px #ffe08a, 0 0 34px 12px rgba(255, 190, 60, .95); }
+.bc-mat.lifted .bc-tile.hit.h3::after { box-shadow: 0 0 0 5px #fff3b0, 0 0 46px 18px rgba(255, 120, 40, 1); animation-duration: .5s; }
+.bc-mat.lifted .bc-tile.hit.h2::before, .bc-mat.lifted .bc-tile.hit.h3::before { content: ''; position: absolute; left: 50%; top: 50%; width: 190%; aspect-ratio: 1; z-index: -1; translate: -50% -50%; border-radius: 50%; pointer-events: none;
+  background: repeating-conic-gradient(rgba(255, 220, 110, .55) 0 9deg, transparent 9deg 18deg); -webkit-mask: radial-gradient(circle, #000 22%, transparent 66%); mask: radial-gradient(circle, #000 22%, transparent 66%); animation: bcRays 6s linear infinite, bcRaysIn .5s ease-out .7s both; }
+.bc-mat.lifted .bc-tile.hit.h3::before { width: 240%; background: repeating-conic-gradient(rgba(255, 150, 60, .65) 0 9deg, rgba(255, 240, 150, .2) 9deg 18deg); animation-duration: 3s, .5s; }
+@keyframes bcRays { to { rotate: 360deg; } }
+@keyframes bcRaysIn { from { opacity: 0; scale: .3; } }
+.bc-tile.h2 .bc-hits { font-size: 1.6em; padding: 0 12px; color: #fff; background: linear-gradient(#ff6b3d, #c81d12); box-shadow: 0 3px 0 #6b0a05, 0 0 16px rgba(255, 120, 40, .9); }
+.bc-tile.h3 .bc-hits { font-size: 2.1em; padding: 0 14px; color: #fff; background: linear-gradient(#ffe066, #ff7a1a 55%, #c81d12); box-shadow: 0 4px 0 #6b0a05, 0 0 26px rgba(255, 170, 40, 1); }
+.bc-mat.tv .bc-tile.h2 .bc-hits { font-size: 4.4vh; } .bc-mat.tv .bc-tile.h3 .bc-hits { font-size: 5.6vh; }
+/* the shout */
+.bc-bang { position: fixed; inset: 0; z-index: 9990; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; animation: bcBangBg 1.9s ease-out both; }
+.bc-bang.x3 { animation-duration: 2.6s; }
+@keyframes bcBangBg { 0% { background: rgba(255, 210, 90, 0); } 10% { background: rgba(255, 210, 90, .35); } 100% { background: rgba(255, 210, 90, 0); } }
+.bc-bang b { font: 900 min(18vw, 12vh)/1 'Baloo 2', sans-serif; color: #ffe066; -webkit-text-stroke: 3px #6b0a05; text-shadow: 0 6px 0 #6b0a05, 0 0 40px rgba(255, 140, 30, .9); animation: bcBang 1.9s cubic-bezier(.2, 1.8, .4, 1) both; }
+.bc-bang.x3 b { font-size: min(24vw, 16vh); color: #fff3b0; animation-duration: 2.6s; }
+.bc-bang i { display: flex; align-items: center; gap: 6px; font: 900 min(10vw, 7vh)/1 'Baloo 2', sans-serif; font-style: normal; color: #fff; text-shadow: 0 4px 0 #6b0a05; animation: bcBang 1.9s cubic-bezier(.2, 1.8, .4, 1) .12s both; }
+.bc-bang i img { height: 1.6em; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .5)); }
+.bc-bang small { font: 800 min(6vw, 4vh)/1 'Baloo 2', sans-serif; color: #fff; background: #c81d12; padding: .2em .7em; border-radius: 99px; box-shadow: 0 0 0 3px #ffe066; animation: bcBang 1.9s cubic-bezier(.2, 1.8, .4, 1) .25s both; }
+.bc-bang.x3 i, .bc-bang.x3 small { animation-duration: 2.6s; }
+@keyframes bcBang { 0% { opacity: 0; transform: scale(3) rotate(-10deg); } 18% { opacity: 1; transform: scale(1) rotate(-4deg); } 80% { opacity: 1; transform: scale(1.05) rotate(-4deg); } 100% { opacity: 0; transform: scale(.9) translateY(-20px) rotate(-4deg); } }
+/* the luck spirit stands in the empty bottom of the Túi xu panel, centred in it (translate: the entrance owns transform) */
+.bc-tside { position: relative; }
+.bc-tside > .bc-tspirit { position: absolute; z-index: 1; left: 50%; right: auto; bottom: 2vh; height: 28vh; translate: -50% 0; pointer-events: none; animation: bcSpirit 1.2s cubic-bezier(.2, 1.5, .5, 1) 1.1s both; }
+.bc-tside > .bc-tspirit img { height: 100%; filter: drop-shadow(0 12px 14px rgba(0, 0, 0, .6)); }
+.bc-tside:has(li:nth-child(9)) > .bc-tspirit { display: none; } /* a long list: no room under it */
+/* modal text keeps clear of the scrollbar and the card's border */
+.bc-mscroll { padding: 0 12px 0 4px; }
+
+/* ---------- lightning on a double / triple (2026-12-04) ---------- */
+.bc-strike { position: fixed; inset: 0; z-index: 9989; pointer-events: none; overflow: hidden; }
+.bc-strike svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bc-dim { position: absolute; inset: 0; background: rgba(8, 10, 40, .55); animation: bcDim 1.2s ease-out both; }
+.bc-strike.x3 .bc-dim { background: rgba(8, 10, 40, .7); animation-duration: 1.8s; }
+@keyframes bcDim { 0% { opacity: 0; } 12% { opacity: 1; } 70% { opacity: .8; } 100% { opacity: 0; } }
+.bolt { opacity: 0; animation: bcBolt .6s linear both; }
+@keyframes bcBolt { 0% { opacity: 0; } 6% { opacity: 1; } 16% { opacity: .15; } 26% { opacity: 1; } 34% { opacity: .4; } 44% { opacity: 1; } 100% { opacity: 0; } }
+.bolt path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.bolt .glow { stroke: rgba(150, 190, 255, .6); stroke-width: 16; filter: blur(5px); }
+.bolt .core { stroke: #fff; stroke-width: 4; filter: drop-shadow(0 0 6px #9cc8ff); }
+.bolt .fork { stroke: rgba(230, 240, 255, .85); stroke-width: 2; }
+.bc-strike.x3 .bolt .core { stroke-width: 5.5; }
+.bc-flashw { position: absolute; inset: 0; background: radial-gradient(circle at var(--x) var(--y), rgba(255, 255, 255, .95), rgba(200, 225, 255, .55) 30%, rgba(150, 180, 255, .1) 70%); animation: bcFlashW .55s ease-out both; }
+.bc-strike.x3 .bc-flashw { animation: bcFlashW3 1.05s ease-out both; }
+@keyframes bcFlashW { 0%, 4% { opacity: 0; } 10% { opacity: 1; } 22% { opacity: .1; } 32% { opacity: .75; } 100% { opacity: 0; } }
+@keyframes bcFlashW3 { 0%, 3% { opacity: 0; } 6% { opacity: 1; } 14% { opacity: .1; } 26% { opacity: .9; } 34% { opacity: .1; } 48% { opacity: 1; } 100% { opacity: 0; } }
+.bc-impact { position: absolute; left: var(--x); top: var(--y); width: 220px; height: 220px; border-radius: 50%; translate: -50% -50%; background: radial-gradient(circle, #fff 0 12%, rgba(255, 236, 140, .9) 24%, rgba(255, 170, 40, .45) 46%, transparent 70%); animation: bcImpact .8s cubic-bezier(.1, .8, .3, 1) .05s both; }
+.bc-strike.x3 .bc-impact { width: 320px; height: 320px; animation-duration: 1.3s; }
+@keyframes bcImpact { 0% { opacity: 0; scale: .2; } 15% { opacity: 1; } 100% { opacity: 0; scale: 1.5; } }
+.bc-spark { position: absolute; left: var(--x); top: var(--y); width: 7px; height: 7px; border-radius: 50%; background: #fff6c0; box-shadow: 0 0 8px 2px #ffd34a; opacity: 0; }
+/* the shout fits the time it is given (×2 1.8s, ×3 2.3s) and never runs into the next round */
+.bc-bang { animation-duration: 1.8s; } .bc-bang b, .bc-bang i, .bc-bang small { animation-duration: 1.8s; }
+.bc-bang.x3, .bc-bang.x3 b, .bc-bang.x3 i, .bc-bang.x3 small { animation-duration: 2.3s; }
+.bc-bang b { max-width: 92vw; text-align: center; }
+.bc-bang b { font-size: min(15vw, 11vh); white-space: nowrap; } .bc-bang.x3 b { font-size: min(17vw, 13vh); }
+/* the shout starts 3x big: clip it (and the lightning) to the screen, or the phone widens the page and the pinned bar slides off */
+.bc-bang, .bc-strike { overflow: hidden; contain: paint; }
+.pk-ph.bc { overflow-x: clip; } /* the spinning rays behind a ×2/×3 tile reach past the screen edge: never widen the page */

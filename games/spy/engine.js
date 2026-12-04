@@ -2,7 +2,9 @@
    Everyone gets the Dân thường word except the Gián điệp (a close word) and, if on, one Mũ Trắng (no word). Nobody is told
    which they are. A round: everyone describes their word out loud, one at a time (the phones point at the speaker, a
    short clock each) → everyone votes who to put out (tie: a revote between the tied; a second tie: nobody) → the one put
-   out is revealed (a Mũ Trắng put out may guess the Dân thường word and win alone) → next round, until a side wins.
+   out is turned over: their ROLE only, never their word (the words stay the same all game, and whoever is caught still
+   gets a last guess at the Dân thường word: a Gián điệp who guesses it wins for the spies, a Mũ Trắng wins alone)
+   → next round, until a side wins. The host picks a word pack (chủ đề) everyone knows; 'all' keeps the topic secret.
    Dân thường win when every Gián điệp and Mũ Trắng is out; the Gián điệp (with the Mũ Trắng) win once only one Dân
    thường is left. Browser: window.Spy = make(window.Engine, window.SpyWords). Node: require(...)(E). */
 (function (root) {
@@ -10,7 +12,7 @@
 
   function make(E, W) {
     if (!W && typeof require === 'function') W = require('./words.js');
-    const DEFAULTS = { spies: 0, blank: 0, descSec: 0, voteSec: 0 }; // 0 = no clock: a talking game, people take their time (the host may set one)
+    const DEFAULTS = { pack: 'all', spies: 0, blank: 0, spyGuess: 1, descSec: 0, voteSec: 0 }; // 0 = no clock: a talking game, people take their time (the host may set one)
     const clk = (now, sec) => sec ? now + sec * 1000 : null;
     const SEE_MS = 30000;            // everyone looks at their word (or Đã xem)
     const OUT_MS = 7000;             // the reveal of who was put out
@@ -32,8 +34,9 @@
     function pickPair(s) {
       const used = s.spUsed = s.spUsed || [];
       const key = p => p.a + '|' + p.b;
-      let pool = W.ALL.filter(p => used.indexOf(key(p)) < 0);
-      if (!pool.length) { s.spUsed = []; pool = W.ALL.slice(); }
+      const pk = opts(s).pack, all = W.ALL.filter(p => !pk || pk === 'all' || p.k === pk), src = all.length ? all : W.ALL;
+      let pool = src.filter(p => used.indexOf(key(p)) < 0);
+      if (!pool.length) { s.spUsed = used.filter(k => !src.some(p => key(p) === k)); pool = src.slice(); }
       const p = pool[rnd(pool.length)]; s.spUsed.push(key(p));
       const pair = Math.random() < 0.5 ? [p.a, p.b] : [p.b, p.a]; pair.theme = p.t; // either word of the pair can be the spies'
       return pair;
@@ -101,10 +104,10 @@
       if (!name) { t.out = { name: null, why: none, board }; log(s, '🤷 Không ai bị loại'); ev(s, { type: 'out', name: null, why: none }); return; }
       const p = byName(s, name); p.alive = false;
       const role = t.roles[name];
-      t.out = { name, role, word: t.words[name], board, round: t.round }; t.outs.push({ name, role, round: t.round });
+      t.out = { name, role, board, round: t.round }; // the role only: the word stays secret (the same words go on, and whoever is caught guesses it) t.outs.push({ name, role, round: t.round });
       log(s, '🚪 ' + name + ' bị loại: ' + ROLE[role]);
       ev(s, { type: 'out', name, role });
-      if (role === 'blank') { t.stage = 'guess'; t.deadline = opts(s).descSec ? now + GUESS_MS : null; t.guess = { who: name, text: null, ok: null }; }
+      if (role === 'blank' || (role === 'spy' && opts(s).spyGuess)) { t.stage = 'guess'; t.deadline = opts(s).descSec ? now + GUESS_MS : null; t.guess = { who: name, text: null, ok: null }; }
     }
     function winnerOf(s) {
       const t = s.sp, al = alive(s), n = r => al.filter(p => t.roles[p.name] === r).length;
@@ -174,7 +177,7 @@
       t.guess.text = txt; t.guess.ok = norm(txt) === norm(t.pair[0]);
       log(s, '🎩 ' + name + ' đoán "' + txt + '": ' + (t.guess.ok ? 'đúng!' : 'sai'));
       ev(s, { type: 'guess', who: name, text: txt, ok: t.guess.ok });
-      if (t.guess.ok) { finish(s, 'blank', 'guess'); return null; }
+      if (t.guess.ok) { finish(s, t.roles[name] === 'spy' ? 'spy' : 'blank', 'guess'); return null; }
       t.stage = 'out'; t.deadline = now + 3500; t.ready = []; t.outAt = now - OUT_MS + 3500;
       return null;
     }
@@ -205,7 +208,7 @@
       if (t.stage === 'see') return t.seen.indexOf(name) < 0 ? { type: 'seen' } : null;
       if (t.stage === 'out') return (t.ready || []).indexOf(name) < 0 ? { type: 'next' } : null;
       if (t.stage === 'desc') return speaker(s) === name ? { type: 'done' } : null;
-      if (t.stage === 'guess') return t.guess.who === name ? { type: 'guess', text: Math.random() < 0.3 ? t.pair[0] : t.pair[1] } : null;
+      if (t.stage === 'guess') { if (t.guess.who !== name) return null; const near = W.ALL.filter(p => p.k === (W.ALL.find(q => q.a === t.pair[0] || q.b === t.pair[0]) || {}).k).map(p => p.a); return { type: 'guess', text: Math.random() < 0.25 ? t.pair[0] : near[rnd(near.length)] || t.pair[1] }; }
       if (t.stage === 'vote' && !(name in t.votes)) {
         const opts2 = alive(s).map(p => p.name).filter(n => canVote(s, name, n));
         const mine = t.roles[name], pref = opts2.filter(n => mine === 'spy' ? t.roles[n] === 'civ' : true);
@@ -246,7 +249,7 @@
         myVote: me && t.votes ? (t.votes[me.name] !== undefined ? t.votes[me.name] : undefined) : undefined, revote: t.revote || null,
         nVoted: t.votes ? Object.keys(t.votes).length : 0, nVoters: t.stage === 'vote' ? voters(s).length : 0,
         out: t.out || null, ready: t.stage === 'out' ? (t.ready || []).slice() : [], outs: (t.outs || []).slice(), guess: t.guess || null,
-        pair: over ? t.pair : null, theme: t.theme || null, roleNames: ROLE,
+        pair: over ? t.pair : null, theme: o.pack !== 'all' || over ? t.theme || null : null, pack: o.pack, roleNames: ROLE,
         ms: t.deadline ? Math.max(0, t.deadline - now) : null,
         total: t.stage === 'see' ? SEE_MS : t.stage === 'desc' ? o.descSec * 1000 : t.stage === 'vote' ? (t.revote ? Math.min(30, o.voteSec) : o.voteSec) * 1000 : t.stage === 'guess' ? GUESS_MS : OUT_MS,
         inGame: !!me, canEnd: !!(me && (me.name === hostOf(s) || !s.players.some(q => q.name === hostOf(s)))),

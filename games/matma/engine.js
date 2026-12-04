@@ -10,7 +10,7 @@
 
   function make(E, W) {
     if (!W && typeof require === 'function') W = require('./words.js');
-    const DEFAULTS = { clueSec: 0, guessSec: 0 };
+    const DEFAULTS = { clueSec: 0, guessSec: 0, packs: 'classic' }; // packs: one or more pack ids, comma-separated
     const TEAMS_MS = 90000;          // setting up the teams, then it starts on its own
     const TEAM = { r: 'Đỏ', b: 'Xanh' };
     const KEY = { r: 'Điệp viên Đỏ', b: 'Điệp viên Xanh', n: 'Người qua đường', k: 'Sát thủ' };
@@ -40,7 +40,7 @@
       const deal = shuffle(names.slice()), teams = { r: [], b: [] };
       deal.forEach((n, i) => teams[i % 2 ? 'b' : 'r'].push(n));
       s.mm = { stage: 'teams', teams, boss: { r: teams.r[0], b: teams.b[0] }, deadline: Date.now() + TEAMS_MS,
-        words: [], key: [], open: [], openBy: [], first: null, turn: null, clue: null, guesses: 0, picks: {}, clues: [], why: null, win: null };
+        words: [], key: [], open: [], openBy: [], openWho: [], first: null, turn: null, clue: null, guesses: 0, picks: {}, clues: [], why: null, win: null };
       log(s, '🗝️ Mật Mã · ' + names.length + ' người · chia đội');
       ev(s, { type: 'teams' });
       return null;
@@ -49,8 +49,12 @@
 
     function pickWords(s) {
       const used = s.mmUsed = s.mmUsed || [];
-      let pool = W.WORDS.filter(w => used.indexOf(w) < 0);
-      if (pool.length < 25) { s.mmUsed = []; pool = W.WORDS.slice(); }
+      // the chosen packs' words; topped up from Cổ điển if a small pick can't fill a board
+      const ids = String(opts(s).packs || 'classic').split(',').filter(k => W.byId && W.byId[k]);
+      let all = [...new Set([].concat(...(ids.length ? ids : ['classic']).map(k => (W.byId ? W.byId[k].words : W.WORDS))))];
+      if (all.length < 40) all = [...new Set(all.concat(shuffle(W.WORDS.slice()).slice(0, 40 - all.length)))];
+      let pool = all.filter(w => used.indexOf(w) < 0);
+      if (pool.length < 25) { s.mmUsed = []; pool = all.slice(); }
       const out = shuffle(pool.slice()).slice(0, 25); s.mmUsed = s.mmUsed.concat(out);
       return out;
     }
@@ -58,7 +62,7 @@
       const m = s.mm, first = Math.random() < 0.5 ? 'r' : 'b';
       m.words = pickWords(s);
       m.key = shuffle([].concat(Array(9).fill(first), Array(8).fill(other(first)), Array(7).fill('n'), ['k']));
-      m.open = m.key.map(() => false); m.openBy = m.key.map(() => null);
+      m.open = m.key.map(() => false); m.openBy = m.key.map(() => null); m.openWho = m.key.map(() => null);
       m.first = first; m.turn = first; m.clues = [];
       log(s, '🃏 Đội ' + TEAM[first] + ' đi trước (9 điệp viên) · Trùm: ' + m.boss.r + ' (Đỏ), ' + m.boss.b + ' (Xanh)');
       ev(s, { type: 'deal', first });
@@ -85,8 +89,8 @@
     }
     function openCard(s, name, i, now) {
       const m = s.mm, t = m.turn, k = m.key[i];
-      m.open[i] = true; m.openBy[i] = t; m.guesses++; m.picks = {};
-      const c = m.clues[m.clues.length - 1]; if (c) c.got.push(i);
+      m.open[i] = true; m.openBy[i] = t; m.openWho[i] = name; m.guesses++; delete m.picks[i];
+      const c = m.clues[m.clues.length - 1]; if (c) { c.got.push(i); (c.who = c.who || []).push(name); }
       log(s, (k === t ? '✅ ' : k === 'k' ? '💀 ' : '❌ ') + name + ' mở "' + m.words[i] + '": ' + KEY[k]);
       ev(s, { type: 'open', i, key: k, team: t, by: name });
       if (k === 'k') { finish(s, other(t), 'kill'); return; }
@@ -142,7 +146,7 @@
         if (t !== m.turn || m.boss[t] !== name) return 'Chỉ Trùm đội ' + TEAM[m.turn] + ' gợi ý';
         const word = String(msg.word || '').replace(/\s+/g, ' ').trim(), n = Math.max(0, Math.min(9, Math.floor(+msg.n || 0)));
         const bad = badClue(s, word); if (bad) return bad;
-        m.clue = { word, n, by: name, team: t }; m.clues.push({ team: t, word, n, got: [], done: null });
+        m.clue = { word, n, by: name, team: t }; m.clues.push({ team: t, word, n, by: name, got: [], who: [], done: null });
         m.stage = 'guess'; m.guesses = 0; m.picks = {};
         const o = opts(s); m.deadline = o.guessSec ? now + o.guessSec * 1000 : null;
         log(s, '💬 ' + name + ' (' + TEAM[t] + '): "' + word + '" · ' + (n || '∞'));
@@ -155,7 +159,10 @@
         if (msg.type === 'stop') { if (!m.guesses) return 'Đoán ít nhất một từ đã'; log(s, '✋ ' + name + ' dừng'); endTurn(s, now, 'stop'); return null; }
         const i = Math.floor(+msg.i);
         if (!(i >= 0 && i < 25) || m.open[i]) return 'Chọn một thẻ còn úp';
-        if (msg.type === 'pick') { if (m.picks[name] === i) delete m.picks[name]; else m.picks[name] = i; ev(s, { type: 'pick', who: name, i }); return null; }
+        if (msg.type === 'pick') { // a pin: tells the team "this one"; tap again to take it off
+          const l = m.picks[i] || [], on = l.indexOf(name) < 0;
+          m.picks[i] = on ? l.concat(name) : l.filter(n => n !== name); if (!m.picks[i].length) delete m.picks[i];
+          ev(s, { type: 'pick', who: name, i, on }); return null; }
         openCard(s, name, i, now); return null;
       }
       return 'Not a move';
@@ -169,7 +176,7 @@
         if (m.teams.r.length >= 2 && m.teams.b.length >= 2) deal(s, now); else m.deadline = now + 30000;
         return true;
       }
-      if (m.stage === 'clue') { log(s, '⏰ Trùm ' + TEAM[m.turn] + ' hết giờ, mất lượt'); m.clues.push({ team: m.turn, word: null, n: 0, got: [], done: 'time' }); m.clue = null; endTurn(s, now, 'time'); return true; }
+      if (m.stage === 'clue') { log(s, '⏰ Trùm ' + TEAM[m.turn] + ' hết giờ, mất lượt'); m.clues.push({ team: m.turn, word: null, n: 0, by: m.boss[m.turn], got: [], who: [], done: 'time' }); m.clue = null; endTurn(s, now, 'time'); return true; }
       if (m.stage === 'guess') { log(s, '⏰ Đội ' + TEAM[m.turn] + ' hết giờ đoán'); endTurn(s, now, 'time'); return true; }
       return false;
     }
@@ -202,7 +209,7 @@
       const m = s.mm, p = byName(s, name);
       if (s.phase !== 'play' || !p || !m) return 'Cannot remove';
       const t = teamOf(s, name);
-      s.players = s.players.filter(q => q !== p); delete m.picks[name];
+      s.players = s.players.filter(q => q !== p); Object.keys(m.picks).forEach(i => { m.picks[i] = m.picks[i].filter(n => n !== name); if (!m.picks[i].length) delete m.picks[i]; });
       if (t) {
         m.teams[t] = m.teams[t].filter(n => n !== name);
         if (m.boss[t] === name) m.boss[t] = m.teams[t][0] || null;
@@ -219,15 +226,15 @@
       const me = name ? byName(s, name) : null, o = opts(s), over = s.phase === 'over';
       const myTeam = me && s.mm ? teamOf(s, me.name) : null, iAmBoss = !!(myTeam && m.boss[myTeam] === me.name);
       const seeKey = over || (iAmBoss && m.teams[myTeam].length > 1);
-      const picks = {}; Object.keys(m.picks).forEach(n => { (picks[m.picks[n]] = picks[m.picks[n]] || []).push(n); });
+      const picks = {}; Object.keys(m.picks).forEach(i => { picks[i] = m.picks[i].slice(); });
       return {
         gameId: 'matma', phase: s.phase, game: s.game, me: name || null, host: hostOf(s), claims: Object.keys(s.claims), seats: E.seatOrder(s), opts: o,
         players: s.players.map(p => ({ name: p.name, alive: true, place: p.place, chips: 0, team: s.mm ? teamOf(s, p.name) : null })),
         stage: m.stage || null, teams: { r: m.teams.r.slice(), b: m.teams.b.slice() }, boss: Object.assign({}, m.boss),
         myTeam, iAmBoss, canGuess: !!(me && s.mm && m.stage === 'guess' && canGuess(s, me.name)),
-        board: m.words.map((w, i) => ({ w, open: !!m.open[i], key: m.open[i] || seeKey ? m.key[i] : null, by: m.openBy[i] })),
+        board: m.words.map((w, i) => ({ w, open: !!m.open[i], key: m.open[i] || seeKey ? m.key[i] : null, by: m.openBy[i], who: (m.openWho || [])[i] || null })),
         first: m.first, turn: m.turn, clue: m.clue, guesses: m.guesses || 0, guessMax: m.clue ? (m.clue.n ? m.clue.n + 1 : 0) : 0,
-        picks, myPick: me && m.picks[me.name] !== undefined ? m.picks[me.name] : null, clues: (m.clues || []).slice(-12),
+        picks, myPicks: me ? Object.keys(m.picks).filter(i => m.picks[i].indexOf(me.name) >= 0).map(Number) : [], clues: (m.clues || []).slice(),
         left: m.key.length ? { r: left(s, 'r'), b: left(s, 'b') } : null, total: m.first ? { r: m.first === 'r' ? 9 : 8, b: m.first === 'b' ? 9 : 8 } : null,
         ms: m.deadline ? Math.max(0, m.deadline - now) : null,
         msTotal: m.stage === 'teams' ? TEAMS_MS : m.stage === 'clue' ? o.clueSec * 1000 : m.stage === 'guess' ? o.guessSec * 1000 : 0,
@@ -237,7 +244,7 @@
       };
     }
 
-    return { DEFAULTS, TEAM, KEY, TEAMS_MS, norm, start, again, act, tick, due, needed, botMove, kick, view };
+    return { DEFAULTS, PACKS: W.PACKS, PACK_IDS: W.IDS, TEAM, KEY, TEAMS_MS, norm, start, again, act, tick, due, needed, botMove, kick, view };
   }
 
   if (typeof module !== 'undefined' && module.exports) module.exports = make; else root.MatMa = make(root.Engine, root.MatmaWords);

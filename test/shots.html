@@ -15,6 +15,10 @@
 <link rel="stylesheet" href="games/baucua/baucua.css">
 <link rel="stylesheet" href="games/spy/spy.css">
 <link rel="stylesheet" href="games/matma/matma.css">
+<link rel="stylesheet" href="games/giangho/giangho.css">
+<link rel="stylesheet" href="games/noigian/noigian.css">
+<link rel="stylesheet" href="games/khanhoang/khanhoang.css">
+<link rel="stylesheet" href="games/xuyenviet/xuyenviet.css">
 </head>
 <body>
 <div id="app"></div>
@@ -35,7 +39,16 @@
 <script src="games/spy/engine.js"></script>
 <script src="games/matma/words.js"></script>
 <script src="games/matma/engine.js"></script>
+<script src="games/giangho/engine.js"></script>
+<script src="games/noigian/engine.js"></script>
+<script src="games/khanhoang/engine.js"></script>
+<script src="games/xuyenviet/engine.js"></script>
 <script src="games/index.js"></script>
+<script>window.MORE_SCENES = [];</script>
+<script src="test/scenes/giangho.js"></script>
+<script src="test/scenes/noigian.js"></script>
+<script src="test/scenes/khanhoang.js"></script>
+<script src="test/scenes/xuyenviet.js"></script>
 <script>
 /* Dev-only: runs the real engine in the page behind a fake WebSocket, so the UI can be put into any state
    (test/shots.mjs drives it with headless Edge). ?scene=<name>&room=DEMO&cid=c0 (phone) or ?host&code=DEMO&scene=… (TV). */
@@ -61,6 +74,7 @@
   const SCENES = {
     landing: () => {},
     lobby: () => { claimAll(); S.events = []; },
+    alone: () => { claimAll(['Nam']); S.events = []; },
     lobbyfew: () => { claimAll(['Nam', 'Mít']); },
     lobbyoff: () => { claimAll(); F.offline = NAMES.slice(); },
     turn: () => { game(); F.turnIdle = { name: 'Nam', ms: 31000, total: 45000 }; },
@@ -385,14 +399,14 @@
     bcbig: () => { bcStart(); bcPast(2); bcB('Nam', 'cua', 25); bcB('Nam', 'cua', 10); bcBets(); bcShow(['cua', 'cua', 'cua'], 4000); },
     bclose: () => { bcStart(); bcPast(3); bcBets(); bcShow(['nai', 'bau', 'ga'], 4000); },
     bclixi: () => { bcStart(); bcPast(1); P('Nam').chips = 0; bcRoll(['ca', 'ca', 'ca']); S.bc.rollAt = 0; Gm.tick(S, Date.now()); S.bc.showAt = 0; Gm.tick(S, Date.now()); },
-    bcend: () => { bcStart({ rounds: 6 }); bcPast(5); bcBets(); bcRoll(['cua', 'tom', 'cua']); S.bc.rollAt = 0; Gm.tick(S, Date.now()); S.bc.showAt = 0; Gm.tick(S, Date.now()); },
+    bcend: () => { bcStart({ rounds: 6 }); bcPast(5); bcBets(); bcRoll(['cua', 'tom', 'cua']); S.bc.rollAt = 0; Gm.tick(S, Date.now()); S.bc.showAt = 0; Gm.tick(S, Date.now()); F.lobbyIn = 21000; },
     bcbig12: () => { bcStart(); bcPast(4); BC_NAMES.forEach((n, i) => bcB(n, ['nai', 'bau', 'ga', 'ca', 'cua', 'tom'][i % 6], 5 + i)); bcB('Nam', 'cua', 10); BC_NAMES.slice(0, 7).forEach(n => Gm.act(S, n, { type: 'done' }, Date.now())); }
   });
   // Gián Điệp rig: 7 at the table (2 spies + a Mũ Trắng); roles fixed so the shots are stable
   const SP_NAMES = ['Nam', 'Mít', 'Erik', 'Linh', 'Huy', 'Thu', 'Út'];
   if (XN) ['Khang', 'Lộc', 'Na', 'Emma', 'Bảo'].forEach(n => { if (SP_NAMES.length < XN) SP_NAMES.push(n); });
   function spStart(roles) {
-    Math.random = seeded(23); S.gameId = 'spy'; claimAll(SP_NAMES); S.spOpts = { blank: 1 }; Gm.start(S);
+    Math.random = seeded(23); S.gameId = 'spy'; claimAll(SP_NAMES); S.spOpts = { blank: 1, pack: 'food' }; Gm.start(S);
     const t = S.sp, R = Object.assign({ Erik: 'spy', Thu: 'spy', Huy: 'blank' }, roles || {});
     SP_NAMES.forEach(n => { t.roles[n] = R[n] || 'civ'; t.words[n] = t.roles[n] === 'spy' ? t.pair[1] : t.roles[n] === 'blank' ? null : t.pair[0]; });
     t.order = SP_NAMES.slice(); S.events = [];
@@ -401,6 +415,7 @@
   const spSpk = () => Gm.needed(S)[0];
   function spSpeakTo(who) { let g = 0; while (S.sp.stage === 'desc' && spSpk() !== who && g++ < 20) Gm.act(S, spSpk(), { type: 'done' }, Date.now()); }
   function spVoteOut(x) { const al = S.players.filter(p => p.alive); al.forEach(p => Gm.act(S, p.name, { type: 'vote', target: p.name === x ? al.find(q => q.name !== x).name : x }, Date.now())); }
+  function spMiss() { if (S.sp.stage === 'guess') Gm.act(S, S.sp.guess.who, { type: 'guess', text: 'Bánh xèo' }, Date.now()); } // a caught spy / Mũ Trắng guesses wrong
   function spNext() { if (S.sp.stage === 'out') { S.sp.deadline = 1; Gm.tick(S, Date.now()); } }
   Object.assign(SCENES, {
     splobby: () => { claimAll(SP_NAMES); S.gameId = 'spy'; S.events = []; },
@@ -412,12 +427,15 @@
     spvoted: () => { SCENES.spvote(); Gm.act(S, 'Nam', { type: 'vote', target: 'Erik' }, Date.now()); },
     sprevote: () => { spStart(); spSee(); spSpeakTo('-'); const v = { Nam: 'Erik', 'Mít': 'Erik', Erik: 'Linh', Linh: 'Erik', Huy: 'Linh', Thu: 'Linh', 'Út': null }; Object.keys(v).forEach(n => Gm.act(S, n, { type: 'vote', target: v[n] }, Date.now())); },
     spoutcivil: () => { spStart(); spSee(); spSpeakTo('-'); spVoteOut('Linh'); },
-    spoutspy: () => { spStart(); spSee(); spSpeakTo('-'); spVoteOut('Erik'); },
+    spoutspy: () => { spStart(); spSee(); spSpeakTo('-'); spVoteOut('Erik'); spMiss(); },
+    spoutspyguess: () => { spStart(); spSee(); spSpeakTo('-'); spVoteOut('Erik'); },
+    spguessme: () => { spStart({ Nam: 'spy', Erik: 'civ' }); spSee(); spSpeakTo('-'); spVoteOut('Nam'); },
+    spendspyguess: () => { spStart(); spSee(); spSpeakTo('-'); spVoteOut('Erik'); Gm.act(S, 'Erik', { type: 'guess', text: S.sp.pair[0] }, Date.now()); F.lobbyIn = 21000; },
     spguess: () => { spStart({ Nam: 'blank', Huy: 'civ' }); spSee(); spSpeakTo('-'); spVoteOut('Nam'); },
     spguessother: () => { spStart(); spSee(); spSpeakTo('-'); spVoteOut('Huy'); },
     spdead: () => { spStart(); spSee(); spSpeakTo('-'); spVoteOut('Nam'); spNext(); spSpeakTo('Mít'); },
-    spendciv: () => { spStart(); spSee(); spSpeakTo('-'); spVoteOut('Erik'); spNext(); spSpeakTo('-'); spVoteOut('Thu'); spNext(); spSpeakTo('-'); spVoteOut('Huy'); Gm.tick(S, S.sp.deadline); spNext(); },
-    spendspy: () => { spStart(); spSee(); ['Linh', 'Út', 'Mít'].forEach(x => { spSpeakTo('-'); spVoteOut(x); spNext(); }); }
+    spendciv: () => { spStart(); spSee(); spSpeakTo('-'); spVoteOut('Erik'); spMiss(); spNext(); spSpeakTo('-'); spVoteOut('Thu'); spMiss(); spNext(); spSpeakTo('-'); spVoteOut('Huy'); spMiss(); spNext(); F.lobbyIn = 21000; },
+    spendspy: () => { spStart(); spSee(); ['Linh', 'Út', 'Mít'].forEach(x => { spSpeakTo('-'); spVoteOut(x); spNext(); }); F.lobbyIn = 21000; }
   });
   // Mật Mã rig: 8 players; Đỏ = Nam Mít Linh Thu (Trùm Mít, or Nam), Xanh = Erik Huy Út Khang (Trùm Erik); Đỏ starts
   const MM_NAMES = ['Nam', 'Mít', 'Erik', 'Linh', 'Huy', 'Thu', 'Út', 'Khang'];
@@ -445,12 +463,14 @@
     mmmid: () => { mmStart(false); mmMid(); },
     mmmidboss: () => { mmStart(true); mmMid(); mmClue(2); },
     mmend: () => { mmStart(false); mmMid(); mmIdx('r').slice(1).forEach(i => { S.mm.open[i] = true; S.mm.openBy[i] = 'r'; }); mmClue(1); mmOpen('Mít' === S.mm.boss.r ? 'Nam' : 'Mít', 'r'); },
-    mmendkill: () => { mmStart(false); mmMid(); mmClue(2); mmOpen('Linh', 'k'); }
+    mmendkill: () => { mmStart(false); mmMid(); mmClue(2); mmOpen('Linh', 'k'); },
+    // the team discusses: pins from Linh, Thu and Nam (Nam taps his to make it his pick)
+    mmpins: () => { mmStart(false); mmMid(); mmClue(2); const r = mmIdx('r'), n = mmIdx('n'); [['Linh', r[0]], ['Thu', r[0]], ['Thu', n[2]], ['Nam', r[0]], ['Linh', r[2]]].forEach(x => Gm.act(S, x[0], { type: 'pick', i: x[1] }, Date.now())); }
   });
   // recordings: whole games from the start (test/record.mjs drives them)
   Object.assign(SCENES, {
     bcrec: () => { bcStart({ rounds: 4, betSec: 15 }); },
-    sprec: () => { spStart({ Nam: 'civ', Huy: 'blank' }); S.sp.deadline = Date.now() + 30000; },
+    sprec: () => { spStart({ Nam: 'civ', Huy: 'civ', Thu: 'civ' }); S.sp.nSpy = 1; S.sp.blank = 0; S.sp.deadline = Date.now() + 30000; }, // short: one spy (Erik), caught in round 2
     mmrec: () => { mmStart(false, true); S.mmOpts = { clueSec: 0, guessSec: 0 }; }
   });
   // Poker rig: 4 players (or 6) — Linh deals, Nam small blind, Mít big blind, Erik first to act (6: Huy first after Erik… see seats)
@@ -474,6 +494,8 @@
   function A(name, t, to) { const e = Gm.act(S, name, t === 'raise' ? { type: 'raise', to } : { type: t }, Date.now()); if (e) console.warn('pk scene:', name, t, e); }
   function runOne() { S.pk.runAt = Date.now(); Gm.tick(S, Date.now()); S.pk.runAt = later(60000); }
   function runAll() { for (let i = 0; i < 6 && S.pk.runAt; i++) { S.pk.runAt = Date.now(); Gm.tick(S, Date.now()); } }
+  // each newer game keeps its rigs in test/scenes/<game>.js: rig => ({ sceneName: () => {…} })
+  window.MORE_SCENES.forEach(f => Object.assign(SCENES, f({ S, E, Gm, F, claimAll, seeded, later, P })));
   const scene = q.get('scene') || 'landing';
   (SCENES[scene] || SCENES.landing)();
   function hostName(on) {
@@ -530,9 +552,9 @@
   }
   window.WebSocket = FakeWS; window.__S = () => S;
   // ?live: the engine's clock keeps running (the online mode moves on by itself)
-  if (q.has('live')) setInterval(() => { if (['masoi', 'baucua', 'spy', 'matma'].indexOf(S.gameId) >= 0 && Gm.tick(S, Date.now())) F.broadcast(); }, 400);
+  if (q.has('live')) setInterval(() => { if (['masoi', 'baucua', 'spy', 'matma', 'giangho', 'noigian', 'khanhoang', 'xuyenviet'].indexOf(S.gameId) >= 0 && Gm.tick(S, Date.now())) F.broadcast(); }, 400);
   window.PHAO_SERVER = 'ws://fake';
-  try { localStorage.clear(); localStorage.setItem('phao-sound', 'false'); if (q.get('ref') === '1') localStorage.setItem('phao-ref', 'true'); if (q.get('recent')) localStorage.setItem('ba-recent', JSON.stringify(q.get('recent').split(','))); } catch (e) { /* */ }
+  try { localStorage.clear(); localStorage.setItem('phao-sound', 'false'); if (q.get('ref') === '1') localStorage.setItem('phao-ref', 'true'); if (q.get('recent')) localStorage.setItem('ba-recent', JSON.stringify(q.get('recent').split(','))); if (q.get('fav')) localStorage.setItem('ba-fav', JSON.stringify(q.get('fav').split(','))); if (q.get('lay')) localStorage.setItem('ba-lay', JSON.stringify(q.get('lay'))); if (q.get('last')) localStorage.setItem('ba-last', JSON.stringify({ code: q.get('last').split(':')[0], game: q.get('last').split(':')[1], tv: false, t: Date.now() - 12 * 60000 })); } catch (e) { /* */ }
 })();
 </script>
 <script src="games/phao/cards.js"></script>
@@ -547,6 +569,10 @@
 <script src="games/baucua/ui.js"></script>
 <script src="games/spy/ui.js"></script>
 <script src="games/matma/ui.js"></script>
+<script src="games/giangho/ui.js"></script>
+<script src="games/noigian/ui.js"></script>
+<script src="games/khanhoang/ui.js"></script>
+<script src="games/xuyenviet/ui.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

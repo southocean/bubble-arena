@@ -52,7 +52,7 @@ ok('dice hidden while the bowl shakes');
 // the clock: betting time runs out → roll; show → next round
 { const s = room(3, { betSec: 15 }); const t0 = Date.now(); act(s, 'A', { type: 'bet', sym: 'ga', amt: 5 }, t0);
   assert(!B.tick(s, t0 + 10000)); assert(B.tick(s, s.bc.deadline)); assert.strictEqual(s.bc.stage, 'roll');
-  B.tick(s, s.bc.rollAt + B.ROLL_MS); assert.strictEqual(s.bc.stage, 'show'); B.tick(s, s.bc.showAt + B.SHOW_MS); assert.strictEqual(s.bc.stage, 'bet'); assert.strictEqual(s.bc.round, 2); }
+  B.tick(s, s.bc.rollAt + B.ROLL_MS); assert.strictEqual(s.bc.stage, 'show'); B.tick(s, s.bc.showAt + s.bc.showFor); assert.strictEqual(s.bc.stage, 'bet'); assert.strictEqual(s.bc.round, 2); }
 ok('betting clock opens the bowl; the next round starts by itself');
 
 // 'done' then a new bet un-dones you; everyone done → roll at once
@@ -61,16 +61,16 @@ ok('Xong, and betting again re-opens you');
 
 // lì xì: broke at the start of a round → 20 xu, counted as debt
 { const s = room(2); act(s, 'A', { type: 'bet', sym: 'ga', amt: 100 }); let t = rollTo(s, ['ca', 'ca', 'ca']); assert.strictEqual(P(s, 'A').chips, 0);
-  B.tick(s, s.bc.showAt + B.SHOW_MS); assert.strictEqual(P(s, 'A').chips, 20); assert.strictEqual(P(s, 'A').debt, 20); assert.deepStrictEqual(s.bc.lixi, ['A']);
+  B.tick(s, s.bc.showAt + s.bc.showFor); assert.strictEqual(P(s, 'A').chips, 20); assert.strictEqual(P(s, 'A').debt, 20); assert.deepStrictEqual(s.bc.lixi, ['A']);
   assert.deepStrictEqual(s.events.filter(e => e.type === 'round').pop().lixi, ['A']); assert.strictEqual(B.view(s, 'A').players.find(p => p.name === 'A').score, 0); }
 ok('broke → Ông Địa lì xì 20 xu (debt on the ranking)');
 
 // the end after the set rounds; ranked by xu − lì xì; ties share a place
 { const s = room(3, { rounds: 2 });
-  act(s, 'A', { type: 'bet', sym: 'cua', amt: 10 }); rollTo(s, ['cua', 'ga', 'ga']); B.tick(s, s.bc.showAt + B.SHOW_MS); assert.strictEqual(s.phase, 'play');
-  rollTo(s, ['ca', 'ca', 'ca']); assert(s.bc.final); B.tick(s, s.bc.showAt + B.SHOW_MS); assert.strictEqual(s.phase, 'over'); assert.strictEqual(s.winner, 'A');
+  act(s, 'A', { type: 'bet', sym: 'cua', amt: 10 }); rollTo(s, ['cua', 'ga', 'ga']); B.tick(s, s.bc.showAt + s.bc.showFor); assert.strictEqual(s.phase, 'play');
+  rollTo(s, ['ca', 'ca', 'ca']); assert(s.bc.final); B.tick(s, s.bc.showAt + s.bc.showFor); assert.strictEqual(s.phase, 'over'); assert.strictEqual(s.winner, 'A');
   assert.strictEqual(P(s, 'B').place, 2); assert.strictEqual(P(s, 'C').place, 2); assert.ifError(B.again(s)); assert.strictEqual(s.phase, 'lobby'); }
-{ const s = room(2, { rounds: 0 }); for (let i = 0; i < 30; i++) { rollTo(s, ['ca', 'ga', 'bau']); B.tick(s, s.bc.showAt + B.SHOW_MS); } assert.strictEqual(s.phase, 'play'); }
+{ const s = room(2, { rounds: 0 }); for (let i = 0; i < 30; i++) { rollTo(s, ['ca', 'ga', 'bau']); B.tick(s, s.bc.showAt + s.bc.showFor); } assert.strictEqual(s.phase, 'play'); }
 ok('ends after the set rounds (0 = no limit); ties share a place; again → lobby');
 
 // host ends early: bets on the mat go back first
@@ -96,10 +96,15 @@ ok('bots bet and finish a 5-round game');
 { const s = E.newRoom(); NAMES.slice(0, 10).forEach((nm, i) => { s.gameId = 'baucua'; E.claim(s, 'c' + i, nm); }); assert.ifError(G.setGame(s, 'baucua')); assert(G.setGame(s, 'poker'));
   G.setOpts(s, { rounds: 15, betSec: 99 }, 'baucua'); assert.strictEqual(s.bcOpts.rounds, 15); assert.strictEqual(s.bcOpts.betSec, 20); }
 ok('router: 12 seats for Bầu Cua, poker refuses 10; options allow-list');
-// Ván sau: everyone ready → the next round starts early, but never before the coins have landed (3 s)
-{ const s = room(3); const t0 = rollTo(s, ['cua', 'cua', 'ga']); const r = s.bc.round;
-  act(s, 'A', { type: 'next' }, t0); assert(!B.tick(s, t0 + 1000)); act(s, 'B', { type: 'next' }, t0); act(s, 'C', { type: 'next' }, t0 + 500);
-  assert(!B.tick(s, t0 + 2000)); assert(B.tick(s, t0 + 3000)); assert.strictEqual(s.bc.round, r + 1); assert.strictEqual(s.bc.stage, 'bet');
-  assert(B.act(s, 'A', { type: 'next' }, t0 + 3001) == null); }
-ok('Ván sau: all ready → next round after the 3 s pay-out, not before');
+// no Ván sau: the result holds as long as its animation, then the next round starts by itself
+{ const s = room(3); const t0 = rollTo(s, ['nai', 'bau', 'ga']); const r = s.bc.round;
+  assert(!B.tick(s, t0 + 3300)); assert(B.tick(s, t0 + 3400)); assert.strictEqual(s.bc.round, r + 1); assert.strictEqual(s.bc.stage, 'bet');
+  assert(s.bc.deadline === t0 + 3400 + 20000, 'the betting clock starts with the new round'); assert(B.act(s, 'A', { type: 'next' }, t0) == null); }
+ok('plain result: 3.4 s, then the next round with a full betting clock');
+{ const s = room(3); const t0 = rollTo(s, ['cua', 'cua', 'ga']); assert(!B.tick(s, t0 + 3800)); assert(B.tick(s, t0 + 3900)); }
+ok('a double holds 3.9 s (the bolt + the shout)');
+{ const s = room(3); const t0 = rollTo(s, ['tom', 'tom', 'tom']); assert(!B.tick(s, t0 + 4500)); assert(B.tick(s, t0 + 4600)); }
+ok('a triple holds 4.6 s (three bolts + BA CON!)');
+{ const s = room(3); rollTo(s, ['nai', 'bau', 'ga']); assert.deepStrictEqual(B.needed(s), []); assert.strictEqual(B.botMove(s, 'A'), null); assert.strictEqual(B.view(s, 'A').ms, null); }
+ok('nobody is waited on during the result, and there is no countdown');
 console.log('all Bầu Cua checks passed');

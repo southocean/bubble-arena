@@ -5,14 +5,14 @@ description: Workflow for building or changing any screen of a phone-first party
 
 # Game UI workflow
 
-Apply in this order. The rules themselves live in `docs/DESIGN.md` (look and layout) and `docs/NAM-NGU.md` (the tester persona); read both first.
+Apply in this order. The rules live in `docs/NAM-NGU.md`: Part 1 is the tester persona, Part 2 the design language (look and layout). Read it first.
 
 ## 1. Research before designing (classic games)
 - Find how the established apps do it (for Vietnamese games, the Vietnamese apps: they were made by and for that audience) and the real-table rules from at least two sources. If sources disagree, pick the most common rule and say so.
 - For each layout choice in those apps, write down the problem it solves. Copy the solution and adapt it to portrait phones; never copy blindly.
 - Rules first: write engine assertions for the fiddly rules (who moves when, what moves where, when the hand ends) before building UI on top.
 
-## 2. Plan the screen against docs/DESIGN.md
+## 2. Plan the screen against docs/NAM-NGU.md (Part 2)
 - Fixed zones: header, sticky status, table (static geometry), hand row, clock bar, action bar of ≤3 buttons ≥64px.
 - List every piece of information a player needs at each moment; it must be on the table before you trim for space.
 - For every action, decide its feedback: what moves from where to where, what label appears on whose pile, what sound.
@@ -44,4 +44,4 @@ Apply in this order. The rules themselves live in `docs/DESIGN.md` (look and lay
 
 ## 5. Ship
 - Publish the gallery artifact with the new shots and videos, numbered, so feedback can cite shots.
-- When a design rule changed, update `docs/DESIGN.md` in the same commit.
+- When a design rule changed, update `docs/NAM-NGU.md` in the same commit.

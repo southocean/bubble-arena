@@ -366,3 +366,5 @@ body.pk-on .phone { padding-bottom: calc(var(--pk-act-h, 140px) + 24px); }
 .pc.court .pc-br { display: none; } /* the name strip already carries the suit at the bottom; the second index only covered it */
 .pk-next .pk-status .av:first-of-type { margin-left: 4px; }
 .pk-next .btn .secs { color: inherit; min-width: 0; } /* gold on the gold button was invisible */
+/* waiting text in the bottom bar: never against the dashed border, even on two lines */
+.pk-wait-row { padding: 8px 14px; box-sizing: border-box; text-align: center; line-height: 1.25; }

@@ -12,9 +12,10 @@
     const NAMES = { nai: 'Nai', bau: 'Bầu', ga: 'Gà', ca: 'Cá', cua: 'Cua', tom: 'Tôm' };
     const DEFAULTS = { rounds: 10, betSec: 20, start: 100 };
     const ROLL_MS = 2600;                  // the bowl shakes
-    const SHOW_MS = 7000;
-    const MIN_SHOW_MS = 3000;              // everyone tapped Ván sau: still let the coins land
-    const showEnd = t => (t.cutAt ? Math.min(t.cutAt, t.showAt + SHOW_MS) : t.showAt + SHOW_MS);                  // the bowl is lifted: dice, pay-out, then the next round
+    // the bowl is lifted: dice, pay-out, the spirit, and then the next round at once (no button, no countdown). The
+    // result holds exactly as long as its animation: a double (one bolt + the shout) and a triple (three bolts) longer.
+    const SHOW_MS = 3400, SHOW_DOUBLE_MS = 3900, SHOW_TRIPLE_MS = 4600;
+    const showEnd = t => t.showAt + (t.showFor || SHOW_MS);
     const LIXI = 20;                       // Ông Địa's red envelope for the broke
     const CHIPS = [1, 5, 10, 25];
     const rnd = n => Math.floor(Math.random() * n);
@@ -63,12 +64,7 @@
         if (t.stage === 'bet') refundAll(s);
         t.why = 'host'; finish(s); return null;
       }
-      if (msg.type === 'next') { // the result is up: Ván sau (everyone ready → the next round right away, once the pay-out has shown)
-        if (t.stage !== 'show') return null;
-        if (t.ready.indexOf(name) < 0) t.ready.push(name);
-        if (s.players.every(q => t.ready.indexOf(q.name) >= 0)) t.cutAt = Math.max(now, t.showAt + MIN_SHOW_MS);
-        return null;
-      }
+      if (msg.type === 'next') return null; // old phones: the next round starts by itself now
       if (t.stage !== 'bet') return 'Đã hết giờ đặt';
       if (msg.type === 'bet') {
         const k = msg.sym, a = Math.floor(+msg.amt || 0);
@@ -119,7 +115,8 @@
         if (bet) { stat(s, p.name, 'bets'); if (back > bet) stat(s, p.name, 'wins'); if (back - bet >= 30) stat(s, p.name, 'big'); }
       });
       const triple = d[0] === d[1] && d[1] === d[2];
-      t.stage = 'show'; t.showAt = now; t.result = res; t.ready = []; t.cutAt = null;
+      t.stage = 'show'; t.showAt = now; t.result = res; t.ready = [];
+      const most = Math.max(...d.map(k => d.filter(x => x === k).length)); t.showFor = most === 3 ? SHOW_TRIPLE_MS : most === 2 ? SHOW_DOUBLE_MS : SHOW_MS;
       t.history.unshift(d.slice()); if (t.history.length > 12) t.history.pop();
       log(s, '🎲 ' + d.map(k => NAMES[k]).join(' · ') + (triple ? ' · ba con giống nhau!' : ''));
       ev(s, { type: 'show', dice: d.slice(), triple });
@@ -146,10 +143,9 @@
       const t = s.bc; if (!t || s.phase !== 'play') return [];
       return [t.stage === 'bet' ? t.deadline : null, t.stage === 'roll' ? t.rollAt + ROLL_MS : null, t.stage === 'show' ? showEnd(t) : null].filter(Boolean);
     };
-    const needed = s => (s.phase !== 'play' || !s.bc ? [] : s.bc.stage === 'bet' ? s.players.filter(p => s.bc.done.indexOf(p.name) < 0).map(p => p.name) : s.bc.stage === 'show' ? s.players.filter(p => s.bc.ready.indexOf(p.name) < 0).map(p => p.name) : []);
+    const needed = s => (s.phase !== 'play' || !s.bc ? [] : s.bc.stage === 'bet' ? s.players.filter(p => s.bc.done.indexOf(p.name) < 0).map(p => p.name) : []);
     function botMove(s, name) {
       const t = s.bc, p = byName(s, name);
-      if (t && p && s.phase === 'play' && t.stage === 'show') return t.ready.indexOf(name) < 0 ? { type: 'next' } : null;
       if (!t || !p || s.phase !== 'play' || t.stage !== 'bet' || t.done.indexOf(name) >= 0) return null;
       const b = t.bets[name] || {}, n = Object.keys(b).length;
       if (n < 1 + (hashN(name + t.round) % 3) && p.chips > 0) {
@@ -188,8 +184,8 @@
         round: t.round || 0, rounds: o.rounds, stage: st || null, final: !!t.final,
         table, myBets: me && t.bets ? Object.assign({}, t.bets[me.name] || {}) : {}, myChips: me ? me.chips : 0, myDone: !!(me && (t.done || []).indexOf(me.name) >= 0),
         dice: lifted ? (t.dice || []).slice() : null, result: lifted ? t.result : null, history: (t.history || []).slice(), lixi: (t.lixi || []).slice(),
-        ms: st === 'bet' && t.deadline ? Math.max(0, t.deadline - now) : st === 'roll' ? Math.max(0, t.rollAt + ROLL_MS - now) : st === 'show' ? Math.max(0, t.showAt + SHOW_MS - now) : null, ready: (st === 'show' && t.ready) ? t.ready.slice() : [],
-        total: st === 'bet' ? o.betSec * 1000 : st === 'roll' ? ROLL_MS : SHOW_MS, rollMs: ROLL_MS, showMs: SHOW_MS,
+        ms: st === 'bet' && t.deadline ? Math.max(0, t.deadline - now) : st === 'roll' ? Math.max(0, t.rollAt + ROLL_MS - now) : null, ready: (st === 'show' && t.ready) ? t.ready.slice() : [],
+        total: st === 'bet' ? o.betSec * 1000 : st === 'roll' ? ROLL_MS : t.showFor || SHOW_MS, rollMs: ROLL_MS, showMs: SHOW_MS,
         rollEl: st === 'roll' ? now - t.rollAt : null, showEl: lifted && t.showAt ? now - t.showAt : null,
         inGame: !!me, canEnd: !!(me && st !== 'roll' && (me.name === hostOf(s) || !s.players.some(q => q.name === hostOf(s)))),
         why: t.why || null, winners: t.winners || (s.winner ? [s.winner] : []),

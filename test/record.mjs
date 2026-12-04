@@ -11,7 +11,7 @@ const PHONE_REC = /swipe|phone|online/.test(REC);
 const SWIPE = REC === 'swipe';
 const SCENE = { phao: 'tvdemo&host&code=DEMO', swipe: 'zoomfood&room=DEMO&cid=c0', pokertv: 'pkfresh6&host&code=DEMO', pokerphone: 'pkwait&room=DEMO&cid=c0',
   talatv: 'tlplay&host&code=DEMO', talaphone: 'tlplay&room=DEMO&cid=c0', samtv: 'smplay&host&code=DEMO', samphone: 'smplay&room=DEMO&cid=c0',
-  tienlentv: 'tnplay&host&code=DEMO', tienlenphone: 'tnplay&room=DEMO&cid=c0', unotv: 'unplay&host&code=DEMO', unophone: 'unplay&room=DEMO&cid=c0', masoitv: 'msfastseer&host&code=DEMO', masoiphone: 'msplay&room=DEMO&cid=c0', masoiphonewolf: 'msfastwolf&room=DEMO&cid=c0', masoiphonenarr: 'msfastnarr&room=DEMO&cid=c0', masoiphonevill: 'msfastvill&room=DEMO&cid=c0', masoiphoneseer: 'msfastseer&room=DEMO&cid=c0', masoionline: 'msonline&live&room=DEMO&cid=c0', tranhketv: 'tkrec&host&code=DEMO', tranhkephone: 'tkrec&room=DEMO&cid=c0', tkcuttv: 'tkend&host&code=DEMO', tkcutphone: 'tkend&room=DEMO&cid=c0', baucuatv: 'bcrec&host&code=DEMO', baucuaphone: 'bcrec&room=DEMO&cid=c0', spytv: 'sprec&host&code=DEMO', spyphone: 'sprec&room=DEMO&cid=c0', matmatv: 'mmrec&host&code=DEMO', matmaphone: 'mmrec&room=DEMO&cid=c0' }[REC];
+  tienlentv: 'tnplay&host&code=DEMO', tienlenphone: 'tnplay&room=DEMO&cid=c0', unotv: 'unplay&host&code=DEMO', unophone: 'unplay&room=DEMO&cid=c0', masoitv: 'msfastseer&host&code=DEMO', masoiphone: 'msplay&room=DEMO&cid=c0', masoiphonewolf: 'msfastwolf&room=DEMO&cid=c0', masoiphonenarr: 'msfastnarr&room=DEMO&cid=c0', masoiphonevill: 'msfastvill&room=DEMO&cid=c0', masoiphoneseer: 'msfastseer&room=DEMO&cid=c0', masoionline: 'msonline&live&room=DEMO&cid=c0', tranhketv: 'tkrec&host&code=DEMO', tranhkephone: 'tkrec&room=DEMO&cid=c0', tkcuttv: 'tkend&host&code=DEMO', tkcutphone: 'tkend&room=DEMO&cid=c0', baucuatv: 'bcrec&host&code=DEMO', baucuaphone: 'bcrec&room=DEMO&cid=c0', spytv: 'sprec&host&code=DEMO', spyphone: 'sprec&room=DEMO&cid=c0', matmatv: 'mmrec&host&code=DEMO', matmaphone: 'mmrec&room=DEMO&cid=c0', gianghotv: 'ghrec&host&code=DEMO', gianghophone: 'ghrec&room=DEMO&cid=c0', noigiantv: 'ngrec&host&code=DEMO', noigianphone: 'ngrec&room=DEMO&cid=c0', khanhoangtv: 'khrec&host&code=DEMO', khanhoangphone: 'khrec&room=DEMO&cid=c0', xuyenviettv: 'xvrec&host&code=DEMO', xuyenvietphone: 'xvrec&room=DEMO&cid=c0' }[REC];
 const BASE = (process.argv[3] || 'http://localhost:5190') + '/test/shots.html?scene=' + SCENE;
 const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const FFMPEG = process.env.FFMPEG || 'ffmpeg';
@@ -163,18 +163,28 @@ const TK_AUTO = `(() => { window.__errs = []; window.addEventListener('error', e
 // Bầu Cua · Gián Điệp · Mật Mã: bots at a human pace; on the phone Nam's moves are real taps
 const NEW_AUTO = `(() => { window.__errs = []; window.addEventListener('error', e => window.__errs.push(e.message)); const F = window.__fake, G = window.Games, phone = !!document.querySelector('.pk-ph'); let busy = 0, stAt = 0, st = '', did = {};
   const tap = sel => { const e = document.querySelector(sel); if (e) e.click(); return !!e; };
+  const spFix = (S, n, m) => { if (!m || S.gameId !== 'spy') return m; const t = S.sp;
+    if (m.type === 'vote') { const want = t.round === 1 ? 'Linh' : 'Erik', alt = t.round === 1 ? 'Erik' : 'Mít'; return { type: 'vote', target: n === want ? alt : want }; }
+    if (m.type === 'guess' && t.pair && m.text === t.pair[0]) return { type: 'guess', text: 'Bánh xèo' };
+    return m; };
   const CLUES = ['Thiên nhiên', 'Gia đình', 'Mùa hè', 'Ẩm thực', 'Âm nhạc', 'Thể thao', 'Lịch sử', 'Du lịch', 'Tình yêu', 'Trường học', 'Thời tiết', 'Phương Đông'];
-  setInterval(() => { try { const S = F.S, g = S.gameId, t = S[{ baucua: 'bc', spy: 'sp', matma: 'mm' }[g]]; if (!t || S.phase !== 'play' || Date.now() < busy) return;
+  setInterval(() => { try { const S = F.S, g = S.gameId, t = S[{ baucua: 'bc', spy: 'sp', matma: 'mm' }[g]]; if (!t || S.phase !== 'play') return;
+    // Bầu Cua: the recording shows a double in round 2 and a triple in round 3 (the lightning), whatever the dice said
+    if (g === 'baucua' && t.stage === 'roll' && t.dice && t.fixRound !== t.round) { t.fixRound = t.round; if (t.round === 2) t.dice = ['cua', 'cua', 'ga']; if (t.round === 3) t.dice = ['tom', 'tom', 'tom']; }
+    if (Date.now() < busy) return;
     const key = t.stage + '|' + (t.round || 0) + '|' + (t.turn || '') + '|' + (t.clues ? t.clues.length : 0); if (key !== st) { st = key; stAt = Date.now(); did = {}; }
     const since = Date.now() - stAt, need = G.needed(S);
     const GAP = { baucua: { bet: 1500, show: 4200 }, spy: { see: 2500, desc: 3800, vote: 2600, out: 4200, guess: 4000 }, matma: { teams: 3500, clue: 3500, guess: 3200 } }[g][t.stage] || 3000;
     for (const n of need) {
       if (n === 'Nam') continue; if (since < GAP || did[n] && Date.now() - did[n] < GAP * 0.7) continue;
-      let m = G.botMove(S, n); if (!m) continue;
+      let m = spFix(S, n, G.botMove(S, n)); if (!m) continue;
       if (g === 'matma' && m.type === 'clue') { F.act(n, { type: 'clue', word: CLUES[Math.floor(Math.random() * CLUES.length)], n: m.n }); if (S.mm.stage === 'clue') F.act(n, m); did[n] = Date.now(); busy = Date.now() + 900; return; }
+      // Mật Mã: the team talks first: the guesser pins the card, a teammate pins it too, then it is flipped
+      if (g === 'matma' && m.type === 'open') { const mate = S.mm.teams[S.mm.turn].find(x => x !== n && x !== S.mm.boss[S.mm.turn]);
+        F.act(n, { type: 'pick', i: m.i }); if (mate && mate !== 'Nam') setTimeout(() => F.act(mate, { type: 'pick', i: m.i }), 700); setTimeout(() => F.act(n, m), 1600); did[n] = Date.now(); busy = Date.now() + 2400; return; }
       F.act(n, m); did[n] = Date.now(); busy = Date.now() + (g === 'baucua' ? 350 : 1100); return;
     }
-    if (need.indexOf('Nam') < 0 || since < GAP) return; const m = G.botMove(S, 'Nam'); if (!m) return;
+    if (need.indexOf('Nam') < 0 || since < GAP) return; const m = spFix(S, 'Nam', G.botMove(S, 'Nam')); if (!m) return;
     if (!phone) { if (!did.Nam) { did.Nam = Date.now(); F.act('Nam', m); } return; }
     if (did.Nam && Date.now() - did.Nam < 2500) return; did.Nam = Date.now(); busy = Date.now() + 1200;
     if (g === 'baucua') {
@@ -193,10 +203,19 @@ const NEW_AUTO = `(() => { window.__errs = []; window.addEventListener('error', 
     if (g === 'matma') {
       if (m.type === 'go') { tap('[data-act=mm-go]'); return; }
       if (m.type === 'stop') { tap('[data-act=mm-stop]'); return; }
-      if (m.type === 'open') { tap('[data-act=mm-pick][data-i="' + m.i + '"]'); setTimeout(() => tap('[data-act=mm-open]'), 1100); busy = Date.now() + 1800; return; }
+      if (m.type === 'open') { tap('[data-act=mm-pick][data-i="' + m.i + '"]'); setTimeout(() => tap('[data-act=mm-flip]'), 1400); busy = Date.now() + 2200; return; }
       F.act('Nam', m); return;
     }
   } catch (e) { window.__newErr = String(e && e.stack || e); } }, 300); })()`;
+const GEN_AUTO = `(() => { window.__errs = []; window.addEventListener('error', e => window.__errs.push(e.message)); const F = window.__fake, G = window.Games, phone = !!document.querySelector('.pk-ph');
+  const UI = { giangho: window.GiangHoUI, noigian: window.NoiGianUI, khanhoang: window.KhanHoangUI, xuyenviet: window.XuyenVietUI }[F.S.gameId] || {};
+  const GAP = UI.recGap || 1600; let busy = 0;
+  setInterval(() => { try { const S = F.S; if (S.phase !== 'play' || Date.now() < busy) return; const need = G.needed(S);
+    for (const n of need) { if (n === 'Nam' && phone) continue; const m = G.botMove(S, n); if (!m) continue; F.act(n, m); busy = Date.now() + (UI.recGapFor ? UI.recGapFor(S, m) : GAP); return; }
+    if (phone && need.indexOf('Nam') >= 0) { const m = G.botMove(S, 'Nam'); if (!m) return; busy = Date.now() + Math.max(GAP + 600, UI.recGapFor ? UI.recGapFor(S, m) + 300 : 0);
+      if (!(UI.recTap && UI.recTap(m, S))) F.act('Nam', m); }
+  } catch (e) { window.__errs.push(String(e)); } }, 250); return 'ok'; })()`;
+globalThis.GEN_REC = [[600, 'autoplay', GEN_AUTO], [600000, 'until', 'window.__fake.S.phase === "over"'], [14000, 'end', '0']];
 globalThis.NEW_REC = [[600, 'autoplay', NEW_AUTO], [240000, 'until', 'window.__fake.S.phase === "over"'], [12000, 'end', '0']];
 globalThis.TK_REC = [[600, 'autoplay', TK_AUTO], [230000, 'until', 'window.__fake.S.phase === "over"'], [18000, 'end', '0']];
 globalThis.MS_TV = [[600, 'autoplay', MS_AUTO], [240000, 'until', MS_OVER], [9000, 'end', '0']];
@@ -211,7 +230,7 @@ globalThis.TN_TV = autoSteps(100000, [[9000, 'reaction', R('Erik', 'shock')], [1
 globalThis.TN_PHONE = autoSteps(105000, [[12000, 'reaction', R('Mít', 'fire')]]);
 globalThis.UN_TV = autoSteps(60000, [[8000, 'reaction', R('Mít', 'laugh')], [15000, 'reaction', R('Erik', 'shock')]]);
 globalThis.UN_PHONE = autoSteps(65000, [[12000, 'reaction', R('Linh', 'cool')]]);
-const STEPS = { swipe: SWIPE_STEPS, pokertv: POKER_TV, pokerphone: POKER_PHONE, talatv: globalThis.TALA_TV, talaphone: globalThis.TALA_PHONE, samtv: globalThis.SAM_TV, samphone: globalThis.SAM_PHONE, tienlentv: globalThis.TN_TV, tienlenphone: globalThis.TN_PHONE, unotv: globalThis.UN_TV, unophone: globalThis.UN_PHONE, masoitv: globalThis.MS_TV, masoiphone: globalThis.MS_PHONE, masoiphonewolf: globalThis.MS_FAST, masoiphonenarr: globalThis.MS_FAST, masoiphonevill: globalThis.MS_FAST, masoiphoneseer: globalThis.MS_FAST, masoionline: globalThis.MSO_REC, tranhketv: globalThis.TK_REC, tranhkephone: globalThis.TK_REC, tkcuttv: [[11000, 'end', '0']], tkcutphone: [[11000, 'end', '0']], baucuatv: globalThis.NEW_REC, baucuaphone: globalThis.NEW_REC, spytv: globalThis.NEW_REC, spyphone: globalThis.NEW_REC, matmatv: globalThis.NEW_REC, matmaphone: globalThis.NEW_REC }[REC] || [
+const STEPS = { swipe: SWIPE_STEPS, pokertv: POKER_TV, pokerphone: POKER_PHONE, talatv: globalThis.TALA_TV, talaphone: globalThis.TALA_PHONE, samtv: globalThis.SAM_TV, samphone: globalThis.SAM_PHONE, tienlentv: globalThis.TN_TV, tienlenphone: globalThis.TN_PHONE, unotv: globalThis.UN_TV, unophone: globalThis.UN_PHONE, masoitv: globalThis.MS_TV, masoiphone: globalThis.MS_PHONE, masoiphonewolf: globalThis.MS_FAST, masoiphonenarr: globalThis.MS_FAST, masoiphonevill: globalThis.MS_FAST, masoiphoneseer: globalThis.MS_FAST, masoionline: globalThis.MSO_REC, tranhketv: globalThis.TK_REC, tranhkephone: globalThis.TK_REC, tkcuttv: [[11000, 'end', '0']], tkcutphone: [[11000, 'end', '0']], baucuatv: globalThis.NEW_REC, baucuaphone: globalThis.NEW_REC, spytv: globalThis.NEW_REC, spyphone: globalThis.NEW_REC, matmatv: globalThis.NEW_REC, matmaphone: globalThis.NEW_REC, gianghotv: globalThis.GEN_REC, gianghophone: globalThis.GEN_REC, noigiantv: globalThis.GEN_REC, noigianphone: globalThis.GEN_REC, khanhoangtv: globalThis.GEN_REC, khanhoangphone: globalThis.GEN_REC, xuyenviettv: globalThis.GEN_REC, xuyenvietphone: globalThis.GEN_REC }[REC] || [
   [1500, 'Nam lifts a Trà Sữa', `${F}.holdT('Nam', 'trasua', 1)`],
   [800, '…and the second one', `${F}.holdT('Nam', 'trasua', 2)`],
   [1100, 'Nam plays the pair at Mít (flies from Nam’s seat)', `${F}.act('Nam', { type: 'play', ids: ${F}.ids('Nam', 'trasua', 2), target: 'Mít' })`],

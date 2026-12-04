@@ -26,3 +26,7 @@ Odd-one-out word game (like the TV show "Ai là gián điệp" / Who is the Unde
   - TV: seats on a rounded rectangle instead of an ellipse, so the centre panel never covers a name; smaller centre panel.
   - Phone end: the art sits beside the verdict, the whole table fits; no em dash for the Mũ Trắng's word (“không có từ”).
 - Open: a spoken “tới lượt bạn” for the speaker; bots vote at random, so recorded bot games end fast.
+
+## Round 3 (Nam's QA, 5 Dec 2026)
+- Pack tiles show no word counts (the mixed tile reads "Trộn (bí mật)"); rows are compact.
+- Vote and wait screens fit one phone screen: waiting states are a plain status line (`.pk-status`), the "Bỏ bầu" button is gone (tap another face to change your vote).

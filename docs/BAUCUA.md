@@ -27,3 +27,8 @@ Bowl shake sound + rattling dice, the lift with a gasp, a gong for a triple, coi
   - §0: Xong wears the betting clock's ring (the clock opens the bowl for you).
   - Fit: phone min-height trimmed so the result and end screens fit 390×760.
 - Open: hear every sound on a real phone; a jackpot moment for triples on the phone (now TV crackers only).
+
+## Round 2 (Nam's QA, 4 Dec 2026)
+- **No Ván sau, no countdown after the reveal.** The result holds exactly as long as its animation (3.4 s; a double 3.9 s, a triple 4.6 s with the lightning), then the next round starts by itself and its betting clock starts fresh. The button bar is empty while the bowl shakes and lifts.
+- After betting, the button is **↶ Đặt thêm** (an action); who is still betting is not written in a button any more.
+- The timer bar drained twice as fast (empty at 10 s of 20): the redraw fix kept the bar element and every update re-applied the elapsed time. Fixed for every game in `Arena.tbar` / `Arena.ring` (keyed by their clock).

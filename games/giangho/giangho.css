@@ -1,0 +1,377 @@
+/* Giang Hồ — a lantern-lit wooden arena of old Việt Nam: dark lacquer, gold trim, red for blood, blue for the guard. */
+.pk-ph.gh, .gh-tv, .gh-fx, .gh-moment, .gh-fly, .gh-modal { --gh-gold: #f2c15a; --gh-red: #e5483b; --gh-blue: #5fa8ff; --gh-green: #7be495; --gh-wood: #2a1710; --gh-ink: #fff3dc; }
+.pk-ph.gh { display: flex; flex-direction: column; gap: 6px; padding: 6px 6px 0; border-radius: 18px; color: var(--gh-ink);
+  background: radial-gradient(ellipse at 50% 0%, rgba(242, 193, 90, .16), transparent 55%), linear-gradient(180deg, #2c1912, #170c08 80%); }
+body.pk-on .pk-ph.gh { height: calc(100dvh - 62px - max(var(--pk-act-h, 126px), 126px) - 24px); min-height: 0; overflow: hidden; box-sizing: border-box; }
+.pk-ph.gh > * { flex: none; }
+/* the bar: one geometry in every state (same gutters, a clock line or its empty twin, one row of 64px) */
+body.pk-on .pk-ph.gh .pk-act, body.pk-on.myturn .pk-ph.gh .pk-act { padding: 16px 22px calc(16px + env(safe-area-inset-bottom)); }
+.pk-ph.gh .pk-act .tbar { margin: 0 0 8px; min-height: 18px; }
+.pk-ph.gh .pk-act .pk-status { min-height: 64px; }
+.pk-ph.gh .pk-btns .btn { white-space: nowrap; min-height: 64px; display: inline-flex; flex-direction: row; align-items: center; justify-content: center; gap: 6px; }
+.pk-ph.gh .pk-act .btn.gh-red { background: linear-gradient(180deg, #ef5a4b, #b8261c); color: #fff; box-shadow: 0 4px 0 #7a140e; }
+.pk-ph.gh .pk-act .btn.gh-no { color: #ffb3aa; box-shadow: inset 0 0 0 2px rgba(229, 72, 59, .6); }
+.pk-ph.gh .pk-status .gh-pic.mini { width: 26px; height: 26px; border-radius: 7px; margin-right: 2px; }
+.pk-ph.gh .pk-status .gh-pic.mini .av { width: 100%; height: 100%; font-size: 12px; box-shadow: none; }
+.pk-ph.gh .gh-endbar .again-row .btn { min-height: 64px; }
+
+/* a painted card face (or the back) inside a button */
+.gh-bi { display: inline-block; flex: none; width: 1.5em; aspect-ratio: 3 / 4; border-radius: 4px; overflow: hidden; background: linear-gradient(170deg, #fbf0d8, #e6cf9f); box-shadow: 0 0 0 1.5px rgba(42, 23, 16, .5); vertical-align: middle; }
+.gh-bi .gh-pic { width: 100%; height: 100%; } .gh-bi .gh-pic.back { box-shadow: none; }
+/* pictures with a painted fallback underneath */
+.gh-pic { position: relative; display: inline-grid; place-items: center; overflow: hidden; flex: none; }
+.gh-pic > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.gh-pic .gh-emo { font-style: normal; line-height: 1; font-size: 1.4em; }
+.gh-pic.hero { border-radius: 10px; background: radial-gradient(circle at 50% 35%, #2e4a7a, #121c33); box-shadow: inset 0 0 0 2px #c9a24a; }
+.gh-pic.hero.none .av { width: 86%; height: 86%; font-size: 1.3em; box-shadow: none; }
+.gh-pic.role { border-radius: 8px; background: linear-gradient(160deg, #5a2a1a, #2a120b); aspect-ratio: 360 / 530; }
+.gh-pic.role > img { object-fit: contain; }
+.gh-pic.back { border-radius: 6px; aspect-ratio: 3 / 4; background: repeating-linear-gradient(45deg, rgba(242, 193, 90, .12) 0 2px, transparent 2px 7px), linear-gradient(160deg, #a5221a, #5c0f0b); box-shadow: inset 0 0 0 2px #e8b44f; }
+.gh-pic.back > img { object-fit: contain; }
+.r-mc { --rc: #f2c15a; } .r-hp { --rc: #5fa8ff; } .r-pd { --rc: #ff6150; } .r-md { --rc: #c48bff; }
+
+/* ---------- my strip ---------- */
+.gh-me { display: grid; grid-template-columns: 50px minmax(0, 1fr) 66px 32px; gap: 8px; align-items: center; padding: 5px 6px; border-radius: 14px; background: rgba(0, 0, 0, .28); box-shadow: inset 0 0 0 1.5px rgba(242, 193, 90, .25); }
+.gh-me .gh-pic.mepic { width: 50px; height: 50px; }
+.gh-me.dead .gh-pic.mepic { filter: grayscale(1) brightness(.7); }
+.gh-mei { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.gh-mei > b { display: flex; align-items: center; gap: 8px; font-size: 15px; line-height: 1.15; color: var(--gh-gold); white-space: nowrap; }
+.gh-mei > small { font-size: 11.5px; line-height: 1.2; color: #e8d3b5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.gh-gone { font-style: normal; color: #ccc; font-size: 12px; }
+.gh-hearts { display: inline-flex; gap: 1px; line-height: 1; }
+.gh-hearts i { font-style: normal; font-size: 14px; color: #ff4d5e; text-shadow: 0 1px 0 rgba(0, 0, 0, .6); }
+.gh-hearts i.off { color: rgba(255, 255, 255, .2); }
+.gh-rolecard { width: 66px; height: 60px; padding: 0; border: 0; border-radius: 7px; background: transparent; position: relative; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; display: flex; flex-direction: column; align-items: center; color: inherit; font: inherit; }
+.gh-rolecard .gh-pic { width: 36px; }
+.gh-rolecard b { font-size: 11px; line-height: 1; color: var(--gh-gold); white-space: nowrap; margin-top: 2px; }
+.gh-rolecard.open b { color: var(--rc); }
+.gh-help { width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid rgba(242, 193, 90, .55); background: rgba(255, 255, 255, .06); color: var(--gh-gold); font: inherit; font-weight: 900; font-size: 17px; cursor: pointer; }
+
+/* the role, while held (the one reveal) */
+.gh-peekp { position: absolute; left: 10px; right: 10px; top: 8px; z-index: 6; display: flex; gap: 12px; align-items: center; padding: 10px; border-radius: 16px; background: #1a0d07; box-shadow: 0 8px 24px rgba(0, 0, 0, .6), inset 0 0 0 2px var(--rc, #f2c15a); animation: ghPop .25s cubic-bezier(.2, 1.4, .5, 1) both; }
+.gh-peekp .gh-pic.big { width: 92px; }
+.gh-peekp small { color: #cbb; font-size: 12px; } .gh-peekp b { display: block; font-size: 22px; color: var(--rc, #f2c15a); } .gh-peekp p { margin: 2px 0 0; font-size: 13px; line-height: 1.3; }
+
+/* ---------- the ring ---------- */
+.gh-ringbox { position: relative; flex: 1 1 auto !important; min-height: 0; border-radius: 20px; }
+.pk-ph.gh.under .gh-ringbox::after { content: ''; position: absolute; inset: 0; border-radius: 20px; pointer-events: none; z-index: 1; box-shadow: inset 0 0 0 2px rgba(229, 72, 59, .75), inset 0 0 22px rgba(229, 72, 59, .3); }
+.gh-ring { position: relative; width: 100%; height: 100%; }
+.gh-felt { position: absolute; inset: 4px 2px; border-radius: 50%; overflow: hidden; background: radial-gradient(circle, #4a2a1a, #24120b 70%); box-shadow: inset 0 0 0 3px rgba(201, 162, 74, .45), inset 0 0 40px rgba(0, 0, 0, .7), 0 6px 18px rgba(0, 0, 0, .5); opacity: .95; }
+.gh-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; overflow: visible; }
+.gh-lines line { stroke: #ff5a48; stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 6 5; filter: drop-shadow(0 0 3px rgba(255, 60, 40, .8)); animation: ghDash .6s linear infinite; }
+.gh-lines line.done { stroke: rgba(255, 255, 255, .25); filter: none; animation: none; }
+.gh-lines.k-duel line { stroke: var(--gh-gold); filter: drop-shadow(0 0 3px rgba(255, 200, 60, .8)); }
+.gh-felt::before { content: ''; position: absolute; inset: -45%; background: url("../../art/giangho/table-bg.webp?v=1") center / cover no-repeat; }
+@keyframes ghDash { to { stroke-dashoffset: -11; } }
+
+.gh-seat { position: absolute; z-index: 3; width: 78px; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 1px; text-align: center; border-radius: 12px; padding: 2px 1px; box-sizing: border-box; }
+.gh-sport { position: relative; display: block; }
+.gh-seat .gh-pic.hero { width: 44px; height: 44px; border-radius: 10px; }
+.gh-sname { max-width: 78px; font-size: 11.5px; font-weight: 800; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 2px #000; }
+.gh-seat .gh-hearts i { font-size: 11.5px; }
+.gh-smeta { display: flex; gap: 2px; align-items: center; justify-content: center; min-height: 22px; font-size: 10px; color: #e8d3b5; }
+.gh-smeta.gone { min-height: 0; }
+.gh-sdied { font-size: 10px; color: #ccc; white-space: nowrap; }
+/* cards in hand: a card back and the count */
+.gh-cnt { display: inline-flex; align-items: center; gap: 2px; height: 20px; padding: 0 4px 0 2px; border-radius: 5px; background: rgba(0, 0, 0, .55); color: #fff; font-weight: 900; font-size: 12px; line-height: 1; }
+.gh-cb { width: 11px; height: 15px; border-radius: 2px; background: repeating-linear-gradient(45deg, rgba(242, 193, 90, .25) 0 1px, transparent 1px 3px), linear-gradient(160deg, #c22a20, #6a120c); box-shadow: inset 0 0 0 1px #e8b44f; }
+/* gear: mini card faces; the weapon's range (and the mounts' ±1) big and plain */
+.gh-eq { position: relative; display: inline-flex; align-items: flex-end; width: 25px; height: 20px; border-radius: 4px; background: linear-gradient(170deg, #fbf0d8, #e6cf9f); box-shadow: inset 0 0 0 1.5px #b07a26; }
+.gh-eq .gh-pic { position: absolute; left: 1px; top: 1px; width: 15px; height: 18px; } .gh-eq .gh-emo { font-size: 11px; }
+.gh-eq b { position: absolute; right: 1.5px; top: 50%; translate: 0 -50%; font-size: 12px; font-weight: 900; line-height: 1; color: #2a1710; }
+.gh-dist { position: absolute; right: -10px; top: -8px; min-width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 900; color: #ddd; background: #3a2a22; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .35); }
+.gh-dist.in { background: var(--gh-gold); color: #2a1710; box-shadow: 0 0 0 1.5px #fff3dc; }
+/* the role tag is square on purpose: the distance is the only round badge */
+.gh-srole { position: absolute; left: -9px; top: -8px; width: 20px; height: 20px; border-radius: 5px; display: grid; place-items: center; font-style: normal; font-size: 12px; background: #1a0f0a; box-shadow: 0 0 0 1.5px var(--rc); }
+.gh-srole .sym { width: 14px; height: 14px; }
+.gh-ans { position: absolute; left: -8px; bottom: -6px; min-width: 20px; height: 18px; padding: 0 2px; box-sizing: border-box; border-radius: 5px; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 900; background: #10243f; box-shadow: 0 0 0 1.5px var(--gh-blue); animation: ghPop .3s cubic-bezier(.2, 1.4, .5, 1) both; }
+.gh-ans.hit { background: #3a0d09; color: #ff8a7a; box-shadow: 0 0 0 1.5px var(--gh-red); }
+.gh-gtag.none { color: #d6a8ff; --rc: rgba(196, 139, 255, .6); font-weight: 800; }
+.gh-gtag { font-style: normal; font-size: 11px; font-weight: 900; line-height: 1; padding: 3px 6px; border-radius: 5px; white-space: nowrap; background: #1a0f0a; color: var(--rc); box-shadow: 0 0 0 1.5px var(--rc); z-index: 2; }
+.gh-seat.me .gh-sname { color: var(--gh-gold); }
+.gh-ring:not(.tv).n6 .gh-seat, .gh-ring:not(.tv).n7 .gh-seat { width: 70px; }
+.gh-ring:not(.tv).n6 .gh-seat .gh-pic.hero, .gh-ring:not(.tv).n7 .gh-seat .gh-pic.hero { width: 36px; height: 36px; }
+.gh-ring:not(.tv).n6 .gh-sname, .gh-ring:not(.tv).n7 .gh-sname { max-width: 68px; font-size: 11px; }
+.gh-ring:not(.tv).n6 .gh-seat .gh-hearts i, .gh-ring:not(.tv).n7 .gh-seat .gh-hearts i { font-size: 10.5px; }
+.gh-ring:not(.tv).n7 .gh-smeta { min-height: 20px; }
+.gh-seat.turn .gh-pic.hero { box-shadow: inset 0 0 0 2px #c9a24a, 0 0 0 3px var(--gh-gold), 0 0 14px rgba(255, 200, 60, .9); }
+.gh-seat.wait .gh-pic.hero { box-shadow: inset 0 0 0 2px #c9a24a, 0 0 0 3px var(--gh-red), 0 0 16px rgba(255, 60, 40, .9); animation: ghWait 1s ease-in-out infinite; }
+@keyframes ghWait { 50% { box-shadow: inset 0 0 0 2px #c9a24a, 0 0 0 3px var(--gh-red), 0 0 4px rgba(255, 60, 40, .4); } }
+.gh-seat[data-act] { cursor: pointer; }
+.gh-seat.aim { background: rgba(255, 210, 80, .16); box-shadow: 0 0 0 2px var(--gh-gold), 0 0 6px rgba(255, 200, 60, .55); }
+.gh-seat.tgt { background: rgba(255, 90, 60, .22); box-shadow: 0 0 0 2.5px #ff6a4a, 0 0 8px rgba(255, 90, 60, .8); }
+.gh-seat.look { background: rgba(255, 255, 255, .08); box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .45); }
+.gh-seat.gs .gh-pic.hero { outline: 1.5px dashed rgba(196, 139, 255, .8); outline-offset: 2px; }
+.gh-seat.aim:active, .gh-seat.gs:active { scale: .95; }
+.gh-seat.dead .gh-sport, .gh-seat.dead .gh-sname { opacity: .6; } .gh-seat.dead .gh-pic.hero { filter: grayscale(1) brightness(.7); }
+.gh-x { position: absolute; inset: 0; border-radius: 10px; background: linear-gradient(45deg, transparent 46%, rgba(229, 72, 59, .9) 46% 54%, transparent 54%), linear-gradient(-45deg, transparent 46%, rgba(229, 72, 59, .9) 46% 54%, transparent 54%); }
+.gh-seat.picked .gh-pic.hero { box-shadow: inset 0 0 0 2px var(--gh-green); }
+
+.gh-center { position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 4; width: 140px; display: flex; flex-direction: column; align-items: center; gap: 5px; pointer-events: none; }
+.gh-piles { display: flex; gap: 10px; align-items: center; }
+.gh-deck { position: relative; display: block; width: 34px; }
+.gh-deck .gh-pic { width: 34px; box-shadow: 2px 2px 0 #3a0a08, 4px 4px 0 #2a0705, inset 0 0 0 2px #e8b44f; }
+.gh-deck b { position: absolute; right: -8px; bottom: -5px; font-size: 11px; padding: 1px 4px; border-radius: 6px; background: #111; color: var(--gh-gold); }
+.gh-disc { display: block; width: 47px; min-height: 68px; } .gh-ring:not(.tv) .gh-disc .gh-card.sm { --cw: 47px; } .gh-ring:not(.tv) .gh-disc .gh-card.sm .gh-cn { font-size: 11px; letter-spacing: -.02em; } .gh-disc.empty { border: 1.5px dashed rgba(255, 255, 255, .2); border-radius: 7px; }
+/* the card on the pile appears when the flying card lands on it */
+.gh-disc .gh-card { animation: ghLand .25s .45s cubic-bezier(.3, 1.6, .5, 1) both; }
+.gh-cline { text-align: center; line-height: 1.15; padding: 4px 9px; border-radius: 10px; background: #1a0d07; box-shadow: 0 2px 8px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(242, 193, 90, .25); }
+.gh-center.hot .gh-cline { box-shadow: 0 2px 8px rgba(0, 0, 0, .5), inset 0 0 0 1.5px rgba(255, 106, 74, .6); }
+.gh-ccap { display: block; font-size: 13px; color: var(--gh-gold); }
+.gh-ccap.hot { color: #ff7a6a; font-size: 13.5px; }
+.gh-csub { display: block; font-size: 11.5px; color: #f3e2c6; }
+
+/* ---------- cards ---------- */
+.gh-card { --cw: 58px; position: relative; flex: none; width: var(--cw); height: calc(var(--cw) * 1.45); box-sizing: border-box; padding: 3px 3px 4px; border: 0; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; font: inherit; color: #2a1710; cursor: default;
+  background: repeating-linear-gradient(135deg, rgba(42, 23, 16, .04) 0 1px, transparent 1px 5px), linear-gradient(170deg, #fbf0d8, #e6cf9f); box-shadow: inset 0 0 0 2px var(--kc), 0 2px 0 rgba(0, 0, 0, .35), 0 3px 8px rgba(0, 0, 0, .45); transition: transform .18s cubic-bezier(.25, .9, .35, 1), opacity .2s, filter .2s; }
+.gh-card.k-atk { --kc: #c8382c; } .gh-card.k-def { --kc: #2f7f5a; } .gh-card.k-trick { --kc: #7a4bb0; } .gh-card.k-gear { --kc: #b07a26; }
+.gh-card::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 5px; border-radius: 8px 8px 0 0; background: var(--kc); }
+.gh-card .gh-pic.face { width: 82%; aspect-ratio: 1; margin-top: 4px; } .gh-card .gh-pic.face .gh-emo { font-size: 24px; }
+.gh-cn { font-size: 10.5px; line-height: 1.05; font-weight: 800; text-align: center; min-height: 2.1em; display: flex; align-items: center; }
+.gh-rng { position: absolute; right: 2px; top: 6px; font-size: 11px; line-height: 1; padding: 2px 3px; border-radius: 4px; background: #2a1710; color: var(--gh-gold); }
+.gh-card.nar .gh-cn { align-self: flex-start; width: var(--vis); justify-content: center; font-size: 10px; letter-spacing: -.02em; }
+.gh-card.xs { --cw: 26px; padding: 1px; border-radius: 4px; justify-content: center; } .gh-card.xs .gh-cn, .gh-card.xs .gh-rng { display: none; } .gh-card.xs .gh-pic.face { width: 100%; margin: 2px 0 0; } .gh-card.xs::before { height: 3px; }
+.gh-card.sm { --cw: 44px; padding: 2px 2px 3px; border-radius: 6px; } .gh-card.sm .gh-cn { font-size: 8.5px; min-height: 2em; } .gh-card.sm .gh-pic.face .gh-emo { font-size: 17px; } .gh-card.sm .gh-rng { font-size: 9px; top: 4px; }
+button.gh-card { cursor: pointer; }
+.gh-card.dim { filter: brightness(.55) saturate(.6); }
+.gh-card.idle { filter: brightness(.78) saturate(.8); }
+.gh-card.sel { transform: translateY(-12px); filter: none; box-shadow: inset 0 0 0 2px var(--kc), 0 0 0 3px var(--gh-gold), 0 0 16px rgba(255, 200, 60, .8); }
+.pk-ph.gh.under .gh-card.ok { box-shadow: inset 0 0 0 2px var(--kc), 0 0 0 3px #7fd0ff, 0 0 16px rgba(110, 200, 255, .85); animation: ghGlow 1s ease-in-out infinite; }
+@keyframes ghGlow { 50% { box-shadow: inset 0 0 0 2px var(--kc), 0 0 0 3px #7fd0ff, 0 0 4px rgba(110, 200, 255, .4); } }
+.gh-card.drop { transform: translateY(-10px); filter: brightness(.8); box-shadow: inset 0 0 0 2px var(--kc), 0 0 0 3px var(--gh-red); }
+.gh-dropx { position: absolute; left: 50%; top: 40%; translate: -50% -50%; font-style: normal; font-size: 26px; font-weight: 900; color: var(--gh-red); text-shadow: 0 0 4px #fff, 0 2px 0 #000; }
+
+/* ---------- the hand and the line above it (room above the cards so a lifted card never clips) ---------- */
+.gh-sel { margin: 0; min-height: 24px; font-size: 12.5px; line-height: 1.35; color: #e8d3b5; padding: 0 6px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.gh-sel > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gh-selx { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 0; padding: 0; display: grid; place-items: center; font: inherit; font-size: 12px; font-weight: 900; color: #fff3dc; background: rgba(255, 255, 255, .12); box-shadow: inset 0 0 0 1.5px rgba(242, 193, 90, .5); cursor: pointer; }
+.gh-sel b { color: var(--gh-gold); } .gh-sel .bad { color: #ff8a7a; }
+.gh-hand { height: 110px; display: flex; align-items: flex-end; justify-content: center; padding: 16px 54px 6px 4px; box-sizing: border-box; }
+.gh-hand.none, .gh-hand.pick { flex-direction: column; justify-content: center; align-items: center; gap: 6px; padding-top: 6px; }
+.gh-hand.none p, .gh-empty { margin: 0; color: #cbb; font-size: 13px; align-self: center; text-align: center; }
+.gh-hand.none p b { color: #d6a8ff; } .gh-hand.none .gh-gscore { font-size: 12px; color: #a99; }
+.gh-takes { display: flex; gap: 10px; }
+.gh-take { border: 0; background: rgba(255, 255, 255, .06); border-radius: 10px; padding: 5px 7px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; color: var(--gh-ink); font: inherit; box-shadow: 0 0 0 1.5px rgba(242, 193, 90, .45); }
+.gh-take.on { background: rgba(255, 106, 74, .2); box-shadow: 0 0 0 3px #ff6a4a, 0 0 14px rgba(255, 90, 60, .7); }
+.gh-take .gh-pic.back { width: 44px; } .gh-take b { font-size: 11px; white-space: nowrap; }
+
+/* ---------- picking a hero ---------- */
+.pk-ph.gh.st-pick { gap: 6px; }
+.gh-pickh { display: flex; align-items: center; gap: 8px; padding: 0 4px; }
+.gh-pickh h3 { margin: 0; flex: 1; font-size: 18px; color: var(--gh-gold); }
+.gh-heroes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.gh-heroes.one { grid-template-columns: minmax(0, 220px); justify-content: center; }
+.gh-hero { position: relative; border: 0; border-radius: 16px; padding: 8px 8px 10px; display: flex; flex-direction: column; align-items: center; gap: 3px; font: inherit; color: var(--gh-ink); cursor: pointer; background: linear-gradient(170deg, #3b2418, #1d100b); box-shadow: inset 0 0 0 2px rgba(242, 193, 90, .35); transition: opacity .2s, box-shadow .2s; }
+.gh-hero .gh-pic.big { width: 100%; aspect-ratio: 1; max-height: 100px; max-width: 100px; } .gh-hero .gh-pic.big .gh-emo { font-size: 48px; }
+.gh-hero b { font-size: 16px; color: var(--gh-gold); line-height: 1.1; } .gh-hero small { font-size: 11.5px; line-height: 1.25; color: #e8d3b5; min-height: 2.5em; }
+.gh-hero.on { box-shadow: inset 0 0 0 3px var(--gh-gold), 0 0 18px rgba(255, 200, 60, .55); } .gh-hero.off { opacity: .45; }
+.gh-tick { position: absolute; right: 8px; top: 8px; width: 26px; height: 26px; border-radius: 50%; background: var(--gh-gold); color: #2a1710; font-style: normal; font-weight: 900; display: grid; place-items: center; }
+.gh-myrole { display: grid; grid-template-columns: 50px minmax(0, 1fr); gap: 10px; align-items: center; padding: 6px 10px; border-radius: 14px; background: rgba(0, 0, 0, .3); box-shadow: inset 0 0 0 1.5px var(--rc, rgba(242, 193, 90, .3)); touch-action: none; user-select: none; -webkit-user-select: none; }
+.gh-myrole[data-ghpeek] { cursor: pointer; }
+.gh-myrole .gh-pic.mid { width: 50px; }
+.gh-myrole small { font-size: 11px; color: #cbb; } .gh-myrole b { display: block; font-size: 16px; color: var(--rc, var(--gh-gold)); line-height: 1.15; } .gh-myrole p { margin: 1px 0 0; font-size: 12px; line-height: 1.25; }
+.gh-pickring { position: relative; flex: 1 1 auto !important; min-height: 0; overflow: hidden; }
+.gh-pickring .gh-seat .gh-pic.hero { width: 34px; height: 34px; }
+.gh-pickring .gh-felt { inset: 2px 2px; }
+
+/* ---------- rules ---------- */
+.gh-modal { text-align: left; padding: 12px 6px 12px 12px; } .gh-mscroll { overflow-y: auto; min-height: 0; padding-right: 10px; scrollbar-width: thin; scrollbar-gutter: stable; } .gh-modal h3 { text-align: center; }
+.gh-rules h4 { margin: 12px 0 4px; color: var(--gold); }
+.gh-rules p { margin: 4px 0; line-height: 1.4; }
+.gh-rrow { display: flex; gap: 10px; align-items: center; margin: 6px 0; } .gh-rrow p { margin: 0; font-size: .92em; } .gh-rrow small { color: var(--muted); }
+.gh-rrow .gh-pic.hero.sm { width: 44px; height: 44px; }
+.gh-rroles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+.gh-rrole { display: flex; gap: 8px; align-items: center; padding: 6px; border-radius: 10px; background: rgba(0, 0, 0, .25); box-shadow: inset 0 0 0 1.5px var(--rc); }
+.gh-rrole .gh-pic.sm { width: 40px; } .gh-rrole p { margin: 0; font-size: .82em; line-height: 1.25; } .gh-rrole b { color: var(--rc); }
+.gh-rtab { width: 100%; border-collapse: collapse; font-size: .85em; text-align: center; margin: 4px 0; }
+.gh-rtab th, .gh-rtab td { padding: 3px 2px; border-bottom: 1px solid rgba(255, 255, 255, .1); }
+.gh-rtab th { font-size: .9em; color: var(--rc, var(--muted)); font-weight: 800; } .gh-rtab td:first-child { color: var(--gold); font-weight: 800; }
+
+/* ---------- moments ---------- */
+.gh-fx { position: fixed; z-index: 70; pointer-events: none; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; font-weight: 900; text-shadow: 0 2px 3px #000; animation: ghFx 1.4s cubic-bezier(.2, 1.4, .5, 1) both; }
+.gh-fx b { font-size: 26px; line-height: 1; } .gh-fx em { font-style: normal; font-size: 14px; white-space: nowrap; padding: 2px 8px; border-radius: 99px; background: #1a0d07; }
+.gh-fx.small { scale: .6; opacity: .85; }
+.gh-fx.tv b { font-size: 64px; } .gh-fx.tv em { font-size: 30px; padding: 4px 16px; }
+.gh-fx.hit b { color: #ff4d4d; font-size: 30px; } .gh-fx.tv.hit b { font-size: 80px; }
+.gh-fx.hit::before { content: ''; position: absolute; left: 50%; top: 50%; width: var(--s); height: var(--s); translate: -50% -50%; border-radius: 12px; background: rgba(255, 30, 30, .55); animation: ghFlash .5s ease-out both; }
+.gh-fx.dodge em { color: #9bd4ff; } .gh-fx.heal b { color: var(--gh-green); } .gh-fx.save em { color: #7be495; } .gh-fx.reward em { color: #f2c15a; } .gh-fx.penalty em { color: #bbb; } .gh-fx.win em { color: #f2c15a; } .gh-fx.nudge em { color: #ffcf8a; font-size: 12px; }
+.gh-fx.break { font-size: 34px; } .gh-fx.tv.break { font-size: 80px; } .gh-fx.duel { font-size: 30px; } .gh-fx.tv.duel { font-size: 70px; }
+.gh-fx.slash { width: var(--s); height: var(--s); animation: none; }
+.gh-slash { position: absolute; inset: -20%; background: linear-gradient(135deg, transparent 45%, #fff 48%, #ffdf9a 50%, transparent 54%); animation: ghSlash .5s cubic-bezier(.3, 1.6, .5, 1) both; filter: drop-shadow(0 0 6px #ff6040); }
+.gh-fx.ripple { width: var(--s); height: var(--s); animation: none; }
+.gh-fx.ripple i { position: absolute; left: 50%; top: 50%; width: 100%; height: 100%; translate: -50% -50%; border-radius: 50%; border: 4px solid #ff8a3a; animation: ghRipple 1.2s ease-out both; }
+.gh-fx.ripple.amkhi i { border-color: #ffd34d; } .gh-fx.ripple i:nth-child(2) { animation-delay: .2s; } .gh-fx.ripple i:nth-child(3) { animation-delay: .4s; }
+.gh-fx.death { font-size: 40px; animation: ghDeath 2.2s ease-out both; } .gh-fx.tv.death { font-size: 100px; }
+.gh-fly { position: fixed; left: 0; top: 0; z-index: 72; pointer-events: none; will-change: transform; } .gh-fly.under { z-index: 69; }
+.gh-fly .gh-pic.flyback { width: 36px; } .gh-fly.tv .gh-pic.flyback { width: 7vh; } .gh-fly.tv .gh-card.sm { --cw: 10vh; padding: .5vh .4vh; } .gh-fly.tv .gh-card.sm .gh-cn { font-size: 1.7vh; }
+.gh-moment { position: fixed; z-index: 71; pointer-events: none; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 16px; background: #170a05; box-shadow: 0 10px 30px rgba(0, 0, 0, .7), 0 0 0 100vmax rgba(0, 0, 0, .35), inset 0 0 0 2px var(--rc, #f2c15a); animation: ghMoment 2.6s cubic-bezier(.2, 1.4, .5, 1) both; white-space: nowrap; }
+.gh-moment { width: max-content; } .gh-moment b, .gh-moment small { white-space: nowrap; }
+.gh-moment b { display: block; font-size: 20px; color: #fff3dc; } .gh-moment small { display: block; font-size: 13px; color: var(--rc, #f2c15a); font-weight: 800; }
+.gh-moment .gh-pic.mom { width: 64px; }
+.gh-moment.duel { flex-direction: column; gap: 4px; --rc: #f2c15a; } .gh-moment.duel b { font-size: 24px; }
+.gh-vs { display: flex; align-items: center; gap: 10px; } .gh-vs .gh-pic.hero.mom { width: 56px; height: 56px; } .gh-vs > i { font-style: normal; animation: ghPop .4s .2s cubic-bezier(.2, 1.6, .5, 1) both; }
+.gh-moment.tv .gh-vs { gap: 2vw; } .gh-moment.tv .gh-vs .gh-pic.hero.mom { width: 14vh; height: 14vh; } .gh-moment.tv .gh-vs .gh-card.sm { --cw: 10vh; } .gh-moment.tv .gh-vs .gh-card.sm .gh-cn { font-size: 1.7vh; }
+.gh-moment.penalty { --rc: #9aa8b5; }
+.gh-rain.fx { position: fixed; inset: auto; z-index: 70; animation-delay: 0ms; animation-duration: 3s; }
+.gh-fx.save b .gh-card.sm { --cw: 40px; } .gh-fx.tv.save b .gh-card.sm { --cw: 9vh; } .gh-fx.save b .gh-pic.mom { width: 40px; height: 40px; }
+.gh-fx.duel .gh-bi { width: 30px; } .gh-fx.tv.duel .gh-bi { width: 7vh; }
+.gh-moment.aoe { flex-direction: column; gap: 0; --rc: #ff8a3a; box-shadow: 0 10px 30px rgba(0, 0, 0, .7), inset 0 0 0 2px var(--rc); } .gh-moment.aoe b { font-size: 24px; }
+.gh-moment.tv { padding: 2vh 2.4vw; gap: 2vw; border-radius: 3vh; } .gh-moment.tv b { font-size: 5vh; } .gh-moment.tv small { font-size: 2.8vh; } .gh-moment.tv .gh-pic.mom { width: 16vh; }
+@keyframes ghFx { 0% { opacity: 0; scale: .5; } 15% { opacity: 1; scale: 1.15; } 30% { scale: 1; } 75% { opacity: 1; translate: 0 -8px; } 100% { opacity: 0; translate: 0 -18px; } }
+.gh-fx.small { animation-name: ghFxS; } @keyframes ghFxS { 0% { opacity: 0; } 20% { opacity: .85; } 75% { opacity: .85; } 100% { opacity: 0; } }
+@keyframes ghFlash { from { opacity: 1; } to { opacity: 0; } }
+@keyframes ghSlash { 0% { opacity: 0; transform: translate(-30%, -30%); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(30%, 30%); } }
+@keyframes ghRipple { 0% { opacity: .9; scale: .6; } 100% { opacity: 0; scale: 4; } }
+@keyframes ghDeath { 0% { opacity: 0; scale: 2.5; } 18% { opacity: 1; scale: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes ghMoment { 0% { opacity: 0; scale: .6; } 10% { opacity: 1; scale: 1.06; } 18% { scale: 1; } 88% { opacity: 1; } 100% { opacity: 0; scale: .95; } }
+@keyframes ghPop { from { opacity: 0; scale: .85; } }
+@keyframes ghLand { from { opacity: 0; scale: 1.25; } }
+
+/* ---------- the end (fits the phone; Về phòng + Ván nữa live in the bar) ---------- */
+.pk-ph.gh.over { padding: 8px 8px 0; position: relative; }
+.gh-end { display: flex; flex-direction: column; gap: 7px; min-height: 0; flex: 1 1 auto !important; animation: ghPop .5s cubic-bezier(.2, 1.4, .5, 1) var(--ago, 0ms) both; }
+.gh-endhead { display: flex; gap: 12px; align-items: center; position: relative; z-index: 2; }
+.gh-endhead .gh-pic.end { width: 56px; flex: none; }
+.gh-stamp { margin: 0; font-size: 22px; line-height: 1.1; color: var(--gh-gold); }
+.gh-end.w-pd .gh-stamp { color: #ff7a6a; } .gh-end.w-md .gh-stamp { color: #d6a8ff; }
+.gh-endsub { margin: 2px 0 0; font-size: 12.5px; color: #e8d3b5; }
+.gh-mine { margin: 4px 0 0; font-weight: 800; font-size: 13.5px; color: #ccc; } .gh-mine.won { color: var(--gh-gold); }
+.gh-cast { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; position: relative; z-index: 2; }
+.gh-ci { display: grid; grid-template-columns: 34px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 6px; align-items: center; padding: 4px 6px; border-radius: 10px; background: rgba(0, 0, 0, .3); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .08); }
+.gh-ci.win { box-shadow: inset 0 0 0 1.5px var(--gh-gold); background: rgba(242, 193, 90, .1); }
+.gh-ci .gh-pic.ci { width: 34px; height: 34px; grid-row: span 2; border-radius: 8px; }
+.gh-ci.dead .gh-pic.ci { filter: grayscale(1) brightness(.7); }
+.gh-cin { display: flex; align-items: center; gap: 4px; min-width: 0; } .gh-cin b { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gh-cis { display: flex; gap: 6px; align-items: center; } .gh-cis .gh-hearts i { font-size: 10.5px; } .gh-ded { font-style: normal; font-size: 11px; color: #ccc; } .gh-gok { font-style: normal; font-size: 11px; color: #d6a8ff; }
+.gh-rc { display: inline-flex; align-items: center; gap: 2px; font-style: normal; font-size: 10px; font-weight: 800; line-height: 1; padding: 2px 6px; border-radius: 5px; background: rgba(0, 0, 0, .45); color: var(--rc); box-shadow: inset 0 0 0 1px var(--rc); white-space: nowrap; }
+.gh-hl { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; position: relative; z-index: 2; }
+.gh-hl li { display: flex; flex-direction: column; gap: 1px; padding: 5px 6px; border-radius: 10px; background: rgba(255, 255, 255, .06); min-width: 0; }
+.gh-hl li.gold { background: rgba(242, 193, 90, .14); }
+.gh-hl span { font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: #cbb; } .gh-hl b { font-size: 14px; color: var(--gh-gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .gh-hl small { font-size: 11px; color: #e8d3b5; }
+.gh-endtl { min-height: 0; overflow: hidden; position: relative; z-index: 2; }
+.gh-endtl h4 { margin: 0 0 4px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--gh-gold); }
+.gh-endtl ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.gh-endtl li { display: flex; align-items: center; gap: 5px; font-size: 12.5px; padding: 3px 6px; border-radius: 8px; background: rgba(0, 0, 0, .22); white-space: nowrap; }
+.gh-endtl li b { color: #fff3dc; } .gh-tlk { min-width: 58px; font-size: 10.5px; color: #cbb; } .gh-endtl li.none { color: #bbb; }
+/* the small stories */
+.gh-moms { position: relative; z-index: 2; }
+.gh-moms h4 { margin: 0 0 4px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--gh-gold); }
+.gh-moms ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.gh-moms li { display: flex; align-items: center; gap: 8px; font-size: 12.5px; padding: 3px 6px; border-radius: 8px; background: rgba(255, 255, 255, .05); }
+.gh-moms li b { color: #fff3dc; } .gh-moms li > span { min-width: 0; }
+.gh-moms .gh-pic.role.xs { width: 26px; flex: none; }
+/* losing: grey rain over the story for a few seconds */
+.gh-rain { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; border-radius: 18px; animation: ghRainBg 6s ease-out both; animation-delay: var(--ago, 0ms); }
+.gh-rain i { position: absolute; top: -20%; width: 1.5px; height: 18%; background: linear-gradient(transparent, rgba(200, 210, 220, .55)); animation: ghRain .9s linear 5 both; }
+@keyframes ghRain { from { translate: 0 0; } to { translate: -12px 640%; } }
+@keyframes ghRainBg { 0% { background: rgba(60, 70, 80, 0); } 15% { background: rgba(60, 70, 80, .28); } 75% { background: rgba(60, 70, 80, .22); } 100% { background: rgba(60, 70, 80, 0); } }
+.gh-end.lost .gh-endhead .gh-pic.end { filter: grayscale(.6); }
+/* Ma Đầu alone: purple smoke and the demon looming behind the title */
+.gh-mdsplash { position: absolute; left: 50%; top: 50%; z-index: -1; width: 100%; height: 150%; translate: -50% -50%; -webkit-mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, #000 40%, transparent 100%); mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, #000 40%, transparent 100%); display: grid; place-items: center; pointer-events: none; background: radial-gradient(ellipse at 50% 40%, rgba(150, 70, 230, .45), transparent 65%); animation: ghSplash 1.4s cubic-bezier(.2, 1.3, .5, 1) var(--ago, 0ms) both; }
+.gh-mdsplash .gh-pic.splash { height: 100%; width: auto; opacity: .35; -webkit-mask-image: radial-gradient(closest-side, #000 35%, transparent 100%); mask-image: radial-gradient(closest-side, #000 35%, transparent 100%); }
+.gh-end:not(.tv) .gh-endhead { overflow: hidden; border-radius: 14px; } .gh-end:not(.tv) .gh-mdsplash { height: 100%; }
+.gh-end.w-md .gh-endhead { padding: 14px 0 6px; } .gh-end.w-md .gh-stamp { font-size: 24px; text-shadow: 0 0 14px rgba(170, 90, 255, .8); }
+@keyframes ghSplash { 0% { opacity: 0; scale: 1.6; } 60% { opacity: 1; scale: .97; } 100% { opacity: 1; scale: 1; } }
+
+/* ---------- big screen ---------- */
+.gh-tv { position: relative; height: 100vh; overflow: hidden; color: #fff3dc; display: flex; flex-direction: column; box-sizing: border-box; padding: 1vh 2vw 2vh; }
+.gh-bg { position: absolute; inset: 0; z-index: 0; background: radial-gradient(ellipse at 50% 50%, #4a2a1a, #170c08 75%); }
+.gh-bg .gh-pic.bgimg { position: absolute; inset: 0; width: 100%; height: 100%; } .gh-bg .gh-pic.bgimg img { object-fit: cover; opacity: .9; }
+.gh-tv > *:not(.gh-bg) { position: relative; z-index: 1; }
+/* the clock on top, the log bottom left: nothing under the host controls (bottom right) */
+.gh-tvtop { flex: none; min-height: 4.4vh; display: flex; justify-content: center; align-items: center; }
+.gh-tvtop .tbar { width: 40vw; margin: 0; padding: .6vh 1.2vw; border-radius: 1.4vh; background: #1a0d07; box-shadow: inset 0 0 0 1.5px rgba(242, 193, 90, .3); }
+.gh-tvtop .tbar > span { font-size: 1.3vw; color: #f3e2c6; } .gh-tvtop .tbar .secs { font-size: 1.6vw; }
+.gh-tvring { flex: 1 1 auto; min-height: 0; position: relative; }
+.gh-ring.tv .gh-felt { display: none; }
+.gh-ring.tv .gh-seat { width: 15vw; gap: .3vh; padding: .6vh .4vw; border-radius: 2vh; background: rgba(20, 10, 6, .82); box-shadow: inset 0 0 0 2px rgba(242, 193, 90, .3), 0 1vh 2.4vh rgba(0, 0, 0, .5); }
+.gh-ring.tv .gh-seat .gh-pic.hero { width: 12vh; height: 12vh; border-radius: 1.6vh; } .gh-ring.tv .gh-seat .gh-pic.hero .gh-emo { font-size: 6vh; }
+.gh-ring.tv .gh-sname { max-width: 14vw; font-size: 1.6vw; }
+.gh-ring.tv .gh-hearts i { font-size: 1.5vw; }
+.gh-ring.tv .gh-smeta { gap: .5vw; min-height: 2.4vw; }
+.gh-ring.tv .gh-cnt { height: 2vw; font-size: 1.4vw; gap: .3vw; padding: 0 .4vw 0 .2vw; border-radius: .4vw; } .gh-ring.tv .gh-cb { width: 1vw; height: 1.4vw; }
+.gh-ring.tv .gh-eq { width: 3vw; height: 2vw; border-radius: .4vw; } .gh-ring.tv .gh-eq .gh-pic { width: 1.8vw; height: 1.8vw; } .gh-ring.tv .gh-eq b { font-size: 1.4vw; right: .2vw; } .gh-ring.tv .gh-eq .gh-emo { font-size: 1.2vw; }
+.gh-ring.tv .gh-shero { display: block; max-width: 14vw; font-size: 1.3vw; line-height: 1.2; color: #e8d3b5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .gh-ring.tv .gh-shero b { color: var(--gh-gold); }
+.gh-ring.tv .gh-sdied { font-size: 1.3vw; } .gh-ring.tv .gh-rc { font-size: 1.3vw; padding: .3vh .5vw; }
+.gh-pk { font-style: normal; font-size: 1.3vw; font-weight: 800; color: var(--gh-green); }
+.gh-ring.tv .gh-srole { width: 4.4vh; height: 4.4vh; font-size: 2.4vh; left: -1.4vh; top: -1.4vh; border-radius: 1vh; } .gh-ring.tv .gh-srole .sym { width: 2.8vh; height: 2.8vh; }
+.gh-ring.tv .gh-ans { width: 4.4vh; height: 4vh; font-size: 2.2vh; left: -1.4vh; bottom: -1vh; border-radius: 1vh; }
+.gh-ring.tv .gh-seat.turn { box-shadow: inset 0 0 0 3px var(--gh-gold), 0 0 3vh rgba(255, 200, 60, .6); }
+.gh-ring.tv .gh-seat.wait { box-shadow: inset 0 0 0 3px #e5483b, 0 0 3vh rgba(255, 60, 40, .6); }
+.gh-ring.tv .gh-seat.turn .gh-pic.hero, .gh-ring.tv .gh-seat.wait .gh-pic.hero { box-shadow: inset 0 0 0 2px #c9a24a; animation: none; }
+.gh-ring.tv .gh-x { border-radius: 1.6vh; }
+.gh-ring.tv .gh-center { width: 30vw; gap: 1.2vh; top: 46%; }
+.gh-ring.tv .gh-deck, .gh-ring.tv .gh-deck .gh-pic { width: 9vh; } .gh-ring.tv .gh-deck b { font-size: 1.3vw; }
+.gh-ring.tv .gh-disc { width: 10vh; height: 14.5vh; } .gh-ring.tv .gh-disc .gh-card, .gh-ring.tv .gh-disc .gh-card.sm { --cw: 10vh; padding: .5vh .4vh; } .gh-ring.tv .gh-disc .gh-cn { font-size: 1.7vh; } .gh-ring.tv .gh-disc .gh-rng { font-size: 1.5vh; }
+.gh-ring.tv .gh-piles { gap: 2vw; }
+.gh-ring.tv .gh-ccap { font-size: 3.4vh; } .gh-ring.tv .gh-ccap.hot { font-size: 3.6vh; } .gh-ring.tv .gh-csub { font-size: 2.4vh; }
+.gh-ring.tv .gh-cline { padding: .6vh 1.4vw; border-radius: 1.4vh; }
+.gh-ring.tv .gh-lines line { stroke-width: 6; }
+/* 6–7 seats: portrait beside the stats, so the seats stay short and never overlap */
+.gh-ring.tv.n6 .gh-seat, .gh-ring.tv.n7 .gh-seat { width: 17vw; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .8vw; row-gap: .3vh; align-items: center; justify-items: start; text-align: left; padding: .8vh .6vw; }
+.gh-ring.tv.n6 .gh-sport, .gh-ring.tv.n7 .gh-sport { grid-row: 1 / span 4; }
+.gh-ring.tv.n6 .gh-seat .gh-pic.hero, .gh-ring.tv.n7 .gh-seat .gh-pic.hero { width: 9.5vh; height: 9.5vh; }
+.gh-ring.tv.n6 .gh-smeta, .gh-ring.tv.n7 .gh-smeta { justify-content: flex-start; }
+.gh-ring.tv.n6 .gh-sname, .gh-ring.tv.n7 .gh-sname, .gh-ring.tv.n6 .gh-shero, .gh-ring.tv.n7 .gh-shero { max-width: 100%; }
+.gh-ring.tv.n6 .gh-shero, .gh-ring.tv.n7 .gh-shero { white-space: normal; text-overflow: clip; max-height: 2.4em; overflow: hidden; }
+.gh-tvbot { flex: none; display: flex; padding-right: 26vw; }
+.gh-ribbon { max-width: 38vw; display: flex; gap: 1.4vw; overflow: hidden; white-space: nowrap; font-size: 1.3vw; padding: .8vh 1.2vw; border-radius: 1.4vh; background: #1a0d07; box-shadow: inset 0 0 0 1.5px rgba(242, 193, 90, .3); min-width: 0; }
+.gh-ribbon span { color: #cbb; flex: none; } .gh-ribbon span.new { color: #fff3dc; font-weight: 800; }
+/* the end on the big screen: a big title across the top, then three readable columns */
+.gh-tv.over .gh-end.tv { position: absolute; inset: 3vh 3vw 6vh; display: flex; flex-direction: column; gap: 2.4vh; padding: 3vh 2.4vw; border-radius: 3vh; background: rgba(23, 12, 8, .93); box-shadow: 0 2vh 5vh rgba(0, 0, 0, .5); font-size: 1.2vw; overflow: hidden; }
+.gh-end.tv .gh-endtop { position: relative; z-index: 2; }
+.gh-end.tv .gh-endhead { gap: 2vw; } .gh-end.tv .gh-endhead .gh-pic.end { width: 11vh; } .gh-end.tv .gh-stamp { font-size: 3.6vw; } .gh-end.tv .gh-endsub { font-size: 1.5vw; }
+.gh-end.tv .gh-endcols { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 22vw minmax(0, 1fr) 24vw; gap: 2vw; align-items: start; position: relative; z-index: 2; }
+.gh-end.tv .gh-hl { grid-template-columns: 1fr; gap: 1.2vh; } .gh-end.tv .gh-hl li { padding: 1.2vh 1vw; border-radius: 1.4vh; } .gh-end.tv .gh-hl span { font-size: 1.3vw; } .gh-end.tv .gh-hl b { font-size: 1.9vw; } .gh-end.tv .gh-hl small { font-size: 1.3vw; }
+.gh-end.tv .gh-cast { grid-template-columns: 1fr 1fr; gap: 1.2vh 1vw; }
+.gh-end.tv .gh-ci { grid-template-columns: 4.6vw minmax(0, 1fr); column-gap: .8vw; padding: .8vh .6vw; border-radius: 1.4vh; }
+.gh-end.tv .gh-ci .gh-pic.ci { width: 4.6vw; height: 4.6vw; border-radius: 1vh; } .gh-end.tv .gh-cin { gap: .5vw; } .gh-end.tv .gh-cin b { font-size: 1.5vw; } .gh-end.tv .gh-rc { font-size: 1.3vw; padding: .4vh .5vw; } .gh-end.tv .gh-cis .gh-hearts i { font-size: 1.3vw; } .gh-end.tv .gh-ded, .gh-end.tv .gh-gok { font-size: 1.3vw; }
+.gh-end.tv .gh-endtl h4 { font-size: 1.3vw; margin-bottom: 1vh; } .gh-end.tv .gh-endtl li { font-size: 1.3vw; padding: .8vh .8vw; border-radius: 1vh; gap: .6vw; } .gh-end.tv .gh-tlk { font-size: 1.3vw; min-width: 6.4vw; }
+.gh-end.tv .gh-mdsplash { height: 220%; }
+@media (prefers-reduced-motion: reduce) { .gh-fx, .gh-moment, .gh-slash, .gh-fx.ripple i, .gh-lines line, .gh-seat.wait .gh-pic.hero, .gh-card.ok, .gh-rain i { animation: none !important; } }
+.gh-pickring .gh-pic.hero.none .gh-emo { font-size: 18px; font-weight: 900; color: rgba(255, 243, 220, .55); } .gh-pickring .gh-pic.hero.none.ok .gh-emo { color: var(--gh-green); }
+/* the room's react button: inside my panel, in the hand's reserved right gutter, clear of every border */
+body:has(.pk-ph.gh) .react-fab { width: 40px !important; height: 40px !important; right: 21px !important; bottom: calc(max(var(--pk-act-h, 126px), 126px) + 36px) !important; }
+body:has(.pk-ph.gh.over) .react-fab { bottom: calc(max(var(--pk-act-h, 126px), 126px) + 36px) !important; }
+.gh-ring:not(.tv).n7 .gh-seat .gh-pic.hero { width: 34px; height: 34px; } .gh-ring:not(.tv).n7 .gh-srole, .gh-ring:not(.tv).n7 .gh-dist { top: -5px; }
+.gh-ring:not(.tv):not(.pick) .gh-center { top: 52.5%; gap: 3px; } .gh-ring:not(.tv) .gh-cline { padding: 3px 8px; line-height: 1.1; } .gh-ring:not(.tv) .gh-piles { gap: 8px; }
+.pk-ph.gh.over .gh-moms ul { padding-right: 52px; }
+/* the hero line on the big screen wraps (two lines at most) instead of ending in "…" */
+.gh-ring.tv .gh-shero { white-space: normal; text-overflow: clip; max-height: 2.4em; overflow: hidden; }
+.gh-ribbon { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 4vw), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 4vw), transparent); }
+.gh-ribbon { padding-right: 3.6vw; }
+.gh-ring:not(.tv) .gh-ccap.hot { font-size: 13px; } .gh-ring:not(.tv) .gh-center.hot .gh-csub { font-size: 11px; } .gh-ring:not(.tv) .gh-center.hot .gh-cline { padding: 2px 8px; }
+.gh-ring:not(.tv) .gh-cline { width: max-content; max-width: 210px; box-sizing: border-box; }
+/* ---------- pass 3 ---------- */
+/* the guess chip on its own line, under the count and the gear */
+.gh-gline { display: flex; justify-content: center; margin-top: 1px; }
+/* a lifted card (picked, or marked to drop) stays above its neighbours */
+.gh-card.up { z-index: 2; }
+/* Quyết Đấu and the penalty: the moment dims nothing but itself (the answer bar stays readable while its clock runs) */
+.gh-moment.duel, .gh-moment.penalty { box-shadow: 0 10px 30px rgba(0, 0, 0, .7), inset 0 0 0 2px var(--rc); }
+/* the rain lies on the table panel */
+.gh-rain.fx { border-radius: 20px; }
+/* attack lines pass under the seats: hearts sit on a dark pill so a line never runs through them */
+.gh-ring:not(.tv) .gh-seat .gh-hearts { padding: 1px 4px; border-radius: 6px; background: rgba(20, 10, 6, .78); }
+.gh-ring:not(.tv) .gh-sname { padding: 0 4px; border-radius: 5px; background: rgba(20, 10, 6, .6); }
+/* 6–7 seats: the role tag and the distance sit beside the portrait, never on it */
+.gh-ring:not(.tv).n6 .gh-srole, .gh-ring:not(.tv).n7 .gh-srole { left: auto; right: calc(100% + 2px); top: 0; }
+.gh-ring:not(.tv).n6 .gh-dist, .gh-ring:not(.tv).n7 .gh-dist { right: auto; left: calc(100% + 2px); top: 0; }
+/* big screen: pile names readable, hero lines balanced, the log drops whole entries instead of cutting words */
+.gh-ring.tv .gh-disc .gh-card .gh-cn { font-size: 1.1vw; line-height: 1.05; }
+.gh-ring.tv .gh-shero { text-wrap: balance; }
+.gh-ribbon { -webkit-mask-image: none; mask-image: none; padding-right: 1.2vw; flex-wrap: wrap; row-gap: 2vh; height: calc(1.3vw * 1.25 + 1.6vh); box-sizing: border-box; align-content: flex-start; }
+.gh-ribbon span { max-width: 100%; white-space: nowrap; }
+/* the big-screen end: the moments under the cast */
+.gh-end.tv .gh-endc { display: flex; flex-direction: column; gap: 2.4vh; }
+.gh-end.tv .gh-moms h4 { font-size: 1.3vw; margin-bottom: 1vh; }
+.gh-end.tv .gh-moms ul { gap: 1vh; }
+.gh-end.tv .gh-moms li { font-size: 1.5vw; padding: 1vh 1vw; gap: 1vw; border-radius: 1.2vh; }
+.gh-end.tv .gh-moms .gh-card.xs { --cw: 3vw; } .gh-end.tv .gh-moms .gh-pic.role.xs { width: 3vw; }
+.gh-end.tv .gh-moms ul { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2vh 1vw; }
+.gh-end.tv .gh-moms li { font-size: 1.35vw; padding: .8vh .8vw; }
+.gh-end.tv .gh-moms .gh-card.xs { --cw: 2.4vw; } .gh-end.tv .gh-moms .gh-pic.role.xs { width: 2.4vw; }
+.gh-ring.tv.n6 .gh-shero, .gh-ring.tv.n7 .gh-shero { max-height: 3.6em; }
+.pk-ph.gh.over .gh-end:not(.tv) { gap: 6px; }
+@keyframes ghEndIn { from { opacity: 0; } to { opacity: 1; } }
+.pk-ph.gh .gh-end:not(.tv) { animation-name: ghEndIn; animation-timing-function: ease-out; }

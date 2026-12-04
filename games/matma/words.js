@@ -21,6 +21,18 @@
     'Luật,Tòa án,Thẩm phán,Bằng chứng,Vân tay,Dấu chân,Bí mật,Mật khẩu,Mã,Số,Chữ,Câu,Tên,Họ,Bóng ma,Giấc mơ,Ác mộng,Ký ức,Tình yêu,Hôn,' +
     'Cưới,Nhẫn cưới,Đám,Tang,Mộ,Xác,Xương rồng,Sa mạc,Ốc đảo,Lạc đà,Kim tự tháp,Xác ướp,Cầu vồng,Sấm,Sét,Động đất,Núi lửa,Sóng thần,Lũ,Hạn').split(',');
   const uniq = [...new Set(WORDS.map(w => w.trim()).filter(Boolean))];
-  const api = { WORDS: uniq };
+  // Cities Vietnamese people know: home, the diaspora, where they study, work and travel
+  const CITIES = ('Hà Nội,Sài Gòn,Đà Nẵng,Huế,Hội An,Đà Lạt,Nha Trang,Vũng Tàu,Hải Phòng,Cần Thơ,Phú Quốc,Sa Pa,Hạ Long,Quy Nhơn,Phan Thiết,' +
+    'Ninh Bình,Vinh,Buôn Ma Thuột,Côn Đảo,Mũi Né,Hà Giang,Châu Đốc,Pleiku,Biên Hòa,Mỹ Tho,Tokyo,Osaka,Seoul,Busan,Bangkok,Singapore,' +
+    'Kuala Lumpur,Bali,Đài Bắc,Hồng Kông,Thượng Hải,Bắc Kinh,Quảng Châu,Phnôm Pênh,Siem Reap,Viêng Chăn,Paris,London,Berlin,Praha,Moscow,' +
+    'Warszawa,Amsterdam,Stockholm,Rome,Sydney,Melbourne,New York,Los Angeles,Houston,San Jose,Toronto,Dubai').split(',');
+  // Packs: the host picks one or more; mixing packs makes clues jump between topics. Gián Điệp's topics come in as
+  // single words (both words of each pair), kept short enough for a card.
+  const SW = typeof require === 'function' && typeof module !== 'undefined' ? require('../spy/words.js') : root.SpyWords;
+  const short = w => w.split(' ').length <= 2 && w.length <= 11;
+  const PACKS = [{ id: 'classic', name: 'Cổ điển', icon: '🗝️', words: uniq }, { id: 'city', name: 'Thành phố', icon: '🌏', words: CITIES }]
+    .concat(((SW && SW.PACKS) || []).map(k => ({ id: k.id, name: k.name, icon: k.icon, words: [...new Set([].concat(...k.pairs).filter(short))] })).filter(k => k.words.length >= 12));
+  const byId = {}; PACKS.forEach(k => { byId[k.id] = k; });
+  const api = { WORDS: uniq, PACKS, byId, IDS: PACKS.map(k => k.id) };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.MatmaWords = api;
 })(typeof self !== 'undefined' ? self : this);

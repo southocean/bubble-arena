@@ -403,8 +403,9 @@
   // Seating order: turns go round the table in this order (top → bottom → back to top).
   function seatsHTML(v, act) {
     const seats = v.seats || [];
-    if (seats.length < 2) return '';
-    return '<div class="seats-box"><h3>🪑 Seating order</h3><p class="hint">Match how you sit. Who starts is random.</p>' +
+    // no turns round the table: Mật Mã plays in teams, Bầu Cua bets all at once, so where you sit does not matter
+    if (seats.length < 2 || v.gameId === 'matma' || v.gameId === 'baucua') return '';
+    return '<div class="seats-box"><h3>🪑 Seating order</h3><p class="hint">Match how you sit. ' + (v.gameId === 'giangho' ? 'The Minh Chủ starts.' : 'Who starts is random.') + '</p>' +
       '<ol class="seat-list">' + seats.map((n, i) =>
         '<li>' + av(n, 'sm') + '<b>' + esc(n) + '</b>' +
         '<button class="mini-btn" ' + act + '="seat" data-arg="' + n + '|-1"' + (i ? '' : ' disabled') + ' title="Move up">▲</button>' +
@@ -503,13 +504,18 @@
   }
   /* Timers: a draining bar with a seconds count, or a draining outline around a button. One ticker keeps the numbers fresh. */
   const secs = end => '<b class="secs" data-end="' + end + '">' + Math.max(0, Math.ceil((end - Date.now()) / 1000)) + 's</b>';
+  /* The draining bar / ring is one CSS animation started "elapsed ago" (a negative delay). morph() keeps elements between
+     renders, and re-setting the delay on a running animation counts the elapsed time twice (the bar emptied at half
+     time). So the element is keyed by its clock (data-key: a new clock is a new element, started right) and kept as it
+     is while the clock is the same (data-keep: later renders don't touch it). */
+  const clockKey = (end, total) => Math.round(end / 1000) + ':' + total;
   function tbar(end, total, label) {
-    const left = Math.max(0, Math.min(total, end - Date.now()));
-    return '<div class="tbar">' + (label ? '<span>' + label + '</span>' : '') + '<div class="bar"><i style="animation-duration:' + total + 'ms;animation-delay:-' + (total - left) + 'ms"></i></div>' + secs(end) + '</div>';
+    const left = Math.max(0, Math.min(total, end - Date.now())), k = clockKey(end, total);
+    return '<div class="tbar">' + (label ? '<span>' + label + '</span>' : '') + '<div class="bar"><i data-key="' + k + '" data-keep="' + k + '" style="animation-duration:' + total + 'ms;animation-delay:-' + (total - left) + 'ms"></i></div>' + secs(end) + '</div>';
   }
   function ring(end, total) {
-    const left = Math.max(0, Math.min(total, end - Date.now()));
-    return '<i class="tring" aria-hidden="true" style="animation-duration:' + total + 'ms;animation-delay:-' + (total - left) + 'ms"></i><b class="secs ring-secs" data-end="' + end + '">' + Math.max(0, Math.ceil((end - Date.now()) / 1000)) + 's</b>';
+    const left = Math.max(0, Math.min(total, end - Date.now())), k = clockKey(end, total);
+    return '<i class="tring" aria-hidden="true" data-key="' + k + '" data-keep="' + k + '" style="animation-duration:' + total + 'ms;animation-delay:-' + (total - left) + 'ms"></i><b class="secs ring-secs" data-end="' + end + '">' + Math.max(0, Math.ceil((end - Date.now()) / 1000)) + 's</b>';
   }
   setInterval(() => document.querySelectorAll('[data-end]').forEach(el => {
     const n = Math.max(0, Math.ceil((+el.dataset.end - Date.now()) / 1000));
@@ -529,22 +535,43 @@
     masoi: { name: 'Ma Sói', icon: '<span class="gico" aria-hidden="true">🐺</span>', players: '5–19', desc: 'One narrator, a village of secret roles. The phones deal the roles, read the narrator the script and keep the books; the big screen shows the village and a comic strip every morning.', modes: 'big screen + phones · one narrator' },
     baucua: { name: 'Bầu Cua Tôm Cá', short: 'Bầu Cua', icon: '<img class="gico" src="art/baucua/cua.webp?v=1" alt="">', players: '2–12', desc: 'Trò lắc bát ngày Tết: đặt xu vào Nai, Bầu, Gà, Cá, Cua, Tôm, lắc bát, mở ra ba con xúc xắc. Trúng con nào ăn con đó.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
     spy: { name: 'Ai Là Gián Điệp', short: 'Gián Điệp', icon: '<span class="gico" aria-hidden="true">🕵️</span>', players: '4–12', desc: 'Ai cũng nhận một từ, riêng gián điệp nhận từ hơi khác. Lần lượt tả từ của mình, rồi bỏ phiếu tìm ra gián điệp trước khi nó trà trộn được.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
-    matma: { name: 'Mật Mã', icon: '<span class="gico" aria-hidden="true">🗝️</span>', players: '4–12', desc: 'Hai đội Đỏ và Xanh, mỗi đội một Trùm. Trùm nói một từ gợi ý và một con số; đồng đội đoán từ trên bàn 5×5, tránh gặp sát thủ.', modes: 'màn hình lớn + điện thoại' }
+    matma: { name: 'Mật Mã', icon: '<span class="gico" aria-hidden="true">🗝️</span>', players: '4–12', desc: 'Hai đội Đỏ và Xanh, mỗi đội một Trùm. Trùm nói một từ gợi ý và một con số; đồng đội đoán từ trên bàn 5×5, tránh gặp sát thủ.', modes: 'màn hình lớn + điện thoại' },
+    giangho: { name: 'Giang Hồ', icon: '<span class="gico" aria-hidden="true">⚔️</span>', players: '4–7', desc: 'Võ lâm loạn chiến, vai bí mật: Minh Chủ và Hộ Pháp giữ đại hội, Phản Đồ muốn hạ Minh Chủ, Ma Đầu muốn đứng cuối cùng. Chém, đỡ, ám khí; tầm đánh tính theo chỗ ngồi.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
+    noigian: { name: 'Nội Gián', icon: '<span class="gico" aria-hidden="true">🏮</span>', players: '5–10', desc: 'Nghĩa quân chọn người đi phi vụ, nhưng trong hàng ngũ có nội gián của quan phủ. Cả bàn duyệt đội, người đi bí mật bỏ Thành hay Phá. Ba phi vụ định thắng thua.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
+    khanhoang: { name: 'Khẩn Hoang', icon: '<span class="gico" aria-hidden="true">🌾</span>', players: '3–4', desc: 'Mở đất miền Tây: tung xúc xắc thu Lúa, Gỗ, Đất, Trâu, Đá; đào kênh, lập làng, lên thị trấn, đổi chác với nhau. Ai đủ 10 điểm trước thắng.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
+    xuyenviet: { name: 'Xuyên Việt', icon: '<span class="gico" aria-hidden="true">🚂</span>', players: '2–5', desc: 'Nối đường sắt khắp Việt Nam: gom toa cùng màu, chiếm chặng giữa các thành phố, hoàn thành vé Hà Nội – Sài Gòn, Đà Lạt – Huế… trước khi hết toa.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' }
   };
   const SOON = [];
   const gameOf = v => (v && GAMES[v.gameId] ? v.gameId : 'phao');
   // the game modules with their own UI (Pháo's lives in this file); data-act prefixes route clicks to them
-  const MODS = () => ({ poker: window.PokerUI, tala: window.TalaUI, sam: window.SamUI, tienlen: window.TienLenUI, uno: window.UnoUI, masoi: window.MaSoiUI, tranhke: window.TranhKeUI, baucua: window.BauCuaUI, spy: window.SpyUI, matma: window.MatMaUI });
+  const MODS = () => ({ poker: window.PokerUI, tala: window.TalaUI, sam: window.SamUI, tienlen: window.TienLenUI, uno: window.UnoUI, masoi: window.MaSoiUI, tranhke: window.TranhKeUI, baucua: window.BauCuaUI, spy: window.SpyUI, matma: window.MatMaUI, giangho: window.GiangHoUI, noigian: window.NoiGianUI, khanhoang: window.KhanHoangUI, xuyenviet: window.XuyenVietUI });
   const modOf = v => MODS()[gameOf(v)] || null;
-  const PREFIX = { pk: 'poker', tl: 'tala', sm: 'sam', tn: 'tienlen', un: 'uno', ms: 'masoi', tk: 'tranhke', bc: 'baucua', sp: 'spy', mm: 'matma' };
-  const brandHTML = (v, tv) => { const g = GAMES[gameOf(v)]; return g.icon + ' ' + (!tv && g.short || g.name); }; // phones: the short name, so the header stays one line
+  const PREFIX = { pk: 'poker', tl: 'tala', sm: 'sam', tn: 'tienlen', un: 'uno', ms: 'masoi', tk: 'tranhke', bc: 'baucua', sp: 'spy', mm: 'matma', gh: 'giangho', ng: 'noigian', kh: 'khanhoang', xv: 'xuyenviet' };
+  /* Top left of every room screen: the Bubble Arena mark, a link back to the landing. In the waiting room it says
+     Bubble Arena; during a game, the game (phones: its short name, so the header stays one line). Mid-game the first tap
+     only warns, the second leaves (a stray tap never drops you out of a hand). */
+  const BUBS = '<span class="ar-bubs mini" aria-hidden="true"><i></i><i></i><i></i></span>';
+  const brandHTML = (v, tv) => {
+    const inGame = v && v.phase !== 'lobby' && v.gameId && GAMES[v.gameId], g = inGame ? GAMES[v.gameId] : null;
+    return '<a class="brand-link" href="' + baseUrl() + '" data-home' + (v && v.phase === 'play' ? ' data-guard="1"' : '') + ' title="Bubble Arena: all games">' + BUBS +
+      '<span class="brand-txt">' + (g ? (!tv && g.short || g.name) : 'Bubble Arena') + '</span></a>'; // one logo (the bubbles), never the game's icon too
+  };
+  let homeArmed = 0;
+  document.addEventListener('click', e => {
+    const h = e.target.closest && e.target.closest('[data-home]'); if (!h) return;
+    if (h.dataset.guard && Date.now() - homeArmed > 3000) { e.preventDefault(); homeArmed = Date.now(); toast('Tap the logo again to leave the game'); }
+  }, true);
   /* Picking a game (landing, the create dialog, the lobby): a short shelf (this device's recently played games, then the
      popular ones) plus "More games", which opens a search over the whole library. The shelf order only changes when a game
      is actually played, never while you tap around the lobby (nothing jumps); a game picked from More takes the last slot.
      In a room every game says whether it fits the people seated ("needs 4+", "max 8"). */
-  const POPULAR = ['phao', 'tienlen', 'masoi', 'baucua', 'spy', 'uno', 'tala', 'poker', 'matma', 'tranhke', 'sam'];
+  const POPULAR = ['phao', 'tienlen', 'masoi', 'baucua', 'spy', 'uno', 'tala', 'poker', 'matma', 'tranhke', 'sam', 'noigian', 'giangho', 'xuyenviet', 'khanhoang'];
   const recentGames = () => (Array.isArray(load('ba-recent')) ? load('ba-recent') : []).filter(k => GAMES[k]);
   function markPlayed(k) { if (!GAMES[k]) return; store('ba-recent', [k].concat(recentGames().filter(x => x !== k)).slice(0, 6)); }
+  // the room this device was last in, with its game: the landing offers it back ("Continue") for a few hours
+  let lastNote = 0;
+  function noteRoom(code, game, tv) { const o = load('ba-last') || {}; if (o.code === code && o.game === game && Date.now() - lastNote < 60000) return; lastNote = Date.now(); store('ba-last', { code, game: GAMES[game] ? game : (o.code === code ? o.game : null), tv: !!tv, t: Date.now() }); }
+  const favGames = () => (Array.isArray(load('ba-fav')) ? load('ba-fav') : []).filter(k => GAMES[k]);
   const gRange = k => { const m = String(GAMES[k].players).match(/(\d+)\D+(\d+)/); return m ? [+m[1], +m[2]] : [1, 99]; };
   const foldTxt = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
   const gSearch = k => foldTxt(GAMES[k].name + ' ' + (GAMES[k].short || '') + ' ' + k);
@@ -638,7 +665,7 @@
       '<button class="btn ' + (big ? 'big ' : '') + 'more-btn' + (mine ? ' on' : '') + '" data-act="more">' + pile + '<span class="more-l">' + (mine ? '✓ ' : icon('play') + ' ') + (vi ? 'Ván nữa' : 'One more') + '</span></button></div>';
   }
   // the 3 s countdown to a new game, over whatever screen this device shows
-  const startCountdown = (v, rcv) => v && v.startIn != null ? '<div class="start-cd"><span>' + (v.gameId === 'tala' || v.gameId === 'sam' || v.gameId === 'tienlen' || v.gameId === 'tranhke' || v.gameId === 'baucua' || v.gameId === 'spy' || v.gameId === 'matma' ? 'Ván mới' : 'New game') + '</span><b class="secs" data-end="' + (rcv + v.startIn) + '">' + Math.max(1, Math.ceil(v.startIn / 1000)) + 's</b></div>' : '';
+  const startCountdown = (v, rcv) => v && v.startIn != null ? '<div class="start-cd"><span>' + (v.gameId === 'tala' || v.gameId === 'sam' || v.gameId === 'tienlen' || v.gameId === 'tranhke' || v.gameId === 'baucua' || v.gameId === 'spy' || v.gameId === 'matma' || ['giangho', 'noigian', 'khanhoang', 'xuyenviet'].indexOf(v.gameId) >= 0 ? 'Ván mới' : 'New game') + '</span><b class="secs" data-end="' + (rcv + v.startIn) + '">' + Math.max(1, Math.ceil(v.startIn / 1000)) + 's</b></div>' : '';
   window.Arena = { api, profile, backBtn, icon, av, esc, sfx, score, clip, preloadClip, toast, tbar, ring, paint, colorOf, XSVG };
 
   /* =====================================================================
@@ -651,7 +678,7 @@
     const lastRoom = load('phao-room');
     const last = lastRoom && typeof lastRoom === 'object' && Date.now() - lastRoom.t < 3 * 3600 * 1000 ? lastRoom.code : '';
     const art = {
-      phao: '<div class="gc-art phao">' + C.art('bomb') + '</div>',
+      phao: '<div class="gc-art poker phaocv"><img src="art/phao/cover.webp?v=1" alt=""></div>',
       poker: '<div class="gc-art poker"><img src="art/poker/cover.webp?v=1" alt=""></div>',
       tala: '<div class="gc-art poker tala"><img src="art/tala/cover.webp?v=1" alt=""></div>',
       sam: '<div class="gc-art poker sam"><img src="art/sam/cover.webp?v=1" alt=""></div>',
@@ -661,32 +688,90 @@
       masoi: '<div class="gc-art poker masoi"><img src="art/masoi/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🐺🌕\'}))"></div>',
       baucua: '<div class="gc-art poker baucua"><img src="art/baucua/cover.webp?v=1" alt=""></div>',
       spy: '<div class="gc-art poker spy"><img src="art/spy/cover.webp?v=1" alt=""></div>',
-      matma: '<div class="gc-art poker matma"><img src="art/matma/cover.webp?v=1" alt=""></div>'
+      matma: '<div class="gc-art poker matma"><img src="art/matma/cover.webp?v=1" alt=""></div>',
+      giangho: '<div class="gc-art poker giangho"><img src="art/giangho/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'⚔️\'}))"></div>',
+      noigian: '<div class="gc-art poker noigian"><img src="art/noigian/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🏮\'}))"></div>',
+      khanhoang: '<div class="gc-art poker khanhoang"><img src="art/khanhoang/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🌾\'}))"></div>',
+      xuyenviet: '<div class="gc-art poker xuyenviet"><img src="art/xuyenviet/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🚂\'}))"></div>'
     };
     const gameCard = k => { const g = GAMES[k]; return '<article class="gcard">' + art[k] + '<div class="gc-body"><h3>' + g.icon + ' ' + g.name + '</h3>' +
       '<p class="gc-meta">' + g.players + ' players · ' + g.modes + '</p><p>' + g.desc + '</p>' +
       '<div class="gc-btns"><button class="btn" data-land="create" data-game="' + k + '">' + icon('play') + ' Play</button>' +
       '<button class="btn ghost" data-land="rules" data-game="' + k + '">How to play</button></div></div></article>'; };
-    // recently played (this device) → popular → the whole library, searchable (a played game joins the top rows)
-    const row = k => { const g = GAMES[k]; return '<article class="grow" data-gk="' + k + '"' + (gpMatch(k) ? '' : ' hidden') + '><div class="gr-art">' + art[k] + '</div><div class="gr-body"><h3>' + g.icon + ' ' + g.name + '</h3>' +
-      '<p class="gc-meta">' + g.players + ' players · ' + g.modes + '</p><p class="gr-desc">' + g.desc + '</p></div>' +
-      '<div class="gr-btns"><button class="btn sm" data-land="create" data-game="' + k + '">' + icon('play') + ' Play</button><button class="btn ghost sm" data-land="rules" data-game="' + k + '">Rules</button></div></article>'; };
-    const landShelves = () => {
-      const rec = recentGames().slice(0, 3), pop = POPULAR.filter(k => rec.indexOf(k) < 0).slice(0, rec.length ? 3 : 6), all = byName();
-      return (rec.length ? '<h2 class="sec ar-sec">↺ Recently played</h2><div class="ar-games">' + rec.map(gameCard).join('') + '</div>' : '') +
-        '<h2 class="sec ar-sec">🔥 Popular</h2><div class="ar-games">' + pop.map(gameCard).join('') + '</div>' +
-        '<h2 class="sec ar-sec">All games · ' + all.length + '</h2>' + searchBar(all.length) +
-        '<div class="ar-list" data-gp-list>' + all.map(row).join('') + SOON.map(soonCard).join('') + '</div><p class="gp-none"' + (all.some(gpMatch) ? ' hidden' : '') + '>No game matches. Try another word.</p>';
+    /* The library (2026-12-04): every game, ranked by popularity, in the layout you like (big cards, small tiles, a list);
+       filter by player count or your favourites (♥, kept on this device). The search in the header drops down the matches
+       as you type. Above it, Continue: the room you were just in, and the games you played last. */
+    const rankOf = () => { const out = []; POPULAR.concat(Object.keys(GAMES)).forEach(k => { if (GAMES[k] && out.indexOf(k) < 0) out.push(k); }); return out; };
+    // the order the games came to Bubble Arena (git history), oldest first: Newest reads it backwards
+    const ADDED = ['phao', 'poker', 'tala', 'sam', 'tienlen', 'uno', 'tranhke', 'masoi', 'baucua', 'spy', 'matma', 'giangho', 'noigian', 'khanhoang', 'xuyenviet'];
+    const SORTS = [['pop', 'Popular'], ['new', 'Newest'], ['last', 'Last played']]; // plain words: an <option> can't hold the painted emoji
+    const lib = { lay: ['big', 'grid', 'list'].indexOf(load('ba-lay')) >= 0 ? load('ba-lay') : 'grid', sort: 'pop', n: 0, fav: false }; // every visit starts on Popular
+    const newestOf = () => { const out = ADDED.slice().reverse().filter(k => GAMES[k]); Object.keys(GAMES).forEach(k => { if (out.indexOf(k) < 0) out.unshift(k); }); return out; };
+    // the library's order: popular (most played first), newest, or the games you played last (then the rest, most popular first)
+    const orderOf = () => lib.sort === 'new' ? newestOf() : lib.sort === 'last' ? recentGames().concat(rankOf().filter(k => recentGames().indexOf(k) < 0)) : rankOf();
+    const isFav = k => favGames().indexOf(k) >= 0;
+    const heart = k => '<button class="lib-fav' + (isFav(k) ? ' on' : '') + '" data-fav="' + k + '" aria-pressed="' + isFav(k) + '" aria-label="Favourite ' + esc(GAMES[k].short || GAMES[k].name) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.6 4.5 7.1 4.5c2 0 3.6 1.1 4.9 2.9 1.3-1.8 2.9-2.9 4.9-2.9 3.5 0 5.7 3.5 4.4 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg></button>';
+    // the corner badge says why a game sits where it does: its rank, that it is new, or when you played it
+    const rankTag = (k, i) => {
+      if (lib.sort === 'new') return i < 3 ? '<span class="lib-rank new">✨ New</span>' : '';
+      if (lib.sort === 'last') { const r = recentGames().indexOf(k); return r < 0 ? '' : '<span class="lib-rank last">↺ ' + (r === 0 ? 'Last played' : '#' + (r + 1)) + '</span>'; }
+      return '<span class="lib-rank' + (i < 3 ? ' top' : '') + '">' + (i < 3 ? '🔥 ' : '') + '#' + (i + 1) + '</span>';
     };
+    const libOk = k => nOk(k, lib.n) && (!lib.fav || isFav(k));
+    const libCard = (k, i) => {
+      const g = GAMES[k], hide = libOk(k) ? '' : ' hidden';
+      if (lib.lay === 'big') return '<article class="gcard lib-item" data-gk="' + k + '"' + hide + '>' + art[k] + rankTag(k, i) + heart(k) + '<div class="gc-body"><h3>' + g.icon + ' ' + g.name + '</h3>' +
+        '<p class="gc-meta">' + g.players + ' players · ' + g.modes + '</p><p>' + g.desc + '</p>' +
+        '<div class="gc-btns"><button class="btn" data-land="create" data-game="' + k + '">' + icon('play') + ' Play</button>' +
+        '<button class="btn ghost" data-land="rules" data-game="' + k + '">How to play</button></div></div></article>';
+      if (lib.lay === 'list') return '<article class="grow lib-item" data-gk="' + k + '"' + hide + '><div class="gr-art">' + art[k] + rankTag(k, i) + '</div><div class="gr-body"><h3>' + g.icon + ' ' + g.name + '</h3>' +
+        '<p class="gc-meta">' + g.players + ' players · ' + g.modes + '</p><p class="gr-desc">' + g.desc + '</p></div>' +
+        '<div class="gr-btns">' + heart(k) + '<button class="btn sm" data-land="create" data-game="' + k + '">' + icon('play') + ' Play</button><button class="btn ghost sm" data-land="rules" data-game="' + k + '">Rules</button></div></article>';
+      return '<article class="ltile lib-item" data-gk="' + k + '"' + hide + '><button class="lt-hit" data-land="create" data-game="' + k + '" aria-label="Play ' + esc(g.name) + '">' + art[k] +
+        '<span class="lt-name"><b>' + g.icon + ' ' + (g.short || g.name) + '</b><small>👥 ' + g.players + '</small></span></button>' + rankTag(k, i) + heart(k) +
+        '<button class="lt-rules" data-land="rules" data-game="' + k + '" aria-label="How to play ' + esc(g.name) + '">?</button></article>';
+    };
+    const LAYS = [['big', 'Big cards', '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="8" rx="2"/><rect x="3" y="13" width="18" height="8" rx="2"/></svg>'],
+      ['grid', 'Small tiles', '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6"/></svg>'],
+      ['list', 'List', '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="4" height="4" rx="1"/><rect x="9" y="4.8" width="12" height="2.4" rx="1.2"/><rect x="3" y="10" width="4" height="4" rx="1"/><rect x="9" y="10.8" width="12" height="2.4" rx="1.2"/><rect x="3" y="16" width="4" height="4" rx="1"/><rect x="9" y="16.8" width="12" height="2.4" rx="1.2"/></svg>']];
+    const layHTML = () => '<div class="lib-lay" role="group" aria-label="Layout">' + LAYS.map(l => '<button class="' + (lib.lay === l[0] ? 'on' : '') + '" data-lib-lay="' + l[0] + '" aria-label="' + l[1] + '" title="' + l[1] + '" aria-pressed="' + (lib.lay === l[0]) + '">' + l[2] + '</button>').join('') + '</div>';
+    const libList = () => orderOf().map(libCard).join('');
+    const libCount = () => { const all = rankOf(), shown = all.filter(libOk).length; return shown === all.length ? 'All games · ' + all.length : shown + ' of ' + all.length + ' games'; };
+    const libNone = () => lib.fav && !favGames().length ? 'No favourites yet. Tap ♥ on a game to keep it here.' : 'No game fits. Try another player count.';
+    const libHTML = () => '<section class="lib" id="ar-lib"><div class="lib-head"><div class="lib-ttl"><h2 class="sec ar-sec" id="lib-count">' + libCount() + '</h2></div>' + layHTML() + '</div>' +
+      '<div class="lib-bar"><div class="gp-chips" role="group" aria-label="Players"><button class="gp-chip fav' + (lib.fav ? ' on' : '') + '" data-lib-fav aria-pressed="' + lib.fav + '">♥ Favourites</button>' + N_CHIPS.map(c => '<button class="gp-chip' + (lib.n === c[0] ? ' on' : '') + '" data-lib-n="' + c[0] + '">' + (c[0] ? '👥 ' + c[1] : c[1]) + '</button>').join('') +
+      '</div><label class="lib-sortdd"><span class="vh">Sort</span><select data-lib-sortsel aria-label="Sort games">' + SORTS.map(o => '<option value="' + o[0] + '"' + (lib.sort === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label></div>' +
+      '<div class="lib-list lay-' + lib.lay + '" data-lib-list>' + libList() + SOON.map(soonCard).join('') + '</div><p class="gp-none" id="lib-none"' + (rankOf().some(libOk) ? ' hidden' : '') + '>' + libNone() + '</p></section>';
+    // filters work in place (nothing re-renders, nothing jumps); a new layout redraws only the list
+    function libApply() {
+      const list = document.querySelector('[data-lib-list]'); if (!list) return; let shown = 0;
+      list.querySelectorAll('.lib-item').forEach(el => { const ok = libOk(el.dataset.gk); el.hidden = !ok; if (ok) shown++; });
+      document.getElementById('lib-count').textContent = libCount();
+      const none = document.getElementById('lib-none'); none.hidden = shown > 0; none.textContent = libNone();
+    }
+    // Continue: the room you were in (a few hours), then the games you played last
+    const contHTML = () => {
+      const lr = load('ba-last'), fresh = lr && lr.code && Date.now() - lr.t < 3 * 3600 * 1000;
+      const rec = recentGames().slice(0, 4);
+      if (!fresh && !rec.length) return '';
+      const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 2 ? 'just now' : m < 60 ? m + ' min ago' : Math.round(m / 60) + ' h ago'; };
+      const room = fresh ? '<a class="cont-card room" href="' + (lr.tv ? '?host&code=' : '?room=') + lr.code + '"><span class="cont-ico">' + (lr.game && GAMES[lr.game] ? GAMES[lr.game].icon : '🫧') + '</span><span class="cont-txt"><b>Back to room ' + lr.code + '</b><small>' + (lr.game && GAMES[lr.game] ? esc(GAMES[lr.game].short || GAMES[lr.game].name) + ' · ' : '') + (lr.tv ? 'big screen · ' : '') + ago(lr.t) + '</small></span><span class="cont-go">' + icon('join') + '</span></a>' : '';
+      return '<section class="cont"><h2 class="sec ar-sec">↺ Continue</h2><div class="cont-row">' + room +
+        rec.map(k => '<button class="cont-card" data-land="create" data-game="' + k + '"><span class="cont-thumb">' + art[k] + '</span><span class="cont-txt"><b>' + (GAMES[k].short || GAMES[k].name) + '</b><small>Play again · 👥 ' + GAMES[k].players + '</small></span></button>').join('') + '</div></section>';
+    };
+    // the header search: a dropdown of matches (names first, then descriptions); empty, it suggests recent + popular
+    const libFind = '<div class="lib-find"><span class="lf-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></span>' +
+      '<input data-lib-q type="search" autocomplete="off" placeholder="Search games…" aria-label="Search games" aria-controls="lib-drop" aria-expanded="false" role="combobox">' +
+      '<div class="lib-drop" id="lib-drop" role="listbox" hidden></div></div>';
     const soonCard = g => '<article class="gcard soon"><div class="gc-art soon"><span>' + g.icon + '</span></div><div class="gc-body"><h3>' + g.name + '</h3>' +
       '<p class="gc-meta">' + g.players + ' players</p><p>' + g.desc + '</p><span class="soon-tag">Coming soon</span></div></article>';
     $app.innerHTML = paint(
       '<div class="arena">' +
-      '<header class="ar-top"><div class="ar-logo"><span class="ar-bubs" aria-hidden="true"><i></i><i></i><i></i></span><span><b>Bubble Arena</b><small>Đấu Trường Bọt Game</small></span></div>' +
+      '<header class="ar-top"><div class="ar-logo"><span class="ar-bubs" aria-hidden="true"><i></i><i></i><i></i></span><span><b>Bubble Arena</b><small>Đấu Trường Bọt Game</small></span></div>' + libFind +
       '<nav><a class="btn ghost sm" href="?me">' + icon('trophy') + ' My stats</a><button class="btn sm" data-land="create">' + icon('play') + ' Create room</button></nav></header>' +
       '<section class="ar-hero"><h1>Game night, <span>one link.</span></h1><p>Pick a game, make a room, everyone joins with their phone. Got a TV or laptop? Make it the big screen.</p>' +
       '<form id="joinf" class="entry-join ar-join"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CODE" aria-label="Room code" value="' + esc(last || '') + '"><button class="btn">' + icon('join') + ' Join room</button></form></section>' +
-      landShelves() +
+      contHTML() + libHTML() +
       '<footer class="ar-foot"><a href="?me">Your profile</a></footer></div>' +
       '<div id="ar-dlg"></div>');
     const dlg = document.getElementById('ar-dlg');
@@ -697,7 +782,7 @@
         '<h3>Create a room</h3><p class="ar-q">Which game?</p><div class="gp-wrap' + (gp.open ? ' open' : '') + '"><div class="ar-choose g">' + shelfOf(5, pick.game).map(opt).join('') +
         '<button class="ar-opt' + (!pick.game ? ' on' : '') + '" data-land="g" data-game=""><span>🎲</span><b>Decide in the room</b></button></div>' +
         '<button class="gp-more-btn" data-gp-more="＋ More games · ' + byName().length + '">' + (gp.open ? '▴ Fewer games' : '＋ More games · ' + byName().length) + '</button>' +
-        '<div class="gp-more">' + searchBar(byName().length) + '<div class="ar-choose g" data-gp-list>' + byName().map(k => opt(k, true)).join('') + '</div><p class="gp-none" hidden>No game matches. Try another word.</p></div></div>' +
+        '<div class="gp-more">' + searchBar(byName().length) + '<div class="ar-choose g" data-gp-list>' + byName().map(k => opt(k, true)).join('') + '<button class="ar-opt' + (!pick.game ? ' on' : '') + '" data-land="g" data-game=""><span>🎲</span><b>Decide in the room</b></button></div><p class="gp-none" hidden>No game matches. Try another word.</p></div></div>' +
         '<p class="ar-q">What is this device?</p><div class="ar-choose d">' +
         '<button class="ar-opt dev' + (pick.dev === 'player' ? ' on' : '') + '" data-land="d" data-dev="player"><span>📱</span><b>I’m a player</b><small>This phone plays. Others join with the code.</small></button>' +
         '<button class="ar-opt dev' + (pick.dev === 'screen' ? ' on' : '') + '" data-land="d" data-dev="screen"><span>📺</span><b>I’m the big screen</b><small>This TV or laptop shows the table; everyone plays on their phone.</small></button></div>' +
@@ -720,6 +805,51 @@
         const c = randomCode(), g = pick.game ? '&game=' + pick.game : '';
         if (pick.dev === 'screen') { store('phao-host', { code: c }); location.href = '?host&code=' + c + g; } else location.href = '?room=' + c + g;
       }
+    });
+    const q = document.querySelector('[data-lib-q]'), drop = document.getElementById('lib-drop');
+    let hi = -1;
+    const mark = (txt, qq) => { const f = foldTxt(txt), i = qq ? f.indexOf(qq) : -1; return i < 0 ? esc(txt) : esc(txt.slice(0, i)) + '<mark>' + esc(txt.slice(i, i + qq.length)) + '</mark>' + esc(txt.slice(i + qq.length)); };
+    const hitRow = (k, qq) => '<button class="lf-row" role="option" data-land="create" data-game="' + k + '"><span class="lf-thumb">' + art[k] + '</span><span class="lf-txt"><b>' + mark(GAMES[k].name, qq) + '</b><small>👥 ' + GAMES[k].players + ' · ' + esc(GAMES[k].modes) + '</small></span>' + (isFav(k) ? '<i class="lf-fav">♥</i>' : '') + '</button>';
+    function drawDrop() {
+      const qq = foldTxt(q.value.trim()); let html;
+      if (!qq) {
+        const rec = recentGames().slice(0, 3), pop = rankOf().filter(k => rec.indexOf(k) < 0).slice(0, 5 - Math.min(rec.length, 3) + 1);
+        html = (rec.length ? '<p class="lf-h">Played lately</p>' + rec.map(k => hitRow(k, '')).join('') : '') + '<p class="lf-h">Popular</p>' + pop.map(k => hitRow(k, '')).join('');
+      } else {
+        const byN = rankOf().filter(k => foldTxt(GAMES[k].name + ' ' + (GAMES[k].short || '') + ' ' + k).indexOf(qq) >= 0);
+        const byD = qq.length < 3 ? [] : rankOf().filter(k => byN.indexOf(k) < 0 && (' ' + foldTxt(GAMES[k].desc).replace(/[^a-z0-9]+/g, ' ')).indexOf(' ' + qq) >= 0); // descriptions: 3+ letters, from the start of a word
+        html = byN.concat(byD).slice(0, 8).map(k => hitRow(k, qq)).join('') || '<p class="lf-none">No game called “' + esc(q.value.trim()) + '”.</p>';
+      }
+      drop.innerHTML = paint(html); drop.hidden = false; q.setAttribute('aria-expanded', 'true'); hi = -1;
+    }
+    const closeDrop = () => { drop.hidden = true; q.setAttribute('aria-expanded', 'false'); hi = -1; };
+    q.addEventListener('input', drawDrop);
+    q.addEventListener('focus', drawDrop);
+    q.addEventListener('keydown', e => {
+      const rows = [...drop.querySelectorAll('.lf-row')];
+      if (e.key === 'Escape') { closeDrop(); q.blur(); return; }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (drop.hidden) drawDrop(); if (!rows.length) return; hi = (hi + (e.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length; rows.forEach((r, i) => r.classList.toggle('on', i === hi)); rows[hi].scrollIntoView({ block: 'nearest' }); }
+      if (e.key === 'Enter') { e.preventDefault(); const r = rows[hi >= 0 ? hi : 0]; if (r) { closeDrop(); r.click(); } }
+    });
+    document.addEventListener('pointerdown', e => { if (!drop.hidden && !e.target.closest('.lib-find')) closeDrop(); });
+    document.addEventListener('change', e => {
+      if (!e.target.matches || !e.target.matches('[data-lib-sortsel]')) return;
+      lib.sort = e.target.value;
+      const list = document.querySelector('[data-lib-list]'); list.innerHTML = paint(libList() + SOON.map(soonCard).join(''));
+    });
+    document.addEventListener('click', e => {
+      if (e.target.closest('.lf-row')) { closeDrop(); q.value = ''; }
+      const n = e.target.closest('[data-lib-n]');
+      if (n) { lib.n = +n.dataset.libN; document.querySelectorAll('[data-lib-n]').forEach(b => b.classList.toggle('on', +b.dataset.libN === lib.n)); n.scrollIntoView({ block: 'nearest', inline: 'nearest' }); libApply(); return; }
+      if (e.target.closest('[data-lib-fav]')) { lib.fav = !lib.fav; const b = document.querySelector('[data-lib-fav]'); b.classList.toggle('on', lib.fav); b.setAttribute('aria-pressed', lib.fav); libApply(); return; }
+      const l = e.target.closest('[data-lib-lay]');
+      if (l) { lib.lay = l.dataset.libLay; store('ba-lay', lib.lay); document.querySelectorAll('[data-lib-lay]').forEach(b => { b.classList.toggle('on', b === l); b.setAttribute('aria-pressed', b === l); });
+        const list = document.querySelector('[data-lib-list]'); list.className = 'lib-list lay-' + lib.lay; list.innerHTML = paint(libList() + SOON.map(soonCard).join('')); return; }
+      const f = e.target.closest('[data-fav]');
+      if (f) { const k = f.dataset.fav, on = !isFav(k); store('ba-fav', on ? favGames().concat(k) : favGames().filter(x => x !== k));
+        document.querySelectorAll('[data-fav="' + k + '"]').forEach(b => { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+        if (on && f.animate) f.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.45)' }, { transform: 'scale(.9)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' });
+        libApply(); }
     });
     document.getElementById('joinf').onsubmit = e => {
       e.preventDefault();
@@ -754,6 +884,7 @@
       lastV = m.view; lastV.receivedAt = now();
       notifyJoins(prevV, lastV, code);
       if (lastV.phase === 'play' && lastV.gameId && (!prevV || prevV.phase !== 'play' || prevV.gameId !== lastV.gameId)) markPlayed(lastV.gameId);
+      noteRoom(code, lastV.gameId, true);
       renderTV(lastV);
     }, st => { netStatus = st; renderStatus(); });
 
@@ -1158,6 +1289,7 @@
       view = m.view; receivedAt = Date.now(); view.receivedAt = receivedAt;
       notifyJoins(prev, view, code);
       if (view.phase === 'play' && view.gameId && (!prev || prev.phase !== 'play' || prev.gameId !== view.gameId)) markPlayed(view.gameId);
+      noteRoom(code, view.gameId, false);
       const prof = profile();
       if (view.me && prof.name !== view.me) { prof.name = view.me; saveProfile(prof); }
       if (!view.me && !autoClaimed && prof.name) {
@@ -1369,6 +1501,7 @@
       else if (a === 'give') send({ type: 'give', id: +el.dataset.id });
       else if (a === 'defuse') send({ type: 'defuse', pos: el.dataset.pos });
       else if (a === 'close') { if (ui && ui.kind === 'zoom') zoomClose(); else { ui = null; render(); } }
+      else if (a === 'bgclose') { if (e.target === el) { ui = null; render(); } }
       else if (a === 'cheat-mode') { ui = { kind: 'room', cheat: el.dataset.arg }; render(); }
       else if (a === 'cheat') {
         const k = el.dataset.k, arg = el.dataset.arg;
@@ -1598,11 +1731,13 @@
         return;
       }
       const me = view.me;
+      // nobody else here (bots don't count): you can leave in one tap
+      const alone = () => { const bots = view.bots || []; return !(view.online || []).some(n => n !== me && bots.indexOf(n) < 0) && !(view.claims || []).some(n => n !== me && bots.indexOf(n) < 0); };
       let h = '<div class="phone">' +
         '<header class="ph-head"><span class="brand">' + brandHTML(view) + '</span>' +
-        '<span class="ph-right">' +
+        '<span class="ph-right">' + (alone() ? '<button class="icon-btn ph-leave" data-act="home" title="Leave room" aria-label="Leave room">' + icon('leave') + '</button>' : '') +
         '<button class="icon-btn" data-act="room" title="Room: share code, controls">' + icon('menu') + '</button><button class="icon-btn" data-act="sound" title="Sound">' + icon(Sound.isOn() ? 'soundOn' : 'soundOff') + '</button>' +
-        '<span class="pill ' + (view.stale ? 'bad' : 'ok') + '">' + (me ? av(me, 'sm') + esc(me) : 'Spectator') + ' · ' + code + (view.stale ? ' · offline' : '') + '</span></span></header>' +
+        '<span class="pill ' + (view.stale ? 'bad' : 'ok') + '" title="' + (me ? esc(me) + ' · ' : '') + 'room ' + code + '">' + (me ? av(me, 'sm') : 'Spectator · ') + code + (view.stale ? ' · offline' : '') + '</span></span></header>' +
         '';
       h += view.phase === 'lobby' ? phLobby() : modOf(view) ? modOf(view).phone(view, pkCtx()) : phGame();
       if (me) h += '<button class="react-fab' + (reactOpen ? ' on' : '') + '" data-act="react-open" title="React"><img src="art/emoji/laugh.webp?v=5" alt=""></button>' +
@@ -1899,7 +2034,7 @@
       }
       if (v.demo) b += cheatsHTML();
       b += '<button class="btn ghost" data-act="home">' + icon('leave') + ' Leave room</button>';
-      return wrapModal('Room ' + code, b, true, null, 'Close'); // a menu: nothing to cancel
+      return wrapModal('Room ' + code, b, true, null, 'Close').replace('<div class="modal-bg">', '<div class="modal-bg" data-act="bgclose">'); // a menu: nothing to cancel; a tap outside closes it
     }
     // DEMO room only (demo.js): hand yourself cards, rig the deck, jump the turn, sit in another seat
     function cheatsHTML() {
