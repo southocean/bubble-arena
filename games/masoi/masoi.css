@@ -704,9 +704,7 @@ body.pk-on .pk-ph.ms::-webkit-scrollbar { display: none; }
 /* two jobs tonight: the other one shrinks to a one-line note above */
 .ms-task.ms-mini { padding: 6px 12px; font-size: .85em; opacity: .85; }
 
-/* the mark over a dead seat on the big screen: it lands, stays a few seconds, then fades (the greyed seat says the rest) */
-.ms-dmk { animation: msDmkOut 6s linear both; }
-@keyframes msDmkOut { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+/* round 12: the mark stays (it lands after the comic) */
 
 /* one village picture relit by the hour; the tint only touches the village (masked by the same picture) */
 .ms-skybox .ms-fgl.one { will-change: filter; }
@@ -715,3 +713,22 @@ body.pk-on .pk-ph.ms::-webkit-scrollbar { display: none; }
 /* the bottom row: short labels, one size for every button, one line */
 .pk-act .pk-btns .btn { font-size: 1.05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 8px; padding-right: 8px; }
 .pk-btns .ms-bite.inbar { font-size: 1.05em; white-space: nowrap; line-height: 1.1; }
+
+/* round 12: the sky is the only picture on the big screen (the old painted village under it showed through mid-fade) */
+.ms-tv:has(.ms-sky3) { background: #0a0c1c; }
+.ms-sky3 { background: #0a0c1c; }
+/* the caption fills the panel's whole bottom: the panel's own clip trims it to the slanted edges, the text stays inside */
+.mc-ban { left: 0; right: 0; bottom: 0; padding-left: calc(.4em + var(--bl, 0%)); padding-right: calc(.4em + var(--br, 0%)); }
+/* Đã cắn: pressed, so it looks like every other button you can't press */
+.pk-btns .ms-bite.inbar.done { background: rgba(255, 255, 255, .06); color: var(--muted, #d9b8a3); border-color: rgba(255, 255, 255, .16); box-shadow: none; }
+.ms-dc.left .ms-dc-t { color: #ff9a3a; } /* picked, but this table is too small for it */
+/* round 13: the dead mark is centred on the avatar: it lives in the seat, so the seat's dimming moves to its other parts */
+.ms-seat.dead { opacity: 1; filter: none; }
+.ms-seat.dead > :not(.ms-avw), .ms-seat.dead > .ms-avw > .av { opacity: .75; filter: grayscale(.9); }
+.ms-seat.dead > .ms-avw > .av { filter: grayscale(1) brightness(.7); }
+.ms-avw { position: relative; display: block; line-height: 0; }
+.ms-avw > .ms-dmk { left: 50%; top: 50%; width: 8vw; height: 8vw; transform: translate(-50%, -50%); z-index: 3; }
+/* round 13: a big village on the big screen: seats shrink a little past 10, more past 14, so the ring never overlaps */
+.ms-square.some .ms-seat { font-size: 1.05vw; } .ms-square.some .ms-seat .av { width: 4vw; height: 4vw; }
+.ms-square.many .ms-seat { font-size: .95vw; } .ms-square.many .ms-seat .av { width: 3.4vw; height: 3.4vw; font-size: 1.8vw; }
+.ms-square.many .ms-avw > .ms-dmk { width: 6vw; height: 6vw; } .ms-square.some .ms-avw > .ms-dmk { width: 7vw; height: 7vw; }

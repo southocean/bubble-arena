@@ -68,3 +68,11 @@ Deferred (shared shell or needs a real phone):
 - a score-by-round chart on the end screen;
 - English host controls and lobby on the big-screen shell; the "Not me — pick again" dash (shared lobby);
 - iOS keyboard behaviour when the screen re-renders under the clue input (check on a real iPhone).
+
+## Round 12–13 (2026-12-04, Nam's QA)
+- **Voting**: your own picture looks like every other (no grey, no "Của bạn"), so a phone shown round gives nothing away. It stays tappable with the vote button; voting for it is refused with a toast, "Không bầu tranh của mình được".
+- **Carp**: the phone's banner carp sit half under the water like the big screen's. Moves prefer to go under (dive); a jump never covers more than 1–2 points, and a longer move may open with one leap, then dives the rest (`leapdive`). Near the falls no carp sits higher than the bottom of the waterfall.
+- **Ready**: no ✓ beside the name; the plate fills green like a loading bar, then a small pop.
+- **Name stacks**: rows of two, an odd one alone on the side nearest the score (1 then 2, never a column of 3).
+- **8 players**: the phone vote grid uses four columns; the big screen's two rows of cards are smaller (`--tvh` 20vh) so the panel ends near 80%. Score tags never overlap each other or the panel: after each render (and every 0.6 s while the panel grows in) a tag that collides moves to the nearest clear spot (`layoutTags`). Test with `&n=8` (shots `x01`–`x06`).
+

@@ -74,7 +74,8 @@
   function claim(s, clientId, name, force) {
     name = findName(s, name) || (s.phase === 'play' && s.players.find(p => p.name.toLowerCase() === cleanName(name).toLowerCase()) || {}).name || cleanName(name);
     if (!name) return 'Type a name';
-    if (s.phase === 'lobby' && !s.claims[name] && Object.keys(s.claims).length >= 8) return 'The table is full (8 players)';
+    const cap = { masoi: 19, baucua: 12, spy: 12, matma: 12 }[s.gameId] || 8; // Ma Sói seats a whole village: 18 players and the narrator; the party games 12 (same table as Games.CAP)
+    if (s.phase === 'lobby' && !s.claims[name] && Object.keys(s.claims).length >= cap) return 'The table is full (' + cap + ' players)';
     const owner = s.claims[name];
     if (owner && owner !== clientId && !force) return name + ' is already taken';
     const mine = nameOf(s, clientId);

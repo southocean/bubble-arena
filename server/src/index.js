@@ -10,8 +10,11 @@ import makeTienLen from '../../games/tienlen/engine.js';
 import makeUno from '../../games/uno/engine.js';
 import makeMaSoi from '../../games/masoi/engine.js';
 import makeTranhKe from '../../games/tranhke/engine.js';
+import makeBauCua from '../../games/baucua/engine.js';
+import makeSpy from '../../games/spy/engine.js';
+import makeMatMa from '../../games/matma/engine.js';
 import makeGames from '../../games/index.js';
-const G = makeGames(E, makePoker(E), makeTala(E), makeSam(E), makeTienLen(E), makeUno(E), makeMaSoi(E), makeTranhKe(E)); // the room's current game (Pháo Nổ or Poker); the lobby stays E's
+const G = makeGames(E, makePoker(E), makeTala(E), makeSam(E), makeTienLen(E), makeUno(E), makeMaSoi(E), makeTranhKe(E), makeBauCua(E), makeSpy(E), makeMatMa(E)); // the room's current game (Pháo Nổ or Poker); the lobby stays E's
 import { Club } from './club.js';
 export { Club };
 
@@ -26,7 +29,7 @@ const START_MS = 3000;          // a new game started while others are still on 
 const REACTIONS = ['laugh', 'shock', 'sweat', 'rage', 'pray', 'clap', 'fire', 'skull', 'cry', 'love', 'cool', 'ghost'];
 const REACT_GAP_MS = 700;
 // Bots the host can sit at the table (robot names, so they never land in a real person's club history)
-const BOT_NAMES = ['Bíp', 'Bốp', 'Robo', 'Chíp', 'Tèo', 'Mèo', 'Cún', 'Bơ'];
+const BOT_NAMES = ['Bíp', 'Bốp', 'Robo', 'Chíp', 'Tèo', 'Mèo', 'Cún', 'Bơ', 'Nấm', 'Kẹo', 'Bông', 'Su'];
 const isBot = (S, n) => /^bot:/.test((S.claims || {})[n] || '');
 
 export class Room extends DurableObject {
@@ -89,7 +92,7 @@ export class Room extends DurableObject {
   }
 
   // Tá Lả and Sâm end on a final screen (scores, chart, who pays whom) that stays until people leave it
-  pauses() { const g = G.id(this.S); return g === 'tala' || g === 'sam' || g === 'tienlen' || g === 'uno' || g === 'masoi' || g === 'tranhke'; }
+  pauses() { const g = G.id(this.S); return g === 'tala' || g === 'sam' || g === 'tienlen' || g === 'uno' || g === 'masoi' || g === 'tranhke' || g === 'spy' || g === 'matma'; }
   // From the waiting room a game starts at once; while the room is still on the result screen it starts after a countdown
   startGame(now) {
     const S = this.S;
@@ -261,7 +264,7 @@ export class Room extends DurableObject {
           if (!name || name !== this.hostName()) { err = 'Only the host can add bots'; break; }
           if (S.phase === 'play') { err = 'Between games'; break; }
           if (msg.op === 'add') {
-            if (Object.keys(S.claims).length >= 8) { err = 'The table is full (8)'; break; }
+            if (Object.keys(S.claims).length >= G.cap(G.id(S))) { err = 'The table is full (' + G.cap(G.id(S)) + ')'; break; }
             const nm = BOT_NAMES.find(b => !Object.keys(S.claims).some(c => c.toLowerCase() === b.toLowerCase()));
             if (!nm) { err = 'No more bots'; break; }
             const host = S.host; err = E.claim(S, 'bot:' + nm, nm, false); S.host = host;

@@ -473,7 +473,7 @@ function byP(s, n) { return s.players.find(p => p.name === n); }
     }
     assert.strictEqual(s.phase, 'over', 'expansion game ended (' + s.ms.stage + ')');
     assert(WINS.indexOf(s.ms.winner) >= 0, 'winner ' + s.ms.winner);
-    assert(s.players.some(p => p.place === 1) || s.ms.winner === 'nobody', 'someone won');
+    assert(s.players.some(p => p.place === 1) || s.ms.winner === 'nobody', 'someone won: ' + s.ms.winner + ' ' + JSON.stringify(s.players.map(p => [p.name, p.place, s.ms.roles && s.ms.roles[p.name]])));
     games++; w2[s.ms.winner] = (w2[s.ms.winner] || 0) + 1;
   }
   ok(games + ' random expansion games (narrator): ' + JSON.stringify(w2));

@@ -1,0 +1,88 @@
+// node test/spy-sim.js — Ai Là Gián Điệp engine: the deal, describing in turn, votes and revotes, the Mũ Trắng's guess, who wins
+const E = require('../games/phao/engine.js');
+const Y = require('../games/spy/engine.js')(E);
+const assert = require('assert');
+const ok = m => console.log('OK ' + m);
+const NAMES = ['A', 'B', 'C', 'D', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M'];
+function room(n, o) {
+  const s = E.newRoom(); s.gameId = 'spy'; s.spOpts = Object.assign({}, o || {});
+  NAMES.slice(0, n).forEach((nm, i) => assert.ifError(E.claim(s, 'c' + i, nm)));
+  assert.ifError(Y.start(s));
+  return s;
+}
+const act = (s, n, m) => assert.ifError(Y.act(s, n, m, Date.now()));
+const role = (s, r) => Object.keys(s.sp.roles).filter(n => s.sp.roles[n] === r && s.players.find(p => p.name === n && p.alive));
+const seeAll = s => s.players.forEach(p => act(s, p.name, { type: 'seen' }));
+const speakAll = s => { let g = 0; while (s.sp.stage === 'desc' && g++ < 20) act(s, Y.view(s, null).speaker, { type: 'done' }); };
+function voteOut(s, target) { const al = s.players.filter(p => p.alive).map(p => p.name); al.forEach(n => act(s, n, { type: 'vote', target: n === target ? al.find(x => x !== target) : target })); }
+const next = s => { if (s.sp.stage === 'out') Y.tick(s, s.sp.deadline); };
+
+// the deal
+{ const s = room(5); assert.strictEqual(role(s, 'spy').length, 1); assert.strictEqual(role(s, 'civ').length, 4); const sw = s.sp.words[role(s, 'spy')[0]]; assert.notStrictEqual(sw, s.sp.words[role(s, 'civ')[0]]); }
+{ const s = room(8, { blank: 1 }); assert.strictEqual(role(s, 'spy').length, 2); assert.strictEqual(role(s, 'blank').length, 1); assert.strictEqual(s.sp.words[role(s, 'blank')[0]], null); }
+{ const s = room(4, { blank: 1 }); assert.strictEqual(role(s, 'blank').length, 0); }
+{ const s = E.newRoom(); s.gameId = 'spy'; ['A', 'B', 'C'].forEach((n, i) => E.claim(s, 'c' + i, n)); assert(Y.start(s)); }
+{ const s = room(5); const v = Y.view(s, role(s, 'spy')[0]); assert.strictEqual(v.myRole, null); assert(v.myWord); assert.strictEqual(v.players.every(p => p.role == null), true); }
+ok('1 spy for 4–6, 2 for 7+; Mũ Trắng only at 6+ and gets no word; nobody is told their role');
+
+// describing: one at a time in order; the clock skips a slow speaker; then the vote opens
+{ const s = room(5); seeAll(s); assert.strictEqual(s.sp.stage, 'desc'); const sp = Y.view(s, null).speaker; const other = s.players.find(p => p.name !== sp).name;
+  assert(Y.act(s, other, { type: 'done' })); act(s, sp, { type: 'done' }); assert.notStrictEqual(Y.view(s, null).speaker, sp);
+  Y.tick(s, s.sp.deadline); assert.strictEqual(s.events.filter(e => e.type === 'spoke').pop().skipped, true);
+  speakAll(s); assert.strictEqual(s.sp.stage, 'vote'); }
+ok('describe in turn; not your turn is refused; the clock moves on; then the vote');
+
+// voting: no self-vote; majority out; tie → revote among the tied; second tie → nobody
+{ const s = room(5); seeAll(s); speakAll(s); assert(Y.act(s, 'A', { type: 'vote', target: 'A' })); const civ = role(s, 'civ')[0];
+  voteOut(s, civ); assert.strictEqual(s.sp.stage, 'out'); assert.strictEqual(s.sp.out.name, civ); assert.strictEqual(s.sp.out.role, 'civ'); next(s); assert.strictEqual(s.sp.stage, 'desc'); assert.strictEqual(s.sp.round, 2); }
+{ const s = room(4); seeAll(s); speakAll(s); act(s, 'A', { type: 'vote', target: 'B' }); act(s, 'B', { type: 'vote', target: 'A' }); act(s, 'C', { type: 'vote', target: 'A' }); act(s, 'D', { type: 'vote', target: 'B' });
+  assert.strictEqual(s.sp.stage, 'vote'); assert.deepStrictEqual(s.sp.revote.sort(), ['A', 'B']); assert(Y.act(s, 'C', { type: 'vote', target: 'D' }));
+  act(s, 'A', { type: 'vote', target: 'B' }); act(s, 'B', { type: 'vote', target: 'A' }); act(s, 'C', { type: 'vote', target: 'A' }); act(s, 'D', { type: 'vote', target: 'B' });
+  assert.strictEqual(s.sp.stage, 'out'); assert.strictEqual(s.sp.out.name, null); assert.strictEqual(s.sp.out.why, 'tie'); assert(s.players.every(p => p.alive)); }
+ok('no voting for yourself; majority out; tie → revote between the tied; second tie → nobody out');
+
+// the spy caught → Dân thường win
+{ const s = room(5); seeAll(s); speakAll(s); voteOut(s, role(s, 'spy')[0]); next(s); assert.strictEqual(s.phase, 'over'); assert.strictEqual(s.winner, 'civ');
+  const v = Y.view(s, 'A'); assert(v.pair); assert(v.players.every(p => p.role && (p.word || p.role === 'blank'))); assert(s.players.filter(p => p.place === 1).every(p => s.sp.roles[p.name] === 'civ')); }
+ok('the spy put out → Dân thường win; all roles and words shown at the end');
+
+// spies win when they are as many as the Dân thường left
+{ const s = room(4); seeAll(s); speakAll(s); voteOut(s, role(s, 'civ')[0]); next(s); assert.strictEqual(s.phase, 'play'); speakAll(s); voteOut(s, role(s, 'civ')[0]); next(s); assert.strictEqual(s.phase, 'over'); assert.strictEqual(s.winner, 'spy'); }
+ok('the spy survives to 1 vs 1 → Gián điệp win');
+
+// the Mũ Trắng put out guesses: right → wins alone; wrong → game goes on
+{ const s = room(6, { blank: 1 }); seeAll(s); speakAll(s); const b = role(s, 'blank')[0]; voteOut(s, b); assert.strictEqual(s.sp.stage, 'guess');
+  assert(Y.act(s, 'X', { type: 'guess', text: 'x' })); act(s, b, { type: 'guess', text: ' ' + s.sp.pair[0].toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '') + ' ' });
+  assert.strictEqual(s.phase, 'over'); assert.strictEqual(s.winner, 'blank'); assert.deepStrictEqual(s.sp.winners, [b]); }
+{ const s = room(6, { blank: 1 }); seeAll(s); speakAll(s); const b = role(s, 'blank')[0]; voteOut(s, b); act(s, b, { type: 'guess', text: 'zzz' }); assert.strictEqual(s.sp.stage, 'out'); next(s); assert.strictEqual(s.phase, 'play'); }
+{ const s = room(6, { blank: 1 }); seeAll(s); speakAll(s); const b = role(s, 'blank')[0]; voteOut(s, b); Y.tick(s, s.sp.deadline); assert.strictEqual(s.sp.stage, 'out'); }
+ok('Mũ Trắng guess: tone marks and case ignored; right wins alone, wrong or late goes on');
+
+// the dead can't vote or speak; kick moves on
+{ const s = room(5); seeAll(s); speakAll(s); const c = role(s, 'civ')[0]; voteOut(s, c); next(s); assert(Y.act(s, c, { type: 'vote', target: 'A' })); assert(Y.view(s, null).order.indexOf(c) < 0);
+  const sp = Y.view(s, null).speaker; assert.ifError(Y.kick(s, sp)); assert.notStrictEqual(Y.view(s, null).speaker, sp); }
+ok('the voted-out are skipped; a kicked speaker hands the turn on');
+
+// bots play whole games to the end, many times; pairs don't repeat in a session
+{ let wins = { civ: 0, spy: 0, blank: 0 };
+  const s = E.newRoom(); s.gameId = 'spy'; NAMES.slice(0, 8).forEach((nm, i) => E.claim(s, 'c' + i, nm)); s.spOpts = { blank: 1 };
+  const seenPairs = new Set();
+  for (let g = 0; g < 40; g++) {
+    assert.ifError(Y.start(s)); const key = s.sp.pair.slice().sort().join('|'); assert(!seenPairs.has(key)); seenPairs.add(key);
+    let now = Date.now(), steps = 0;
+    while (s.phase === 'play' && steps++ < 3000) {
+      let moved = false;
+      for (const n of Y.needed(s)) { const m = Y.botMove(s, n); if (m) { assert.ifError(Y.act(s, n, m, now)); moved = true; break; } }
+      if (!moved) { now = Math.max(now, Y.due(s)[0]); Y.tick(s, now); }
+    }
+    assert.strictEqual(s.phase, 'over'); wins[s.winner]++; assert.ifError(Y.again(s));
+  }
+  console.log('   bot games won by', JSON.stringify(wins)); }
+ok('40 bot games finish; no word pair twice in a session');
+console.log('all Gián Điệp checks passed');
+
+// Vòng sau: everyone ready → the next round after the card has turned (2.5 s), dead players too
+{ const s = room(5); seeAll(s); speakAll(s); voteOut(s, role(s, 'civ')[0]); const t0 = s.sp.outAt, r = s.sp.round;
+  s.players.forEach(p => act(s, p.name, { type: 'next' })); assert(s.sp.deadline <= t0 + 2500 || s.sp.deadline <= Date.now() + 5);
+  Y.tick(s, Math.max(t0 + 2500, Date.now())); assert.strictEqual(s.sp.round, r + 1); assert.strictEqual(s.sp.stage, 'desc'); }
+ok('Vòng sau: all ready (the voted-out too) → next round early');

@@ -81,8 +81,8 @@
   }
   const grid = (cards, n, tv, tall) => {
     if (!tv) return '<div class="tk-grid n' + cols(n) + '">' + cards + '</div>';
-    const c = n <= 6 ? n : 4, rows = Math.ceil(n / c); // the big screen: one row up to 6, then 4 + 4; card size driven by height
-    return '<div class="tk-grid n' + n + '" style="--tvc:' + c + ';--tvh:' + (rows === 1 ? tall || 40 : 25) + 'vh">' + cards + '</div>';
+    const c = n <= 6 ? n : 4, rows = Math.ceil(n / c); // the big screen: one row up to 6, then 4 + 4 (smaller, so two rows and their names stay clear of the river's tags)
+    return '<div class="tk-grid n' + n + '" style="--tvc:' + c + ';--tvh:' + (rows === 1 ? tall || 40 : 20) + 'vh">' + cards + '</div>';
   };
   const cols = n => (n <= 4 ? 2 : n <= 6 ? 3 : 4);
 
@@ -152,10 +152,10 @@
     const left = t0 + (v.table.length - 1) * each + 700 - Date.now();
     if (left > 0 && tv !== true && !tk['rv' + v.round]) { tk['rv' + v.round] = 1; setTimeout(() => tk.render && tk.render(), left + 30); }
     return grid(v.table.map((c, i) => {
-      const own = v.mine.indexOf(c) >= 0, at = i * each, ago = Date.now() - t0 - at, up = ago >= 700;
+      const at = i * each, ago = Date.now() - t0 - at, up = ago >= 700; // round 12: your own painting looks like any other (phones get shown around)
       const flip = ago < 700 ? 'animation-delay:' + (-Math.max(0, ago)) + 'ms' + (ago < 0 ? ';animation-delay:' + (-ago) + 'ms' : '') : 'animation:none';
-      return '<span class="tk-slot' + (own ? ' own' : '') + (sel === c ? ' sel' : '') + (v.myVote === c ? ' voted' : '') + '"' + (v.myVote === c ? ' style="--va:-' + born('v' + v.round + c) + 'ms"' : '') + ' ' + (own || v.isTeller || !up ? '' : 'data-act="tk-vote" data-c="' + c + '"') + '>' +
-        '<span class="tk-flip" style="' + flip + '">' + card(c) + '<b class="tk-no">' + (i + 1) + '</b>' + (own ? '<em class="tk-own">Của bạn</em>' : '') + '</span>' +
+      return '<span class="tk-slot' + (sel === c ? ' sel' : '') + (v.myVote === c ? ' voted' : '') + '"' + (v.myVote === c ? ' style="--va:-' + born('v' + v.round + c) + 'ms"' : '') + ' ' + (v.isTeller || !up ? '' : 'data-act="tk-vote" data-c="' + c + '"') + '>' +
+        '<span class="tk-flip" style="' + flip + '">' + card(c) + '<b class="tk-no">' + (i + 1) + '</b></span>' +
         (sel === c && up ? '<b class="tk-zoom" data-act="tk-zoom" data-c="' + c + '">🔍</b>' : '') + '</span>';
     }).join(''), v.table.length, tv);
   }
@@ -273,7 +273,7 @@
     const c = tk.zoom, me = v.players.find(p => p.name === v.me); if (!me) return '';
     if (v.stage === 'tell' && v.isTeller && v.hand.indexOf(c) >= 0) return '<button class="btn" data-act="tk-zpick">🪭 Chọn tranh này</button>';
     if (v.stage === 'pick' && !v.isTeller && v.mine.length < v.perPlayer && v.hand.indexOf(c) >= 0) return '<button class="btn" data-act="tk-zgive">Góp tranh này</button>';
-    if (v.stage === 'vote' && !v.isTeller && v.mine.indexOf(c) < 0 && v.table.indexOf(c) >= 0) return v.myVote === c ? '<button class="btn ghost" disabled>✓ Đã bầu số ' + (v.table.indexOf(c) + 1) + '</button>' : '<button class="btn" data-act="tk-zvote">🪙 Bầu số ' + (v.table.indexOf(c) + 1) + '</button>';
+    if (v.stage === 'vote' && !v.isTeller && v.table.indexOf(c) >= 0) return v.myVote === c ? '<button class="btn ghost" disabled>✓ Đã bầu số ' + (v.table.indexOf(c) + 1) + '</button>' : '<button class="btn" data-act="tk-zvote">🪙 Bầu số ' + (v.table.indexOf(c) + 1) + '</button>';
     return '';
   }
   const zoomList = v => (v.stage === 'vote' ? v.table : v.stage === 'result' && v.result ? v.result.cards.map(x => x.card) : v.hand);
@@ -357,6 +357,11 @@
       const dir = F.to >= F.from ? 1 : -1; P.face = Math.sign(p[2] * dir) || null; P.moving = true;
       P.pitch = levelPitch(p[2] * dir, p[3] * dir); P.amp = .09; P.per = .46;
       if (F.mode === 'dive') { const k = sm(.1, .22, u) * (1 - sm(.78, .9, u)); P.sub = lerp(SUB, 1.3, k); P.pitch += (u < .5 ? -14 : 14) * Math.sin(Math.PI * k); P.amp = .07; P.per = .55; }
+      if (F.mode === 'leapdive') { // one leap over the first stretch, then under the water to the end
+        const uj = F.uj || .2;
+        if (u > .03 && u < uj) { const c = (u - .03) / (uj - .03); P.hop = Math.sin(Math.PI * c) * 4.2; P.pitch = lerp(55, -60, ease(c)); P.bend = .5 * Math.sin(Math.PI * c); P.sub = c < .08 || c > .92 ? SUB * .6 : 0; P.air = P.hop > .5; P.amp = .025; P.per = .3; }
+        else if (u >= uj) { const k = sm(uj, uj + .1, u) * (1 - sm(.8, .9, u)); P.sub = lerp(SUB, 1.3, k); P.amp = .07; P.per = .55; }
+      }
       if (F.mode === 'jump' && u > .1 && u < .9) {
         const k = (u - .1) / .8 * F.hops, q = k % 1;
         if (q < .12) { const c = q / .12; P.hop = -.3 * Math.sin(Math.PI * c); P.bend = -.25 * Math.sin(Math.PI * c); P.pitch = lerp(P.pitch, 30, c); }
@@ -398,7 +403,7 @@
         for (let tries = 0; tries < 48 && !best; tries++) { // its slot on the ring; if that is a rock, slide round (and in) until it is water
           const rr = r * [1, .7, 1.25, .45][Math.floor(tries / 12)], t = a0 + (i / Math.max(1, k)) * Math.PI * 2 + (tries % 12) * Math.PI / 6;
           const q = [g.x + Math.cos(t) * rr, g.y + Math.sin(t) * rr * 1.5];
-          if (wet(q[0], q[1]) && taken.every(o => Math.hypot(o[0] - q[0], (o[1] - q[1]) / 1.5) > rr * .55)) best = q;
+          if (wet(q[0], q[1]) && (g.f < .95 || q[1] >= g.y) && taken.every(o => Math.hypot(o[0] - q[0], (o[1] - q[1]) / 1.5) > rr * .55)) best = q;
         }
         best = best || [g.x, g.y]; taken.push(best); g.at[n] = best;
         T[n] = { f: g.f, lane: 0, pool: best };
@@ -407,6 +412,8 @@
     });
     return T;
   }
+  // name plates in rows of two, an odd one alone on the side nearest the score (1 then 2, not a tall column)
+  function rows(list, up) { const out = [], odd = list.length % 2; if (odd) out.push([list[0]]); for (let i = odd; i < list.length; i += 2) out.push(list.slice(i, i + 2)); if (up) out.reverse(); return out.map(r => '<span class="tk-gr">' + r.join('') + '</span>').join(''); }
   function river(v) {
     if (tk.fishGame !== v.game) { tk.fish = {}; tk.slot = {}; tk.fishGame = v.game; }
     const ok0 = landed(v), now = Date.now(), T = riverTargets(v);
@@ -422,12 +429,16 @@
         F.p0 = [c.x, c.y]; F.p1 = t.pool;
         F.from = cf; F.l0 = F.l0 + (F.l1 - F.l0) * Math.min(1, F.dur ? (now - F.t0) / F.dur : 1); F.to = t.f; F.l1 = t.lane; F.t0 = now; F.intro = null;
         const d = Math.abs(t.f - cf); F.dur = Math.min(6500, 1700 + d * 12000);
-        const h = hashS(p.name + ':' + v.round); F.mode = d < 0.04 ? 'swim' : ['swim', 'dive', 'jump'][h % 3]; F.hops = 1 + (h >> 3) % 3;
+        const h = hashS(p.name + ':' + v.round), pts = Math.round(d * (v.target || 30)), q = t.pool || [0, 0];
+        const bridged = q[0] > BRIDGE.l - 2 && q[0] < BRIDGE.l + BRIDGE.w + 2 && q[1] > BRIDGE.t - 2 && q[1] < BRIDGE.t + BRIDGE.h + 2;
+        // round 12: under the water reads best. A leap never covers more than 1-2 points: a short move (not ending under the
+        // bridge) may be one leap; a long one may open with a leap over its first point or two, then slips under for the rest
+        F.mode = pts <= 2 ? (!bridged && h % 2 ? 'jump' : 'dive') : h % 3 === 0 ? 'leapdive' : 'dive'; F.hops = 1; F.uj = pts > 2 ? Math.max(.12, Math.min(.3, 1.5 / pts)) : 0;
       }
       const rd = v.stage === 'result' && p.ready; if (rd && !F.ready) F.face0 = F.face >= 0 ? 1 : -1; F.ready = rd;
     });
     if (fresh) tk.intro[v.game] = 1;
-    startFish();
+    startFish(); tk.tagsDirty = true;
     const see = !!tk.bridgeSee; // the bridge keeps its state across a re-render (a fresh <img> must not flash in at full strength)
     return '<div class="tk-river">' + v.players.map(p => {
       const F = tk.fish[p.name], c = fishAt(F, now);
@@ -436,9 +447,9 @@
       (tk.groups || []).filter(g => g.c > 0).map(g => { // one stack of names per score: the score once, then each name
         const below = g.y < 82, P = n => v.players.find(q => q.name === n) || {};
         return '<span class="tk-tag grp' + (below ? '' : ' up') + '" style="left:' + g.x.toFixed(2) + '%;top:' + g.y.toFixed(2) + '%"><span class="tk-gl"><em class="tk-gsc">' + g.c + '</em>' +
-          g.names.map(n => { const p = P(n), ok = v.stage === 'result' && p.ready, gn = ok0 && v.stage === 'result' && v.result ? v.result.gain[n] : null;
-            return '<b class="tk-plate' + (p.teller ? ' teller' : '') + (ok ? ' ready' : '') + '">' + (p.teller ? '<i title="Bà kể">🪭</i>' : '') + esc(n) +
-              (gn != null ? '<em class="tk-gain' + (gn ? '' : ' z') + '" style="animation-delay:' + (-born('g' + v.round + n)) + 'ms">+' + gn + '</em>' : '') + (ok ? ' ✓' : '') + '</b>'; }).join('') + '</span></span>';
+          rows(g.names.map(n => { const p = P(n), ok = v.stage === 'result' && p.ready, gn = ok0 && v.stage === 'result' && v.result ? v.result.gain[n] : null;
+            return '<b class="tk-plate' + (p.teller ? ' teller' : '') + (ok ? ' ready' : '') + '"' + (ok ? ' style="--ra:' + (-born('r' + v.round + n)) + 'ms"' : '') + '>' + (p.teller ? '<i title="Bà kể">🪭</i>' : '') + esc(n) +
+              (gn != null ? '<em class="tk-gain' + (gn ? '' : ' z') + '" style="animation-delay:' + (-born('g' + v.round + n)) + 'ms">+' + gn + '</em>' : '') + '</b>'; }), !below) + '</span></span>';
       }).join('') + '</div>';
   }
   /* the sprites: a side-view carp (head right, back up) per player. Until it has loaded, the old top-down carp turned
@@ -484,11 +495,27 @@
       }
     }
   }
+  // round 13: score tags never sit on each other. After a render, each tag (in score order) keeps its spot if it is clear,
+  // else takes the nearest clear one: down or up first (the side away from its fish), then sideways
+  function layoutTags(box) {
+    const gl = [...box.querySelectorAll('.tk-tag.grp > .tk-gl')]; if (!gl.length) return;
+    const off = e => [parseFloat(e.style.getPropertyValue('--nx')) || 0, parseFloat(e.style.getPropertyValue('--ny')) || 0]; // measured where it would be un-nudged (no reset, no flicker)
+    const R = gl.map(e => { const r = e.getBoundingClientRect(), o = off(e); return { left: r.left - o[0], right: r.right - o[0], top: r.top - o[1], bottom: r.bottom - o[1] }; }), placed = [...document.querySelectorAll('.tk-tv .tk-mid')].map(e => e.getBoundingClientRect()), pad = 3, // the panel counts as taken too
+      hit = (r, dx, dy) => placed.some(o => r.left + dx < o.right + pad && r.right + dx > o.left - pad && r.top + dy < o.bottom + pad && r.bottom + dy > o.top - pad);
+    gl.forEach((e, i) => {
+      const r = R[i], up = e.parentNode.classList.contains('up'), dirs = up ? [[0, -1], [0, 1], [1, 0], [-1, 0]] : [[0, 1], [0, -1], [1, 0], [-1, 0]];
+      let d = [0, 0];
+      if (hit(r, 0, 0)) { outer: for (let m = 6; m <= 160; m += 6) for (const q of dirs) if (!hit(r, q[0] * m, q[1] * m)) { d = [q[0] * m, q[1] * m]; break outer; } }
+      const o = off(e); if (o[0] !== d[0] || o[1] !== d[1]) { e.style.setProperty('--nx', d[0] + 'px'); e.style.setProperty('--ny', d[1] + 'px'); }
+      placed.push({ left: r.left + d[0], right: r.right + d[0], top: r.top + d[1], bottom: r.bottom + d[1] });
+    });
+  }
   function startFish() {
     if (tk.raf || typeof requestAnimationFrame === 'undefined') return;
     let last = Date.now();
     const tick = () => {
       tk.raf = requestAnimationFrame(tick);
+      if (tk.tagsDirty || Date.now() - (tk.tagsAt || 0) > 600) { const b = document.querySelector('.tk-river'); if (b) { tk.tagsDirty = false; tk.tagsAt = Date.now(); layoutTags(b); } } // again now and then: the panel may still be growing in
       const els = document.querySelectorAll('.tk-swim[data-fish]'); if (!els.length) return;
       const now = Date.now(), dt = Math.min(.1, (now - last) / 1000), box = els[0].parentNode, Hb = box.clientHeight || 1; last = now; let see = false;
       els.forEach(el => {
@@ -850,9 +877,10 @@
     if (a === 'tk-unpick') { K().sfx('flip', 0.4); ctx.send({ type: 'unpick', card: el.dataset.c }); return; }
     if (a === 'tk-zpick') { tk.sel = tk.zoom; tk.zoom = null; ctx.render(); return; }
     if (a === 'tk-zgive') { const c = tk.zoom; tk.zoom = null; tk.sel = null; ctx.send({ type: 'pick', card: c }); return; }
-    if (a === 'tk-zvote') { const c = tk.zoom; tk.zoom = null; tk.voteSel = null; K().sfx('chip', 0.7); ctx.send({ type: 'vote', card: c }); return; }
+    const ownVote = c => { if ((v.mine || []).indexOf(c) < 0) return false; K().sfx('skip', 0.5); K().toast('Không bầu tranh của mình được'); return true; };
+    if (a === 'tk-zvote') { if (ownVote(tk.zoom)) return; const c = tk.zoom; tk.zoom = null; tk.voteSel = null; K().sfx('chip', 0.7); ctx.send({ type: 'vote', card: c }); return; }
     if (a === 'tk-vote') { const c = el.dataset.c; if (tk.voteSel === c) { tk.zoom = c; ctx.render(); return; } tk.voteSel = c; K().sfx('flip', 0.5); ctx.render(); return; }
-    if (a === 'tk-cast' && tk.voteSel) { const c = tk.voteSel; tk.voteSel = null; K().sfx('chip', 0.7); ctx.send({ type: 'vote', card: c }); }
+    if (a === 'tk-cast' && tk.voteSel) { if (ownVote(tk.voteSel)) return; const c = tk.voteSel; tk.voteSel = null; K().sfx('chip', 0.7); ctx.send({ type: 'vote', card: c }); }
   }
   // swipe between paintings in the big view
   let sx = null;

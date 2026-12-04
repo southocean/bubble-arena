@@ -287,7 +287,12 @@
       boing: () => { tone(180, 0, 0.5, { to: 520, slide: 0.08, type: 'triangle', vol: 0.18 }); tone(520, 0.08, 0.4, { to: 260, type: 'triangle', vol: 0.1 }); },
       // Tranh Kể: the carps jump in the river, the winner's dragon roars
       splash: () => { noise(0, 0.35, { f: 1400, fTo: 500, q: 0.8, vol: 0.45, attack: 0.01 }); for (let i = 0; i < 6; i++) tone(900 + Math.random() * 900, 0.08 + i * 0.04, 0.05, { to: 400, type: 'sine', vol: 0.06 }); },
-      roar: () => { tone(70, 0, 1.4, { to: 50, type: 'sawtooth', vol: 0.25, attack: 0.08, detune: 25 }); tone(140, 0.05, 1.2, { to: 95, type: 'square', vol: 0.07 }); noise(0, 1.4, { f: 500, fTo: 220, q: 2, vol: 0.4, attack: 0.1 }); [523, 659, 784].forEach((f, i) => tone(f, 1.1 + i * 0.1, 0.6, { type: 'triangle', vol: 0.1 })); }
+      roar: () => { tone(70, 0, 1.4, { to: 50, type: 'sawtooth', vol: 0.25, attack: 0.08, detune: 25 }); tone(140, 0.05, 1.2, { to: 95, type: 'square', vol: 0.07 }); noise(0, 1.4, { f: 500, fTo: 220, q: 2, vol: 0.4, attack: 0.1 }); [523, 659, 784].forEach((f, i) => tone(f, 1.1 + i * 0.1, 0.6, { type: 'triangle', vol: 0.1 })); },
+      // Bầu Cua: three dice rattling under the porcelain bowl, the bowl lifting, coins, a string of firecrackers
+      rattle: () => { for (let i = 0; i < 14; i++) { const t = i * 0.075 + Math.random() * 0.03; noise(t, 0.035, { f: 2200 + Math.random() * 1600, q: 4, vol: 0.4 }); tone(1300 + Math.random() * 900, t, 0.05, { type: 'triangle', vol: 0.07 }); if (i % 3 === 0) tone(180, t, 0.08, { to: 90, vol: 0.25 }); } },
+      lift: () => { bell(1568, 0, 0.12); bell(2349, 0.04, 0.06); noise(0, 0.3, { f: 600, fTo: 2600, q: 1.4, vol: 0.25, attack: 0.05 }); },
+      coin: () => { tone(2637, 0, 0.25, { type: 'triangle', vol: 0.1 }); tone(3951, 0.01, 0.18, { vol: 0.05 }); noise(0, 0.03, { f: 5000, q: 4, vol: 0.3 }); },
+      crackers: () => { for (let i = 0; i < 26; i++) { const t = i * 0.06 + Math.random() * 0.05; noise(t, 0.05, { f: 900 + Math.random() * 2500, q: 0.8, vol: 0.55 + Math.random() * 0.3 }); tone(120 + Math.random() * 60, t, 0.06, { to: 50, vol: 0.3 }); } crackle(0.1, 20, 1.6); },
     };
     // a tense underscore for a cutscene: drone + heartbeat + a creeping minor ostinato, swelling, then fading out.
     // Goes straight to the speakers (not the shared sfx master, whose level each sfx call resets). Returns stop().
@@ -489,20 +494,72 @@
     tienlen: { name: 'Tiến Lên', icon: '<img class="gico" src="art/poker/ace-d.webp?v=1" alt="">', players: '2–4', desc: '13 lá, đánh hết trước là thắng: đôi, sám, sảnh, đôi thông; tứ quý chặt heo. Đừng để cóng.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
     uno: { name: 'Unô', icon: '<span class="gico un-gico" aria-hidden="true"><i></i><i></i><i></i></span>', players: '2–5', desc: 'Match the colour or the number, hit them with +2 and +4, and shout Unô! on your last card before someone catches you.', modes: 'phones · or big screen + phones' },
     tranhke: { name: 'Tranh Kể', icon: '<span class="gico" aria-hidden="true">🎨</span>', players: '3–8', desc: 'Bà kể chọn một bức tranh và nói một câu gợi ý. Mọi người góp tranh hợp câu đó, rồi đoán tranh nào của Bà kể. Rõ quá hay khó quá đều mất điểm.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
-    masoi: { name: 'Ma Sói', icon: '<span class="gico" aria-hidden="true">🐺</span>', players: '5–19', desc: 'One narrator, a village of secret roles. The phones deal the roles, read the narrator the script and keep the books; the big screen shows the village and a comic strip every morning.', modes: 'big screen + phones · one narrator' }
+    masoi: { name: 'Ma Sói', icon: '<span class="gico" aria-hidden="true">🐺</span>', players: '5–19', desc: 'One narrator, a village of secret roles. The phones deal the roles, read the narrator the script and keep the books; the big screen shows the village and a comic strip every morning.', modes: 'big screen + phones · one narrator' },
+    baucua: { name: 'Bầu Cua Tôm Cá', short: 'Bầu Cua', icon: '<img class="gico" src="art/baucua/cua.webp?v=1" alt="">', players: '2–12', desc: 'Trò lắc bát ngày Tết: đặt xu vào Nai, Bầu, Gà, Cá, Cua, Tôm, lắc bát, mở ra ba con xúc xắc. Trúng con nào ăn con đó.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
+    spy: { name: 'Ai Là Gián Điệp', short: 'Gián Điệp', icon: '<span class="gico" aria-hidden="true">🕵️</span>', players: '4–12', desc: 'Ai cũng nhận một từ, riêng gián điệp nhận từ hơi khác. Lần lượt tả từ của mình, rồi bỏ phiếu tìm ra gián điệp trước khi nó trà trộn được.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
+    matma: { name: 'Mật Mã', icon: '<span class="gico" aria-hidden="true">🗝️</span>', players: '4–12', desc: 'Hai đội Đỏ và Xanh, mỗi đội một Trùm. Trùm nói một từ gợi ý và một con số; đồng đội đoán từ trên bàn 5×5, tránh gặp sát thủ.', modes: 'màn hình lớn + điện thoại' }
   };
   const SOON = [];
   const gameOf = v => (v && GAMES[v.gameId] ? v.gameId : 'phao');
   // the game modules with their own UI (Pháo's lives in this file); data-act prefixes route clicks to them
-  const MODS = () => ({ poker: window.PokerUI, tala: window.TalaUI, sam: window.SamUI, tienlen: window.TienLenUI, uno: window.UnoUI, masoi: window.MaSoiUI, tranhke: window.TranhKeUI });
+  const MODS = () => ({ poker: window.PokerUI, tala: window.TalaUI, sam: window.SamUI, tienlen: window.TienLenUI, uno: window.UnoUI, masoi: window.MaSoiUI, tranhke: window.TranhKeUI, baucua: window.BauCuaUI, spy: window.SpyUI, matma: window.MatMaUI });
   const modOf = v => MODS()[gameOf(v)] || null;
-  const PREFIX = { pk: 'poker', tl: 'tala', sm: 'sam', tn: 'tienlen', un: 'uno', ms: 'masoi', tk: 'tranhke' };
-  const brandHTML = v => { const g = GAMES[gameOf(v)]; return g.icon + ' ' + g.name; };
+  const PREFIX = { pk: 'poker', tl: 'tala', sm: 'sam', tn: 'tienlen', un: 'uno', ms: 'masoi', tk: 'tranhke', bc: 'baucua', sp: 'spy', mm: 'matma' };
+  const brandHTML = (v, tv) => { const g = GAMES[gameOf(v)]; return g.icon + ' ' + (!tv && g.short || g.name); }; // phones: the short name, so the header stays one line
+  /* Picking a game (landing, the create dialog, the lobby): a short shelf (this device's recently played games, then the
+     popular ones) plus "More games", which opens a search over the whole library. The shelf order only changes when a game
+     is actually played, never while you tap around the lobby (nothing jumps); a game picked from More takes the last slot.
+     In a room every game says whether it fits the people seated ("needs 4+", "max 8"). */
+  const POPULAR = ['phao', 'tienlen', 'masoi', 'baucua', 'spy', 'uno', 'tala', 'poker', 'matma', 'tranhke', 'sam'];
+  const recentGames = () => (Array.isArray(load('ba-recent')) ? load('ba-recent') : []).filter(k => GAMES[k]);
+  function markPlayed(k) { if (!GAMES[k]) return; store('ba-recent', [k].concat(recentGames().filter(x => x !== k)).slice(0, 6)); }
+  const gRange = k => { const m = String(GAMES[k].players).match(/(\d+)\D+(\d+)/); return m ? [+m[1], +m[2]] : [1, 99]; };
+  const foldTxt = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
+  const gSearch = k => foldTxt(GAMES[k].name + ' ' + (GAMES[k].short || '') + ' ' + k);
+  function shelfOf(n, cur) {
+    const out = []; const add = k => { if (GAMES[k] && out.indexOf(k) < 0) out.push(k); };
+    recentGames().forEach(add); POPULAR.forEach(add); Object.keys(GAMES).forEach(add);
+    const top = out.slice(0, n);
+    if (cur && top.indexOf(cur) < 0) top[n - 1] = cur;
+    return top;
+  }
+  const byName = () => Object.keys(GAMES).sort((a, b) => foldTxt(GAMES[a].name).localeCompare(foldTxt(GAMES[b].name)));
+  const fitOf = (k, n) => { if (!n) return ''; const r = gRange(k); return n < r[0] ? 'needs ' + r[0] + '+' : n > r[1] ? 'max ' + r[1] : ''; };
+  const gp = { open: false, q: '', n: 0 };
+  const N_CHIPS = [[0, 'Any'], [2, '2'], [4, '3–4'], [6, '5–8'], [9, '9+']];
+  const nOk = (k, c) => { if (!c) return true; const r = gRange(k), lo = { 2: 2, 4: 3, 6: 5, 9: 9 }[c], hi = { 2: 2, 4: 4, 6: 8, 9: 99 }[c]; return r[0] <= hi && r[1] >= lo; };
+  // the search box + count chips over a list of items; filtering happens in place (no re-render, the keyboard stays up)
+  function searchBar(total) {
+    return '<div class="gp-search"><input class="gp-q" data-gp-q type="search" autocomplete="off" placeholder="Search ' + total + ' games…" value="' + esc(gp.q) + '" aria-label="Search games">' +
+      '<div class="gp-chips" role="group" aria-label="Players">' + N_CHIPS.map(c => '<button class="gp-chip' + (gp.n === c[0] ? ' on' : '') + '" data-gp-n="' + c[0] + '">' + (c[0] ? '👥 ' + c[1] : c[1]) + '</button>').join('') + '</div></div>';
+  }
+  const gpMatch = k => { const q = foldTxt(gp.q.trim()); return (!q || gSearch(k).indexOf(q) >= 0) && nOk(k, gp.n); };
+  // a re-render (someone joins) must not drop the keyboard while you type a search
+  function keepGpFocus() { const ae = document.activeElement; if (!ae || !ae.matches || !ae.matches('[data-gp-q]')) return; const sel = [ae.selectionStart, ae.selectionEnd]; setTimeout(() => { const el = document.querySelector('[data-gp-q]'); if (el && el !== document.activeElement) { el.focus(); try { el.setSelectionRange(sel[0], sel[1]); } catch (e) { /* */ } } }, 0); }
+  function gpFilter(root) {
+    (root || document).querySelectorAll('[data-gp-list]').forEach(list => {
+      const q = foldTxt(gp.q.trim()); let shown = 0;
+      list.querySelectorAll('[data-gk]').forEach(el => { const k = el.dataset.gk, ok = (!q || gSearch(k).indexOf(q) >= 0) && nOk(k, gp.n); el.hidden = !ok; if (ok) shown++; });
+      const none = list.parentNode.querySelector('.gp-none'); if (none) none.hidden = shown > 0;
+    });
+  }
+  document.addEventListener('input', e => { if (e.target && e.target.matches && e.target.matches('[data-gp-q]')) { gp.q = e.target.value; gpFilter(); } });
+  document.addEventListener('click', e => {
+    const c = e.target.closest && e.target.closest('[data-gp-n]');
+    if (c) { gp.n = +c.dataset.gpN; document.querySelectorAll('[data-gp-n]').forEach(b => b.classList.toggle('on', +b.dataset.gpN === gp.n)); gpFilter(); return; }
+    const m = e.target.closest && e.target.closest('[data-gp-more]');
+    if (m) { gp.open = !gp.open; const box = m.closest('.gp-wrap'); if (box) box.classList.toggle('open', gp.open); m.textContent = gp.open ? '▴ Fewer games' : m.dataset.gpMore; if (gp.open) { gpFilter(); const q = box && box.querySelector('[data-gp-q]'); if (q && !isPhone) q.focus(); } }
+  });
   // the game switcher in the lobby (any phone in the room, or the TV)
   function gamePickHTML(v, attr) {
-    const cur = gameOf(v);
-    return '<div class="game-pick">' + Object.keys(GAMES).map(k => '<button class="gp-tile' + (k === cur ? ' on' : '') + '" ' + attr + '="game" data-arg="' + k + '"' + (k === cur ? ' aria-pressed="true"' : '') + '>' +
-      '<span class="gp-ico">' + GAMES[k].icon + '</span><b>' + GAMES[k].name + '</b><small>' + GAMES[k].players + ' players</small></button>').join('') + '</div>';
+    keepGpFocus();
+    const cur = gameOf(v), n = (v.claims || []).length, tv = attr === 'data-admin', rec = recentGames();
+    const tile = (k, inList) => { const fit = fitOf(k, n); return '<button class="gp-tile' + (k === cur ? ' on' : '') + (fit ? ' unfit' : '') + '" ' + attr + '="game" data-arg="' + k + '" data-gk="' + k + '"' + (k === cur ? ' aria-pressed="true"' : '') + (inList && !gpMatch(k) ? ' hidden' : '') + '>' +
+      '<span class="gp-ico">' + GAMES[k].icon + '</span><b>' + GAMES[k].name + '</b><small>' + (fit ? '<em>' + fit + '</em>' : GAMES[k].players + ' players') + '</small>' + (rec.indexOf(k) >= 0 ? '<i class="gp-rec" title="Recently played">↺</i>' : '') + '</button>'; };
+    const all = Object.keys(GAMES).length, label = '＋ More games · ' + all;
+    return '<div class="gp-wrap' + (gp.open ? ' open' : '') + '"><div class="game-pick">' + shelfOf(tv ? 8 : 6, cur).map(k => tile(k, false)).join('') + '</div>' +
+      '<button class="gp-more-btn" data-gp-more="' + label + '">' + (gp.open ? '▴ Fewer games' : label) + '</button>' +
+      '<div class="gp-more">' + searchBar(all) + '<div class="game-pick all" data-gp-list>' + byName().map(k => tile(k, true)).join('') + '</div><p class="gp-none"' + (byName().some(gpMatch) ? ' hidden' : '') + '>No game matches. Try another word.</p></div></div>';
   }
   /* Desktop notifications: waiting in a room with the tab in the background, you hear about it when someone joins.
      The browser only asks for permission after a tap, so the waiting room has a button for it. */
@@ -534,7 +591,7 @@
     return '<button class="btn ' + (big ? 'big ' : '') + 'timed" data-act="again">' + icon('again') + ' ' + (label || 'Back to waiting room') + (v.lobbyIn != null ? ring(rcv + v.lobbyIn, 30000) : '') + '</button>';
   }
   // the 3 s countdown to a new game, over whatever screen this device shows
-  const startCountdown = (v, rcv) => v && v.startIn != null ? '<div class="start-cd"><span>' + (v.gameId === 'tala' || v.gameId === 'sam' || v.gameId === 'tienlen' || v.gameId === 'tranhke' ? 'Ván mới' : 'New game') + '</span><b class="secs" data-end="' + (rcv + v.startIn) + '">' + Math.max(1, Math.ceil(v.startIn / 1000)) + 's</b></div>' : '';
+  const startCountdown = (v, rcv) => v && v.startIn != null ? '<div class="start-cd"><span>' + (v.gameId === 'tala' || v.gameId === 'sam' || v.gameId === 'tienlen' || v.gameId === 'tranhke' || v.gameId === 'baucua' || v.gameId === 'spy' || v.gameId === 'matma' ? 'Ván mới' : 'New game') + '</span><b class="secs" data-end="' + (rcv + v.startIn) + '">' + Math.max(1, Math.ceil(v.startIn / 1000)) + 's</b></div>' : '';
   window.Arena = { api, profile, backBtn, icon, av, esc, sfx, score, clip, preloadClip, toast, tbar, ring, paint, colorOf, XSVG };
 
   /* =====================================================================
@@ -554,12 +611,26 @@
       tienlen: '<div class="gc-art poker tienlen"><img src="art/tienlen/cover.webp?v=1" alt=""></div>',
       uno: '<div class="gc-art poker uno"><img src="art/uno/cover.webp?v=1" alt=""></div>',
       tranhke: '<div class="gc-art poker tranhke"><img src="art/tranhke/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🎨🐉\'}))"></div>',
-      masoi: '<div class="gc-art poker masoi"><img src="art/masoi/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🐺🌕\'}))"></div>'
+      masoi: '<div class="gc-art poker masoi"><img src="art/masoi/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🐺🌕\'}))"></div>',
+      baucua: '<div class="gc-art poker baucua"><img src="art/baucua/cover.webp?v=1" alt=""></div>',
+      spy: '<div class="gc-art poker spy"><img src="art/spy/cover.webp?v=1" alt=""></div>',
+      matma: '<div class="gc-art poker matma"><img src="art/matma/cover.webp?v=1" alt=""></div>'
     };
     const gameCard = k => { const g = GAMES[k]; return '<article class="gcard">' + art[k] + '<div class="gc-body"><h3>' + g.icon + ' ' + g.name + '</h3>' +
       '<p class="gc-meta">' + g.players + ' players · ' + g.modes + '</p><p>' + g.desc + '</p>' +
       '<div class="gc-btns"><button class="btn" data-land="create" data-game="' + k + '">' + icon('play') + ' Play</button>' +
       '<button class="btn ghost" data-land="rules" data-game="' + k + '">How to play</button></div></div></article>'; };
+    // recently played (this device) → popular → the whole library, searchable (a played game joins the top rows)
+    const row = k => { const g = GAMES[k]; return '<article class="grow" data-gk="' + k + '"' + (gpMatch(k) ? '' : ' hidden') + '><div class="gr-art">' + art[k] + '</div><div class="gr-body"><h3>' + g.icon + ' ' + g.name + '</h3>' +
+      '<p class="gc-meta">' + g.players + ' players · ' + g.modes + '</p><p class="gr-desc">' + g.desc + '</p></div>' +
+      '<div class="gr-btns"><button class="btn sm" data-land="create" data-game="' + k + '">' + icon('play') + ' Play</button><button class="btn ghost sm" data-land="rules" data-game="' + k + '">Rules</button></div></article>'; };
+    const landShelves = () => {
+      const rec = recentGames().slice(0, 3), pop = POPULAR.filter(k => rec.indexOf(k) < 0).slice(0, rec.length ? 3 : 6), all = byName();
+      return (rec.length ? '<h2 class="sec ar-sec">↺ Recently played</h2><div class="ar-games">' + rec.map(gameCard).join('') + '</div>' : '') +
+        '<h2 class="sec ar-sec">🔥 Popular</h2><div class="ar-games">' + pop.map(gameCard).join('') + '</div>' +
+        '<h2 class="sec ar-sec">All games · ' + all.length + '</h2>' + searchBar(all.length) +
+        '<div class="ar-list" data-gp-list>' + all.map(row).join('') + SOON.map(soonCard).join('') + '</div><p class="gp-none"' + (all.some(gpMatch) ? ' hidden' : '') + '>No game matches. Try another word.</p>';
+    };
     const soonCard = g => '<article class="gcard soon"><div class="gc-art soon"><span>' + g.icon + '</span></div><div class="gc-body"><h3>' + g.name + '</h3>' +
       '<p class="gc-meta">' + g.players + ' players</p><p>' + g.desc + '</p><span class="soon-tag">Coming soon</span></div></article>';
     $app.innerHTML = paint(
@@ -568,15 +639,18 @@
       '<nav><a class="btn ghost sm" href="?me">' + icon('trophy') + ' My stats</a><button class="btn sm" data-land="create">' + icon('play') + ' Create room</button></nav></header>' +
       '<section class="ar-hero"><h1>Game night, <span>one link.</span></h1><p>Pick a game, make a room, everyone joins with their phone. Got a TV or laptop? Make it the big screen.</p>' +
       '<form id="joinf" class="entry-join ar-join"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CODE" aria-label="Room code" value="' + esc(last || '') + '"><button class="btn">' + icon('join') + ' Join room</button></form></section>' +
-      '<h2 class="sec ar-sec">Games</h2><div class="ar-games">' + Object.keys(GAMES).map(gameCard).join('') + SOON.map(soonCard).join('') + '</div>' +
+      landShelves() +
       '<footer class="ar-foot"><a href="?me">Your profile</a></footer></div>' +
       '<div id="ar-dlg"></div>');
     const dlg = document.getElementById('ar-dlg');
     const pick = { game: null, dev: isPhone ? 'player' : 'screen' };
+    const opt = (k, inList) => '<button class="ar-opt' + (pick.game === k ? ' on' : '') + '" data-land="g" data-game="' + k + '" data-gk="' + k + '"' + (inList && !gpMatch(k) ? ' hidden' : '') + '><span>' + GAMES[k].icon + '</span><b>' + (GAMES[k].short || GAMES[k].name) + '</b><small>' + GAMES[k].players + '</small></button>';
     function drawDlg() {
       dlg.innerHTML = paint('<div class="modal-bg" data-land="bg"><div class="modal ar-create" role="dialog" aria-label="Create a room"><button class="icon-btn ar-x" data-land="close" aria-label="Close">' + icon('close') + '</button>' +
-        '<h3>Create a room</h3><p class="ar-q">Which game?</p><div class="ar-choose g">' + Object.keys(GAMES).map(k => '<button class="ar-opt' + (pick.game === k ? ' on' : '') + '" data-land="g" data-game="' + k + '"><span>' + GAMES[k].icon + '</span><b>' + GAMES[k].name + '</b></button>').join('') +
+        '<h3>Create a room</h3><p class="ar-q">Which game?</p><div class="gp-wrap' + (gp.open ? ' open' : '') + '"><div class="ar-choose g">' + shelfOf(5, pick.game).map(opt).join('') +
         '<button class="ar-opt' + (!pick.game ? ' on' : '') + '" data-land="g" data-game=""><span>🎲</span><b>Decide in the room</b></button></div>' +
+        '<button class="gp-more-btn" data-gp-more="＋ More games · ' + byName().length + '">' + (gp.open ? '▴ Fewer games' : '＋ More games · ' + byName().length) + '</button>' +
+        '<div class="gp-more">' + searchBar(byName().length) + '<div class="ar-choose g" data-gp-list>' + byName().map(k => opt(k, true)).join('') + '</div><p class="gp-none" hidden>No game matches. Try another word.</p></div></div>' +
         '<p class="ar-q">What is this device?</p><div class="ar-choose d">' +
         '<button class="ar-opt dev' + (pick.dev === 'player' ? ' on' : '') + '" data-land="d" data-dev="player"><span>📱</span><b>I’m a player</b><small>This phone plays. Others join with the code.</small></button>' +
         '<button class="ar-opt dev' + (pick.dev === 'screen' ? ' on' : '') + '" data-land="d" data-dev="screen"><span>📺</span><b>I’m the big screen</b><small>This TV or laptop shows the table; everyone plays on their phone.</small></button></div>' +
@@ -632,6 +706,7 @@
       const prevV = lastV;
       lastV = m.view; lastV.receivedAt = now();
       notifyJoins(prevV, lastV, code);
+      if (lastV.phase === 'play' && lastV.gameId && (!prevV || prevV.phase !== 'play' || prevV.gameId !== lastV.gameId)) markPlayed(lastV.gameId);
       renderTV(lastV);
     }, st => { netStatus = st; renderStatus(); });
 
@@ -689,7 +764,7 @@
     function renderTV(v) {
       const joinUrl = baseUrl() + '?room=' + code;
       let h = '<div class="tv-wrap phase-' + v.phase + (modOf(v) ? ' mod-game' : '') + '">' +
-        '<header class="tv-head"><div class="logo">' + brandHTML(v) + '</div>' +
+        '<header class="tv-head"><div class="logo">' + brandHTML(v, true) + '</div>' +
         '<div class="room">Join: <b>' + esc(baseUrl().replace(/^https?:\/\//, '')) + '</b> · code <b class="code">' + code + '</b></div>' +
         (Sound.isOn() && !Sound.unlocked() ? '<button class="btn sound-btn" data-admin="sound" data-arg="unlock">' + icon('soundOn') + ' Click to enable sound</button>' : '<button class="icon-btn" data-admin="sound" title="Sound on/off">' + icon(Sound.isOn() ? 'soundOn' : 'soundOff') + '</button>') +
         '<div id="net" class="net"></div></header>';
@@ -709,7 +784,9 @@
         '<button class="btn ghost" data-admin="newroom">New code</button>' +
         (!(v.online || []).length ? '<button class="btn" data-admin="leave">' + icon('leave') + ' Leave room</button>' : '') + '</div></div>';
       if (guideOpen) h += '<div class="tv-guide" data-admin="guide"><div class="tv-guide-in"><h2>Card guide</h2>' + guideHTML(C.inGame(v.packs)) + ghostRulesHTML() + '<p class="hint">Click anywhere to close</p></div></div>';
+      const kept = {}; $app.querySelectorAll('[data-keep]').forEach(e => { kept[e.dataset.keep] = e; }); // the Ma Sói sky lives across renders: no re-decoded pictures, no blink
       $app.innerHTML = paint(h + startCountdown(v, v.receivedAt));
+      $app.querySelectorAll('[data-keep]').forEach(e => { const o = kept[e.dataset.keep]; if (o) e.replaceWith(o); });
       renderStatus();
 
       const q = document.getElementById('qr');
@@ -742,7 +819,7 @@
           const live = on.indexOf(n) >= 0;
           return '<div class="name-tile taken">' + av(n, 'xl') + '<b>' + esc(n) + '</b><span>' + (n === v.host ? '' + icon('crown') + ' host · ' : '') + (live ? '✅ ready' : '📵 offline') + '</span>' +
             '<button class="mini" data-admin="free" data-arg="' + esc(n) + '" title="Free this seat" aria-label="Free this seat">' + XSVG + '</button></div>';
-        }).join('') + (v.claims.length < 8 ? '<div class="name-tile"><span class="av xl join-ico">' + icon('join') + '</span><b>Join</b><span>on your phone</span></div>' : '') + '</div></div>' +
+        }).join('') + (v.claims.length < (v.seatCap || 8) ? '<div class="name-tile"><span class="av xl join-ico">' + icon('join') + '</span><b>Join</b><span>on your phone</span></div>' : '') + '</div></div>' +
         '<div class="tvl-right"><h2>Game</h2>' + gamePickHTML(v, 'data-admin') + '<div class="lobby-info">' + (modOf(v) ? '<h2>Table settings</h2>' + modOf(v).lobbyOptsHTML(v, 'data-admin') + seatsHTML(v, 'data-admin') + '<h2>How to play</h2>' + modOf(v).rulesHTML() + '</div></div></main>' :
         packsHTML(v, 'data-admin') + seatsHTML(v, 'data-admin') + '<h2>How to play</h2>' + rulesHTML() +
         (packList(v.packs).length ? '<h2>🆕 Pack cards in this game</h2><div class="ref-grid exp">' + C.reference(packList(v.packs)) + '</div>' : '') + '</div></div></main>');
@@ -1035,6 +1112,7 @@
       const prev = view;
       view = m.view; receivedAt = Date.now(); view.receivedAt = receivedAt;
       notifyJoins(prev, view, code);
+      if (view.phase === 'play' && view.gameId && (!prev || prev.phase !== 'play' || prev.gameId !== view.gameId)) markPlayed(view.gameId);
       const prof = profile();
       if (view.me && prof.name !== view.me) { prof.name = view.me; saveProfile(prof); }
       if (!view.me && !autoClaimed && prof.name) {
@@ -1538,7 +1616,7 @@
             av(n, 'lg') + '<b>' + esc(n) + '</b><small>' + (n === view.host ? icon('crown') + ' ' : '') + (mine ? 'you' : bot ? '🤖 bot' : live ? 'here' : 'offline · tap to take over') + '</small>' +
             (bot && canBot ? '<span class="bot-x" data-act="botrm" data-name="' + esc(n) + '" title="Remove">✕</span>' : '') + '</button>';
         }).join('') + '</div>' : '<p class="hint">Nobody yet. Check the code: <b>' + code + '</b></p>') +
-        (canBot && view.phase !== 'play' && view.claims.length < 8 ? '<button class="btn ghost add-bot" data-act="botadd">🤖 Add a bot</button>' : '');
+        (canBot && view.phase !== 'play' && view.claims.length < (view.seatCap || 8) ? '<button class="btn ghost add-bot" data-act="botadd">🤖 Add a bot</button>' : '');
       h += shareHTML();
       if (me) {
         h += (view.host === me
@@ -1785,7 +1863,7 @@
         return '<h4>🛠 Cheats <small>demo room only</small></h4><div class="cheats">' +
           (play && gameOf(v) === 'poker' ? '<div class="ch-row"><span>Deal me</span>' + [['AA', 'A♠ A♥'], ['KK', 'K♠ K♦'], ['AKs', 'A♥ K♥'], ['72', '7♣ 2♦']].map(x => '<button class="btn sm ghost" data-act="cheat" data-k="pkhand" data-arg="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' +
             '<div class="ch-row"><button class="btn sm ghost" data-act="cheat" data-k="pkchips">+1.000 chips</button><button class="btn sm ghost" data-act="cheat" data-k="pkpeek">See everyone’s cards</button></div>' : '') +
-          (play ? '' : '<div class="ch-row"><span>Seats</span><button class="btn sm ghost" data-act="cheat" data-k="addbot"' + (v.claims.length >= 8 ? ' disabled' : '') + '>+ bot</button><button class="btn sm ghost" data-act="cheat" data-k="rmbot">− bot</button><small>' + v.claims.length + ' / 8</small></div>') +
+          (play ? '' : '<div class="ch-row"><span>Seats</span><button class="btn sm ghost" data-act="cheat" data-k="addbot"' + (v.claims.length >= (v.seatCap || 8) ? ' disabled' : '') + '>+ bot</button><button class="btn sm ghost" data-act="cheat" data-k="rmbot">− bot</button><small>' + v.claims.length + ' / ' + (v.seatCap || 8) + '</small></div>') +
           '<div class="ch-row"><span>Bots</span>' + ['fast', 'normal', 'slow'].map(k => '<button class="btn sm' + (d.speed === k ? '' : ' ghost') + '" data-act="cheat" data-k="speed" data-arg="' + k + '">' + k + '</button>').join('') +
           '<button class="btn sm' + (d.paused ? '' : ' ghost') + '" data-act="cheat" data-k="pause">' + (d.paused ? '▶ resume' : '⏸ pause') + '</button></div>' +
           (seatP.length ? '<div class="ch-row"><span>Play as</span>' + seatP.map(n => '<button class="btn sm ghost" data-act="cheat" data-k="seat" data-arg="' + esc(n) + '">' + av(n, 'sm') + esc(n) + '</button>').join('') + '</div>' : '') +
@@ -1799,7 +1877,7 @@
         '<div class="ch-cards">' + types.map(t => '<button data-act="cheat" data-k="' + mode + '" data-arg="' + t + '" title="' + esc(C.DEFS[t].name) + '">' + C.card(t, { cls: 'mini-card', noDesc: true }) + '</button>').join('') + '</div>' +
         (play ? '<div class="ch-row"><button class="btn sm ghost" data-act="cheat" data-k="myturn">▶ My turn now</button><button class="btn sm ghost" data-act="cheat" data-k="peek">Peek deck</button>' +
           '<button class="btn sm ghost" data-act="cheat" data-k="shortdeck">Deck → 3</button><button class="btn sm ghost" data-act="cheat" data-k="clearhand">Empty my hand</button></div>' : '') +
-        (play ? '' : '<div class="ch-row"><span>Seats</span><button class="btn sm ghost" data-act="cheat" data-k="addbot"' + (v.claims.length >= 8 ? ' disabled' : '') + '>+ bot</button><button class="btn sm ghost" data-act="cheat" data-k="rmbot">− bot</button><small>' + v.claims.length + ' / 8</small></div>') +
+        (play ? '' : '<div class="ch-row"><span>Seats</span><button class="btn sm ghost" data-act="cheat" data-k="addbot"' + (v.claims.length >= (v.seatCap || 8) ? ' disabled' : '') + '>+ bot</button><button class="btn sm ghost" data-act="cheat" data-k="rmbot">− bot</button><small>' + v.claims.length + ' / ' + (v.seatCap || 8) + '</small></div>') +
           '<div class="ch-row"><span>Bots</span>' + ['fast', 'normal', 'slow'].map(k => '<button class="btn sm' + (d.speed === k ? '' : ' ghost') + '" data-act="cheat" data-k="speed" data-arg="' + k + '">' + k + '</button>').join('') +
         '<button class="btn sm' + (d.paused ? '' : ' ghost') + '" data-act="cheat" data-k="pause">' + (d.paused ? '▶ resume' : '⏸ pause') + '</button></div>' +
         (seat.length ? '<div class="ch-row"><span>Play as</span>' + seat.map(n => '<button class="btn sm ghost" data-act="cheat" data-k="seat" data-arg="' + esc(n) + '">' + av(n, 'sm') + esc(n) + '</button>').join('') + '</div>' : '') +

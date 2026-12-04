@@ -342,16 +342,17 @@
   }
   /* round 8: claw marks vary every time (angle, spacing, length, a little curve), thinner blades.
      strokes: [x1, y1, x2, y2, delay ms, seed] in a 0–100 box; el: how long ago this mark first landed (never replays) */
-  function strokesSVG(cls, S, el, w) {
+  function strokesSVG(cls, S, el, w, even) { // even: a symmetric blade (the X: both strokes thickest at their middles, where they cross)
     const id = 'sc' + (++ms.mid);
     return '<svg class="ms-x ' + cls + '" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + S.map((q, i) => '<mask id="' + id + i + '" maskUnits="userSpaceOnUse" x="-20" y="-20" width="140" height="140"><path class="grow" pathLength="100" d="M' + q[0].toFixed(1) + ' ' + q[1].toFixed(1) + 'L' + q[2].toFixed(1) + ' ' + q[3].toFixed(1) + '" style="animation-delay:' + Math.round(q[4] - el) + 'ms"/></mask>' +
-      '<path class="sc" d="' + scratch(q, w, q[5] || i + 2, true) + '" mask="url(#' + id + i + ')"/>').join('') + '</svg>';
+      '<path class="sc" d="' + scratch(q, w, q[5] || i + 2, !even) + '" mask="url(#' + id + i + ')"/>').join('') + '</svg>';
   }
+  const BITE_HOLD = 2600; // ms the bitten card stays up on the wolf phone before the moon screen
   const hashS = t => String(t).split('').reduce((a, c) => (Math.imul(a, 31) + c.charCodeAt(0)) >>> 0, 7);
   // one blade or a set of `n` parallel blades, leaning a random way; mirror flips the lean (for the X)
-  function clawStrokes(seed, n, d0, mirror) {
+  function clawStrokes(seed, n, d0, mirror, cy0) {
     const r = lcg(seed), lean = (12 + r() * 26) * (r() < .5 ? -1 : 1) * (mirror ? -1 : 1) * Math.PI / 180, dx = Math.sin(lean), dy = Math.cos(lean), nx = dy, ny = -dx;
-    const gap = 9 + r() * 4, cx = 50 + (r() - .5) * 10, cy = 40 + (r() - .5) * 6, out = []; // the avatar, above the name line
+    const gap = 9 + r() * 4, cx = 50 + (r() - .5) * (cy0 ? 3 : 10), cy = (cy0 || 40) + (r() - .5) * (cy0 ? 2 : 6), out = []; // the avatar, above the name line
     for (let i = 0; i < n; i++) {
       const o = (i - (n - 1) / 2) * gap + (r() - .5) * 4, L = 68 + r() * 16, sh = (r() - .5) * 8;
       const mx = cx + nx * o + dx * sh, my = cy + ny * o + dy * sh;
@@ -362,12 +363,12 @@
   // when a mark first showed on this phone (so a re-render keeps it drawn instead of drawing it again)
   function since(k) { ms.markAt = ms.markAt || {}; if (!ms.markAt[k]) ms.markAt[k] = Date.now(); return Date.now() - ms.markAt[k]; }
   function markSVG(kind, el, seed, thick, cy) { // thick: the big screen's marks are heavier
-    if (kind === 'wolf') return strokesSVG('wolf', clawStrokes(seed || 11, 3, 0), el, 1.9 * (1 + ((thick || 1) - 1) * .3));
-    return strokesSVG(kind, xStrokes(seed || 5, cy), el, 2.2 * (1 + ((thick || 1) - 1) * .3)); // two thin scratches, the same blade as the claw
+    if (kind === 'wolf') return strokesSVG('wolf', clawStrokes(seed || 11, 3, 0, false, cy), el, 1.9 * (1 + ((thick || 1) - 1) * .3));
+    return strokesSVG(kind, xStrokes(seed || 5, cy), el, 2.2 * (1 + ((thick || 1) - 1) * .3), true); // two thin scratches, the same blade as the claw
   }
   // the X: two strokes that cross in the middle of the avatar (a touch of randomness, never lopsided)
   function xStrokes(seed, cy0) {
-    const r = lcg(seed * 31 + 7), cx = 50 + (r() - .5) * 4, cy = (cy0 || 40) + (r() - .5) * 4, R = 31 + r() * 4, out = [];
+    const r = lcg(seed * 31 + 7), cx = 50 + (r() - .5) * (cy0 ? 1 : 4), cy = (cy0 || 40) + (r() - .5) * (cy0 ? 1 : 4), R = 31 + r() * 4, out = [];
     [45, 135].forEach((deg, i) => {
       const a = (deg + (r() - .5) * 10) * Math.PI / 180, dx = Math.cos(a) * R, dy = Math.sin(a) * R, sh = 0; // the strokes cross exactly at their middles
       const x1 = cx - dx + Math.cos(a) * sh, y1 = cy - dy + Math.sin(a) * sh, x2 = cx + dx + Math.cos(a) * sh, y2 = cy + dy + Math.sin(a) * sh;
@@ -506,7 +507,9 @@
     if (t.kind === 'guard') return '<div class="ms-task"><img class="ms-ico" src="' + ART + 'icon-shield.webp' + AV + '" alt=""><b>' + L('Đêm nay bạn bảo vệ ai?', 'Who do you protect tonight?') + '</b></div>' +
       village(v, 'pick', { key: 'guard', chosen: t.pick, bad: p => p.name === t.last || (!t.self && p.name === v.me), deco: p => p.name === t.last ? '<span class="ms-tdeco">' + L('đêm qua', 'last night') + '</span>' : '', mark: '<img class="ms-pickico" src="' + ART + 'icon-shield.webp' + AV + '" alt="">' });
     if (t.kind === 'wolf') {
-      if (t.bitten && ms.biteFx !== v.night + ':' + t.bites.length + ':' + t.bitten) { const first = ms.biteFx === undefined; ms.biteFx = v.night + ':' + t.bites.length + ':' + t.bitten; if (!first) setTimeout(() => { nightFx('wolf', t.bitten); shake(1, true); }, 60); }
+      // the bite's flash plays every night, the first one too: this phone saw the hunt open (armed), so the bite is live, not a reload
+      if (!t.done && !t.bitten) ms.biteArm = v.night;
+      if (t.bitten && ms.biteFx !== v.night + ':' + t.bites.length + ':' + t.bitten) { ms.biteFx = v.night + ':' + t.bites.length + ':' + t.bitten; if (ms.biteArm === v.night) setTimeout(() => { nightFx('wolf', t.bitten); shake(1, true); }, 60); }
       const by = {}; Object.keys(t.picks).forEach(w => { (by[t.picks[w]] = by[t.picks[w]] || []).push(w); });
       const ok = t.agreed && t.pack.indexOf(v.me) >= 0, two = t.need > 1, bit = t.done ? t.bites.join(' & ') : null;
       // round 8: a tap shows what you want (one scratch, then it goes faint and the card keeps a red frame); Cắn opens when the pack agrees
@@ -839,6 +842,13 @@
   /* ---------- phone ---------- */
   function phone(v, ctx) {
     ms.render = ctx.render; ms.lastV = v;
+    // the bite always gets its moment: if the night closes as the pack bites (everyone else already done), the wolf phone keeps
+    // the bitten card and its claw up for a beat before the moon screen, the same as on a night where others are still busy
+    if (v.task && v.task.kind === 'wolf') ms.lastWolf = { night: v.night, task: v.task };
+    else if (!v.task && ms.lastWolf && ms.lastWolf.night === v.night && ms.lastWolf.task.bitten && isNight(v.stage)) {
+      const el = since('wb:' + v.night + ':' + ms.lastWolf.task.bitten);
+      if (el < BITE_HOLD) { v = Object.assign({}, v, { task: Object.assign({}, ms.lastWolf.task, { done: true, agreed: true }) }); clearTimeout(ms.holdT); ms.holdT = setTimeout(() => ms.render && ms.render(), BITE_HOLD - el + 30); }
+    }
     if (v.stage !== ms.lastStage) { if (v.stage === 'deal') ms.peek = false; ms.lastStage = v.stage; }
     const me = v.players.find(p => p.name === v.me);
     let h = '<section class="pk-ph ms ' + (dark(v.stage) ? 'is-night' : 'is-day') + (v.isNarrator ? ' narr' : '') + '">' + head(v);
@@ -880,7 +890,7 @@
     if (!end || st === 'dawn' || (['deal', 'day', 'verdict'].indexOf(st) >= 0 && me.alive && !waiting)) return ''; // the checkpoint button wears the clock itself
     if (st === 'deal') return K().tbar(end, v.stageTotal || 30000, L('Hết giờ: đêm bắt đầu', 'At zero: night falls'));
     if (st === 'verdict') return K().tbar(end, v.stageTotal || 30000, L('Hết giờ: đêm xuống', 'At zero: night falls'));
-    const lab = k === 'guard' ? L('Hết giờ: không bảo vệ ai', 'At zero: nobody protected') : k === 'wolf' && !t.agreed ? L('Hết giờ: chưa thống nhất thì không cắn ai', 'At zero: no agreement, nobody eaten') : k === 'seer' && !t.pick ? L('Hết giờ: không xem được ai', 'At zero: no look tonight')
+    const lab = k === 'guard' ? L('Hết giờ: không bảo vệ ai', 'At zero: nobody protected') : k === 'wolf' && !t.agreed && !t.done ? L('Hết giờ: chưa thống nhất thì không cắn ai', 'At zero: no agreement, nobody eaten') : k === 'seer' && !t.pick ? L('Hết giờ: không xem được ai', 'At zero: no look tonight')
       : k === 'cupid' ? L('Hết giờ: tên bay ngẫu nhiên', 'At zero: the arrows fly at random') : k === 'wild' && !t.pick ? L('Hết giờ: người mẫu ngẫu nhiên', 'At zero: a random model') : k === 'piper' ? L('Hết giờ: thôi miên ai đã chọn', 'At zero: whoever you picked is charmed') : k === 'heir' ? L('Hết giờ: trao ngẫu nhiên', 'At zero: a random heir') : k === 'goat' ? L('Hết giờ: ai cũng được bầu', 'At zero: everyone may vote') : st === 'elect' ? L('Hết giờ: chốt Trưởng Làng', 'At zero: the mayor is chosen')
       : k === 'witch' ? L('Hết giờ: không dùng thuốc', 'At zero: no potion') : k === 'hunter' ? L('Hết giờ: không bắn', 'At zero: no shot') : st === 'vote' ? L('Hết giờ: đóng bỏ phiếu', 'At zero: the vote closes') : st === 'day' ? L('Mặt trời lặn: bỏ phiếu', 'Sunset: the vote') : L('Trời sắp sáng', 'Dawn is coming');
     return K().tbar(end, v.stageTotal || 30000, lab);
@@ -923,6 +933,7 @@
     const sp = skySpan(v), len = ((sp[1] - sp[0]) % 1 + 1) % 1, f = Math.max(0, Math.min(1, skyProgress(v)));
     return (sp[0] + len * f) % 1;
   }
+  const SKY_PACE = .0035; // the sky's own pace (a day of clock per second): dawn to sunset in about two minutes
   const SKY = { p: null, v: null, raf: 0, last: 0, bg2: false, key: '', at: 0 };
   (function () { if (typeof Image === 'undefined') return; let n = 0; ['night', 'dawn', 'day', 'dusk'].forEach(k => ['bg2-', 'fg-'].forEach(f => { const i = new Image(); i.onload = () => { if (++n === 8) SKY.bg2 = true; }; i.src = ART + f + k + '.webp' + AV; })); })(); // warm the cache: the old painted fallback had another framing, so the sky jumped when these arrived
   const tri = (p, c) => { let d = Math.abs(p - c); d = Math.min(d, 1 - d); const t = Math.max(0, Math.min(1, (.155 - d) / .06)); return t * t * (3 - 2 * t); }; // weight of one picture: whole near its hour, gone a little past the halfway
@@ -946,11 +957,14 @@
     const al = (.5 * n + .28 * a + .3 * d);
     return { filter: 'brightness(' + b.toFixed(3) + ') saturate(' + sat.toFixed(3) + ')', tint: 'rgba(' + mix(40, 170, 255) + ',' + mix(60, 140, 120) + ',' + mix(170, 210, 60) + ',' + al.toFixed(3) + ')' };
   }
+  // the four sky pictures cross-fade as a stack: the lowest one that shows is opaque and each one above covers its share,
+  // so together they always make one whole picture (nothing underneath ever shows through mid-fade)
+  function skyOps(w) { const o = {}; let cum = 0; ['night', 'dawn', 'day', 'dusk'].forEach(k => { cum += w[k]; o[k] = cum > 0 ? w[k] / cum : 0; }); return o; }
   function orbStyle(o) { return 'top:' + o.y.toFixed(2) + '%;--a:' + Math.max(0, o.a).toFixed(3) + ';opacity:' + (o.a > -0.25 ? 1 : 0); }
   function skyPaint() {
     const root = document.querySelector('.ms-sky3'); if (!root || SKY.p == null) return;
     const q = skyStyles(SKY.p);
-    root.querySelectorAll('[data-sky]').forEach(e => { e.style.opacity = q.w[e.dataset.sky].toFixed(3); });
+    const op = skyOps(q.w); root.querySelectorAll('[data-sky]').forEach(e => { e.style.opacity = op[e.dataset.sky].toFixed(4); });
     const lit = villageLight(q.w), fg = root.querySelector('.ms-fgl'), tint = root.querySelector('.ms-tint');
     if (fg) fg.style.filter = lit.filter; if (tint) tint.style.background = lit.tint;
     ['sun', 'moon'].forEach(k => { const e = root.querySelector('.ms-orb2.' + k); if (e) e.setAttribute('style', orbStyle(q[k])); });
@@ -961,7 +975,11 @@
     const dt = SKY.last ? Math.min(.1, (t - SKY.last) / 1000) : 0; SKY.last = t;
     const goal = SKY.fix != null ? SKY.fix : skyTarget(SKY.v), fwd = ((goal - SKY.p) % 1 + 1) % 1;
     if (fwd > .7) { if (SKY.fix != null) SKY.p = goal; } // behind us: the sky never turns back (it waits); a test pin jumps
-    else SKY.p = (SKY.p + Math.min(fwd, dt * Math.min(.22, .004 + fwd * 2.2))) % 1; // follow the hand; a gap (stage ended early) closes fast, then it eases
+    else { // follow the hand. Behind (a stage ended early): up to 3× the sky's own pace, so the day catches up over the
+      // vote instead of jumping; only nightfall hurries, so the village is dark when the first role wakes
+      const rush = SKY.fix != null || isNight(SKY.v.stage), rate = rush ? Math.min(.22, .004 + fwd * 2.2) : SKY_PACE * Math.min(3, 1 + fwd / .05);
+      SKY.p = (SKY.p + Math.min(fwd, dt * rate)) % 1;
+    }
     skyPaint();
     SKY.raf = requestAnimationFrame(skyLoop);
   }
@@ -971,8 +989,8 @@
     if (typeof requestAnimationFrame !== 'undefined' && !SKY.raf) { SKY.last = 0; SKY.raf = requestAnimationFrame(skyLoop); }
     const q = skyStyles(SKY.p), K4 = ['night', 'dawn', 'day', 'dusk'];
     const lit = villageLight(q.w);
-    const layer = (cls, f) => K4.map(k => '<div class="' + cls + '" data-sky="' + k + '" style="opacity:' + q.w[k].toFixed(3) + ';background-image:url(' + ART + f + k + '.webp' + AV + ')"></div>').join('');
-    return '<div class="ms-sky3 b2" style="--glow:' + (q.w.night * .55).toFixed(3) + '"><div class="ms-skybox">' + layer('ms-bgl', 'bg2-') +
+    const op = skyOps(q.w), layer = (cls, f) => K4.map(k => '<div class="' + cls + '" data-sky="' + k + '" style="opacity:' + op[k].toFixed(4) + ';background-image:url(' + ART + f + k + '.webp' + AV + ')"></div>').join('');
+    return '<div class="ms-sky3 b2" data-keep="ms-sky" style="--glow:' + (q.w.night * .55).toFixed(3) + '"><div class="ms-skybox">' + layer('ms-bgl', 'bg2-') +
       '<div class="ms-orb2 sun" style="' + orbStyle(q.sun) + '"><i></i></div><div class="ms-orb2 moon" style="' + orbStyle(q.moon) + '"><i></i></div>' +
       '<div class="ms-fgl one" style="filter:' + lit.filter + ';background-image:url(' + ART + 'fg-day.webp' + AV + ')"></div>' +
       '<div class="ms-tint" style="background:' + lit.tint + ';-webkit-mask-image:url(' + ART + 'fg-day.webp' + AV + ');mask-image:url(' + ART + 'fg-day.webp' + AV + ')"></div>' +
@@ -980,15 +998,25 @@
   }
 
   /* ---------- big screen ---------- */
-  function seatXY(i, n) { const a = (90 + i * 360 / n) * Math.PI / 180; return { x: 50 + 42 * Math.cos(a), y: 50 + 38 * Math.sin(a) }; }
+  // seats round the square, spaced evenly along the ring as it looks on a 16:9 screen (equal angles bunched them up at the
+  // steep left and right sides once a big village sat down), starting at the bottom middle
+  const RING = (() => { const K = 720, ax = 42 * 16 / 9, ay = 38, pts = [], len = [0]; for (let k = 0; k <= K; k++) { const a = (90 + k * 360 / K) * Math.PI / 180; pts.push(a); if (k) { const b = pts[k - 1]; len.push(len[k - 1] + Math.hypot(ax * (Math.cos(a) - Math.cos(b)), ay * (Math.sin(a) - Math.sin(b)))); } } return { pts, len }; })();
+  function seatXY(i, n) {
+    const L = RING.len, want = L[L.length - 1] * i / n; let k = 0; while (k < L.length - 1 && L[k + 1] < want) k++;
+    const f = L[k + 1] > L[k] ? (want - L[k]) / (L[k + 1] - L[k]) : 0, a = RING.pts[k] + (RING.pts[Math.min(k + 1, L.length - 1)] - RING.pts[k]) * f;
+    return { x: 50 + 42 * Math.cos(a), y: 50 + 38 * Math.sin(a) };
+  }
   function tvHTML(v) {
     const n = v.players.length, night = dark(v.stage);
     const vdt = v.verdict && (v.stage === 'verdict' || v.stage === 'hunter') ? v.verdict.tally || {} : {};
     const vel = v.verdictEl != null ? v.verdictEl + (Date.now() - (v.receivedAt || Date.now())) : 0; // the TV re-renders often: the arrows carry on, never start over
     const cnt = {}; if (!night) (v.pins || []).forEach(q => { if (!q.dead) cnt[q.t] = (cnt[q.t] || 0) + 1; }); // pins are a daytime thing
-    const seats = v.players.map((p, i) => { const q = seatXY(i, n), pc = p.alive ? cnt[p.name] || 0 : 0; return '<div class="ms-seat' + (p.alive ? '' : ' dead') + (v.verdict && v.verdict.out === p.name && v.stage === 'verdict' ? ' out' : '') + '" style="left:' + q.x + '%;top:' + q.y + '%">' + (vdt[p.name] ? '<em class="ms-vc" style="animation-delay:' + (1400 - vel) + 'ms">' + vdt[p.name] + '</em>' : '') + K().av(p.name, 'lg') + (pc ? '<span class="ms-sus tv"><img src="' + ART + 'point.webp' + AV + '" alt="">' + pc + '</span>' : '') + (p.alive && v.stage === 'vote' && p.voted ? votedStamp(v, p.name, true) : '') + '<span class="ms-plate"><span class="ms-pn"><b>' + esc(p.name) + '</b>' + (v.mayor === p.name ? ' 🎖️' : '') + '</span>' + (p.role && (v.stage === 'end' || (!p.alive && v.opts.reveal)) ? tag(p.role) : '') + '</span>' + (p.alive ? '' : '<img class="ms-rip" src="' + ART + 'grave.webp' + AV + '" alt="dead">') + '</div>'; }).join('');
+    // the dead keep their mark, centred on their avatar (inside the seat; the dimming skips it): night = the claw, day = the X
+    const dmk = p => p.alive || !p.when || v.stage === 'end' || v.stage === 'dawn' ? '' : '<span class="ms-dmk">' + markSVG(p.when === 'night' ? 'wolf' : 'human', since('dm:' + p.name), hashS('dm:' + p.name), 1.8, 50) + '</span>';
+    const seats = v.players.map((p, i) => { const q = seatXY(i, n), pc = p.alive ? cnt[p.name] || 0 : 0; return '<div class="ms-seat' + (p.alive ? '' : ' dead') + (v.verdict && v.verdict.out === p.name && v.stage === 'verdict' ? ' out' : '') + '" style="left:' + q.x + '%;top:' + q.y + '%">' + (vdt[p.name] ? '<em class="ms-vc" style="animation-delay:' + (1400 - vel) + 'ms">' + vdt[p.name] + '</em>' : '') + (dmk(p) ? '<span class="ms-avw">' + K().av(p.name, 'lg') + dmk(p) + '</span>' : K().av(p.name, 'lg')) + (pc ? '<span class="ms-sus tv"><img src="' + ART + 'point.webp' + AV + '" alt="">' + pc + '</span>' : '') + (p.alive && v.stage === 'vote' && p.voted ? votedStamp(v, p.name, true) : '') + '<span class="ms-plate"><span class="ms-pn"><b>' + esc(p.name) + '</b>' + (v.mayor === p.name ? ' 🎖️' : '') + '</span>' + (p.role && (v.stage === 'end' || (!p.alive && v.opts.reveal)) ? tag(p.role) : '') + '</span>' + (p.alive ? '' : '<img class="ms-rip" src="' + ART + 'grave.webp' + AV + '" alt="dead">') + '</div>'; }).join('');
     // the dead keep their mark over the seat (outside it: the seat is greyed out): night = the claw, day = the X
-    const deadMarks = v.stage === 'end' ? '' : v.players.map((p, i) => { if (p.alive || !p.when) return ''; const q = seatXY(i, n); return '<div class="ms-dmk" style="left:' + q.x + '%;top:' + q.y + '%;animation-delay:' + (-since('dmf:' + p.name)) + 'ms">' + markSVG(p.when === 'night' ? 'wolf' : 'human', since('dm:' + p.name), hashS('dm:' + p.name), 1.8, 35) + '</div>'; }).join('');
+    // (not under the morning comic: the claw lands when the village is in view, then stays until the end screen)
+    const deadMarks = ''; // round 13: the mark now sits in the seat, centred on the avatar (see dmk)
     // after the vote closes: a line from every voter to who they voted for
     let lines = '';
     const vd = v.verdict;
@@ -1026,7 +1054,7 @@
     if (v.stage === 'end') mid = '<div class="ms-tvend">' + endHTML(v, true) + '</div>';
     const dim = ['dawn', 'verdict', 'hunter', 'end'].indexOf(v.stage) >= 0;
     const sky = skyHTML(v);
-    return '<main class="ms-tv ' + (night ? 'is-night' : 'is-day') + (dim ? ' dim' : '') + '">' + sky + '<div class="ms-square">' + seats + deadMarks + lines + mid + '</div>' + (v.replay && v.replay.open ? replayHTML(v, true) : '') + '</main>';
+    return '<main class="ms-tv ' + (night ? 'is-night' : 'is-day') + (dim ? ' dim' : '') + '">' + sky + '<div class="ms-square' + (n > 14 ? ' many' : n > 10 ? ' some' : '') + '">' + seats + deadMarks + lines + mid + '</div>' + (v.replay && v.replay.open ? replayHTML(v, true) : '') + '</main>';
   }
 
   /* ---------- sounds and moments ---------- */
@@ -1188,6 +1216,8 @@
   });
 
   /* ---------- lobby + rules ---------- */
+  // the role list stays as the host left it (open or shut) across re-renders: adding a role must not fold it away
+  if (typeof document !== 'undefined') document.addEventListener('click', e => { const sm = e.target.closest && e.target.closest('.ms-soon > summary'); if (sm) ms.soonOpen = !sm.parentNode.open; }, true);
   function lobbyOptsHTML(v, attr) {
     const o = v.msOpts || {}, CT = C(), names = v.claims || [], nar = o.auto ? null : names.indexOf(o.narrator) >= 0 ? o.narrator : v.host;
     const players = names.filter(n => n !== nar).length;
@@ -1219,11 +1249,12 @@
       '<button class="mini-btn" ' + attr + '="gopts" data-arg="wolves|' + Math.min(6, max, w + 1) + '"' + (w < Math.min(6, max) ? '' : ' disabled') + ' aria-label="More wolves">+</button></span>' +
       (auto ? '' : '<button class="btn sm ghost" ' + attr + '="gopts" data-arg="wolves|0">' + L('Tự động', 'Auto') + '</button>'), 'on wolf'));
     const tog = r => { const inDeck = r === 'mayor' ? !!o.mayor : !!cnt[r]; return wrap(r, '<button class="ms-dc-b" ' + attr + '="gopts" data-arg="' + r + '|' + (o[r] ? 0 : 1) + '">' +
-      card(r, rname(r), o[r] ? (inDeck ? (r === 'mayor' ? L('bầu sáng đầu tiên', 'elected on day 1') : L('trong bộ bài', 'in the deck')) : r === 'white' ? L('cần 2 Sói trở lên', 'needs 2+ wolves') : r === 'piper' && players < 8 ? L('cần 8+ người', 'needs 8+ players') : L('bàn nhỏ: bỏ ra', 'table too small: left out')) : L('chạm để thêm', 'tap to add'), '<i class="ms-dc-t">' + (o[r] && inDeck ? '✓' : '+') + '</i>', o[r] && inDeck ? 'on' : 'off') + '</button>'); };
-    const specials = ['seer', 'guard', 'witch', 'hunter'].map(tog).join('');
+      card(r, rname(r), o[r] ? (inDeck ? (r === 'mayor' ? L('bầu sáng đầu tiên', 'elected on day 1') : L('trong bộ bài', 'in the deck')) : r === 'white' ? L('cần 2 Sói trở lên', 'needs 2+ wolves') : r === 'piper' && players < 8 ? L('cần 8+ người', 'needs 8+ players') : L('bàn nhỏ: bỏ ra', 'table too small: left out')) : L('chạm để thêm', 'tap to add'), '<i class="ms-dc-t">' + (o[r] && inDeck ? '✓' : o[r] ? '!' : '+') + '</i>', o[r] && inDeck ? 'on' : o[r] ? 'off left' : 'off') + '</button>'); };
+    // round 12: two groups, each role toggles where it sits: the basics (Ma Sói and Dân Làng always in) and the expansions
     const villagers = wrap('villager', card('villager', rname('villager'), L('phần còn lại', 'the rest'), '<span class="ms-dc-n"><em>' + (cnt.villager || 0) + '</em></span>', 'on'));
-    const ext = SOON.map(x => tog(x[0])).join(''), on = SOON.filter(x => o[x[0]]).length;
-    return '<div class="ms-deck"><h4>' + L('Bộ bài', 'The deck') + '</h4><div class="ms-dgrid">' + wolves + specials + villagers + '</div><details class="ms-soon"' + (on ? ' open' : '') + '><summary>' + L('Vai mở rộng', 'Expansion roles') + ' (' + (on ? on + '/' : '') + SOON.length + ')</summary><div class="ms-dgrid">' + ext + '</div></details></div>';
+    const on = SOON.filter(x => o[x[0]]).length, open = ms.soonOpen != null ? ms.soonOpen : on > 0;
+    return '<div class="ms-deck"><h4>' + L('Vai cơ bản', 'Basic roles') + '</h4><div class="ms-dgrid">' + wolves + ['seer', 'guard', 'witch', 'hunter'].map(tog).join('') + villagers + '</div>' +
+      '<details class="ms-soon"' + (open ? ' open' : '') + '><summary>' + L('Vai mở rộng', 'Expansion roles') + ' (' + (on ? on + '/' : '') + SOON.length + ')</summary><div class="ms-dgrid">' + SOON.map(x => tog(x[0])).join('') + '</div></details></div>';
   }
   /* the ⓘ popup: the role's card, what players think of it, when it is fun, and how hard it is */
   function infoHTML(r) {

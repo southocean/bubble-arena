@@ -1,6 +1,6 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "phao", "runtimeExecutable": "python", "runtimeArgs": ["-m", "http.server", "5190"], "port": 5190 }
+    { "name": "phao", "runtimeExecutable": "python", "runtimeArgs": ["test/serve.py", "5190"], "port": 5190 }
   ]
 }

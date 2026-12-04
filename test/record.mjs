@@ -11,7 +11,7 @@ const PHONE_REC = /swipe|phone|online/.test(REC);
 const SWIPE = REC === 'swipe';
 const SCENE = { phao: 'tvdemo&host&code=DEMO', swipe: 'zoomfood&room=DEMO&cid=c0', pokertv: 'pkfresh6&host&code=DEMO', pokerphone: 'pkwait&room=DEMO&cid=c0',
   talatv: 'tlplay&host&code=DEMO', talaphone: 'tlplay&room=DEMO&cid=c0', samtv: 'smplay&host&code=DEMO', samphone: 'smplay&room=DEMO&cid=c0',
-  tienlentv: 'tnplay&host&code=DEMO', tienlenphone: 'tnplay&room=DEMO&cid=c0', unotv: 'unplay&host&code=DEMO', unophone: 'unplay&room=DEMO&cid=c0', masoitv: 'msfastseer&host&code=DEMO', masoiphone: 'msplay&room=DEMO&cid=c0', masoiphonewolf: 'msfastwolf&room=DEMO&cid=c0', masoiphonenarr: 'msfastnarr&room=DEMO&cid=c0', masoiphonevill: 'msfastvill&room=DEMO&cid=c0', masoiphoneseer: 'msfastseer&room=DEMO&cid=c0', masoionline: 'msonline&live&room=DEMO&cid=c0', tranhketv: 'tkrec&host&code=DEMO', tranhkephone: 'tkrec&room=DEMO&cid=c0', tkcuttv: 'tkend&host&code=DEMO', tkcutphone: 'tkend&room=DEMO&cid=c0' }[REC];
+  tienlentv: 'tnplay&host&code=DEMO', tienlenphone: 'tnplay&room=DEMO&cid=c0', unotv: 'unplay&host&code=DEMO', unophone: 'unplay&room=DEMO&cid=c0', masoitv: 'msfastseer&host&code=DEMO', masoiphone: 'msplay&room=DEMO&cid=c0', masoiphonewolf: 'msfastwolf&room=DEMO&cid=c0', masoiphonenarr: 'msfastnarr&room=DEMO&cid=c0', masoiphonevill: 'msfastvill&room=DEMO&cid=c0', masoiphoneseer: 'msfastseer&room=DEMO&cid=c0', masoionline: 'msonline&live&room=DEMO&cid=c0', tranhketv: 'tkrec&host&code=DEMO', tranhkephone: 'tkrec&room=DEMO&cid=c0', tkcuttv: 'tkend&host&code=DEMO', tkcutphone: 'tkend&room=DEMO&cid=c0', baucuatv: 'bcrec&host&code=DEMO', baucuaphone: 'bcrec&room=DEMO&cid=c0', spytv: 'sprec&host&code=DEMO', spyphone: 'sprec&room=DEMO&cid=c0', matmatv: 'mmrec&host&code=DEMO', matmaphone: 'mmrec&room=DEMO&cid=c0' }[REC];
 const BASE = (process.argv[3] || 'http://localhost:5190') + '/test/shots.html?scene=' + SCENE;
 const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const FFMPEG = process.env.FFMPEG || 'ffmpeg';
@@ -115,13 +115,13 @@ const MS_AUTO = `(() => { window.__errs = []; window.addEventListener('error', e
 const MS_OVER = 'window.__fake.S.phase === "over"';
 // the game narrates (online): bots act at a human pace, each a few seconds into the stage; Nam's moves are real taps on the phone
 const MSO_AUTO = `(() => { window.__errs = []; window.addEventListener('error', e => window.__errs.push(e.message + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno)); const F = window.__fake, G = window.Games;
-  const tap = sel => { const e = document.querySelector(sel); if (e) e.click(); return !!e; }; let key = '', at = 0, gap = {}, nam = 0, first = true;
+  const tap = sel => { const e = document.querySelector(sel); if (e) e.click(); return !!e; }; let key = '', at = 0, gap = {}, nam = 0, first = true, agreeAt = 0;
   const GAP = { deal: [2500, 6000], act: [2500, 9000], witch: [3000, 6000], hunter: [3000, 5000], day: [7000, 12000], vote: [2000, 7000], verdict: [4500, 7000] };
   setInterval(() => { try {
     const S = F.S, t = S.ms; if (!t || S.phase !== 'play') return;
-    const k = t.stage + t.night + t.day; if (k !== key) { key = k; at = Date.now(); gap = {}; nam = 0; }
+    const k = t.stage + t.night + t.day; if (k !== key) { key = k; at = Date.now(); gap = {}; nam = 0; agreeAt = 0; }
     const el = Date.now() - at, g = GAP[t.stage] || [3000, 6000];
-    G.needed(S).forEach(n => { if (n === 'Nam') return; if (gap[n] == null) gap[n] = g[0] + Math.random() * (g[1] - g[0]); if (el < gap[n]) return; const m = G.botMove(S, n); if (m) { F.act(n, m); gap[n] = el + 1500; } });
+    G.needed(S).forEach(n => { if (n === 'Nam') return; if (gap[n] == null) gap[n] = g[0] + Math.random() * (g[1] - g[0]); if (el < gap[n]) return; const m = G.botMove(S, n); if (m && m.type === 'night' && m.key === 'bite' && G.needed(S).indexOf('Nam') >= 0) return; /* Nam's pack: he presses Cắn himself */ if (m) { F.act(n, m); gap[n] = el + 1500; } });
     if (G.needed(S).indexOf('Nam') < 0 || Date.now() < nam) return;
     const m = G.botMove(S, 'Nam'); if (!m) return;
     const wait = { deal: 3500, act: 4000, day: 9000, vote: 4500, verdict: 5000 }[t.stage] || 3000; if (el < wait) return;
@@ -130,6 +130,8 @@ const MSO_AUTO = `(() => { window.__errs = []; window.addEventListener('error', 
     if (m.type === 'vready') { tap('[data-act=ms-vready]'); return; }
     if (m.type === 'sleep') { tap('[data-act=ms-sleep]'); return; }
     if (m.type === 'vote') { if (!tap('.ms-v[data-act=ms-vote][data-v="' + m.target + '"]')) F.act('Nam', m); return; }
+    if (m.type === 'night' && m.key === 'bite') { // the pack agrees: Cắn lights up and stays lit a few seconds, then a real tap
+      if (!agreeAt) agreeAt = Date.now(); if (Date.now() - agreeAt < 3500) { nam = 0; return; } tap('[data-act=ms-bite]'); return; }
     if (m.type === 'night' && m.key === 'wolf') { // the first night Nam picks someone else first: the pack disagrees, then he follows Mít
       const mate = t.wp['Mít']; let want = m.val; if (first && mate) { first = false; want = S.players.find(p => p.alive && p.name !== mate && t.roles[p.name] !== 'wolf').name; }
       if (!tap('.ms-v[data-act=ms-night][data-k=wolf][data-v="' + want + '"]')) F.act('Nam', Object.assign({}, m, { val: want })); return; }
@@ -150,6 +152,44 @@ const TK_AUTO = `(() => { window.__errs = []; window.addEventListener('error', e
     if (m.type === 'pick') { const c = document.querySelectorAll('.tk-grid .tk-card[data-act=tk-pick]')[1]; if (c) c.click(); setTimeout(() => tap('[data-act=tk-give]'), 700); return; }
     if (m.type === 'vote') { const ok = document.querySelectorAll('.tk-slot[data-act=tk-vote]'); const want = [...ok].find(x => x.dataset.c === m.card) || ok[0]; if (want) want.click(); setTimeout(() => tap('[data-act=tk-cast]'), 800); return; }
   } catch (e) { window.__tkErr = String(e && e.stack || e); } }, 400); })()`;
+// Bầu Cua · Gián Điệp · Mật Mã: bots at a human pace; on the phone Nam's moves are real taps
+const NEW_AUTO = `(() => { window.__errs = []; window.addEventListener('error', e => window.__errs.push(e.message)); const F = window.__fake, G = window.Games, phone = !!document.querySelector('.pk-ph'); let busy = 0, stAt = 0, st = '', did = {};
+  const tap = sel => { const e = document.querySelector(sel); if (e) e.click(); return !!e; };
+  const CLUES = ['Thiên nhiên', 'Gia đình', 'Mùa hè', 'Ẩm thực', 'Âm nhạc', 'Thể thao', 'Lịch sử', 'Du lịch', 'Tình yêu', 'Trường học', 'Thời tiết', 'Phương Đông'];
+  setInterval(() => { try { const S = F.S, g = S.gameId, t = S[{ baucua: 'bc', spy: 'sp', matma: 'mm' }[g]]; if (!t || S.phase !== 'play' || Date.now() < busy) return;
+    const key = t.stage + '|' + (t.round || 0) + '|' + (t.turn || '') + '|' + (t.clues ? t.clues.length : 0); if (key !== st) { st = key; stAt = Date.now(); did = {}; }
+    const since = Date.now() - stAt, need = G.needed(S);
+    const GAP = { baucua: { bet: 1500, show: 4200 }, spy: { see: 2500, desc: 3800, vote: 2600, out: 4200, guess: 4000 }, matma: { teams: 3500, clue: 3500, guess: 3200 } }[g][t.stage] || 3000;
+    for (const n of need) {
+      if (n === 'Nam') continue; if (since < GAP || did[n] && Date.now() - did[n] < GAP * 0.7) continue;
+      let m = G.botMove(S, n); if (!m) continue;
+      if (g === 'matma' && m.type === 'clue') { F.act(n, { type: 'clue', word: CLUES[Math.floor(Math.random() * CLUES.length)], n: m.n }); if (S.mm.stage === 'clue') F.act(n, m); did[n] = Date.now(); busy = Date.now() + 900; return; }
+      F.act(n, m); did[n] = Date.now(); busy = Date.now() + (g === 'baucua' ? 350 : 1100); return;
+    }
+    if (need.indexOf('Nam') < 0 || since < GAP) return; const m = G.botMove(S, 'Nam'); if (!m) return;
+    if (!phone) { if (!did.Nam) { did.Nam = Date.now(); F.act('Nam', m); } return; }
+    if (did.Nam && Date.now() - did.Nam < 2500) return; did.Nam = Date.now(); busy = Date.now() + 1200;
+    if (g === 'baucua') {
+      if (m.type === 'next') { tap('[data-act=bc-next]'); return; }
+      const syms = ['cua', 'ga', 'tom', 'ca', 'bau', 'nai'], s1 = syms[(t.round * 2) % 6], s2 = syms[(t.round * 2 + 3) % 6];
+      tap('[data-act=bc-chip][data-c="5"]'); setTimeout(() => tap('[data-act=bc-bet][data-sym=' + s1 + ']'), 400); setTimeout(() => tap('[data-act=bc-bet][data-sym=' + s1 + ']'), 800);
+      setTimeout(() => tap('[data-act=bc-bet][data-sym=' + s2 + ']'), 1300); setTimeout(() => tap('[data-act=bc-done]'), 2300); busy = Date.now() + 2800; return;
+    }
+    if (g === 'spy') {
+      if (m.type === 'seen') { tap('.sp-secret'); setTimeout(() => tap('.sp-secret'), 1800); setTimeout(() => tap('[data-act=sp-seen]'), 2400); busy = Date.now() + 3000; return; }
+      if (m.type === 'done') { tap('[data-act=sp-done]'); return; }
+      if (m.type === 'next') { tap('[data-act=sp-next]'); return; }
+      if (m.type === 'vote') { const b = document.querySelector('[data-act=sp-vote][data-n="' + m.target + '"]') || document.querySelector('[data-act=sp-vote]'); if (b) b.click(); setTimeout(() => tap('[data-act=sp-cast]'), 900); return; }
+      F.act('Nam', m); return;
+    }
+    if (g === 'matma') {
+      if (m.type === 'go') { tap('[data-act=mm-go]'); return; }
+      if (m.type === 'stop') { tap('[data-act=mm-stop]'); return; }
+      if (m.type === 'open') { tap('[data-act=mm-pick][data-i="' + m.i + '"]'); setTimeout(() => tap('[data-act=mm-open]'), 1100); busy = Date.now() + 1800; return; }
+      F.act('Nam', m); return;
+    }
+  } catch (e) { window.__newErr = String(e && e.stack || e); } }, 300); })()`;
+globalThis.NEW_REC = [[600, 'autoplay', NEW_AUTO], [240000, 'until', 'window.__fake.S.phase === "over"'], [12000, 'end', '0']];
 globalThis.TK_REC = [[600, 'autoplay', TK_AUTO], [230000, 'until', 'window.__fake.S.phase === "over"'], [18000, 'end', '0']];
 globalThis.MS_TV = [[600, 'autoplay', MS_AUTO], [240000, 'until', MS_OVER], [9000, 'end', '0']];
 globalThis.MSO_REC = [[600, 'autoplay', MSO_AUTO], [400000, 'until', MS_OVER], [9000, 'end', '0']];
@@ -163,7 +203,7 @@ globalThis.TN_TV = autoSteps(100000, [[9000, 'reaction', R('Erik', 'shock')], [1
 globalThis.TN_PHONE = autoSteps(105000, [[12000, 'reaction', R('Mít', 'fire')]]);
 globalThis.UN_TV = autoSteps(60000, [[8000, 'reaction', R('Mít', 'laugh')], [15000, 'reaction', R('Erik', 'shock')]]);
 globalThis.UN_PHONE = autoSteps(65000, [[12000, 'reaction', R('Linh', 'cool')]]);
-const STEPS = { swipe: SWIPE_STEPS, pokertv: POKER_TV, pokerphone: POKER_PHONE, talatv: globalThis.TALA_TV, talaphone: globalThis.TALA_PHONE, samtv: globalThis.SAM_TV, samphone: globalThis.SAM_PHONE, tienlentv: globalThis.TN_TV, tienlenphone: globalThis.TN_PHONE, unotv: globalThis.UN_TV, unophone: globalThis.UN_PHONE, masoitv: globalThis.MS_TV, masoiphone: globalThis.MS_PHONE, masoiphonewolf: globalThis.MS_FAST, masoiphonenarr: globalThis.MS_FAST, masoiphonevill: globalThis.MS_FAST, masoiphoneseer: globalThis.MS_FAST, masoionline: globalThis.MSO_REC, tranhketv: globalThis.TK_REC, tranhkephone: globalThis.TK_REC, tkcuttv: [[11000, 'end', '0']], tkcutphone: [[11000, 'end', '0']] }[REC] || [
+const STEPS = { swipe: SWIPE_STEPS, pokertv: POKER_TV, pokerphone: POKER_PHONE, talatv: globalThis.TALA_TV, talaphone: globalThis.TALA_PHONE, samtv: globalThis.SAM_TV, samphone: globalThis.SAM_PHONE, tienlentv: globalThis.TN_TV, tienlenphone: globalThis.TN_PHONE, unotv: globalThis.UN_TV, unophone: globalThis.UN_PHONE, masoitv: globalThis.MS_TV, masoiphone: globalThis.MS_PHONE, masoiphonewolf: globalThis.MS_FAST, masoiphonenarr: globalThis.MS_FAST, masoiphonevill: globalThis.MS_FAST, masoiphoneseer: globalThis.MS_FAST, masoionline: globalThis.MSO_REC, tranhketv: globalThis.TK_REC, tranhkephone: globalThis.TK_REC, tkcuttv: [[11000, 'end', '0']], tkcutphone: [[11000, 'end', '0']], baucuatv: globalThis.NEW_REC, baucuaphone: globalThis.NEW_REC, spytv: globalThis.NEW_REC, spyphone: globalThis.NEW_REC, matmatv: globalThis.NEW_REC, matmaphone: globalThis.NEW_REC }[REC] || [
   [1500, 'Nam lifts a Trà Sữa', `${F}.holdT('Nam', 'trasua', 1)`],
   [800, '…and the second one', `${F}.holdT('Nam', 'trasua', 2)`],
   [1100, 'Nam plays the pair at Mít (flies from Nam’s seat)', `${F}.act('Nam', { type: 'play', ids: ${F}.ids('Nam', 'trasua', 2), target: 'Mít' })`],

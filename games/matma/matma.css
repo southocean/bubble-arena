@@ -1,0 +1,112 @@
+/* Mật Mã — a 1950s Hà Nội spy desk: aged paper, ink, lacquer red, indigo blue, brass. */
+.pk-ph.mm { --mm-r: #c8382c; --mm-b: #2f63a8; --mm-brass: #e0b25a; --mm-paper: #efe2c4; --mm-ink: #2a1c12; min-height: calc(100dvh - 200px); display: flex; flex-direction: column; gap: 8px; padding: 8px 8px 0; border-radius: 18px;
+  background: radial-gradient(ellipse at 50% 0%, rgba(224, 178, 90, .2), transparent 55%), linear-gradient(180deg, #3a2618, #1f140d 80%); color: #f3e7cc; }
+.pk-ph.mm > * { flex: none; } .pk-ph.mm.over { min-height: 0; }
+.t-r { --tc: #c8382c; } .t-b { --tc: #2f63a8; }
+b.t-r { color: #ff7b6e; } b.t-b { color: #8fb6ff; } b.k { color: #fff; background: #111; padding: 0 5px; border-radius: 4px; }
+
+.mm-strip { display: flex; align-items: center; gap: 8px; }
+.mm-me { font-weight: 800; font-size: .92em; padding: 3px 10px; border-radius: 99px; background: var(--tc, rgba(255, 255, 255, .12)); color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .25); }
+.mm-score { display: flex; gap: 4px; margin: 0 auto; } .mm-score i { font-style: normal; font-weight: 900; min-width: 30px; text-align: center; padding: 1px 8px; border-radius: 8px; background: var(--tc); color: #fff; }
+
+/* the clue banner */
+.mm-clue { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 14px; background: linear-gradient(90deg, var(--tc), rgba(0, 0, 0, .25)); box-shadow: 0 3px 10px rgba(0, 0, 0, .35), inset 0 0 0 1.5px rgba(255, 255, 255, .22); animation: mmIn .45s cubic-bezier(.2, 1.4, .5, 1) var(--ago, 0ms) both; }
+.mm-clue q { font-size: 1.45em; font-weight: 900; color: #fff; quotes: '“' '”'; letter-spacing: .01em; }
+.mm-clue .mm-n { display: grid; place-items: center; min-width: 34px; height: 34px; border-radius: 50%; background: var(--mm-paper, #efe2c4); color: #2a1c12; font-size: 1.25em; font-weight: 900; }
+.mm-clue small { margin-left: auto; opacity: .85; font-size: .8em; white-space: nowrap; }
+.mm-clue.wait { background: rgba(255, 255, 255, .07); box-shadow: inset 0 0 0 1.5px var(--tc); } .mm-clue.wait p { margin: 0; font-size: .92em; } .mm-clue.wait b { color: #fff; }
+@keyframes mmIn { from { transform: scale(.85) translateY(-6px); opacity: 0; } }
+
+/* the board */
+.mm-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.mm-c { position: relative; aspect-ratio: 1.42; min-width: 0; padding: 2px; border: 0; border-radius: 7px; background: linear-gradient(160deg, #f7edd5, #e4d2aa); color: #2a1c12; box-shadow: 0 2px 0 #a88a58, 0 3px 6px rgba(0, 0, 0, .4); display: grid; place-items: center; overflow: hidden; font: inherit; cursor: default; transition: transform .15s; }
+.mm-c::before { content: ''; position: absolute; inset: 3px; border: 1px dashed rgba(42, 28, 18, .28); border-radius: 5px; pointer-events: none; }
+.mm-c .mm-w { position: relative; font-size: 11.5px; line-height: 1.1; font-weight: 800; text-align: center; overflow-wrap: anywhere; }
+.mm-c[data-act] { cursor: pointer; } .mm-c[data-act]:active { transform: scale(.94); }
+.mm-c.mine { box-shadow: 0 0 0 3px #ffd34d, 0 0 14px rgba(255, 211, 77, .8); transform: translateY(-2px); }
+.mm-c.picked:not(.mine) { box-shadow: 0 0 0 2px rgba(255, 211, 77, .6), 0 3px 6px rgba(0, 0, 0, .4); }
+.mm-picks { position: absolute; right: 1px; top: 1px; display: flex; } .mm-picks .av { width: 16px; height: 16px; font-size: 8px; margin-left: -5px; box-shadow: 0 0 0 1.5px #fff; }
+/* the Trùm's key: a coloured frame on face-down cards */
+.mm-c.key { box-shadow: inset 0 0 0 4px var(--kc), 0 2px 0 #a88a58, 0 3px 6px rgba(0, 0, 0, .4); }
+.mm-c.key.k-r { --kc: #c8382c; background: linear-gradient(160deg, #fbe1d9, #eec4b4); } .mm-c.key.k-b { --kc: #2f63a8; background: linear-gradient(160deg, #dde8fb, #b9cdee); }
+.mm-c.key.k-n { --kc: #b9a27a; } .mm-c.key.k-k { --kc: #111; background: linear-gradient(160deg, #5a5048, #2e2924); color: #fff; } .mm-c.key.k-k::before { border-color: rgba(255, 255, 255, .3); }
+/* opened: the painted agent, the word on a ribbon */
+.mm-c.open { padding: 0; animation: mmFlip .6s ease-out both; box-shadow: 0 0 0 2px var(--kc, #b9a27a), 0 3px 6px rgba(0, 0, 0, .5); }
+.mm-c.open.k-r { --kc: #c8382c; } .mm-c.open.k-b { --kc: #2f63a8; } .mm-c.open.k-n { --kc: #d9c9a3; } .mm-c.open.k-k { --kc: #000; }
+.mm-c.open::before { display: none; } .mm-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mm-c.open .mm-w { position: absolute; left: 0; right: 0; bottom: 0; padding: 1px 2px; font-size: 9.5px; color: #fff; background: var(--kc); background: color-mix(in srgb, var(--kc) 85%, transparent); }
+.mm-c.open.k-n .mm-w { color: #2a1c12; }
+@keyframes mmFlip { 0% { transform: rotateY(90deg) scale(1.1); filter: brightness(2); } 60% { transform: rotateY(-10deg); } }
+.mm-hint { margin: 0; font-size: .82em; opacity: .85; text-align: center; }
+
+/* the clue input */
+.mm-cin { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; align-items: center; }
+.mm-cin input { min-width: 0; height: 46px; padding: 0 12px; border-radius: 12px; border: 2px solid var(--mm-brass, #e0b25a); background: #fff8e8; color: #2a1c12; font: inherit; font-size: 1.1em; font-weight: 800; }
+.mm-step { display: flex; align-items: center; gap: 2px; } .mm-step .btn { width: 34px; min-width: 0; height: 46px; padding: 0; } .mm-step b { min-width: 26px; text-align: center; font-size: 1.3em; color: #ffd34d; }
+.mm-cin > .btn { height: 46px; padding: 0 14px; }
+
+/* teams */
+.mm-teams { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mm-team { border-radius: 14px; padding: 8px; background: linear-gradient(180deg, var(--tc), rgba(0, 0, 0, .3)); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .2); }
+.mm-team h3 { margin: 0 0 6px; text-align: center; color: #fff; font-size: 1.05em; }
+.mm-team ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.mm-team li { display: flex; align-items: center; gap: 6px; padding: 3px 6px; border-radius: 10px; background: rgba(0, 0, 0, .22); color: #fff; } .mm-team li.me { outline: 1.5px solid #ffd34d; }
+.mm-team li b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mm-team li em { font-style: normal; font-size: .75em; color: #ffd34d; white-space: nowrap; }
+
+/* modals */
+.mm-modal { background: linear-gradient(180deg, #3a2618, #1f140d); color: #f3e7cc; display: flex; flex-direction: column; max-height: 86vh; }
+.mm-mscroll { overflow: auto; display: flex; flex-direction: column; gap: 10px; } .mm-close { margin-top: 8px; }
+.mm-h4 { margin: 4px 0 0; } .mm-hist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.mm-hist li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 10px; background: rgba(255, 255, 255, .06); border-left: 4px solid var(--tc); }
+.mm-hist q { font-weight: 800; } .mm-hist span { display: flex; flex-wrap: wrap; gap: 3px; margin-left: auto; } .mm-hist i { font-style: normal; font-size: .75em; padding: 1px 6px; border-radius: 6px; background: #d9c9a3; color: #2a1c12; }
+.mm-hist i.k-r { background: #c8382c; color: #fff; } .mm-hist i.k-b { background: #2f63a8; color: #fff; } .mm-hist i.k-k { background: #000; color: #fff; }
+.mm-rules q { quotes: '“' '”'; font-weight: 800; }
+
+/* the end */
+.mm-end { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 6px 2px 10px; }
+.mm-endart img { width: 70vw; max-width: 240px; border-radius: 12px; box-shadow: 0 10px 24px rgba(0, 0, 0, .55); transform: rotate(-3deg); animation: mmDrop .7s cubic-bezier(.2, 1.4, .5, 1) both; }
+@keyframes mmDrop { from { transform: translateY(-40px) rotate(-12deg) scale(.6); opacity: 0; } }
+.mm-endr { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
+.mm-stamp { margin: 0; font-size: 1.6em; text-shadow: 0 3px 0 #000; animation: zoomin .5s .3s both; } .mm-end.w-r .mm-stamp { color: #ff7b6e; } .mm-end.w-b .mm-stamp { color: #8fb6ff; }
+.mm-endsub { margin: 0; opacity: .85; } .mm-mine { margin: 0; font-weight: 800; } .mm-mine.won { color: #7bd88f; }
+.mm-grid.end { width: 100%; max-width: 440px; gap: 3px; } .mm-grid.end .mm-c { animation: none; }
+.mm-grid.end .mm-c.shut { opacity: .8; box-shadow: inset 0 0 0 3px var(--kc, #b9a27a); } .mm-grid.end .mm-c.shut.k-r { --kc: #c8382c; } .mm-grid.end .mm-c.shut.k-b { --kc: #2f63a8; } .mm-grid.end .mm-c.shut.k-k { --kc: #000; background: #4a423b; color: #fff; }
+.mm-grid.end .mm-w { font-size: 9px; } .mm-endback { width: 100%; max-width: 440px; }
+
+/* ---------- big screen ---------- */
+.mm-tv { position: relative; height: 100vh; overflow: hidden; color: #f3e7cc; display: grid; grid-template-columns: 17vw 1fr 17vw; gap: 2vw; padding: 7vh 2.5vw 4vh; box-sizing: border-box; }
+.mm-bg { position: absolute; inset: 0; z-index: 0; } .mm-bg img { width: 100%; height: 100%; object-fit: cover; }
+.mm-bg::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(20, 12, 6, .1), rgba(20, 12, 6, .55) 80%); }
+.mm-tv > *:not(.mm-bg) { position: relative; z-index: 1; }
+.mm-side { align-self: center; display: flex; flex-direction: column; gap: 1.2vh; padding: 2vh 1vw; border-radius: 2.4vh; background: linear-gradient(180deg, var(--tc), rgba(20, 12, 6, .85)); box-shadow: 0 1vh 3vh rgba(0, 0, 0, .5), inset 0 0 0 .3vh rgba(255, 255, 255, .2); transition: transform .4s, box-shadow .4s; }
+.mm-side.on { transform: scale(1.04); box-shadow: 0 0 0 .5vh #ffd34d, 0 0 5vh rgba(255, 211, 77, .6), 0 1vh 3vh rgba(0, 0, 0, .5); }
+.mm-side h3 { margin: 0; text-align: center; font-size: 3.4vh; color: #fff; }
+.mm-left { display: flex; flex-direction: column; align-items: center; } .mm-left b { font-size: 9vh; line-height: 1; color: #fff; text-shadow: 0 .5vh 0 rgba(0, 0, 0, .4); } .mm-left small { font-size: 1.8vh; opacity: .85; }
+.mm-pips { display: flex; flex-wrap: wrap; justify-content: center; gap: .6vh; } .mm-pips i { width: 1.6vh; height: 1.6vh; border-radius: 50%; background: rgba(255, 255, 255, .85); } .mm-pips i.got { background: rgba(0, 0, 0, .45); }
+.mm-side ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .6vh; }
+.mm-side li { display: flex; align-items: center; gap: .6vw; font-size: 2vh; } .mm-side li .av { width: 3.6vh; height: 3.6vh; font-size: 1.6vh; } .mm-side li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mm-side li em { font-style: normal; }
+.mm-tmid { display: flex; flex-direction: column; gap: 2vh; justify-content: center; min-width: 0; }
+.mm-grid.tv { gap: 1.2vh 1vw; } .mm-grid.tv .mm-c { border-radius: 1.2vh; box-shadow: 0 .4vh 0 #a88a58, 0 .8vh 1.6vh rgba(0, 0, 0, .5); }
+.mm-grid.tv .mm-c .mm-w { font-size: 2.6vh; } .mm-grid.tv .mm-c.open .mm-w { font-size: 1.7vh; padding: .2vh .4vw; }
+.mm-grid.tv .mm-c.open { box-shadow: 0 0 0 .4vh var(--kc), 0 .8vh 1.6vh rgba(0, 0, 0, .5); }
+.mm-grid.tv .mm-picks .av { width: 3.2vh; height: 3.2vh; font-size: 1.4vh; margin-left: -1vh; }
+.mm-grid.tv .mm-c.picked { box-shadow: 0 0 0 .4vh #ffd34d, 0 0 2vh rgba(255, 211, 77, .7); }
+.mm-tbot { display: flex; flex-direction: column; gap: 1vh; } .mm-tbot .tbar { font-size: 1.8vh; }
+.mm-clue.big { padding: 1.2vh 1.4vw; gap: 1.2vw; border-radius: 2vh; } .mm-clue.big q { font-size: 5vh; } .mm-clue.big .mm-n { min-width: 7vh; height: 7vh; font-size: 4vh; } .mm-clue.big small, .mm-clue.big p { font-size: 2.4vh; }
+.mm-clue.big .av { width: 6vh; height: 6vh; font-size: 2.6vh; }
+.mm-tset { grid-column: 1 / -1; align-self: center; justify-self: center; width: 70vw; display: flex; flex-direction: column; gap: 2vh; padding: 3vh 3vw; border-radius: 3vh; background: rgba(31, 20, 13, .82); box-shadow: 0 2vh 5vh rgba(0, 0, 0, .5); }
+.mm-tset h2 { margin: 0; text-align: center; font-size: 5vh; color: var(--mm-brass, #e0b25a); }
+.mm-teams.tv { gap: 2vw; } .mm-teams.tv .mm-team { padding: 2vh 1.4vw; } .mm-teams.tv h3 { font-size: 3.4vh; } .mm-teams.tv li { font-size: 2.4vh; padding: .6vh .8vw; } .mm-teams.tv li em { font-size: 1.8vh; }
+.mm-tset .mm-hint { font-size: 2.2vh; } .mm-tset .tbar { font-size: 1.8vh; }
+.mm-tv.over { display: block; padding: 0; }
+.mm-tv.over .mm-end { position: absolute; inset: 6vh 5vw; z-index: 1; flex-direction: row; justify-content: center; align-items: center; gap: 3vw; background: rgba(31, 20, 13, .82); border-radius: 3vh; padding: 3vh 3vw; font-size: 2.2vh; }
+.mm-tv.over .mm-endart img { width: 36vh; max-width: none; } .mm-tv.over .mm-endr { width: 52vw; } .mm-tv.over .mm-stamp { font-size: 6vh; }
+.mm-tv.over .mm-grid.end { max-width: none; gap: .8vh .6vw; } .mm-tv.over .mm-grid.end .mm-w { font-size: 1.8vh; }
+/* round-2 fixes: avatars keep round; the TV grid sized by height so the clue banner fits; phone fits without scrolling */
+.mm-side li .av, .mm-team li .av, .mm-clue .av { flex: none; aspect-ratio: 1; }
+.mm-grid.tv { width: min(100%, 104vh); margin: 0 auto; }
+.mm-tbot { width: min(100%, 104vh); margin: 0 auto; }
+.pk-ph.mm { min-height: calc(100dvh - 212px); }
+.pk-ph.mm.st-teams { min-height: calc(100dvh - 290px); }
+.pk-ph.mm .pk-btns > .pk-wait-row:only-child { grid-column: 1 / -1; }
+.mm-endart img { max-width: 120px; }

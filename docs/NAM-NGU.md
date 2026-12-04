@@ -91,3 +91,9 @@ Things that don't matter during play, like cross-game scores, go to the end of t
 - **Every game has sound effects** for every move: cards on the felt, chips, knocks, draws, the big moments. Poker and Unô shipped with near-silent tings once; check each game with the sound on.
 - A picked card rises but **keeps its layer** in the fan: pulled to the front it covers the neighbours you still want to tap (picking 5 different cards). Clearing a selection lives on the selection line, never as an extra button in the row.
 - Court cards (J, Q, K) show their suit as clearly as the number cards: a portrait must never cover the suit.
+- **Cross-fades must never show what is underneath.** Stacked layers fade so their opacities always add up to a whole picture, nothing stale sits under them (no old background on the frame), and long-lived pictures are kept across re-renders instead of rebuilt. Check the in-between frames, not only the start and end.
+- **Catch-up is never a jump.** When the game skips ahead, ambient things (the sun, the sky) speed up 2–3×, not teleport; rush only when the next moment needs it (nightfall).
+- **Same moment, every time.** When something repeats (each night, each round, each player), compare the whole run side by side: record it and lay the matching moments next to each other, start to end, not just the moment that was reported. A difference fixed in one spot usually has a sibling.
+- **A guard against replays must never swallow the first real event.** "Skip it if this is the first time I see it" also skips the genuine first time (night 1). Arm on seeing the lead-up instead, and stay quiet only when the lead-up was missed (a reload).
+- **Test the extremes.** Every game at its smallest and largest table (Ma Sói 19, Tranh Kể 8) on phone and big screen; the lobby must actually seat what the game picker promises.
+

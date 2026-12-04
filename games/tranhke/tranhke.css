@@ -539,3 +539,25 @@
 @keyframes tkFilmIn { from { opacity: 0; } }
 .tk-tv.cut.tkzoom .tk-cam { animation-duration: 1.7s; }
 .tk-tv.cut.tkzoom .tk-cutname { animation-delay: calc(var(--ago) + 6800ms); }
+
+/* ---------- round 12 ---------- */
+/* names in rows (1 then 2), and a ready name fills green like a finished loading bar, then a small pop */
+.tk-tag.grp .tk-gr { display: flex; gap: .3vw; justify-content: center; }
+.tk-tag.grp .tk-plate.ready { background: linear-gradient(90deg, #2c9e55, #45c070) left / 100% 100% no-repeat, rgba(10, 16, 28, .74); box-shadow: none;
+  animation: tkFill .75s cubic-bezier(.4, 0, .2, 1) both, tkDing .4s .75s cubic-bezier(.2, 1.8, .5, 1) both; animation-delay: var(--ra, 0ms), calc(var(--ra, 0ms) + 750ms); }
+@keyframes tkFill { from { background-size: 0% 100%, auto; } to { background-size: 100% 100%, auto; } }
+@keyframes tkDing { 0% { scale: 1; filter: brightness(1); } 40% { scale: 1.12; filter: brightness(1.35); } 100% { scale: 1; filter: brightness(1); } }
+.tk-tag.grp .tk-plate.ready .tk-gain { color: #eafff0; }
+/* the phone's carp sit half in the water too: below the line they fade, with a ripple ring */
+.tk-mf img { -webkit-mask-image: linear-gradient(180deg, #000 0 62%, rgba(0, 0, 0, .38) 70%, rgba(0, 0, 0, .25) 100%); mask-image: linear-gradient(180deg, #000 0 62%, rgba(0, 0, 0, .38) 70%, rgba(0, 0, 0, .25) 100%); }
+.tk-mf::after { content: ''; position: absolute; left: 6%; right: 6%; top: 64%; height: 4px; border: 1px solid rgba(235, 250, 255, .55); border-radius: 50%; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .tk-tag.grp .tk-plate.ready { animation: none; } }
+/* the phone's table fits above the waiting row and the bar: the grid's width follows the height left (5-6 cards = 2 rows
+   of 3; 7-8 cards = 2 rows of 4), so nothing hides behind the fixed buttons */
+.pk-ph.tk .tk-grid.n5:not(:has(.res)), .pk-ph.tk .tk-grid.n6:not(:has(.res)) { width: 100%; max-width: calc(100dvh - 427px); margin-inline: auto; box-sizing: border-box; }
+.pk-ph.tk .tk-grid.n7, .pk-ph.tk .tk-grid.n8 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.pk-ph.tk .tk-waiters { padding: 4px 12px; }
+.pk-ph.tk .tk-waiters small { flex-basis: auto; margin-left: 4px; }
+/* round 13: a tag nudged clear of its neighbour (set by layoutTags); 7-8 cards on the big screen's result: smaller cards so the
+   two rows and their names stay above the river's tags */
+.tk-tag.grp > .tk-gl { translate: calc(-50% + var(--nx, 0px)) var(--ny, 0px); transition: translate .3s ease; }

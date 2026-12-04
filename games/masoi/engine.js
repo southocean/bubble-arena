@@ -272,7 +272,7 @@
       else if (!white && pack.length && pack.length >= rest) win = 'wolves';
       if (!win) return false;
       const team = n => { const r = roleOf(s, n); if (mixed && t.lovers.indexOf(n) >= 0) return 'lovers'; if (r === 'white' || r === 'piper' || r === 'tanner') return r; return isWolf(s, n) ? 'wolves' : 'village'; };
-      const won = n => team(n) === win || (win === 'lovers' && roleOf(s, n) === 'cupid');
+      const won = n => team(n) === win || (win === 'lovers' && roleOf(s, n) === 'cupid') || roleOf(s, n) === win; // a solo role that is also a lover still wins alone
       t.winner = win; t.stage = 'end';
       s.players.forEach(p => { p.place = won(p.name) ? 1 : 2; if (won(p.name) && isWolf(s, p.name)) stat(s, p.name, 'wolfWins'); stat(s, p.name, 'role-' + roleOf(s, p.name)); if (p.alive) stat(s, p.name, 'survived'); });
       s.phase = 'over';
