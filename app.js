@@ -20,7 +20,7 @@
   const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } };
   // People who were renamed in the club (old name → new): Dau is Emma now; Mít and Út got their accents.
-  const RENAMED = { dau: 'Emma', mit: 'Mít', ut: 'Út', toan: 'Toàn', son: 'Sơn', xuan: 'Xuân', spring: 'Xuân' };
+  const RENAMED = { dau: 'Emma', mit: 'Mít', ut: 'Út', toan: 'Toàn', son: 'Sơn', xuan: 'Xuân', spring: 'Xuân', mi: 'Suân' };
   const baseUrl = () => location.origin + location.pathname;
   // Room server. ?server=ws://localhost:8787 points at a local `wrangler dev` for testing.
   const SERVER = (params.get('server') || window.PHAO_SERVER || 'wss://phao-party.hainam2511.workers.dev').replace(/\/$/, '');
@@ -65,7 +65,7 @@
   }
   const fold = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
   // Known people of the club: their photo stands in for the letter avatar (art/people, from the KambuChia site).
-  const PEOPLE = ['Huy', 'Nam', 'Mít', 'Emma', 'Út', 'Thu', 'Tony', 'Dauto', 'Joakim', 'Toàn', 'Sơn', 'Xuân'];
+  const PEOPLE = ['Huy', 'Nam', 'Mít', 'Emma', 'Út', 'Thu', 'Tony', 'Dauto', 'Joakim', 'Toàn', 'Sơn', 'Xuân', 'Suân', 'Zayn', 'Hưng'];
   const photoOf = n => { const k = fold(RENAMED[fold(n)] || n); return PEOPLE.some(x => fold(x) === k) ? 'art/people/' + k + '.webp?v=2' : null; };
   const av = (n, cls) => { const ph = photoOf(n); return ph ? '<span class="av photo ' + (cls || '') + '" style="background:' + colorOf(n) + ' url(' + ph + ') center/cover"></span>'
     : '<span class="av ' + (cls || '') + '" style="background:' + colorOf(n) + '">' + esc(Array.from(String(n || '?'))[0].toUpperCase()) + '</span>'; };
