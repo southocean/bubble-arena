@@ -136,7 +136,7 @@
   function diceHTML(v, tv) {
     const ds = v.dice || v.prev;
     // on the big screen the dice go once a note or a street card takes the centre (they are old news by then)
-    const stale = tv && !rolling(v) && ((v.note && v.beat && v.beat !== 'move' && v.beat !== 'card') || v.stage === 'buy' || v.stage === 'build' || v.stage === 'take');
+    const stale = tv && !rolling(v) && ((v.note && v.beat && v.beat !== 'move' && v.beat !== 'card') || v.beat === 'card' || (v.card && !v.note) || v.stage === 'buy' || v.stage === 'build' || v.stage === 'take');
     if (!ds || v.stage === 'tally' || stale) return '<span class="tp-dice none"></span>';
     const ro = v.dice && rolling(v), pd = !v.dice && ds[0] === ds[1], k = 'd' + v.turnNo + '-' + v.dbl + (v.jailRoll ? 'j' : '') + (v.dice ? '' : 'p') + (tv ? 't' : '');
     return '<span class="tp-dice' + (ro ? ' roll' : '') + (!v.dice && !pd ? ' prev' : '') + ((v.dice && v.dice[0] === v.dice[1] && !ro) || pd ? ' dbl' : '') + '" data-key="' + k + '">' +
@@ -158,6 +158,7 @@
         if (!ok && l !== cur) cls += ' off';
         else if (mine) { const can = (me.cash || 0) >= costAt(d, l); cls += can ? ' can' : ' poor'; if (can) act = ' data-act="tp-lv" data-l="' + l + '"'; }
         if (ok && o.sel === l) cls += ' sel';
+        if (mine && d.k === 'build' && o.sel == null && l === d.min) cls += ' ghost'; // what Xây does with nothing picked
       }
       if (o.hitL === l) cls += ' hit';
       return '<li class="' + cls + '"' + act + '><span class="tp-li">' + lvIcon(l) + '</span><b>' + fmt(set ? r * 2 : r) + '</b></li>';
@@ -171,9 +172,15 @@
   /* ---------- the centre: the moment ---------- */
   function mid(v, tv) {
     const tally = v.stage === 'tally', last = lastRound(v) && !tally;
-    const top = '<div class="tp-mtop"><span class="tp-rnd' + (last ? ' last' : '') + '">' + (tally ? '<b>Hết ván</b>' : last ? '<b>Vòng cuối</b>' : '<small>Vòng</small><b>' + v.round + '</b><em>/' + v.rounds + '</em>') + '</span>' +
-      (tv ? '' : '<button class="pk-guide-btn tp-guide" data-act="tp-guide">Luật</button>') + '</div>';
-    return top + '<div class="tp-plate">' + plate(v, tv) + '</div><div class="tp-mbot">' + diceHTML(v, tv) + (tv ? '' : '<i class="fab-spot tp-fab" aria-hidden="true"></i>') + '</div>';
+    const top = '<div class="tp-mtop"><span class="tp-rnd' + (last ? ' last' : '') + (tally ? ' gone' : '') + '">' + (tally ? '' : last ? '<b>Vòng cuối</b>' : '<small>Vòng</small><b>' + v.round + '</b><em>/' + v.rounds + '</em>') + '</span>' +
+      (tv ? '' : '<i class="fab-spot tp-fab" aria-hidden="true"></i><button class="pk-guide-btn tp-guide" data-act="tp-guide">Luật</button>') + '</div>';
+    return top + '<div class="tp-plate">' + plate(v, tv) + '</div><div class="tp-mbot">' + diceHTML(v, tv) + '</div>';
+  }
+  function amtFor(v, tv, payer, to, amt, cls) {
+    const me = tv ? null : v.me;
+    if (me && to === me) return '<p class="tp-amt pos' + cls + '">+' + fmt(amt) + '</p>';
+    if (me && payer === me) return '<p class="tp-amt neg' + cls + '">' + fmt(-amt) + '</p>';
+    return '<p class="tp-amt mid' + cls + '">' + fmt(amt) + '</p>';
   }
   function plate(v, tv) {
     const T2 = tv ? 't' : '', n = v.note, st = v.stage, bt = v.beat;
@@ -196,20 +203,21 @@
       const by = n2 => '<p class="tp-sub">' + tok(v, n2, 'xs') + '<span>' + who(v, n2) + '</span></p>';
       if (n.k === 'rent') {
         const big = n.amt >= 400;
+        // the one who gets it sees +N in green, the one who pays −N in red, everyone else (and the TV) the plain sum
         return wrap('rent' + (big ? ' big' : ''), streetCard(v, n.pos, { hitL: n.lvl, cls: 'sm' }) +
           '<div class="tp-pay">' + img(big ? 'banker-shocked' : 'banker-count', 'tp-bank') + '<p class="tp-flow">' + tok(v, n.who, 'sm') + '<i>➜</i>' + tok(v, n.to, 'sm') + '</p>' +
-          '<p class="tp-amt neg">' + fmt(-n.amt) + '</p>' + (n.set ? '<p class="tp-tag">đủ bộ ×2</p>' : '') + (n.sold ? '<p class="tp-tag grey">bán bớt</p>' : '') + '</div>');
+          amtFor(v, tv, n.who, n.to, n.amt, '') + (n.set ? '<p class="tp-tag">đủ bộ ×2</p>' : '') + (n.sold ? '<p class="tp-tag grey">bán bớt</p>' : '') + '</div>');
       }
       if (n.k === 'buy' || n.k === 'build' || n.k === 'take') {
         const lab = n.k === 'buy' ? 'Đã mua' : n.k === 'take' ? 'Mua lại!' : n.lvl >= 4 ? 'Khách sạn!' : n.free ? 'Xây giúp!' : 'Đã xây';
         const from = n.k === 'take' ? '<p class="tp-flow">' + tok(v, n.who, 'sm') + '<i>➜</i>' + tok(v, n.from, 'sm') + '</p>' : by(n.who); // the money goes like a rent: taker ➜ old owner
         return wrap(n.k + (n.set ? ' set' : ''), streetCard(v, n.pos, { hitL: (v.streets[n.pos] || {}).l, cls: 'sm' }) +
           '<div class="tp-pay">' + (n.k === 'take' ? '<b class="tp-tstamp">MUA LẠI!</b>' : img('fx-buy', 'tp-stamp')) + (n.k === 'take' ? '' : '<p class="tp-big">' + lab + '</p>') + from +
-          (n.cost ? '<p class="tp-amt neg sm">' + fmt(-n.cost) + '</p>' : '') + (n.set ? '<p class="tp-tag">Đủ bộ!</p>' : '') + '</div>');
+          (n.cost ? amtFor(v, tv, n.who, n.k === 'take' ? n.from : null, n.cost, ' sm') : '') + (n.set ? '<p class="tp-tag">Đủ bộ!</p>' : '') + '</div>');
       }
       if (n.k === 'tax') return wrap('tax', img('money', 'tp-nart') + '<div class="tp-ntx"><p class="tp-big">Thuế</p><p class="tp-amt neg">' + fmt(-n.amt) + '</p><p class="tp-sub">vào hũ cà phê</p></div>');
       if (n.k === 'pot') return wrap('pot' + (n.amt ? ' t' + potTier(n.amt) : ' empty'), img('corner-parking', 'tp-nart') + '<div class="tp-ntx">' + (n.amt ? '<p class="tp-big">Ôm hũ!</p><p class="tp-amt pos">+' + fmt(n.amt) + '</p>' : '<p class="tp-big">Cà phê</p><p class="tp-sub">hũ đang trống</p>') + by(n.who) + '</div>');
-      if (n.k === 'jail') return wrap('jail', img('corner-gotojail', 'tp-nart') + '<div class="tp-ntx"><p class="tp-big">Vào đồn!</p>' + by(n.who) + '<p class="tp-sub">' + (n.why === 'dbl' ? 'đổ đôi 3 lần' : n.why === 'card' ? 'CSGT thổi còi' : 'ô Vào đồn') + '</p></div>');
+      if (n.k === 'jail') return wrap('jail', img('corner-gotojail', 'tp-nart') + '<div class="tp-ntx"><p class="tp-big">Vào đồn!</p>' + by(n.who) + (n.why === 'dbl' || n.why === 'card' ? '<p class="tp-sub">' + (n.why === 'dbl' ? 'đổ đôi 3 lần' : 'CSGT thổi còi') + '</p>' : '') + '</div>');
       if (n.k === 'stay') return wrap('stay', img('corner-jail', 'tp-nart') + '<div class="tp-ntx"><p class="tp-big">Chưa ra</p>' + by(n.who) + '<p class="tp-sub">lần ' + (n.tries + 1) + '/3</p></div>');
       if (n.k === 'free') return wrap('free', img('corner-jail', 'tp-nart') + '<div class="tp-ntx"><p class="tp-big">Ra đồn!</p>' + by(n.who) + '<p class="tp-sub">' + (n.how === 'dbl' ? 'ra đôi' : 'nộp ' + fmt(n.amt)) + '</p></div>');
       if (n.k === 'nocash') return wrap('nocash', streetCard(v, n.pos, { cls: 'sm' }) + '<div class="tp-pay">' + img('banker-shocked', 'tp-bank') + '<p class="tp-big">Thiếu tiền</p>' + by(n.who) + '</div>');
@@ -226,7 +234,7 @@
     // the worth race: every token rides a bar that rises to its net worth (seat order: the bars, not the order, tell it)
     const ps = v.players.filter(p => !p.out), max = Math.max(1, ...ps.map(p => p.worth || 0));
     const race = '<div class="tp-race n' + ps.length + '">' + ps.map(p => '<div class="tp-rc" style="--o:' + p.color + ';--h:' + Math.max(6, (p.worth || 0) / max * 100).toFixed(1) + '%">' +
-      '<b data-w="' + (p.worth || 0) + '">0</b>' + tok(v, p.name, 'sm') + '<i class="tp-rfill"></i><small>' + esc(p.name === v.me && !tv ? 'Bạn' : p.name) + '</small></div>').join('') + '</div>';
+      '<b data-w="' + (p.worth || 0) + '">0</b>' + tok(v, p.name, 'sm') + '<span class="tp-rtrack"><i class="tp-rfill"></i></span><small>' + esc(p.name === v.me && !tv ? 'Bạn' : p.name) + '</small></div>').join('') + '</div>';
     return '<div class="tp-mo tp-note tally" data-key="' + key + '" style="--el:-' + Math.round(el) + 'ms"><p class="tp-big">' + (ta.why === 'last' ? 'Chỉ còn một người!' : 'Hết ' + v.rounds + ' vòng!') + '</p>' + race + '</div>';
   }
   // whose turn: their token big; on your turn the dice cup to tap. On a phone the wait slot already says whose turn it is
@@ -440,11 +448,6 @@
     for (let i = lis.length - 1; i >= 1 && over(); i--) { lis[i].classList.add('cut'); cut++; label(); }
     if (over() && ch) ch.classList.add('cut');
     for (let i = 0; i < lis.length && over(); i++) if (!lis[i].classList.contains('cut')) { lis[i].classList.add('cut'); cut++; label(); }
-    // one highlight behind a toggle is silly: try the chart out instead
-    if (cut === 1 && ch && !ch.classList.contains('cut')) {
-      const li = lis.find(x => x.classList.contains('cut')); li.classList.remove('cut'); ch.classList.add('cut'); if (tog) tog.classList.add('off');
-      if (over()) { ch.classList.remove('cut'); li.classList.add('cut'); label(); }
-    }
   }
 
   /* ---------- rules + lobby ---------- */
