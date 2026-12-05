@@ -692,7 +692,8 @@
   // …or taps Một ván nữa: the avatars of everyone who wants one more pile up on it; when all do, the next game starts by itself.
   function backBtn(v, rcv, big, label) {
     const vi = !!label && /Về|phòng/.test(label); // the Vietnamese games pass their own label
-    if (v.startIn != null) return '<button class="btn ' + (big ? 'big ' : '') + 'timed ghost starting" disabled>' + icon('play') + ' ' + (vi ? 'Ván mới bắt đầu' : 'New game starting') + ' ' + ring(rcv + v.startIn, 3000) + '</button>';
+    // status, not a control: the wait slot with its seconds badge (never a button frame)
+    if (v.startIn != null) return '<div class="pk-wait-row starting"><span>' + icon('play') + ' ' + (vi ? 'Ván mới bắt đầu' : 'New game starting') + '</span><span class="aw-clock">' + icon('timer') + ' ' + secs(rcv + v.startIn) + '</span></div>';
     const more = v.more || [], mine = more.indexOf(v.me) >= 0;
     const pile = more.length ? '<span class="more-pile">' + more.slice(0, 6).map(p => av(p, 'sm')).join('') + (more.length > 6 ? '<em>+' + (more.length - 6) + '</em>' : '') + '</span>' : '';
     return '<div class="again-row">' +
@@ -1002,10 +1003,10 @@
       if (v.phase === 'lobby') h += tvLobby(v, joinUrl);
       else h += mod ? mod.tvHTML(v) : tvGame(v);
 
+      if (v.phase === 'over' && v.startIn == null) h += '<div class="tv-end-bar"><button class="btn timed" data-admin="again">' + icon('again') + ' Back to waiting room' + (v.lobbyIn != null ? ring(v.receivedAt + v.lobbyIn, 30000) : '') + '</button></div>';
       h += '<div class="tv-controls">' +
         (v.phase === 'lobby' ? '<button class="btn" data-admin="start"' + (v.claims.length < 2 ? ' disabled' : '') + '>' + icon('play') + ' Start game</button>' +
           '' : '') +
-        (v.phase === 'over' && v.startIn == null ? '<button class="btn timed" data-admin="again">' + icon('again') + ' Back to waiting room' + (v.lobbyIn != null ? ring(v.receivedAt + v.lobbyIn, 30000) : '') + '</button>' : '') +
         (v.phase === 'play' ? '<button class="btn ghost" data-admin="abort">End game</button>' : '') +
         (poker ? '' : '<button class="btn ghost" data-admin="tutorial">' + icon('tutorial') + ' Tutorial</button>' +
         '<button class="btn ghost" data-admin="guide">' + icon('guide') + ' ' + (guideOpen ? 'Hide cards' : 'Card guide') + '</button>') +
@@ -2080,12 +2081,12 @@
       let b = shareHTML();
       if (v.phase === 'play') {
         b += '<h4>Game controls</h4>' +
-          '<div class="opt-list">' + alive.map(p => '<button class="btn ghost" data-act="kick" data-name="' + p.name + '">' + icon('leave') + ' Remove ' + esc(p.name) + '</button>').join('') +
-          '<button class="btn ghost" data-act="abort">⏹ End game for everyone</button></div>';
+          '<div class="rm-kick"><span>Remove</span>' + alive.map(p => '<button class="chip-btn" data-act="kick" data-name="' + esc(p.name) + '">' + av(p.name, 'sm') + esc(p.name) + '</button>').join('') + '</div>' +
+          '<button class="btn ghost" data-act="abort">⏹ End game for everyone</button>';
       }
       if (v.demo) b += cheatsHTML();
       b += '<button class="btn ghost" data-act="home">' + icon('leave') + ' Leave room</button>';
-      return wrapModal('Room ' + code, b, true, null, 'Close').replace('<div class="modal-bg">', '<div class="modal-bg" data-act="bgclose">'); // a menu: nothing to cancel; a tap outside closes it
+      return wrapModal('Room ' + code, b, true, null, 'Close').replace('<div class="modal-bg">', '<div class="modal-bg" data-act="bgclose">').replace('<div class="modal">', '<div class="modal room-modal">'); // a menu: nothing to cancel; a tap outside closes it
     }
     // DEMO room only (demo.js): hand yourself cards, rig the deck, jump the turn, sit in another seat
     function cheatsHTML() {

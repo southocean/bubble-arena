@@ -326,6 +326,7 @@ Colour has meaning, and the meaning stays fixed. Gold means you or a win; red me
 
 ## D5. Motion and feedback
 - **Auto-pressed buttons wear their clock**: `class="btn timed"` + `Arena.ring(end, total)` (ring round the edge, seconds in the corner). Used by DRAW, Next hand, Sẵn sàng / Ready, Back to waiting room. Action-row buttons share one size (64 px, 1.2em).
+  A countdown nobody can press is status, not a button: "New game starting" / "Ván mới bắt đầu" is the wait slot with a seconds badge (`Arena.backBtn`). On the TV end screen, Back to waiting room is its own slim gold bar fixed at the bottom centre (about 9vh tall with its margin): every game's TV end screen keeps its plates above it. The other TV controls sit faded in the bottom-right corner.
 - **Same button, same slot.** A button that appears in more than one state keeps its slot in all of them; the state-specific buttons fill the rest of the row (Unô!: left slot always, `un-row` = fixed slot + `un-right` grid).
 - **Never lock the player.** Between hands there is always a button (Next hand → Waiting for …), auto-tapped by the clock; the hand starts once everyone is ready. A tap-to-reveal ritual auto-reveals after 1 to 2 s.
 - **Impactful actions get impactful visuals, scaled to the impact.** `CardTable.shake(1–3, onMe)` shakes the table (a red edge flash when it hits you), `CardTable.slam(sel, level)` punches a card down with a shock ring. See NAM-NGU §0b for each game's list.

@@ -1653,3 +1653,53 @@ body.pk-on .pk-act .tbar:has(.urgent) { border-color: #ff6b6b; animation: none; 
 body.pk-on .pk-act .tbar:has(.urgent) .bar i { background: conic-gradient(#ff6b6b var(--p), transparent 0); }
 body.pk-on .pk-act .tbar .secs { min-width: 0; font-size: 1em; font-weight: 800; line-height: 1; }
 body.pk-on .pk-act:has(.btn.timed .tring) .tbar { display: none; }
+
+/* ===== Shared shell, ported from Bragsly (Dec 2026) ===== */
+/* New game starting: the wait slot with a seconds badge, not a button frame */
+.pk-wait-row.starting { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; max-width: 520px; box-sizing: border-box; }
+.pk-wait-row.starting .aw-clock { display: inline-flex; align-items: center; gap: 4px; background: rgba(255, 248, 231, .08); border: 1px solid var(--line); border-radius: 99px; padding: 4px 10px; color: var(--ink); font-weight: 800; }
+.pk-wait-row.starting .aw-clock .ico, .pk-wait-row.starting .aw-clock svg, .pk-wait-row.starting .aw-clock img { width: 18px; height: 18px; }
+/* TV end: Back to waiting room is a slim gold bar of its own at the bottom centre; the other controls go faded to the corner */
+.tv-end-bar { position: fixed; left: 0; right: 0; bottom: 1.2vh; z-index: 25; display: flex; justify-content: center; pointer-events: none; }
+.tv-end-bar .btn { pointer-events: auto; font-size: clamp(22px, 1.7vw, 34px); padding: .4em 1.8em; box-shadow: 0 6px 0 rgba(0, 0, 0, .35), 0 0 30px rgba(242, 193, 78, .45); }
+.tv-wrap.phase-over .tv-controls { position: fixed; right: 1vw; bottom: 1vh; z-index: 20; opacity: .55; transform-origin: right bottom; transform: scale(.8); }
+.tv-wrap.phase-over .tv-controls:hover { opacity: 1; }
+/* the room menu: Remove as a row of name chips */
+.rm-kick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 8px; }
+.rm-kick > span { color: var(--muted); font-weight: 700; margin-right: 2px; }
+.chip-btn { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 4px; border-radius: 99px; border: 1.5px solid var(--line); font-weight: 700; }
+.chip-btn:hover, .chip-btn:focus-visible { border-color: #ff8a8a; color: #ffb3b3; }
+.chip-btn .av.sm { width: 26px; height: 26px; margin: 0; font-size: .8em; }
+.room-modal .rm-kick + .btn { width: 100%; }
+/* the room menu fits a short phone (650): a smaller QR, the share buttons in one row, tighter buttons */
+@media (max-height: 700px) {
+  .room-modal .share-box { padding: 8px; margin: 6px 0 4px; gap: 10px; }
+  .room-modal .pqr img, .room-modal .pqr canvas { width: 84px; height: 84px; }
+  .room-modal .share-code { font-size: 1.5em; }
+  .room-modal .share-url { margin: 2px 0 4px; font-size: .8em; line-height: 1.25; }
+  .room-modal .share-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+  .room-modal .share-btns .btn { margin: 0; }
+  .room-modal .share-txt > .btn, .room-modal .share-txt > button:not(.btn) { margin-top: 6px; font-size: .85em; padding: 4px 10px; }
+  .room-modal h4 { margin: 8px 0 0; }
+  .room-modal .rm-kick { margin: 4px 0 6px; }
+  .room-modal .btn.ghost, .room-modal .btn { min-height: 0; padding-top: .45em; padding-bottom: .45em; }
+}
+/* the end screen: the pinned bar's height plus 8px is reserved once (not twice), so the highlight stays 8px clear of it
+   and a 650 phone does not scroll */
+body:has(.over-bar) .phone { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+body:has(.over-bar) .ph-over { padding-bottom: 0; }
+@media (max-height: 700px) {
+  .ph-over { margin-top: 10px; }
+  .ph-over .hl-thumb { --s: .36; }
+}
+/* the TV end screen keeps its plates above the fixed bar: the column reserves the bar's height plus 8px */
+.tv-wrap.phase-over:has(.tv-end-bar) { padding-bottom: calc(1.2vh + clamp(22px, 1.7vw, 34px) * 2.2 + 8px); }
+/* games whose big screen fills the whole viewport (fixed/absolute stage, or a 100vh grid) reserve the bar themselves on
+   the end screen; the stage art still runs to the bottom edge behind the bar */
+:root { --endbar: calc(1.2vh + clamp(22px, 1.7vw, 34px) * 2.2 + 8px); }
+.tv-wrap.phase-over :is(.dl-tv, .oq-tv, .tk-tv, .nm-tv, .tp-tv, .dt-tv) { padding-bottom: var(--endbar); box-sizing: border-box; }
+.tv-wrap.phase-over :is(.xv-tv, .ng-tv) { height: auto; flex: 1 1 0; min-height: 0; }
+/* the end panels that sit absolutely inside a full-screen stage take the bar's height off their bottom inset */
+.tv-wrap.phase-over .dl-end.tv { top: 6vh; bottom: var(--endbar); padding-top: 2.4vh; padding-bottom: 2.4vh; }
+.tv-wrap.phase-over .dl-end.tv .dl-endr { gap: 1.4vh; } .tv-wrap.phase-over .dl-end.tv .dl-hl li { min-height: 11vh; padding: 1.2vh 2vh; }
+.tv-wrap.phase-over .tk-tv.over .tk-end { bottom: var(--endbar); scrollbar-width: none; }
