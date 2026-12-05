@@ -72,6 +72,7 @@ export default [
   ['nt68-tv-hunt', GT, 'Big screen: the last chance', '', 'nthuntaim', T, TV, []],
   ['nt69-tv-strike-drum', GT, 'Big screen: the strike, the drum', '', 'ntstrikedrum', T, TV, ['WAIT:200']],
   ['nt70-tv-strike-hit', GT, 'Big screen: Rùa Vàng found', '', 'ntstrikehit', T, TV, ['WAIT:300']],
+  ['nt70b-tv-strike-miss', GT, 'Big screen: the strike missed', '', 'ntstrikemiss', T, TV, ['WAIT:300']],
   ['nt71-tv-end-miss', GT, 'Big screen: Âu Lạc win', '', 'ntendmiss', T, TV, ['WAIT:6500']],
   ['nt72-tv-end-hit', GT, 'Big screen: Triệu win', '', 'ntendhit', T, TV, ['WAIT:6500']],
   ['nt73-tv-max', GT, 'Big screen: 10 players', '', 'ntmaxreveal', T, TV, ['WAIT:900']],

@@ -1099,3 +1099,81 @@ p.nt-tlmore { cursor: default; }
 .nt-strike .nt-stamp.sres { width: max-content; white-space: nowrap; top: 66%; font-size: .95em !important; } .nt-strike .nt-stamp.sres small { white-space: nowrap; }
 .nt-strike .nt-stamp.sres { top: 68%; }
 .nt-nidx { font-size: .62em; width: 1.35em; height: 1.35em; left: -.2em; top: -.2em; }
+
+/* ===== QA pass 2 ===== */
+/* A1: the strike never clips: the dim lives in its own layer that reaches 16 px past the table and fades out there */
+.nt-table.strike { overflow: visible !important; }
+.nt-sfx { position: absolute; inset: -16px; z-index: 3; overflow: hidden; pointer-events: none; border-radius: 26px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 16px), transparent), linear-gradient(180deg, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 16px), transparent), linear-gradient(180deg, transparent, #000 16px, #000 calc(100% - 16px), transparent); mask-composite: intersect; }
+.nt-table:not(.tv) > .nt-sfx > .nt-light { font-size: var(--S); left: calc(16px + var(--S) * 2.6 + var(--u) * (100% - 32px - var(--S) * 5.2)); top: calc(16px + var(--t) * (100% - 32px - var(--S) * var(--shk)) + var(--S) * 1.8); }
+.nt-table.tv > .nt-sfx { inset: 0; z-index: 4; border-radius: 0; -webkit-mask-image: none; mask-image: none; }
+.nt-table.tv > .nt-sfx > .nt-light { width: 10.5cqw; height: 10.5cqw; }
+.nt-table.tv .nt-seat.shot { z-index: 6; }
+.nt-table:not(.tv) > .nt-sfx { bottom: 0; }
+.nt-seat.shot { z-index: 4; }
+/* the turning spotlight is a ring behind the face: the chosen face is the brightest thing on the table */
+.nt-seat.shot .nt-face .av { position: relative; z-index: 2; }
+.nt-fxs { inset: -.85em !important; z-index: 1 !important; -webkit-mask-image: radial-gradient(circle, transparent 0 49%, #000 55%); mask-image: radial-gradient(circle, transparent 0 49%, #000 55%); }
+/* the wash at the stamp: a miss lifts the dark and the table glows jade and gold; a hit turns it blood-dark with embers rising */
+.nt-wash { position: absolute; inset: 0; opacity: 0; animation: ntWash 1s calc(var(--el) + var(--ht)) ease-out both; }
+@keyframes ntWash { from { opacity: 0; } to { opacity: 1; } }
+.nt-sfx.miss .nt-wash { background: radial-gradient(ellipse at 50% 45%, rgba(255, 220, 110, .5), rgba(80, 200, 150, .34) 55%, rgba(47, 158, 122, .2)); mix-blend-mode: screen; }
+.nt-sfx.miss .nt-light { animation: ntLight .7s var(--el, 0ms) cubic-bezier(.25, .9, .35, 1) both, ntLift .9s calc(var(--el) + var(--ht)) ease-out both; }
+@keyframes ntLift { to { box-shadow: 0 0 0 200vmax rgba(8, 4, 2, .12), inset 0 0 1.4em 0 rgba(8, 4, 2, 0); } }
+.nt-sfx.hit .nt-wash { background: radial-gradient(ellipse at 50% 42%, rgba(150, 16, 8, .3), rgba(70, 0, 0, .72) 72%); }
+.nt-sfx.hit .nt-wash::before, .nt-sfx.hit .nt-wash::after { content: ''; position: absolute; inset: 0 0 -160px; background-size: 120px 160px;
+  background-image: radial-gradient(2.5px 2.5px at 12% 18%, #ff8a3a, transparent), radial-gradient(2px 2px at 58% 42%, #ffb35a, transparent), radial-gradient(3px 3px at 84% 76%, #ff5a2a, transparent), radial-gradient(2px 2px at 32% 88%, #ffd07a, transparent);
+  animation: ntEmber 2.6s linear infinite; opacity: .9; }
+.nt-sfx.hit .nt-wash::after { background-size: 170px 160px; animation-duration: 3.8s; opacity: .6; filter: blur(.5px); }
+@keyframes ntEmber { to { translate: 0 -160px; } }
+.nt-sfx.hit .nt-light { box-shadow: 0 0 0 200vmax rgba(14, 2, 1, .7), inset 0 0 1.4em 0 rgba(8, 4, 2, .5); }
+@media (prefers-reduced-motion: reduce) { .nt-wash::before, .nt-wash::after { animation: none !important; } }
+/* A4: the strike plate grows: no history under the table, the card bigger, the final stamp far bigger than the vote stamps, under the card */
+.pk-ph.nt.st-strike .nt-hist { display: none; }
+.nt-strike .nt-stamp.sres.big { position: relative; left: auto; top: auto; translate: none; transform: none; margin: .1em 0 0; rotate: -5deg; z-index: 7; font-size: 1.6em !important; padding: .12em .5em .16em; line-height: 1.05; }
+.nt-strike .nt-stamp.sres.big small { font-size: .42em; }
+.nt-table:not(.tv) .nt-sbox { width: min(6.4em, calc((100cqh - var(--S) * var(--shk) * 2 - 12px - 6.6em) * 360 / 595)); margin-bottom: .7em; }
+.nt-table:not(.tv) .nt-drumi { width: 4.8em !important; height: 4.8em !important; }
+.nt-table:not(.tv) .nt-sbox { margin-left: 5em; }
+.nt-table.tv .nt-sbox { width: 6em; margin-bottom: .7em; }
+.nt-table.tv .nt-strike .nt-stamp.sres.big { font-size: 2em !important; }
+.nt-table.tv .nt-sface > .av { width: 3.9em !important; height: 3.9em !important; }
+.nt-table.tv > .nt-sfx > .nt-light { margin-top: calc(-1 * var(--cr, 0px) - 1.8cqw); }
+.nt-table.tv .nt-mid.st-strike { top: 44%; width: 32%; }
+.nt-hist { clip-path: inset(0 0 8px 0); }
+/* A3/A4: the hunt plate is small: a title and the aim trail (or the hunter's hint) */
+.nt-table:not(.tv) > .nt-mid.st-hunt { width: auto !important; min-width: 9.5em; max-width: calc(100cqw - var(--S) * 10.4 - 18px); padding: .45em .8em .5em; gap: .3em; }
+.nt-claw.hi { display: inline-block; width: 1.5em; height: 1.5em; vertical-align: -.45em; margin-right: .3em; }
+.nt-hint { margin: 0; font-size: .9em !important; font-weight: 800; color: #6a4420; }
+.nt-trail { display: flex; align-items: flex-start; justify-content: center; gap: .2em; }
+.nt-tfc { display: flex; flex-direction: column; align-items: center; gap: .1em; min-width: 0; max-width: 3.6em; }
+.nt-tfc .av { width: 2.1em !important; height: 2.1em !important; font-size: .9em; margin: 0; box-shadow: 0 0 0 .12em #2b1d12; opacity: .62; }
+.nt-tfc b { font-size: .72em; font-weight: 800; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #6a4420; }
+.nt-tfc.cur .av { opacity: 1; box-shadow: 0 0 0 .12em #2b1d12, 0 0 0 .26em #19d3ff, 0 0 .7em rgba(25, 211, 255, .8); }
+.nt-tfc.cur b { color: #0a6f8a; font-weight: 900; }
+.nt-tfc.off .av { opacity: .4; }
+.nt-tarw, .nt-tdot { font-style: normal; font-weight: 900; color: #8a5a2a; opacity: .7; line-height: 2.1; font-size: .85em; }
+.nt-table.tv .nt-tfc { max-width: 5em; } .nt-table.tv .nt-tfc .av { width: 3em !important; height: 3em !important; } .nt-table.tv .nt-tfc b { font-size: .8em; }
+.nt-stab .nt-stabl { display: inline; }
+.nt-stab:disabled { opacity: .5; }
+/* B5: the band above the buttons belongs to the table: the panel ends 8 px above the button row (the clock badge floats over its edge) */
+body.pk-on .phone:has(.pk-ph.nt:not(.over)) { padding-bottom: var(--pk-act-h, 86px); }
+body.pk-on .pk-ph.nt:not(.over) { min-height: calc(100dvh - 62px - var(--pk-act-h, 86px)); }
+/* the history holds whole rows: sized to what it shows (up to 4, 3 on a short phone), 8 px under the last */
+.nt-hist.r1 { height: 32px !important; } .nt-hist.r2 { height: 58px !important; } .nt-hist.r3 { height: 84px !important; } .nt-hist.r4 { height: 110px !important; }
+.nt-hist li.none { height: 22px; box-sizing: border-box; background: none; border: 1.5px dashed rgba(224, 178, 90, .28); opacity: 1; }
+/* C11: the picked card lifts inside the plate, never against its top edge */
+.pk-ph.nt.st-mission .nt-table:not(.tv) .nt-mid:has(.nt-choose) { padding-top: 1.2em; }
+.nt-table:not(.tv) .nt-mcard { width: min(5.4em, calc((100cqh - var(--S) * var(--shk) * 2 - 12px - 4.1em) * 360 / 595)); }
+/* D13: the big screen: the plate sits in the painted clearing; pills and log faces readable */
+.nt-table.tv .nt-mid { top: 47%; translate: -50% -50% !important; width: 36%; }
+.nt-tv .nt-log .av { width: 3.4vh !important; height: 3.4vh !important; font-size: 1.5vh !important; }
+.nt-tv .nt-log .nt-nays .av { width: 3.2vh !important; height: 3.2vh !important; }
+/* D14: the role pill rides the face's lower edge on the big screen too */
+.nt-table.tv > .nt-seat .nt-side { position: absolute; left: 50%; top: 3.6em; translate: -50% 0; z-index: 4; font-size: .8em; }
+.nt-table.tv.n9 > .nt-seat .nt-side, .nt-table.tv.n10 > .nt-seat .nt-side { font-size: 1.05em; top: 2.1em; }
+/* D15: the end timeline: Lac Tuong's coin on his face's lower right, clear of the ring number */
+.nt-tll .nt-tok { left: auto !important; top: auto !important; right: -6px; bottom: -5px; }
+.nt-end.tv .nt-tll .nt-tok { right: -1vh; bottom: -.9vh; }
+.pk-ph.nt.st-strike { overflow-y: clip; }

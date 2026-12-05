@@ -72,7 +72,7 @@
       const d = deal(names, extra), now = Date.now();
       s.nt = { stage: 'deal', n, role: d.role, side: d.side, extra, nSpies: SPIES[n], sizes: SIZES[n].slice(), need2: SIZES[n].map((_, i) => need2(n, i)),
         mission: 0, done: [null, null, null, null, null], lead: rnd(n), rejects: 0, team: [], votes: {}, plays: {}, cards: [],
-        props: [], ready: [], deadline: now + DEAL_MS, stageAt: now, flipAt: 0, hunter: null, aim: null, shot: null, hit: null, win: null, why: null };
+        props: [], ready: [], deadline: now + DEAL_MS, stageAt: now, flipAt: 0, hunter: null, aim: null, trail: [], shot: null, hit: null, win: null, why: null };
       log(s, '🐢 Nỏ Thần · ' + n + ' người · ' + SPIES[n] + ' Triệu' + (extra ? ' · có Mỵ Châu & Rùa Giả' : ''));
       ev(s, { type: 'deal' });
       return null;
@@ -149,7 +149,7 @@
     function toHunt(s, now) {
       const g = s.nt, h = hunterOf(s);
       if (!h) { finish(s, 'al', 'three'); return; }
-      g.stage = 'hunt'; g.hunter = h; g.aim = null; g.team = []; g.votes = {}; g.plays = {}; g.cards = []; g.stageAt = now; g.deadline = now + HUNT_MS;
+      g.stage = 'hunt'; g.hunter = h; g.aim = null; g.trail = []; g.team = []; g.votes = {}; g.plays = {}; g.cards = []; g.stageAt = now; g.deadline = now + HUNT_MS;
       log(s, '🏹 Ba vòng thành đứng vững. ' + h + ' tìm Rùa Vàng');
       ev(s, { type: 'hunt', hunter: h });
     }
@@ -213,7 +213,7 @@
         if (g.hunter !== name) return g.hunter + ' chỉ mặt';
         if (msg.type === 'stab') { if (!g.aim) return 'Chọn một người trước'; strike(s, g.aim, now); return null; }
         if (huntTargets(s).indexOf(msg.who) < 0) return 'Chỉ chọn người phe Âu Lạc';
-        g.aim = g.aim === msg.who ? null : msg.who; ev(s, { type: 'aim', who: g.aim }); return null;
+        g.aim = g.aim === msg.who ? null : msg.who; if (g.aim) { g.trail = (g.trail || []).concat([g.aim]).slice(-8); } ev(s, { type: 'aim', who: g.aim }); return null;
       }
       return 'Not a move';
     }
@@ -403,7 +403,7 @@
         last: lastProp ? { leader: lastProp.leader, team: lastProp.team.slice(), ok: lastProp.ok, yes: lastProp.votes ? Object.keys(lastProp.votes).filter(n => lastProp.votes[n]).length : 0, n: lastProp.n, idx: g.props.length } : null,
         props: g.props.map(p => ({ m: p.m, leader: p.leader, team: p.team.slice(), ok: p.ok, n: p.n, votes: p.votes ? Object.assign({}, p.votes) : null })),
         cards: st === 'flip' ? g.cards.slice() : [], flipAgo: st === 'flip' ? now - g.flipAt : null,
-        hunter: hunting || (over && g.hunter) ? g.hunter : null, aim: hunting ? g.aim : null,
+        hunter: hunting || (over && g.hunter) ? g.hunter : null, aim: hunting ? g.aim : null, trail: hunting ? (g.trail || []).slice() : [],
         huntTargets: st === 'hunt' && me && me.name === g.hunter ? huntTargets(s) : [],
         shot: st === 'strike' || over ? g.shot || null : null, hit: st === 'strike' || over ? g.hit : null, shotRole: (st === 'strike' || over) && g.shot ? g.role[g.shot] : null,
         ms: g.deadline ? Math.max(0, g.deadline - now) : null,

@@ -88,8 +88,8 @@ window.MORE_SCENES.push(rig => {
     // the last chance
     nthunt: () => { three(); S.nt.stageAt = Date.now() - 2600; S.nt.deadline = later(71000); done(); },
     nthuntintro: () => { three(); S.nt.stageAt = Date.now() - 900; S.nt.deadline = later(88000); done(); },
-    nthuntaim: () => { three(); A('Erik', { type: 'aim', who: 'Linh' }); S.nt.stageAt = Date.now() - 9000; S.nt.deadline = later(52000); done(); },
-    nthuntme: () => { three(); asNam('tt'); A('Nam', { type: 'aim', who: 'Linh' }); S.nt.stageAt = Date.now() - 9000; S.nt.deadline = later(52000); done(); },
+    nthuntaim: () => { three(); ['Linh', 'Mít', 'Linh'].forEach(w => A('Erik', { type: 'aim', who: w })); S.nt.stageAt = Date.now() - 9000; S.nt.deadline = later(52000); done(); },
+    nthuntme: () => { three(); asNam('tt'); A('Nam', { type: 'aim', who: 'Mít' }); A('Nam', { type: 'aim', who: 'Linh' }); S.nt.stageAt = Date.now() - 9000; S.nt.deadline = later(52000); done(); },
     nthuntmenone: () => { three(); asNam('tt'); S.nt.stageAt = Date.now() - 4000; S.nt.deadline = later(80000); done(); },
     nthunttr: () => { three(); asNam('gd'); A('Erik', { type: 'aim', who: 'Mít' }); S.nt.stageAt = Date.now() - 9000; S.nt.deadline = later(52000); done(); },
     ntstrikespot: () => { strikeAt({}, 'Linh', -1500); },
