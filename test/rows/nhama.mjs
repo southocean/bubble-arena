@@ -1,2 +1,56 @@
 // Nhà Ma shots: [file, group, title, note, scene, 'phone'|'tv', extra, steps]
-export default [];
+const P = 'phone', T = 'tv', ME = '&room=DEMO&cid=c0', TV = '&host&code=DEMO';
+const G = 'Nhà Ma — phone', GT = 'Nhà Ma — big screen';
+const click = sel => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) throw new Error('missing ${sel}'); e.click(); })()`;
+const opts = `document.querySelector('.pk-opts') && document.querySelector('.pk-opts').scrollIntoView({ block: 'center' })`;
+const go = ms => [`window.__nhGo()`, 'WAIT:' + Math.max(60, ms - 200), `window.__nhAt(${ms})`];
+export default [
+  ['nh01-lobby', G, 'Waiting room set to Nhà Ma', 'One option: Giờ đi.', 'nhlobby', P, ME, [opts]],
+  ['nh02-lobby-6', G, 'Waiting room: 6 players', '', 'nhlobby6', P, ME, [opts]],
+  ['nh03-start', G, 'The first turn', 'Everyone in the Sảnh; the three dark doors in reach are lit.', 'nhstart', P, ME, []],
+  ['nh04-explore', G, 'Exploring: your turn', 'Five rooms open; one omen found (top); lit rooms and dark cells in reach.', 'nhexplore', P, ME, []],
+  ['nh05-other', G, 'Exploring: Mít\'s turn', '', 'nhother', P, ME, []],
+  ['nh06-item', G, 'A new room: an item', 'The room lands where you step; its card flips: Lá bùa.', 'nhitem', P, ME, go(1600)],
+  ['nh07-event', G, 'A new room: an event with a test', 'Tiếng khóc: roll Tâm, need 4.', 'nhevent', P, ME, go(2800)],
+  ['nh07b-event-bad', G, 'An event goes wrong (Erik)', '', 'nheventbad', P, ME, go(2800)],
+  ['nh08-omen', G, 'An omen: the mirror', '', 'nhomen', P, ME, go(1600)],
+  ['nh09-roll', G, 'The haunt dice: calm', '', 'nhroll', P, ME, go(2600)],
+  ['nh10-roll-hit', G, 'The haunt dice: it wakes', '', 'nhrollhit', P, ME, go(2600)],
+  ['nh11-haunt', G, 'MA ÁM! Linh is possessed', 'The burst, the ghost rises, the mask, the goal.', 'nhhaunt', P, ME, go(3200)],
+  ['nh12-haunt-me', G, 'MA ÁM! You are the ghost', '', 'nhhauntme', P, ME, go(3200)],
+  ['nh13-hunt', G, 'The haunt: your turn', 'The race on top (nhang vs hồn); the altar burns its sticks; the ghost in the stairs.', 'nhhunt', P, ME, []],
+  ['nh14-act', G, 'At the altar: Cúng', '', 'nhact', P, ME, []],
+  ['nh15-pray', G, 'Praying: +2 nhang', '', 'nhpray', P, ME, go(2600)],
+  ['nh15b-pray-no', G, 'Praying: not enough', '', 'nhprayno', P, ME, go(2600)],
+  ['nh16-attack', G, 'The ghost pounces: two duels', 'Mít is hurt, you are caught.', 'nhattack', P, ME, go(4200)],
+  ['nh17-duel', G, 'You fight the ghost and win', '', 'nhduel', P, ME, go(2400)],
+  ['nh18-ghost', G, 'You are the ghost: your turn', 'Red rooms in reach; Vồ where you are.', 'nhghost', P, ME, []],
+  ['nh18b-ghost-wait', G, 'You are the ghost, stunned, waiting', '', 'nhghostwait', P, ME, []],
+  ['nh19-stun', G, 'The stunned ghost loses its turn', '', 'nhstun', P, ME, go(1200)],
+  ['nh20-dawn', G, 'Dawn is near: the rooster chip', '', 'nhdawn', P, ME, []],
+  ['nh20b-dawn-mo', G, 'Gà gáy!', '', 'nhdawnmo', P, ME, go(1500)],
+  ['nh21-six', G, '6 players at the haunt', '', 'nh6', P, ME, []],
+  ['nh21b-six-explore', G, '6 players exploring', '', 'nh6explore', P, ME, []],
+  ['nh21c-three', G, '3 players at the haunt', '', 'nh3', P, ME, []],
+  ['nh22-end', G, 'The end: the heroes win', 'The race fills in, then the story.', 'nhend', P, ME, ['WAIT:4500']],
+  ['nh22b-end-mid', G, 'The end, rolling in', '', 'nhend', P, ME, go(1200)],
+  ['nh23-end-ghost', G, 'The end: the ghost wins', '', 'nhendghost', P, ME, ['WAIT:4500']],
+  ['nh23b-end-meghost', G, 'The end: you were the ghost and won', '', 'nhendmeghost', P, ME, ['WAIT:4500']],
+  ['nh24-end-6', G, 'The end at 6 players', '', 'nhend6', P, ME, ['WAIT:4500']],
+  ['nh25-rules', G, 'Rules', '', 'nhexplore', P, ME, [click('[data-act=nh-guide]'), 'WAIT:300']],
+  ['nh26-tap', G, 'You tap a dark cell (live)', 'The new room flips in and its card shows.', 'nhexplore', P, ME, [click('[data-act=nh-go][data-c="4"]'), 'WAIT:1400']],
+  ['nh27-rerender', G, 'A re-render mid-haunt (nothing replays)', '', 'nhhaunt', P, ME, [`window.__nhGo()`, 'WAIT:900', `window.__fake.broadcast()`, `window.__fake.broadcast()`, 'WAIT:100', `window.__fake.broadcast()`, `(() => { const a = document.querySelector('.nh-htitle').getAnimations()[0]; if (a && a.currentTime < 800) throw new Error('the haunt restarted'); })()`]],
+  ['nh50-tv-start', GT, 'Big screen: the first turn', '', 'nhstart', T, TV, []],
+  ['nh51-tv-explore', GT, 'Big screen: exploring', '', 'nhexplore', T, TV, []],
+  ['nh52-tv-item', GT, 'Big screen: a new room, an item', '', 'nhitem', T, TV, go(1600)],
+  ['nh53-tv-event', GT, 'Big screen: an event', '', 'nhevent', T, TV, go(2800)],
+  ['nh54-tv-roll', GT, 'Big screen: the haunt dice wake it', '', 'nhrollhit', T, TV, go(2600)],
+  ['nh55-tv-haunt', GT, 'Big screen: MA ÁM!', '', 'nhhaunt', T, TV, go(3200)],
+  ['nh56-tv-hunt', GT, 'Big screen: the haunt', '', 'nhhunt', T, TV, []],
+  ['nh57-tv-pray', GT, 'Big screen: praying', '', 'nhpray', T, TV, go(2600)],
+  ['nh58-tv-attack', GT, 'Big screen: the ghost pounces', '', 'nhattack', T, TV, go(4200)],
+  ['nh59-tv-six', GT, 'Big screen: 6 players', '', 'nh6', T, TV, []],
+  ['nh59b-tv-three', GT, 'Big screen: 3 players', '', 'nh3', T, TV, []],
+  ['nh60-tv-end', GT, 'Big screen: the end, heroes win', '', 'nhend', T, TV, ['WAIT:4500']],
+  ['nh61-tv-end-ghost', GT, 'Big screen: the end, the ghost wins', '', 'nhendghost', T, TV, ['WAIT:4500']]
+];
