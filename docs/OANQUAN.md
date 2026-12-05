@@ -37,14 +37,18 @@ Argued between versions (our pick in bold):
 - Bots: greedy on the turn's points, plus one ply of the opponent's best reply, plus small noise.
 
 ## Phone and TV
-- The board is horizontal, full width (so ⬅/➡ read naturally), with your row at the bottom; seat 1 gets remapped pit
-  positions instead of a rotated image. The opponent's strip on top, yours below: mascot (think / happy / sad), name,
-  score, "N dân · M quan · vay X", and the pile of what you ate (quan stones + a heap of dân).
-- Two-step choice: tap a glowing square (the clock's pick is pre-selected), ⬅ ➡ appear under it with both paths dotted and
-  landing squares dashed; tap an arrow to sow. The ring of the clock sits on the arrow the clock would play.
+- The board is horizontal, full width, with your row at the bottom; seat 1 gets remapped pit positions instead of a
+  rotated image. On the phone the art is a border-image: its top and bottom bands keep their shape and the middle
+  stretches (up to 1.75× the art's height) so the pits are deeper and the pebbles bigger. The strips above and below
+  are compact: mascot (think / happy / sad), name, score (plus "vay N" when you owe), and the heap of what you ate.
+  On your own phone you are always the boy and the other player the girl; the TV and watchers go by seat.
+- Two-step choice: tap a glowing square; where each way drops its last stone is dashed (blue = left, gold = right, split
+  half and half when both land on the same pit). Then **⬅ Rải** or **Rải ➡** in the thumb zone (64 px, pinned; dim
+  until a square is picked). With a clock, the clock's square is picked when the turn starts and its button wears the
+  ring; with no clock nothing is picked.
 - Sowing replays the engine's timed steps from `last.before`: the hand carries the count, one pebble per pit with a tick,
   drops speed up ×0.955 per step (230 ms → 85 ms floor). Captures fly to the pile with +N; a quan capture plays
-  fx-capture, "ĂN QUAN!" on the board, shake and confetti. Count badges at 6+ stones. Reloads draw the right moment
+  fx-capture, "ĂN QUAN!" on the board, shake and confetti; the player who lost it gets the red edge and a long buzz. Count badges at 6+ stones. Reloads draw the right moment
   silently.
 - TV: the big board in the middle, the two strips above and below with the turn block in the active one.
 - End: the winner's kid on rays, the score as dân + quan ± loan, highlights (biggest haul, longest chain, who took which

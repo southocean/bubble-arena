@@ -1,9 +1,9 @@
 /* Ô Ăn Quan: the phone and the big screen. Vietnamese only (NAM-NGU §1b).
    Phone (one screen): the opponent on top (mascot, name, score, the pile of what they ate), the carved board across the
    full width, turned so YOUR five squares are the bottom row, and you at the bottom. Picking a move is two steps
-   (NAM-NGU §5a): tap one of your glowing squares → ⬅ ➡ appear under it, each with its path dotted on the board; tap an
-   arrow to sow. The clock's choice is picked for you when the turn starts (its arrow wears the ring); tapping another
-   square tells the clock to sow that one instead.
+   (NAM-NGU §5a): tap one of your glowing squares (where each way drops its last stone is dashed: blue left, gold right),
+   then ⬅ Rải or Rải ➡ in the thumb zone. With a clock, the clock's square is picked when the turn starts and the button
+   it would press wears the ring; tapping another square tells the clock to sow that one instead.
    A sow is replayed from the engine's timed steps (the board you see is the board at this moment of the sow, so a reload
    mid-sow continues at the right stone): the hand moves pit to pit dropping a pebble with a tick, long chains speed up,
    captures fly to the capturer's pile, and a quan taken is the big moment (burst, ĂN QUAN!, shake).
@@ -20,7 +20,9 @@
   const oq = { sel: null, key: '', guide: false, seen: 0, born: {}, render: null, rerender: null, tmr: {}, arm: {}, fx: {}, moodT: {} };
   const born = key => { const t = oq.born[key] || (oq.born[key] = Date.now()); return Date.now() - t; };
   const FLY = 520;                               // a captured handful takes this long to reach the pile
-  const KID = ['boy', 'girl'];                   // seat 0 is the boy (indigo), seat 1 the girl (red)
+  const KID = ['boy', 'girl'];                   // seat 0 is the boy (indigo), seat 1 the girl (red)...
+  // ...except on a player's own phone: you are always the boy, the other player the girl
+  const kid = (v, seat, tv) => KID[!tv && v.mySeat === 1 ? 1 - seat : seat];
   const QIMG = { 11: 'quan-1', 5: 'quan-2' };    // the basalt quan sits in the left half-moon, the red one in the right
   const isQ = i => i === 5 || i === 11;
   const owner = i => (i >= 0 && i < 5 ? 0 : i > 5 && i < 11 ? 1 : -1);
@@ -40,6 +42,13 @@
     for (let k = 6; k < 11; k++) a[k] = { x: COLS[10 - k], y: ROWT, w: PW, h: PH };
     a[11] = { x: 0.098, y: 0.5, w: 0.1, h: 0.6 };
     return a; })();
+  // The board art is drawn with border-image: its top and bottom T keep their shape (H0 = the art's natural height at this
+  // width) and the middle stretches to the height the board is given (taller on the phone). yAt maps an art fraction to CSS.
+  const T = 0.19, H0 = '(100cqw * 537 / 1400)';
+  const yIn = y => y <= T ? H0 + ' * ' + y.toFixed(4) : y >= 1 - T ? '100% - ' + H0 + ' * ' + (1 - y).toFixed(4)
+    : H0 + ' * ' + T + ' + (100% - ' + H0 + ' * ' + (2 * T).toFixed(2) + ') * ' + ((y - T) / (1 - 2 * T)).toFixed(4);
+  const yAt = y => 'calc(' + yIn(y) + ')';
+  const box = P => 'left:' + ((P.x - P.w / 2) * 100).toFixed(2) + '%;top:' + yAt(P.y - P.h / 2) + ';width:' + (P.w * 100).toFixed(2) + '%;height:calc((' + yIn(P.y + P.h / 2) + ') - (' + yIn(P.y - P.h / 2) + '))';
   const offOf = (v, tv) => (!tv && v.mySeat === 1 ? 6 : 0);
   const posOf = (i, off) => POS[(i + off) % 12];
   // pebble slots inside a square pit and round the quan stone in a half-moon (x, y as fractions of the pit box)
@@ -90,39 +99,32 @@
     }
     return h;
   }
-  function pathOf(v, f, sel, dir) { const n = f.d[sel], out = []; for (let k = 1; k <= Math.min(n, 11); k++) out.push(wrap(sel + dir * k)); return out; }
+  // where a sow from sel drops its last stone (null past a full lap)
+  const landOf = (f, sel, dir) => (f.d[sel] <= 11 ? wrap(sel + dir * f.d[sel]) : null);
   function board(v, f, tv) {
     const off = offOf(v, tv), L = v.last, mine = !tv && v.myTurn && !v.beat;
     const sel = mine && oq.sel != null && v.legal.indexOf(oq.sel) >= 0 ? oq.sel : null;
-    const pl = sel != null ? pathOf(v, f, sel, -1) : [], pr = sel != null ? pathOf(v, f, sel, 1) : [];
+    const ll = sel != null ? landOf(f, sel, -1) : null, lr = sel != null ? landOf(f, sel, 1) : null;
     const step = f.step, hot = f.hand ? f.hand.p : null;
-    let h = '<div class="oq-board' + (tv ? ' tv' : '') + '" data-off="' + off + '">' + img('board', 'oq-bimg');
+    let h = '<div class="oq-board' + (tv ? ' tv' : '') + '" data-off="' + off + '"><i class="oq-bimg" aria-hidden="true"></i>';
     for (let i = 0; i < 12; i++) {
       const P = posOf(i, off), q = isQ(i), n = f.d[i], can = mine && v.legal.indexOf(i) >= 0;
       const newest = step && step.k === 'drop' && step.p === i && f.live ? (L.seq + '-' + f.idx) : (step && step.k === 'fill' && step.p === i ? L.seq + '-f' : '');
       const cls = 'oq-pit' + (q ? ' q' : '') + (can ? ' can' : '') + (sel === i ? ' sel' : '') + (hot === i ? ' hot' : '') + (step && step.k === 'cap' && step.p === i ? ' caught' : '') +
-        (pl.length && pl[pl.length - 1] === i && f.d[sel] <= 11 ? ' land-l' : '') + (pr.length && pr[pr.length - 1] === i && f.d[sel] <= 11 ? ' land-r' : '') + (!q && owner(i) === (tv ? -9 : v.mySeat) ? ' mine' : '');
+        (ll === i ? ' land-l' : '') + (lr === i ? ' land-r' : '') + (!q && owner(i) === (tv ? -9 : v.mySeat) ? ' mine' : '');
       const tag = can ? 'button' : 'div';
-      h += '<' + tag + ' class="' + cls + '" data-key="p' + i + '" data-p="' + i + '" style="left:' + ((P.x - P.w / 2) * 100).toFixed(2) + '%;top:' + ((P.y - P.h / 2) * 100).toFixed(2) + '%;width:' + (P.w * 100).toFixed(2) + '%;height:' + (P.h * 100).toFixed(2) + '%"' +
+      h += '<' + tag + ' class="' + cls + '" data-key="p' + i + '" data-p="' + i + '" style="' + box(P) + '"' +
         (can ? ' data-act="oq-pit" aria-label="Ô ' + (i % 6 + 1) + ', ' + n + ' dân"' : '') + '>' +
         (q && f.q[i] ? img(QIMG[i], 'oq-qs') : '') + pebbles(i, n, q, newest) +
         (n >= BADGE ? '<b class="oq-n">' + n + '</b>' : '') +
-        (pl.indexOf(i) >= 0 ? '<i class="oq-dot l">‹</i>' : '') + (pr.indexOf(i) >= 0 ? '<i class="oq-dot r">›</i>' : '') +
         '</' + tag + '>';
     }
     // the hand over the pit being sown, the stones it still holds
     if (f.hand) {
       const P = posOf(f.hand.p, off), k = f.hand.k;
-      h += '<span class="oq-hand ' + k + '" data-key="hand' + L.seq + '" style="left:' + (P.x * 100).toFixed(2) + '%;top:' + ((P.y - P.h * 0.18) * 100).toFixed(2) + '%">' + img('hand', 'oq-himg') + (f.hand.n > 0 ? '<b>' + f.hand.n + '</b>' : '') + '</span>';
+      h += '<span class="oq-hand ' + k + '" data-key="hand' + L.seq + '" style="left:' + (P.x * 100).toFixed(2) + '%;top:' + yAt(P.y - P.h * 0.18) + '">' + img('hand', 'oq-himg') + (f.hand.n > 0 ? '<b>' + f.hand.n + '</b>' : '') + '</span>';
       if (k === 'stop') { const word = { quan: 'Ô quan', empty2: 'Hai ô trống', non: 'Quan non', done: '', cap: '' }[f.hand.why] || '';
-        if (word) h += '<span class="oq-stop" data-key="st' + L.seq + '" style="left:' + (P.x * 100).toFixed(2) + '%;top:' + (P.y * 100).toFixed(2) + '%">' + word + '</span>'; }
-    }
-    // the two arrows under your picked square: each one sows that way (the clock's way wears the ring)
-    if (sel != null) {
-      const P = posOf(sel, off), A = K(), end = (v.receivedAt || Date.now()) + (v.ms || 0), hinted = v.hint && v.hint.pit === sel;
-      const arr = dir => { const ring = hinted && v.hint.dir === dir && v.ms != null && v.msTotal;
-        return '<button class="oq-arr ' + (dir < 0 ? 'l' : 'r') + (ring ? ' timed' : '') + '" data-act="oq-go" data-dir="' + dir + '" data-key="ar' + dir + '" aria-label="Rải ' + (dir < 0 ? 'sang trái' : 'sang phải') + '">' + (ring ? A.ring(end, v.msTotal) : '') + '<span>' + (dir < 0 ? '⬅' : '➡') + '</span></button>'; };
-      h += '<div class="oq-arrs" style="left:' + (P.x * 100).toFixed(2) + '%">' + arr(-1) + arr(1) + '</div>';
+        if (word) h += '<span class="oq-stop' + (P.x < .2 ? ' lft' : P.x > .8 ? ' rgt' : '') + '" data-key="st' + L.seq + '" style="left:' + (P.x * 100).toFixed(2) + '%;top:' + yAt(P.y) + '">' + word + '</span>'; }
     }
     return h + '</div>';
   }
@@ -139,23 +141,29 @@
     return 'think';
   }
   function pile(v, f, seat, tv) {
-    const c = f.cap[seat], n = Math.min(c.d, tv ? 40 : 28);
+    const c = f.cap[seat], n = Math.min(c.d, tv ? 40 : 20);
     let h = '<div class="oq-pile" data-seat="' + seat + '">';
     for (let j = 0; j < c.q; j++) h += img(['quan-1', 'quan-2'][quanImgOf(v, seat, j)], 'oq-pq');
     h += '<span class="oq-heap">';
-    const per = tv ? 10 : 9;   // a low heap: rows of pebbles from the bottom, a little jumbled
-    for (let j = 0; j < n; j++) { const x = (j % per) / (per - 1), row = Math.floor(j / per), k = 1 + Math.floor(hash(seat * 31 + j, 5) * 4);
-      h += img('dan-' + k, 'oq-ps', ' style="left:' + (2 + x * 80 + (row % 2) * 5 + hash(j, 3) * 3).toFixed(1) + '%;bottom:' + (6 + row * 24 + hash(j, seat) * 8).toFixed(1) + '%;--r:' + Math.round(hash(j, 9) * 360) + 'deg"'); }
+    // a heap: each row a pebble narrower than the one under it, a little jumbled
+    const per = tv ? 10 : 6;
+    let row = 0, inRow = 0, rowN = per;
+    for (let j = 0; j < n; j++) {
+      if (inRow >= rowN) { row++; inRow = 0; rowN = Math.max(2, rowN - 1); }
+      const span = (rowN - 1) / (per - 1), x = rowN > 1 ? inRow / (rowN - 1) : .5, k = 1 + Math.floor(hash(seat * 31 + j, 5) * 4);
+      h += img('dan-' + k, 'oq-ps', ' style="left:' + (2 + (1 - span) * 40 + x * span * 80 + hash(j, 3) * 3).toFixed(1) + '%;bottom:' + (4 + row * 19 + hash(j, seat) * 5).toFixed(1) + '%;--r:' + Math.round(hash(j, 9) * 360) + 'deg"');
+      inRow++;
+    }
     return h + '</span></div>';
   }
   // which quan stone (basalt / red) each captured quan is, in the order they were taken
   function quanImgOf(v, seat, j) { const l = (v.quans || []).filter(x => x.seat === seat); const x = l[j]; return x ? (x.pit === 11 ? 0 : 1) : j % 2; }
   function strip(v, f, seat, top, tv, extra) {
-    const p = pOf(v, seat), turn = v.phase === 'play' && v.curSeat === seat, me = p.name === v.me, c = f.cap[seat];
+    const p = pOf(v, seat), turn = v.phase === 'play' && v.curSeat === seat, me = p.name === v.me;
     const sc = scoreOf(v, f, seat), md = mood(v, seat, f);
     return '<div class="oq-pl s' + seat + (top ? ' top' : ' bot') + (turn ? ' turn' : '') + (me ? ' me' : '') + (p.gone ? ' gone' : '') + '" data-seat="' + seat + '">' +
-      '<span class="oq-masc m-' + md + '" data-key="m' + seat + '">' + img(KID[seat] + '-think', 'oq-mi think') + img(KID[seat] + '-happy', 'oq-mi happy') + img(KID[seat] + '-sad', 'oq-mi sad') + '</span>' +
-      '<div class="oq-plt"><b class="oq-nm">' + esc(p.name) + (p.gone ? ' 🚪' : '') + '</b><span class="oq-sc"><b>' + sc + '</b><small>' + c.d + ' dân' + (c.q ? ' · ' + c.q + ' quan' : '') + (p.debt ? ' · <em>vay ' + p.debt + '</em>' : '') + '</small></span></div>' +
+      '<span class="oq-masc m-' + md + '" data-key="m' + seat + '">' + ['think', 'happy', 'sad'].map(m => img(kid(v, seat, tv) + '-' + m, 'oq-mi ' + m)).join('') + '</span>' +
+      '<div class="oq-plt"><b class="oq-nm">' + esc(p.name) + (p.gone ? ' 🚪' : '') + '</b><span class="oq-sc"><b>' + sc + '</b>' + (p.debt ? '<small><em>vay ' + p.debt + '</em></small>' : '') + '</span></div>' +
       pile(v, f, seat, tv) + (extra || '') +
       (!tv && top ? '<button class="pk-guide-btn oq-guide" data-act="oq-guide">Luật</button>' : '') + (!tv && !top ? '<i class="fab-spot oq-fab" aria-hidden="true"></i>' : '') + '</div>';
   }
@@ -163,8 +171,9 @@
   /* ---------- phone ---------- */
   function sync(v) {
     const key = v.game + ':' + v.turnNo + ':' + v.stage + ':' + (v.beat || '');
-    if (key !== oq.key) { oq.key = key; oq.sel = v.myTurn && v.hint ? v.hint.pit : null; }
-    if (oq.sel != null && v.legal.indexOf(oq.sel) < 0) oq.sel = v.hint ? v.hint.pit : null;
+    const pre = v.myTurn && v.hint && v.ms != null && v.msTotal ? v.hint.pit : null;   // the clock's square, when there is a clock
+    if (key !== oq.key) { oq.key = key; oq.sel = pre; }
+    if (oq.sel != null && v.legal.indexOf(oq.sel) < 0) oq.sel = pre;
   }
   function phone(v, ctx) {
     oq.render = ctx.render;
@@ -177,18 +186,22 @@
       '<div class="pk-act">' + actions(v) + '</div></section>';
   }
   function actions(v) {
-    const A = K(), me = meOf(v), end = (v.receivedAt || Date.now()) + (v.ms || 0);
-    const clock = v.ms != null && v.msTotal ? A.tbar(end, v.msTotal, 'Hết giờ: tự rải') : '';
-    const wait = (seat, t, ck) => '<div class="pk-turn">' + (ck ? clock : '') + '<div class="pk-btns cols1"><div class="pk-wait-row oq-wait">' + (seat != null ? '<span class="oq-wface">' + img(KID[seat] + '-think') + '</span>' : '') + '<span>' + t + '</span></div></div></div>';
+    const A = K(), me = meOf(v), end = (v.receivedAt || Date.now()) + (v.ms || 0), timed = v.ms != null && v.msTotal;
+    const clock = timed ? A.tbar(end, v.msTotal, 'Hết giờ: tự rải') : '';
+    const wait = (t, ck) => '<div class="pk-turn">' + (ck ? clock : '') + '<div class="pk-btns cols1"><div class="pk-wait-row oq-wait"><span>' + t + '</span></div></div></div>';
     const c = '<b>' + esc(v.cur || '') + '</b>';
-    if (v.beat === 'end') return wait(null, 'Hết quan, tàn dân · <b>thu quân</b>');
-    if (!me || me.gone) return wait(v.curSeat, 'Bạn đang xem · lượt của ' + c, !v.beat);
-    if (v.beat === 'fill') return wait(v.curSeat, (v.myTurn ? '<b>Bạn</b>' : c) + ' hết dân · rải lại quân');
-    if (v.beat === 'sow') return wait(v.last ? v.last.seat : v.curSeat, (v.last && v.last.who === v.me ? '<b>Bạn</b>' : '<b>' + esc(v.last ? v.last.who : v.cur) + '</b>') + ' đang rải');
-    if (!v.myTurn) return wait(v.curSeat, c + ' đang tính', true);
-    // your turn: the move is made on the board (a square, then an arrow); the arrow the clock would take wears the ring
-    const ring = oq.sel != null && v.hint && v.hint.pit === oq.sel;
-    return wait(me.seat, oq.sel == null ? '<b>Lượt bạn</b> · chạm một ô của bạn' : '<b>Lượt bạn</b> · chạm ⬅ hoặc ➡ để rải', !ring);
+    if (v.beat === 'end') return wait('Hết quan, tàn dân · <b>thu quân</b>');
+    if (!me || me.gone) return wait('Bạn đang xem · lượt của ' + c, !v.beat);
+    if (v.beat === 'fill') return wait((v.myTurn ? '<b>Bạn</b>' : c) + ' hết dân · rải lại quân');
+    if (v.beat === 'sow') return wait((v.last && v.last.who === v.me ? '<b>Bạn</b>' : '<b>' + esc(v.last ? v.last.who : v.cur) + '</b>') + ' đang rải');
+    if (!v.myTurn) return wait(c + ' đang tính', true);
+    // your turn: tap a square on the board, then sow it with ⬅ Rải or Rải ➡ (dimmed until a square is picked);
+    // the button the clock would press wears the ring
+    const sel = oq.sel, ringDir = timed && v.hint && sel != null && v.hint.pit === sel ? v.hint.dir : null;
+    const b = dir => { const ring = ringDir === dir;
+      return '<button class="btn oq-go ' + (dir < 0 ? 'l' : 'r') + (ring ? ' timed' : '') + '" data-act="oq-go" data-dir="' + dir + '" data-key="go' + dir + '"' + (sel == null ? ' disabled' : '') + ' aria-label="Rải ' + (dir < 0 ? 'sang trái' : 'sang phải') + '">' +
+        (ring ? A.ring(end, v.msTotal) : '') + (dir < 0 ? '<i>⬅</i><span>Rải</span>' : '<span>Rải</span><i>➡</i>') + '</button>'; };
+    return '<div class="pk-turn">' + (timed && ringDir == null ? clock : '') + '<div class="pk-btns cols2">' + b(-1) + b(1) + '</div></div>';
   }
 
   /* ---------- rules ---------- */
@@ -201,7 +214,7 @@
     return '<div class="pk-rules oq-rules"><img class="rules-cover" src="' + ART + 'cover.webp' + AV + '" alt="" onerror="this.remove()">' +
       '<p><b>Ô Ăn Quan</b>, 2 người. Mười ô dân, mỗi ô 5 viên sỏi; hai ô quan hình bán nguyệt ở hai đầu, mỗi ô một viên quan. Năm ô gần bạn là của bạn.</p>' +
       '<div class="oq-rex">' + img('dan-1') + img('dan-2') + img('dan-3') + img('dan-4') + '<span>= 1</span>' + img('quan-1', 'big') + img('quan-2', 'big') + '<span>= 10</span></div>' +
-      '<p><b>Rải:</b> chạm một ô của bạn còn sỏi, rồi chạm ⬅ hoặc ➡. Bốc hết sỏi trong ô, rải mỗi ô một viên theo chiều đó (rải cả vào ô quan).</p>' +
+      '<p><b>Rải:</b> chạm một ô của bạn còn sỏi (ô viền xanh và ô viền vàng là nơi viên cuối rơi), rồi bấm <b>⬅ Rải</b> hoặc <b>Rải ➡</b>. Bốc hết sỏi trong ô, rải mỗi ô một viên theo chiều đó (rải cả vào ô quan).</p>' +
       '<p><b>Rải xong, nhìn ô kế tiếp:</b></p><ul>' +
       '<li>Ô dân có sỏi: bốc lên rải tiếp.</li>' +
       '<li>Ô quan còn sỏi: <b>mất lượt</b> (không được bốc ô quan).</li>' +
@@ -231,13 +244,13 @@
     const order = W == null ? [0, 1] : [W, 1 - W];
     const title = W == null ? 'Hoà!' : '<span class="oq-endnm">' + who(v, wp.name) + '</span>&nbsp;thắng!';
     const sub = { quan: 'Hết quan, tàn dân', host: 'Chủ phòng kết thúc sớm', empty: 'Đối thủ đã rời bàn', nofill: 'Hết dân để rải', long: 'Ván quá dài, dừng lại' }[v.why] || '';
-    const head = '<div class="oq-endhead">' + '<span class="oq-endart"><i class="oq-rays" aria-hidden="true"></i>' + img(KID[W == null ? 0 : W] + '-happy', 'oq-endk') + (W == null ? img(KID[1] + '-happy', 'oq-endk two') : '') + '</span>' +
+    const head = '<div class="oq-endhead">' + '<span class="oq-endart"><i class="oq-rays" aria-hidden="true"></i>' + img(kid(v, W == null ? 0 : W, tv) + '-happy', 'oq-endk') + (W == null ? img(kid(v, 1, tv) + '-happy', 'oq-endk two') : '') + '</span>' +
       (tv ? '' : '<i class="fab-spot end-ok oq-endfab" aria-hidden="true"></i>') +
-      '<div class="oq-endtt"><h2 class="oq-endst">' + title + '</h2><p class="oq-endsub">' + sub + ' · <b style="white-space:nowrap">' + sc[order[0]] + ' – ' + sc[order[1]] + '</b></p>' +
+      '<div class="oq-endtt"><h2 class="oq-endst"><span class="oq-endt">' + title + '</span><b class="oq-endsc">' + sc[order[0]] + '–' + sc[order[1]] + '</b></h2>' + (sub ? '<p class="oq-endsub">' + sub + '</p>' : '') +
       (!tv && me && W != null && me.seat !== W ? '<p class="oq-mine">Lần sau gỡ nhé!</p>' : '') + '</div></div>';
     // the score, as dân + quan (− what was borrowed), counted up
     const rows = '<ol class="oq-final">' + order.map((s, i) => { const p = pOf(v, s), c = p.cap, lend = (pOf(v, 1 - s).debt || 0) - (p.debt || 0);
-      return '<li class="s' + s + (W === s ? ' first' : '') + (p.name === v.me ? ' me' : '') + '" style="--i:' + i + '">' + img(KID[s] + '-' + (W == null || W === s ? 'happy' : 'sad'), 'oq-fk') +
+      return '<li class="s' + s + (W === s ? ' first' : '') + (p.name === v.me ? ' me' : '') + '" style="--i:' + i + '">' + img(kid(v, s, tv) + '-' + (W == null || W === s ? 'happy' : 'sad'), 'oq-fk') +
         '<b class="oq-fn">' + esc(p.name) + '</b><span class="oq-fsum"><span class="oq-fd">' + img('dan-' + (1 + s * 2)) + c.d + '</span><i>+</i><span class="oq-fq">' +
         (c.q ? Array.from({ length: c.q }, (_, j) => img(['quan-1', 'quan-2'][quanImgOf(v, s, j)])).join('') : '<em>0</em>') + '</span>' +
         (lend ? '<i>' + (lend > 0 ? '+' : '−') + '</i><span class="oq-fl">' + Math.abs(lend) + '<small>' + (lend > 0 ? 'cho vay' : 'vay') + '</small></span>' : '') +
@@ -252,7 +265,11 @@
     [11, 5].forEach(pit => { const x = (v.quans || []).find(y => y.pit === pit);
       hl.push('<li class="qn' + (x ? '' : ' none') + '">' + img(QIMG[pit], 'oq-hq') + '<span>' + (pit === 11 ? 'Quan đen' : 'Quan đỏ') + '</span>' +
         (x ? '<b>' + esc(x.who) + ' ăn</b><small>lượt ' + x.turn + (x.with ? ' · kèm ' + x.with + ' dân' : '') + '</small>' : '<b>Không ai ăn</b><small>còn trên bàn</small>') + '</li>'); });
-    const swept = v.swept && (v.swept[0] || v.swept[1]) ? '<p class="oq-swept">Thu quân: ' + esc(pOf(v, 0).name) + ' +' + v.swept[0] + ' · ' + esc(pOf(v, 1).name) + ' +' + v.swept[1] + '</p>' : '';
+    // the game in two more cards (shown where there is room)
+    const fills = [0, 1].map(s => ({ p: pOf(v, s), n: pOf(v, s).st.fills || 0, b: pOf(v, s).st.borrowed || 0 })).filter(x => x.n);
+    hl.push('<li class="xtra"><span>Ván đấu</span><b>' + (v.turnNo || 0) + ' lượt</b><small>' + (v.mins ? 'chơi ' + v.mins + ' phút' : 'chưa tới một phút') + '</small></li>');
+    hl.push('<li class="xtra"><span>Hết dân, rải lại</span>' + (fills.length ? '<b>' + fills.map(x => esc(x.p.name) + ' ' + x.n + ' lần').join(' · ') + '</b><small>' + (fills.some(x => x.b) ? fills.filter(x => x.b).map(x => esc(x.p.name) + ' vay ' + x.b + ' dân').join(' · ') : 'không ai phải vay') + '</small>' : '<b>Không ai</b><small>dân chưa lần nào cạn</small>') + '</li>');
+    const swept = v.swept && (v.swept[0] || v.swept[1]) ? '<p class="oq-swept">Thu quân: ' + [0, 1].filter(s => v.swept[s]).map(s => esc(pOf(v, s).name) + ' +' + v.swept[s]).join(' · ') + '</p>' : '';
     const hlHTML = '<ul class="oq-hl">' + hl.join('') + '</ul>';
     const wrap = '<div class="oq-end' + (tv ? ' tv' : '') + (!tv && me && W != null && me.seat !== W ? ' lost' : '') + '" style="--ago:-' + ago + 'ms">';
     if (tv) return wrap + '<div class="oq-endl">' + head + rows + swept + '</div><div class="oq-endr">' + hlHTML + '</div></div>';
@@ -280,9 +297,10 @@
       setTimeout(() => e.remove(), ms + j * 45 + 30);
     }
   }
-  function stampAt(el, html, cls, ms) {
+  function stampAt(el, html, cls, ms, half) {   // half: keep a box this wide (half-width, px) 8px inside the screen
     if (!el) return; const r = el.getBoundingClientRect(), d = document.createElement('div');
-    d.className = 'oq-fx ' + (cls || ''); d.innerHTML = html; d.style.left = (r.left + r.width / 2) + 'px'; d.style.top = (r.top + r.height / 2) + 'px';
+    let x = r.left + r.width / 2; if (half) x = Math.max(8 + half, Math.min(window.innerWidth - 8 - half, x));
+    d.className = 'oq-fx ' + (cls || ''); d.innerHTML = html; d.style.left = x + 'px'; d.style.top = (r.top + r.height / 2) + 'px';
     document.body.appendChild(d); setTimeout(() => d.remove(), ms || 1400);
   }
   // the steps of a sow, as they are reached: sounds, flights, the quan moment (only for a sow seen live: a reload is silent)
@@ -307,10 +325,12 @@
           fly(pe, pl, x.q ? 1 : Math.max(1, x.d), FLY, x.q ? 'quan' : '', imgs);
           if (x.q && x.d) setTimeout(() => fly(pe, pl, x.d, FLY, ''), 80);
           if (x.q) { // ĂN QUAN: the burst, the stamp, the table jumps (rare: twice a game)
-            stampAt(pe, img('fx-capture', 'oq-burst'), 'oq-qburst' + (tv ? ' tv' : ''), 1300);
+            stampAt(pe, img('fx-capture', 'oq-burst'), 'oq-qburst' + (tv ? ' tv' : ''), 1300, tv ? 0 : 85);
             stampAt(document.querySelector(root(tv) + '.oq-board') || pe, '<b>ĂN QUAN!</b>', 'oq-qword' + (tv ? ' tv' : ''), 1600);
             if (loud) { A.sfx('thump', 0.9); A.sfx('explode', 0.55); setTimeout(() => A.sfx('crackers', 0.6), 380); setTimeout(() => A.sfx('coin', 0.7), FLY); }
-            if (CT && loud) CT.shake(2, false);
+            const victim = !tv && !mine && v.mySeat != null && !!meOf(v);   // your quan was taken: the red edge and a long buzz
+            if (CT && (loud || victim)) CT.shake(2, victim);
+            if (victim) buzz([220, 70, 220]);
             if (mine) { buzz([80, 40, 160]); if (CT) setTimeout(() => CT.confetti(tv ? 90 : 50), 300); }
           } else {
             stampAt(pe, '<b>+' + x.d + '</b>', 'oq-plus' + (tv ? ' tv' : ''), 1100);
@@ -376,7 +396,7 @@
       if (m.type !== 'sow') return false;
       const sq = q('.pk-ph.oq .oq-pit.can[data-p="' + m.pit + '"]'); if (!sq) return false;
       if (!sq.classList.contains('sel')) sq.click();
-      setTimeout(() => { const a = q('.pk-ph.oq .oq-arr[data-dir="' + m.dir + '"]'); if (a) a.click(); else window.__fake.act('Nam', m); }, 750);
+      setTimeout(() => { const a = q('.oq-go[data-dir="' + m.dir + '"]:not([disabled])'); if (a) a.click(); else window.__fake.act('Nam', m); }, 750);
       return true;
     },
     phone, tvHTML, onAct, phoneModal,

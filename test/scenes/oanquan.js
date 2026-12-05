@@ -52,6 +52,7 @@ window.MORE_SCENES.push(rig => {
     // the clock's pick, then Nam taps another square
     oqpick: () => { start(MID); done(); },
     oqwait: () => { start(Object.assign({ turn: 1 }, MID)); done(); },
+    oqnoclock: () => { start(Object.assign({ opts: { turnSec: 0 } }, MID)); S.oq.deadline = null; done(); },
     oqwatch: () => { start(MID); done(); },
     // a sow in motion: picked up, sown, picked up again (the hand, the ticks, the dots)
     oqsow: () => { start({ d: [5, 5, 5, 5, 5, 0, 5, 5, 5, 5, 5, 0] }); done(); go(() => { A('Nam', { type: 'sow', pit: 2, dir: 1 }); freeze(); }); },
@@ -75,6 +76,14 @@ window.MORE_SCENES.push(rig => {
     // Nam on seat 1: the board is turned so his squares are still the bottom row
     oqseat1: () => { start(Object.assign({ names: ['Linh', 'Nam'] }, MID)); done(); },
     oqquannon: () => { start({ opts: { quanNon: 1 }, d: [3, 0, 6, 1, 4, 2, 2, 5, 0, 3, 8, 0] }); done(); },
+    // quan non on: Nam's one stone lands before an empty square, then the left quan with no dân beside it: not yet
+    oqnon: () => { start({ opts: { quanNon: 1 }, d: [0, 1, 1, 1, 2, 1, 0, 0, 0, 4, 0, 0], cap: [{ d: 12, q: 0 }, { d: 14, q: 0 }] }); done(); go(() => { A('Nam', { type: 'sow', pit: 2, dir: -1 }); freeze(); }); },
+    // hết dân and nobody can lend: Linh's sow leaves Nam's row bare, Nam has 2 dân and Linh 1, the game ends (nofill)
+    oqnofill: () => {
+      start({ d: [0, 0, 0, 0, 0, 0, 1, 0, 2, 0, 1, 0], q: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], cap: [{ d: 2, q: 0 }, { d: 1, q: 1 }], turn: 1 });
+      story(false); A('Linh', { type: 'sow', pit: 6, dir: 1 });
+      endBeat(); endBeat(); if (S.oq.beat) endBeat(); if (S.oq.beat) endBeat(); F.lobbyIn = 26000; done();
+    },
     // the recording: a fresh game, Nam plus one bot
     oqrec: () => { Math.random = seeded(4); seat(['Nam', 'Linh']); S.oqOpts = { quanNon: 0, turnSec: 30 }; Gm.start(S); done(); }
   };
