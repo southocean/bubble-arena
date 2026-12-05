@@ -2,7 +2,7 @@
 
 The property-trading board game for 2–6 players (genre: Monopoly / Cờ Tỷ Phú), as our own short party version. Gieo xúc xắc, đi vòng quanh Việt Nam from Cà Mau to Sài Gòn, buy streets, build nhà and khách sạn, collect rent. It has a round limit so a party night gets a winner in about 10–20 minutes. Built 5 Dec 2026.
 
-Files: `games/typhu/{engine.js, ui.js, typhu.css}`, `test/typhu-sim.js`, `test/scenes/typhu.js`, `test/rows/typhu.mjs` (shots `tp01…tp47`, recording scene `tprec`). The art is in `art/typhu/`.
+Files: `games/typhu/{engine.js, ui.js, typhu.css}`, `test/typhu-sim.js`, `test/scenes/typhu.js`, `test/rows/typhu.mjs` (shots `tp01…tp47`, incl. Cứu trợ, Mua lại, the last round and the tally, recording scene `tprec`). The art is in `art/typhu/`.
 
 ## Research: what the genre is, and what we cut
 - **Monopoly (and Cờ Tỷ Phú, its Vietnamese street version).** A ring of 40 spaces, two dice, and you buy what you land on. Rent rises with houses, and a full colour group doubles it. Doubles roll again, three doubles send you to jail. There is a salary at GO, chance and community cards, and mortgages, auctions, free trading and bankruptcy.
@@ -33,42 +33,44 @@ Files: `games/typhu/{engine.js, ui.js, typhu.css}`, `test/typhu-sim.js`, `test/s
   - 2–6 players, each starting with 1.500.
   - Each later seat gets +100 for every turn it waits for its first roll. This evens out first-mover advantage, measured below.
 - **Lobby:**
-  - *Số vòng*: 10, 15 (the default), 20, or Không giới hạn.
-  - *Mỗi lượt*: Tắt, 15s, 20s (the default), or 30s. At zero the clock does the sensible move, labelled "Hết giờ: …".
+  - *Số vòng*: 10, 15 or 20. Left alone it is 15 at 2–4 players and 10 at 5–6 (the lobby lights the effective value). There is no unlimited game.
+  - *Mỗi lượt*: Tắt, 15s, 20s (the default), or 30s. At zero the clock does the safe move, labelled "Hết giờ: …": it rolls, on an empty street it buys **only the land** (never builds), it never takes over ("Hết giờ: thôi").
 - **Turn:**
   - Roll 2 dice and move.
   - A double rolls again. Three doubles in one turn go to the Đồn.
 - **Empty street:**
-  - *Mua* or *Bỏ qua*.
+  - *Mua* or *Bỏ qua*. The card opens on Đất (the land only).
   - When buying you may build straight to 1–3 nhà: tap a level on the street card, then Mua.
 - **Your own street:** *Xây*, up to 3 nhà, then the khách sạn once you have 3.
 - **Someone else's street:**
   - Pay rent from the card ladder. It doubles if the owner holds the whole group.
-  - After paying, you may **Mua lại** at 1.5× the street's value (land + houses), paid to the owner. The owner can't refuse. A khách sạn can never be taken over.
-- **The hũ:** Thuế (100 or 150), bail and negative cards go into the hũ. Landing on **Cà phê** takes it all.
+  - After paying, you may **Mua lại** at 2× the street's value (land + houses), paid to the owner. The owner can't refuse. A khách sạn can never be taken over. The default (and the clock) is Thôi.
+- **The hũ:** Thuế (100 or 150), bail and negative cards go into the hũ. Landing on **Cà phê** takes it all. The pouch on the board grows in tiers (150 / 400 / 800).
 - **Đồn:** pay 50, or try for a double. A double walks out with no extra roll. On the third failure you pay 50 and move.
 - **Short of cash:**
   - The bank sells your houses at half price (least rent lost first), then your streets at half price.
-  - If that is still not enough you are **phá sản**: your streets go back on sale, and your money goes to whoever you owed.
+  - Still short the **first** time: **Cứu trợ**. Every street you had goes back on sale, you restart with 300 and are marked 🛟.
+  - Still short a second time: **phá sản**. Your money goes to whoever you owed, the streets flash and go back on sale. Out players keep the reaction tray.
 - **End:**
-  - After the last round, the richest by net worth (cash + streets + houses) is Tỷ Phú.
-  - If everyone else has gone bankrupt, the last player wins at once.
+  - The last round is announced (red pulsing chip, "Vòng cuối!" banner on the board and the TV).
+  - After it, a 3.4 s tally on the board (owned streets flash in turn, every worth counts up), then the end screen.
+  - The richest by net worth (cash + streets + houses) is Tỷ Phú. If everyone else has gone bankrupt, the last player wins at once.
   - Bankrupt players are ranked in reverse order of going out.
 
-## Sim results (`node test/typhu-sim.js`, bots, 15 rounds)
+## Sim results (`node test/typhu-sim.js`, bots, default rounds: 15 at 2–4, 10 at 5–6)
 
-| Players | Games | Turns | ≈ minutes | Rounds ended / last standing | Bankrupt per game | Biggest rent |
-|---|---|---|---|---|---|---|
-| 2 | 200 | 28 | 7 | 157 / 43 | 0.2 | 563 |
-| 3 | 200 | 40 | 9 | 174 / 26 | 0.8 | 778 |
-| 4 | 300 | 51 | 12 | 272 / 28 | 1.5 | 915 |
-| 5 | 150 | 61 | 14 | 136 / 14 | 2.4 | ~1.000 |
-| 6 | 150 | 71 | 17 | 148 / 2 | 3.1 | ~1.080 |
+| Players | Games | Turns | ≈ minutes | Rounds ended / last standing | Cứu trợ per game | Out per game | Take-overs per game | Biggest rent |
+|---|---|---|---|---|---|---|---|---|
+| 2 | 200 | 30 | 7 | 188 / 12 | 0.2 | 0.1 | 0.1 | 543 |
+| 3 | 200 | 44 | 10 | 191 / 9 | 0.8 | 0.4 | 0.4 | 774 |
+| 4 | 300 | 56 | 13 | 296 / 4 | 1.5 | 1.0 | 0.9 | 898 |
+| 5 | 150 | 49 | 11 | 150 / 0 | 1.3 | 0.6 | 1.2 | 911 |
+| 6 | 150 | 58 | 14 | 150 / 0 | 2.1 | 1.0 | 2.3 | 989 |
 
 - **Assumptions:** minutes assume about 14 s per turn. Real players deciding take longer.
-- **Max level:** about 3.8–3.9. Most games see khách sạn.
-- **Take-overs:** about 1 per game at 4 players, about 4 at 6 players.
-- **Fairness:** without the later-seat bonus the first mover won 35% at 4 players. With +100 per turn waited, wins by order from the first player are 92 / 70 / 75 / 63 at 4 players and 36 / 26 / 25 / 22 / 23 / 18 at 6 players, roughly level.
+- **Max level:** about 3.5–3.9. Most games see khách sạn.
+- **Cứu trợ:** about half of the first-time failures never fail again; out players dropped from 1.5 to 1.0 per game at 4 players and from 3.1 to 1.0 at 6.
+- **Fairness (wins by order from the first player):** 2p 105 / 95; 3p 76 / 68 / 56; 4p 90 / 84 / 68 / 58 (30 / 28 / 23 / 19%); 5p 42 / 24 / 27 / 28 / 29; 6p 34 / 29 / 22 / 29 / 19 / 17. The first two seats still lead a little at 3–4 players.
 - **Invariants checked:** cash is never below 0, levels stay in 0–4, only live players own streets, and no game gets stuck.
 
 ## UI notes
@@ -76,9 +78,11 @@ Files: `games/typhu/{engine.js, ui.js, typhu.css}`, `test/typhu-sim.js`, `test/s
   - Top: the player strip (token, cash, 👑 richest, 🚔 in the đồn).
   - Middle: the 9×9 board as big as the phone allows. The centre of the board is the moment: the dice cup on your turn, the street card with its rent ladder for a decision, the rent hit, the card flip, the hũ, the đồn, a bankruptcy.
   - Bottom: the action row with the clock on the default.
-- **Board sizing:** sizes are in `cqmin` of the board, so the TV draws the same board at 84vh, with the players down both sides.
+- **Board reading:** owned streets get an owner-colour frame and a small flag (no discs), and show the rent they charge now in an owner-colour pill. Pawns stand astride the inner edge, never over the name. The strip shows cash and ≈net worth; at 5–6 players it is two rows of three.
+- **Board sizing:** sizes are in `cqmin` of the board, so the TV draws the same board at 88vh, with the players down both sides.
 - **End screen:**
+  - A neutral "Hết N/N vòng!" head while the ranking rolls in; the winner slams in with the first-place row.
   - The winner's token on rays.
   - The ranking by net worth, rolling in from the bottom.
   - The worth chart per round.
-  - Highlights: the biggest rent, Vua mua lại, Đất hái ra tiền, the biggest hũ, and the first bankruptcy. Highlights that don't fit fold behind a toggle.
+  - Highlights: the biggest rent, Vua mua lại, Đất hái ra tiền, the biggest hũ, "Được cứu trợ mà vẫn trụ", and the first bankruptcy. Highlights that don't fit fold behind a toggle.

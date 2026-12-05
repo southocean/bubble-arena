@@ -8,11 +8,12 @@
      - an unowned street: Mua (buy at its price) or Bỏ qua. No auctions.
      - your own street: Xây (one level a landing: 1, 2, 3 nhà, then khách sạn).
      - someone else's street: pay rent (doubled when they own the whole colour group). Then, unless it has a khách sạn,
-       you may Mua lại (take it over) at 1.5× its value (street + buildings), paid to the owner, who can't refuse.
+       you may Mua lại (take it over) at 2× its value (street + buildings), paid to the owner, who can't refuse.
      - short of cash: the bank sells your buildings, then your streets, at half value, until the debt is paid; still short
-       = phá sản (bankrupt): what is left goes to whoever you owed, your streets go back to the bank.
+       = the first time, Cứu trợ: the bank takes every street and building back and restarts you with 300 (marked);
+       the second time phá sản (out): what is left goes to whoever you owed, your streets go back to the bank.
      - Đồn: roll a double to walk out (or pay 50 first); the third failed try pays 50 and walks.
-     - the game ends at the round limit (lobby option Số vòng) or when one player is left; the richest (cash + streets +
+     - the game ends at the round limit (lobby option Số vòng; by default 15 at 2–4 players, 10 at 5–6) or when one player is left; the richest (cash + streets +
        buildings) is the Tỷ Phú.
    Turn: roll → (beat: the token hops) → the space resolves (a decision, or a beat: rent, card, tax, đồn, hũ) → next.
    Browser: window.TyPhu = make(window.Engine). Node / server: require(...)(E). */
@@ -20,11 +21,13 @@
   'use strict';
 
   function make(E) {
-    const DEFAULTS = { rounds: 15, turnSec: 20 };
-    const OPTS_OK = { rounds: [10, 15, 20, 0], turnSec: [0, 15, 20, 30] };
-    const BOT_KEEP = 300, LATE = 100, START = 1500, SALARY = 200, FINE = 50, TAKE_X = 1.5, MAX_ROUNDS = 60, JAIL = 8, PARK = 16, GOJAIL = 24, N = 32;
+    // rounds 0 = by table size (autoRounds); the lobby shows the number it gives
+    const DEFAULTS = { rounds: 0, turnSec: 20 };
+    const OPTS_OK = { rounds: [0, 10, 15, 20], turnSec: [0, 15, 20, 30] };
+    const autoRounds = n => (n >= 5 ? 10 : 15);
+    const BOT_KEEP = 300, LATE = 100, START = 1500, SALARY = 200, FINE = 50, TAKE_X = 2, SAVE = 300, JAIL = 8, PARK = 16, GOJAIL = 24, N = 32;
     const ROLL_MS = 1000, STEP_MS = 170, LAND_MS = 360, CARD_MS = 2700, RENT_MS = 1700, PAY_MS = 1100, BUY_MS = 1000, BUILD_MS = 1100,
-      TAKE_MS = 1800, JAIL_MS = 1700, STAY_MS = 1300, POT_MS = 1600, BK_MS = 2800, NOCASH_MS = 1300;
+      TAKE_MS = 1800, JAIL_MS = 1700, STAY_MS = 1300, POT_MS = 1600, BK_MS = 2800, NOCASH_MS = 1300, TALLY_MS = 3400;
     const TOKENS = ['xichlo', 'vespa', 'nonla', 'pho', 'trau', 'thuyenrong'];
     const TCOL = ['#d8352c', '#1aa39a', '#f0b323', '#2f9e5a', '#3d55c4', '#f07a1e'];
     // colour groups: [key, name, house cost]
@@ -108,15 +111,15 @@
       s.game = (s.game || 0) + 1;
       s.phase = 'play'; s.winner = null; s.awards = null; s.log = []; s.events = []; s.stats = {};
       s.players = names.map((n, i) => ({ name: n, chips: 0, alive: true, place: null, hand: [], cash: START, pos: 0, jail: 0, out: false, outRound: null, tok: i }));
-      const st = {}; names.forEach(n => { st[n] = { paid: 0, got: 0, buys: 0, builds: 0, takes: 0, taken: 0, pot: 0, jails: 0, cards: 0 }; });
-      s.tp = { turn: rnd(names.length), first: 0, round: 1, rounds: o.rounds ? o.rounds : MAX_ROUNDS, unlimited: !o.rounds, stage: 'roll', dice: null, prev: null, rollAt: null, dbl: 0, jailRoll: false,
+      const st = {}; names.forEach(n => { st[n] = { paid: 0, got: 0, buys: 0, builds: 0, takes: 0, taken: 0, pot: 0, jails: 0, cards: 0, saved: 0 }; });
+      s.tp = { turn: rnd(names.length), first: 0, round: 1, rounds: o.rounds || autoRounds(names.length), unlimited: false, stage: 'roll', dice: null, prev: null, rollAt: null, dbl: 0, jailRoll: false,
         own: {}, lvl: {}, pot: 0, decks: { chance: shuffle(CHANCE.map(c => c.id)), lixi: shuffle(LIXI.map(c => c.id)) }, card: null, beat: null, deadline: null, hint: null,
         dec: null, last: null, st, earn: {}, big: null, hist: [], turnNo: 0, why: null, win: null, t0: Date.now(), t1: null, bkOrder: [], pots: [] };
       s.tp.first = s.tp.turn;
       // whoever moves later starts a little richer (the first movers get the first pick of the streets)
       s.players.forEach((p, i) => { p.cash += ((i - s.tp.first + names.length) % names.length) * LATE; });
       snap(s);
-      log(s, '🎩 Tỷ Phú · ' + names.length + ' người · ' + (o.rounds ? o.rounds + ' vòng' : 'không giới hạn'));
+      log(s, '🎩 Tỷ Phú · ' + names.length + ' người · ' + s.tp.rounds + ' vòng');
       ev(s, { type: 'start' });
       startTurn(s, Date.now(), false);
       return null;
@@ -142,9 +145,9 @@
       for (let k = 0; k < s.players.length; k++) {
         t.turn = (t.turn + 1) % s.players.length;
         if (t.turn === t.first) { // a round is complete
-          t.round++; snap(s);
-          if (t.round > t.rounds) { t.round = t.rounds; finish(s, t.unlimited ? 'long' : 'rounds', now); return; }
-          ev(s, { type: 'round', round: t.round, last: t.round === t.rounds && !t.unlimited });
+          t.round++; t.roundAt = now; snap(s);
+          if (t.round > t.rounds) { t.round = t.rounds; finish(s, 'rounds', now); return; }
+          ev(s, { type: 'round', round: t.round, last: t.round === t.rounds });
         }
         if (!s.players[t.turn].out) break;
       }
@@ -254,6 +257,8 @@
       t.stage = k; t.dec = d;
       const l = botPick(s, p, k, i);
       t.hint = l < 0 ? 'pass' : k; t.hintL = l < 0 ? d.min : l;
+      // the clock is careful: it buys only the land (never houses), never takes a street over
+      t.auto = k === 'take' ? 'pass' : k === 'buy' ? (t.hint === 'pass' ? 'pass' : 'buy') : t.hint; t.autoL = k === 'buy' ? 0 : t.hintL;
       t.deadline = clockFor(s, now);
     }
     const costAt = (d, l) => (d.k === 'take' ? d.cost : d.k === 'buy' ? d.base + l * d.hc : (l - d.from) * d.hc);
@@ -292,7 +297,7 @@
           others.forEach(q => { const ok = pay(s, q, c.amt, p.name, now); list.push({ who: q.name, amt: ok.paid, bk: !ok.ok }); });
           ev(s, { type: 'each', who: p.name, amt: c.amt, list });
           const bks = list.filter(g => g.bk);
-          bks.forEach(g => markOut(s, byName(s, g.who), p.name, now + PAY_MS));
+          bks.forEach(g => { const q = byName(s, g.who); if (q.saved) markOut(s, q, p.name, now + PAY_MS); else rescue(s, q, p.name, now + PAY_MS); });
           beat(s, bks.length ? 'bkside' : 'after', now + PAY_MS + 300 + (bks.length ? BK_MS : 0)); return;
         }
         const list = []; let ok = { ok: true };
@@ -326,22 +331,42 @@
         const i = ss[0]; delete t.own[i]; delete t.lvl[i]; const v = BOARD[i].price / 2; p.cash += v; got.amt += v; got.streets.push(i);
       }
       if (!got.amt) return null;
+      if (got.streets.length) { const prev = t.sold && t.sold.who === p.name && t.sold.turn === t.turnNo ? t.sold.streets : []; t.sold = { who: p.name, turn: t.turnNo, streets: prev.concat(got.streets) }; }
       ev(s, { type: 'sell', who: p.name, houses: got.houses, streets: got.streets.slice(), amt: got.amt });
       log(s, '🏚 ' + p.name + ' bán bớt tài sản +' + got.amt);
       return got;
     }
+    // the streets sold to the bank this turn on the way down: they flash as freed with the rest
+    const soldNow = (t, p) => (t.sold && t.sold.who === p.name && t.sold.turn === t.turnNo ? t.sold.streets.filter(i => !t.own[i]) : []);
     function markOut(s, p, to, at) {
       const t = s.tp;
       p.out = true; p.alive = false; p.outRound = t.round; p.jail = 0;
-      owned(t, p.name).forEach(i => { delete t.own[i]; delete t.lvl[i]; });
+      const lost = owned(t, p.name).concat(soldNow(t, p));
+      lost.forEach(i => { delete t.own[i]; delete t.lvl[i]; });
       p.cash = 0; t.bkOrder.push(p.name);
-      ev(s, { type: 'bankrupt', who: p.name, to: to || null, round: t.round }); note(s, 'bk', at || Date.now(), { who: p.name, to: to || null });
+      ev(s, { type: 'bankrupt', who: p.name, to: to || null, round: t.round, lost }); note(s, 'bk', at || Date.now(), { who: p.name, to: to || null, lost });
       log(s, '💀 ' + p.name + ' phá sản' + (to ? ' (nợ ' + to + ')' : ''));
     }
-    function bankrupt(s, p, to, at) { markOut(s, p, to, at); beat(s, 'bk', at + BK_MS); }
+    // the first time a player can't pay: the bank bails them out once. Every street and building goes back on sale, they
+    // restart with 300 and are marked; the next time is phá sản
+    function rescue(s, p, to, at) {
+      const t = s.tp, lost = owned(t, p.name).concat(soldNow(t, p));
+      lost.forEach(i => { delete t.own[i]; delete t.lvl[i]; });
+      p.saved = true; p.cash = SAVE; t.st[p.name].saved++;
+      ev(s, { type: 'rescue', who: p.name, to: to || null, lost, round: t.round }); note(s, 'save', at || Date.now(), { who: p.name, to: to || null, lost });
+      log(s, '🛟 ' + p.name + ' được ngân hàng cứu trợ (mất ' + lost.length + ' đất, nhận ' + SAVE + ')');
+    }
+    function bankrupt(s, p, to, at) { if (p.saved) markOut(s, p, to, at); else rescue(s, p, to, at); beat(s, 'bk', at + BK_MS); }
 
+    // the game is decided: a short tally on the board (every street flashes, the worth counts up), then the end screen
     function finish(s, why, now) {
       const t = s.tp; now = now || Date.now();
+      t.stage = 'tally'; t.deadline = null; t.hint = null; t.dec = null; t.card = null; t.note = null; t.why = why;
+      t.tally = { why, at: now }; t.beat = { k: 'tally', at: now + TALLY_MS };
+      ev(s, { type: 'tally', why });
+    }
+    function over(s, why, now) {
+      const t = s.tp;
       t.stage = 'end'; t.deadline = null; t.beat = null; t.hint = null; t.dec = null; t.card = null; t.why = why; t.t1 = now;
       const w = {}; s.players.forEach(p => { w[p.name] = p.out ? 0 : worth(t, p); });
       const lastH = t.hist[t.hist.length - 1];
@@ -420,6 +445,7 @@
     }
     function endBeat(s, now) {
       const t = s.tp, b = t.beat; t.beat = null;
+      if (b.k === 'tally') { over(s, t.tally.why, now); return; }
       if (b.k === 'move') { land(s, now); return; }
       if (b.k === 'card') { cardFx(s, now); return; }
       if (b.k === 'rent') {
@@ -443,7 +469,7 @@
           const p = cur(s), at = t.deadline;
           if (t.stage === 'roll') act(s, p.name, { type: 'roll' }, at);
           else if (t.stage === 'jail') act(s, p.name, { type: t.hint === 'bail' && p.cash >= FINE ? 'bail' : 'roll' }, at);
-          else act(s, p.name, { type: t.hint || 'pass', l: t.hintL }, at);
+          else act(s, p.name, { type: t.auto || 'pass', l: t.autoL }, at);
           changed = true; continue;
         }
         break;
@@ -489,6 +515,7 @@
     function kick(s, name) {
       const t = s.tp, p = byName(s, name);
       if (s.phase !== 'play' || !p || !t || p.out) return 'Cannot remove';
+      if (t.stage === 'tally') return null; // the game is already decided
       const wasCur = cur(s).name === name, now = Date.now();
       markOut(s, p, null, now); log(s, '🚪 ' + name + ' rời ván');
       if (live(s).length < 2) { finish(s, 'last', now); return null; }
@@ -508,15 +535,17 @@
       return {
         gameId: 'typhu', phase: s.phase, game: s.game, me: name || null, host: hostOf(s), claims: Object.keys(s.claims), seats: E.seatOrder(s), opts: o,
         players: s.players.map((p, i) => ({ name: p.name, alive: !p.out, out: !!p.out, outRound: p.outRound, place: p.place, chips: 0, seat: i, tok: p.tok, token: TOKENS[p.tok], color: TCOL[p.tok],
-          cash: p.cash, pos: p.pos, jail: p.jail, worth: p.out ? 0 : (s.tp ? worth(t, p) : START), streets: s.tp ? owned(t, p.name).length : 0, st: Object.assign({}, t.st[p.name] || {}) })),
+          cash: p.cash, pos: p.pos, jail: p.jail, saved: !!p.saved, worth: p.out ? 0 : (s.tp ? worth(t, p) : START), streets: s.tp ? owned(t, p.name).length : 0, st: Object.assign({}, t.st[p.name] || {}) })),
         cur: c ? c.name : null, myTurn: mine, stage: t.stage || null, dice: t.dice ? t.dice.slice() : null, prev: t.prev ? t.prev.slice() : null, dbl: t.dbl || 0,
         rollAgo: t.rollAt ? now - t.rollAt : null, jailRoll: !!t.jailRoll,
-        streets, pot: t.pot || 0, round: t.round || 1, rounds: t.rounds || o.rounds || 15, unlimited: !!t.unlimited, turnNo: t.turnNo || 0,
+        streets, pot: t.pot || 0, round: t.round || 1, rounds: t.rounds || o.rounds || autoRounds((s.players.length || Object.keys(s.claims || {}).length) || 2), unlimited: !!t.unlimited, turnNo: t.turnNo || 0,
         dec, hint: mine ? t.hint : null, hintL: mine ? t.hintL : null, card, note: t.note ? Object.assign({}, t.note, { ago: now - t.note.at }) : null,
-        last: t.last ? Object.assign({}, t.last, { ago: now - t.last.at }) : null,
+        last: t.last ? Object.assign({}, t.last, { ago: now - t.last.at }) : null, roundAgo: t.roundAt ? now - t.roundAt : null,
+        tally: t.tally ? { why: t.tally.why, ago: now - t.tally.at, ms: TALLY_MS } : null,
         beat: t.beat ? t.beat.k : null, beatMs: t.beat ? Math.max(0, t.beat.at - now) : null,
         ms: t.deadline ? Math.max(0, t.deadline - now) : null, msTotal: (o.turnSec || 0) * 1000,
         canBail: !!(mine && t.stage === 'jail' && me.cash >= FINE),
+        auto: mine ? t.auto || null : null, autoL: mine ? t.autoL : null,
         hist: over ? t.hist.slice() : [], big: t.big || null, bkOrder: (t.bkOrder || []).slice(), pots: over ? (t.pots || []).slice() : [],
         earnTop: earnTop != null && t.earn[earnTop] ? { pos: earnTop, amt: t.earn[earnTop], o: t.own[earnTop] || null } : null,
         win: t.win || null, why: t.why || null, mins: t.t0 ? Math.max(1, Math.round(((t.t1 || now) - t.t0) / 60000)) : 0,
@@ -525,7 +554,7 @@
       };
     }
 
-    return { DEFAULTS, OPTS_OK, LATE, BOARD, GROUPS, STREETS, TOKENS, TCOL, CHANCE, LIXI, CARD, START, SALARY, FINE, TAKE_X, JAIL, PARK, GOJAIL, N,
+    return { DEFAULTS, OPTS_OK, autoRounds, SAVE, LATE, BOARD, GROUPS, STREETS, TOKENS, TCOL, CHANCE, LIXI, CARD, START, SALARY, FINE, TAKE_X, JAIL, PARK, GOJAIL, N,
       ROLL_MS, STEP_MS, LAND_MS, CARD_MS, RENT_MS, PAY_MS, BUY_MS, BUILD_MS, TAKE_MS, JAIL_MS, STAY_MS, POT_MS, BK_MS,
       start, again, act, tick, due, needed, botMove, kick, view, _t: { rentOf, takeCost, worth, fullSet, value, groupOf, houseCost, pay, land, botPick } };
   }

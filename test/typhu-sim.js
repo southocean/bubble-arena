@@ -31,9 +31,9 @@ const act = (s, m) => G.act(s, cur(s), m, Date.now());
   assert.strictEqual(B.length, 32); assert.strictEqual(G.STREETS.length, 22);
   const s1 = E.newRoom(); s1.gameId = 'typhu'; E.claim(s1, 'c0', 'A'); assert(G.start(s1));
   const s7 = E.newRoom(); s7.gameId = 'typhu'; ['a', 'b', 'c', 'd', 'e', 'f', 'g'].forEach((n, i) => E.claim(s7, 'c' + i, n)); assert.strictEqual(Object.keys(s7.claims).length, 6);
-  assert.strictEqual(room(2, { rounds: 0 }).tp.unlimited, true);
+  assert.strictEqual(room(5).tp.rounds, 10); assert.strictEqual(room(6).tp.rounds, 10); assert.strictEqual(room(3).tp.rounds, 15); assert.strictEqual(room(6, { rounds: 20 }).tp.rounds, 20);
   const k = room(4, { keepCash: true }); k.players.forEach((p, i) => assert.strictEqual(p.cash, 1500 + ((i - k.tp.first + 4) % 4) * G.LATE)); }
-ok('2–6 players start with 1.500 on Xuất phát (+100 for each turn they wait for their first roll); 1 or 7 cannot start; 32 spaces, 22 streets; Số vòng 0 = no limit');
+ok('2–6 players start with 1.500 on Xuất phát (+100 for each turn they wait for their first roll); 1 or 7 cannot start; 32 spaces, 22 streets; Số vòng by default 15 at 2–4 players, 10 at 5–6');
 
 // buy, pass Xuất phát
 { const s = room(2); turnTo(s, 'A', 0); assert.ifError(rollAs(s, 1, 2)); assert.strictEqual(P(s, 'A').pos, 3); assert.strictEqual(s.tp.stage, 'beat'); assert(G.act(s, 'A', { type: 'buy' }), 'no move in a beat');
@@ -47,15 +47,15 @@ ok('an unowned street offers Mua at its price; passing Xuất phát pays 200; la
 
 // rent, the whole group doubles it, the take-over
 { const s = room(3); const t = s.tp; t.own[5] = 'B'; t.lvl[5] = 1; turnTo(s, 'A', 2); assert.ifError(rollAs(s, 1, 2)); endBeat(s);
-  // rent with 1 nhà = 40, then Mua lại: 1.5 × (100 + 50) = 230 (rounded to 10)
+  // rent with 1 nhà = 40, then Mua lại: 2 × (100 + 50) = 300
   assert.strictEqual(P(s, 'A').cash, 1460); assert.strictEqual(P(s, 'B').cash, 1540);
-  endBeat(s); assert.strictEqual(t.stage, 'take'); assert.strictEqual(t.dec.cost, 230);
-  assert.ifError(act(s, { type: 'take' })); assert.strictEqual(t.own[5], 'A'); assert.strictEqual(t.lvl[5], 1); assert.strictEqual(P(s, 'B').cash, 1770); assert.strictEqual(P(s, 'A').cash, 1230);
+  endBeat(s); assert.strictEqual(t.stage, 'take'); assert.strictEqual(t.dec.cost, 300);
+  assert.ifError(act(s, { type: 'take' })); assert.strictEqual(t.own[5], 'A'); assert.strictEqual(t.lvl[5], 1); assert.strictEqual(P(s, 'B').cash, 1840); assert.strictEqual(P(s, 'A').cash, 1160);
   t.own[5] = 'B'; t.own[6] = 'B'; t.own[7] = 'B'; t.lvl[5] = 0; t.lvl[6] = 0; t.lvl[7] = 0;
   assert.strictEqual(G._t.rentOf(t, 5), 16); t.lvl[5] = 2; assert.strictEqual(G._t.rentOf(t, 5), 200);
   t.lvl[7] = 4; endBeat(s); turnTo(s, 'C', 4); assert.ifError(rollAs(s, 1, 2)); endBeat(s); endBeat(s);
   assert.strictEqual(P(s, 'C').cash, 1500 - 1200); assert.notStrictEqual(t.stage, 'take', 'no take-over of a khách sạn'); }
-ok('rent by level, doubled when the owner has the whole group; after paying, Mua lại at 1.5× value goes to the owner; never a khách sạn');
+ok('rent by level, doubled when the owner has the whole group; after paying, Mua lại at 2× value goes to the owner; never a khách sạn');
 
 // building up to a khách sạn
 { const s = room(2); const t = s.tp; t.own[3] = 'A'; t.lvl[3] = 0;
@@ -82,17 +82,22 @@ ok('Vào đồn sends you to the đồn; a failed roll stays; the third failed t
 
 // short of cash: buildings sold, then streets; bankruptcy hands the rest to the creditor
 { const s = room(3); const t = s.tp; t.own[31] = 'B'; t.lvl[31] = 3; t.own[30] = 'B'; // whole Sài Gòn group, 3 nhà: rent 2800
-  const a = P(s, 'A'); a.cash = 500; t.own[1] = 'A'; t.lvl[1] = 2; t.own[3] = 'A'; t.lvl[3] = 0;
+  const a = P(s, 'A'); a.cash = 500; a.saved = true; t.own[1] = 'A'; t.lvl[1] = 2; t.own[3] = 'A'; t.lvl[3] = 0;
   turnTo(s, 'A', 26); assert.ifError(rollAs(s, 2, 3)); endBeat(s);
   assert.strictEqual(a.out, true); assert.strictEqual(a.cash, 0); assert(!t.own[1] && !t.own[3]); assert.strictEqual(P(s, 'B').cash, 1500 + 500 + 50 + 60); // 2 houses (25 each) + both streets (30 each)
   endBeat(s); assert.strictEqual(cur(s), 'B');
   const s2 = room(2); const t2 = s2.tp; t2.own[5] = 'B'; t2.lvl[5] = 2; P(s2, 'A').cash = 50; t2.own[13] = 'A'; t2.lvl[13] = 1; turnTo(s2, 'A', 2); rollAs(s2, 1, 2); endBeat(s2);
   assert.strictEqual(P(s2, 'A').out, false); assert.strictEqual(t2.lvl[13], 0); assert.strictEqual(P(s2, 'A').cash, 50 + 50 - 100);
-  endBeat(s2); assert.strictEqual(s2.phase, 'play'); }
-ok('short of cash: the bank buys back buildings then streets at half; still short = phá sản, the rest to the creditor, streets back to the bank');
+  endBeat(s2); assert.strictEqual(s2.phase, 'play');
+  // the first time: Cứu trợ (streets gone, 300, marked), the second time out
+  const s3 = room(3); const t3 = s3.tp; t3.own[31] = 'B'; t3.lvl[31] = 4; const c = P(s3, 'A'); c.cash = 200; t3.own[1] = 'A'; t3.lvl[1] = 1;
+  turnTo(s3, 'A', 26); rollAs(s3, 2, 3); endBeat(s3);
+  assert.strictEqual(c.out, false); assert.strictEqual(c.saved, true); assert.strictEqual(c.cash, 300); assert(!t3.own[1]); assert.strictEqual(t3.st.A.saved, 1); assert.strictEqual(P(s3, 'B').cash, 1500 + 200 + 25 + 30);
+  endBeat(s3); turnTo(s3, 'A', 26); rollAs(s3, 2, 3); endBeat(s3); assert.strictEqual(c.out, true); assert.deepStrictEqual(t3.bkOrder, ['A']); }
+ok('short of cash: the bank buys back buildings then streets at half; still short the first time = Cứu trợ (streets back to the bank, restart with 300); the second time phá sản, the rest to the creditor');
 
 // two players: a bankruptcy ends the game; the round limit ends it with the richest on top
-{ const s = room(2); const t = s.tp; t.own[31] = 'B'; t.lvl[31] = 4; P(s, 'A').cash = 100; turnTo(s, 'A', 26); rollAs(s, 2, 3); endBeat(s); endBeat(s);
+{ const s = room(2); const t = s.tp; t.own[31] = 'B'; t.lvl[31] = 4; P(s, 'A').cash = 100; P(s, 'A').saved = true; turnTo(s, 'A', 26); rollAs(s, 2, 3); endBeat(s); endBeat(s);
   assert.strictEqual(s.phase, 'over'); assert.strictEqual(t.win, 'B'); assert.strictEqual(t.why, 'last'); assert.strictEqual(P(s, 'B').place, 1);
   const r = room(3, { rounds: 10 }); r.tp.round = 10; P(r, 'C').cash = 3000; r.tp.turn = (r.tp.first + 2) % 3; r.tp.stage = 'roll'; turnTo(r, cur(r), 0);
   rollAs(r, 2, 3); endBeat(r); if (r.tp.stage === 'buy') act(r, { type: 'pass' }); endBeat(r);
@@ -109,9 +114,14 @@ ok('Lì xì "mỗi người mừng" collects from everyone; "xây giúp" adds a 
 // clocks and defaults; leaving
 { const s = room(2); const t = s.tp; assert(t.deadline); G.tick(s, t.deadline); assert(t.dice, 'the clock rolls'); endBeat(s);
   if (t.stage === 'buy') { const h = t.hint; G.tick(s, t.deadline); if (h === 'buy') assert(Object.keys(t.own).length === 1); }
+  // the clock buys the land only, and never takes a street over
+  const b = room(2, { turnSec: 20 }); b.players.forEach(p => { p.cash = 5000; }); turnTo(b, 'A', 0); rollAs(b, 2, 3); endBeat(b); assert.strictEqual(b.tp.stage, 'buy'); assert(b.tp.hintL > 0, 'the bot would build');
+  b.tp.deadline = Date.now(); G.tick(b, b.tp.deadline); assert.strictEqual(b.tp.own[5], 'A'); assert.strictEqual(b.tp.lvl[5], 0);
+  const tk = room(2, { turnSec: 20 }); tk.tp.own[5] = 'B'; tk.tp.own[6] = 'B'; P(tk, 'A').cash = 5000; turnTo(tk, 'A', 0); rollAs(tk, 2, 3); endBeat(tk); assert.strictEqual(tk.tp.stage, 'take');
+  tk.tp.deadline = Date.now(); G.tick(tk, tk.tp.deadline); assert.strictEqual(tk.tp.own[5], 'B');
   const k = room(3); assert.ifError(G.kick(k, cur(k))); assert.strictEqual(k.phase, 'play'); assert.notStrictEqual(k.tp.stage, 'beat');
-  const k2 = room(2); G.kick(k2, 'A'); assert.strictEqual(k2.phase, 'over'); assert.strictEqual(k2.tp.win, 'B'); }
-ok('the clock rolls for you and takes the shown default; a leaving player is out (alone left = winner)');
+  const k2 = room(2); G.kick(k2, 'A'); assert.strictEqual(k2.tp.stage, 'tally'); endBeat(k2); assert.strictEqual(k2.phase, 'over'); assert.strictEqual(k2.tp.win, 'B'); }
+ok('the clock rolls for you; on a street it buys only the land and never takes over; a leaving player is out (alone left = winner)');
 
 // ---------- bot games ----------
 function play(n, o) {
@@ -128,7 +138,7 @@ function play(n, o) {
     const d = G.due(s); assert(d.length, 'never stuck: a beat or a clock is always due (' + t.stage + ')'); now = Math.max(now, d[0]); G.tick(s, now);
   }
   assert.strictEqual(s.phase, 'over', 'game ends');
-  return { s, turns: s.tp.turnNo, rounds: s.tp.round, why: s.tp.why, win: s.tp.win, seat: s.players.findIndex(p => p.name === s.tp.win), first: firstSeat, bk: s.tp.bkOrder.length,
+  return { s, turns: s.tp.turnNo, rounds: s.tp.round, why: s.tp.why, win: s.tp.win, seat: s.players.findIndex(p => p.name === s.tp.win), first: firstSeat, bk: s.tp.bkOrder.length, saved: Object.values(s.tp.st).reduce((a, x) => a + x.saved, 0),
     lvl: G.STREETS.reduce((a, i) => Math.max(a, s.tp.lvl[i] || 0), 0), takes: Object.values(s.tp.st).reduce((a, x) => a + x.takes, 0), big: s.tp.big ? s.tp.big.amt : 0,
     spread: (() => { const w = s.players.filter(p => !p.out).map(p => G._t.worth(s.tp, p)).sort((a, b) => b - a); return w.length > 1 ? w[0] - w[1] : 0; })() };
 }
@@ -138,7 +148,7 @@ for (const [n, games] of [[2, 200], [3, 200], [4, 300], [5, 150], [6, 150]]) {
   for (let g = 0; g < games; g++) { const r = play(n, {}); R.push(r); wins[r.seat]++; fromFirst[(r.seat - r.first + n) % n]++; }
   const why = {}; R.forEach(r => { why[r.why] = (why[r.why] || 0) + 1; });
   // a turn on screen ≈ 1 s roll + 0.17 s a step + landing beat; ~14 s with decisions (measured in the UI)
-  console.log(`${n} players · ${games} games · turns ${avg(R.map(r => r.turns))} (≈ ${Math.round(avg(R.map(r => r.turns)) * 14 / 60)} min) · ends ${JSON.stringify(why)} · bankrupt/game ${avg(R.map(r => r.bk))} · max level ${avg(R.map(r => r.lvl))} · take-overs ${avg(R.map(r => r.takes))} · biggest rent ${avg(R.map(r => r.big))} · lead ${avg(R.map(r => r.spread))}`);
+  console.log(`${n} players · ${games} games · turns ${avg(R.map(r => r.turns))} (≈ ${Math.round(avg(R.map(r => r.turns)) * 14 / 60)} min) · ends ${JSON.stringify(why)} · Cứu trợ/game ${avg(R.map(r => r.saved))} · out/game ${avg(R.map(r => r.bk))} · max level ${avg(R.map(r => r.lvl))} · take-overs ${avg(R.map(r => r.takes))} · biggest rent ${avg(R.map(r => r.big))} · lead ${avg(R.map(r => r.spread))}`);
   console.log(`   wins by seat ${wins.join(' / ')} · by order from the first player ${fromFirst.join(' / ')}`);
 }
 ok('bot games at 2–6 players all end, invariants hold (cash ≥ 0, levels 0–4, only live owners), never stuck');
