@@ -33,8 +33,9 @@ reviews and play reports, and from the brief.
   - *Auction types on the card:* the type changes the tension of each lot. We kept two (see the cuts below), marked by
     a medallion on the card (↻ / ✉) and named on the type line.
   - *The forced reveal after you win:* this is the clever part of the genre. You choose which colour to push up. We
-    kept it as its own step, with big tiles showing what the climb does (2 → 5), a ghost gem on the chart, then a
-    confirm (NAM-NGU §5a two-step).
+    kept it as its own step: each tile shows what laying that gem earns *you* (+3, or +0 when it is your last one), a
+    ghost gem sits on the chart, then a confirm (NAM-NGU §5a two-step). The gem the clock would lay is pre-picked and
+    the button wears the ring.
   - *Apps and the board game:* landscape tables with the chart in the middle and players round the edge. In portrait we
     stack it: seats as a compact row, the auction stage (card + bidding) in the middle, the chart below, and the actions
     in the thumb zone.
@@ -45,7 +46,6 @@ reviews and play reports, and from the brief.
   - Five gems, six of each: Hồng ngọc, Lam ngọc, Lục bảo, Thạch anh, Hoàng ngọc.
   - Hands: 3 gems each at 3–4 players, 2 at 5 (secret).
   - One gem from the bag opens the market.
-  - Three mission scrolls are laid out.
 - **The chart, one for every colour:** 0 1 2 3 4 5 face up → 0 2 5 9 14 20 xu per gem.
 - **A phiên (round):**
   - The next merchant in seat order is the người rao (auctioneer). The next auction card turns over with 1–2 gems from
@@ -54,27 +54,16 @@ reviews and play reports, and from the brief.
     and four carry two gems.
 - **↻ Một vòng (once around):**
   - Starting left of the người rao, each merchant once bids higher than the highest so far, or passes. The người rao
-    answers last.
+    answers last: passing then means selling at the high bid (the button reads "Bán N").
   - The winner pays the người rao. If the người rao wins, they pay the market.
 - **✉ Giá kín (sealed):**
   - Everyone, the người rao too, bids once in secret. Who has bid shows as ✓, never how much.
   - The envelopes open together, lowest first.
   - The highest bid wins and pays the market. A tie goes to the người rao, then round the table from them.
 - **Nobody bids:** the người rao takes the lot for nothing.
-- **Sold:** the winner takes the gems. Any scroll they now complete is claimed at once: the bonus is paid from the
-  market, and each scroll can be claimed only once.
+- **Sold:** the winner takes the gems.
 - **Lay a gem:** the winner then lays one gem of their choice from their stash face up. That colour climbs a column.
   The buyer always holds a gem (they just bought some), so a reveal is always possible.
-- **The scrolls (three of these five per game):**
-
-  | Scroll | Needs | Bonus |
-  |---|---|---|
-  | Pair | 2 of a named colour | +5 |
-  | Three colours | 3 named different colours | +7 |
-  | Same colour | 3 of any one colour | +8 |
-  | Rainbow | All 5 colours | +12 |
-  | Two pairs | 2 + 2 of two colours | +7 |
-
 - **The market closes** when:
   - the cards run out;
   - the bag can't fill the next card;
@@ -100,73 +89,81 @@ reviews and play reports, and from the brief.
     for little extra fun.
 - **One chart for every colour.** The reference varies values by colour and setup. One chart means you learn it once
   (the rules show it as a two-line table) and the price at the end of each row is all you need to read.
-- **Missions: only five kinds, each readable in one glance** (the gems drawn on the scroll, the bonus in a red tab),
-  with three per game.
-  - Cut: missions about the market, about money, or about other players. They need reading and arithmetic mid-auction.
-  - Scrolls are claimed automatically the moment you hold the set. There is no "play a mission" action to forget.
+- **Mission scrolls: cut entirely** (persona pass 1). The first build had three one-glance scrolls (pairs, sets,
+  rainbow) paying bonus coins. Playtest personas found they split attention from the one thing the game is about,
+  which colour will rise, and crowded the stage on both screens. Without them the phone stage has room for the mascot
+  beside the card, and the TV gets a bigger stage. Re-balance check: winners drop from ~51 to ~44–47 xu and prices
+  from ~7 to ~6 (the bonus money is gone). Seats stay even, and no lot goes unbid.
 - **Equal turns as người rao.** A fixed 15-card deck gave the first seats extra auctions. At 5 players the first người
   rao won 26% vs 13% for the seat before them. The deck is now n × laps, so everyone rao the same number of times. The
   sim shows the seats even.
-- **No loans, no selling during the game, no trading.** Your money only moves through auctions and scrolls.
+- **No loans, no selling during the game, no trading.** Your money only moves through auctions.
 - **Simple payment rule:** once around pays the người rao, sealed pays the market. Two types, two destinations, easy to
   explain ("rao thì được tiền khi người khác mua").
 - **Length:** 12–15 phiên of about 30–45 s each: roughly 8–12 minutes for bots, 15–20 for a first table that talks.
 
 ## Phone
-- **Top bar:** Phiên n/N, your purse (secret 🔒), the react button's spot, Luật.
-- **Seats row:** the others, each with 🎴 count, scrolls they took, the gavel on the người rao, and a bid badge (the
-  amount in once around, ✓ in sealed, "bỏ" on a pass).
+- **Top bar:** Phiên n/N, your purse (secret 🔒), 💎 what your stash is worth at today's chart, the react button's
+  spot, Luật.
+- **Seats row:** the others, each with 🎴 count and the gavel on the người rao. Nothing is said twice: the bids live
+  only on the ladder beside the card, never as seat badges.
 - **The stage:**
   - The auction card with the lot gems, its type medallion and the mascot (welcoming, scheming, shouting "Bán!").
   - Beside it, by stage:
     - the bid chips −1 / +1 / +5 / +10;
     - the ladder of once-around bids;
     - the envelopes, then opened lowest first;
-    - the "Bán!" stamp (who · how much → to whom);
-    - the reveal tiles;
+    - the "Bán!" stamp (who · how much → to whom), only when the hammer falls;
+    - the reveal tiles (your gain on each);
     - the laid gem with its price jump.
-  - Then the scrolls.
+  - After the sale the card turns face down (card-back), so no ghost gems linger into the next stages.
 - **The chart:** the lot's colours glow; the gold frame slides on each reveal.
-- **Actions (two-step, §5a):** Bỏ on the left (it wears the clock ring when it is your move). On the right, Trả N, with
-  the amount on the button, set by the chips. Waiting states say what the clock will do ("Hết giờ: Mít bỏ").
-- **Fits 390×760 and 390×650:** at short heights the end table and the reveal tiles compact. The scrolls hide while
-  you pick a gem, since they are settled by then.
+- **Actions (two-step, §5a):** Bỏ on the left (it wears the clock ring when it is your move; "Bán N" when you rao and
+  answer last; a dimmed Bỏ when there is nothing to do, never an empty box). On the right, "🔨 Trả N" on one line, with
+  the amount set by the chips, or "💎 Bày lên chợ".
+- **The wait slot only says new things:** where you stand ("Còn 2 người tới bạn", "Bạn nói cuối", "Bạn đã trả 5"),
+  "Mở phong bì…" while the envelopes open (no buyer yet: the stamp says it), "Bạn nhận 7 xu", "Màu nào sẽ lên giá?",
+  "Ngọc của bạn +3 xu". The clock badge says what happens at zero ("Hết giờ: Mít bỏ").
+- **Fits 390×760 and 390×650:** at short heights the end table and the reveal tiles compact.
 
 ## Juice
 - **A lot:** the card deals in, the gems pop into the window, then flip and ding.
 - **Bids:** your turn chimes; raises and passes pop on the seat that made them, with chips and knock sounds.
 - **Sold:**
-  - The envelopes flip, then the gavel slams onto the card (fx-gavel art, thump + chipsWin) with a shake on big prices.
+  - The envelopes flip (sealed: the 4/4 ✓ beat first, then lowest first; the winner stays a secret until the hammer),
+    then the gavel slams onto the card (fx-gavel art, the shared `gavel` sound + chipsWin), with a shake on big prices.
+    The lot gems fade only when the hammer falls.
   - Coins fly from the buyer to the người rao (or to the card when the market is paid), and the gems fly to the buyer.
-  - A claimed scroll flies to its owner with a bonus pop and confetti.
 - **The market:** the gem flies into its cell; the gold frame slides (a beat later); the price slams and a "+jump" pops.
   Crackers play when a colour hits 5.
 - **The end (§5c suspense order):**
   - The stashes turn over and are sold colour by colour, the cheapest colour first and the dearest last. Each step
     pings a coin and the running totals tick up.
-  - Medals land last, then the win sound and confetti.
+  - Until the last colour the head says only "Chợ tan". Then the winner's title, the rays and the medals land, and the
+    rows slide into rank order. The win sound and confetti follow.
   - Highlights: Món hời nhất (the best buy: chart value vs price), Hớ nặng nhất (the worst overpay), Ngọc lên giá (the
     colour that climbed most).
   - Về phòng (30 s) + Ván nữa pinned, with the react button's end-ok spot in the header.
 
 ## TV
-- **Left:** the stage (Phiên, the card with the mascot, the type, who rao, the bidding, a clock bar).
-- **Middle:** the big chart and the scrolls.
-- **Right:** "Thương lái", the merchants with their gem count, scrolls and bid badges.
+- **Left:** a big stage (Phiên, the card with the mascot, the type, who rao, the ladder at sofa size, a clock bar). A
+  big "Bán!" stamp lands over the card when the hammer falls.
+- **Middle:** the big chart.
+- **Right:** "Thương lái", the merchants with their gem count.
 - **End:** the winner's art on the left; the sell-off table and the highlights on the right.
 
 ## Bots
 - **Estimating value:** a bot estimates each colour's end value from the face-up count plus its expected share of the
   reveals still to come (unseen gems of that colour, its own stash, how many phiên are left).
-- **Lot value:** the lot is worth the gems at that estimate, plus any scroll it would complete, plus the value of the
-  reveal it would get to make.
+- **Lot value:** the lot is worth the gems at that estimate, plus the value of the reveal it would get to make.
   - Colours the bot hides are shaded ×0.85, so it doesn't overpay to signal them.
 - **Sealed:** the bot bids its value × 0.55–0.9 (noise), capped by its purse.
 - **Once around:** the bot (value × 0.75–1.05 noise) jumps to 70–95% of its value while the high bid is below it, so
   wars climb in a few big steps. As người rao it passes when the
   high bid reaches 85% of its value, taking the money.
 - **Laying a gem:** the bot lays the colour whose climb lifts the rest of its stash most, minus 60% of the gem it gives
-  up (so it doesn't throw away its most valuable gem for a small lift).
+  up (so it doesn't throw away its most valuable gem for a small lift). The clock uses the same rule without noise,
+  which is what the phone pre-picks.
 
 ## Sim (test/chongoc-sim.js)
 - **Rules checks:**
@@ -174,7 +171,6 @@ reviews and play reports, and from the brief.
   - the deal;
   - once-around order and payment;
   - sealed secrecy, ties and the clock bid;
-  - scroll claims;
   - the reveal and the next người rao;
   - all three closing conditions;
   - leaving;
@@ -182,27 +178,26 @@ reviews and play reports, and from the brief.
 - **1,200 bot games** (400 at each of 3, 4 and 5 players): all end, xu (purses + market) and gems (bag + hands +
   market + lot) are conserved at every step, and nobody goes into debt. A typical run:
 
-  | Players | Phiên per game | Ends | Winner's total | Scrolls taken | Avg price (sealed / once around) | Hottest colour face up |
-  |---|---|---|---|---|---|---|
-  | 3 | 12 | all by deck | ~51 | 2.8 / 3 | 6.8 / 6.9 | 3.2 |
-  | 4 | 12 | all by deck | ~52 | 2.9 / 3 | 7.0 / 7.2 | 3.2 |
-  | 5 | 15 | deck (rarely top) | ~50 | 2.1 / 3 | 8.0 / 8.1 | 4.0 |
+  | Players | Phiên per game | Ends | Winner's total | Avg price (sealed / once around) | Hottest colour face up |
+  |---|---|---|---|---|---|
+  | 3 | 12 | all by deck | ~44 | 5.8 / 5.8 | 3.2 |
+  | 4 | 12 | all by deck | ~46–47 | 6.0 / 6.3 | 3.1 |
+  | 5 | 15 | deck (rarely top) | ~47 | 7.4 / 7.6 | 4.0 |
 
   No lot goes unbid.
 - **Seat fairness, wins by seat counted from the first người rao** (it varies ±4 points between runs):
 
   | Players | Wins by seat |
   |---|---|
-  | 3 | 32–35% each |
-  | 4 | 20–29% |
-  | 5 | 18–22% |
+  | 3 | 30–37% |
+  | 4 | 22–30% |
+  | 5 | 16–24% |
 
 - **The 5-face-up close is rare** (about 1 game in 400 with bots), because reveals spread over five colours. It stays
   as a safety rule. The scene `cqendtop` forces it by having every buyer lay their hottest colour.
 
 ## Open questions / ideas
-- **A gavel sound:** the shared kit has none, so the game uses thump + chipsWin. A real "cộc cộc" gavel in the Arena LIB
-  would sell the slam.
 - If real tables find 12 phiên short at 4 players, a 4th lap (16 cards) does not fit the bag: it needs 20 gems and
   only 17 are left after the deal. It would need fewer two-gem cards or 7 gems per colour.
 - A third auction type (fixed price) could return as an option for experienced tables.
+- The scrolls could return as an option if real tables find the game too flat (five kinds, three per game, auto-claimed).

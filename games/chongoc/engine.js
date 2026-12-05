@@ -10,13 +10,12 @@
      Giá kín   (sealed) everyone, the người rao too, bids once in secret; the envelopes open together. The highest wins
                (a tie goes to the người rao, then on round the table) and pays the market.
    Nobody bids → the người rao takes the lot for nothing.
-   The winner takes the gems into their stash, claims any mission scroll they now complete (bonus xu from the market),
-   then lays ONE gem from their stash face up in the market: that colour's value climbs a column.
+   The winner takes the gems into their stash, then lays ONE gem from their stash face up in the market: that colour's value climbs a column.
    The market closes when the auction cards run out (everyone rao the same number of times), the bag can't fill the next card, or a colour reaches 5 face up.
    Every stash is sold at the chart; xu + gems, the richest merchant wins (tie: more xu).
    Stages: show (the card turns, a beat) → bid (sealed) | turn (once around) → sold (a beat: envelopes, gavel, coins,
-   gems, scroll) → reveal (the winner picks a gem) → market (a beat: the gem goes face up, the column shifts) → show …
-   Money: every xu is a merchant's or the market's (bank, may go below 0 when it pays scrolls): coins + bank is constant.
+   gems) → reveal (the winner picks a gem) → market (a beat: the gem goes face up, the column shifts) → show …
+   Money: every xu is a merchant's or the market's (bank): coins + bank is constant.
    Browser: window.ChoNgoc = make(window.Engine). Node / server: require(...)(E). */
 (function (root) {
   'use strict';
@@ -38,21 +37,12 @@
       for (let i = 0; i < N; i++) out.push({ t: i % 2 ? 'sealed' : 'round', n: i < DOUBLES ? 2 : 1 });
       return shuffle(out);
     }
-    // mission scrolls: three are laid out at the start, the first merchant to hold the set claims it (once)
-    const MISSIONS = [
-      { kind: 'pair', bonus: 5 },     // 2 of one named colour
-      { kind: 'trio3', bonus: 7 },    // 3 named different colours
-      { kind: 'three', bonus: 8 },    // 3 of any one colour
-      { kind: 'five', bonus: 12 },    // all 5 colours
-      { kind: 'twopair', bonus: 7 }   // 2 + 2 of two colours
-    ];
     const DEFAULTS = { bidSec: 25 };
     const OPTS_OK = { bidSec: [15, 25, 0] };
     const SHOW_MS = 1700;     // the card turns over and its gems appear
     const DONE_MS = 900;      // the last envelope ✓ shows before they open (NAM-NGU §5b)
     const SOLD_MS = 2600;     // gavel, coins to the seller, gems to the winner
     const OPEN_MS = 1400;     // sealed: the envelopes open first
-    const SCROLL_MS = 1100;   // a mission scroll flies to the winner
     const MARKET_MS = 2100;   // the gem goes face up, the column shifts
     const REVEAL_MS = 20000;  // the winner's pick (only with clocks on)
     const LAST_MS = 1200;     // the final market beat is a little longer before the sell-off
@@ -68,24 +58,6 @@
     const count = h => GEMS.reduce((a, c) => a + (h[c] || 0), 0);
     const worth = (g, h) => GEMS.reduce((a, c) => a + (h[c] || 0) * CHART[g.market[c]], 0);
 
-    function makeMissions() {
-      const kinds = shuffle(MISSIONS.slice()).slice(0, 3), cols = shuffle(GEMS.slice());
-      return kinds.map((m, i) => {
-        const o = { id: i, kind: m.kind, bonus: m.bonus, by: null };
-        if (m.kind === 'pair') o.need = [cols[0], cols[0]];
-        if (m.kind === 'trio3') o.need = [cols[1], cols[2], cols[3]];
-        return o;
-      });
-    }
-    function meets(m, h) {
-      if (m.kind === 'pair') return (h[m.need[0]] || 0) >= 2;
-      if (m.kind === 'trio3') return m.need.every(c => (h[c] || 0) >= 1);
-      if (m.kind === 'three') return GEMS.some(c => (h[c] || 0) >= 3);
-      if (m.kind === 'five') return GEMS.every(c => (h[c] || 0) >= 1);
-      if (m.kind === 'twopair') return GEMS.filter(c => (h[c] || 0) >= 2).length >= 2;
-      return false;
-    }
-
     function start(s) {
       if (s.phase === 'play') return 'Game already running';
       const names = E.seatOrder(s);
@@ -99,7 +71,7 @@
       const g = s.cq = { n, bag, market: zero(), hands: {}, coins: {}, bank: 0, total: n * COINS,
         deck: makeDeck(n), cardNo: 0, cards: n * LAPS[n],
         auc: rnd(n), lot: null, stage: null, bids: {}, order: [], turnIx: 0, high: null, moves: [], sale: null, last: null,
-        missions: makeMissions(), sales: [], reveals: [], startMarket: null, stageAt: null, deadline: null, why: null, winners: [] };
+        sales: [], reveals: [], startMarket: null, stageAt: null, deadline: null, why: null, winners: [] };
       names.forEach(nm => { g.hands[nm] = zero(); g.coins[nm] = COINS; for (let k = 0; k < HAND[n]; k++) g.hands[nm][bag.pop()]++; });
       g.market[bag.pop()]++; // one gem opens the market
       g.startMarket = Object.assign({}, g.market);
@@ -162,20 +134,18 @@
       if (g.high) sell(s, g.high.who, g.high.amt, g.high.who === g.lot.by ? null : g.lot.by, now, null);
       else sell(s, g.lot.by, 0, null, now, null);
     }
-    // the hammer falls: the price moves, the gems go to the winner, any mission scroll they now complete
+    // the hammer falls: the price moves, the gems go to the winner
     function sell(s, who, price, to, now, bids) {
       const g = s.cq, h = g.hands[who];
       g.coins[who] -= price; if (to) g.coins[to] += price; else g.bank += price;
       g.lot.gems.forEach(c => { h[c]++; });
-      const claimed = [];
-      g.missions.forEach(m => { if (!m.by && meets(m, h)) { m.by = who; g.coins[who] += m.bonus; g.bank -= m.bonus; claimed.push({ id: m.id, bonus: m.bonus }); } });
       const anyBid = !!g.high || !!(bids && Object.keys(bids).some(n => bids[n] > 0));
-      g.sale = { who, price, to, free: !anyBid, bids, claimed, t: g.lot.t, gems: g.lot.gems.slice(), by: g.lot.by, no: g.lot.no, moves: g.moves.slice() };
+      g.sale = { who, price, to, free: !anyBid, bids, t: g.lot.t, gems: g.lot.gems.slice(), by: g.lot.by, no: g.lot.no, moves: g.moves.slice() };
       g.sales.push({ no: g.lot.no, t: g.lot.t, gems: g.lot.gems.slice(), by: g.lot.by, who, price, to });
       const done = g.lot.t === 'sealed' ? DONE_MS : 0;
-      g.stage = 'sold'; g.stageAt = now; g.deadline = now + done + (bids ? OPEN_MS : 0) + SOLD_MS + claimed.length * SCROLL_MS;
+      g.stage = 'sold'; g.stageAt = now; g.deadline = now + done + (bids ? OPEN_MS : 0) + SOLD_MS;
       log(s, '🔨 ' + who + (price ? ' mua ' + price + ' xu' : ' lấy không') + (to ? ' · trả ' + to : ''));
-      ev(s, { type: 'sold', who, price, to, by: g.lot.by, t: g.lot.t, gems: g.lot.gems.slice(), bids: bids ? Object.assign({}, bids) : null, claimed: claimed.slice(), done, free: !anyBid });
+      ev(s, { type: 'sold', who, price, to, by: g.lot.by, t: g.lot.t, gems: g.lot.gems.slice(), bids: bids ? Object.assign({}, bids) : null, done, free: !anyBid });
     }
     function toReveal(s, now) {
       const g = s.cq, who = g.sale.who, sec = opts(s).bidSec;
@@ -256,7 +226,7 @@
       else if (g.stage === 'bid') { s.players.forEach(p => { if (!(p.name in g.bids)) g.bids[p.name] = 0; }); open(s, at); }
       else if (g.stage === 'turn') { const w = turnName(s); g.moves.push({ who: w, amt: null }); ev(s, { type: 'passed', who: w, auto: true }); g.turnIx++; startTurn(s, at); }
       else if (g.stage === 'sold') toReveal(s, at);
-      else if (g.stage === 'reveal') layGem(s, g.sale.who, bestReveal(s, g.sale.who), at);
+      else if (g.stage === 'reveal') layGem(s, g.sale.who, bestReveal(s, g.sale.who, true), at);
       else if (g.stage === 'market') next(s, at);
       else return false;
       return true;
@@ -288,17 +258,17 @@
     }
     // the gem worth laying face up: what the climb adds to the rest of the stash, minus the gem given up
     function revealScore(g, h, est, c) { const m = g.market[c]; return (h[c] - 1) * (CHART[Math.min(TOP, m + 1)] - CHART[m]) - est[c] * 0.6; }
-    function bestReveal(s, who) {
+    // calm: no noise (the clock and the phone's pre-pick lay the same gem); bots add a little
+    function bestReveal(s, who, calm) {
       const g = s.cq, h = g.hands[who], est = estimate(s, who);
       let best = null, bs = -1e9;
-      GEMS.forEach(c => { if (!h[c]) return; const sc = revealScore(g, h, est, c) + Math.random() * 0.3; if (sc > bs) { bs = sc; best = c; } });
+      GEMS.forEach(c => { if (!h[c]) return; const sc = revealScore(g, h, est, c) + (calm ? 0 : Math.random() * 0.3); if (sc > bs) { bs = sc; best = c; } });
       return best;
     }
     function lotValue(s, me) {
       const g = s.cq, est = estimate(s, me), h = Object.assign({}, g.hands[me]);
       let v = 0;
       g.lot.gems.forEach(c => { v += est[c] * (g.hands[me][c] ? 0.85 : 1); h[c]++; }); // hold back on colours I hide: no tell
-      g.missions.forEach(m => { if (!m.by && !meets(m, g.hands[me]) && meets(m, h)) v += m.bonus * 0.85; });
       let best = -1e9; GEMS.forEach(c => { if (h[c]) best = Math.max(best, revealScore(g, h, est, c)); });
       return v + Math.max(0, best) * 0.35;
     }
@@ -338,7 +308,7 @@
     /* ---------- view ---------- */
     function view(s, name, now) {
       now = now || Date.now();
-      const g = s.cq || { market: zero(), hands: {}, coins: {}, missions: [], sales: [], reveals: [], deck: [], bag: [], order: [], moves: [], bids: {} };
+      const g = s.cq || { market: zero(), hands: {}, coins: {}, sales: [], reveals: [], deck: [], bag: [], order: [], moves: [], bids: {} };
       const me = name ? byName(s, name) : null, o = opts(s), over = s.phase === 'over', st = g.stage;
       const sale = g.sale, sealedOpen = st === 'sold' && sale && sale.bids;
       const values = {}; GEMS.forEach(c => { values[c] = CHART[g.market[c]]; });
@@ -351,8 +321,7 @@
           hand: over && g.hands[p.name] ? Object.assign({}, g.hands[p.name]) : null,
           coins: over || (me && me.name === p.name) ? g.coins[p.name] : null,
           bid: st === 'bid' ? p.name in g.bids : false,
-          sealed: sealedOpen ? sale.bids[p.name] : null,
-          missions: g.missions.filter(m => m.by === p.name).map(m => m.id) })),
+          sealed: sealedOpen ? sale.bids[p.name] : null })),
         gemKeys: GEMS, gemNames: GEM_NAMES, chart: CHART, top: TOP, per: PER, types: TYPES,
         stage: st || null, market: Object.assign({}, g.market), values, startMarket: g.startMarket ? Object.assign({}, g.startMarket) : null,
         cardNo: g.cardNo || 0, cards: g.cards || 12, bagN: g.bag.length,
@@ -360,22 +329,24 @@
         auctioneer: g.lot ? g.lot.by : null,
         order: g.order.slice(), turn: st === 'turn' ? turnName(s) : null, high: g.high ? Object.assign({}, g.high) : null, moves: g.moves.map(m => Object.assign({}, m)),
         nBid: st === 'bid' ? Object.keys(g.bids).length : 0, myBid: me && st === 'bid' && me.name in g.bids ? g.bids[me.name] : null,
-        sale: sale ? { who: sale.who, price: sale.price, to: sale.to, free: sale.free, bids: sale.bids ? Object.assign({}, sale.bids) : null, claimed: sale.claimed.slice(), t: sale.t, gems: sale.gems.slice(), by: sale.by, no: sale.no, moves: sale.moves.slice() } : null,
+        sale: sale ? { who: sale.who, price: sale.price, to: sale.to, free: sale.free, bids: sale.bids ? Object.assign({}, sale.bids) : null, t: sale.t, gems: sale.gems.slice(), by: sale.by, no: sale.no, moves: sale.moves.slice() } : null,
         last: g.last ? Object.assign({}, g.last) : null,
         myHand: me && g.hands[me.name] ? Object.assign({}, g.hands[me.name]) : null, myCoins: me && g.coins ? g.coins[me.name] : null,
-        missions: g.missions.map(m => ({ id: m.id, kind: m.kind, need: m.need ? m.need.slice() : null, bonus: m.bonus, by: m.by })),
+        // what your stash is worth at today's chart, and the gem the clock would lay for you (the button pre-picks it)
+        myWorth: me && g.hands[me.name] ? worth(g, g.hands[me.name]) : null,
+        autoLay: me && st === 'reveal' && sale && sale.who === me.name ? bestReveal(s, me.name, true) : null,
         sales: g.sales.map(x => Object.assign({}, x, { gems: x.gems.slice() })), reveals: g.reveals.map(x => Object.assign({}, x)),
         bank: over ? g.bank : null,
         ms: g.deadline ? Math.max(0, g.deadline - now) : null, msTotal, stageAgo: g.stageAt ? now - g.stageAt : 0,
-        doneMs: DONE_MS, openMs: OPEN_MS, soldMs: SOLD_MS, scrollMs: SCROLL_MS, marketMs: MARKET_MS, showMs: SHOW_MS,
+        doneMs: DONE_MS, openMs: OPEN_MS, soldMs: SOLD_MS, marketMs: MARKET_MS, showMs: SHOW_MS,
         why: g.why || null, winners: g.winners || [],
         inGame: !!me, canEnd: !!(me && (me.name === hostOf(s) || !s.players.some(q => q.name === hostOf(s)))),
         log: s.log.slice(-30), events: s.events.slice(), winner: s.winner, awards: s.awards || null, notices: []
       };
     }
 
-    return { DEFAULTS, OPTS_OK, GEMS, GEM_NAMES, CHART, TOP, PER, COINS, HAND, LAPS, DOUBLES, makeDeck, MISSIONS, TYPES,
-      SHOW_MS, DONE_MS, SOLD_MS, OPEN_MS, SCROLL_MS, MARKET_MS, REVEAL_MS, LAST_MS, meets,
+    return { DEFAULTS, OPTS_OK, GEMS, GEM_NAMES, CHART, TOP, PER, COINS, HAND, LAPS, DOUBLES, makeDeck, TYPES,
+      SHOW_MS, DONE_MS, SOLD_MS, OPEN_MS, MARKET_MS, REVEAL_MS, LAST_MS,
       start, again, act, tick, due, needed, botMove, kick, view, estimate };
   }
 

@@ -2,21 +2,20 @@
    A lantern-lit night jewel market. One screen, no scrolling.
    Phone:
      top     Phiên n/N, your purse (secret: only you see it), Luật;
-     seats   the other merchants: face, name, how many gems they hide, their scrolls; the người rao wears the gavel; in an
-             auction their bid (once around: the amount or "bỏ"; sealed: ✓ while hidden, the amount when the envelopes open);
+     seats   the other merchants: face, name, how many gems they hide; the người rao wears the gavel (the bids live on
+             the ladder beside the card, never twice);
      stage   the auction card (1–2 gems in its window, the type in its medallion: ↻ Một vòng / ✉ Giá kín) with the merchant
              mascot peeking (welcome, scheming, SOLD!); beside it what the moment is about: the bids, the chips to set
              your bid (−1 +1 +5 +10), the envelopes opening (lowest first), the sale stamp, your gems to lay face up;
-             under it the three mission scrolls;
      chart   the market and the value chart in one: a row per gem, the gems face up laid left to right, the column they
              reach glowing with its price (0 2 5 9 14 20 along the top), and how many of that gem you hide;
      row     Bỏ in the fixed left slot (it wears the clock: at zero you pass), Trả N on the right (the bid is on the
              button); the wait slot when it is not your move; Bày lên chợ after you buy (pick, then confirm).
    Big screen: the auction stage on the left (big card, mascot, bids), the market chart in the middle, the merchants down
-   the right, the scrolls under the chart.
+   the right; the sale stamp lands big over the card.
    End: the sell-off. Every stash is turned over and sold colour by colour, the cheapest colour first and the dearest
-   last (§5c); the totals tick; then the medals, the richest merchant, the best buy, the worst overpay and the gem that
-   soared. The shell routes data-act="cq-…" clicks here. */
+   last (§5c); the totals tick; only then the winner's title, the rays and the medals, and the rows slide into rank
+   order; then the best buy, the worst overpay and the gem that soared. The shell routes data-act="cq-…" clicks here. */
 (function () {
   'use strict';
   const K = () => window.Arena;
@@ -51,10 +50,10 @@
   function card(v, tv) {
     const L = v.lot; if (!L) return '';
     const el = born('card' + v.game + '-' + L.no + (tv ? 't' : ''), v, v.stage === 'show' ? v.stageAgo : 9e9);
-    const sold = v.stage === 'sold' || v.stage === 'reveal' || v.stage === 'market';
-    return '<div class="cq-cardwrap" data-zone="__bank"><div class="cq-card n' + L.gems.length + (sold ? ' sold' : '') + '" data-key="cd' + L.no + (tv ? 't' : '') + '" style="' + (el > 1200 ? 'animation:none' : dl(-el)) + '">' +
-      img('card-auction', 'cq-cardimg') + '<span class="cq-win">' + L.gems.map((c, i) => gem(c, 'lot i' + i, ' style="' + (el > 1600 ? 'animation:none' : dl(500 + i * 220 - el)) + '"')).join('') + '</span>' +
-      '<span class="cq-medal ' + L.t + '"><b>' + TYPE_IC[L.t] + '</b></span>' + gavel(v) + '</div>' + mascot(v) + '</div>';
+    const hammered = v.stage === 'sold' && v.sale && since(v, v.stageAgo) >= soldAt(v), gone = v.stage === 'reveal' || v.stage === 'market';
+    return '<div class="cq-cardwrap" data-zone="__bank"><div class="cq-card n' + L.gems.length + (hammered ? ' sold' : '') + (gone ? ' gone' : '') + '" data-key="cd' + L.no + (tv ? 't' : '') + '" style="' + (el > 1200 ? 'animation:none' : dl(-el)) + '">' +
+      (gone ? img('card-back', 'cq-cardimg') : img('card-auction', 'cq-cardimg') + '<span class="cq-win">' + L.gems.map((c, i) => gem(c, 'lot i' + i, ' style="' + (el > 1600 ? 'animation:none' : dl(500 + i * 220 - el)) + '"')).join('') + '</span>' +
+      '<span class="cq-medal ' + L.t + '"><b>' + TYPE_IC[L.t] + '</b></span>') + gavel(v) + (tv ? bigStamp(v) : '') + '</div>' + mascot(v) + '</div>';
   }
   function gavel(v) {
     if (v.stage !== 'sold' || !v.sale) return '';
@@ -90,46 +89,12 @@
     return '<div class="cq-chart' + (tv ? ' tv' : '') + '">' + head + rows + '</div>';
   }
 
-  /* ---------- mission scrolls ---------- */
-  const anyGem = (cls) => '<i class="cq-any ' + (cls || '') + '"></i>';
-  function scrollFace(m) {
-    let g = '', note = '';
-    if (m.kind === 'pair') g = gem(m.need[0]) + gem(m.need[0]);
-    else if (m.kind === 'trio3') g = m.need.map(c => gem(c)).join('');
-    else if (m.kind === 'three') { g = anyGem() + anyGem() + anyGem(); note = 'cùng màu'; }
-    else if (m.kind === 'five') g = ['ruby', 'sapphire', 'emerald', 'amethyst', 'topaz'].map(c => gem(c, 'sm')).join('');
-    else if (m.kind === 'twopair') { g = anyGem('a') + anyGem('a') + '<i class="cq-gap"></i>' + anyGem('b') + anyGem('b'); note = '2 đôi'; }
-    return '<span class="cq-sg k-' + m.kind + '">' + g + '</span>' + (note ? '<small>' + note + '</small>' : '');
-  }
-  function scrolls(v, tv) {
-    return '<div class="cq-miss' + (tv ? ' tv' : '') + '">' + v.missions.map(m => '<span class="cq-scroll' + (m.by ? ' got' : '') + '" data-key="sc' + m.id + (m.by ? 'g' : '') + '" data-sc="' + m.id + '">' + img('scroll', 'cq-scimg') +
-      '<span class="cq-scin">' + scrollFace(m) + '</span><b class="cq-bonus">+' + m.bonus + '</b>' + (m.by ? '<span class="cq-scby">' + K().av(m.by, 'xs') + '</span>' : '') + '</span>').join('') + '</div>';
-  }
-
   /* ---------- seats ---------- */
-  function seatState(v, p) {
-    const st = v.stage;
-    if (st === 'turn' || (st === 'sold' && v.sale && !v.sale.bids)) {
-      const mv = (st === 'sold' ? v.sale.moves : v.moves).filter(m => m.who === p.name).pop();
-      if (mv) return mv.amt == null ? '<em class="cq-bst pass">bỏ</em>' : '<em class="cq-bst amt">' + mv.amt + '</em>';
-      if (st === 'turn' && v.turn === p.name) return '<em class="cq-bst think">…</em>';
-      return '';
-    }
-    if (st === 'bid') return p.bid ? '<em class="cq-bst env">✓</em>' : '';
-    if (st === 'sold' && v.sale && v.sale.bids) {
-      const el = since(v, v.stageAgo), ord = openOrder(v), i = ord.indexOf(p.name);
-      if (el < v.doneMs + openStep(v) * (i + 0.6)) return '<em class="cq-bst env">✓</em>';
-      return '<em class="cq-bst amt' + (v.sale.who === p.name ? ' win' : '') + '">' + (v.sale.bids[p.name] || 0) + '</em>';
-    }
-    return '';
-  }
   function seat(v, p, tv) {
     const auc = v.auctioneer === p.name && v.phase === 'play', turn = v.stage === 'turn' && v.turn === p.name, win = v.sale && v.sale.who === p.name && (v.stage === 'sold' || v.stage === 'reveal' || v.stage === 'market');
-    const scrollsN = p.missions.length;
     return '<div class="cq-seat' + (auc ? ' auc' : '') + (turn ? ' turn' : '') + (win ? ' win' : '') + (p.gone ? ' gone' : '') + (p.name === v.me ? ' me' : '') + '" data-zone="' + esc(p.name) + '" data-key="st-' + esc(p.name) + '">' +
-      '<span class="cq-sav">' + K().av(p.name, tv ? 'md' : 'sm') + (auc ? '<i class="cq-sgav">' + img('fx-gavel') + '</i>' : '') + seatState(v, p) + '</span>' +
-      '<span class="cq-sinfo"><small>' + esc(p.name) + (p.gone ? ' 🚪' : '') + '</small><b><i class="cq-hid"></i>' + p.gems + (scrollsN ? '<i class="cq-sscr">' + img('scroll') + (scrollsN > 1 ? scrollsN : '') + '</i>' : '') + '</b></span>' +
-      (tv && p.name === v.me ? '' : '') + '</div>';
+      '<span class="cq-sav">' + K().av(p.name, tv ? 'md' : 'sm') + (auc ? '<i class="cq-sgav">' + img('fx-gavel') + '</i>' : '') + '</span>' +
+      '<span class="cq-sinfo"><small>' + esc(p.name) + (p.gone ? ' 🚪' : '') + '</small><b><i class="cq-hid"></i>' + p.gems + '</b></span></div>';
   }
 
   /* ---------- the side of the stage: what this moment is about ---------- */
@@ -164,8 +129,9 @@
       mid = '<p class="cq-high">' + (v.high ? '<small>Cao nhất</small><b>' + v.high.amt + '</b>' + coin() + '<span>' + who(v, v.high.who) + '</span>' : '<small>Chưa ai trả</small>') + '</p>' + (mine ? chips(v) : ladder(v, v.moves, true));
     } else if (st === 'bid') {
       const mine = !tv && me && v.myBid === null;
-      mid = mine ? '<p class="cq-sub">Trả kín: không ai thấy giá của bạn</p>' + chips(v)
-        : '<div class="cq-envs">' + v.players.map(p => '<span class="cq-env' + (p.bid ? ' in' : '') + '">' + K().av(p.name, 'xs') + '<i>' + (p.bid ? '✉' : '') + '</i></span>').join('') + '</div><p class="cq-sub">' + v.nBid + '/' + v.players.length + ' đã trả' + (!tv && v.myBid !== null ? ' · bạn trả ' + v.myBid : '') + '</p>';
+      const firstSealed = !v.sales.some(x => x.t === 'sealed');
+      mid = mine ? (firstSealed ? '<p class="cq-sub">Không ai thấy giá của bạn</p>' : '') + chips(v)
+        : '<div class="cq-envs">' + v.players.map(p => '<span class="cq-env' + (p.bid ? ' in' : '') + '">' + K().av(p.name, 'xs') + '<i>' + (p.bid ? '✉' : '') + '</i></span>').join('') + '</div><p class="cq-sub">' + v.nBid + '/' + v.players.length + ' đã trả</p>';
     } else if (st === 'sold' && v.sale) {
       const s = v.sale, el = since(v, v.stageAgo);
       if (s.bids && el < v.doneMs) mid = '<div class="cq-envs">' + v.players.map(p => '<span class="cq-env in">' + K().av(p.name, 'xs') + '<i>✉</i></span>').join('') + '</div><p class="cq-sub">' + v.players.length + '/' + v.players.length + ' đã trả</p>';
@@ -173,20 +139,31 @@
         const k = 'stp' + s.no, sel = el - soldAt(v);
         const opened = s.bids ? '<div class="cq-opened">' + openOrder(v).map((n, i) => { const t = v.doneMs + i * openStep(v) - el;
           return '<span class="cq-op' + (n === s.who ? ' win' : '') + '" style="' + (t < -500 ? 'animation:none' : dl(t)) + '">' + K().av(n, 'xs') + '<b>' + (s.bids[n] || 0) + '</b></span>'; }).join('') + '</div>' : ladder(v, s.moves, false);
-        mid = opened + '<p class="cq-stamp" data-key="' + k + '" data-keep="' + k + '" style="' + (sel > 1200 ? 'animation:none' : dl(-sel)) + '"><b>' + (s.free ? 'Lấy không!' : 'Bán!') + '</b><span>' + K().av(s.who, 'xs') + who(v, s.who) + (s.price ? ' · ' + s.price + ' xu' : '') + '</span>' +
-          (s.price ? '<small>' + (s.to ? '→ ' + who(v, s.to) : '→ chợ') + '</small>' : '') + '</p>';
+        mid = opened + (tv ? '' : '<p class="cq-stamp" data-key="' + k + '" data-keep="' + k + '" style="' + (sel > 1200 ? 'animation:none' : dl(-sel)) + '"><b>' + (s.free ? 'Lấy không!' : 'Bán!') + '</b><span>' + K().av(s.who, 'xs') + who(v, s.who) + (s.price ? ' · ' + s.price + ' xu' : '') + '</span>' +
+          (s.price ? '<small>' + (s.to ? '→ ' + who(v, s.to) : '→ chợ') + '</small>' : '') + '</p>');
       }
     } else if (st === 'reveal' && v.sale) {
       if (!tv && v.sale.who === v.me) {
         const h = v.myHand || {};
         mid = '<p class="cq-sub">Chọn một viên bày lên chợ</p><div class="cq-picks">' + v.gemKeys.filter(c => h[c]).map(c =>
-          '<button class="cq-pickg' + (cq.pick === c ? ' on' : '') + '" data-act="cq-pick" data-c="' + c + '"' + (v.market[c] >= v.top ? ' disabled' : '') + '>' + gem(c) + '<b>×' + h[c] + '</b><small>' + v.chart[v.market[c]] + '→' + v.chart[Math.min(v.top, v.market[c] + 1)] + '</small></button>').join('') + '</div>';
+          '<button class="cq-pickg' + (cq.pick === c ? ' on' : '') + '" data-act="cq-pick" data-c="' + c + '"' + (v.market[c] >= v.top ? ' disabled' : '') + '>' + gem(c) + gainTag(v, h, c) + '</button>').join('') + '</div>';
       } else mid = '<p class="cq-say">' + K().av(v.sale.who, 'xs') + '<b>' + who(v, v.sale.who) + '</b></p><p class="cq-sub">chọn một viên bày lên chợ</p>';
     } else if (st === 'market' && v.last) {
       const l = v.last, el = born('mt' + v.game + '-' + l.no + (tv ? 't' : ''), v, v.stageAgo);
       mid = '<p class="cq-laid" style="' + (el > 1200 ? 'animation:none' : dl(-el)) + '">' + gem(l.c) + '<span><b>' + v.gemNames[l.c] + '</b><em>' + v.chart[l.from] + ' → ' + v.chart[l.to] + ' xu</em></span></p><p class="cq-sub">' + who(v, l.who) + ' bày lên chợ</p>';
     }
-    return '<div class="cq-side' + (tv ? ' tv' : '') + '">' + title + '<div class="cq-mid st-' + st + '">' + mid + '</div>' + (tv ? '' : scrolls(v, false)) + '</div>';
+    return '<div class="cq-side' + (tv ? ' tv' : '') + '">' + title + '<div class="cq-mid st-' + st + '">' + mid + '</div></div>';
+  }
+  // laying c lifts the rest of your c gems by one chart step: that is what it earns you
+  const gain = (v, h, c) => Math.max(0, (h[c] || 0) - 1) * (v.chart[Math.min(v.top, v.market[c] + 1)] - v.chart[v.market[c]]);
+  const gainTag = (v, h, c) => { const g = gain(v, h, c); return '<b class="cq-gain' + (g ? '' : ' zero') + '">+' + g + '<small> xu</small></b>'; };
+  // the big screen: the sale stamp lands over the card when the hammer falls
+  function bigStamp(v) {
+    if (v.stage !== 'sold' || !v.sale) return '';
+    const s = v.sale, sel = since(v, v.stageAgo) - soldAt(v); if (sel < 0) return '';
+    const k = 'bst' + s.no;
+    return '<span class="cq-bigstamp" data-key="' + k + '" data-keep="' + k + '" style="' + (sel > 1200 ? 'animation:none' : dl(-sel)) + '"><b>' + (s.free ? 'Lấy không!' : 'Bán!') + '</b><span>' + K().av(s.who, 'xs') + esc(s.who) + '</span>' +
+      (s.price ? '<em>' + s.price + ' xu ' + (s.to ? '→ ' + esc(s.to) : '→ chợ') + '</em>' : '') + '</span>';
   }
 
   /* ---------- the row ---------- */
@@ -196,39 +173,57 @@
     const timed = v.ms != null && v.msTotal;
     const clock = lab => timed ? A.tbar(end, v.msTotal, lab) : '';
     const wait = t => '<p class="pk-status pk-wait-row cq-wait"><i></i><span>' + t + '</span></p>';
-    const pass = (on, ring) => '<button class="btn ghost cq-pass' + (ring ? ' timed' : '') + '" data-act="cq-pass"' + (on ? '' : ' disabled') + '>' + (ring ? A.ring(end, v.msTotal) : '') + 'Bỏ</button>';
-    const slot = '<span class="pk-slot"></span>';
+    const pass = (on, ring, lab) => '<button class="btn ghost cq-pass' + (ring ? ' timed' : '') + '" data-act="cq-pass"' + (on ? '' : ' disabled') + '>' + (ring ? A.ring(end, v.msTotal) : '') + '<span>' + (lab || 'Bỏ') + '</span></button>';
     const row = (l, r, top) => '<div class="pk-turn">' + (top || '') + '<div class="pk-btns cols2 cq-row">' + l + r + '</div></div>';
-    const bidBtn = ic => { const d = draftFor(v); return '<button class="btn cq-bid" data-act="cq-bid"' + (d.can ? '' : ' disabled') + '><span class="cq-bic">' + ic + '</span>Trả <b>' + d.amt + '</b></button>'; };
-    const waitN = l => l.length === 1 ? esc(l[0]) : l.length + ' người';
-    if (st === 'show') return row(pass(false), wait('Phiên ' + v.cardNo + ': ' + who(v, v.auctioneer) + ' rao'));
+    const bidBtn = ic => { const d = draftFor(v); return '<button class="btn cq-bid" data-act="cq-bid"' + (d.can ? '' : ' disabled') + '><span class="cq-bl"><span class="cq-bic">' + ic + '</span>Trả <b>' + d.amt + '</b></span></button>'; };
+    // the wait slot only says what nothing else on the screen says
+    if (st === 'show') return row(pass(false), wait(v.lot && v.lot.t === 'sealed' ? 'Chuẩn bị phong bì' : (v.order[0] === v.me ? '<b>Bạn</b> trả trước' : '<b>' + esc(v.order[0]) + '</b> trả trước')));
     if (st === 'turn') {
-      if (v.turn === v.me) return row(pass(true, timed), bidBtn('🔨'));
-      return row(pass(false), wait('<b>' + esc(v.turn) + '</b> đang trả giá'), clock('Hết giờ: ' + esc(v.turn) + ' bỏ'));
+      if (v.turn === v.me) {
+        // the người rao answers last: passing sells the lot at the high bid
+        const sellIt = v.me === v.auctioneer && v.high;
+        return row(pass(true, timed, sellIt ? 'Bán <b>' + v.high.amt + '</b>' : ''), bidBtn('🔨'));
+      }
+      const mine = v.moves.filter(m => m.who === v.me).pop(), ahead = v.order.indexOf(v.me) - v.order.indexOf(v.turn);
+      const t = mine ? (mine.amt == null ? 'Bạn đã bỏ' : 'Bạn đã trả <b>' + mine.amt + '</b>') : v.me === v.auctioneer ? 'Bạn nói cuối' : ahead === 1 ? 'Tới bạn sau người này' : 'Còn ' + ahead + ' người tới bạn';
+      return row(pass(false), wait(t), clock('Hết giờ: ' + esc(v.turn) + ' bỏ'));
     }
     if (st === 'bid') {
       if (v.myBid === null) return row(pass(true, timed), bidBtn('✉'));
-      return row(pass(false), wait('Đã trả kín · chờ ' + waitN(v.players.filter(p => !p.bid && !p.gone).map(p => p.name))), clock('Hết giờ: mở phong bì'));
+      return row(pass(false), wait('Bạn đã trả kín <b>' + v.myBid + '</b>'), clock('Hết giờ: mở phong bì'));
     }
-    if (st === 'sold' && v.sale) return row(pass(false), wait(v.sale.free ? who(v, v.sale.who) + ' lấy không' : who(v, v.sale.who) + ' mua · ' + v.sale.price + ' xu'));
+    if (st === 'sold' && v.sale) {
+      const s = v.sale;
+      if (since(v, v.stageAgo) < soldAt(v)) return row(pass(false), wait('Mở phong bì…'));
+      return row(pass(false), wait(s.who === v.me ? 'Bạn sắp bày một viên' : s.to === v.me && s.price ? 'Bạn nhận <b>' + s.price + '</b> xu' : '<b>' + esc(s.who) + '</b> sắp bày một viên'));
+    }
     if (st === 'reveal' && v.sale) {
-      if (v.sale.who === v.me) return row(slot, '<button class="btn cq-lay" data-act="cq-lay"' + (cq.pick ? '' : ' disabled') + '>' + (cq.pick ? gem(cq.pick, 'cq-bgem') : '💎 ') + 'Bày lên chợ</button>', clock('Hết giờ: tự bày'));
-      return row(slot, wait('<b>' + esc(v.sale.who) + '</b> chọn ngọc bày'), clock('Hết giờ: tự bày'));
+      if (v.sale.who === v.me) {
+        // the gem the clock would lay is picked already; the button wears the clock
+        return row(pass(false), '<button class="btn cq-lay' + (timed ? ' timed' : '') + '" data-act="cq-lay"' + (cq.pick ? '' : ' disabled') + '>' + (timed ? A.ring(end, v.msTotal) : '') + '<span class="cq-bl">' + (cq.pick ? gem(cq.pick, 'cq-bgem') : '💎') + 'Bày lên chợ</span></button>');
+      }
+      return row(pass(false), wait('Màu nào sẽ lên giá?'), clock('Hết giờ: tự bày'));
     }
-    if (st === 'market' && v.last) return row(slot, wait(v.cardNo >= v.cards || v.gemKeys.some(c => v.market[c] >= v.top) ? 'Chợ sắp tan' : 'Phiên ' + (v.cardNo + 1) + ' sắp mở'));
+    if (st === 'market' && v.last) {
+      const l = v.last, h = v.myHand || {}, up = (h[l.c] || 0) * (v.chart[l.to] - v.chart[l.from]);
+      const closing = v.cardNo >= v.cards || v.gemKeys.some(c => v.market[c] >= v.top);
+      return row(pass(false), wait(up && l.who !== v.me ? 'Ngọc của bạn <b>+' + up + '</b> xu' : closing ? 'Chợ sắp tan' : 'Phiên ' + (v.cardNo + 1) + ' sắp mở'));
+    }
     return '';
   }
 
   /* ---------- phone ---------- */
   function top(v) {
     return '<div class="cq-top"><span class="cq-no"><small>Phiên</small><b>' + Math.max(1, v.cardNo) + '<em>/' + v.cards + '</em></b></span>' +
-      (v.inGame ? '<span class="cq-purse" data-zone="' + esc(v.me) + '" title="Chỉ bạn thấy">' + coin() + '<b data-key="pu' + v.myCoins + '">' + v.myCoins + '</b><small>xu</small><i class="cq-lock" aria-label="kín">🔒</i></span>' : '') +
+      (v.inGame ? '<span class="cq-purse" data-zone="' + esc(v.me) + '" title="Chỉ bạn thấy">' + coin() + '<b data-key="pu' + v.myCoins + '">' + v.myCoins + '</b><i class="cq-lock" aria-label="kín">🔒</i></span>' +
+        '<span class="cq-worth" title="Ngọc của bạn theo giá hôm nay">💎<b data-key="wo' + v.myWorth + '">' + (v.myWorth || 0) + '</b></span>' : '') +
       '<i class="fab-spot cq-fabspot" aria-hidden="true"></i><button class="pk-guide-btn cq-guide" data-act="cq-guide">Luật</button></div>';
   }
   function phone(v, ctx) {
     cq.render = ctx.render; cq.ctx = ctx; cq.v = v;
     if (v.phase === 'over') return '<section class="pk-ph cq over">' + endHTML(v, false) + '</section>';
-    if (v.stage !== 'reveal' || !v.sale || v.sale.who !== v.me || !(v.myHand || {})[cq.pick]) cq.pick = null;
+    if (v.stage !== 'reveal' || !v.sale || v.sale.who !== v.me) { cq.pick = null; cq.pickNo = null; }
+    else if (cq.pickNo !== v.sale.no || !(v.myHand || {})[cq.pick]) { cq.pick = v.autoLay || null; cq.pickNo = v.sale.no; }
     // the sealed DONE beat and the hammer change the screen with no message: book those redraws
     clearTimeout(cq.bt);
     if (v.stage === 'sold' && v.sale) { const el = since(v, v.stageAgo), ts = [v.sale.bids ? v.doneMs : 0, soldAt(v)].map(t => t - el).filter(t => t > 0);
@@ -251,7 +246,7 @@
     const clock = lab && v.ms != null && v.msTotal ? K().tbar((v.receivedAt || Date.now()) + v.ms, v.msTotal, lab) : '';
     return '<main class="cq-tv st-' + v.stage + '"><div class="cq-tvbg"></div>' +
       '<section class="cq-tstage"><p class="cq-tno">Phiên <b>' + Math.max(1, v.cardNo) + '</b>/' + v.cards + '</p>' + card(v, true) + side(v, true) + '<div class="cq-tclock">' + clock + '</div></section>' +
-      '<section class="cq-tmid">' + chart(v, true) + scrolls(v, true) + '</section>' +
+      '<section class="cq-tmid">' + chart(v, true) + '</section>' +
       '<aside class="cq-tcol"><h3>Thương lái</h3>' + v.players.map(p => seat(v, p, true)).join('') + '</aside></main>';
   }
 
@@ -274,8 +269,13 @@
     const names = W.map(n => who(v, n));
     const title = (names.length > 1 ? names.slice(0, -1).join(', ') + ' và ' + names[names.length - 1] : names[0] || 'Chợ') + (v.why === 'host' ? '' : ' giàu nhất chợ!');
     const sub = { top: 'Một màu đủ 5 viên trên chợ', deck: 'Hết phiên, chợ tan', bag: 'Hết ngọc trong túi', host: 'Chủ phòng đóng chợ sớm', empty: 'Chợ vắng người' }[v.why] || '';
-    const head = '<div class="cq-endhead"><span class="cq-endart"><i class="cq-rays" aria-hidden="true"></i>' + img('merchant-sold') + '</span>' +
-      '<div class="cq-endt"><h2>' + (v.why === 'host' ? 'Chợ đóng sớm' : title) + '</h2><p>' + sub + '</p></div>' + (tv ? '' : '<i class="fab-spot end-ok cq-endfab" aria-hidden="true"></i>') + '</div>';
+    // the head says only that the market closed; the winner's title and the rays land after the last colour (§5c)
+    const host = v.why === 'host';
+    const head = '<div class="cq-endhead"><span class="cq-endart"><i class="cq-rays" style="' + dl(RANK - el) + '" aria-hidden="true"></i>' + '<span class="cq-art0" style="' + dl(RANK - el) + '">' + img('merchant-scheme') + '</span><span class="cq-art1" style="' + dl(RANK - el) + '">' + img('merchant-sold') + '</span></span>' +
+      '<div class="cq-endt"><h2><span class="cq-t0" style="' + dl(RANK - el) + '">' + (host ? 'Chợ đóng sớm' : 'Chợ tan') + '</span><span class="cq-t1" style="' + dl(RANK - el) + '">' + (host ? 'Chợ đóng sớm' : title) + '</span></h2><p>' + sub + '</p></div>' +
+      (tv ? '' : '<i class="fab-spot end-ok cq-endfab" aria-hidden="true"></i>') + '</div>';
+    // after the medals the rows slide into rank order (seat order until then: nobody is ranked before the last colour)
+    const ranked = v.players.slice().sort((a, b) => (a.place || 9) - (b.place || 9) || a.seat - b.seat).map(p => p.name);
     const hcols = order.map((c, k) => '<span class="cq-shc" style="' + dl(T0 + k * STEP - el) + '">' + gem(c) + '<b>' + val(c) + '</b></span>').join('');
     const MED = ['🥇', '🥈', '🥉'];
     const rows = v.players.map(p => {
@@ -284,7 +284,8 @@
       const cells = order.map((c, k) => { const n = h[c] || 0, add = n * val(c); run += add; const t = T0 + k * STEP;
         tots.push('<i class="cq-tot' + (k === order.length - 1 ? ' last' : '') + '" style="' + totAnim(t + 350, k === order.length - 1 ? null : t + STEP + 350, -el) + '">' + run + '</i>');
         return '<span class="cq-sc' + (n ? '' : ' none') + (add ? ' add' : '') + '" style="' + dl(t - el) + '">' + (n ? '<i>×' + n + '</i><b>' + (add ? '+' + add : '0') + '</b>' : '·') + '</span>'; }).join('');
-      return '<div class="cq-srow' + (p.name === v.me ? ' me' : '') + (W.indexOf(p.name) >= 0 ? ' first' : '') + '" style="--rk:' + dlv(RANK - el) + '"><span class="cq-sn">' + K().av(p.name, tv ? 'sm' : 'xs') + '<b>' + esc(p.name) + '</b></span>' +
+      const d = ranked.indexOf(p.name) - v.players.indexOf(p);
+      return '<div class="cq-srow' + (p.name === v.me ? ' me' : '') + (W.indexOf(p.name) >= 0 ? ' first' : '') + '" style="--rk:' + dlv(RANK - el) + ';--d:' + d + ';--rs:' + dlv(RANK + 500 - el) + '"><span class="cq-sn">' + K().av(p.name, tv ? 'sm' : 'xs') + '<b>' + esc(p.name) + '</b></span>' +
         '<span class="cq-scn">' + (p.coins || 0) + '</span>' + cells + '<span class="cq-st">' + tots.join('') + '</span><span class="cq-pl" style="' + dl(RANK - el) + '">' + (MED[p.place - 1] || p.place) + '</span></div>';
     }).join('');
     const sell = '<section class="cq-sell"><div class="cq-srow head"><span class="cq-sn"></span><span class="cq-scn">' + coin() + '</span>' + hcols + '<span class="cq-st">Tổng</span><span class="cq-pl"></span></div>' + rows + '</section>';
@@ -316,8 +317,8 @@
       '<p><b>✉ Giá kín:</b> ai cũng trả kín một lần, mở cùng lúc. Cao nhất mua, trả cho chợ. Bằng nhau thì người rao, rồi theo vòng.</p>' +
       '<p>Không ai trả: người rao lấy không.</p>' +
       '<p><b>Bày ngọc:</b> người mua lấy ngọc, rồi chọn <b>một viên của mình</b> bày lên chợ: màu đó lên giá một nấc. Bày màu mình giữ nhiều thì giàu, nhưng cả bàn sẽ đoán ra.</p>' +
-      '<p><b>Cuộn giấy:</b> ai đầu tiên giữ đủ bộ ngọc trên cuộn được thưởng xu ngay.</p>' +
-      '<p><b>Chợ tan</b> khi hết thẻ (ai cũng rao bằng nhau) hoặc một màu đủ 5 viên trên chợ. Mọi viên ngọc được bán theo bảng giá. Xu nhiều nhất thắng.</p></div>';
+      '<p><b>Người rao nói cuối</b> trong Một vòng: bỏ là <b>bán</b> cho người trả cao nhất và nhận xu.</p>' +
+      '<p><b>Chợ tan</b> khi hết thẻ (ai cũng rao bằng nhau) hoặc một màu đủ 5 viên trên chợ. Mọi viên ngọc được bán theo bảng giá. Ai nhiều xu nhất thắng.</p></div>';
   }
   function phoneModal() {
     if (cq.guide) return '<div class="modal-bg" data-act="cq-guide"><div class="modal cq-modal"><div class="cq-mscroll"><h3>💍 Chợ Ngọc</h3>' + rules() + '</div><button class="btn ghost cq-close" data-act="cq-guide">Đóng</button></div></div>';
@@ -338,7 +339,7 @@
     d.style.left = Math.max(40, Math.min(innerWidth - 40, r.left + r.width / 2)) + 'px'; d.style.top = Math.max(50, r.top + r.height * 0.3) + 'px';
     document.body.appendChild(d); setTimeout(() => d.remove(), 1500);
   }
-  // something flies from one spot to another (coins to the seller, gems to the buyer, a scroll to its claimer)
+  // something flies from one spot to another (coins to the seller, gems to the buyer, a gem into the market)
   function fly(from, to, html, cls, delay, size) {
     at(delay || 0, () => {
       const a = from && from.getBoundingClientRect(), b = to && to.getBoundingClientRect(); if (!a || !b || !a.width || !b.width) return;
@@ -370,18 +371,13 @@
         at(tG + 120, () => {
           // the gavel slams: heavier for a big price, and a red edge for the merchant who paid (or a cheer when it is yours)
           const big = e.price >= 12, mine = !tv && e.who === v.me;
-          A.sfx('thump', 0.9); at(90, () => A.sfx(e.free ? 'knock' : 'chipsWin', 0.6));
+          A.sfx('gavel', 0.9); at(140, () => A.sfx(e.free ? 'knock' : 'chipsWin', 0.6));
           if (CT) { CT.slam(base + ' .cq-card', big ? 2 : 1); if (big && (tv || !quiet)) CT.shake(1, false); }
           buzz(mine ? [80, 40, 80] : [40]);
           const card = document.querySelector(base + ' .cq-cardwrap'), buyer = z(e.who), seller = e.to ? z(e.to) : card;
           if (e.price) { const n = Math.min(10, Math.max(2, Math.ceil(e.price / 2))); for (let i = 0; i < n; i++) fly(buyer, seller, img('coin-gold'), 'coin', 250 + i * 70); at(600, () => { if (loud || e.to === v.me || mine) A.sfx('coin', 0.7); }); }
           e.gems.forEach((c, i) => fly(card, buyer, gem(c), 'gemf', 700 + i * 160));
           if (mine) at(900, () => A.sfx('lift', 0.6));
-          (e.claimed || []).forEach((m, i) => at(1300 + i * v.scrollMs, () => {
-            const sc = document.querySelector(base + ' [data-sc="' + m.id + '"]');
-            fly(sc, buyer, img('scroll'), 'scrollf', 0, tv ? 90 : 56); A.sfx('give', 0.7); at(500, () => A.sfx('coin', 0.8));
-            at(650, () => pop(buyer, '<b>+' + m.bonus + '</b><small>cuộn giấy</small>', 'bonus')); if (!tv && e.who === v.me && CT) at(700, () => CT.confetti(40));
-          }));
         });
       }
       else if (e.type === 'pick') { if (!tv && e.who === v.me) { A.sfx('yourturn', 0.8); buzz([60, 40, 60]); } }
@@ -413,7 +409,7 @@
     if (a === 'cq-step') { const d = draftFor(v); cq.draft.amt = Math.max(d.lo, Math.min(d.hi, d.amt + (+el.dataset.d))); K().sfx('chip', 0.35); ctx.render(); return; }
     if (a === 'cq-bid') { const d = draftFor(v); if (!d.can) return; K().sfx(v.stage === 'bid' ? 'peek' : 'chips', 0.6); ctx.send({ type: 'bid', amt: d.amt }); return; }
     if (a === 'cq-pass') { K().sfx('knock', 0.4); ctx.send({ type: 'pass' }); return; }
-    if (a === 'cq-pick') { cq.pick = cq.pick === el.dataset.c ? null : el.dataset.c; K().sfx('tick', 0.5); ctx.render(); return; }
+    if (a === 'cq-pick') { cq.pick = el.dataset.c; K().sfx('tick', 0.5); ctx.render(); return; }
     if (a === 'cq-lay') { if (!cq.pick) return; const c = cq.pick; cq.pick = null; K().sfx('snap', 0.6); ctx.send({ type: 'lay', c }); }
   }
 

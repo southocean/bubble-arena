@@ -45,13 +45,18 @@ window.MORE_SCENES.push(rig => {
     cqbid: () => { find({ seed: 5 }, () => st() === 'bid' && Object.keys(g().bids).length >= 2 && !('Nam' in g().bids) && g().cardNo >= 2); anchor(6000, 17000); done(); },
     cqbidded: () => { find({ seed: 6 }, () => st() === 'bid' && Object.keys(g().bids).length === 0 && g().cardNo >= 2); A('Nam', { type: 'bid', amt: Math.min(6, g().coins.Nam) }); A('Mít', Gm.botMove(S, 'Mít')); anchor(8000, 14000); done(); },
     // sealed: every envelope in (the ✓ beat), mid-opening, opened + the hammer
-    cqdone: () => { find({ seed: 7 }, () => st() === 'sold' && g().sale.bids && g().sale.price > 0); anchor(250); done(); },
-    cqopen: () => { find({ seed: 7 }, () => st() === 'sold' && g().sale.bids && g().sale.price > 0); anchor(g().sale ? 1550 : 0); done(); },
+    // the moment begins a little in the future: the shot lands inside the 900 ms ✓ beat however slow the page is
+    cqdone: () => { find({ seed: 7 }, () => st() === 'sold' && g().sale.bids && g().sale.price > 0); anchor(-2500); done(); },
+    cqopen: () => { find({ seed: 7 }, () => st() === 'sold' && g().sale.bids && g().sale.price > 0); anchor(500); done(); },
     cqsoldsealed: () => { find({ seed: 7 }, () => st() === 'sold' && g().sale.bids && g().sale.price > 0); anchor(3300); done(); },
     // once around: sold to someone, paid to the người rao
     cqsold: () => { find({ seed: 8 }, () => st() === 'sold' && !g().sale.bids && g().sale.to && g().sale.to !== 'Nam' && g().sale.who !== 'Nam'); anchor(1200); done(); },
-    // Nam buys and claims a scroll
-    cqscroll: () => { find({ seed: 9 }, () => st() === 'sold' && g().sale.who === 'Nam' && g().sale.claimed.length > 0, namBuys); anchor(1500); done(); },
+    // once around: the người rao outbids everyone and pays the market
+    cqaucwins: () => { find({ seed: 9 }, () => st() === 'sold' && !g().sale.bids && g().sale.who === g().sale.by && g().sale.price > 0); anchor(1500); done(); },
+    // Nam is người rao and answers last: passing sells at the high bid (Bán N)
+    cqsell: () => { find({ seed: 18 }, () => st() === 'turn' && g().order[g().turnIx] === 'Nam' && g().lot.by === 'Nam' && g().high); anchor(3000, 17000); done(); },
+    // long names in the seat chips and on the ladder
+    cqlong: () => { find({ seed: 19, names: ['Nam', 'Nguyễn Thị Minh Khai', 'Bartholomew', 'Thanh Hương'] }, () => st() === 'turn' && g().order[g().turnIx] !== 'Nam' && g().moves.length >= 2); anchor(3000, 16000); done(); },
     // Nam bought: pick a gem to lay face up
     cqreveal: () => { find({ seed: 10 }, () => st() === 'reveal' && g().sale.who === 'Nam' && Object.values(g().hands.Nam).filter(x => x).length >= 3, namBuys); anchor(2000, 16000); done(); },
     cqrevealwait: () => { find({ seed: 11 }, () => st() === 'reveal' && g().sale.who !== 'Nam'); anchor(2000, 15000); done(); },

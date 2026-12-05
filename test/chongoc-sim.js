@@ -1,5 +1,5 @@
 // node test/chongoc-sim.js — Chợ Ngọc engine: seats, the deal, both auction types (who pays whom, ties, nobody bids),
-// mission scrolls, laying a gem face up, the three ways the market closes, the sell-off, clocks, leaving, and hundreds of
+// laying a gem face up, the three ways the market closes, the sell-off, clocks, leaving, and hundreds of
 // bot games that all end with every xu and every gem accounted for. Prints the rounds per game and seat fairness.
 const E = require('../games/phao/engine.js');
 const G = require('../games/chongoc/engine.js')(E);
@@ -29,11 +29,10 @@ ok('3–5 merchants (2 and 6 refused)');
 [3, 4, 5].forEach(n => { const s = room(n), g = s.cq;
   Object.keys(g.hands).forEach(nm => assert.strictEqual(sum(g.hands[nm]), G.HAND[n]));
   assert.strictEqual(sum(g.market), 1); assert.strictEqual(sum(g.coins), 20 * n); assert.strictEqual(g.deck.length, n * G.LAPS[n]); assert.strictEqual(g.deck.filter(c => c.n === 2).length, 4); assert(g.bag.length + g.lot.n >= g.deck.reduce((a, c) => a + c.n, 0));
-  assert.strictEqual(g.missions.length, 3); assert.strictEqual(new Set(g.missions.map(m => m.kind)).size, 3);
   assert.strictEqual(g.stage, 'show'); assert.strictEqual(g.cardNo, 1); check(s);
   const v = G.view(s, 'A'); assert(v.myHand); assert.strictEqual(v.players.find(p => p.name === 'B').coins, null); assert.strictEqual(v.players.find(p => p.name === 'B').hand, null);
   assert.strictEqual(v.players.find(p => p.name === 'A').coins, 20); });
-ok('hands 3/3/2 secret, 20 xu each (secret), one gem opens the market, 12/12/15 cards (equal turns as người rao), 3 different scrolls');
+ok('hands 3/3/2 secret, 20 xu each (secret), one gem opens the market, 12/12/15 cards (equal turns as người rao)');
 
 // ---- once around ----
 { const s = room(4); const g = s.cq; g.auc = 0; g.lot.by = 'A'; g.order = ['B', 'C', 'D', 'A']; rig(s, 'round'); toBid(s);
@@ -43,7 +42,7 @@ ok('hands 3/3/2 secret, 20 xu each (secret), one gem opens the market, 12/12/15 
   assert(G.act(s, 'C', { type: 'bid', amt: 99 })); // more than C has
   assert.ifError(G.act(s, 'C', { type: 'bid', amt: 7 })); assert.ifError(G.act(s, 'D', { type: 'pass' }));
   assert.deepStrictEqual(G.needed(s), ['A']); assert.ifError(G.act(s, 'A', { type: 'pass' }));
-  assert.strictEqual(g.stage, 'sold'); assert.strictEqual(g.coins.C, 13 + g.sale.claimed.reduce((a, x) => a + x.bonus, 0)); assert.strictEqual(g.coins.A, 27); assert.strictEqual(g.bank, 0 - g.sale.claimed.reduce((a, x) => a + x.bonus, 0) + 0);
+  assert.strictEqual(g.stage, 'sold'); assert.strictEqual(g.coins.C, 13); assert.strictEqual(g.coins.A, 27); assert.strictEqual(g.bank, 0);
   check(s); }
 { const s = room(3); const g = s.cq; g.lot.by = 'A'; g.order = ['B', 'C', 'A']; rig(s, 'round'); toBid(s);
   G.act(s, 'B', { type: 'bid', amt: 2 }); G.act(s, 'C', { type: 'pass' }); G.act(s, 'A', { type: 'bid', amt: 5 });
@@ -60,21 +59,13 @@ ok('once around: in order from left of the người rao, raise or pass once, ng�
   const v = G.view(s, 'C'); assert.strictEqual(v.players.find(p => p.name === 'A').bid, true); assert.strictEqual(v.players.find(p => p.name === 'A').sealed, null); // who, not how much
   G.act(s, 'C', { type: 'bid', amt: 6 }); G.act(s, 'D', { type: 'pass' }); G.act(s, 'B', { type: 'bid', amt: 2 });
   assert.strictEqual(g.stage, 'sold'); assert.strictEqual(g.sale.who, 'C'); // tie 6–6: C sits before A from the người rao B
-  assert.strictEqual(g.coins.C, 14 + g.sale.claimed.reduce((a, x) => a + x.bonus, 0)); assert.strictEqual(g.coins.B, 20); assert.strictEqual(G.view(s, 'D').players.find(p => p.name === 'A').sealed, 6); check(s); }
+  assert.strictEqual(g.coins.C, 14); assert.strictEqual(g.coins.B, 20); assert.strictEqual(G.view(s, 'D').players.find(p => p.name === 'A').sealed, 6); check(s); }
 { const s = room(3); const g = s.cq; g.lot.by = 'B'; g.order = ['C', 'A', 'B']; rig(s, 'sealed'); toBid(s);
   G.act(s, 'A', { type: 'bid', amt: 3 }); G.act(s, 'B', { type: 'bid', amt: 3 }); G.act(s, 'C', { type: 'bid', amt: 1 }); assert.strictEqual(g.sale.who, 'B'); check(s); }
 { const s = room(3, { bidSec: 15 }); const g = s.cq; g.lot.by = 'A'; g.order = ['B', 'C', 'A']; rig(s, 'sealed'); toBid(s); G.act(s, 'B', { type: 'bid', amt: 4 });
   assert(G.tick(s, g.deadline)); assert.strictEqual(g.stage, 'sold'); assert.strictEqual(g.sale.who, 'B'); check(s); }
 ok('sealed: everyone once, secret (who has bid shows, not how much), the highest pays the market, tie → người rao then round; the clock bids 0');
 
-// ---- missions ----
-{ const s = room(3); const g = s.cq; g.missions = [{ id: 0, kind: 'pair', need: ['ruby', 'ruby'], bonus: 5, by: null }, { id: 1, kind: 'five', bonus: 12, by: null }, { id: 2, kind: 'three', bonus: 8, by: null }];
-  g.hands.A = { ruby: 1, sapphire: 1, emerald: 1, amethyst: 1, topaz: 0 }; g.lot.by = 'B'; g.order = ['C', 'A', 'B'];
-  g.bag.push(...g.lot.gems); g.lot.gems = ['ruby', 'topaz']; g.bag.splice(g.bag.indexOf('ruby'), 1); g.bag.splice(g.bag.indexOf('topaz'), 1); g.lot.t = 'round'; toBid(s);
-  G.act(s, 'C', { type: 'pass' }); G.act(s, 'A', { type: 'bid', amt: 3 }); G.act(s, 'B', { type: 'pass' });
-  assert.deepStrictEqual(g.sale.claimed.map(x => x.id), [0, 1]); assert.strictEqual(g.coins.A, 20 - 3 + 5 + 12); assert.strictEqual(g.bank, -17); assert.strictEqual(coinsIn(g), g.total);
-  assert(G.meets({ kind: 'twopair' }, { ruby: 2, sapphire: 2 })); assert(!G.meets({ kind: 'twopair' }, { ruby: 4 })); assert(G.meets({ kind: 'trio3', need: ['ruby', 'topaz', 'emerald'] }, { ruby: 1, topaz: 1, emerald: 1 })); }
-ok('scrolls: claimed by the winner the moment they hold the set, once, bonus from the market');
 
 // ---- the reveal ----
 { const s = room(3, { bidSec: 15 }); const g = s.cq; g.auc = 0; g.lot.by = 'A'; g.order = ['B', 'C', 'A']; rig(s, 'round'); toBid(s);
@@ -120,18 +111,18 @@ function play(n, seed, o) {
 }
 const report = [];
 [3, 4, 5].forEach(n => {
-  const N = 400, wins = Array(n).fill(0), fromFirst = Array(n).fill(0), why = {}; let rounds = 0, totalWin = 0, freeN = 0, scrolls = 0, sealedP = 0, sealedN = 0, roundP = 0, roundN = 0, top = 0;
+  const N = 400, wins = Array(n).fill(0), fromFirst = Array(n).fill(0), why = {}; let rounds = 0, totalWin = 0, freeN = 0, sealedP = 0, sealedN = 0, roundP = 0, roundN = 0, top = 0;
   for (let i = 0; i < N; i++) {
     const { s, first } = play(n);
     const g = s.cq; rounds += g.sales.length; why[g.why] = (why[g.why] || 0) + 1;
     const fi = s.players.findIndex(p => p.name === first);
     g.winners.forEach(w => { const k = s.players.findIndex(p => p.name === w); wins[k] += 1 / g.winners.length; fromFirst[(k - fi + n) % n] += 1 / g.winners.length; });
-    totalWin += s.players.find(p => p.place === 1).chips; scrolls += g.missions.filter(m => m.by).length; top += Math.max(...G.GEMS.map(c => g.market[c]));
+    totalWin += s.players.find(p => p.place === 1).chips; top += Math.max(...G.GEMS.map(c => g.market[c]));
     g.sales.forEach(x => { if (!x.price) freeN++; if (x.t === 'sealed') { sealedP += x.price; sealedN++; } else { roundP += x.price; roundN++; } });
     assert.strictEqual(sum(g.coins) + g.bank, g.total);
   }
   const pct = a => a.map(x => (100 * x / N).toFixed(0) + '%').join(' ');
-  report.push(n + 'p: ' + (rounds / N).toFixed(1) + ' phiên/game · ends ' + JSON.stringify(why) + ' · winner ' + (totalWin / N).toFixed(0) + ' xu · scrolls ' + (scrolls / N).toFixed(1) + '/3 · free lots ' + (100 * freeN / rounds).toFixed(0) + '% · avg price sealed ' + (sealedP / sealedN).toFixed(1) + ' once-around ' + (roundP / roundN).toFixed(1) + ' · hottest colour ' + (top / N).toFixed(1) + ' face up');
+  report.push(n + 'p: ' + (rounds / N).toFixed(1) + ' phiên/game · ends ' + JSON.stringify(why) + ' · winner ' + (totalWin / N).toFixed(0) + ' xu · free lots ' + (100 * freeN / rounds).toFixed(0) + '% · avg price sealed ' + (sealedP / sealedN).toFixed(1) + ' once-around ' + (roundP / roundN).toFixed(1) + ' · hottest colour ' + (top / N).toFixed(1) + ' face up');
   report.push('    wins by seat ' + pct(wins) + ' · by seat from the first người rao ' + pct(fromFirst));
 });
 ok('1,200 bot games (400 each at 3, 4, 5) all end; xu and gems conserved at every step; nobody in debt');
