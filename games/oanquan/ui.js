@@ -266,7 +266,7 @@
         '<b class="oq-fn">' + esc(p.name) + '</b><span class="oq-fsum"><span class="oq-fd">' + img('dan-' + (1 + s * 2)) + c.d + '</span><i>+</i><span class="oq-fq">' +
         (c.q ? Array.from({ length: c.q }, (_, j) => img(['quan-1', 'quan-2'][quanImgOf(v, s, j)])).join('') + '<em>×' + c.q + '</em>' : img('quan-1', 'none') + '<em class="none">×0</em>') + '</span>' +
         (lend ? '<i>' + (lend > 0 ? '+' : '−') + '</i><span class="oq-fl">' + Math.abs(lend) + '<small>' + (lend > 0 ? 'cho vay' : 'vay') + '</small></span>' : '') +
-        '<i>=</i><b class="oq-ft" style="--n:' + sc[s] + '"></b></span></li>'; }).join('') + '</ol>';
+        '<i>=</i><b class="oq-ft" style="--oqn:' + sc[s] + '"></b></span></li>'; }).join('') + '</ol>';
     // the story: the biggest haul, the longest chain, who took which quan
     const hl = [], hs = v.hauls || [];
     const big = hs.slice().sort((a, b) => b.pts - a.pts || a.turn - b.turn)[0];

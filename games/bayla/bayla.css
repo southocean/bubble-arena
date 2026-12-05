@@ -78,12 +78,12 @@ body.pk-on .pk-ph.bl .pk-act, body.pk-on.myturn .pk-ph.bl .pk-act { padding: 12p
 .bl-frost { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(115deg, rgba(200, 235, 255, .28), rgba(159, 220, 255, .08) 40%, rgba(220, 245, 255, .22)); box-shadow: inset 0 0 0 1.5px rgba(190, 235, 255, .7); animation: blFrost .6s ease-out both; }
 
 /* the total climbing after a round: an integer property animated from --from to --to */
-@property --n { syntax: '<integer>'; inherits: false; initial-value: 0; }
-.bl-ctot.tick, .bl-ertot { --n: var(--to); counter-reset: n var(--n); animation: blCount 1.1s cubic-bezier(.25, .9, .35, 1) both; }
+@property --bln { syntax: '<integer>'; inherits: false; initial-value: 0; }
+.bl-ctot.tick, .bl-ertot { --bln: var(--to); counter-reset: n var(--bln); animation: blCount 1.1s cubic-bezier(.25, .9, .35, 1) both; }
 .bl-ctot.tick::after, .bl-ertot::after { content: counter(n); }
 .bl-ctot.tick.up { color: #fff; }
 .bl-gain { position: absolute; right: 0; bottom: 88%; line-height: 1; font-size: .9em; color: var(--bl-jadel); white-space: nowrap; animation: blGain 1.8s ease-out both; }
-@keyframes blCount { from { --n: var(--from); } to { --n: var(--to); } }
+@keyframes blCount { from { --bln: var(--from); } to { --bln: var(--to); } }
 @keyframes blGain { 0% { opacity: 0; transform: translateY(6px) scale(.7); } 15% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: .0; } }
 
 /* ---------- the middle: the deck, the moment, the odds ---------- */

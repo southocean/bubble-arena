@@ -142,7 +142,7 @@
   function totTick(v, p) {
     const h = v.hist[v.hist.length - 1], from = h ? h.before[p.name] || 0 : p.total, gain = h ? h.pts[p.name] || 0 : 0, k = 'tt' + v.round + p.name;
     const el = since(v, v.stageAgo), done = el > 1800;
-    return '<b class="bl-ctot tick' + (gain ? ' up' : '') + '" data-key="' + esc(k) + '" data-keep="' + esc(k) + '" style="--from:' + from + ';--to:' + p.total + (done ? ';animation:none;--n:' + p.total : ';animation-delay:' + Math.round(400 - el) + 'ms') + '">' +
+    return '<b class="bl-ctot tick' + (gain ? ' up' : '') + '" data-key="' + esc(k) + '" data-keep="' + esc(k) + '" style="--from:' + from + ';--to:' + p.total + (done ? ';animation:none;--bln:' + p.total : ';animation-delay:' + Math.round(400 - el) + 'ms') + '">' +
       (gain ? '<small class="bl-gain" style="' + (done ? 'animation:none' : 'animation-delay:' + Math.round(-el) + 'ms') + '">+' + gain + '</small>' : '') + '</b>';
   }
 
