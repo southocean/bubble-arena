@@ -147,7 +147,8 @@
     const order = lis.filter(li => li.classList.contains('streak')).concat(lis.filter(li => li.classList.contains('fast')), lis.filter(li => li.classList.contains('cold')));
     for (let i = 0; i < order.length && over(); i++) order[i].classList.add('cut');
     // room to spare (a tall phone): the rows grow, up to 22 px each, instead of an empty band above the buttons
-    const free = end.clientHeight - (back.offsetTop + back.offsetHeight) - 2, shown = rows.filter(li => !li.classList.contains('cut'));
+    const pr = back && back.previousElementSibling, free = pr ? back.offsetTop - (pr.offsetTop + pr.offsetHeight) - 12 : 0, // Về phòng sits at the bottom (margin-top: auto): the band is above it
+      shown = rows.filter(li => !li.classList.contains('cut'));
     if (free > 4 && shown.length) { const g = Math.min(22, Math.floor(free / shown.length)), hs = shown.map(li => li.offsetHeight); shown.forEach((li, i) => { li.style.minHeight = (hs[i] + g) + 'px'; }); }
   }
   function phone(v, ctx) {
