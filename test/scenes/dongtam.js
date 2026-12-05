@@ -34,13 +34,16 @@ window.MORE_SCENES.push(rig => {
     Object.keys(G.plan).forEach(n => { G.plan[n].at += d; });
     t = now - (ago || 0);
   }
-  const hold = () => { const G = g(); if (G.deadline) G.deadline = later(600000); Object.keys(G.plan).forEach(n => { G.plan[n].at = later(600000); }); };
+  // the planned moves wait; the stage clock keeps its anchored value (nothing ticks without ?live), so it reads true
+  const hold = () => { const G = g(); Object.keys(G.plan).forEach(n => { G.plan[n].at = later(600000); }); };
   const done = () => { S.events = []; };
   const toEnd = (skip) => { until(() => false, skip); F.lobbyIn = 26000; };
   window.__dtGo = () => { if (g()) g().stageAt = Date.now(); if (window.DongTamUI && window.DongTamUI._forget) window.DongTamUI._forget(); document.querySelectorAll('.dt-mo').forEach(e => e.remove()); F.broadcast(); };
   window.__dtAt = ms => { document.getAnimations().forEach(a => { try { a.pause(); a.currentTime = ms; } catch (e) {} }); };
   // a fresh game with the hands set by hand (for exact moments)
   const hands = h => { Object.keys(h).forEach(n => { g().hands[n] = h[n].slice(); }); };
+  // is n's lowest card the lowest held at the table?
+  const lowest = n => { const G = g(), m = G.hands[n][0]; return Object.keys(G.hands).every(k => k === n || !G.hands[k].length || G.hands[k][0] > m); };
   // run until a level's play with a condition (seats lay their cards at the planned moments)
   const playAt = (lv, f) => until(() => g().stage === 'play' && g().level >= lv && (!f || f()));
   const end = (seedFrom, win, o) => { for (let sd = seedFrom; sd < seedFrom + 60; sd++) { start(Object.assign({ seed: sd }, o || {})); toEnd(); if (g().win === win) break; } done(); };
@@ -52,15 +55,17 @@ window.MORE_SCENES.push(rig => {
     // màn 3 (a chuông is won by clearing it): Nam touched in, waiting for Erik
     dtsync3: () => { start({ seed: 3 }); until(() => g().stage === 'sync' && g().level === 3); ['Nam', 'Mít', 'Linh'].forEach(n => A(n, { type: 'ready' })); anchor(2500); hold(); done(); },
     dtcount: () => { start(); ['Nam', 'Mít', 'Erik', 'Linh'].forEach(n => A(n, { type: 'ready' })); anchor(80); hold(); done(); },
-    // mid-màn: three cards on the lake, Nam still holding several
-    dtplay: () => { start({ seed: 5 }); playAt(4, () => g().pile.length >= 3 && g().hands.Nam.length >= 2 && g().hands.Nam[0] - g().top > 6); anchor(2000); hold(); done(); },
+    // mid-màn: three cards on the lake, Nam still holding several, and his lowest is the lowest on the table (dt08 lays it cleanly)
+    dtplay: () => { start({ seed: 5 }); playAt(4, () => g().pile.length >= 3 && g().hands.Nam.length >= 2 && g().hands.Nam[0] - g().top > 6 && lowest('Nam')); anchor(2000); hold(); done(); },
     // Nam's card is close to the pile: the spirit sweats, the card glows pink
     dtplayhot: () => { start({ seed: 8 }); playAt(3, () => g().pile.length >= 2 && g().hands.Nam.length >= 1 && g().hands.Nam[0] - g().top <= 3); anchor(1200); hold(); done(); },
     // 2 players, màn 9 of 12: big hands
     dtplay2: () => { start({ names: ['Nam', 'Mít'], run: 'full', seed: 4 }); playAt(9, () => g().pile.length >= 2 && g().hands.Nam.length >= 6); anchor(1500); hold(); done(); },
     dtplay3: () => { start({ names: ['Nam', 'Mít', 'Erik'], seed: 6 }); playAt(4, () => g().pile.length >= 4 && g().out.length >= 1 && g().hands.Nam.length >= 1); anchor(1500); hold(); done(); },
     // Nam is out of cards; the others still hold some
-    dtempty: () => { start({ seed: 11 }); playAt(3, () => !g().hands.Nam.length && g().pile.length >= 4); anchor(1500); hold(); done(); },
+    dtempty: () => { start({ seed: 11 }); playAt(3, () => g().pile.length >= 2 && g().hands.Nam.length >= 1 && Object.keys(g().hands).filter(n => n !== 'Nam' && g().hands[n].length).length >= 2);
+      const G = g(), give = G.hands.Nam.splice(0); const to = Object.keys(G.hands).find(n => n !== 'Nam' && G.hands[n].length); G.hands[to] = G.hands[to].concat(give).sort((a, b) => a - b);
+      anchor(1500); hold(); done(); },
     // a long silence: the AFK badge shows
     dtidle: () => { start({ seed: 5 }); playAt(3, () => g().pile.length >= 1 && g().hands.Nam.length >= 1); anchor(32000); hold(); g().lastAt = Date.now() - 32000; done(); },
     // the crack: Erik lays 58 while Nam holds 41 and Linh 52
@@ -73,9 +78,13 @@ window.MORE_SCENES.push(rig => {
       hands({ Nam: [tp + 7], 'Mít': [tp + 30], Erik: [tp + 12], Linh: [tp + 45] }); g().plan = {}; t = Date.now(); A('Mít', { type: 'play' }); g().deadline = later(600000); done(); },
     // Erik struck the chuông; Mít agreed; Nam to answer
     dtvote: () => { start({ seed: 5 }); g().calm = 2; playAt(4, () => g().pile.length >= 1); anchor(0); t = Date.now(); A('Erik', { type: 'calm' }); g().plan = {}; t = Date.now(); A('Mít', { type: 'vote', yes: true }); anchor(1500); hold(); done(); },
+    // the vote clock nearly out: Thôi carries the ring (at zero the chuông is called off)
+    dtvotelate: () => { start({ seed: 5 }); g().calm = 2; playAt(4, () => g().pile.length >= 1); anchor(0); t = Date.now(); A('Erik', { type: 'calm' }); g().plan = {}; t = Date.now(); A('Linh', { type: 'vote', yes: true }); anchor(8200); Object.keys(g().plan).forEach(n => { g().plan[n].at = later(600000); }); done(); },
+    // everyone agreed: the 4/4 beat before the cards turn up
+    dtagreed: () => { start({ seed: 5 }); playAt(4, () => g().pile.length >= 1); anchor(0); t = Date.now(); A('Erik', { type: 'calm' }); g().plan = {}; ['Nam', 'Mít', 'Linh'].forEach(n => A(n, { type: 'vote', yes: true })); anchor(300); hold(); done(); },
     dtvoteme: () => { start({ seed: 5 }); playAt(4, () => g().pile.length >= 1); anchor(0); t = Date.now(); A('Nam', { type: 'calm' }); g().plan = {}; A('Linh', { type: 'vote', yes: true }); anchor(1500); hold(); done(); },
     // everyone agreed: the lowest cards turn up
-    dtcalm: () => { start({ seed: 5 }); playAt(4, () => g().pile.length >= 1); anchor(0); t = Date.now(); A('Erik', { type: 'calm' }); g().plan = {}; ['Nam', 'Mít', 'Linh'].forEach(n => A(n, { type: 'vote', yes: true })); g().deadline = later(600000); done(); },
+    dtcalm: () => { start({ seed: 5 }); playAt(4, () => g().pile.length >= 1); anchor(0); t = Date.now(); A('Erik', { type: 'calm' }); g().plan = {}; ['Nam', 'Mít', 'Linh'].forEach(n => A(n, { type: 'vote', yes: true })); t = g().deadline; Gm.tick(S, t); g().deadline = later(600000); done(); },
     // a perfect màn 3 clears: lanterns and +1 sen
     dtclear: () => { start({ seed: 5 }); until(() => g().stage === 'play' && g().level === 3); anchor(0); g().perfect = true; const tp = g().top;
       Object.keys(g().hands).forEach(n => { g().hands[n] = []; }); g().hands.Linh = [tp + 5]; g().plan = {}; t = Date.now(); A('Linh', { type: 'play' }); g().deadline = later(600000); done(); },

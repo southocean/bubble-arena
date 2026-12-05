@@ -23,11 +23,11 @@ const set = (s, hands) => { Object.keys(hands).forEach(n => { s.dt.hands[n] = ha
 ok('2–4 players (1 and 5 refused; the lobby seats at most 4)');
 
 // ---- levels, lives, chuông by table and run ----
-{ [[2, 12, 8], [3, 10, 6], [4, 8, 5]].forEach(([n, full, short]) => {
+{ [[2, 12, 8], [3, 10, 6], [4, 8, 6]].forEach(([n, full, short]) => {
     const a = room(n, { run: 'full' }), b = room(n);
     assert.strictEqual(a.dt.levels, full); assert.strictEqual(b.dt.levels, short); assert.strictEqual(b.dt.run, 'short');
     assert.strictEqual(a.dt.lives, n); assert.strictEqual(a.dt.calm, 1); }); }
-ok('màn: 2p 12/8, 3p 10/6, 4p 8/5 (full/short, short by default); sen = players; 1 chuông');
+ok('màn: 2p 12/8, 3p 10/6, 4p 8/6 (full/short, short by default); sen = players; 1 chuông');
 
 // ---- the deal + sync + count ----
 { const s = room(3); const g = s.dt;
@@ -78,7 +78,7 @@ ok('a card over a lower held card cracks the lake: −1 sen, every lower card th
   assert.strictEqual(g.level, 4); assert.strictEqual(Object.values(g.hands)[0].length, 4);
   g.calm = 3; clear(); G.tick(s, g.deadline); clear(); assert.strictEqual(g.reward, null); assert.strictEqual(g.calm, 3); // màn 5's chuông is capped at 3
   G.tick(s, g.deadline); g.lives = 5; clear(); assert.strictEqual(g.reward, null); assert.strictEqual(g.lives, 5); }
-{ const s = room(4); const g = s.dt; const t = Date.now(); for (let l = 1; l <= 5; l++) { syncAll(s, t); Object.keys(g.hands).forEach(n => { g.hands[n] = []; }); g.hands.A = [50]; G.act(s, 'A', { type: 'play' }, t); assert(G.tick(s, g.deadline)); }
+{ const s = room(4); const g = s.dt; const t = Date.now(); for (let l = 1; l <= 6; l++) { syncAll(s, t); Object.keys(g.hands).forEach(n => { g.hands[n] = []; }); g.hands.A = [50]; G.act(s, 'A', { type: 'play' }, t); assert(G.tick(s, g.deadline)); }
   assert.strictEqual(s.phase, 'over'); assert.strictEqual(g.win, true); assert.deepStrictEqual(g.winners, ['A', 'B', 'C', 'D']); assert(s.players.every(p => p.place === 1)); }
 ok('rewards after màn 2 (chuông), 3 (sen), 5, 6, 8, 9; capped at 5 sen / 3 chuông; clearing the last màn wins for everyone');
 
@@ -87,7 +87,9 @@ ok('rewards after màn 2 (chuông), 3 (sen), 5, 6, 8, 9; capped at 5 sen / 3 chu
   assert.strictEqual(G.act(s, 'B', { type: 'calm' }, t0 + 100), null); assert.strictEqual(g.stage, 'vote'); assert.deepStrictEqual(G.needed(s), ['A', 'C']);
   assert.strictEqual(G.act(s, 'A', { type: 'play' }, t0 + 150), null); assert.strictEqual(g.pile.length, 0); // play is paused
   G.act(s, 'A', { type: 'vote', yes: true }, t0 + 200); assert.strictEqual(g.stage, 'vote');
-  G.act(s, 'C', { type: 'vote', yes: true }, t0 + 300); assert.strictEqual(g.stage, 'calm'); assert.strictEqual(g.calm, 0);
+  G.act(s, 'C', { type: 'vote', yes: true }, t0 + 300); assert.strictEqual(g.stage, 'agreed'); assert.strictEqual(g.calm, 1); // the finished beat: every ✓ first
+  assert.deepStrictEqual(G.needed(s), []); assert.deepStrictEqual(G.due(s), [g.deadline]); assert.strictEqual(G.act(s, 'A', { type: 'play' }, t0 + 400), null); assert.strictEqual(g.pile.length, 0);
+  assert(G.view(s, 'A', t0 + 400).players.every(p => p.voted)); assert(G.tick(s, g.deadline)); assert.strictEqual(g.stage, 'calm'); assert.strictEqual(g.calm, 0);
   assert.deepStrictEqual(g.calmCards.map(x => x.c), [10, 20, 30]); assert.deepStrictEqual(g.hands, { A: [60], B: [70], C: [] }); assert(g.perfect);
   assert(G.tick(s, g.deadline)); assert.strictEqual(g.stage, 'play');
   assert(G.act(s, 'A', { type: 'calm' })); } // none left
@@ -96,8 +98,8 @@ ok('rewards after màn 2 (chuông), 3 (sen), 5, 6, 8, 9; capped at 5 sen / 3 chu
   G.act(s, 'A', { type: 'calm' }); assert(G.tick(s, g.deadline)); assert.strictEqual(g.stage, 'play'); assert.strictEqual(g.calm, 1); // the clock cancels
   G.act(s, 'A', { type: 'calm' }); G.act(s, 'A', { type: 'calm' }); assert.strictEqual(g.stage, 'play'); } // strike again: taken back
 { const s = room(2); syncAll(s, Date.now()); const g = s.dt; set(s, { A: [10], B: [20] });
-  G.act(s, 'A', { type: 'calm' }); G.act(s, 'B', { type: 'vote', yes: true }); assert(G.tick(s, g.deadline)); assert.strictEqual(g.stage, 'clear'); }
-ok('the chuông pauses play; everyone agrees → each lowest card face up (−1 chuông); one Thôi, the clock or a second strike cancels it');
+  G.act(s, 'A', { type: 'calm' }); G.act(s, 'B', { type: 'vote', yes: true }); assert(G.tick(s, g.deadline)); assert.strictEqual(g.stage, 'calm'); assert(G.tick(s, g.deadline)); assert.strictEqual(g.stage, 'clear'); }
+ok('the chuông pauses play; everyone agrees → a ✓ beat (0.9 s) → each lowest card face up (−1 chuông); one Thôi, the clock or a second strike cancels it');
 
 // ---- the AFK net ----
 { const s = room(3); const t0 = syncAll(s, Date.now()); const g = s.dt; set(s, { A: [40], B: [12], C: [77] });
