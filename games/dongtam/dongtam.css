@@ -278,3 +278,10 @@ body.pk-on .phone:has(.pk-ph.dt.over) { padding-bottom: 8px; }
 @media (prefers-reduced-motion: reduce) {
   .dt-spirit, .dt-spirit img, .dt-ripple, .dt-rays, .dt-bell, .dt-big.can::before, .dt-lans i, .dt-sbell { animation: none !important; }
 }
+/* short phones: the end screen gives back height (head art, track tiles, gaps) */
+@media (max-height: 700px) {
+  .pk-ph.dt.over .dt-end { gap: 7px; }
+  .pk-ph.dt.over .dt-endart { width: 74px; height: 74px; }
+  .pk-ph.dt.over .dt-endhead { padding: 4px 10px; }
+  .pk-ph.dt.over .dt-track li { min-height: 40px; padding: 3px 0; }
+}

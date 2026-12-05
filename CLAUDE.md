@@ -22,7 +22,7 @@ Bubble Arena is a phones + TV party-game library for Nam's Vietnamese friend gro
   2. design-principles audit (Part 0 + Part 2, D1–D9);
   3. Nam Ngu pass 2.
 - **Functional QA comes first:** the engine sim proves the game follows the rules.
-- **Show Nam fresh footage:** screenshots and recordings go into `admin.html` (the QA page, one tab per game) and are re-made whenever screens change.
+- **Show Nam fresh footage:** screenshots and recordings go into `admin.html` (the QA page, one tab per game; local only: admin.html and admin/ are git-ignored, never published) and are re-made whenever screens change.
 
 ## Build and test
 - **Preview:** `python test/serve.py 5190 <repo>`. It supports Range requests so videos seek; never use `python -m http.server`.
