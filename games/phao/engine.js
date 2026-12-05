@@ -74,7 +74,7 @@
   function claim(s, clientId, name, force) {
     name = findName(s, name) || (s.phase === 'play' && s.players.find(p => p.name.toLowerCase() === cleanName(name).toLowerCase()) || {}).name || cleanName(name);
     if (!name) return 'Type a name';
-    const cap = { masoi: 19, baucua: 12, spy: 12, matma: 12, giangho: 7, noigian: 10, khanhoang: 4, xuyenviet: 5, lathinh: 10, bayla: 12, thoikhoi: 7 , chemgio: 10 , bangmau: 10 , cangua: 4 , dongtam: 4 , oanquan: 2 , chongoc: 5 , typhu: 6 , nhama: 6 }[s.gameId] || 8; // Ma Sói seats a whole village: 18 players and the narrator; the party games 12 (same table as Games.CAP)
+    const cap = { masoi: 19, baucua: 12, spy: 12, matma: 12, giangho: 7, noigian: 10, khanhoang: 4, xuyenviet: 5, lathinh: 10, bayla: 12, thoikhoi: 7 , chemgio: 10 , bangmau: 10 , cangua: 4 , dongtam: 4 , oanquan: 2 , chongoc: 5 , typhu: 6 , nhama: 6 , nothan: 10 }[s.gameId] || 8; // Ma Sói seats a whole village: 18 players and the narrator; the party games 12 (same table as Games.CAP)
     if (s.phase === 'lobby' && !s.claims[name] && Object.keys(s.claims).length >= cap) return 'The table is full (' + cap + ' players)';
     const owner = s.claims[name];
     if (owner && owner !== clientId && !force) return name + ' is already taken';

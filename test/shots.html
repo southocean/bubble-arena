@@ -34,6 +34,7 @@
 <link rel="stylesheet" href="games/typhu/typhu.css">
 <link rel="stylesheet" href="games/nhama/nhama.css">
 <link rel="stylesheet" href="games/tamquoc/tamquoc.css">
+<link rel="stylesheet" href="games/nothan/nothan.css">
 </head>
 <body>
 <div id="app"></div>
@@ -73,6 +74,7 @@
 <script src="games/typhu/engine.js"></script>
 <script src="games/nhama/engine.js"></script>
 <script src="games/tamquoc/engine.js"></script>
+<script src="games/nothan/engine.js"></script>
 <script src="games/index.js"></script>
 <script>window.MORE_SCENES = [];</script>
 <script src="test/scenes/giangho.js"></script>
@@ -94,6 +96,7 @@
 <script src="test/scenes/typhu.js"></script>
 <script src="test/scenes/nhama.js"></script>
 <script src="test/scenes/tamquoc.js"></script>
+<script src="test/scenes/nothan.js"></script>
 <script>
 /* Dev-only: runs the real engine in the page behind a fake WebSocket, so the UI can be put into any state
    (test/shots.mjs drives it with headless Edge). ?scene=<name>&room=DEMO&cid=c0 (phone) or ?host&code=DEMO&scene=… (TV). */
@@ -597,7 +600,7 @@
   }
   window.WebSocket = FakeWS; window.__S = () => S;
   // ?live: the engine's clock keeps running (the online mode moves on by itself)
-  if (q.has('live')) setInterval(() => { if (['masoi', 'baucua', 'spy', 'matma', 'giangho', 'noigian', 'khanhoang', 'xuyenviet', 'lathinh', 'bayla', 'thoikhoi', 'daovang', 'chemgio', 'bangmau', 'nhanhmat', 'cangua', 'dongtam', 'oanquan', 'duatrau', 'chongoc', 'typhu', 'nhama', 'tamquoc'].indexOf(S.gameId) >= 0 && Gm.tick(S, Date.now())) F.broadcast(); }, 400);
+  if (q.has('live')) setInterval(() => { if (['masoi', 'baucua', 'spy', 'matma', 'giangho', 'noigian', 'khanhoang', 'xuyenviet', 'lathinh', 'bayla', 'thoikhoi', 'daovang', 'chemgio', 'bangmau', 'nhanhmat', 'cangua', 'dongtam', 'oanquan', 'duatrau', 'chongoc', 'typhu', 'nhama', 'tamquoc', 'nothan'].indexOf(S.gameId) >= 0 && Gm.tick(S, Date.now())) F.broadcast(); }, 400);
   window.PHAO_SERVER = 'ws://fake';
   try { localStorage.clear(); localStorage.setItem('phao-sound', 'false'); if (q.get('ref') === '1') localStorage.setItem('phao-ref', 'true'); if (q.get('recent')) localStorage.setItem('ba-recent', JSON.stringify(q.get('recent').split(','))); if (q.get('fav')) localStorage.setItem('ba-fav', JSON.stringify(q.get('fav').split(','))); if (q.get('lay')) localStorage.setItem('ba-lay', JSON.stringify(q.get('lay'))); if (q.get('last')) localStorage.setItem('ba-last', JSON.stringify({ code: q.get('last').split(':')[0], game: q.get('last').split(':')[1], tv: false, t: Date.now() - 12 * 60000 })); } catch (e) { /* */ }
 })();
@@ -633,6 +636,7 @@
 <script src="games/typhu/ui.js"></script>
 <script src="games/nhama/ui.js"></script>
 <script src="games/tamquoc/ui.js"></script>
+<script src="games/nothan/ui.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

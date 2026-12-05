@@ -32,8 +32,9 @@ import makeChoNgoc from '../../games/chongoc/engine.js';
 import makeTyPhu from '../../games/typhu/engine.js';
 import makeNhaMa from '../../games/nhama/engine.js';
 import makeTamQuoc from '../../games/tamquoc/engine.js';
+import makeNoThan from '../../games/nothan/engine.js';
 import makeGames from '../../games/index.js';
-const G = makeGames(E, makePoker(E), makeTala(E), makeSam(E), makeTienLen(E), makeUno(E), makeMaSoi(E), makeTranhKe(E), makeBauCua(E), makeSpy(E), makeMatMa(E), makeGiangHo(E), makeNoiGian(E), makeKhanHoang(E), makeXuyenViet(E), makeLatHinh(E), makeBayLa(E), makeThoiKhoi(E), makeDaoVang(E), makeChemGio(E), makeBangMau(E), makeNhanhMat(E), makeCaNgua(E), makeDongTam(E), makeOAnQuan(E), makeDuaTrau(E), makeChoNgoc(E), makeTyPhu(E), makeNhaMa(E), makeTamQuoc(E)); // the room's current game (Pháo Nổ or Poker); the lobby stays E's
+const G = makeGames(E, makePoker(E), makeTala(E), makeSam(E), makeTienLen(E), makeUno(E), makeMaSoi(E), makeTranhKe(E), makeBauCua(E), makeSpy(E), makeMatMa(E), makeGiangHo(E), makeNoiGian(E), makeKhanHoang(E), makeXuyenViet(E), makeLatHinh(E), makeBayLa(E), makeThoiKhoi(E), makeDaoVang(E), makeChemGio(E), makeBangMau(E), makeNhanhMat(E), makeCaNgua(E), makeDongTam(E), makeOAnQuan(E), makeDuaTrau(E), makeChoNgoc(E), makeTyPhu(E), makeNhaMa(E), makeTamQuoc(E), makeNoThan(E)); // the room's current game (Pháo Nổ or Poker); the lobby stays E's
 import { Club } from './club.js';
 export { Club };
 

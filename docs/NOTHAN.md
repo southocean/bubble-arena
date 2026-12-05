@@ -1,0 +1,89 @@
+# Nỏ Thần
+
+Hidden-loyalty team-mission game with special roles, 5–10 players. It plays like the hidden-role team-quest games (the family of The Resistance and its role-based successor), but everything here is our own: the theme, the names, the roles, the text and the art. **Never use the source games' names or role names** (no Merlin, Percival, Morgana, Mordred, Assassin, Avalon, Arthur, Lady of the Lake). Vietnamese UI only.
+
+**Theme:** the Âu Lạc legend of King An Dương Vương, the spiral citadel **Cổ Loa** and the magic crossbow (**nỏ thần**) made with the Golden Turtle's claw. The walls kept collapsing every night until the Golden Turtle helped. Spies of nhà Triệu are among the builders.
+- **Phe Âu Lạc** (loyal, jade/gold) vs **Phe Triệu** (spies, dark red/black).
+- **Five vòng thành** (rings of the spiral citadel) are the five missions. A team goes to build one ring. Each member secretly plays **Xây** (build) or **Phá** (sabotage). Âu Lạc can only play Xây.
+- **3 rings built:** Cổ Loa stands, but the Triệu side gets one last chance (below). **3 rings collapsed:** Triệu wins at once.
+
+Files: `games/nothan/{engine.js, ui.js, nothan.css}` (`window.NoThan`, `window.NoThanUI`, classes `.nt-…`), `test/nothan-sim.js`, `test/scenes/nothan.js`, `test/rows/nothan.mjs` (shots `nt01…`, recording scene `ntrec`), art in `art/nothan/`.
+
+## Start from Nội Gián
+games/noigian is the same core loop, already built and polished through many reviews: team pick, the secret vote, the reveal, secret cards, the flip, the route, the vote-history strip, the end screen and bots. **Fork it** into games/nothan with new names and classes, then add what is new. Keep Nội Gián's hard-won decisions unless the new theme or the roles need something else:
+- final votes;
+- a missing vote counts as Theo;
+- no role colour outside the held card;
+- the history strip;
+- the suspenseful reveal order.
+
+Don't copy the Mật Thư; this game's twist is the roles.
+
+| Người | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|
+| Phe Triệu | 2 | 2 | 3 | 3 | 3 | 4 |
+| Đội (vòng 1–5) | 2 3 2 3 3 | 2 3 4 3 4 | 2 3 3 4* 4 | 3 4 4 5* 5 | 3 4 4 5* 5 | 3 4 4 5* 5 |
+
+\* At 7+ players, ring 4 only collapses with **2 Phá**.
+
+The leader is the **Lạc Tướng** (token). It moves one seat after every proposal. **5 rejected teams in a row → Triệu wins.**
+
+## The roles (what is new)
+Always in the game:
+- **Rùa Vàng** (Âu Lạc): the Golden Turtle's envoy. At the deal, sees every Triệu face. Must help without being found out.
+- **Trọng Thủy** (Triệu): the spy prince. Knows his teammates like every Triệu, and makes the last-chance guess.
+
+Added by default at 7+ players (lobby option "Mỵ Châu & Rùa Giả": tự động / bật / tắt):
+- **Mỵ Châu** (Âu Lạc): sees two faces wearing the turtle's gold glow. One is the real Rùa Vàng, the other the **Rùa Giả**, and she can't tell which.
+- **Rùa Giả** (Triệu): a sorcerer posing as the turtle's envoy. Shows up as a glowing face to Mỵ Châu.
+
+Everyone else is **Quân Âu Lạc** or **Gián Điệp**. All Triệu see each other, and Rùa Vàng sees all of them.
+
+## Last chance: Trọng Thủy tìm Rùa Vàng
+When Âu Lạc builds 3 rings:
+1. Every role on the Triệu side is revealed to everyone, so the table knows who is hunting.
+2. Trọng Thủy taps one Âu Lạc face. The Triệu players can talk; the clock is 90 s, and if it runs out a random Âu Lạc face is picked.
+3. The pick is staged slowly: the face is spotlit, then the drum, then the card turns.
+   - **Hit:** Trọng Thủy steals the claw of the nỏ thần, and Triệu wins.
+   - **Miss:** Âu Lạc wins, and Rùa Vàng is revealed with a cheer.
+
+This turns the loyal win into a second game. Rùa Vàng must steer the table without being obvious, and everyone else can try to act like the turtle to protect them.
+
+## Design notes for the builder
+- The **held card** (Vai) shows the side, the role art, one line on what the role knows, and that knowledge itself:
+  - Rùa Vàng: the Triệu faces;
+  - Triệu: their teammates, with Trọng Thủy marked;
+  - Mỵ Châu: the two glowing faces.
+  The deal must make each role feel special on its first view, and keep it short.
+- **Bots:**
+  - A bot playing Rùa Vàng steers with its votes but sometimes votes "wrong" so it doesn't look perfect.
+  - A bot playing Trọng Thủy guesses from the record, e.g. who voted against teams with spies.
+  - Sim target: Âu Lạc wins about 45–55% before the last chance, and the last chance hits about 25–40%. Print both.
+- **Rules screen:** short and in Nam's tone. Explain the five rings, voting, Xây/Phá, the four roles in one line each, and the last chance.
+- **Art:** in art/nothan/ (WISHLIST.md, PROMPTS.md, cut .webp). It may still be arriving while you build: use CSS placeholders and wire the art in when the files appear.
+
+## As built (Dec 2026)
+
+### Research and why each choice
+- **The family it comes from.** The Resistance (5 missions, team sizes per table, 5 rejects lose) and its Avalon variant (Merlin sees the spies; Percival sees Merlin and Morgana and can't tell them apart; the assassin gets one guess when the loyal side wins). Rùa Vàng = Merlin, Mỵ Châu = Percival, Rùa Giả = Morgana, Trọng Thủy = the assassin. The table sizes, Triệu counts and the "ring 4 at 7+ needs two Phá" rule are the published Resistance/Avalon numbers, unchanged, because they are balanced by years of play.
+- **How the apps show it (ProAvalon, BGA Avalon).** Both make the assassination its own phase: the spies are revealed, the assassin picks with everyone watching, and there is a clear "the assassin is choosing" banner. Copied: the Triệu roles turn face up on the seats, the aim (crosshair) is public, and the reveal is staged. Not copied: their text log of the choice; the big screen tells it with the spotlight, the drum and the card instead.
+- **Mỵ Châu only from 7 by default.** Avalon advice is to add Percival/Morgana at larger tables; at 5–6 a Triệu spent on Rùa Giả leaves too little Phá power. "Tự động" does that; Bật/Tắt override it.
+- **Hunt clock takes the aim.** If the clock runs out, the face Trọng Thủy is aiming at is used; with no aim a random Âu Lạc face. A hunter who has made up his mind is never punished by the clock.
+- **Role cards only on the held card** (Nội Gián's rule: no side colour outside Vai). The hunt plate shows the claw, the strike turns a parchment card to the shot face with the role pill, the end head shows seal-built (Âu Lạc), the claw (Triệu by the hunt) or seal-collapsed (Triệu by rings/rejects), and the rules use neutral emoji emblems.
+
+### Rules as built
+- 5–10 players; Triệu 2/2/3/3/3/4; Rùa Vàng and Trọng Thủy always; Mỵ Châu and Rùa Giả on Tự động (from 7), Bật or Tắt in the lobby. The rest are Quân Âu Lạc and Gián Điệp.
+- What each role sees: Rùa Vàng sees every Triệu (not their roles); the Triệu see each other with roles; Mỵ Châu sees two glowing faces (Rùa Vàng and Rùa Giả); Quân and the TV see nobody.
+- Deal → team (Lạc Tướng picks) → vote (hidden, tie = reject, 5 in a row = Triệu) → mission (Âu Lạc can only Xây; cards turn with the Phá last for suspense) → result. 3 collapsed = Triệu win at once.
+- 3 standing = **Cơ hội cuối**: the Triệu roles pop onto their seats; Trọng Thủy (or another Triệu if he left) taps an Âu Lạc face to aim (tap again to drop), then Chỉ mặt. 90 s clock. Strike: spotlight 1.1 s, drum 2.2 s, card turn, stamp. Hit = Triệu, miss = Âu Lạc.
+- Optional clocks: team 0/60/120 s, vote 0/30/60 s (off by default).
+
+### Sim (test/nothan-sim.js, 1200 bot games)
+- Âu Lạc build three rings: **54%** (target 45–55). Last chance hits Rùa Vàng: **32%** (target 25–40). Final Âu Lạc: 37%.
+- By size (3 rings · final): 5: 60·39, 6: 59·38, 7: 57·37, 8: 52·34, 9: 51·40, 10: 44·34. Seats 44–50%.
+- Bot Rùa Vàng votes "wrong" 35% of the time; bot Trọng Thủy scores faces from the record (votes against spy teams, picks of clean teams) with noise.
+
+### QA notes
+- The big screen's five rings sit on bg.webp's painted clearings; the top one drops by the cover crop so it stays on screen. The seat row skips the x bands under rings 1 and 5.
+- style.css has global `.nt` and `.tr` classes that clash with this game's prefix and side class; nothan.css resets both where they bite.
+- The record scene (ntrec) uses Nam + 6 bots: the game needs 5+.

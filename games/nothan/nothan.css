@@ -1,0 +1,955 @@
+/* Nỏ Thần: the building yard of Cổ Loa: dark earth and timber, bronze, jade for Âu Lạc, lacquer red and black for Triệu.
+   Sizes on the table and the route are in em: the phone sets a px base, the big screen a vh base, one set of rules. */
+.pk-ph.nt { --nt-jade: #2f9e7a; --nt-jadel: #7fe0bb; --nt-red: #cf3b2a; --nt-redl: #ff8a78; --nt-paper: #efe0bd; --nt-ink: #2b1d12; --nt-brass: #e0b25a; --nt-wood: #2a1a10;
+  min-height: calc(100dvh - 212px); display: flex; flex-direction: column; gap: 8px; padding: 8px 8px 0; border-radius: 18px; box-sizing: border-box;
+  background: radial-gradient(ellipse at 50% 0%, rgba(224, 178, 90, .18), transparent 55%), repeating-linear-gradient(92deg, rgba(255, 255, 255, .018) 0 2px, transparent 2px 9px), linear-gradient(180deg, #3a2416, #1d120b 85%); color: #f3e7cc; }
+.pk-ph.nt > * { flex: none; }
+.pk-ph.nt.over { min-height: 0; }
+.nt-tv { --nt-jade: #2f9e7a; --nt-jadel: #7fe0bb; --nt-red: #cf3b2a; --nt-redl: #ff8a78; --nt-paper: #efe0bd; --nt-ink: #2b1d12; --nt-brass: #e0b25a; --nt-wood: #2a1a10; }
+.nt-sname.al, b.nt-y { color: var(--nt-jadel, #7fe0bb); } .nt-sname.tr, b.nt-n { color: var(--nt-redl, #ff8a78); }
+
+/* ---------- painted pictures with a painted fallback underneath ---------- */
+.nt-pic { position: relative; display: block; overflow: hidden; }
+.nt-pic > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.nt-pic > span, .nt-pic > i { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; }
+/* the Chỉ Huy token: a brass coin with a star */
+.nt-tok { width: 1.6em; height: 1.6em; border-radius: 50%; }
+.nt-tok > img { object-fit: contain; } .nt-letter > img { object-fit: contain; }
+.nt-tokfb { border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff1b8, #ffc94a 45%, #a8700f); box-shadow: inset 0 0 0 .12em #7a4f08, 0 .1em .25em rgba(0, 0, 0, .55); color: #8a1a10; font-size: .95em; font-weight: 900; }
+/* card back: lacquer red with a brass lattice, a lantern in the middle */
+.nt-cback { width: 100%; height: 100%; border-radius: .5em; }
+.nt-cbfb { border-radius: inherit; background: radial-gradient(circle at 50% 50%, rgba(255, 201, 74, .25), transparent 40%), repeating-linear-gradient(45deg, rgba(255, 201, 74, .18) 0 1px, transparent 1px 9px), repeating-linear-gradient(-45deg, rgba(255, 201, 74, .18) 0 1px, transparent 1px 9px), linear-gradient(160deg, #8e1d14, #4a0b08);
+  box-shadow: inset 0 0 0 .18em #e0b25a, inset 0 0 0 .32em #5a0d08; }
+.nt-cbfb i { font-size: 1.5em; filter: drop-shadow(0 .1em .2em rgba(0, 0, 0, .5)); }
+/* Thành / Phá faces */
+.nt-cface { width: 100%; height: 100%; border-radius: .5em; }
+.nt-cface .nt-cfb { border-radius: inherit; }
+.nt-cface.x .nt-cfb { background: radial-gradient(circle at 50% 38%, #fff3cf, #e9d29a 55%, #b89451); box-shadow: inset 0 0 0 .2em var(--nt-jade, #2f9e7a); }
+.nt-cface.p .nt-cfb { background: radial-gradient(circle at 50% 38%, #ff9a6a, #b3261a 55%, #3a0a06); box-shadow: inset 0 0 0 .2em #1a0503; }
+.nt-cfb i { font-size: 2em; margin-bottom: .6em; }
+.nt-clab { position: absolute; left: 8%; right: 8%; bottom: -1.45em; padding: .1em 0 .15em; font-style: normal; font-weight: 900; font-size: .8em; letter-spacing: .08em; text-transform: uppercase; text-align: center; color: #fff; border-radius: 99px; }
+.nt-mcard.x .nt-clab, .nt-flip.x .nt-clab, .nt-rcards span:first-child .nt-clab { background: var(--nt-jade, #2f9e7a); } .nt-mcard.p .nt-clab, .nt-flip.p .nt-clab, .nt-rcards span:last-child .nt-clab { background: #8e1d14; }
+/* role portraits (3:4) */
+.nt-rart { aspect-ratio: 360 / 595; border-radius: .6em; } .nt-rart > img, .nt-cface > img, .nt-cback > img { object-fit: contain; }
+.nt-rfb { border-radius: inherit; } .nt-rfb i { font-size: 3em; }
+.nt-rart.al .nt-rfb { background: radial-gradient(circle at 50% 30%, #bff3dd, #2f9e7a 55%, #0f3b2c); }
+.nt-rart.tr .nt-rfb { background: radial-gradient(circle at 50% 30%, #e0a090, #5a1410 55%, #140404); }
+/* the Mật Thư: a folded letter with a red wax seal */
+.nt-letter { width: 5em; height: 3.6em; margin: 0 auto; }
+.nt-letter > img { object-fit: contain; }
+.nt-lfb { background: linear-gradient(160deg, #fbf0d2, #dcc48e); border-radius: .3em; box-shadow: 0 .2em .5em rgba(0, 0, 0, .4); overflow: hidden; }
+.nt-lfb::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 60%; background: linear-gradient(160deg, #f3e2b6, #cfb47a); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.nt-lfb i { position: absolute; left: 50%; top: 48%; width: 1.2em; height: 1.2em; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff6b5a, #a3140a 70%); box-shadow: 0 0 0 .12em rgba(120, 10, 5, .6); }
+.nt-letter.open .nt-lfb::before { transform: scaleY(-1); transform-origin: top; opacity: .7; } .nt-letter.open .nt-lfb i { opacity: .35; }
+
+/* ---------- top: the route of five phi vụ, the help button ---------- */
+.nt-top { display: flex; align-items: center; gap: 8px; padding: 2px 2px 8px; }
+.nt-track { flex: 1; min-width: 0; display: flex; align-items: center; font-size: 14px; }
+.nt-road { flex: 1; min-width: .4em; height: .2em; margin: 0 .15em; background: repeating-linear-gradient(90deg, rgba(224, 178, 90, .55) 0 .4em, transparent .4em .7em); }
+.nt-road.on { background: repeating-linear-gradient(90deg, var(--nt-brass, #e0b25a) 0 .4em, transparent .4em .7em); }
+.nt-node { position: relative; flex: none; width: 2.75em; height: 2.75em; border-radius: 50%; display: grid; place-items: center; color: var(--nt-ink, #2b1d12);
+  background: radial-gradient(circle at 40% 35%, #fff6dc, #e3cf9f 70%); box-shadow: inset 0 0 0 .14em rgba(107, 74, 36, .55), 0 .15em .3em rgba(0, 0, 0, .45); }
+.nt-node > b { font-size: 1.45em; font-weight: 900; line-height: 1; }
+.nt-node.cur { box-shadow: inset 0 0 0 .14em rgba(107, 74, 36, .55), 0 0 0 .2em #ffd34d, 0 0 .9em rgba(255, 211, 77, .65); }
+.nt-node.two > em.nt-2p { position: absolute; left: 50%; bottom: -.85em; translate: -50% 0; white-space: nowrap; font-style: normal; font-size: .62em; font-weight: 900; padding: 0 .45em; border-radius: 99px; background: #8e1d14; color: #fff; box-shadow: 0 0 0 .12em #2a1a10; z-index: 2; }
+.nt-nres { position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center; font-size: 1.5em; font-weight: 900; color: #fff; animation: ntNode .6s cubic-bezier(.2, 1.4, .5, 1) both; }
+.nt-nres.ok { background: radial-gradient(circle at 40% 35%, #6fdcb3, var(--nt-jade, #2f9e7a) 70%); box-shadow: 0 0 0 .1em #e9f8ef; }
+.nt-nres.fail { background: radial-gradient(circle at 40% 35%, #ff7a63, var(--nt-red, #cf3b2a) 70%); box-shadow: 0 0 0 .1em #ffe1da; }
+.nt-nres.still { animation: none; }
+.nt-nres small { position: absolute; bottom: .2em; display: flex; gap: .12em; } .nt-nres small i { width: .26em; height: .26em; border-radius: 50%; background: #fff; }
+@keyframes ntNode { from { transform: scale(2.4); opacity: 0; } }
+.nt-help { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid rgba(224, 178, 90, .55); background: rgba(255, 255, 255, .06); color: var(--nt-brass, #e0b25a); font: inherit; font-weight: 900; font-size: 17px; cursor: pointer; }
+
+/* ---------- the Chỉ Huy and the reject pips ---------- */
+.nt-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 38px; padding: 0 4px; }
+.nt-who { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 14px; }
+.nt-who .nt-tok { font-size: 18px; flex: none; }
+.nt-who > span:last-child { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+.nt-who small { font-size: 11px; color: var(--muted); font-weight: 700; letter-spacing: .03em; }
+.nt-who b { font-size: 16px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nt-rej { display: flex; align-items: center; gap: 5px; flex: none; font-size: 14px; }
+.nt-rej span { font-size: .78em; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-right: 2px; }
+.nt-rej i { width: .8em; height: .8em; border-radius: 50%; box-shadow: inset 0 0 0 .12em rgba(255, 138, 120, .6); }
+.nt-rej i.last { box-shadow: inset 0 0 0 .12em #ff8a78, 0 0 0 .1em rgba(255, 138, 120, .3); }
+.nt-rej i.on { background: var(--nt-red, #cf3b2a); box-shadow: inset 0 0 0 .12em #ffb3a5; animation: ntNode .45s cubic-bezier(.2, 1.4, .5, 1) both; }
+
+/* ---------- the war-room table ---------- */
+.nt-table { position: relative; flex: 1 1 auto !important; min-height: 320px; font-size: 14px; }
+.nt-map { position: absolute; inset: 9% 6% 9% 6%; border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 45%, rgba(255, 250, 230, .55), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(107, 74, 36, .08) 0 1px, transparent 1px 22px), repeating-linear-gradient(90deg, rgba(107, 74, 36, .08) 0 1px, transparent 1px 22px),
+    radial-gradient(ellipse at 30% 70%, rgba(47, 158, 122, .12), transparent 35%), radial-gradient(ellipse at 72% 28%, rgba(143, 90, 40, .14), transparent 30%),
+    url('../../art/nothan/bg.webp') 38% 50% / auto 125% no-repeat, linear-gradient(160deg, #f1e2bf, #d9c08a);
+  box-shadow: 0 0 0 .45em #4a2a14, 0 0 0 .6em #8a5a2a, 0 .8em 1.6em rgba(0, 0, 0, .55), inset 0 0 2.2em rgba(107, 74, 36, .45); }
+.nt-map::after { content: ''; position: absolute; inset: 12%; border-radius: 50%; border: .12em dashed rgba(143, 29, 20, .28); }
+.nt-seat { position: absolute; z-index: 2; translate: -50% -50%; width: 5.2em; display: flex; flex-direction: column; align-items: center; gap: .2em; padding: 0; border: 0; background: none; color: inherit; font: inherit; }
+button.nt-seat { cursor: pointer; }
+.nt-face { position: relative; display: block; }
+.nt-face .av { width: 3.1em; height: 3.1em; font-size: 1.15em; margin: 0; box-shadow: 0 0 0 .14em #2a1a10, 0 .15em .35em rgba(0, 0, 0, .5); transition: box-shadow .25s; }
+.nt-face .nt-tok { position: absolute; left: -.55em; top: -.5em; font-size: 1.15em; }
+.nt-nm { max-width: 100%; padding: .05em .5em .1em; border-radius: 99px; background: rgba(30, 18, 10, .85); font-size: .82em; font-weight: 800; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; box-sizing: border-box; }
+.nt-seat.me .nt-nm { color: #ffd34d; }
+.nt-seat.lead .nt-face .av { box-shadow: 0 0 0 .14em #2a1a10, 0 0 0 .28em #ffc94a, 0 .15em .35em rgba(0, 0, 0, .5); }
+/* on the team: a brass ring and a small war banner */
+.nt-seat.on .nt-face .av { box-shadow: 0 0 0 .14em #2a1a10, 0 0 0 .3em #ffd34d, 0 0 1em rgba(255, 211, 77, .8); }
+.nt-flag { position: absolute; right: -.45em; top: -.35em; width: .95em; height: 1.25em; background: linear-gradient(180deg, #d7372a, #8e1d14); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%); filter: drop-shadow(0 .05em .1em rgba(0, 0, 0, .6)); }
+.nt-flag::after { content: ''; position: absolute; left: 50%; top: 22%; width: .32em; height: .32em; translate: -50% 0; border-radius: 50%; background: #ffd34d; }
+.nt-seat.can .nt-face .av { box-shadow: 0 0 0 .14em #2a1a10, 0 0 0 .3em rgba(255, 211, 77, .35); }
+.nt-seat.can.on .nt-face .av { box-shadow: 0 0 0 .14em #2a1a10, 0 0 0 .3em #ffd34d, 0 0 1em rgba(255, 211, 77, .8); }
+.nt-seat.can:active .nt-face { scale: .94; }
+.nt-seat.tgt .nt-face .av { box-shadow: 0 0 0 .14em #2a1a10, 0 0 0 .32em #fff3cf, 0 0 1.1em rgba(255, 243, 207, .9); }
+.nt-seat.gone { opacity: .4; filter: grayscale(1); }
+.nt-readm { position: absolute; left: -.35em; bottom: -.1em; width: 1.05em; height: .75em; border-radius: .12em; background: linear-gradient(160deg, #fbf0d2, #d8bf87); box-shadow: 0 .05em .15em rgba(0, 0, 0, .6); }
+.nt-readm::after { content: ''; position: absolute; left: 50%; top: 50%; width: .36em; height: .36em; translate: -50% -50%; border-radius: 50%; background: #b3160c; }
+.nt-tick { position: absolute; top: -.1em; right: .55em; width: 1.25em; height: 1.25em; border-radius: 50%; display: grid; place-items: center; font-size: .8em; font-weight: 900; color: #fff; background: var(--nt-jade, #2f9e7a); box-shadow: 0 0 0 .14em #2a1a10; }
+.nt-tick.seal { background: #8e1d14; }
+.nt-vchip { position: absolute; top: 1.35em; left: 68%; width: 1.9em; height: 1.9em; filter: drop-shadow(0 .15em .25em rgba(0, 0, 0, .6)); animation: ntChip .5s cubic-bezier(.2, 1.4, .5, 1) both; z-index: 3; }
+.nt-vtok { width: 100%; height: 100%; } .nt-vtok > img { object-fit: contain; } .nt-vfb { border-radius: 50%; font-size: .55em; font-weight: 900; color: #fff; } .nt-vchip.yes .nt-vfb { background: var(--nt-jade, #2f9e7a); } .nt-vchip.no .nt-vfb { background: var(--nt-red, #cf3b2a); }
+@keyframes ntChip { 0% { transform: rotateX(90deg) scale(.4); opacity: 0; } 60% { opacity: 1; } }
+.nt-side { font-size: .7em; font-weight: 900; padding: .05em .5em; border-radius: 99px; color: #fff; white-space: nowrap; } .nt-side.al { background: var(--nt-jade, #2f9e7a); } .nt-side.tr { background: #7a1410; }
+.nt-seat.r-tr .nt-face .av { box-shadow: 0 0 0 .14em #2a1a10, 0 0 0 .3em #b3261a; }
+
+/* the middle of the table */
+.nt-mid { position: absolute; z-index: 1; left: 50%; top: 50%; translate: -50% -50%; width: 54%; box-sizing: border-box; padding: .5em .6em .6em; border-radius: .9em; background: rgba(245, 232, 200, .9); box-shadow: 0 .2em .6em rgba(0, 0, 0, .3); display: flex; flex-direction: column; align-items: center; gap: .35em; text-align: center; color: var(--nt-ink, #2b1d12); }
+.nt-mid h4 { margin: 0; font-size: .78em; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; color: #7a4a1c; }
+.nt-say { margin: 0; font-size: .95em; font-weight: 700; line-height: 1.25; text-wrap: balance; } .nt-say b { color: #8e1d14; }
+.nt-sub { margin: 0; font-size: .8em; font-weight: 700; color: #7a5a35; } .nt-sub.warn { color: #a3140a; } .nt-sub b { color: #8e1d14; }
+.nt-slots { display: flex; flex-wrap: wrap; justify-content: center; gap: .35em; }
+.nt-slot { position: relative; width: 2.3em; height: 2.3em; border-radius: 50%; border: .12em dashed rgba(107, 74, 36, .6); box-sizing: border-box; display: grid; place-items: center; }
+.nt-slot.on { border: 0; } .nt-slot .av { width: 2.3em; height: 2.3em; margin: 0; font-size: .95em; box-shadow: 0 0 0 .14em #ffd34d; animation: ntChip .35s cubic-bezier(.2, 1.4, .5, 1); }
+.nt-st { position: absolute; right: -.25em; bottom: -.15em; width: 1.1em; height: 1.1em; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: .72em; font-weight: 900; color: #fff; background: var(--nt-jade, #2f9e7a); box-shadow: 0 0 0 .12em #f1e2bf; }
+.nt-dealc { position: relative; width: 3.4em; aspect-ratio: 360 / 595; rotate: -5deg; box-shadow: 0 .4em .8em rgba(0, 0, 0, .4); border-radius: .5em; }
+.nt-stamp { margin: .1em 0; padding: .05em .45em .1em; border: .16em solid currentColor; border-radius: .25em; font-size: 2em; font-weight: 900; line-height: 1.1; text-transform: uppercase; rotate: -6deg; white-space: nowrap; background: rgba(255, 248, 231, .5);
+  animation: ntStamp .55s cubic-bezier(.3, 1.6, .5, 1) both; }
+.nt-stamp.ok { color: #1f7a5c; } .nt-stamp.no { color: #b3160c; } .nt-stamp.five { font-size: 2.2em; }
+.nt-stamp small { display: block; font-size: .42em; letter-spacing: .04em; }
+@keyframes ntStamp { from { transform: scale(2.6); opacity: 0; } }
+.nt-tally { margin: 0; display: flex; gap: .4em; } .nt-tally b { padding: .1em .6em; border-radius: .45em; color: #fff; font-size: .9em; } .nt-tally .yes { background: var(--nt-jade, #2f9e7a); } .nt-tally .no { background: var(--nt-red, #cf3b2a); }
+/* your two cards (on the team): touch one, it glows; Nộp thẻ sends it */
+.nt-choose { display: flex; gap: .9em; }
+.nt-mcard { position: relative; width: 5.2em; aspect-ratio: 360 / 595; padding: 0; border: 0; border-radius: .6em; background: none; font: inherit; cursor: pointer; box-shadow: 0 .3em .7em rgba(0, 0, 0, .45); transition: box-shadow .2s; }
+.nt-mcard { box-shadow: none !important; filter: drop-shadow(0 .3em .4em rgba(0, 0, 0, .45)); margin-bottom: 1.5em; } .nt-mcard.sel { filter: drop-shadow(0 0 .25em #ffd34d) drop-shadow(0 0 .7em rgba(255, 211, 77, .95)); } .nt-mcard.sel .nt-clab { box-shadow: 0 0 0 .15em #ffd34d; }
+.nt-mcard:active { scale: .96; }
+.nt-mcard .nt-clab { font-size: .95em; }
+/* the cards turning over, one by one */
+.nt-flips { display: flex; gap: .4em; justify-content: center; width: 100%; }
+.nt-flip { flex: none; width: min(3.1em, calc((100% - (var(--n) - 1) * .4em) / var(--n))); aspect-ratio: 360 / 595; perspective: 30em; animation: ntDeal .45s cubic-bezier(.25, .9, .35, 1) both; }
+.nt-fin { position: absolute; inset: 0; transform-style: preserve-3d; animation: ntTurn .62s cubic-bezier(.25, .9, .35, 1) both; }
+.nt-flip { position: relative; }
+.nt-fside { position: absolute; inset: 0; backface-visibility: hidden; border-radius: .5em; }
+.nt-fside.front { transform: rotateY(180deg); }
+.nt-flip.p .nt-fside.front .nt-cface { filter: drop-shadow(0 0 .35em rgba(255, 60, 30, .95)); }
+.nt-flip .nt-clab { font-size: .6em; bottom: -1.5em; } .nt-flips { padding-bottom: 1em; }
+@keyframes ntTurn { 0% { transform: rotateY(0); } 55% { transform: rotateY(200deg) scale(1.12); } 100% { transform: rotateY(180deg); } }
+@keyframes ntDeal { from { transform: translateY(-1.2em) scale(.7); opacity: 0; } }
+.nt-stamp.res { font-size: 1.55em; }
+/* the letter read: only the holder sees the side */
+.nt-lread { display: flex; flex-direction: column; align-items: center; gap: .3em; animation: ntStamp .6s cubic-bezier(.2, 1.4, .5, 1) both; }
+.nt-lread .nt-rart { width: 4.2em; box-shadow: 0 .3em .7em rgba(0, 0, 0, .45); }
+.nt-lread p { margin: 0; font-size: .95em; font-weight: 700; } .nt-lread small { font-size: .75em; color: #7a5a35; font-weight: 700; }
+.nt-lread .nt-sname.al { color: #1f7a5c; } .nt-lread .nt-sname.tr { color: #a3140a; }
+
+/* ---------- the bottom row: Vai always on the left ---------- */
+.nt-row { display: grid; grid-template-columns: 96px 1fr; gap: 8px; align-items: stretch; }
+.nt-row.two { grid-template-columns: 96px 1fr 1fr; }
+.nt-row .btn { margin: 0; min-height: 64px; font-size: 1.15em; border-radius: 16px; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+.nt-row .pk-status { min-width: 0; padding: 0 6px; }
+.nt-row .btn.timed { position: relative; }
+.nt-holdbtn { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.nt-holdbtn.on { background: rgba(255, 201, 74, .22); box-shadow: inset 0 0 0 2px var(--gold); }
+.btn.nt-yes { background: linear-gradient(180deg, #49c093, #2f9e7a); color: #fff; box-shadow: 0 4px 0 #1c6a51; }
+.btn.nt-no { background: linear-gradient(180deg, #e65745, #b52a1c); color: #fff; box-shadow: 0 4px 0 #7a160c; }
+
+/* ---------- the held role card ---------- */
+.nt-holdbg { pointer-events: none; }
+.nt-rmodal { padding: 0; background: none; border: 0; box-shadow: none; }
+.nt-role { box-sizing: border-box; width: min(320px, 86vw); margin: 0 auto; padding: 16px; border-radius: 22px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
+  background: linear-gradient(170deg, #1f3b31, #0f1d18); box-shadow: inset 0 0 0 2px var(--nt-jade, #2f9e7a), 0 20px 50px rgba(0, 0, 0, .7); color: #f3e7cc; font-size: 15px; }
+.nt-role.tr { background: linear-gradient(170deg, #3a0e0a, #120403); box-shadow: inset 0 0 0 2px #b3261a, 0 20px 50px rgba(0, 0, 0, .7); }
+.nt-role .nt-rart { width: 150px; box-shadow: 0 8px 20px rgba(0, 0, 0, .6); }
+.nt-role h2 { margin: 0; font-size: 1.9em; line-height: 1; color: #7fe0bb; } .nt-role.tr h2 { color: #ff8f7a; }
+.nt-role p { margin: 0; font-size: .95em; line-height: 1.35; text-wrap: balance; }
+.nt-mates { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding-top: 8px; border-top: 1px dashed rgba(255, 255, 255, .2); }
+.nt-mates small { width: 100%; font-size: .72em; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; opacity: .75; }
+.nt-mates span { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px 3px 3px; border-radius: 99px; background: rgba(0, 0, 0, .3); font-weight: 800; }
+.nt-rhint { font-style: normal; font-size: .8em; opacity: .6; }
+
+/* ---------- rules ---------- */
+.nt-modal { background: linear-gradient(180deg, #3a2416, #1d120b); color: #f3e7cc; display: flex; flex-direction: column; max-height: 86vh; }
+.nt-mscroll { overflow: auto; display: flex; flex-direction: column; gap: 10px; padding: 0 12px 0 4px; } .nt-close { margin-top: 8px; }
+.nt-rt { border-collapse: collapse; font-size: .9em; } .nt-rt th, .nt-rt td { padding: 2px 8px; border: 1px solid rgba(224, 178, 90, .3); text-align: center; } .nt-rt th { text-align: left; color: var(--muted); font-weight: 700; }
+.nt-rcards { display: flex; gap: 12px; justify-content: center; font-size: 14px; } .nt-rcards span { position: relative; display: block; width: 72px; aspect-ratio: 360 / 595; margin-bottom: 1.4em; }
+.nt-lobline { margin: 0 0 4px; font-size: .92em; } .nt-lobline small { opacity: .75; }
+
+/* ---------- the end: the story ---------- */
+.nt-end { display: flex; flex-direction: column; gap: 6px; padding: 2px 2px 0; }
+.nt-endhead { display: flex; align-items: center; gap: 12px; }
+.nt-endhead .nt-rart { width: 58px; flex: none; font-size: 9px; box-shadow: 0 8px 18px rgba(0, 0, 0, .55); rotate: -3deg; animation: ntDrop .7s cubic-bezier(.2, 1.4, .5, 1) both; }
+@keyframes ntDrop { from { transform: translateY(-40px) rotate(-12deg) scale(.6); opacity: 0; } }
+.nt-endst { margin: 0; font-size: 1.55em; line-height: 1.1; text-shadow: 0 3px 0 #000; animation: ntStamp .5s .3s cubic-bezier(.3, 1.6, .5, 1) both; }
+.nt-end.w-al .nt-endst { color: #7fe0bb; } .nt-end.w-tr .nt-endst { color: #ff8f7a; }
+.nt-endsub { margin: 2px 0 0; opacity: .85; } .nt-mine { margin: 2px 0 0; font-weight: 800; } .nt-mine.won { color: #ffd34d; }
+.nt-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.nt-sidecol { padding: 6px 8px; border-radius: 12px; background: rgba(47, 158, 122, .14); box-shadow: inset 0 0 0 1.5px rgba(127, 224, 187, .35); }
+.nt-sidecol.ng { background: rgba(110, 20, 16, .2); box-shadow: inset 0 0 0 1.5px rgba(255, 143, 122, .35); }
+.nt-sidecol.win { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .25), 0 0 0 2px #ffd34d, 0 0 14px rgba(255, 211, 77, .4); }
+.nt-sidecol h4 { margin: 0 0 4px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #7fe0bb; } .nt-sidecol.ng h4 { color: #ff8f7a; }
+.nt-sidecol > div { display: flex; flex-wrap: wrap; gap: 3px 8px; }
+.nt-sidecol span { display: inline-flex; align-items: center; gap: 3px; font-size: 12.5px; font-weight: 800; min-width: 0; } .nt-sidecol span.me b { color: #ffd34d; }
+.nt-sidecol .av.sm { margin: 0; width: 22px; height: 22px; font-size: 11px; }
+.nt-end h4 { margin: 0 0 5px; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--nt-brass, #e0b25a); }
+.nt-tl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.nt-tl li { display: flex; align-items: center; gap: 6px; min-height: 29px; padding: 2px 8px; border-radius: 9px; background: rgba(255, 255, 255, .05); box-shadow: inset 4px 0 0 var(--c, #666); font-size: 12.5px; }
+.nt-tl li.ok { --c: var(--nt-jade, #2f9e7a); } .nt-tl li.fail { --c: var(--nt-red, #cf3b2a); } .nt-tl li.none { opacity: .5; }
+.nt-tl em { font-style: normal; }
+.nt-tln { width: 16px; height: 16px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 10.5px; font-weight: 900; background: var(--c, #666); color: #fff; }
+.nt-tll { position: relative; }
+.nt-tl .av { margin: 0; width: 20px; height: 20px; font-size: 10px; }
+.nt-tlt { display: flex; gap: 2px; } .nt-tlt .pha .av { box-shadow: 0 0 0 2px #ff5a45; }
+.nt-tlv { margin-left: auto; font-size: 11.5px; opacity: .8; white-space: nowrap; }
+.nt-tl b { min-width: 40px; text-align: right; font-weight: 900; color: var(--c); white-space: nowrap; } .nt-tl li.ok b { color: #7fe0bb; } .nt-tl li.fail b { color: #ff8a78; }
+.nt-hl { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.nt-hl li { min-width: 0; padding: 5px 9px; border-radius: 10px; background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 1px rgba(224, 178, 90, .2); }
+.nt-hl li.ngx { background: rgba(110, 20, 16, .22); }
+.nt-hl span { display: block; font-size: 10px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--nt-brass, #e0b25a); }
+.nt-hl b { display: block; font-size: 14.5px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nt-hl small { display: block; font-size: 11.5px; opacity: .8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nt-endback { position: sticky; bottom: 0; z-index: 2; margin: 0 -10px; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, rgba(29, 18, 11, 0), #1d120b 30%); }
+
+/* ---------- big screen: one 16:9 stage, the war map; the phi vụ sit on its five clearings ---------- */
+.nt-tv { position: relative; height: calc(100vh - 96px); overflow: hidden; color: #f3e7cc; display: grid; place-items: center; padding: 0 1vw 1vh; box-sizing: border-box; background: radial-gradient(ellipse at 50% 40%, #4a2e18, #120a05 80%); }
+.nt-stage { position: relative; container-type: size; width: min(97vw, calc((100vh - 110px) * 16 / 9)); aspect-ratio: 16 / 9; border-radius: 1.4cqw; overflow: hidden; box-shadow: 0 2cqw 5cqw rgba(0, 0, 0, .7); }
+.nt-table.tv { font-size: 1.5cqw; min-height: 0; flex: none !important; }
+.nt-mapimg { position: absolute; inset: 0; }
+.nt-mapfb { background: radial-gradient(ellipse at 50% 50%, #f1e2bf, #cdb07a 70%, #5a3a1c); }
+.nt-spot { position: absolute; z-index: 1; translate: -50% -50%; font-size: 3.1cqw; }
+.nt-spot .nt-node { width: 2.75em; height: 2.75em; background: radial-gradient(circle, rgba(255, 246, 220, .5), rgba(255, 246, 220, .2) 70%); box-shadow: none; }
+.nt-spot .nt-node > b { font-size: 1.3em; color: #5a3a1c; text-shadow: 0 .05em 0 rgba(255, 255, 255, .6); }
+.nt-spot .nt-node > b::after { content: 'người'; display: block; font-size: .32em; font-weight: 800; letter-spacing: .06em; text-align: center; margin-top: .1em; }
+.nt-spot .nt-node.cur { box-shadow: 0 0 0 .12em #ffd34d, 0 0 1.2em rgba(255, 211, 77, .9); animation: ntGlow 1.8s ease-in-out infinite; }
+@keyframes ntGlow { 50% { box-shadow: 0 0 0 .16em #ffd34d, 0 0 1.8em rgba(255, 211, 77, 1); } }
+.nt-spot .nt-node.two > em.nt-2p { font-size: .4em; bottom: -.5em; }
+.nt-spot .nt-nres { font-size: 1.5em; }
+.nt-trej { position: absolute; z-index: 2; right: 2cqw; top: 66%; padding: .6cqw 1cqw; border-radius: 99px; background: rgba(29, 18, 11, .82); box-shadow: inset 0 0 0 .12cqw rgba(224, 178, 90, .4); }
+.nt-trej .nt-rej { font-size: 1.5cqw; gap: .5cqw; }
+.nt-table.tv .nt-seat { width: min(7em, 8.6cqw); z-index: 3; }
+.nt-table.tv .nt-face .av { width: 3.3em; height: 3.3em; }
+.nt-table.tv .nt-nm { font-size: .9em; }
+.nt-table.tv .nt-mid { top: 22%; left: 47%; width: 38%; padding: .7em 1.2em .8em; border-radius: 1em; background: rgba(245, 232, 200, .93); box-shadow: 0 .4em 1.2em rgba(0, 0, 0, .5), inset 0 0 0 .14em #8a5a2a; }
+.nt-table.tv .nt-say { font-size: 1.05em; }
+.nt-tclock { width: 100%; font-size: .7em; color: #5a3a1c; } .nt-tclock .tbar { margin: .2em 0 0; } .nt-tclock .tbar > span { color: #7a5a35; }
+.nt-log { position: absolute; z-index: 2; left: 1.2cqw; top: 1.4cqw; width: 19cqw; max-height: 34cqh; overflow: hidden; display: flex; flex-direction: column; gap: .5cqw; padding: .9cqw 1cqw; border-radius: 1cqw; background: rgba(29, 18, 11, .86); box-shadow: inset 0 0 0 .12cqw rgba(224, 178, 90, .35), 0 .6cqw 1.4cqw rgba(0, 0, 0, .45); font-size: 1cqw; box-sizing: border-box; }
+.nt-log h3 { margin: 0; font-size: 1.05em; letter-spacing: .12em; text-transform: uppercase; color: var(--nt-brass, #e0b25a); }
+.nt-log ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35em; }
+.nt-log li { display: flex; align-items: center; gap: .35em; padding: .25em .4em; border-radius: .5em; background: rgba(255, 255, 255, .05); box-shadow: inset .25em 0 0 var(--c, #888); }
+.nt-log li.ok { --c: var(--nt-jade, #2f9e7a); } .nt-log li.no { --c: var(--nt-red, #cf3b2a); } .nt-log li.now { --c: #ffd34d; box-shadow: inset .25em 0 0 #ffd34d, inset 0 0 0 .1em rgba(255, 211, 77, .4); }
+.nt-log li.none { opacity: .55; box-shadow: none; }
+.nt-log .av { width: 1.7em; height: 1.7em; font-size: .75em; margin: 0; }
+.nt-lm { width: 1.4em; height: 1.4em; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: .8em; font-weight: 900; background: var(--c); color: #fff; }
+.nt-arrow { font-style: normal; opacity: .6; }
+.nt-lteam { display: flex; gap: .15em; min-width: 0; overflow: hidden; }
+.nt-log li b, .nt-log li em { margin-left: auto; white-space: nowrap; font-weight: 900; font-style: normal; } .nt-log li.ok b { color: #7fe0bb; } .nt-log li.no b { color: #ff8a78; } .nt-log li em { color: #ffd34d; font-size: .85em; }
+.nt-log li.lt { --c: #e0b25a; } .nt-log li.lt span { font-size: .9em; } .nt-log .nt-letter.mini { width: 1.8em; height: 1.8em; margin: 0; font-size: .5em; }
+.nt-bg { position: absolute; inset: 0; z-index: 0; } .nt-bgimg { position: absolute; inset: 0; } .nt-bgimg img { filter: blur(2px) brightness(.45); }
+.nt-tv > *:not(.nt-bg) { position: relative; z-index: 1; }
+/* end on the big screen */
+.nt-end.tv { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 3vw; align-items: center; padding: 0 2vw; font-size: 2.2vh; }
+.nt-end.tv .nt-endl, .nt-end.tv .nt-endr { display: flex; flex-direction: column; gap: 2.2vh; padding: 2.4vh 1.6vw; border-radius: 2vh; background: rgba(29, 18, 11, .86); box-shadow: inset 0 0 0 .2vh rgba(224, 178, 90, .35); }
+.nt-end.tv .nt-endhead .nt-rart { width: 13vh; font-size: 1.6vh; } .nt-end.tv .nt-endst { font-size: 6vh; } .nt-end.tv .nt-endsub { font-size: 2.4vh; }
+.nt-end.tv .nt-sidecol { padding: 1.2vh 1vw; } .nt-end.tv .nt-sidecol h4 { font-size: 1.8vh; } .nt-end.tv .nt-sidecol span { font-size: 2.1vh; gap: .4vw; } .nt-end.tv .nt-sidecol > div { gap: .8vh 1vw; }
+.nt-end.tv .nt-sidecol .av { width: 4vh; height: 4vh; font-size: 1.8vh; margin: 0; }
+.nt-end.tv h4 { font-size: 1.9vh; }
+.nt-end.tv .nt-tl li { min-height: 6.4vh; font-size: 2.2vh; gap: .7vw; padding: .4vh 1vw; } .nt-end.tv .nt-tl .av { width: 4vh; height: 4vh; font-size: 1.8vh; } .nt-end.tv .nt-tln { width: 3vh; height: 3vh; font-size: 1.6vh; }
+.nt-end.tv .nt-tlv { font-size: 2vh; } .nt-end.tv .nt-tl b { font-size: 2.6vh; }
+.nt-end.tv .nt-hl { grid-template-columns: 1fr 1fr 1fr; gap: 1vh .8vw; } .nt-end.tv .nt-hl li { padding: 1vh .8vw; } .nt-end.tv .nt-hl span { font-size: 1.5vh; } .nt-end.tv .nt-hl b { font-size: 2.4vh; } .nt-end.tv .nt-hl small { font-size: 1.7vh; }
+@media (prefers-reduced-motion: reduce) { .nt-fin, .nt-stamp, .nt-vchip, .nt-nres, .nt-flip, .nt-lread { animation-duration: .01s !important; } }
+.pk-ph.nt { overflow-x: clip; } /* a token or stamp near the edge must never widen the page (the phone would zoom out) */
+.nt-pic:has(> img) > span, .nt-pic:has(> img) > i { visibility: hidden; } /* the art arrived: the painted fallback must not show at its transparent corners */
+.nt-tll { margin-right: 6px; }
+.nt-spot .nt-nres { inset: 7%; font-size: 1.3em; }
+.nt-log { width: 23cqw !important; font-size: 1.22cqw !important; max-height: 38cqh !important; }
+.nt-table.tv .nt-flip { width: min(4.4em, calc((100% - (var(--n) - 1) * .4em) / var(--n))); }
+.nt-table.tv .nt-mcard { width: 6em; }
+.nt-end:not(.tv) .nt-tl li { min-height: 27px; }
+.nt-end:not(.tv) .nt-hl li { padding: 3px 9px; }
+.nt-end:not(.tv) .nt-sidecol > div { gap: 2px 8px; }
+
+/* ===== QA pass 1 ===== */
+/* the route: each node is a column; under a finished one, the faces that went; Phá dots on the node */
+.nt-track { align-items: flex-start; }
+.nt-ncol { flex: none; display: flex; flex-direction: column; align-items: center; gap: .45em; }
+.nt-road { margin-top: 1.28em; }
+.nt-nteam { display: flex; justify-content: center; min-height: 16px; max-width: 4.4em; }
+.nt-nteam .av { width: 16px; height: 16px; font-size: 8px; margin: 0 0 0 -4px; box-shadow: 0 0 0 1.5px #2a1a10; }
+.nt-nteam .av:first-child { margin-left: 0; }
+.nt-nteam.n5 .av { margin-left: -6px; } .nt-nteam.n5 .av:first-child { margin-left: 0; }
+.nt-npha { position: absolute; left: 50%; bottom: -.55em; translate: -50% 0; z-index: 2; display: flex; gap: .16em; padding: .14em .3em; border-radius: 99px; background: #2a1a10; box-shadow: 0 0 0 .1em #ff8a78; font-style: normal; }
+.nt-npha i { width: .42em; height: .42em; border-radius: 50%; background: #ff5a45; box-shadow: 0 0 .2em #ff5a45; }
+.nt-node.done.two > em.nt-2p { display: none; }
+.nt-spot .nt-npha { font-size: .55em; bottom: -.2em; }
+/* the reject pips: all five alike, a small skull after the fifth */
+.nt-rej i.last { box-shadow: inset 0 0 0 .12em rgba(255, 138, 120, .6); }
+.nt-skull { font-size: .85em; line-height: 1; color: #ff8a78; opacity: .8; margin-left: 1px; }
+/* who read whom */
+.nt-lets { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 10px; margin-top: -4px; font-size: 13px; }
+.nt-lets > span { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px 2px 3px; border-radius: 99px; background: rgba(224, 178, 90, .14); box-shadow: inset 0 0 0 1px rgba(224, 178, 90, .35); }
+.nt-lets b { font-weight: 800; } .nt-lets .nt-arrow { opacity: .7; font-style: normal; }
+.nt-lmini { width: 20px; height: 20px; flex: none; } .nt-lmini > img { object-fit: contain; } .nt-lmini > i { font-size: 12px; font-style: normal; }
+/* the name tag carries the last vote (the same tokens as the buttons) */
+.nt-nm { display: inline-flex; align-items: center; gap: .25em; }
+.nt-nm > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.nt-nm.v { padding-left: .12em; }
+.nt-vm { width: 1.25em; height: 1.25em; flex: none; }
+.nt-vtok > img { object-fit: contain; }
+.nt-vfb { border-radius: 50%; font-size: .8em; font-weight: 900; color: #fff; } .nt-vfb.y { background: var(--nt-jade, #2f9e7a); } .nt-vfb.n { background: var(--nt-red, #cf3b2a); }
+/* status tick bottom-right of the face (the flag keeps the top-right), the Mật Thư seal bottom-left */
+.nt-tick { top: auto; bottom: -.25em; right: -.35em; z-index: 2; font-style: normal; }
+.nt-readm { position: absolute; left: -.6em; bottom: -.45em; width: 1.7em; height: 1.7em; border-radius: 0; background: none; box-shadow: none; filter: drop-shadow(0 .08em .15em rgba(0, 0, 0, .7)); z-index: 2; }
+.nt-readm::after { content: none; } .nt-readm > img { object-fit: contain; } .nt-readm > i { font-style: normal; font-size: .9em; }
+/* vote buttons wear the tokens */
+.nt-row .btn.nt-yes, .nt-row .btn.nt-no { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.nt-btok { width: 34px; height: 34px; flex: none; }
+/* your two cards: the chosen one lifts; Phá for Nghĩa Quân only shakes */
+.nt-mcard { transition: translate .2s cubic-bezier(.2, 1.4, .5, 1), filter .2s; }
+.nt-mcard.sel { translate: 0 -.7em; }
+.nt-mcard.nope { animation: ntNope .35s ease-in-out; }
+@keyframes ntNope { 20% { transform: translateX(-.25em) rotate(-2deg); } 50% { transform: translateX(.25em) rotate(2deg); } 80% { transform: translateX(-.12em); } }
+.st-mission .nt-mid:has(.nt-choose) { padding-top: 1.1em; }
+/* stamps stay inside their panel */
+.nt-stamp { font-size: 1.55em; max-width: 100%; box-sizing: border-box; }
+.nt-stamp.five { font-size: 1.5em; white-space: normal; text-align: center; }
+.nt-stamp.res { font-size: 1.4em; }
+.nt-tally b { white-space: nowrap; }
+/* the react button keeps one slot on the phone (it does not ride the clock bar) */
+/* the end: buttons pinned to the bottom of the screen, the story scrolls above them */
+.pk-ph.nt.over { padding-bottom: 104px; }
+.nt-endback { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; margin: 0; padding: 14px 12px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, rgba(29, 18, 11, 0), #1d120b 28%); }
+.nt-endback .again-row { max-width: 560px; margin: 0 auto; }
+.nt-end .av { display: inline-grid; place-items: center; padding: 0; line-height: 1; text-align: center; }
+.nt-sidecol .av.sm { line-height: 22px; }
+/* the timeline: turned-down proposals (Bác) sit under their phi vụ, each with its ✗ voters */
+.nt-tl li.rej { --c: #6b5a4a; opacity: .82; min-height: 24px; } .nt-tl li.rej b { color: #c9b8a0; font-size: .92em; }
+.nt-tl li.rej .nt-tln { background: transparent; color: #c9b8a0; box-shadow: inset 0 0 0 1.5px #6b5a4a; }
+.nt-nays { display: inline-flex; align-items: center; margin-left: auto; min-width: 0; }
+.nt-nays .av { width: 18px; height: 18px; font-size: 9px; margin: 0 0 0 -4px; box-shadow: 0 0 0 1.5px #3a1a10; }
+.nt-nx { font-style: normal; font-weight: 900; color: #ff8a78; margin-right: 6px; font-size: .95em; }
+.nt-nays small { font-size: .8em; opacity: .8; margin-left: 3px; } .nt-nays small.nt-none { opacity: .55; margin: 0; }
+.nt-tl b { margin-left: 8px; min-width: 46px; }
+.nt-hl li.lt { background: rgba(224, 178, 90, .1); }
+
+/* ---------- big screen ---------- */
+/* the moment sits in the top band, clear of the route */
+.nt-table.tv .nt-mid { top: 1.4cqw; translate: -50% 0; left: 47%; width: 36%; max-height: 41cqh; }
+.nt-table.tv .nt-flips { padding-bottom: 1.3em; }
+.nt-table.tv .nt-flip { width: min(3.6em, calc((100% - (var(--n) - 1) * .4em) / var(--n))); }
+.nt-table.tv .nt-mid.st-flip { padding-bottom: .5em; }
+.nt-table.tv .nt-stamp.res { position: absolute; left: 50%; top: 42%; translate: -50% -50%; margin: 0; font-size: 2em; background: rgba(255, 248, 231, .92); box-shadow: 0 .2em .6em rgba(0, 0, 0, .35); z-index: 3; }
+.nt-table.tv .nt-stamp { font-size: 1.8em; } .nt-table.tv .nt-stamp.five { font-size: 1.7em; }
+.nt-table.tv .nt-mcard { width: 5em; }
+.nt-table.tv .nt-dealc { width: 3em; }
+.nt-table.tv .nt-lread .nt-rart, .nt-table.tv .nt-letter { width: 4em; height: 3em; }
+/* the clock: at least 2.2vh, dark seconds on the paper */
+.nt-tclock { font-size: max(2.3vh, 1.2cqw); color: #3a2414; }
+.nt-tclock .tbar > span { color: #3a2414; font-size: .85em; font-weight: 700; }
+.nt-tclock .secs { color: #8e1d14; font-weight: 900; font-size: 1em; min-width: 2.6em; }
+.nt-tclock .tbar .bar { background: rgba(90, 58, 28, .25); }
+/* the log: avatars at least 1.6vw, text at least 1.1vw, never overflows (the oldest fold into one line) */
+.nt-log { left: 1cqw !important; top: 1cqw !important; width: 26.5cqw !important; max-height: none !important; font-size: 1.2cqw !important; gap: .4cqw; padding: .8cqw .9cqw; }
+.nt-log ol { gap: .3cqw; }
+.nt-log li { gap: .3cqw; padding: .2cqw .45cqw; min-height: 2.3cqw; }
+.nt-log .av { width: 1.75cqw !important; height: 1.75cqw !important; font-size: .85cqw !important; flex: none; }
+.nt-lteam .av + .av { margin-left: -.35cqw; }
+.nt-log .nt-nays .av { width: 1.65cqw !important; height: 1.65cqw !important; margin-left: -.4cqw; }
+.nt-log .nt-nays .nt-nx + .av { margin-left: 0; }
+.nt-log .nt-nx { margin-right: .25cqw; }
+.nt-log li.rej { --c: #7a6a5a; } .nt-log li.rej b { color: #c9b8a0; } .nt-log li.go { --c: #ffd34d; } .nt-log li.go b { color: #ffd34d; }
+.nt-log li b, .nt-log li em { margin-left: .3cqw; }
+.nt-log li.more { box-shadow: none; opacity: .65; font-size: .9em; min-height: 0; }
+.nt-log .nt-lmini { width: 1.9cqw; height: 1.9cqw; }
+.nt-log li.lt span { font-size: 1em; font-weight: 700; }
+.nt-log li.ok { background: rgba(47, 158, 122, .2); } .nt-log li.no { background: rgba(207, 59, 42, .22); }
+/* end on the big screen: the timeline rows hold the ✗ voters */
+.nt-end.tv .nt-nays .av { width: 3.4vh; height: 3.4vh; font-size: 1.5vh; margin-left: -.6vh; }
+.nt-end.tv .nt-nays .nt-nx + .av { margin-left: 0; }
+.nt-nays .nt-nx + .av { margin-left: 0; }
+.nt-end.tv .nt-tl li.rej { min-height: 4.6vh; }
+.nt-end.tv .nt-tl { gap: .7vh; }
+/* QA pass 1, round 2 */
+.nt-ncol { gap: .8em; }
+.nt-row .btn.nt-yes, .nt-row .btn.nt-no { flex-direction: row; }
+.nt-btok { width: 28px; height: 28px; }
+.nt-table.n9:not(.tv), .nt-table.n10:not(.tv) { font-size: 12.5px; }
+.st-mission .nt-mid:has(.nt-choose) { padding-top: 1.4em; }
+.nt-log { width: 28.5cqw !important; font-size: 1.32cqw !important; }
+.nt-log .av { width: 1.95cqw !important; height: 1.95cqw !important; font-size: .95cqw !important; }
+.nt-log .nt-nays .av { width: 1.85cqw !important; height: 1.85cqw !important; }
+.nt-log .nt-lmini { width: 2.1cqw; height: 2.1cqw; }
+.nt-log li { min-height: 2.5cqw; }
+.nt-table.tv .nt-mid { left: 49.5%; width: 34%; }
+.nt-spot .nt-npha { font-size: .75em; bottom: -.35em; }
+/* the phone end fits one screen above the pinned buttons */
+.nt-end:not(.tv) .nt-endhead .nt-rart { width: 44px; }
+.nt-end:not(.tv) .nt-endst { font-size: 1.4em; }
+.nt-end:not(.tv) .nt-endsub, .nt-end:not(.tv) .nt-mine { font-size: .92em; }
+.nt-end:not(.tv) .nt-tl li { min-height: 25px; padding: 1px 8px; }
+.nt-end:not(.tv) .nt-tl li.rej { min-height: 23px; }
+.nt-end:not(.tv) .nt-hl { grid-template-columns: 1fr 1fr 1fr; gap: 5px; }
+.nt-end:not(.tv) .nt-hl li { padding: 3px 7px; }
+.nt-end:not(.tv) .nt-hl span { font-size: 8.5px; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nt-end:not(.tv) .nt-hl b { font-size: 13px; }
+.nt-end:not(.tv) .nt-hl small { font-size: 10.5px; }
+
+/* ===== design audit (pass 2) ===== */
+/* the react button docks at the right end of the bottom row (the row leaves it a slot), on play and end alike */
+body:has(.pk-ph.nt) .react-fab { right: 16px !important; bottom: calc(19px + env(safe-area-inset-bottom)) !important; width: 50px; height: 50px; transition: none !important; }
+body.myturn:has(.pk-ph.nt) .react-fab { right: 22px !important; bottom: calc(25px + env(safe-area-inset-bottom)) !important; }
+.pk-ph.nt .pk-act .nt-row { margin-right: 60px; }
+.nt-row.two .btn { font-size: 1.02em; gap: 5px !important; padding-left: 5px; padding-right: 5px; }
+.nt-row.two .nt-btok { width: 24px; height: 24px; }
+.nt-endback { padding: 14px 16px calc(12px + env(safe-area-inset-bottom)); }
+.nt-endback .again-row { max-width: none; margin: 0 60px 0 0; }
+/* the Mật Thư line: always there (empty until a letter), one fixed height, so the table never jumps */
+.nt-lets { height: 24px; min-height: 24px; overflow: hidden; flex-wrap: nowrap; }
+.nt-lets > span { height: 22px; box-sizing: border-box; white-space: nowrap; }
+/* the flip, the climax: bigger cards; the stamp only overlaps the bottom edge of the row */
+.nt-table:not(.tv) .nt-mid.st-flip { width: 62%; padding-bottom: .8em; }
+.nt-table:not(.tv) .nt-flip { width: min(4.6em, calc((100% - (var(--n) - 1) * .4em) / var(--n))); }
+.nt-table:not(.tv) .nt-mid.st-flip .nt-stamp.res { position: relative; z-index: 3; margin-top: -1.15em; margin-bottom: .1em; }
+.nt-table.n9:not(.tv) .nt-mid, .nt-table.n10:not(.tv) .nt-mid { width: 50%; }
+.nt-table.n9:not(.tv) .nt-mid.st-flip, .nt-table.n10:not(.tv) .nt-mid.st-flip { width: 60%; }
+/* gaps of 8px or more */
+.nt-tick { bottom: .5em; right: -.5em; }
+.nt-ncol { gap: 1.15em; }
+/* "has voted" is a neutral brass seal, not a red Không */
+.nt-tick.seal { background: radial-gradient(circle at 35% 30%, #f3d58a, #b8862e 60%, #6b4a1c); color: #2b1d12; box-shadow: 0 0 0 .14em #2a1a10; }
+/* the Mật Thư seal sits inside the face it was read on */
+.nt-readm { left: -.15em; bottom: -.12em; width: 1.45em; height: 1.45em; }
+/* Vai wears the painted card back */
+.nt-vaiic { display: inline-block; position: relative; width: 17px; height: 27px; margin-right: 7px; vertical-align: -6px; }
+.nt-vaiic .nt-cback { position: absolute; inset: 0; border-radius: 3px; }
+.nt-vaiic .nt-cbfb i { font-size: 9px; }
+/* the brass coin, not a star: rules and timeline */
+.nt-rules .nt-tok { display: inline-block; vertical-align: -5px; font-size: 13px; }
+.nt-tll .nt-tok { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; font-size: 8px; }
+.nt-tl li.rej .nt-tlt { gap: 10px; } .nt-tl li.rej b { margin-left: auto; }
+/* the losing phone: a quiet grey rain */
+.nt-end.lost .nt-endhead .nt-rart { filter: grayscale(.6) brightness(.85); }
+.nt-rain { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(70, 80, 100, .16), rgba(30, 30, 40, .1)), repeating-linear-gradient(104deg, rgba(200, 210, 225, .07) 0 1px, transparent 1px 13px); background-size: 100% 100%, 260px 260px; animation: ntRain 1.1s linear infinite; }
+@keyframes ntRain { to { background-position: 0 0, -40px 260px; } }
+
+/* ---------- big screen ---------- */
+/* inset from the shell's host controls (bottom-right) */
+.nt-tv { align-content: start; padding-top: 1vh; }
+.nt-stage { width: min(94vw, calc((100vh - 175px) * 16 / 9)); }
+/* the Chỉ Huy: a white-and-gold double ring and a bigger coin */
+.nt-table.tv .nt-seat.lead .nt-face .av, .nt-table.tv .nt-seat.lead.on .nt-face .av { box-shadow: 0 0 0 .14em #2a1a10, 0 0 0 .32em #fff3cf, 0 0 0 .5em #c8901a, 0 0 1.3em rgba(255, 220, 140, .95); }
+.nt-table.tv .nt-face .nt-tok { font-size: 1.75em; left: -.85em; top: -.8em; }
+.nt-table.tv .nt-readm { left: .02em; bottom: .02em; width: 1.25em; height: 1.25em; }
+/* all text at least 2.2vh */
+.nt-table.tv .nt-nm { font-size: 2.4vh; }
+.nt-table.tv .nt-mid h4, .nt-table.tv .nt-sub { font-size: 2.3vh; }
+.nt-table.tv .nt-say { font-size: 2.7vh; }
+.nt-table.tv .nt-tally b { font-size: 2.4vh; }
+.nt-table.tv .nt-clab { font-size: 2.2vh; letter-spacing: 0; left: -8%; right: -8%; bottom: -1.35em; }
+.nt-table.tv .nt-flip { width: min(4.3em, calc((100% - (var(--n) - 1) * .4em) / var(--n))); }
+.nt-table.tv .nt-flips { padding-bottom: 2.6vh; }
+.nt-table.tv .nt-stamp.res { position: relative; left: auto; top: auto; translate: none; margin: .1em 0 0; font-size: 1.7em; }
+.nt-tclock .tbar > span { font-size: 2.3vh !important; }
+.nt-tclock .secs { font-size: 2.7vh !important; }
+.nt-trej { top: 69%; }
+.nt-trej .nt-rej { font-size: 2.3vh; gap: .7vh; } .nt-trej .nt-rej span { font-size: 2.3vh; } .nt-trej .nt-rej i { width: 2vh; height: 2vh; }
+.nt-spot .nt-node > b::after { font-size: .42em; }
+.nt-spot .nt-node.two > em.nt-2p { font-size: .55em; }
+/* the log: 4 rows at most (older ones fold), capped so it never reaches the route; no Không faces here */
+.nt-log { width: 25cqw !important; max-height: 34cqh !important; font-size: 2.3vh !important; }
+.nt-log h3 { font-size: 2.3vh; }
+.nt-log li { min-height: 4vh; gap: .5vh; }
+.nt-log .av { width: 3.3vh !important; height: 3.3vh !important; font-size: 1.5vh !important; }
+.nt-lteam .av + .av { margin-left: -.6vh; }
+.nt-lm { width: 2.7vh; height: 2.7vh; font-size: 1.7vh; }
+.nt-log li em, .nt-log li.more, .nt-log li.none { font-size: 2.3vh !important; }
+/* Mật Thư: its own small box under the fortress, right of the last phi vụ */
+.nt-tlets { position: absolute; z-index: 2; right: 1.5cqw; top: 49%; display: flex; flex-direction: column; gap: .6vh; padding: 1vh 1vw; border-radius: 1cqw; background: rgba(29, 18, 11, .86); box-shadow: inset 0 0 0 .12cqw rgba(224, 178, 90, .35), 0 .6cqw 1.4cqw rgba(0, 0, 0, .45); font-size: 2.3vh; color: #f3e7cc; }
+.nt-tlets h3 { margin: 0; font-size: 2.3vh; letter-spacing: .1em; text-transform: uppercase; color: var(--nt-brass, #e0b25a); }
+.nt-tlets ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .6vh; }
+.nt-tlets li { display: flex; align-items: center; gap: .6vh; font-weight: 700; white-space: nowrap; }
+.nt-tlets .av { width: 3.3vh; height: 3.3vh; font-size: 1.5vh; margin: 0; }
+.nt-tlets .nt-lmini { width: 3.2vh; height: 3.2vh; }
+.nt-tlets .nt-arrow { font-style: normal; opacity: .7; }
+/* the end on the big screen */
+.nt-end.tv .nt-hl span { font-size: 2.2vh; } .nt-end.tv .nt-hl small { font-size: 2.2vh; } .nt-end.tv .nt-hl b { font-size: 2.8vh; }
+.nt-end.tv .nt-sidecol h4, .nt-end.tv h4 { font-size: 2.3vh; }
+.nt-end.tv .nt-sidecol span { font-size: 2.4vh; }
+.nt-end.tv .nt-endsub { font-size: 2.6vh; }
+.nt-end.tv .nt-tl li { font-size: 2.3vh; }
+.nt-end.tv .nt-tll .nt-tok { width: 2.6vh; height: 2.6vh; left: -1vh; top: -1.1vh; }
+.nt-end.tv .nt-tln { font-size: 1.8vh; }
+.nt-end.tv .nt-tl li.none em { font-size: 2.3vh; }
+
+/* reduced motion: nothing loops, nothing flies */
+@media (prefers-reduced-motion: reduce) {
+  .nt-slot .av, .nt-vchip, .nt-endhead .nt-rart, .nt-endst, .nt-rej i.on, .nt-nres, .nt-mcard.nope, .nt-lread, .nt-stamp, .nt-flip, .nt-fin { animation-duration: .01s !important; animation-iteration-count: 1 !important; }
+  .nt-spot .nt-node.cur, .nt-rain { animation: none !important; }
+  .nt-mcard { transition: none; }
+}
+.nt-table:not(.tv) { min-height: 292px; }
+.nt-top { padding-bottom: 4px; }
+.nt-lets { height: 22px; min-height: 22px; margin-top: -6px; }
+html body:has(.pk-ph.nt) .react-fab { right: 16px !important; bottom: calc(19px + env(safe-area-inset-bottom)) !important; }
+html body.myturn:has(.pk-ph.nt) .react-fab { right: 22px !important; bottom: calc(25px + env(safe-area-inset-bottom)) !important; }
+.nt-row .btn.nt-holdbtn { flex-direction: row; display: inline-flex; align-items: center; justify-content: center; }
+.nt-endback { padding-right: 76px; } .nt-endback .again-row { margin: 0; }
+.nt-row .pk-status { flex-wrap: nowrap; } .nt-row .pk-status > span { min-width: 0; }
+.nt-table:not(.tv) .nt-mid.st-flip { width: 58%; }
+.nt-spot .nt-node.two > em.nt-2p { bottom: -.95em; }
+.nt-table.tv .nt-mid { max-height: none; }
+.nt-table.tv .nt-flip { width: min(3.9em, calc((100% - (var(--n) - 1) * .4em) / var(--n))); }
+
+/* ===== final pass ===== */
+/* the phone grows into the room above the action bar (less when the clock bar is there); the table gives a little back */
+.pk-ph.nt:not(.over) { min-height: calc(100dvh - 172px); }
+/* (no clock-dependent height: the clock is a badge on the row, so nothing here changes with it) */
+.nt-table:not(.tv) { min-height: 280px; }
+/* the vote history: one row per proposal, newest first, three rows tall (more scrolls); same row as the big screen's log */
+.nt-hist { list-style: none; margin: 0; padding: 0 2px; height: 74px; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 4px; scrollbar-width: none; }
+.nt-hist::-webkit-scrollbar { display: none; }
+.nt-hist li { flex: none; display: flex; align-items: center; gap: 5px; height: 22px; padding: 0 9px 0 4px; border-radius: 11px; background: rgba(255, 255, 255, .05); box-shadow: inset 3px 0 0 var(--c, #888); font-size: 12.5px; white-space: nowrap; }
+.nt-hist li.ok { --c: var(--nt-jade, #2f9e7a); background: rgba(47, 158, 122, .16); } .nt-hist li.no { --c: var(--nt-red, #cf3b2a); background: rgba(207, 59, 42, .18); }
+.nt-hist li.rej { --c: #7a6a5a; } .nt-hist li.go { --c: #ffd34d; } .nt-hist li.lt { --c: #e0b25a; background: rgba(224, 178, 90, .1); }
+.nt-hist li.none { justify-content: center; opacity: .5; box-shadow: none; font-style: italic; }
+.nt-hist .av { width: 20px; height: 20px; font-size: 10px; margin: 0; flex: none; box-shadow: 0 0 0 1.5px #2a1a10; }
+.nt-hist .nt-lm { position: relative; flex: none; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 10.5px; font-weight: 900; background: var(--c); color: #fff; }
+.nt-hist li.lt .nt-lm { background: none; color: #e0b25a; font-size: 13px; }
+.nt-hist .nt-lm sup { position: absolute; right: -9px; top: -6px; font-size: 8.5px; font-weight: 900; color: #c9b8a0; }
+.nt-ldr { position: relative; flex: none; display: inline-flex; }
+.nt-hist .nt-ldr { margin-left: 4px; }
+.nt-hist .nt-ldr .nt-tok { position: absolute; left: -6px; top: -5px; width: 12px; height: 12px; font-size: 7px; }
+.nt-hist .nt-lteam { display: flex; gap: 0; flex: none; } .nt-hist .nt-lteam .av + .av { margin-left: -3px; }
+.nt-hist .nt-nays .av { width: 20px; height: 20px; font-size: 10px; margin: 0 0 0 -4px; } .nt-hist .nt-nays .nt-nx + .av { margin-left: 0; }
+.nt-hist .nt-nx { margin-right: 3px; }
+.nt-hist b { flex: none; margin-left: 6px; min-width: 34px; text-align: right; font-weight: 900; }
+.nt-hist li.ok b { color: #7fe0bb; } .nt-hist li.no b { color: #ff8a78; } .nt-hist li.rej b { color: #c9b8a0; } .nt-hist li.go b { color: #ffd34d; }
+.nt-hist li.lt span { font-weight: 800; } .nt-hist li.lt b { margin-left: auto; color: #e0b25a; font-size: 11px; font-weight: 800; }
+.nt-hist .nt-arrow { font-style: normal; opacity: .7; }
+/* the big screen's log: the coin on the Chỉ Huy, the ✗ voters drawn (they wrap under the team when the row is full) */
+.nt-log li { flex-wrap: wrap; row-gap: .4vh; }
+.nt-log .nt-ldr .nt-tok { position: absolute; left: -.9vh; top: -.9vh; width: 2vh; height: 2vh; font-size: 1.1vh; }
+.nt-log .nt-nays .av { width: 3vh !important; height: 3vh !important; font-size: 1.4vh !important; margin-left: -.5vh; }
+.nt-log .nt-nays .nt-nx + .av { margin-left: 0; }
+.nt-log .nt-nays { margin-left: .6vh; }
+.nt-log .nt-nx { font-size: 2.2vh; margin-right: .4vh; }
+/* the phone end: every proposal with its team and its ✗ voters (they wrap to a second line when needed) */
+.nt-end:not(.tv) .nt-tl li { flex-wrap: wrap; row-gap: 3px; padding-top: 2px; padding-bottom: 2px; }
+.nt-tl li.rej .nt-tlt { gap: 2px; }
+.nt-end:not(.tv) .nt-nays .av { width: 20px; height: 20px; font-size: 10px; }
+.nt-end:not(.tv) .nt-hl b { white-space: normal; line-height: 1.15; }
+/* the stamp is solid paper: nothing shows through it */
+.nt-stamp, .nt-table.tv .nt-stamp.res { background: #fbf1da; }
+/* phi vụ 4 at 7+: the Phá dots and the "2 Phá" tag side by side under the node */
+.nt-nsub { position: absolute; left: 50%; bottom: -.75em; translate: -50% 0; z-index: 2; display: flex; align-items: center; gap: .15em; white-space: nowrap; }
+.nt-nsub > .nt-npha { position: static; translate: none; }
+.nt-nsub > em.nt-2p { font-style: normal; font-size: .62em; font-weight: 900; line-height: 1.45; padding: 0 .45em; border-radius: 99px; background: #8e1d14; color: #fff; box-shadow: 0 0 0 .12em #2a1a10; }
+.nt-spot .nt-nsub { bottom: -1em; }
+.nt-spot .nt-nsub > .nt-npha { font-size: .75em; }
+.nt-spot .nt-nsub > em.nt-2p { font-size: .55em; }
+/* status lines stay on one line */
+.nt-row .pk-status > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the big screen at 9–10: smaller faces so tokens and coins never reach the next face */
+.nt-table.tv.n9 .nt-seat, .nt-table.tv.n10 .nt-seat { font-size: .8em; }
+/* the Mật Thư box: clear of phi vụ 5's label */
+.nt-tlets { top: 52%; right: 1cqw; }
+/* the big screen's log: two lines per proposal, the same shape every time: number, Chỉ Huy, team, result; then ✗ and who said it */
+.nt-log { max-height: 41cqh !important; }
+.nt-log li { flex-wrap: wrap; }
+.nt-log li > b, .nt-log li > em { order: 1; margin-left: auto; }
+.nt-log li .nt-nays { order: 2; flex: 0 0 100%; margin-left: 0; padding-left: 3.2vh; box-sizing: border-box; min-height: 3vh; }
+.nt-log li .nt-nays:empty { display: none; }
+.nt-trej { top: 70.5%; }
+/* the phone end: tighter faces so a ✗ list of seven still fits beside its team */
+.nt-end:not(.tv) .nt-tlt { gap: 0; } .nt-end:not(.tv) .nt-tlt > span + span { margin-left: -3px; }
+.nt-end:not(.tv) .nt-nays .av { margin-left: -7px; } .nt-end:not(.tv) .nt-nays .nt-nx + .av { margin-left: 0; }
+.nt-end:not(.tv) .nt-tl li { gap: 5px; }
+.nt-hist li { padding-left: 7px; }
+/* a folded phi vụ says how many teams were turned down before the one that went */
+.nt-hist .nt-hrej { flex: none; font-style: normal; font-size: 10.5px; font-weight: 800; color: #c9b8a0; padding: 0 5px; border-radius: 99px; box-shadow: inset 0 0 0 1px rgba(201, 184, 160, .4); line-height: 15px; }
+/* the phone flip: the card labels fade as the stamp lands, so nothing peeks round it */
+.nt-table:not(.tv) .nt-flips .nt-clab { animation: ntLabOut .3s linear both; animation-delay: var(--rt, 0ms); }
+@keyframes ntLabOut { to { opacity: 0; } }
+
+/* ===== Nam QA round (Dec 4) ===== */
+/* the war-room wood: a painted lacquer table with brass corners, behind the round map and the end */
+.pk-ph.nt { background: url('../../art/nothan/bg-ph.webp') 50% 50% / 100% 100% no-repeat, linear-gradient(180deg, #3a2416, #1d120b 85%); gap: 6px; padding-top: 6px; }
+.nt-bar { min-height: 32px; }
+.nt-table:not(.tv) { margin-top: -4px; }
+/* route results: painted seals (jade medallion / cracked lacquer), not flat discs */
+.nt-nres.ok, .nt-nres.fail { background: none; box-shadow: none; }
+.nt-nres .nt-seal { position: absolute; inset: -16%; overflow: visible; }
+.nt-nres .nt-seal > img { object-fit: contain; filter: drop-shadow(0 .08em .14em rgba(0, 0, 0, .55)); }
+.nt-seal:has(img) .nt-sealfb { display: none; }
+.nt-sealfb { border-radius: 50%; inset: 16% !important; } .nt-nres.ok .nt-sealfb { background: radial-gradient(circle at 40% 35%, #6fdcb3, #2f9e7a 70%); } .nt-nres.fail .nt-sealfb { background: radial-gradient(circle at 40% 35%, #ff7a63, #cf3b2a 70%); }
+/* the phi vụ now: a dark ink ring inside a bright gold one, breathing, so it reads on wood and on parchment alike */
+.nt-node.cur { box-shadow: inset 0 0 0 .14em rgba(107, 74, 36, .55), 0 0 0 .13em #1d120b, 0 0 0 .3em #ffd34d, 0 0 1.1em .25em rgba(255, 211, 77, .75); animation: ntCur 1.6s ease-in-out infinite; }
+@keyframes ntCur { 50% { box-shadow: inset 0 0 0 .14em rgba(107, 74, 36, .55), 0 0 0 .13em #1d120b, 0 0 0 .36em #fff0a8, 0 0 1.6em .4em rgba(255, 211, 77, .95); } }
+.nt-spot .nt-node.cur { background: radial-gradient(circle, rgba(255, 246, 220, .92), rgba(255, 236, 190, .75) 70%); box-shadow: 0 0 0 .08em #2b1d12, 0 0 0 .2em #ffd34d, 0 0 0 .28em #2b1d12, 0 0 1.4em .3em rgba(255, 211, 77, .9); animation: ntCurTv 1.6s ease-in-out infinite; }
+@keyframes ntCurTv { 50% { box-shadow: 0 0 0 .08em #2b1d12, 0 0 0 .26em #fff0a8, 0 0 0 .34em #2b1d12, 0 0 2em .5em rgba(255, 211, 77, 1); } }
+/* "3 người": number and word on one centre line */
+.nt-spot .nt-node > b { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; text-align: center; }
+.nt-spot .nt-node > b::after { letter-spacing: 0; margin-top: .12em; }
+/* the flip: cards and their labels never touch */
+.nt-flips { gap: .7em !important; }
+.nt-table:not(.tv) .nt-flip { width: min(4.4em, calc((100% - (var(--n) - 1) * .7em) / var(--n))); }
+.nt-table.tv .nt-flip { width: min(3.9em, calc((100% - (var(--n) - 1) * .7em) / var(--n))); }
+.nt-table.tv .nt-clab { left: 6%; right: 6%; font-size: 1.75vh; letter-spacing: 0; bottom: -1.5em; }
+/* the react button leaves the button row and sits in the free corner beside the round table */
+.pk-ph.nt .pk-act .nt-row { margin-right: 0; }
+.nt-table .fab-spot { position: absolute; right: 0; bottom: 0; width: 54px; height: 54px; pointer-events: none; }
+html body:has(.pk-ph.nt) .react-fab.spotted, html body.myturn:has(.pk-ph.nt) .react-fab.spotted { right: auto !important; bottom: auto !important; }
+
+/* ---------- big screen: the map fills the screen, no black bars (the 16:9 map covers, the edges crop) ---------- */
+.nt-tv { display: block; padding: 0; background: #120a05; }
+.nt-tv .nt-stage { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: max(100vw, calc((100vh - 96px) * 16 / 9)); border-radius: 0; box-shadow: none; }
+
+/* ---------- the end: one clean wood table, the unmasking, then the story rolls in ---------- */
+.nt-bgimg img { filter: brightness(.7) !important; }
+.nt-rain { display: none; }
+.pk-ph.nt.over { min-height: calc(100dvh - 150px); padding-bottom: 82px; }
+.pk-ph.nt.over .nt-end { flex: 1 1 auto !important; justify-content: space-between; gap: 8px; padding: 4px 4px 0; }
+/* the winner's portrait on slow turning rays */
+.nt-artwrap { position: relative; flex: none; display: grid; place-items: center; }
+.nt-rays { position: absolute; left: 50%; top: 50%; width: 230%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 211, 77, .34) 0 9deg, transparent 9deg 24deg); -webkit-mask: radial-gradient(circle, #000 18%, transparent 68%); mask: radial-gradient(circle, #000 18%, transparent 68%);
+  animation: ntRays 14s linear infinite, ntFadeIn .8s .2s both; }
+.nt-end.w-tr .nt-rays { background: repeating-conic-gradient(from 0deg, rgba(255, 120, 90, .32) 0 9deg, transparent 9deg 24deg); }
+.nt-end.lost .nt-rays { opacity: .35; }
+.nt-artwrap .nt-rart { position: relative; }
+@keyframes ntRays { to { rotate: 360deg; } }
+@keyframes ntFadeIn { from { opacity: 0; } }
+.nt-end.lost .nt-endhead .nt-rart { filter: grayscale(.45) brightness(.9); }
+/* Nội gián là …: each card turns to a face, the stamp slams on it */
+.nt-unveil { padding: 8px 10px 10px; border-radius: 14px; background: linear-gradient(180deg, rgba(110, 20, 16, .42), rgba(50, 8, 6, .5)); box-shadow: inset 0 0 0 1.5px rgba(255, 143, 122, .4); }
+.nt-unveil.win { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .25), 0 0 0 2px #ffd34d, 0 0 16px rgba(255, 211, 77, .45); }
+.nt-unveil h4 { margin: 0 0 6px !important; color: #ff8f7a !important; text-align: center; }
+.nt-uvrow { display: flex; justify-content: center; gap: 18px; }
+.nt-uv { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 70px; }
+.nt-uvc { position: relative; width: 50px; height: 50px; perspective: 400px; }
+.nt-uvs { position: absolute; inset: 0; backface-visibility: hidden; display: grid; place-items: center; }
+.nt-uvs.back { animation: ntUvBack .45s var(--d) ease-in both; }
+.nt-uvs.back .nt-cback { width: 36px; height: 50px; }
+.nt-uvs.face { animation: ntUvFace .45s calc(var(--d) + .22s) ease-out both; }
+.nt-uvs.face .av { width: 50px; height: 50px; font-size: 20px; margin: 0; box-shadow: 0 0 0 2.5px #ff8f7a, 0 4px 10px rgba(0, 0, 0, .55); }
+@keyframes ntUvBack { to { transform: rotateY(90deg); opacity: 0; } }
+@keyframes ntUvFace { from { transform: rotateY(-90deg); opacity: 0; } }
+.nt-uv b { font-size: 13px; font-weight: 900; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; animation: ntFadeIn .3s calc(var(--d) + .4s) both; }
+.nt-uv.me b { color: #ffd34d; }
+.nt-uvst { position: absolute; top: 30px; left: 50%; translate: -50% 0; rotate: -10deg; padding: 1px 6px; border: 2px solid #c8201a; border-radius: 4px; background: rgba(251, 241, 218, .95); color: #b3170f; font-style: normal; font-size: 9.5px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
+  animation: ntUvStamp .32s calc(var(--d) + .5s) cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes ntUvStamp { from { transform: scale(2.6); opacity: 0; } }
+/* the loyal side: one compact line */
+.nt-alline { padding: 6px 10px; border-radius: 12px; background: rgba(47, 158, 122, .16); box-shadow: inset 0 0 0 1.5px rgba(127, 224, 187, .35); animation: ntRowIn .4s var(--t0) both; }
+.nt-alline.win { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .25), 0 0 0 2px #ffd34d, 0 0 14px rgba(255, 211, 77, .4); }
+.nt-alline h4 { margin: 0 0 4px !important; color: #7fe0bb !important; }
+.nt-alline > div { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.nt-alline span { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 800; } .nt-alline span.me b { color: #ffd34d; }
+.nt-alline .av { margin: 0; width: 22px; height: 22px; font-size: 11px; }
+/* the story rolls in row by row after the unmasking, then the highlights pop */
+@keyframes ntRowIn { from { transform: translateX(-18px); opacity: 0; } }
+@keyframes ntPop { from { transform: scale(.7); opacity: 0; } 70% { transform: scale(1.05); } }
+.nt-endtl h4, .nt-end > .nt-hl, .nt-endl > .nt-hl { animation: ntFadeIn .3s calc(var(--t0) + .2s) both; }
+.nt-tl li { animation: ntRowIn .38s calc(var(--t0) + .3s + var(--r, 0) * 110ms) cubic-bezier(.2, 1.2, .5, 1) both; }
+.nt-tl li:nth-child(2) { --r: 1; } .nt-tl li:nth-child(3) { --r: 2; } .nt-tl li:nth-child(4) { --r: 3; } .nt-tl li:nth-child(5) { --r: 4; } .nt-tl li:nth-child(6) { --r: 5; }
+.nt-tl li:nth-child(7) { --r: 6; } .nt-tl li:nth-child(8) { --r: 7; } .nt-tl li:nth-child(9) { --r: 8; } .nt-tl li:nth-child(10) { --r: 9; } .nt-tl li:nth-child(n+11) { --r: 10; }
+.nt-hl li { animation: ntPop .4s calc(var(--t0) + 1.5s + var(--h, 0) * 120ms) both; }
+.nt-hl li:nth-child(2) { --h: 1; } .nt-hl li:nth-child(3) { --h: 2; } .nt-hl li:nth-child(4) { --h: 3; } .nt-hl li:nth-child(5) { --h: 4; } .nt-hl li:nth-child(n+6) { --h: 5; }
+/* phone: more air in the rows now the screen is filled */
+.pk-ph.nt.over .nt-tl { gap: 5px; }
+.pk-ph.nt.over .nt-end:not(.tv) .nt-tl li { min-height: 30px; }
+.pk-ph.nt.over .nt-end:not(.tv) .nt-hl li { padding: 5px 8px; }
+/* big screen end */
+.nt-end.tv .nt-uvrow { gap: 3vw; } .nt-end.tv .nt-uv { width: 12vh; gap: .8vh; } .nt-end.tv .nt-uvc { width: 9vh; height: 9vh; }
+.nt-end.tv .nt-uvs.back .nt-cback { width: 6.4vh; height: 9vh; } .nt-end.tv .nt-uvs.face .av { width: 9vh; height: 9vh; font-size: 3.6vh; box-shadow: 0 0 0 .4vh #ff8f7a, 0 .6vh 1.4vh rgba(0, 0, 0, .55); }
+.nt-end.tv .nt-uv b { font-size: 2.5vh; } .nt-end.tv .nt-uvst { top: 5.6vh; font-size: 1.8vh; padding: .2vh 1vh; border-width: .3vh; }
+.nt-end.tv .nt-unveil { padding: 1.4vh 1.2vw 1.8vh; border-radius: 2vh; } .nt-end.tv .nt-unveil h4 { margin-bottom: 1.2vh !important; }
+.nt-end.tv .nt-alline { padding: 1.2vh 1vw; border-radius: 1.6vh; } .nt-end.tv .nt-alline span { font-size: 2.4vh; gap: .5vw; } .nt-end.tv .nt-alline > div { gap: .8vh 1.2vw; }
+.nt-end.tv .nt-alline .av { width: 4vh; height: 4vh; font-size: 1.8vh; }
+.nt-end.tv .nt-endl, .nt-end.tv .nt-endr { background: rgba(20, 11, 6, .78); }
+.nt-end.tv .nt-endr { align-self: stretch; justify-content: center; }
+.nt-end.tv .nt-tl { gap: 1.2vh; }
+@media (prefers-reduced-motion: reduce) { .nt-rays { animation: none; } .nt-uvs, .nt-uvst, .nt-uv b, .nt-tl li, .nt-hl li, .nt-alline { animation-duration: .01s !important; animation-delay: 0s !important; } }
+/* the cover crop: --cr is how much of the 16:9 map is cut off at the top and at the bottom; the panels and faces stay inside the screen */
+.nt-tv .nt-stage { --cr: calc((max(100vw, (100vh - 96px) * 16 / 9) * 9 / 16 - (100vh - 96px)) / 2); }
+.nt-table.tv .nt-mid, .nt-tv .nt-log { margin-top: var(--cr); }
+.nt-table.tv .nt-seat { margin-top: calc(-1 * var(--cr)); }
+/* big-screen end: the story column carries the timeline and the highlights */
+.nt-end.tv .nt-endl { justify-content: center; gap: 3vh; }
+.nt-end.tv .nt-endr { gap: 2vh; }
+.nt-end.tv .nt-endr .nt-hl { grid-template-columns: 1fr 1fr 1fr; }
+.nt-end.tv .nt-tl li { min-height: 5.6vh; }
+.nt-end.tv .nt-endhead .nt-rart { width: 16vh; } .nt-end.tv .nt-endst { font-size: 7vh; }
+/* phone end: it all fits one screen */
+.pk-ph.nt.over { min-height: calc(100dvh - 150px); padding-bottom: 0; }
+.pk-ph.nt.over .nt-end { gap: 6px; }
+.nt-end:not(.tv) .nt-endhead .nt-rart { width: 50px; }
+.nt-end:not(.tv) .nt-endst { font-size: 1.4em; }
+.nt-unveil { padding: 5px 10px 7px; } .nt-unveil h4 { margin-bottom: 3px !important; }
+.nt-uvc { width: 44px; height: 44px; } .nt-uvs.face .av { width: 44px; height: 44px; font-size: 18px; } .nt-uvs.back .nt-cback { width: 32px; height: 44px; }
+.nt-uvst { top: 26px; } .nt-uv { gap: 3px; }
+.pk-ph.nt.over .nt-tl { gap: 4px; }
+.pk-ph.nt.over .nt-end:not(.tv) .nt-tl li { min-height: 27px; }
+.pk-ph.nt.over .nt-end:not(.tv) .nt-hl li { padding: 3px 7px; }
+
+/* ===== Nam QA round 2 (Dec 5) ===== */
+/* letter faces (no photo): a bigger initial, same face size */
+.nt-face .av { font-size: 1.55em; width: 2.3em; height: 2.3em; }
+.nt-table.tv .nt-face .av { font-size: 1.7em; width: 2.23em; height: 2.23em; }
+/* the Đéo pips follow the faces up out of the cover crop, so they never sit behind the last face */
+.nt-tv .nt-trej { margin-top: calc(-1 * var(--cr) - 1.2cqw); }
+/* the painted table has a carved border and corner clouds: content keeps clear of the INNER edge of that border */
+.pk-ph.nt { padding: 12px 12px 0; }
+.pk-ph.nt.over { padding: 22px 16px 24px; }
+/* the turned-down teams fold into one row; opened, they take the highlights' place */
+.nt-tl li.rej { display: none; }
+.nt-end.open .nt-tl li.rej { display: flex; animation: none; }
+.nt-end.open .nt-hl { display: none; }
+.nt-end.calm *, .nt-end.calm *::before { animation-delay: 0s !important; animation-duration: .01s !important; }
+.nt-end.calm .nt-rays { animation: ntRays 14s linear infinite !important; }
+.nt-tlmore { display: block; width: 100%; margin: 4px 0 0; min-height: 30px; padding: 0 10px; border: 0; border-radius: 9px; background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 1px rgba(224, 178, 90, .3); color: #e0b25a; font: inherit; font-size: 12.5px; font-weight: 800; text-align: center; cursor: pointer; animation: ntFadeIn .3s calc(var(--t0) + 1.2s) both; }
+p.nt-tlmore { cursor: default; }
+/* big screen end: inside the carved border, clear of the host controls bottom-right; rows a little shorter */
+.nt-end.tv { padding: 7vh 4.5vw 10vh; box-sizing: border-box; height: 100%; align-items: stretch; }
+.nt-end.tv .nt-endl, .nt-end.tv .nt-endr { justify-content: center; }
+.nt-end.tv .nt-tl li { min-height: 5vh; }
+.nt-end.tv .nt-tlmore { font-size: 2.2vh; min-height: 4.4vh; margin-top: .8vh; }
+.nt-end.tv .nt-hl b { font-size: 2.5vh; } .nt-end.tv .nt-hl span { font-size: 1.9vh; }
+.pk-ph.nt.over { padding: 18px 14px 12px; }
+.pk-ph.nt.over .nt-end { gap: 5px; }
+.nt-end:not(.tv) .nt-endhead .nt-rart { width: 44px; }
+.nt-end:not(.tv) .nt-uvc { width: 40px; height: 40px; } .nt-end:not(.tv) .nt-uvs.face .av { width: 40px; height: 40px; font-size: 17px; } .nt-end:not(.tv) .nt-uvs.back .nt-cback { width: 29px; height: 40px; }
+.nt-end:not(.tv) .nt-uvst { top: 23px; }
+.pk-ph.nt.over .nt-end:not(.tv) .nt-tl li { min-height: 26px; }
+.pk-ph.nt.over .nt-tl { gap: 3px; }
+.nt-end:not(.tv) .nt-tlmore { min-height: 26px; margin-top: 3px; }
+/* fold only when the end has the fold class (the list would not fit); the bottom carved edge tucks under the button bar */
+.nt-end:not(.fold) .nt-tl li.rej { display: flex; }
+.pk-ph.nt.over { background-size: 100% calc(100% + 70px), auto; background-position: 50% 0, 0 0; }
+
+/* ======================================================================================================================
+   Nỏ Thần: what is new on top of the Nội Gián fork (theme, roles, the last chance)
+   ====================================================================================================================== */
+.pk-ph.nt, .nt-tv { --nt-gold: #ffd34d; --nt-tr: #c8261a; --nt-trl: #ff8f7a; --nt-turtle: #f5c542; }
+/* the yard: dark earth with a bronze glow (the painted bg-phone.webp covers this when it arrives) */
+.pk-ph.nt { background: url('../../art/nothan/bg-ph.webp') 50% 50% / 100% 100% no-repeat, radial-gradient(ellipse at 50% 0%, rgba(224, 178, 90, .2), transparent 55%), repeating-linear-gradient(92deg, rgba(255, 255, 255, .018) 0 2px, transparent 2px 9px), linear-gradient(180deg, #33261a, #17110b 85%); }
+.pk-ph.nt.over { background-size: 100% calc(100% + 70px), auto, auto, auto; }
+/* Luật: the shared rules pill */
+.nt-top .nt-help { width: auto; height: auto; flex: none; margin: 0; padding: 6px 12px; border-radius: 99px; font-size: 14px; font-weight: 800; border: 1.5px solid rgba(224, 178, 90, .55); background: rgba(29, 18, 11, .7); color: var(--nt-brass, #e0b25a); }
+
+/* the Lạc Tướng token: a bronze drum-face coin with a sun (painted fallback) */
+.nt-tokfb { background: repeating-conic-gradient(from 0deg, #a8700f 0 10deg, #e9b54a 10deg 20deg) !important; }
+.nt-tokfb::after { content: ''; position: absolute; inset: 26%; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff4c4, #e3a52a); box-shadow: 0 0 0 .08em #7a4f08; }
+/* card back: a turtle shell (hexes on jade lacquer) with a bronze rim */
+.nt-cbfb { background: radial-gradient(ellipse at 50% 50%, rgba(255, 211, 77, .28), transparent 45%),
+  repeating-linear-gradient(60deg, rgba(255, 211, 77, .22) 0 1px, transparent 1px 11px), repeating-linear-gradient(-60deg, rgba(255, 211, 77, .22) 0 1px, transparent 1px 11px), repeating-linear-gradient(0deg, rgba(255, 211, 77, .14) 0 1px, transparent 1px 11px),
+  linear-gradient(160deg, #1f5a48, #0b2a21) !important; box-shadow: inset 0 0 0 .18em #e0b25a, inset 0 0 0 .32em #0b2a21 !important; }
+.nt-cbfb i { position: absolute; inset: auto; left: 50%; top: 50%; translate: -50% -50%; width: 36%; aspect-ratio: 1 / 1.15; border-radius: 48% 48% 44% 44%; background: radial-gradient(circle at 50% 40%, #ffe9a0, #d39b26 60%, #7a4f08); box-shadow: 0 0 .6em rgba(255, 211, 77, .6); }
+/* Xây: rammed earth and bricks; Phá: the same wall, cracked and burning */
+.nt-cface.x .nt-cfb { background: repeating-linear-gradient(0deg, transparent 0 .9em, rgba(107, 74, 36, .55) .9em 1em), repeating-linear-gradient(90deg, transparent 0 1.6em, rgba(107, 74, 36, .45) 1.6em 1.7em), radial-gradient(circle at 50% 38%, #fff3cf, #e3c78a 60%, #b8914d) !important; box-shadow: inset 0 0 0 .2em var(--nt-jade, #2f9e7a) !important; }
+.nt-cface.p .nt-cfb { background: linear-gradient(115deg, transparent 46%, #1a0503 47% 50%, transparent 51%), linear-gradient(72deg, transparent 52%, #1a0503 53% 55%, transparent 56%), repeating-linear-gradient(0deg, transparent 0 .9em, rgba(40, 6, 4, .5) .9em 1em), radial-gradient(circle at 50% 70%, #ffb36a, #c8261a 50%, #3a0a06) !important; box-shadow: inset 0 0 0 .2em #1a0503 !important; }
+.nt-cfb i { display: none; }
+/* role art fallback: the role's colour with its emblem */
+.nt-rart.r-rua .nt-rfb { background: radial-gradient(circle at 50% 32%, #fff2b0, #e2a92a 50%, #5a3c08); }
+.nt-rart.r-my .nt-rfb { background: radial-gradient(circle at 50% 32%, #ffe3ee, #d87fa0 50%, #4a1a2a); }
+.nt-rart.r-quan .nt-rfb { background: radial-gradient(circle at 50% 30%, #bff3dd, #2f9e7a 55%, #0f3b2c); }
+.nt-rart.r-tt .nt-rfb { background: radial-gradient(circle at 50% 30%, #ffb0a0, #9a1c12 55%, #1a0402); }
+.nt-rart.r-gia .nt-rfb { background: radial-gradient(circle at 50% 30%, #e9d58a, #7a2a12 55%, #1a0604); }
+.nt-rart.r-gd .nt-rfb { background: radial-gradient(circle at 50% 30%, #c8b0a8, #4a1410 55%, #0e0302); }
+
+/* ---------- the table: Cổ Loa's spiral walls drawn on the plan ---------- */
+.nt-map { background: radial-gradient(ellipse at 50% 45%, rgba(255, 250, 230, .45), transparent 62%), url('../../art/nothan/plan.webp') 50% 50% / cover no-repeat, radial-gradient(circle at 50% 50%, #ead7a8, #cdb07a 75%, #a98a55) !important; }
+.nt-spiral { position: absolute; inset: 14%; border-radius: 50%; pointer-events: none; opacity: .5;
+  background: repeating-radial-gradient(circle at 50% 50%, transparent 0 9%, rgba(107, 74, 36, .55) 9% 10.5%, transparent 10.5% 17%); -webkit-mask: conic-gradient(from 20deg, #000 0 330deg, transparent 330deg); mask: conic-gradient(from 20deg, #000 0 330deg, transparent 330deg); }
+.nt-map::after { border-color: rgba(47, 158, 122, .3) !important; }
+
+/* ---------- route nodes: a rampart ring around the size ---------- */
+.nt-node { background: radial-gradient(circle, #fff6dc 0 52%, #c9a86a 53% 60%, #e3cf9f 61% 100%); }
+
+/* ---------- the last chance on the table ---------- */
+.nt-bar.hunt { justify-content: space-between; }
+.nt-bow { display: inline-block; width: 1.5em; height: 1.5em; flex: none; position: relative; font-size: 18px; }
+.nt-bow::before { content: ''; position: absolute; inset: 0; border-radius: 50%; border: .14em solid #e0b25a; border-left-color: transparent; border-bottom-color: transparent; rotate: -45deg; }
+.nt-bow::after { content: ''; position: absolute; left: 8%; right: 8%; top: 50%; height: .12em; background: #ffd34d; clip-path: polygon(0 0, 88% 0, 100% 50%, 88% 100%, 0 100%); translate: 0 -50%; rotate: -45deg; }
+.nt-bow.big { position: absolute; right: -.4em; bottom: -.2em; font-size: 1.3em; width: 1.6em; height: 1.6em; filter: drop-shadow(0 .1em .2em rgba(0, 0, 0, .7)); }
+.nt-built { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 800; color: #7fe0bb; white-space: nowrap; }
+.nt-built i { width: 10px; height: 10px; border-radius: 50%; background: var(--nt-jade, #2f9e7a); box-shadow: 0 0 0 1.5px #7fe0bb; }
+.nt-built i:last-of-type { margin-right: 3px; }
+/* the Triệu in the open: their role pill pops onto the seat, their face takes a red ring */
+.nt-side { position: relative; z-index: 3; }
+.nt-side.tr { background: #8e1d14; box-shadow: 0 0 0 .1em #2a0805; } .nt-side.tr.r-tt { background: linear-gradient(180deg, #e0392a, #8e1d14); box-shadow: 0 0 0 .1em #2a0805, 0 0 .5em rgba(255, 90, 60, .7); }
+.nt-side.al { background: var(--nt-jade, #2f9e7a); } .nt-side.al.r-rua { background: linear-gradient(180deg, #ffd34d, #c8901a); color: #2b1d12; box-shadow: 0 0 .6em rgba(255, 211, 77, .9); } .nt-side.al.r-my { background: #b4507a; }
+.nt-side.pop { animation: ntPillPop .5s cubic-bezier(.2, 1.4, .5, 1) both; }
+@keyframes ntPillPop { from { transform: scale(2.2) rotate(-8deg); opacity: 0; } }
+.nt-seat.r-tr .nt-face .av { box-shadow: 0 0 0 .14em #2a1a10, 0 0 0 .3em var(--nt-tr) !important; }
+.nt-seat.prey .nt-face .av { box-shadow: 0 0 0 .14em #2a1a10, 0 0 0 .28em rgba(127, 224, 187, .5); }
+.nt-seat.prey.can .nt-face .av { box-shadow: 0 0 0 .14em #2a1a10, 0 0 0 .3em rgba(255, 211, 77, .45); }
+/* the crosshair Trọng Thủy is aiming with (everyone sees it) */
+.nt-cross { position: absolute; inset: -.42em; border-radius: 50%; pointer-events: none; z-index: 3;
+  background: linear-gradient(#ff5a45, #ff5a45) 50% 0 / .14em .7em no-repeat, linear-gradient(#ff5a45, #ff5a45) 50% 100% / .14em .7em no-repeat, linear-gradient(#ff5a45, #ff5a45) 0 50% / .7em .14em no-repeat, linear-gradient(#ff5a45, #ff5a45) 100% 50% / .7em .14em no-repeat;
+  box-shadow: 0 0 0 .14em #1a0503, inset 0 0 0 .14em #1a0503, 0 0 0 .26em #ff5a45, 0 0 1em rgba(255, 90, 69, .8); animation: ntAim 1.4s ease-in-out infinite; }
+@keyframes ntAim { 50% { scale: 1.08; } }
+.nt-seat.aim .nt-face .av { box-shadow: 0 0 0 .14em #2a1a10 !important; }
+/* the middle during the hunt: Trọng Thủy's portrait with the crossbow */
+.nt-huntc { position: relative; width: 3.6em; animation: ntStamp .55s cubic-bezier(.2, 1.4, .5, 1) both; }
+.nt-huntc .nt-rart { width: 100%; box-shadow: 0 .3em .7em rgba(0, 0, 0, .45), 0 0 0 .12em #8e1d14; }
+.st-hunt .nt-mid h4 { color: #a3140a; }
+/* the strike: the spotlight falls on the chosen face */
+.nt-table.strike { overflow: hidden; }
+.nt-light { position: absolute; z-index: 2; width: 6.4em; height: 6.4em; translate: -50% -50%; border-radius: 50%; pointer-events: none;
+  box-shadow: 0 0 0 200vmax rgba(8, 4, 2, .62), inset 0 0 1.4em 0 rgba(8, 4, 2, .5); animation: ntLight .7s var(--el, 0ms) cubic-bezier(.25, .9, .35, 1) both; }
+.nt-light::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, rgba(255, 240, 200, .28), transparent 70%); }
+@keyframes ntLight { from { opacity: 0; scale: 3; } }
+.nt-light.hit::after { animation: ntHitFlash .6s calc(var(--el, 0ms) + 4000ms) both; }
+@keyframes ntHitFlash { 0% { background: radial-gradient(circle, rgba(255, 60, 30, .8), transparent 70%); } 100% { background: radial-gradient(circle, rgba(255, 60, 30, .35), transparent 70%); } }
+.nt-seat.shot { z-index: 4; }
+.nt-seat.shot .nt-face .av { box-shadow: 0 0 0 .14em #2a1a10, 0 0 0 .32em #fff3cf, 0 0 1.4em rgba(255, 243, 207, .9) !important; }
+.nt-table.strike .nt-mid { z-index: 5; }
+/* the strike in the middle: who points at whom, the drum, the card turns, the stamp */
+.nt-strike { display: flex; flex-direction: column; align-items: center; gap: .3em; width: 100%; }
+.nt-sline { font-size: .9em !important; }
+.nt-sbox { position: relative; width: 4.2em; aspect-ratio: 360 / 595; }
+.nt-drum { position: absolute; inset: 8% 0 auto; display: grid; place-items: center; animation: ntDrumOut .25s calc(var(--el) + var(--tn) - 200ms) both; }
+.nt-drum i { width: 3.4em; height: 2.6em; border-radius: 50% / 22%; background: radial-gradient(ellipse at 50% 18%, #f3e2b6 0 30%, #c9a86a 31% 34%, transparent 35%), linear-gradient(180deg, #a3140a, #5a0b06); box-shadow: inset 0 -.3em 0 #3a0604, 0 .3em .5em rgba(0, 0, 0, .4);
+  animation: ntDrum .32s calc(var(--el) + var(--sp)) ease-in-out 7 both; }
+@keyframes ntDrum { 0%, 100% { scale: 1; } 40% { scale: 1.14 .9; } }
+@keyframes ntDrumOut { to { opacity: 0; scale: .6; } }
+.nt-scard { position: absolute; inset: 0; perspective: 30em; opacity: 0; animation: ntShow .2s calc(var(--el) + var(--tn) - 150ms) both; }
+@keyframes ntShow { from { opacity: 0; } to { opacity: 1; } }
+.nt-sin { position: absolute; inset: 0; transform-style: preserve-3d; animation: ntTurn .7s calc(var(--el) + var(--tn)) cubic-bezier(.25, .9, .35, 1) both; }
+.nt-scard .nt-fside { position: absolute; inset: 0; backface-visibility: hidden; border-radius: .5em; }
+.nt-scard .nt-fside.front { transform: rotateY(180deg); }
+.nt-scard .nt-rart { width: 100%; height: 100%; }
+.nt-srole { position: absolute; left: -12%; right: -12%; bottom: -.6em; padding: .1em 0; border-radius: 99px; font-style: normal; font-weight: 900; font-size: .72em; text-align: center; color: #fff; background: var(--nt-jade, #2f9e7a); white-space: nowrap; }
+.nt-srole.r-rua { background: linear-gradient(180deg, #ffd34d, #c8901a); color: #2b1d12; } .nt-srole.r-my { background: #b4507a; }
+.nt-stamp.sres { margin-top: .5em; font-size: 1.25em !important; white-space: nowrap; animation: ntStamp .55s calc(var(--el) + var(--ht)) cubic-bezier(.3, 1.6, .5, 1) both; }
+.nt-strike.hit .nt-scard .nt-rart { box-shadow: 0 0 0 .14em #ffd34d, 0 0 1.4em rgba(255, 211, 77, .9); }
+
+/* ---------- the held role card: side, art (special roles on rays), what it knows ---------- */
+.nt-role { background: linear-gradient(170deg, #1f3b31, #0f1d18); }
+.nt-role.tr { background: linear-gradient(170deg, #3a0e0a, #120403); box-shadow: inset 0 0 0 2px #b3261a, 0 20px 50px rgba(0, 0, 0, .7); }
+.nt-role.r-rua { box-shadow: inset 0 0 0 2px #ffd34d, 0 0 30px rgba(255, 211, 77, .35), 0 20px 50px rgba(0, 0, 0, .7); }
+.nt-role.r-my { box-shadow: inset 0 0 0 2px #e58fb2, 0 0 30px rgba(229, 143, 178, .3), 0 20px 50px rgba(0, 0, 0, .7); }
+.nt-role.r-tt { box-shadow: inset 0 0 0 2px #ff5a45, 0 0 30px rgba(255, 90, 69, .35), 0 20px 50px rgba(0, 0, 0, .7); }
+.nt-role h2 { color: #7fe0bb; } .nt-role.tr h2 { color: #ff8f7a; } .nt-role.r-rua h2 { color: #ffd34d; } .nt-role.r-my h2 { color: #f5a8c8; }
+.nt-rside { font-size: .72em; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
+.nt-rwrap { position: relative; display: grid; place-items: center; animation: ntRoleIn .45s cubic-bezier(.2, 1.4, .5, 1) both; }
+@keyframes ntRoleIn { from { transform: rotateY(90deg) scale(.8); opacity: 0; } }
+.nt-role .nt-rart { width: 130px; position: relative; }
+.nt-role .nt-rays { width: 210%; }
+.nt-role.r-rua .nt-rays { background: repeating-conic-gradient(from 0deg, rgba(255, 211, 77, .4) 0 9deg, transparent 9deg 24deg); }
+.nt-role.r-my .nt-rays { background: repeating-conic-gradient(from 0deg, rgba(245, 168, 200, .38) 0 9deg, transparent 9deg 24deg); }
+.nt-role.tr .nt-rays { background: repeating-conic-gradient(from 0deg, rgba(255, 90, 69, .36) 0 9deg, transparent 9deg 24deg); }
+.nt-kf { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px 3px 3px; border-radius: 99px; background: rgba(0, 0, 0, .3); font-weight: 800; }
+.nt-kf em { font-style: normal; font-size: .72em; font-weight: 900; padding: 0 6px; border-radius: 99px; background: #8e1d14; color: #fff; margin-left: 2px; }
+.nt-kf.m-tr .av, .nt-kf.m-tt .av, .nt-kf.m-gia .av, .nt-kf.m-gd .av { box-shadow: 0 0 0 2px #ff5a45; }
+.nt-kf.m-glow { background: rgba(255, 211, 77, .16); box-shadow: inset 0 0 0 1px rgba(255, 211, 77, .5); }
+.nt-kf.m-glow .av { box-shadow: 0 0 0 2px #ffd34d, 0 0 12px 3px rgba(255, 211, 77, .85); }
+.nt-role .nt-mates { gap: 7px; }
+
+/* ---------- rules: the four roles, one line each ---------- */
+.nt-rroles { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.nt-rroles li { display: flex; align-items: center; gap: 10px; line-height: 1.3; }
+.nt-rli { flex: none; width: 34px; } .nt-rli .nt-rart { width: 34px; font-size: 6px; border-radius: 5px; }
+.nt-rsmall { font-size: .88em; opacity: .8; }
+.nt-sname.al { color: #7fe0bb; } .nt-sname.tr { color: #ff8f7a; }
+
+/* ---------- the end ---------- */
+.nt-end.w-tr .nt-endst { color: #ff8f7a; } .nt-end.w-al .nt-endst { color: #ffd34d; }
+.nt-end.w-al .nt-rays { background: repeating-conic-gradient(from 0deg, rgba(255, 211, 77, .38) 0 9deg, transparent 9deg 24deg); }
+.nt-endhead { position: relative; }
+.nt-endhead > div { flex: 1; min-width: 0; }
+.nt-endfab { flex: none; width: 56px; height: 56px; align-self: flex-start; pointer-events: none; }
+.nt-uvst { white-space: nowrap; }
+.nt-uv.r-tt .nt-uvst { background: #c8261a; color: #fff; border-color: #fff3cf; }
+.nt-uv.r-tt .nt-uvs.face .av { box-shadow: 0 0 0 2.5px #ff5a45, 0 0 14px rgba(255, 90, 69, .8), 0 4px 10px rgba(0, 0, 0, .55) !important; }
+/* the Âu Lạc line: Rùa Vàng cheered in gold, Mỵ Châu in rose, the face Trọng Thủy wrongly picked struck through */
+.nt-alline span em { font-style: normal; font-size: 10px; font-weight: 900; padding: 0 6px; border-radius: 99px; color: #fff; margin-left: 1px; }
+.nt-alline span.r-rua em { background: linear-gradient(180deg, #ffd34d, #c8901a); color: #2b1d12; }
+.nt-alline span.r-my em { background: #b4507a; }
+.nt-alline span.r-rua .av { box-shadow: 0 0 0 2px #ffd34d, 0 0 12px 2px rgba(255, 211, 77, .85); animation: ntTurtle 1s calc(var(--t0) + .2s) cubic-bezier(.2, 1.4, .5, 1) both; }
+@keyframes ntTurtle { 0% { scale: .3; } 60% { scale: 1.35; } 100% { scale: 1; } }
+.nt-alline span.shot .av { box-shadow: 0 0 0 2px #ff5a45; }
+.nt-alline span.shot b { text-decoration: line-through; text-decoration-color: #ff5a45; }
+.nt-alline span.shot.r-rua b { text-decoration: none; }
+.nt-hl li.hunt { background: rgba(255, 211, 77, .12); box-shadow: inset 0 0 0 1px rgba(255, 211, 77, .4); } .nt-hl li.hunt.hit { background: rgba(200, 38, 26, .25); box-shadow: inset 0 0 0 1px rgba(255, 90, 69, .5); }
+.nt-hl li.trx { background: rgba(110, 20, 16, .22); }
+.nt-endback { padding-right: 16px !important; }
+.nt-endback .again-row { margin: 0 !important; }
+@media (prefers-reduced-motion: reduce) { .nt-cross, .nt-drum i, .nt-light, .nt-side.pop, .nt-rwrap, .nt-huntc { animation-duration: .01s !important; animation-iteration-count: 1 !important; } }
+
+/* style.css has a global .nt (a flex row, items centred): the game panel must not inherit it */
+.pk-ph.nt { align-items: stretch; }
+
+/* ===== the painted art (art/nothan) ===== */
+/* the phone: one quiet earth surface; the painted citadel (bg-ph) lives inside the round plan, not behind the text */
+.pk-ph.nt { background: radial-gradient(ellipse at 50% 0%, rgba(224, 178, 90, .2), transparent 55%), repeating-linear-gradient(92deg, rgba(255, 255, 255, .018) 0 2px, transparent 2px 9px), linear-gradient(180deg, #33261a, #17110b 85%) !important; }
+.nt-map { background: radial-gradient(ellipse at 50% 50%, transparent 45%, rgba(20, 12, 6, .45) 100%), url('../../art/nothan/bg-ph.webp') 50% 46% / cover no-repeat, radial-gradient(circle at 50% 50%, #ead7a8, #cdb07a 75%, #a98a55) !important;
+  box-shadow: 0 0 0 .45em #3a2a14, 0 0 0 .6em #8a6a2a, 0 .8em 1.6em rgba(0, 0, 0, .55), inset 0 0 2.2em rgba(40, 24, 10, .5) !important; }
+.nt-map::after, .nt-spiral { display: none; }
+/* the route: each ring an empty bronze medallion, the seal lands in it */
+.nt-node { background: none !important; box-shadow: none !important; }
+.nt-nbg { position: absolute; inset: -9%; border-radius: 50%; overflow: visible; } .nt-nbg > img { object-fit: contain; filter: drop-shadow(0 .1em .15em rgba(0, 0, 0, .5)); }
+.nt-node > b { position: relative; z-index: 1; color: #fff3cf; text-shadow: 0 .06em 0 #2b1d12, 0 0 .3em rgba(0, 0, 0, .7); }
+.nt-node:not(:has(.nt-nbg img)) { background: radial-gradient(circle, #5a3a1c 0 58%, #c9a86a 59% 70%, #8a6a2a 71%) !important; }
+.nt-node.cur { box-shadow: 0 0 0 .13em #1d120b, 0 0 0 .3em #ffd34d, 0 0 1.1em .25em rgba(255, 211, 77, .75) !important; }
+.nt-nres { z-index: 2; }
+.nt-nres .nt-seal { inset: -12%; }
+.nt-spot .nt-node { background: none !important; }
+.nt-spot .nt-node > b { color: #fff3cf !important; text-shadow: 0 .06em 0 #2b1d12, 0 0 .3em rgba(0, 0, 0, .8) !important; }
+.nt-spot .nt-node.cur { box-shadow: 0 0 0 .08em #2b1d12, 0 0 0 .2em #ffd34d, 0 0 0 .28em #2b1d12, 0 0 1.4em .3em rgba(255, 211, 77, .9) !important; }
+/* the claw of the nỏ thần: the hunt's emblem */
+.nt-claw { width: 30px; height: 30px; flex: none; overflow: visible; } .nt-claw > img { object-fit: contain; }
+.nt-claw.big { position: absolute; right: -.7em; bottom: -.4em; width: 2em; height: 2em; filter: drop-shadow(0 .1em .2em rgba(0, 0, 0, .7)); }
+.nt-claw:has(img) .nt-bow { display: none; }
+/* the drum, painted */
+.nt-drumi { width: 3.6em; height: 3.6em; overflow: visible; animation: ntDrum .32s calc(var(--el) + var(--sp)) ease-in-out 7 both; } .nt-drumi > img { object-fit: contain; }
+.nt-drumi:has(img) > i { display: none; }
+.nt-drum > .nt-drumi > i { animation: none; }
+/* the spotlight ring turns round the chosen face */
+.nt-fxs { position: absolute; inset: -.5em; z-index: 3; pointer-events: none; overflow: visible; animation: ntSpin 9s linear infinite; } .nt-fxs > img { object-fit: contain; }
+@keyframes ntSpin { to { rotate: 360deg; } }
+/* Mỵ Châu's two glowing faces wear the turtle's gold ring */
+.nt-kav { position: relative; display: inline-grid; place-items: center; }
+.nt-fxg { position: absolute; inset: -7px; overflow: visible; animation: ntSpin 12s linear infinite; } .nt-fxg > img { object-fit: contain; }
+.nt-kf.m-glow { padding-left: 6px; }
+@media (prefers-reduced-motion: reduce) { .nt-fxs, .nt-fxg, .nt-drumi { animation: none !important; } }
+
+.nt-cross { inset: -.22em; }
+.nt-seat .nt-nm { position: relative; z-index: 4; }
+.nt-kav .av { position: relative; z-index: 1; }
+.nt-fxg { inset: -10px; z-index: 0; }
+
+/* ===== role cards live only on the held card: neutral emblems everywhere else ===== */
+.nt-huntc { width: 3.4em; aspect-ratio: 1; display: grid; place-items: center; }
+.nt-huntc .nt-rays { width: 190%; background: repeating-conic-gradient(from 0deg, rgba(255, 120, 90, .32) 0 9deg, transparent 9deg 24deg); }
+.nt-claw.hero { position: relative; width: 100%; height: 100%; filter: drop-shadow(0 .12em .2em rgba(0, 0, 0, .6)); }
+.nt-claw.hero > img { object-fit: contain; }
+.nt-scard .nt-sface { display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, #f6e8c4, #d9bf86 70%, #b39257); box-shadow: inset 0 0 0 .14em #8a5a2a, 0 .3em .7em rgba(0, 0, 0, .45); }
+.nt-sface > .av { width: 2.9em !important; height: 2.9em !important; margin: 0 0 .5em; box-shadow: 0 0 0 .12em #2b1d12; }
+.nt-sclaw { position: absolute; right: -.5em; top: -.5em; width: 1.9em; height: 1.9em; z-index: 1; filter: drop-shadow(0 .1em .2em rgba(0, 0, 0, .6)); } .nt-sclaw > img { object-fit: contain; }
+.nt-strike.hit .nt-scard .nt-sface { box-shadow: inset 0 0 0 .14em #8a5a2a, 0 0 0 .14em #ffd34d, 0 0 1.4em rgba(255, 211, 77, .9); }
+.nt-rli { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; font-size: 19px; line-height: 1; background: radial-gradient(circle, #f3e2b6, #c9a86a); box-shadow: inset 0 0 0 1.5px #8a6a2a; }
+.nt-endemb { position: relative; width: 64px; height: 64px; animation: ntDrop .7s cubic-bezier(.2, 1.4, .5, 1) both; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .55)); } .nt-endemb > img { object-fit: contain; }
+.nt-end.tv .nt-endemb { width: 17vh; height: 17vh; }
+.nt-end.lost .nt-endemb { filter: grayscale(.45) brightness(.9) drop-shadow(0 6px 10px rgba(0, 0, 0, .55)); }
+
+/* ===== the big screen: the five rings sit on bg.webp's painted clearings ===== */
+.nt-spot { font-size: 2.4cqw; }
+.nt-spot.s2 { margin-top: calc(var(--cr, 0px) + .4cqw); } /* the top clearing is under the cover crop: drop just enough to be seen */
+.nt-tv .nt-log { margin-top: 0; top: 21% !important; width: 21cqw !important; max-height: 46% !important; }
+.nt-table.tv .nt-mid { top: 13.5%; left: 49.6%; width: 34%; }
+/* big-screen end: the timeline and the highlights fit above the host bar */
+.nt-end.tv { padding-top: 5vh; padding-bottom: 11vh; }
+.nt-end.tv .nt-endr { gap: 1.4vh; padding-top: 1.8vh; padding-bottom: 1.8vh; }
+.nt-end.tv .nt-tl { gap: .7vh; } .nt-end.tv .nt-tl li { min-height: 4.4vh; }
+.nt-end.tv .nt-hl li { padding: .7vh .8vw; } .nt-end.tv .nt-hl small { font-size: 1.8vh; }
+/* style.css has a global .tr (the trophy tile): keep it off Nỏ Thần's side-coloured names and pills */
+.nt-sname.tr { display: inline; position: static; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.nt-side.tr, .nt-srole.tr { border: 0; }
+.nt-role.tr, .nt-rart.tr { border: 0; }
