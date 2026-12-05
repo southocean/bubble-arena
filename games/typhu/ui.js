@@ -91,8 +91,10 @@
       const o = v.streets[i], p = o ? pOf(v, o.o) : null;
       if (o) { cls += ' own' + (o.set ? ' set' : ''); st = ';--o:' + p.color + ';--k:' + tk; }
       if (freed.indexOf(i) >= 0) cls += ' freed';
-      inner = '<i class="tp-band" style="--g:' + GC[b.g] + '">' + (o ? houses(o.l) : '') + '</i><span class="tp-bd"><b class="tp-nm">' + esc(b.name) + '</b>' +
-        (o ? '<em class="tp-rent">' + fmt(o.rent) + '</em>' : '<em class="tp-pr">' + b.price + '</em>') + '</span>' + (o ? '<i class="tp-flag"></i>' : '');
+      // bought: the owner's own tiny token sits in the corner of the colour band (the player colours are never used on a
+      // space: they would clash with the group colours); the rent it charges now, in an ink pill
+      inner = '<i class="tp-band" style="--g:' + GC[b.g] + '">' + (o ? houses(o.l) + '<span class="tp-otk" style="--o:' + p.color + '">' + img('token-' + p.token) + '</span>' : '') + '</i><span class="tp-bd"><b class="tp-nm">' + esc(b.name) + '</b>' +
+        (o ? '<em class="tp-rent">' + fmt(o.rent) + '</em>' : '<em class="tp-pr">' + b.price + '</em>') + '</span>';
     } else if (b.k === 'chance' || b.k === 'lixi') {
       inner = '<span class="tp-bd">' + img(b.k === 'chance' ? 'card-chance' : 'card-lixi', 'tp-ci') + '<b class="tp-nm">' + b.name + '</b></span>';
     } else if (b.k === 'tax') {
@@ -133,9 +135,11 @@
   const rolling = v => v.rollAgo != null && live(v, v.rollAgo) < T().ROLL_MS;
   function diceHTML(v, tv) {
     const ds = v.dice || v.prev;
-    if (!ds || v.stage === 'tally') return '<span class="tp-dice none"></span>';
-    const ro = v.dice && rolling(v), k = 'd' + v.turnNo + '-' + v.dbl + (v.jailRoll ? 'j' : '') + (v.dice ? '' : 'p') + (tv ? 't' : '');
-    return '<span class="tp-dice' + (ro ? ' roll' : '') + (!v.dice ? ' prev' : '') + (v.dice && v.dice[0] === v.dice[1] && !ro ? ' dbl' : '') + '" data-key="' + k + '">' +
+    // on the big screen the dice go once a note or a street card takes the centre (they are old news by then)
+    const stale = tv && !rolling(v) && ((v.note && v.beat && v.beat !== 'move' && v.beat !== 'card') || v.stage === 'buy' || v.stage === 'build' || v.stage === 'take');
+    if (!ds || v.stage === 'tally' || stale) return '<span class="tp-dice none"></span>';
+    const ro = v.dice && rolling(v), pd = !v.dice && ds[0] === ds[1], k = 'd' + v.turnNo + '-' + v.dbl + (v.jailRoll ? 'j' : '') + (v.dice ? '' : 'p') + (tv ? 't' : '');
+    return '<span class="tp-dice' + (ro ? ' roll' : '') + (!v.dice && !pd ? ' prev' : '') + ((v.dice && v.dice[0] === v.dice[1] && !ro) || pd ? ' dbl' : '') + '" data-key="' + k + '">' +
       ds.map((d, j) => die(d, 'j' + j, ro ? ' style="animation-delay:-' + Math.round(live(v, v.rollAgo)) + 'ms"' : '')).join('') + '</span>';
   }
 
@@ -151,7 +155,7 @@
       if (l === cur && !(d && d.k === 'buy')) cls += ' cur';
       if (d && (d.k === 'buy' || d.k === 'build')) {
         const ok = l >= d.min && l <= d.max;
-        if (!ok) cls += ' off';
+        if (!ok && l !== cur) cls += ' off';
         else if (mine) { const can = (me.cash || 0) >= costAt(d, l); cls += can ? ' can' : ' poor'; if (can) act = ' data-act="tp-lv" data-l="' + l + '"'; }
         if (ok && o.sel === l) cls += ' sel';
       }
@@ -166,8 +170,8 @@
 
   /* ---------- the centre: the moment ---------- */
   function mid(v, tv) {
-    const last = lastRound(v);
-    const top = '<div class="tp-mtop"><span class="tp-rnd' + (last ? ' last' : '') + '">' + (last ? '<b>Vòng cuối</b>' : '<small>Vòng</small><b>' + v.round + '</b><em>/' + v.rounds + '</em>') + '</span>' +
+    const tally = v.stage === 'tally', last = lastRound(v) && !tally;
+    const top = '<div class="tp-mtop"><span class="tp-rnd' + (last ? ' last' : '') + '">' + (tally ? '<b>Hết ván</b>' : last ? '<b>Vòng cuối</b>' : '<small>Vòng</small><b>' + v.round + '</b><em>/' + v.rounds + '</em>') + '</span>' +
       (tv ? '' : '<button class="pk-guide-btn tp-guide" data-act="tp-guide">Luật</button>') + '</div>';
     return top + '<div class="tp-plate">' + plate(v, tv) + '</div><div class="tp-mbot">' + diceHTML(v, tv) + (tv ? '' : '<i class="fab-spot tp-fab" aria-hidden="true"></i>') + '</div>';
   }
@@ -198,7 +202,7 @@
       }
       if (n.k === 'buy' || n.k === 'build' || n.k === 'take') {
         const lab = n.k === 'buy' ? 'Đã mua' : n.k === 'take' ? 'Mua lại!' : n.lvl >= 4 ? 'Khách sạn!' : n.free ? 'Xây giúp!' : 'Đã xây';
-        const from = n.k === 'take' ? '<p class="tp-flow">' + tok(v, n.from, 'sm') + '<i>➜</i>' + tok(v, n.who, 'sm') + '</p>' : by(n.who);
+        const from = n.k === 'take' ? '<p class="tp-flow">' + tok(v, n.who, 'sm') + '<i>➜</i>' + tok(v, n.from, 'sm') + '</p>' : by(n.who); // the money goes like a rent: taker ➜ old owner
         return wrap(n.k + (n.set ? ' set' : ''), streetCard(v, n.pos, { hitL: (v.streets[n.pos] || {}).l, cls: 'sm' }) +
           '<div class="tp-pay">' + (n.k === 'take' ? '<b class="tp-tstamp">MUA LẠI!</b>' : img('fx-buy', 'tp-stamp')) + (n.k === 'take' ? '' : '<p class="tp-big">' + lab + '</p>') + from +
           (n.cost ? '<p class="tp-amt neg sm">' + fmt(-n.cost) + '</p>' : '') + (n.set ? '<p class="tp-tag">Đủ bộ!</p>' : '') + '</div>');
@@ -211,15 +215,19 @@
       if (n.k === 'nocash') return wrap('nocash', streetCard(v, n.pos, { cls: 'sm' }) + '<div class="tp-pay">' + img('banker-shocked', 'tp-bank') + '<p class="tp-big">Thiếu tiền</p>' + by(n.who) + '</div>');
       if (n.k === 'save') return wrap('save', img('banker-welcome', 'tp-nart save') + '<div class="tp-ntx"><p class="tp-big">Cứu trợ!</p>' + by(n.who) +
         '<p class="tp-sub">' + (n.lost && n.lost.length ? 'mất ' + n.lost.length + ' đất · ' : '') + 'nhận lại 300</p><p class="tp-tag grey">lần sau là phá sản</p></div>');
-      if (n.k === 'bk') return wrap('bk', img('fx-bankrupt', 'tp-nart bk') + '<div class="tp-ntx"><p class="tp-big">Phá sản!</p>' + by(n.who) + (n.to ? '<p class="tp-sub">nợ ' + whom(v, n.to) + '</p>' : '') + '</div>');
+      if (n.k === 'bk') return wrap('bk', img('fx-bankrupt', 'tp-nart bk') + '<div class="tp-ntx"><p class="tp-big">Phá sản!</p>' + by(n.who) +
+        (n.due ? '<p class="tp-amt neg">' + fmt(-n.due) + '</p>' : '') + '<p class="tp-sub">' + (n.to ? 'nợ ' + whom(v, n.to) + (n.paid ? ' · trả được ' + fmt(n.paid) : '') : n.due ? 'không đủ tiền trả' : '') + '</p></div>');
     }
     return idle(v, tv, bt === 'move' && v.dice && !rolling(v));
   }
   // the board counts up: the banker and the reason the game ended (the ranking waits for the end screen)
   function tallyPlate(v, tv) {
     const ta = v.tally || {}, key = 'tally' + v.game + (tv ? 't' : ''), el = born(key, v, ta.ago);
-    return '<div class="tp-mo tp-note tally" data-key="' + key + '" style="--el:-' + Math.round(el) + 'ms">' + img('banker-count', 'tp-nart tally') +
-      '<div class="tp-ntx"><p class="tp-big">' + (ta.why === 'last' ? 'Chỉ còn một người!' : 'Hết ' + v.rounds + ' vòng!') + '</p><p class="tp-sub">Ngân hàng đang đếm tài sản…</p></div></div>';
+    // the worth race: every token rides a bar that rises to its net worth (seat order: the bars, not the order, tell it)
+    const ps = v.players.filter(p => !p.out), max = Math.max(1, ...ps.map(p => p.worth || 0));
+    const race = '<div class="tp-race n' + ps.length + '">' + ps.map(p => '<div class="tp-rc" style="--o:' + p.color + ';--h:' + Math.max(6, (p.worth || 0) / max * 100).toFixed(1) + '%">' +
+      '<b data-w="' + (p.worth || 0) + '">0</b>' + tok(v, p.name, 'sm') + '<i class="tp-rfill"></i><small>' + esc(p.name === v.me && !tv ? 'Bạn' : p.name) + '</small></div>').join('') + '</div>';
+    return '<div class="tp-mo tp-note tally" data-key="' + key + '" style="--el:-' + Math.round(el) + 'ms"><p class="tp-big">' + (ta.why === 'last' ? 'Chỉ còn một người!' : 'Hết ' + v.rounds + ' vòng!') + '</p>' + race + '</div>';
   }
   // whose turn: their token big; on your turn the dice cup to tap. On a phone the wait slot already says whose turn it is
   function idle(v, tv, run) {
@@ -230,7 +238,7 @@
     else if (ro) line = tv ? '<b>' + esc(v.cur) + '</b> đang gieo' : '';
     else if (v.stage === 'roll' && v.prev) line = '<b class="tp-dbl">Đổ đôi!</b> ' + (mine ? 'Gieo tiếp' : tv ? esc(v.cur) + ' gieo tiếp' : 'gieo tiếp');
     else if (mine) line = v.stage === 'jail' ? 'Bạn đang ở đồn' : '<b>Tới lượt bạn</b>';
-    else if (tv) line = v.stage === 'jail' ? '<b>' + esc(v.cur) + '</b> đang ở đồn' : 'Lượt của <b>' + esc(v.cur) + '</b>';
+    else if (tv || !meOf(v) || meOf(v).out) line = v.stage === 'jail' ? '<b>' + esc(v.cur) + '</b> đang ở đồn' : 'Lượt của <b>' + esc(v.cur) + '</b>';
     const art = v.stage === 'jail' ? img('corner-jail', 'tp-iart') : '<span class="tp-itok" style="--o:' + c.color + '">' + img('token-' + c.token) + '</span>';
     const cup = canRoll ? '<button class="tp-cup live" data-act="tp-roll" aria-label="Gieo xúc xắc">' + img('dice-cup') + '</button>' : ro ? '<span class="tp-cup tp-shk" style="animation-delay:-' + Math.round(live(v, v.rollAgo)) + 'ms">' + img('dice-cup') + '</span>' : '';
     return '<div class="tp-mo tp-idle' + (canRoll ? ' mine' : '') + '" data-key="idle' + v.turnNo + T2 + '">' + (cup || art) + (line ? '<p class="tp-line">' + line + '</p>' : '') + '</div>';
@@ -239,17 +247,24 @@
   function cardPlate(v, tv) {
     const c = v.card, key = 'cd' + v.turnNo + c.id + (tv ? 't' : ''), el = born(key, v, c.ago);
     const good = c.fx === 'money' || c.fx === 'each' ? c.amt > 0 : c.fx === 'house' ? true : c.fx === 'jail' || c.fx === 'repair' ? false : null;
-    const amt = c.fx === 'money' ? (c.amt > 0 ? '+' : '') + fmt(c.amt) : c.fx === 'each' ? (c.amt > 0 ? '+' : '−') + fmt(Math.abs(c.amt)) + '<small>' + (c.amt > 0 ? 'từ mỗi người' : 'cho mỗi người') + '</small>' : '';
+    // read for the one who looks: "Sinh nhật Mít", and on a "mỗi người" card your own share
+    const others = v.players.filter(p => !p.out && p.name !== c.who).length, me = meOf(v), mineCard = !tv && c.who === v.me, payer = !tv && me && !me.out && c.who !== v.me;
+    const text = c.tx ? (t => t.charAt(0).toUpperCase() + t.slice(1))(c.tx.replace('{who}', mineCard ? 'bạn' : esc(c.who))) : esc(c.text);
+    const share = c.fx === 'each' ? (payer ? -c.amt : c.amt * others) : c.amt;
+    const amt = c.fx === 'money' || c.fx === 'each' ? (share > 0 ? '+' : '') + fmt(share) + (c.fx === 'each' && payer ? '<small>phần bạn</small>' : '') : '';
+    const good2 = c.fx === 'each' ? share > 0 : good;
     return '<div class="tp-mo tp-cardmo" data-key="' + key + '" style="--el:-' + Math.round(el) + 'ms"><div class="tp-flip ' + c.deck + '">' +
       '<div class="tp-fb">' + img(c.deck === 'chance' ? 'card-chance' : 'card-lixi') + '</div>' +
-      '<div class="tp-ff"><small>' + (c.deck === 'chance' ? 'Cơ hội' : 'Lì xì') + '</small><p>' + esc(c.text) + '</p>' + (amt ? '<b class="' + (good ? 'pos' : 'neg') + '">' + amt + '</b>' : '') + '</div></div>' +
+      '<div class="tp-ff"><small>' + (c.deck === 'chance' ? 'Cơ hội' : 'Lì xì') + '</small><p>' + text + '</p>' + (amt ? '<b class="' + (good2 ? 'pos' : 'neg') + '">' + amt + '</b>' : '') + '</div></div>' +
       (tv ? '<p class="tp-sub">' + tok(v, c.who, 'xs') + '<span>' + esc(c.who) + '</span></p>' : '') + '</div>';
   }
   // the level picked on the card: what the clock would do first (land only on a buy); your tap moves it
   function syncSel(v) {
     const d = v.dec, key = v.turnNo + ':' + d.k + ':' + d.pos;
-    if (tp.selKey !== key) { tp.selKey = key; tp.sel = d.k === 'buy' ? d.min : v.hintL != null && v.hint !== 'pass' ? v.hintL : d.min; }
+    // a buy opens on Đất; a build on the level it has now (nothing picked: Xây adds one, Thôi is the default)
+    if (tp.selKey !== key) { tp.selKey = key; tp.sel = d.k === 'buy' ? d.min : null; }
     const me = meOf(v) || {};
+    if (tp.sel == null) return;
     if (tp.sel < d.min || tp.sel > d.max) tp.sel = d.min;
     while (tp.sel > d.min && costAt(d, tp.sel) > me.cash) tp.sel--;
   }
@@ -278,6 +293,7 @@
     const step = () => {
       const t = Math.min(1, Math.max(0, (live(v, v.tally.ago) - 300) / 2000)), e = 1 - Math.pow(1 - t, 3);
       document.querySelectorAll('.tp-pls.tally .tp-pw[data-w]').forEach(el => { el.textContent = '≈' + fmt(+el.dataset.w * e); });
+      document.querySelectorAll('.tp-race b[data-w]').forEach(el => { el.textContent = fmt(+el.dataset.w * e); });
       if (t < 1 && !window.__tpNow) tp.tallyT = setTimeout(step, 50);
     };
     requestAnimationFrame(step);
@@ -286,17 +302,22 @@
   /* ---------- the row ---------- */
   const ICON = { roll: 'dice-pair', bail: 'money', build: 'house', ks: 'hotel' };
   const lab = (t, ic) => '<span class="tp-bl">' + (ic ? img(ICON[ic], 'tp-bi') : '') + '<span>' + t + '</span></span>';
+  // the next seat still in the game after the one to move
+  function nextOf(v) {
+    const ps = v.players, i = ps.findIndex(p => p.name === v.cur);
+    for (let k = 1; k <= ps.length; k++) { const p = ps[(i + k) % ps.length]; if (!p.out) return p.name; }
+    return null;
+  }
   function beatWord(v, mine, c) {
     const n = v.note, bt = v.beat, k = n && bt ? n.k : null;
     if (rolling(v)) return mine ? 'Đang gieo…' : c + ' đang gieo';
     if (bt === 'card') return mine ? 'Đọc thẻ…' : c + ' bốc thẻ';
     if (bt === 'move') return mine ? 'Đang đi…' : c + ' đang đi';
-    const W = { rent: 'trả tiền thuê', tax: 'nộp thuế', pot: n && n.amt ? 'ôm hũ!' : 'uống cà phê', jail: 'vào đồn', stay: 'chưa ra đồn', free: 'ra đồn', nocash: 'thiếu tiền',
-      buy: 'đã mua', build: 'đã xây', take: 'đã mua lại', save: 'được cứu trợ', bk: 'phá sản' };
-    if (k === 'bk' || k === 'save') return (n.who === v.me ? 'Bạn' : '<b>' + esc(n.who) + '</b>') + ' ' + W[k];
-    if (k && W[k]) return mine ? W[k].charAt(0).toUpperCase() + W[k].slice(1) : c + ' ' + W[k];
-    if (bt === 'bkside') return 'Phá sản!';
-    return mine ? 'Xong lượt' : c + ' xong lượt';
+    // the centre already shows what happened: the slot says what comes next
+    const again = v.dice && v.dice[0] === v.dice[1] && !v.jailRoll && k !== 'jail' && k !== 'bk' && k !== 'save' && bt !== 'bkside' && !pOf(v, v.cur).jail && !pOf(v, v.cur).out;
+    if (again) return mine ? 'Đổ đôi: bạn gieo tiếp' : c + ' sẽ gieo tiếp';
+    const nx = nextOf(v);
+    return nx ? 'Tiếp theo: ' + (nx === v.me ? '<b>bạn</b>' : '<b>' + esc(nx) + '</b>') : (mine ? 'Xong lượt' : c + ' xong lượt');
   }
   function actions(v) {
     const A = K(), me = meOf(v);
@@ -305,9 +326,9 @@
     const wait = (n, t) => '<div class="pk-turn">' + (timed ? A.tbar(end, v.msTotal, clockWord(v)) : '') + '<div class="pk-btns cols1"><div class="pk-wait-row tp-wait">' + (n ? tok(v, n, 'sm') : '') + '<span>' + t + '</span></div></div></div>';
     const row2 = (l, r) => '<div class="pk-turn"><div class="pk-btns cols2 tp-row">' + l + r + '</div></div>';
     const btn = (act, label, cls, on, extra) => '<button class="btn' + (on && timed ? ' timed' : '') + (cls ? ' ' + cls : '') + '" data-act="' + act + '"' + (extra || '') + '>' + ring(on) + label + '</button>';
-    if (v.stage === 'tally') return wait(null, 'Đếm tài sản…');
+    if (v.stage === 'tally') return wait(null, 'Sắp công bố Tỷ Phú');
     // out of the game: still part of the table, with the reactions
-    if (me && me.out) return row2('<div class="pk-wait-row tp-wait sm"><span>Bạn đã phá sản</span></div>', '<button class="btn ghost tp-react" data-act="react-open"><span class="tp-bl"><img class="tp-bi" src="art/emoji/laugh.webp?v=5" alt=""><span>Thả cảm xúc</span></span></button>');
+    if (me && me.out) return row2('<div class="pk-wait-row tp-wait sm">' + tok(v, me.name, 'sm') + '<span>Bạn đã phá sản</span></div>', '<button class="btn ghost tp-react" data-act="react-open"><span class="tp-bl"><img class="tp-bi" src="art/emoji/laugh.webp?v=5" alt=""><span>Thả cảm xúc</span></span></button>');
     if (!me) return v.cur ? wait(v.cur, 'Bạn đang xem · lượt của <b>' + esc(v.cur) + '</b>') : '';
     const c = '<b>' + esc(v.cur) + '</b>';
     if (!v.myTurn) {
@@ -323,7 +344,10 @@
     if (v.stage === 'take') return row2(btn('tp-pass', lab('Thôi'), 'ghost', true), btn('tp-take', lab('Mua lại'), 'tp-takeb', false));
     return wait(v.cur, beatWord(v, true, c));
   }
-  const clockWord = v => (v.stage === 'roll' ? 'Hết giờ: tự gieo' : v.stage === 'jail' ? 'Hết giờ: tự chọn' : v.stage === 'take' ? 'Hết giờ: thôi' : v.stage === 'buy' ? 'Hết giờ: chỉ mua đất' : 'Hết giờ: tự quyết');
+  // what the clock really does at zero (engine tick): roll; in the đồn pay 50 if it can and would, else try for a double;
+  // a buy takes the land only (or passes); a build or a take-over: thôi
+  const clockWord = v => (v.stage === 'roll' ? 'Hết giờ: tự gieo' : v.stage === 'jail' ? (v.hint === 'bail' && v.canBail ? 'Hết giờ: nộp 50' : 'Hết giờ: gieo đôi') :
+    v.stage === 'buy' ? (v.auto === 'pass' ? 'Hết giờ: bỏ qua' : 'Hết giờ: chỉ mua đất') : v.stage === 'build' || v.stage === 'take' ? 'Hết giờ: thôi' : 'Hết giờ: tự quyết');
 
   /* ---------- phone ---------- */
   function phone(v, ctx) {
@@ -332,7 +356,7 @@
     tp.endMore = false;
     book(v, ctx.render); tallyTick(v);
     const n = v.players.length;
-    return '<section class="pk-ph tp-ph st-' + (v.beat || v.stage) + (v.myTurn ? ' mine' : '') + (n >= 5 ? ' many' : '') + '">' + strip(v, false) +
+    return '<section class="pk-ph tp-ph st-' + (v.beat || v.stage) + (v.myTurn ? ' mine' : '') + (n >= 5 ? ' many' : '') + ((meOf(v) || {}).out ? ' out' : '') + '">' + strip(v, false) +
       '<div class="tp-wrap">' + board(v, false) + '</div><div class="pk-act">' + actions(v) + '</div></section>';
   }
   // the dice land, the pawn sets off and the last-round banner goes by the clock, not by a message: book the redraws
@@ -371,11 +395,11 @@
     const W = v.win, wp = pOf(v, W), me = meOf(v), el = born('end' + v.game + (tv ? 't' : ''), v, 0);
     const ranked = v.players.slice().sort((a, b) => (a.place || 9) - (b.place || 9));
     const nR = ranked.length, T0 = 700, STEP = 420, reveal = T0 + (nR - 1) * STEP + 250;
-    const sub = v.why === 'last' ? 'Những người khác đã phá sản' : v.why === 'host' ? 'Chủ phòng kết thúc sớm' : 'Giàu nhất sau ' + v.rounds + '&nbsp;vòng';
+    const sub = v.why === 'last' ? 'Trụ lại cuối cùng' : v.why === 'host' ? 'Chủ phòng kết thúc sớm' : 'Giàu nhất sau ' + v.rounds + '&nbsp;vòng';
     // first "Hết N vòng!" while the ranking rolls in; the winner slams in with the first-place row (NAM-NGU §5c: no spoiler)
     const neutral = '<div class="tp-endn" style="' + dl(reveal - el) + '">' + img('banker-count', 'tp-endnart') + '<div class="tp-endt"><h2>' + (v.why === 'last' ? 'Chỉ còn một người!' : 'Hết ' + v.rounds + '/' + v.rounds + ' vòng!') + '</h2><p>Ai là Tỷ Phú?</p></div></div>';
     const head = '<div class="tp-endhead">' + neutral + '<div class="tp-endw" style="' + dl(reveal - el) + '"><span class="tp-endart" style="--o:' + (wp.color || '#ffc94a') + '"><i class="tp-rays" aria-hidden="true"></i>' + img('token-' + (wp.token || 'xichlo'), 'tp-endtok') + '</span>' +
-      '<div class="tp-endt"><h2><span class="tp-endnm">' + who(v, W) + '</span> là Tỷ&nbsp;Phú!</h2><p>' + sub + '</p>' + (!tv && me && me.place > 1 ? '<p class="tp-mine">Bạn về thứ ' + me.place + '</p>' : '') + '</div></div>' +
+      '<div class="tp-endt"><h2><span class="tp-endnm">' + who(v, W) + '</span> là Tỷ&nbsp;Phú!</h2><p>' + sub + '</p></div></div>' +
       (tv ? '' : '<i class="fab-spot end-ok tp-endfab" aria-hidden="true"></i>') + '</div>';
     const MED = ['🥇', '🥈', '🥉'];
     const maxW = Math.max(1, ...ranked.map(p => p.worth || 0));
@@ -416,6 +440,11 @@
     for (let i = lis.length - 1; i >= 1 && over(); i--) { lis[i].classList.add('cut'); cut++; label(); }
     if (over() && ch) ch.classList.add('cut');
     for (let i = 0; i < lis.length && over(); i++) if (!lis[i].classList.contains('cut')) { lis[i].classList.add('cut'); cut++; label(); }
+    // one highlight behind a toggle is silly: try the chart out instead
+    if (cut === 1 && ch && !ch.classList.contains('cut')) {
+      const li = lis.find(x => x.classList.contains('cut')); li.classList.remove('cut'); ch.classList.add('cut'); if (tog) tog.classList.add('off');
+      if (over()) { ch.classList.remove('cut'); li.classList.add('cut'); label(); }
+    }
   }
 
   /* ---------- rules + lobby ---------- */
@@ -451,6 +480,7 @@
   const q = (tv, sel) => document.querySelector(root(tv) + sel);
   const cssq = n => (window.CSS && CSS.escape ? CSS.escape(n) : n);
   const chipEl = (tv, n) => q(tv, '.tp-pl[data-pn="' + cssq(n) + '"]');
+  const pawnEl = (tv, n) => q(tv, '.tp-tok[data-tk="' + cssq(n) + '"]') || chipEl(tv, n);
   const spEl = (tv, i) => q(tv, '.tp-sp[data-sp="' + i + '"]');
   // a word that pops over a spot and drifts up (never blocks taps)
   function pop(el, html, cls, delay) {
@@ -587,8 +617,9 @@
       else if (e.type === 'each') {
         (e.list || []).forEach((x, k) => {
           const from = e.amt > 0 ? x.who : e.who, to = e.amt > 0 ? e.who : x.who;
-          coins(chipEl(tv, from), chipEl(tv, to), 2, 150 + k * 160);
-          at(200 + k * 160, () => { pop(chipEl(tv, from), '<b>' + fmt(-x.amt) + '</b>', 'red'); if (hear) A.sfx('coin', 0.5); });
+          coins(pawnEl(tv, from), pawnEl(tv, to), 3, 900 + k * 220);
+          at(950 + k * 220, () => { pop(pawnEl(tv, from), '<b>' + fmt(-x.amt) + '</b>', 'red'); if (hear) A.sfx('coin', 0.5); });
+          at(1300 + k * 220, () => pop(pawnEl(tv, to), '<b>+' + fmt(x.amt) + '</b>', 'green'));
         });
       }
       else if (e.type === 'pot') {
@@ -622,12 +653,15 @@
         });
       }
       else if (e.type === 'bankrupt') {
-        const victim = meIs(e.who);
+        // a level-3 moment: the splash on the board, the big shake, what was left flies to the creditor
+        const victim = meIs(e.who), cred = e.to ? chipEl(tv, e.to) : null, vp = pOf(v, e.who);
+        if (vp.pos != null) stamp(tv, vp.pos, img('fx-bankrupt'), 'bk', 200);
         at(300, () => {
           A.sfx('megaBoom', victim ? 0.9 : 0.6); at(300, () => A.sfx('blocked', 0.6));
-          if (CT) CT.shake(3, victim); if (victim) buzz([300, 100, 300, 100, 500]);
-          pop(chipEl(tv, e.who), '<b>Phá sản!</b>', 'grey');
+          if (CT) { CT.shake(3, victim); CT.slam(root(tv) + '.tp-plate', 3); } if (victim) buzz([300, 100, 300, 100, 500]);
+          pop(chipEl(tv, e.who), '<b>Phá sản!</b>' + (e.due ? '<small>nợ ' + fmt(e.due) + '</small>' : ''), 'grey');
         });
+        if (cred && e.paid) { coins(chipEl(tv, e.who), cred, Math.min(12, 4 + Math.round(e.paid / 60)), 600, true); at(1100, () => { pop(cred, '<b>+' + fmt(e.paid) + '</b>', 'green'); if (loud || meIs(e.to)) A.sfx('chipsWin', 0.7); }); }
       }
       else if (e.type === 'tally') { if (loud) { A.sfx('gong', 0.6); at(400, () => A.sfx('chips', 0.6)); at(1400, () => A.sfx('chips', 0.5)); } }
       else if (e.type === 'gameover') {

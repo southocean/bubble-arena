@@ -63,14 +63,14 @@
       { id: 'c7', fx: 'jail', text: 'Vượt đèn đỏ, chú CSGT thổi còi: vào đồn.' },
       { id: 'c8', fx: 'repair', per: 25, ks: 100, text: 'Bão về, sửa nhà: 25 mỗi nhà, 100 mỗi khách sạn.' },
       { id: 'c9', fx: 'house', text: 'Thợ quen xây giúp: thêm 1 nhà miễn phí.' },
-      { id: 'c10', fx: 'each', amt: -30, text: 'Khao cả bàn đi ăn phở: trả mỗi người 30.' },
+      { id: 'c10', fx: 'each', amt: -30, text: 'Khao cả bàn đi ăn phở: trả mỗi người 30.', tx: '{who} khao cả bàn đi ăn phở: trả mỗi người 30.' },
       { id: 'c11', fx: 'money', amt: 150, text: 'Trúng vé số cào: nhận 150.' },
       { id: 'c12', fx: 'money', amt: -50, text: 'Quên đội mũ bảo hiểm: phạt 50.' }
     ];
     const LIXI = [
       { id: 'l1', fx: 'money', amt: 100, text: 'Lì xì đầu năm: nhận 100.' },
       { id: 'l2', fx: 'money', amt: 50, text: 'Ông bà mừng tuổi: nhận 50.' },
-      { id: 'l3', fx: 'each', amt: 20, text: 'Sinh nhật bạn: mỗi người mừng 20.' },
+      { id: 'l3', fx: 'each', amt: 20, text: 'Sinh nhật: mỗi người mừng 20.', tx: 'sinh nhật {who}: mỗi người mừng 20.' },
       { id: 'l4', fx: 'money', amt: -60, text: 'Đám cưới bạn thân: phong bì 60.' },
       { id: 'l5', fx: 'money', amt: -100, text: 'Đóng học phí: 100.' },
       { id: 'l6', fx: 'money', amt: 120, text: 'Bán được vườn sầu riêng: nhận 120.' },
@@ -79,7 +79,7 @@
       { id: 'l9', fx: 'money', amt: 25, text: 'Bán ve chai: nhận 25.' },
       { id: 'l10', fx: 'money', amt: -50, text: 'Làm rơi ví ở chợ: mất 50.' },
       { id: 'l11', fx: 'money', amt: 80, text: 'Giải nhất karaoke phường: nhận 80.' },
-      { id: 'l12', fx: 'each', amt: 10, text: 'Nhà mới tân gia: mỗi người mừng 10.' }
+      { id: 'l12', fx: 'each', amt: 10, text: 'Nhà mới tân gia: mỗi người mừng 10.', tx: '{who} tân gia nhà mới: mỗi người mừng 10.' }
     ];
     const CARD = {}; CHANCE.concat(LIXI).forEach(c => { CARD[c.id] = c; });
 
@@ -221,14 +221,14 @@
         ev(s, { type: 'rent', who: p.name, to: o, pos: i, amt: ok.paid, set, lvl, sold: ok.sold, bk: !ok.ok });
         note(s, 'rent', now, { who: p.name, to: o, pos: i, amt: ok.paid, due: amt, set, lvl, sold: !!ok.sold });
         log(s, '💸 ' + p.name + ' trả ' + o + ' ' + ok.paid + ' (' + b.name + ')');
-        if (!ok.ok) { bankrupt(s, p, o, now + RENT_MS); return; }
+        if (!ok.ok) { bankrupt(s, p, o, now + RENT_MS, { due: amt, paid: ok.paid }); return; }
         beat(s, 'rent', now + RENT_MS + (ok.sold ? 900 : 0), { pos: i });
         return;
       }
       if (b.k === 'tax') {
         const ok = pay(s, p, b.amt, 'pot', now);
         ev(s, { type: 'tax', who: p.name, pos: i, amt: ok.paid, pot: t.pot, sold: ok.sold, bk: !ok.ok }); note(s, 'tax', now, { who: p.name, pos: i, amt: ok.paid });
-        if (!ok.ok) { bankrupt(s, p, null, now + PAY_MS); return; }
+        if (!ok.ok) { bankrupt(s, p, null, now + PAY_MS, { due: b.amt, paid: ok.paid }); return; }
         beat(s, 'after', now + PAY_MS + (ok.sold ? 900 : 0)); return;
       }
       if (b.k === 'chance' || b.k === 'lixi') {
@@ -257,8 +257,8 @@
       t.stage = k; t.dec = d;
       const l = botPick(s, p, k, i);
       t.hint = l < 0 ? 'pass' : k; t.hintL = l < 0 ? d.min : l;
-      // the clock is careful: it buys only the land (never houses), never takes a street over
-      t.auto = k === 'take' ? 'pass' : k === 'buy' ? (t.hint === 'pass' ? 'pass' : 'buy') : t.hint; t.autoL = k === 'buy' ? 0 : t.hintL;
+      // the clock is careful: it buys only the land (never houses), never builds, never takes a street over
+      t.auto = k === 'buy' ? (t.hint === 'pass' ? 'pass' : 'buy') : 'pass'; t.autoL = k === 'buy' ? 0 : d.min;
       t.deadline = clockFor(s, now);
     }
     const costAt = (d, l) => (d.k === 'take' ? d.cost : d.k === 'buy' ? d.base + l * d.hc : (l - d.from) * d.hc);
@@ -267,7 +267,7 @@
       const paid = (amt) => { // a payment to the hũ, then the beat
         const ok = pay(s, p, amt, 'pot', now);
         ev(s, { type: 'cash', who: p.name, amt: -ok.paid, pot: t.pot, sold: ok.sold, bk: !ok.ok });
-        if (!ok.ok) { bankrupt(s, p, null, now + PAY_MS); return; }
+        if (!ok.ok) { bankrupt(s, p, null, now + PAY_MS, { due: amt, paid: ok.paid }); return; }
         beat(s, 'after', now + PAY_MS + (ok.sold ? 900 : 0));
       };
       if (c.fx === 'goto') { moveTo(s, now, c.to, 'card'); return; }
@@ -297,13 +297,13 @@
           others.forEach(q => { const ok = pay(s, q, c.amt, p.name, now); list.push({ who: q.name, amt: ok.paid, bk: !ok.ok }); });
           ev(s, { type: 'each', who: p.name, amt: c.amt, list });
           const bks = list.filter(g => g.bk);
-          bks.forEach(g => { const q = byName(s, g.who); if (q.saved) markOut(s, q, p.name, now + PAY_MS); else rescue(s, q, p.name, now + PAY_MS); });
+          bks.forEach(g => { const q = byName(s, g.who), owe = { due: c.amt, paid: g.amt }; if (q.saved) markOut(s, q, p.name, now + PAY_MS, owe); else rescue(s, q, p.name, now + PAY_MS, owe); });
           beat(s, bks.length ? 'bkside' : 'after', now + PAY_MS + 300 + (bks.length ? BK_MS : 0)); return;
         }
         const list = []; let ok = { ok: true };
         for (const q of others) { ok = pay(s, p, -c.amt, q.name, now); list.push({ who: q.name, amt: ok.paid }); if (!ok.ok) break; }
         ev(s, { type: 'each', who: p.name, amt: c.amt, list, bk: !ok.ok });
-        if (!ok.ok) { bankrupt(s, p, null, now + PAY_MS); return; }
+        if (!ok.ok) { bankrupt(s, p, null, now + PAY_MS, { due: -c.amt * others.length, paid: list.reduce((a, x) => a + x.amt, 0) }); return; }
         beat(s, 'after', now + PAY_MS + 300); return;
       }
       finishTurn(s, now);
@@ -338,25 +338,25 @@
     }
     // the streets sold to the bank this turn on the way down: they flash as freed with the rest
     const soldNow = (t, p) => (t.sold && t.sold.who === p.name && t.sold.turn === t.turnNo ? t.sold.streets.filter(i => !t.own[i]) : []);
-    function markOut(s, p, to, at) {
+    function markOut(s, p, to, at, owe) {
       const t = s.tp;
       p.out = true; p.alive = false; p.outRound = t.round; p.jail = 0;
       const lost = owned(t, p.name).concat(soldNow(t, p));
       lost.forEach(i => { delete t.own[i]; delete t.lvl[i]; });
       p.cash = 0; t.bkOrder.push(p.name);
-      ev(s, { type: 'bankrupt', who: p.name, to: to || null, round: t.round, lost }); note(s, 'bk', at || Date.now(), { who: p.name, to: to || null, lost });
+      ev(s, Object.assign({ type: 'bankrupt', who: p.name, to: to || null, round: t.round, lost }, owe || {})); note(s, 'bk', at || Date.now(), Object.assign({ who: p.name, to: to || null, lost }, owe || {}));
       log(s, '💀 ' + p.name + ' phá sản' + (to ? ' (nợ ' + to + ')' : ''));
     }
     // the first time a player can't pay: the bank bails them out once. Every street and building goes back on sale, they
     // restart with 300 and are marked; the next time is phá sản
-    function rescue(s, p, to, at) {
+    function rescue(s, p, to, at, owe) {
       const t = s.tp, lost = owned(t, p.name).concat(soldNow(t, p));
       lost.forEach(i => { delete t.own[i]; delete t.lvl[i]; });
       p.saved = true; p.cash = SAVE; t.st[p.name].saved++;
-      ev(s, { type: 'rescue', who: p.name, to: to || null, lost, round: t.round }); note(s, 'save', at || Date.now(), { who: p.name, to: to || null, lost });
+      ev(s, Object.assign({ type: 'rescue', who: p.name, to: to || null, lost, round: t.round }, owe || {})); note(s, 'save', at || Date.now(), Object.assign({ who: p.name, to: to || null, lost }, owe || {}));
       log(s, '🛟 ' + p.name + ' được ngân hàng cứu trợ (mất ' + lost.length + ' đất, nhận ' + SAVE + ')');
     }
-    function bankrupt(s, p, to, at) { if (p.saved) markOut(s, p, to, at); else rescue(s, p, to, at); beat(s, 'bk', at + BK_MS); }
+    function bankrupt(s, p, to, at, owe) { if (p.saved) markOut(s, p, to, at, owe); else rescue(s, p, to, at, owe); beat(s, 'bk', at + BK_MS); }
 
     // the game is decided: a short tally on the board (every street flashes, the worth counts up), then the end screen
     function finish(s, why, now) {
@@ -406,7 +406,7 @@
         if (p.jail >= 3) {
           const ok = pay(s, p, FINE, 'pot'); p.jail = 0;
           ev(s, { type: 'free', who: p.name, how: 'fine', amt: ok.paid, pot: t.pot, bk: !ok.ok }); note(s, 'free', now + ROLL_MS, { who: p.name, how: 'fine', amt: ok.paid });
-          if (!ok.ok) { bankrupt(s, p, null, now + ROLL_MS); return null; }
+          if (!ok.ok) { bankrupt(s, p, null, now + ROLL_MS, { due: FINE, paid: ok.paid }); return null; }
           moveBy(s, now + ROLL_MS + 500, d[0] + d[1], 'roll'); return null;
         }
         p.jail++;
@@ -530,7 +530,7 @@
       const c = s.tp && s.players.length ? cur(s) : null, mine = !!(me && c && c.name === me.name && !over);
       const streets = {}; STREETS.forEach(i => { if (t.own[i]) streets[i] = { o: t.own[i], l: t.lvl[i] || 0, set: fullSet(t, i), rent: rentOf(t, i) }; });
       const dec = t.dec ? Object.assign({}, t.dec, { rent: t.own[t.dec.pos] ? rentOf(t, t.dec.pos) : null, lvl: t.lvl[t.dec.pos] || 0, owner: t.own[t.dec.pos] || null, set: t.own[t.dec.pos] ? fullSet(t, t.dec.pos) : false, ago: now - (t.dec.at || now) }) : null;
-      const card = t.card ? Object.assign({ text: CARD[t.card.id].text, fx: CARD[t.card.id].fx, amt: CARD[t.card.id].amt || 0, ago: now - t.card.at }, t.card) : null;
+      const card = t.card ? Object.assign({ text: CARD[t.card.id].text, tx: CARD[t.card.id].tx || null, fx: CARD[t.card.id].fx, amt: CARD[t.card.id].amt || 0, ago: now - t.card.at }, t.card) : null;
       const earnTop = Object.keys(t.earn || {}).map(Number).sort((a, b) => t.earn[b] - t.earn[a])[0];
       return {
         gameId: 'typhu', phase: s.phase, game: s.game, me: name || null, host: hostOf(s), claims: Object.keys(s.claims), seats: E.seatOrder(s), opts: o,

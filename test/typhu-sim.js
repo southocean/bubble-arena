@@ -119,9 +119,11 @@ ok('Lì xì "mỗi người mừng" collects from everyone; "xây giúp" adds a 
   b.tp.deadline = Date.now(); G.tick(b, b.tp.deadline); assert.strictEqual(b.tp.own[5], 'A'); assert.strictEqual(b.tp.lvl[5], 0);
   const tk = room(2, { turnSec: 20 }); tk.tp.own[5] = 'B'; tk.tp.own[6] = 'B'; P(tk, 'A').cash = 5000; turnTo(tk, 'A', 0); rollAs(tk, 2, 3); endBeat(tk); assert.strictEqual(tk.tp.stage, 'take');
   tk.tp.deadline = Date.now(); G.tick(tk, tk.tp.deadline); assert.strictEqual(tk.tp.own[5], 'B');
+  const bd = room(2, { turnSec: 20 }); bd.tp.own[5] = 'A'; P(bd, 'A').cash = 5000; turnTo(bd, 'A', 0); rollAs(bd, 2, 3); endBeat(bd); assert.strictEqual(bd.tp.stage, 'build'); assert.strictEqual(bd.tp.hint, 'build', 'the bot would build');
+  bd.tp.deadline = Date.now(); G.tick(bd, bd.tp.deadline); assert.strictEqual(bd.tp.lvl[5] || 0, 0, 'the clock never builds');
   const k = room(3); assert.ifError(G.kick(k, cur(k))); assert.strictEqual(k.phase, 'play'); assert.notStrictEqual(k.tp.stage, 'beat');
   const k2 = room(2); G.kick(k2, 'A'); assert.strictEqual(k2.tp.stage, 'tally'); endBeat(k2); assert.strictEqual(k2.phase, 'over'); assert.strictEqual(k2.tp.win, 'B'); }
-ok('the clock rolls for you; on a street it buys only the land and never takes over; a leaving player is out (alone left = winner)');
+ok('the clock rolls for you; on a street it buys only the land, never builds, never takes over; a leaving player is out (alone left = winner)');
 
 // ---------- bot games ----------
 function play(n, o) {

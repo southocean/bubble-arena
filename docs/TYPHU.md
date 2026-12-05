@@ -34,17 +34,18 @@ Files: `games/typhu/{engine.js, ui.js, typhu.css}`, `test/typhu-sim.js`, `test/s
   - Each later seat gets +100 for every turn it waits for its first roll. This evens out first-mover advantage, measured below.
 - **Lobby:**
   - *Số vòng*: 10, 15 or 20. Left alone it is 15 at 2–4 players and 10 at 5–6 (the lobby lights the effective value). There is no unlimited game.
-  - *Mỗi lượt*: Tắt, 15s, 20s (the default), or 30s. At zero the clock does the safe move, labelled "Hết giờ: …": it rolls, on an empty street it buys **only the land** (never builds), it never takes over ("Hết giờ: thôi").
+  - *Mỗi lượt*: Tắt, 15s, 20s (the default), or 30s. At zero the clock does the safe move, labelled "Hết giờ: …": it rolls; in the đồn it pays 50 if the bot would and can, else tries for a double ("Hết giờ: nộp 50" / "Hết giờ: gieo đôi"); on an empty street it buys **only the land**; on your own street it never builds and it never takes over ("Hết giờ: thôi").
 - **Turn:**
   - Roll 2 dice and move.
   - A double rolls again. Three doubles in one turn go to the Đồn.
 - **Empty street:**
   - *Mua* or *Bỏ qua*. The card opens on Đất (the land only).
   - When buying you may build straight to 1–3 nhà: tap a level on the street card, then Mua.
-- **Your own street:** *Xây*, up to 3 nhà, then the khách sạn once you have 3.
+- **Your own street:** *Xây*, up to 3 nhà, then the khách sạn once you have 3. The card opens on the level it has now (ink outline, ✓); Thôi is the default.
 - **Someone else's street:**
   - Pay rent from the card ladder. It doubles if the owner holds the whole group.
   - After paying, you may **Mua lại** at 2× the street's value (land + houses), paid to the owner. The owner can't refuse. A khách sạn can never be taken over. The default (and the clock) is Thôi.
+- **Cards** read per viewer ("Sinh nhật Mít"; on a mỗi người card each phone shows its own share). Coins fly between the pawns.
 - **The hũ:** Thuế (100 or 150), bail and negative cards go into the hũ. Landing on **Cà phê** takes it all. The pouch on the board grows in tiers (150 / 400 / 800).
 - **Đồn:** pay 50, or try for a double. A double walks out with no extra roll. On the third failure you pay 50 and move.
 - **Short of cash:**
@@ -53,7 +54,7 @@ Files: `games/typhu/{engine.js, ui.js, typhu.css}`, `test/typhu-sim.js`, `test/s
   - Still short a second time: **phá sản**. Your money goes to whoever you owed, the streets flash and go back on sale. Out players keep the reaction tray.
 - **End:**
   - The last round is announced (red pulsing chip, "Vòng cuối!" banner on the board and the TV).
-  - After it, a 3.4 s tally on the board (owned streets flash in turn, every worth counts up), then the end screen.
+  - After it, a 3.4 s tally: owned streets flash in turn and a worth race fills the centre (every token rides a bar rising to its net worth), then the end screen.
   - The richest by net worth (cash + streets + houses) is Tỷ Phú. If everyone else has gone bankrupt, the last player wins at once.
   - Bankrupt players are ranked in reverse order of going out.
 
@@ -78,7 +79,7 @@ Files: `games/typhu/{engine.js, ui.js, typhu.css}`, `test/typhu-sim.js`, `test/s
   - Top: the player strip (token, cash, 👑 richest, 🚔 in the đồn).
   - Middle: the 9×9 board as big as the phone allows. The centre of the board is the moment: the dice cup on your turn, the street card with its rent ladder for a decision, the rent hit, the card flip, the hũ, the đồn, a bankruptcy.
   - Bottom: the action row with the clock on the default.
-- **Board reading:** owned streets get an owner-colour frame and a small flag (no discs), and show the rent they charge now in an owner-colour pill. Pawns stand astride the inner edge, never over the name. The strip shows cash and ≈net worth; at 5–6 players it is two rows of three.
+- **Board reading:** an owned street carries the owner's tiny token in the corner of its colour band (player colours never touch a space: they clash with the group colours) and the rent it charges now in an ink pill. Pawns stand astride the inner edge, never over the name. The strip shows cash and ≈net worth; at 5–6 players it is two rows of three.
 - **Board sizing:** sizes are in `cqmin` of the board, so the TV draws the same board at 88vh, with the players down both sides.
 - **End screen:**
   - A neutral "Hết N/N vòng!" head while the ranking rolls in; the winner slams in with the first-place row.
