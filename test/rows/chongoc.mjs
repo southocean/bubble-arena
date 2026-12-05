@@ -1,2 +1,49 @@
 // Chợ Ngọc shots: [file, group, title, note, scene, 'phone'|'tv', extra, steps]
-export default [];
+const P = 'phone', T = 'tv', ME = '&room=DEMO&cid=c0', TV = '&host&code=DEMO';
+const G = 'Chợ Ngọc — phone', GT = 'Chợ Ngọc — big screen';
+const click = sel => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) throw new Error('missing ${sel}'); e.click(); })()`;
+const opts = `document.querySelector('.pk-opts') && document.querySelector('.pk-opts').scrollIntoView({ block: 'center' })`;
+export default [
+  ['cq01-lobby', G, 'Waiting room set to Chợ Ngọc', 'One option: Giờ trả giá; the line says how many phiên and secret gems this table gets.', 'cqlobby', P, ME, [opts]],
+  ['cq02-lobby-5', G, 'Waiting room: 5 merchants, clocks off', '', 'cqlobby5', P, ME, [opts]],
+  ['cq03-show', G, 'A lot turns over', 'The card deals in, its gems pop into the window; the medallion says the type; the mascot welcomes; the lot\'s rows glow on the chart.', 'cqshow', P, ME, ['WAIT:600']],
+  ['cq04-turn', G, 'Một vòng: your turn', 'The highest bid so far; chips −1 +1 +5 +10 set your bid, which rides on the button (Trả N). Bỏ wears the clock.', 'cqturn', P, ME, []],
+  ['cq05-turn-step', G, 'Một vòng: +5 tapped', '', 'cqturn', P, ME, [click('[data-act=cq-step][data-d="5"]'), 'WAIT:150']],
+  ['cq06-turn-wait', G, 'Một vòng: someone else bids', 'The ladder: who said what, who is thinking; the badge says what happens at zero.', 'cqturnwait', P, ME, []],
+  ['cq07-bid', G, 'Giá kín: your envelope', 'Everyone bids once, in secret.', 'cqbid', P, ME, []],
+  ['cq08-bidded', G, 'Giá kín: bid in, waiting', 'Who has bid shows as ✓, never how much.', 'cqbidded', P, ME, []],
+  ['cq09-done', G, 'Giá kín: every envelope in', 'The last ✓ shows before they open (§5b).', 'cqdone', P, ME, []],
+  ['cq10-open', G, 'Giá kín: the envelopes open, lowest first', '', 'cqopen', P, ME, ['WAIT:100']],
+  ['cq11-sold-sealed', G, 'Giá kín: sold, paid to the market', '', 'cqsoldsealed', P, ME, ['WAIT:300']],
+  ['cq12-sold', G, 'Một vòng: sold, paid to the người rao', 'The gavel slams on the card; coins fly to the seller; the mascot shouts.', 'cqsold', P, ME, ['WAIT:300']],
+  ['cq13-scroll', G, 'You buy and claim a scroll', '', 'cqscroll', P, ME, ['WAIT:400']],
+  ['cq14-reveal', G, 'You bought: lay one gem face up', 'Your gems as big tiles with what the climb does (5→9); pick, then Bày lên chợ.', 'cqreveal', P, ME, []],
+  ['cq15-reveal-pick', G, 'You picked: the ghost on the chart', 'The ghost gem waits in the next cell and the glow moves to its price; tap another to change; the button confirms.', 'cqreveal', P, ME, [click('[data-act=cq-pick]'), 'WAIT:200']],
+  ['cq16-reveal-wait', G, 'Someone else lays a gem', '', 'cqrevealwait', P, ME, []],
+  ['cq17-market', G, 'The gem goes face up: the column shifts', '', 'cqmarket', P, ME, ['WAIT:600']],
+  ['cq18-market-after', G, 'After the shift', '', 'cqmarketend', P, ME, []],
+  ['cq19-late', G, 'Late in the market', 'Phiên 10+: the chart filling up.', 'cqlate', P, ME, []],
+  ['cq20-five', G, '5 merchants: your turn', '', 'cq5', P, ME, []],
+  ['cq21-five-sealed', G, '5 merchants: the envelopes opened', '', 'cq5sealed', P, ME, ['WAIT:200']],
+  ['cq22-three', G, '3 merchants: your envelope', '', 'cq3', P, ME, []],
+  ['cq23-noclock', G, 'Clocks off', 'No ring, no badge.', 'cqnoclock', P, ME, []],
+  ['cq24-rules', G, 'Rules', '', 'cqturnwait', P, ME, [click('[data-act=cq-guide]'), 'WAIT:300']],
+  ['cq30-end-mid', G, 'The sell-off, rolling', 'Every stash turned over, sold colour by colour, the cheapest first; the totals tick.', 'cqend', P, ME, ['WAIT:2600']],
+  ['cq31-end', G, 'The end: the richest merchant', 'Medals, the best buy, the worst overpay, the gem that soared; Về phòng + Ván nữa.', 'cqend', P, ME, ['WAIT:7000']],
+  ['cq32-end-3', G, 'The end at 3', '', 'cqend3', P, ME, ['WAIT:7000']],
+  ['cq33-end-5', G, 'The end at 5', '', 'cqend5', P, ME, ['WAIT:7000']],
+  ['cq34-end-top', G, 'The end: a colour hit 5', '', 'cqendtop', P, ME, ['WAIT:7000']],
+  ['cq35-rerender', G, 'A re-render mid-gavel (nothing replays)', '', 'cqsold', P, ME, ['WAIT:200', `window.__fake.broadcast()`, `window.__fake.broadcast()`, 'WAIT:100', `(() => { const a = document.querySelector('.cq-stamp'); if (!a) throw new Error('no stamp'); const an = a.getAnimations()[0]; if (an && an.currentTime < 200) throw new Error('the stamp restarted'); })()`]],
+  ['cq50-tv-show', GT, 'Big screen: a lot turns over', '', 'cqshow', T, TV, ['WAIT:600']],
+  ['cq51-tv-turn', GT, 'Big screen: Một vòng', '', 'cqturnwait', T, TV, []],
+  ['cq52-tv-bid', GT, 'Big screen: Giá kín', '', 'cqbid', T, TV, []],
+  ['cq53-tv-open', GT, 'Big screen: the envelopes open', '', 'cqsoldsealed', T, TV, ['WAIT:300']],
+  ['cq54-tv-sold', GT, 'Big screen: sold', '', 'cqsold', T, TV, ['WAIT:300']],
+  ['cq55-tv-reveal', GT, 'Big screen: the buyer picks', '', 'cqrevealwait', T, TV, []],
+  ['cq56-tv-market', GT, 'Big screen: the column shifts', '', 'cqmarket', T, TV, ['WAIT:700']],
+  ['cq57-tv-late', GT, 'Big screen: late in the market', '', 'cqlate', T, TV, []],
+  ['cq58-tv-five', GT, 'Big screen: 5 merchants', '', 'cq5', T, TV, []],
+  ['cq59-tv-three', GT, 'Big screen: 3 merchants', '', 'cq3', T, TV, []],
+  ['cq60-tv-end', GT, 'Big screen: the sell-off', '', 'cqend', T, TV, ['WAIT:7000']],
+  ['cq61-tv-end-mid', GT, 'Big screen: the sell-off, rolling', '', 'cqend', T, TV, ['WAIT:2600']]
+];
