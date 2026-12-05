@@ -28,11 +28,11 @@ ok('3–5 merchants (2 and 6 refused)');
 // ---- the deal ----
 [3, 4, 5].forEach(n => { const s = room(n), g = s.cq;
   Object.keys(g.hands).forEach(nm => assert.strictEqual(sum(g.hands[nm]), G.HAND[n]));
-  assert.strictEqual(sum(g.market), 1); assert.strictEqual(sum(g.coins), 20 * n); assert.strictEqual(g.deck.length, n * G.LAPS[n]); assert.strictEqual(g.deck.filter(c => c.n === 2).length, 4); assert(g.bag.length + g.lot.n >= g.deck.reduce((a, c) => a + c.n, 0));
+  assert.strictEqual(sum(g.market), G.OPEN[n]); assert.strictEqual(sum(g.coins), 20 * n); assert.strictEqual(g.deck.length, n * G.LAPS[n]); assert.strictEqual(g.deck.filter(c => c.n === 2).length, G.DOUBLES[n]); assert(g.bag.length + g.lot.n >= g.deck.reduce((a, c) => a + c.n, 0));
   assert.strictEqual(g.stage, 'show'); assert.strictEqual(g.cardNo, 1); check(s);
   const v = G.view(s, 'A'); assert(v.myHand); assert.strictEqual(v.players.find(p => p.name === 'B').coins, null); assert.strictEqual(v.players.find(p => p.name === 'B').hand, null);
   assert.strictEqual(v.players.find(p => p.name === 'A').coins, 20); });
-ok('hands 3/3/2 secret, 20 xu each (secret), one gem opens the market, 12/12/15 cards (equal turns as người rao)');
+ok('hands 3/3/2 secret, 20 xu each (secret), 1/2/4 gems open the market, 12/12/10 cards (equal turns as người rao)');
 
 // ---- once around ----
 { const s = room(4); const g = s.cq; g.auc = 0; g.lot.by = 'A'; g.order = ['B', 'C', 'D', 'A']; rig(s, 'round'); toBid(s);
@@ -79,13 +79,13 @@ ok('sealed: everyone once, secret (who has bid shows, not how much), the highest
 ok('the winner lays one of their own gems face up (the clock picks for them); the next seat rao next');
 
 // ---- the market closes ----
-{ const s = room(3); const g = s.cq; g.market.ruby = 4; g.hands.A.ruby = 1; g.lot.by = 'B'; g.order = ['C', 'A', 'B']; rig(s, 'round'); toBid(s);
+{ const s = room(3); const g = s.cq; g.market.ruby = G.TOP - 1; g.hands.A.ruby = 1; g.lot.by = 'B'; g.order = ['C', 'A', 'B']; rig(s, 'round'); toBid(s);
   G.act(s, 'C', { type: 'pass' }); G.act(s, 'A', { type: 'bid', amt: 1 }); G.act(s, 'B', { type: 'pass' }); G.tick(s, g.deadline);
-  G.act(s, 'A', { type: 'lay', c: 'ruby' }); assert.strictEqual(g.market.ruby, 5); G.tick(s, g.deadline); assert.strictEqual(s.phase, 'over'); assert.strictEqual(g.why, 'top');
+  G.act(s, 'A', { type: 'lay', c: 'ruby' }); assert.strictEqual(g.market.ruby, G.TOP); G.tick(s, g.deadline); assert.strictEqual(s.phase, 'over'); assert.strictEqual(g.why, 'top');
   const v = G.view(s, 'B'); v.players.forEach(p => { assert(p.hand); assert.strictEqual(p.chips, g.coins[p.name] + G.GEMS.reduce((a, c) => a + g.hands[p.name][c] * G.CHART[g.market[c]], 0)); }); }
 { const s = room(3); const g = s.cq; g.cardNo = g.deck.length; g.stage = 'market'; g.deadline = 1; g.bag.push(...g.lot.gems); assert(G.tick(s, 2)); assert.strictEqual(g.why, 'deck'); }
 { const s = room(3); const g = s.cq; g.cardNo = 3; g.deck[3] = { t: 'round', n: 2 }; g.bag.push(...g.lot.gems); const extra = g.bag.splice(1); Object.keys(g.hands).forEach(() => {}); g.hands.A.ruby += extra.length; g.stage = 'market'; g.deadline = 1; assert(G.tick(s, 2)); assert.strictEqual(g.why, 'bag'); }
-ok('the market closes at 5 face up, when the cards run out, or when the bag can\'t fill the next card; the sell-off adds every stash at the chart');
+ok('the market closes at 4 face up (chốt chợ), when the cards run out, or when the bag can\'t fill the next card; the sell-off adds every stash at the chart');
 
 // ---- leaving ----
 { const s = room(4); const g = s.cq; g.lot.by = 'A'; g.order = ['B', 'C', 'D', 'A']; rig(s, 'round'); toBid(s); assert.ifError(G.kick(s, 'B')); assert.deepStrictEqual(G.needed(s), ['C']);

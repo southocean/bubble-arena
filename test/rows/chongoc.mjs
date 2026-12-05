@@ -36,6 +36,9 @@ export default [
   ['cq33-end-5', G, 'The end at 5', '', 'cqend5', P, ME, ['WAIT:7000']],
   ['cq34-end-top', G, 'The end: a colour hit 5', '', 'cqendtop', P, ME, ['WAIT:7000']],
   ['cq35-rerender', G, 'A re-render mid-gavel (nothing replays)', '', 'cqsold', P, ME, ['WAIT:200', `window.__fake.broadcast()`, `window.__fake.broadcast()`, 'WAIT:100', `(() => { const a = document.querySelector('.cq-stamp'); if (!a) throw new Error('no stamp'); const an = a.getAnimations()[0]; if (an && an.currentTime < 200) throw new Error('the stamp restarted'); })()`]],
+  ['cq36-close', G, 'Chốt chợ: a colour reaches 4', 'The close stamp, the gong; the market shuts on the spot.', 'cqclose', P, ME, ['WAIT:300']],
+  ['cq37-tie', G, 'Giá kín: a tie', 'The winning chip says who a tie goes to.', 'cqtie', P, ME, ['WAIT:300']],
+  ['cq38-hot', G, 'One gem from the close', 'The last cell of the hot colour pulses "chốt".', 'cqhot', P, ME, []],
   ['cq50-tv-show', GT, 'Big screen: a lot turns over', '', 'cqshow', T, TV, ['WAIT:600']],
   ['cq51-tv-turn', GT, 'Big screen: Một vòng', '', 'cqturnwait', T, TV, []],
   ['cq52-tv-bid', GT, 'Big screen: Giá kín', '', 'cqbid', T, TV, []],
@@ -47,6 +50,7 @@ export default [
   ['cq57-tv-late', GT, 'Big screen: late in the market', '', 'cqlate', T, TV, []],
   ['cq58-tv-five', GT, 'Big screen: 5 merchants', '', 'cq5', T, TV, []],
   ['cq59-tv-three', GT, 'Big screen: 3 merchants', '', 'cq3', T, TV, []],
+  ['cq62-tv-close', GT, 'Big screen: chốt chợ', '', 'cqclose', T, TV, ['WAIT:300']],
   ['cq60-tv-end', GT, 'Big screen: the sell-off', '', 'cqend', T, TV, ['WAIT:7000']],
   ['cq61-tv-end-mid', GT, 'Big screen: the sell-off, rolling', '', 'cqend', T, TV, ['WAIT:2600']]
 ];

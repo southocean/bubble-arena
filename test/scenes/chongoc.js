@@ -72,13 +72,20 @@ window.MORE_SCENES.push(rig => {
     cqend: () => toEnd({ seed: 21 }, 'deck'),
     cqend3: () => toEnd({ seed: 31, names: N3 }),
     cqend5: () => toEnd({ seed: 41, names: N5 }),
-    // a colour hits 5 face up and closes the market
+    // a colour hits 4 face up (chốt chợ) and closes the market
     cqendtop: () => {
       // every buyer lays the hottest colour they hold, so one colour climbs to 5 (it rarely happens on its own)
       const hot = n => { const G = g(); if (G.stage !== 'reveal' || G.sale.who !== n) return null; const h = G.hands[n]; const cs = Object.keys(h).filter(c => h[c] > 0).sort((a, b) => G.market[b] - G.market[a]); return cs.length ? { type: 'lay', c: cs[0] } : null; };
       for (let sd = 51; sd < 200; sd++) { start({ seed: sd }); until(() => false, hot); if (g().why === 'top') break; }
       F.lobbyIn = 26000; done();
     },
+    // chốt chợ: every buyer lays their hottest colour until one reaches the top; the moment it lands
+    cqclose: () => { const hot = n => { const G = g(); if (G.stage !== 'reveal' || G.sale.who !== n) return null; const h = G.hands[n]; const cs = Object.keys(h).filter(c => h[c] > 0).sort((a, b) => G.market[b] - G.market[a]); return cs.length ? { type: 'lay', c: cs[0] } : null; };
+      find({ seed: 61 }, () => st() === 'market' && g().last && g().market[g().last.c] >= 4, hot); anchor(1400); done(); },
+    // one colour is a gem from the close, Nam to bid
+    cqhot: () => { find({ seed: 62 }, () => (st() === 'turn' && g().order[g().turnIx] === 'Nam' || st() === 'bid' && !('Nam' in g().bids)) && Object.values(g().market).some(x => x === 3)); anchor(3000, 17000); done(); },
+    // sealed: a tie, settled for the người rao (or the seat nearest them)
+    cqtie: () => { find({ seed: 63 }, () => st() === 'sold' && g().sale.bids && g().sale.price > 0 && Object.values(g().sale.bids).filter(x => x === g().sale.price).length > 1); anchor(3400); done(); },
     cqrec: () => { Math.random = seeded(23); S.gameId = 'chongoc'; claimAll(N4); S.cqOpts = { bidSec: 25 }; Gm.start(S); done(); }
   };
 });

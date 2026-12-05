@@ -2,7 +2,7 @@
    the room (s.cq). 3–5 merchants.
    Five gems, six of each (30). Everyone holds a few gems in secret (the stash). The market shows gems face up: the more
    of a colour lies face up, the more every gem of that colour is worth when the market closes (one chart for all
-   colours: 0 1 2 3 4 5 face up → 0 2 5 9 14 20 xu).
+   colours: 0 1 2 3 4 face up → 0 2 5 10 16 xu).
    A round (phiên): the next merchant in seat order is the người rao (auctioneer). The next auction card turns over with
    1–2 gems from the bag on it, and one of two auction types:
      Một vòng  (once around) starting left of the người rao, each merchant once bids higher or passes; the người rao
@@ -11,7 +11,7 @@
                (a tie goes to the người rao, then on round the table) and pays the market.
    Nobody bids → the người rao takes the lot for nothing.
    The winner takes the gems into their stash, then lays ONE gem from their stash face up in the market: that colour's value climbs a column.
-   The market closes when the auction cards run out (everyone rao the same number of times), the bag can't fill the next card, or a colour reaches 5 face up.
+   The market closes when the auction cards run out (everyone rao the same number of times), the bag can't fill the next card, or a colour reaches 4 face up (chốt chợ: the market shuts on the spot).
    Every stash is sold at the chart; xu + gems, the richest merchant wins (tie: more xu).
    Stages: show (the card turns, a beat) → bid (sealed) | turn (once around) → sold (a beat: envelopes, gavel, coins,
    gems) → reveal (the winner picks a gem) → market (a beat: the gem goes face up, the column shifts) → show …
@@ -24,17 +24,18 @@
     const GEMS = ['ruby', 'sapphire', 'emerald', 'amethyst', 'topaz'];
     const GEM_NAMES = { ruby: 'Hồng ngọc', sapphire: 'Lam ngọc', emerald: 'Lục bảo', amethyst: 'Thạch anh', topaz: 'Hoàng ngọc' };
     const PER = 6;                         // gems of each colour
-    const CHART = [0, 2, 5, 9, 14, 20];     // face up in the market → xu per gem at the close
-    const TOP = CHART.length - 1;           // a colour at 5 face up closes the market
+    const CHART = [0, 2, 5, 10, 16];       // face up in the market → xu per gem at the close
+    const TOP = CHART.length - 1;           // a colour at 4 face up closes the market (chốt chợ)
     const COINS = 20;                       // each merchant starts with
     const HAND = { 3: 3, 4: 3, 5: 2 };      // secret gems dealt to each merchant
     const TYPES = { round: 'Một vòng', sealed: 'Giá kín' };
     // the auction deck: every merchant is người rao the same number of times (3p 4 laps, 4p and 5p 3 laps: 12 / 12 / 15
     // cards), half once around, half sealed; four of them carry two gems (the bag holds just enough)
-    const LAPS = { 3: 4, 4: 3, 5: 3 }, DOUBLES = 4;
+    const LAPS = { 3: 4, 4: 3, 5: 2 }, DOUBLES = { 3: 4, 4: 4, 5: 4 };
+    const OPEN = { 3: 1, 4: 2, 5: 4 };     // gems from the bag that open the market face up
     function makeDeck(n) {
       const N = n * LAPS[n], out = [];
-      for (let i = 0; i < N; i++) out.push({ t: i % 2 ? 'sealed' : 'round', n: i < DOUBLES ? 2 : 1 });
+      for (let i = 0; i < N; i++) out.push({ t: i % 2 ? 'sealed' : 'round', n: i < DOUBLES[n] ? 2 : 1 });
       return shuffle(out);
     }
     const DEFAULTS = { bidSec: 25 };
@@ -73,7 +74,7 @@
         auc: rnd(n), lot: null, stage: null, bids: {}, order: [], turnIx: 0, high: null, moves: [], sale: null, last: null,
         sales: [], reveals: [], startMarket: null, stageAt: null, deadline: null, why: null, winners: [] };
       names.forEach(nm => { g.hands[nm] = zero(); g.coins[nm] = COINS; for (let k = 0; k < HAND[n]; k++) g.hands[nm][bag.pop()]++; });
-      g.market[bag.pop()]++; // one gem opens the market
+      for (let k = 0; k < OPEN[n]; k++) g.market[bag.pop()]++; // the market opens with a few gems face up
       g.startMarket = Object.assign({}, g.market);
       log(s, '💍 Chợ Ngọc · ' + n + ' người');
       g.auc = (g.auc + n - 1) % n; // next() moves it on to the first người rao
@@ -257,7 +258,7 @@
       return out;
     }
     // the gem worth laying face up: what the climb adds to the rest of the stash, minus the gem given up
-    function revealScore(g, h, est, c) { const m = g.market[c]; return (h[c] - 1) * (CHART[Math.min(TOP, m + 1)] - CHART[m]) - est[c] * 0.6; }
+    function revealScore(g, h, est, c) { const m = g.market[c]; return (h[c] - 1) * (CHART[Math.min(TOP, m + 1)] - CHART[m]) - est[c] * 0.45; }
     // calm: no noise (the clock and the phone's pre-pick lay the same gem); bots add a little
     function bestReveal(s, who, calm) {
       const g = s.cq, h = g.hands[who], est = estimate(s, who);
@@ -345,7 +346,7 @@
       };
     }
 
-    return { DEFAULTS, OPTS_OK, GEMS, GEM_NAMES, CHART, TOP, PER, COINS, HAND, LAPS, DOUBLES, makeDeck, TYPES,
+    return { DEFAULTS, OPTS_OK, GEMS, GEM_NAMES, CHART, TOP, PER, COINS, HAND, LAPS, OPEN, DOUBLES, makeDeck, TYPES,
       SHOW_MS, DONE_MS, SOLD_MS, OPEN_MS, MARKET_MS, REVEAL_MS, LAST_MS,
       start, again, act, tick, due, needed, botMove, kick, view, estimate };
   }
