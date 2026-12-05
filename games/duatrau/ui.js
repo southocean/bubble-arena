@@ -52,27 +52,34 @@
   }
 
   /* ---------- pieces ---------- */
+  // the race order on a track: furthest space first, top of a stack first (the crazies never rank)
+  function rankOf(t) {
+    const out = [];
+    for (let sp = t.length - 1; sp >= 0; sp--) for (let i = t[sp].length - 1; i >= 0; i--) if (COLORS.indexOf(t[sp][i]) >= 0) out.push(t[sp][i]);
+    return out;
+  }
   function piecesHTML(v, t, tv) {
-    const all = COLORS.concat(v.crazy ? CRAZY : []);
+    const all = COLORS.concat(v.crazy ? CRAZY : []), rk = v.phase === 'play' ? rankOf(t) : [];
     return '<div class="dl-pieces">' + all.map(c => {
+      const pl = rk.indexOf(c), badge = pl === 0 || pl === 1 ? '<em class="dl-rk r' + (pl + 1) + '">' + (pl + 1) + '</em>' : '';
       const f = placeOf(t, c);
       if (!f) return '<i class="dl-b off" data-key="b-' + c + '"></i>';
       let style;
       if (tv) { const xy = tvXY(f.sp); style = '--x:' + xy[0].toFixed(2) + ';--y:' + xy[1].toFixed(2) + ';--k:' + f.k; }
       else { const cr = f.sp > 16 ? FIN : CELL[f.sp]; style = '--c:' + cr[0] + ';--r:' + cr[1] + ';--k:' + f.k + ';--n1:' + Math.max(1, f.n - 1); }
-      return '<i class="dl-b c-' + c + (flipAt(f.sp) ? ' flip' : '') + (CRAZY.indexOf(c) >= 0 ? ' crazy' : '') + '" data-key="b-' + c + '" data-c="' + c + '" style="' + style + '"><b></b></i>';
+      return '<i class="dl-b c-' + c + (flipAt(f.sp) ? ' flip' : '') + (CRAZY.indexOf(c) >= 0 ? ' crazy' : '') + '" data-key="b-' + c + '" data-c="' + c + '" style="' + style + '"><b></b>' + badge + '</i>';
     }).join('') + '</div>';
   }
   // the same placement in px (for the hop): mirrors the CSS of .dl-b
   function geo(root, tv) {
     const r = root.getBoundingClientRect();
-    if (tv) { const pw = innerHeight * 0.105, ph = pw * 0.676; return { tv, W: r.width, H: r.height, pw, ph, st: ph * 0.4 }; }
-    const cw = r.width / 6, ch = r.height / 4, pw = Math.min(cw - 6, ch * 0.92), ph = pw * 0.676;
+    if (tv) { const pw = innerHeight * 0.145, ph = pw * 0.676; return { tv, W: r.width, H: r.height, pw, ph, st: ph * 0.4 }; }
+    const cw = r.width / 6, ch = r.height / 4, pw = Math.min(cw - 2, ch * 0.9), ph = pw * 0.676;
     return { tv, W: r.width, H: r.height, cw, ch, pw, ph };
   }
   function px(g, sp, k, n) {
     if (g.tv) { const xy = tvXY(sp); return [xy[0] / 100 * g.W - g.pw / 2, xy[1] / 100 * g.H - g.ph * 0.6 - k * g.st]; }
-    const cr = sp > 16 ? FIN : CELL[sp], st = Math.min(g.ph * 0.6, (g.ch - g.ph - 10) / Math.max(1, n - 1));
+    const cr = sp > 16 ? FIN : CELL[sp], st = Math.min(g.ph * 0.8, (g.ch - g.ph - 10) / Math.max(1, n - 1));
     return [(cr[0] + 0.5) * g.cw - g.pw / 2, (cr[1] + 1) * g.ch - 5 - g.ph - k * st];
   }
 
@@ -97,7 +104,7 @@
   }
   function tower(v, tv) {
     const L = v.last, ro = rolling(v), k = 'tw' + (L ? L.seq : 0);
-    return '<span class="dl-tower' + (ro ? ' shake' : '') + '" data-key="' + k + '" style="' + (ro ? delay(-since(v, L.ago)) : '') + '">' + img('tower') + '<i class="dl-tleft">' + v.tower.length + '</i></span>';
+    return '<span class="dl-tower' + (ro ? ' shake' : '') + '" data-key="' + k + '" style="' + (ro ? delay(-since(v, L.ago)) : '') + '">' + img('tower') + '</span>';
   }
   function dieFace(o) {
     if (o.c === 'grey') return '<span class="dl-dface">' + img('die-grey') + '<i class="dl-dval g-' + o.named + '">←' + o.v + '</i></span>';
@@ -145,12 +152,20 @@
   }
 
   /* ---------- the strip and your row ---------- */
+  // while the leg board plays, a purse holds back the lines not yet revealed (each ticks when its coins land)
+  const LINE_AT = i => T().LEG_LEAD + i * T().LEG_STEP + 120;
+  function coinsShown(v, p) {
+    const L = v.legNow; if (!L || (v.beat !== 'leg' && v.beat !== 'lastleg')) return p.coins;
+    const el = since(v, L.ago); let c = p.coins;
+    L.lines.forEach((ln, i) => { if (ln.who === p.name && LINE_AT(i) > el) c -= ln.sum; });
+    return c;
+  }
   function strip(v) {
     const n = v.players.length;
     return '<div class="dl-top n' + n + (n > 5 ? ' many' : '') + '">' + v.players.map(p => {
       const turn = v.phase === 'play' && p.name === v.cur;
       return '<div class="dl-pl' + (turn ? ' turn' : '') + (p.name === v.me ? ' me' : '') + (p.gone ? ' gone' : '') + '" data-pn="' + esc(p.name) + '">' + K().av(p.name, 'sm') +
-        '<span class="dl-plt"><small>' + esc(p.name) + '</small><b class="dl-coin">' + p.coins + '</b></span></div>';
+        '<span class="dl-plt"><small>' + esc(p.name) + '</small><b class="dl-coin">' + coinsShown(v, p) + '</b></span></div>';
     }).join('') + '<button class="pk-guide-btn dl-guide" data-act="dl-guide">Luật</button></div>';
   }
   const miniTix = l => l.map(t => '<span class="dl-mt c-' + t.c + '">' + img('bet-' + t.c) + '<b>' + t.v + '</b></span>').join('');
@@ -159,9 +174,8 @@
     const mine = v.myTurn, pick = dl.pick && dl.pick.k === 'card' ? dl.pick.c : null;
     const cards = v.myCards.map(x => { const can = mine && !x.pile, tag = can ? 'button' : 'span';
       return '<' + tag + ' class="dl-card c-' + x.c + (x.pile ? ' used ' + x.pile : '') + (can ? ' can' : '') + (pick === x.c ? ' pick' : '') + '"' + (can ? ' data-act="dl-card" data-c="' + x.c + '" aria-label="Thẻ ' + CNAME[x.c] + '"' : '') + '><i class="dl-cb c-' + x.c + '"><b></b></i>' + (x.pile ? '<em>' + (x.pile === 'win' ? '🏆' : '🐢') + '</em>' : '') + '</' + tag + '>'; }).join('');
-    return '<div class="dl-me"><span class="dl-purse" data-pn="' + esc(me.name) + '"><i class="dl-coinic"></i><b>' + me.coins + '</b></span>' +
-      '<span class="dl-mytix n' + me.tickets.length + '">' + (me.tickets.length ? miniTix(me.tickets) : '<small>Chưa có vé</small>') + '</span>' +
-      '<span class="dl-cards">' + cards + '</span><i class="fab-spot dl-fab" aria-hidden="true"></i></div>';
+    return '<div class="dl-me"><span class="dl-mytix n' + me.tickets.length + '">' + (me.tickets.length ? miniTix(me.tickets) : '<small>Chưa&nbsp;có&nbsp;vé</small>') + '</span>' +
+      '<span class="dl-flag" aria-hidden="true">🏁</span><span class="dl-cards">' + cards + '</span><i class="fab-spot dl-fab" aria-hidden="true"></i></div>';
   }
 
   /* ---------- phone ---------- */
@@ -170,6 +184,12 @@
     if (key !== dl.key) { dl.key = key; dl.pick = null; }
     const p = dl.pick;
     if (p && (!v.myTurn || (p.k === 'bet' && !(v.tiles[p.c] || []).length) || (p.k === 'cell' && v.tileOk.indexOf(p.sp) < 0 && p.sp !== v.mySpot) || (p.k === 'card' && v.myCards.some(x => x.c === p.c && x.pile)))) dl.pick = null;
+    // the leg board: redraw as each line lands, so the purses tick up one by one (a reload mid-board too)
+    const L = v.legNow;
+    if (L && (v.beat === 'leg' || v.beat === 'lastleg')) {
+      const el = since(v, L.ago), next = L.lines.map((_, i) => LINE_AT(i)).find(t => t > el);
+      clearTimeout(dl.legT); if (next != null) dl.legT = setTimeout(() => { if (dl.render) dl.render(); if (dl.rerender) dl.rerender(); }, next - el + 30);
+    }
     // the die lands: redraw once, so the stack leaves its old space (a reload mid-roll too)
     if (rolling(v)) { clearTimeout(dl.armT); dl.armT = setTimeout(() => { if (dl.render) dl.render(); if (dl.rerender) dl.rerender(); }, T().ROLL_MS - since(v, v.last.ago) + 20); }
   }
@@ -191,12 +211,12 @@
     const go = (cls, data, label, off, ring) => '<button class="btn dl-go' + (cls ? ' ' + cls : '') + (ring && clocked ? ' timed' : '') + '" data-act="dl-go"' + data + (off ? ' disabled' : '') + '>' + (ring && clocked ? A.ring(end, v.msTotal) : '') + label + '</button>';
     if (v.beat === 'leg' || v.beat === 'lastleg') return row('two', gieo(false) + wait(v.beat === 'lastleg' ? 'Về đích! Tính chặng cuối' : 'Hết chặng ' + v.leg + ' · tính vé'));
     if (!v.myTurn) {
-      const c = '<b>' + esc(v.cur) + '</b>';
+      const c = '<b>' + who(v, v.cur) + '</b>';
       return row('two', gieo(false) + wait(v.beat === 'roll' || v.beat === 'fin' || v.beat === 'legend' ? '🎲 ' + c + ' gieo' : c + ' đang chọn'), badge);
     }
     const p = dl.pick;
     if (!p) return row('two', gieo(true) + wait('hoặc chọn vé · ô · thẻ'));
-    if (p.k === 'bet') return row('two', gieo(true, false) + go('', '', '<span class="dl-mt c-' + p.c + '">' + img('bet-' + p.c) + '<b>' + ((v.tiles[p.c] || [])[0] || '') + '</b></span> Cược chặng', false, true), badge);
+    if (p.k === 'bet') return row('two', gieo(true, false) + go('', '', 'Cược chặng', false, true), badge);
     if (p.k === 'cell') {
       const s = v.spect.find(x => x.sp === p.sp && x.who === v.me);
       const offP = !!(s && s.side > 0), offM = !!(s && s.side < 0);
@@ -235,7 +255,7 @@
     const clock = v.ms != null && v.msTotal ? K().tbar((v.receivedAt || Date.now()) + v.ms, v.msTotal, 'Hết giờ: tự gieo') : '';
     const pile = k => '<div class="dl-tpile ' + k + '"><h5>' + (k === 'win' ? '🏆 Về nhất' : '🐢 Về bét') + '</h5><span>' + (v.piles[k].length ? v.piles[k].map(x => '<i class="dl-fd">' + K().av(x.who, 'xs') + '</i>').join('') : '<small>trống</small>') + '</span></div>';
     const players = '<div class="dl-tpl n' + v.players.length + '">' + v.players.map(p => '<div class="dl-tp' + (p.name === c ? ' turn' : '') + (p.gone ? ' gone' : '') + '" data-pn="' + esc(p.name) + '">' + K().av(p.name, 'md') +
-      '<span class="dl-tpt"><b>' + esc(p.name) + '</b><span><i class="dl-coinic"></i><em>' + p.coins + '</em></span></span><span class="dl-tptix">' + miniTix(p.tickets) + '</span></div>').join('') + '</div>';
+      '<span class="dl-tpt"><b>' + esc(p.name) + '</b><span><i class="dl-coinic"></i><em>' + coinsShown(v, p) + '</em></span></span><span class="dl-tptix">' + miniTix(p.tickets) + '</span></div>').join('') + '</div>';
     return '<main class="dl-tv st-' + (v.beat || v.stage) + '">' + bg() + '<div class="dl-tstage">' + cells(v, true) + '<i class="dl-tfin" style="left:' + tvXY(17)[0] + '%;top:' + tvXY(17)[1] + '%"></i>' +
       '<div class="dl-tmid"><div class="dl-trow">' + tower(v, true) + '<div class="dl-trayw"><small>Chặng <b>' + v.leg + '</b></small>' + tray(v, true) + '</div></div>' +
       '<div class="dl-tbets">' + pile('win') + bets(v, true) + pile('lose') + '</div>' +
@@ -246,7 +266,14 @@
     const L = v.last, nm = n => '<b>' + esc(n) + '</b>';
     if (v.beat === 'lastleg') return 'Về đích! Tính chặng cuối';
     if (v.beat === 'leg') return 'Hết chặng ' + v.leg;
-    if (L && L.type === 'roll' && v.beat) return nm(L.who) + ' gieo: trâu ' + CNAME[L.c] + (L.dir > 0 ? ' chạy ' : ' lùi ') + L.v + ' ô' + (L.tile ? (L.tile.side > 0 ? ' · ao sen!' : ' · bùn lầy!') : '');
+    if (L && L.type === 'roll' && v.beat) {
+      const mover = L.mover || L.c, top = L.unit[L.unit.length - 1];
+      const line = nm(L.who) + ' gieo: trâu ' + CNAME[mover] + (L.dir > 0 ? ' chạy ' : ' lùi ') + L.v + ' ô' + (L.tile ? (L.tile.side > 0 ? ' · ao sen!' : ' · bùn lầy!') : '');
+      const moment = L.finished ? '🏁 Trâu ' + CNAME[top] + ' về đích!' : L.under ? 'Trâu ' + CNAME[mover] + ' chui xuống!' : L.below > 0 ? 'Cõng ' + (L.below + L.unit.length) + ' tầng!' : '';
+      if (!moment) return line;
+      const landAt = T().ROLL_MS + L.path.length * T().STEP_MS + (L.tile ? 650 : 0);
+      return '<span class="dl-sayg" style="--md:' + Math.round(landAt - since(v, L.ago)) + 'ms"><span class="dl-pre">' + line + '</span><span class="dl-moment">' + moment + '</span></span>';
+    }
     return 'Lượt của ' + nm(v.cur || '');
   }
   const bg = () => '<div class="dl-bg">' + img('bg') + '</div>';
@@ -275,11 +302,15 @@
     const t0 = UV + cards.length * STEP + 300;
     const wp = ws.length ? pOf(v, ws[0]) : null;
     const title = !ws.length ? 'Ván dừng' : ws.length > 1 ? 'Hoà! ' + ws.map(n => who(v, n)).join(', ') : '<span class="dl-endnm">' + who(v, ws[0]) + '</span>&nbsp;thắng!';
-    const sub = v.why === 'line' ? 'Trâu ' + CNAME[fr[0]] + ' về nhất · ' + v.legs.length + ' chặng' : { host: 'Chủ phòng kết thúc sớm', empty: 'Những người khác đã rời đua', long: 'Đua quá lâu, dừng lại' }[v.why] || '';
+    // while the cards turn, the head names only the buffalo; the winner, the coins and your place stamp in after the last card
+    const pre = v.why === 'line' ? 'Trâu ' + CNAME[fr[0]] + ' về&nbsp;nhất!' : '';
+    const sub = v.why === 'line' ? 'Trâu&nbsp;' + CNAME[fr[0]] + ' về&nbsp;nhất ·&nbsp;' + v.legs.length + '&nbsp;chặng' : { host: 'Chủ phòng kết thúc sớm', empty: 'Những người khác đã rời đua', long: 'Đua quá lâu, dừng lại' }[v.why] || '';
     const head = '<div class="dl-endhead"><span class="dl-endart"><i class="dl-rays" aria-hidden="true"></i>' + img('trophy', 'dl-troph') + '</span>' +
-      '<div class="dl-endtt"><h2 class="dl-endst">' + title + '</h2><p class="dl-endsub">' + sub + (wp ? ' <span class="dl-nw">· <b class="dl-coin">' + wp.coins + '</b> xu</span>' : '') + '</p>' +
-      (!tv && me && ws.length && !iWon ? '<p class="dl-mine">Bạn về thứ ' + me.place + '</p>' : '') + '</div>' + (tv ? '' : '<i class="fab-spot end-ok dl-endfab" aria-hidden="true"></i>') + '</div>';
+      '<div class="dl-endtt"><h2 class="dl-endst">' + (pre ? '<span class="dl-pre">' + pre + '</span>' : '') + '<span class="dl-ttl">' + title + '</span></h2><p class="dl-endsub dl-late">' + sub + (wp ? ' <span class="dl-nw">· <b class="dl-coin">' + wp.coins + '</b>&nbsp;xu</span>' : '') + '</p>' +
+      (!tv && me && ws.length && !iWon ? '<p class="dl-mine dl-late">Bạn về thứ ' + me.place + '</p>' : '') + '</div>' + (tv ? '' : '<i class="fab-spot end-ok dl-endfab" aria-hidden="true"></i>') + '</div>';
     const podium = '<div class="dl-pod">' + fr.map((c, i) => '<span class="dl-podi p' + i + '"><i class="dl-rb c-' + c + (i ? '' : ' first') + '"><b></b></i><em>' + (i + 1) + '</em></span>').join('') + '</div>';
+    // the race told in leg leaders: one buffalo per chặng
+    const timeline = v.legs.length ? '<div class="dl-tl"><small>Dẫn đầu<br>từng chặng</small><span class="dl-tlr">' + v.legs.map((L, i) => '<span class="dl-tli' + (i === v.legs.length - 1 ? ' last' : '') + '" style="--j:' + i + '"><i class="dl-rb c-' + L.rank[0] + '"><b></b></i><em>' + L.n + '</em></span>').join('') + '</span></div>' : '';
     let idx = 0;
     const pileRow = (k, list) => {
       const target = k === 'win' ? fr[0] : fr[fr.length - 1];
@@ -300,8 +331,8 @@
     if (st.roller) hl.push('<li><span>Tay gieo cừ nhất</span><b>' + st.roller.map(esc).join(', ') + '</b><small>' + st.rolls + ' lần gieo</small></li>');
     const hlHTML = hl.length ? '<ul class="dl-hl n' + hl.length + '">' + hl.join('') + '</ul>' : '';
     const wrap = '<div class="dl-end' + (tv ? ' tv' : '') + (!tv && me && ws.length && !iWon ? ' lost' : '') + ' n' + v.players.length + '" style="--ago:-' + ago + 'ms;--t0:' + t0 + 'ms">';
-    if (tv) return wrap + '<div class="dl-endl">' + head + rows + '</div><div class="dl-endr">' + podium + reveal + hlHTML + '</div></div>';
-    return wrap + head + podium + reveal + rows + hlHTML + '<div class="dl-endback">' + K().backBtn(v, v.receivedAt || Date.now(), true, 'Về phòng chờ') + '</div></div>';
+    if (tv) return wrap + '<div class="dl-endl">' + head + rows + '</div><div class="dl-endr">' + podium + timeline + reveal + hlHTML + '</div></div>';
+    return wrap + head + podium + timeline + reveal + rows + hlHTML + '<div class="dl-endback">' + K().backBtn(v, v.receivedAt || Date.now(), true, 'Về phòng chờ') + '</div></div>';
   }
 
   /* ---------- moments ---------- */
@@ -324,9 +355,12 @@
   function label(el, html, cls, delayMs) {
     at(delayMs || 0, () => {
       const r = el && el.getBoundingClientRect(); if (!r || !r.width) return;
-      const d = document.createElement('div'); d.className = 'dl-lbl ' + (cls || ''); d.innerHTML = html;
-      d.style.left = Math.max(60, Math.min(innerWidth - 60, r.left + r.width / 2)) + 'px'; d.style.top = Math.max(30, r.top + r.height / 2) + 'px';
-      document.body.appendChild(d); setTimeout(() => d.remove(), 1500);
+      const d = document.createElement('div'); d.className = 'dl-lbl ' + (cls || '') + (el.closest && el.closest('.dl-tv') ? ' tv' : ''); d.innerHTML = html;
+      d.style.top = Math.max(30, r.top + r.height / 2) + 'px'; d.style.left = '0px';
+      document.body.appendChild(d);
+      const hw = d.offsetWidth / 2 + 8; // the whole pill stays on screen
+      d.style.left = Math.max(hw, Math.min(innerWidth - hw, r.left + r.width / 2)) + 'px';
+      setTimeout(() => d.remove(), 1500);
     });
   }
   const COIN = '<i class="dl-coinic"></i>';
@@ -386,6 +420,7 @@
           const re = tv ? dl.rerender : dl.render; if (re) re();
           const dur = hop(tv, e, v);
           const hops = e.path.length;
+          if (e.die === 'grey' && (loud || mine)) A.sfx('moo', 0.6);
           for (let i = 0; i < hops; i++) at((i + 1) * S - 60, () => { if (loud || mine) A.sfx(i === hops - 1 ? 'knock' : 'tick', i === hops - 1 ? 0.5 : 0.35); });
           const landT = hops * S;
           if (e.tile) {
@@ -410,7 +445,7 @@
             if (e.finished) {
               const top = q('.dl-b[data-c="' + e.unit[e.unit.length - 1] + '"]');
               label(top, '🏁 Về đích!', 'fin');
-              if (loud) { A.sfx('crackers', 0.8); at(300, () => A.sfx('win', 0.6)); }
+              if (loud) { A.sfx('moo', 0.8); at(250, () => A.sfx('crackers', 0.8)); at(550, () => A.sfx('win', 0.6)); }
               if (CT && (tv || !quiet)) { CT.shake(2, false); CT.confetti(tv ? 120 : 70); }
             }
           });
@@ -437,7 +472,9 @@
         const L = T();
         if (loud) A.sfx('gong', 0.5);
         e.lines.forEach((ln, i) => at(L.LEG_LEAD + i * L.LEG_STEP + 120, () => {
+          const re2 = tv ? dl.rerender : dl.render; if (re2) re2();
           const to = purse(tv, ln.who), row = document.querySelectorAll(base + '.dl-lrows li')[i];
+          const cn = to && to.querySelector('.dl-coin, em'); if (cn && cn.animate && ln.sum) cn.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.6)', color: ln.sum > 0 ? '#7be495' : '#ff8b7a', offset: .4 }, { transform: 'scale(1)' }], { duration: 560, delay: 600, easing: 'ease-out' });
           if (ln.sum > 0) { flyTo(row || to, to, COIN, 'coin', 0, Math.min(6, ln.sum)); if (loud || ln.who === v.me) A.sfx(ln.sum >= 5 ? 'chipsWin' : 'coin', 0.6); }
           else if (ln.sum < 0) { if (loud || ln.who === v.me) A.sfx('nope', 0.45); label(to, '−' + Math.abs(ln.sum), 'down'); }
           if (ln.who === v.me && !tv) buzz(ln.sum > 0 ? [40, 30, 40] : [80]);

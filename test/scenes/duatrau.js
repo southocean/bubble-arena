@@ -31,7 +31,7 @@ window.MORE_SCENES.push(rig => {
     const g = S.dl, i = g.tower.indexOf(c), q = [(i + .5) / g.tower.length, (v - .5) / 3, named === 'white' ? .75 : .25], keep = Math.random;
     Math.random = () => (q.length ? q.shift() : keep()); A(S.players[g.turn].name, { type: 'roll' }); Math.random = keep;
   }
-  const endBeat = () => { if (S.dl.beat) Gm.tick(S, S.dl.beat.at); };
+  const endBeat = () => { if (S.dl.beat) { S.dl.beat.at = Date.now(); Gm.tick(S, S.dl.beat.at); } }; // now, so what it stamps is not in the future
   const hold = () => { if (S.dl.beat) S.dl.beat.at = later(60000); };
   const go = f => { window.__dlGo = () => { f(); F.broadcast(); }; };
   // leg 2, two dice out: red carries blue and yellow on space 5, Thu's lotus on 8 and Linh's mud on 12
@@ -50,6 +50,9 @@ window.MORE_SCENES.push(rig => {
     Object.assign(st.Nam, { rolls: 9, bets: 7, tiles: 2, finals: 2, tileXu: 3, legXu: 6 }); Object.assign(st.Linh, { rolls: 6, bets: 8, tiles: 3, finals: 2, tileXu: 4, legXu: 5 });
     Object.assign(st.Huy, { rolls: 12, bets: 4, tiles: 1, finals: 1, tileXu: 1, legXu: -1 }); Object.assign(st.Thu, { rolls: 4, bets: 9, tiles: 2, finals: 2, tileXu: 2, legXu: 3 });
     S.dl.best = { who: lose ? 'Linh' : 'Nam', d: 5, kind: 'leg', c: 'yellow', v: 5, leg: 3 }; S.dl.turnNo = 64; S.dl.t0 = Date.now() - 19 * 60000;
+    // the four legs before the last: a different leader each time, blue last of all until the final dash
+    const legRanks = [['purple', 'green', 'yellow', 'red', 'blue'], ['green', 'purple', 'red', 'yellow', 'blue'], ['yellow', 'green', 'purple', 'red', 'blue'], ['red', 'yellow', 'green', 'blue', 'purple']];
+    S.dl.legs = legRanks.map((rank, i) => ({ n: i + 1, rank, lines: [], out: [], at: Date.now() - (4 - i) * 180000 }));
   }
   function endSetup(lose, names) {
     const W = lose ? 'Linh' : 'Nam', L = lose ? 'Nam' : 'Linh';
@@ -80,6 +83,10 @@ window.MORE_SCENES.push(rig => {
     dlendlive: () => { endSetup(false); endBeat(); done(); go(() => { endBeat(); F.lobbyIn = 26000; }); },
     dl8: () => { mid({ names: N8, coins: { Nam: 5, Linh: 4, Huy: 6, Thu: 3, Mai: 7, 'Tú': 2, 'Bảo': 4, Vy: 3 }, tix: { Linh: ['yellow'], Huy: ['purple'], Thu: ['yellow'], Mai: ['red'], Vy: ['blue'] } }); done(); },
     dl8end: () => { endSetup(false, N8); endBeat(); endBeat(); F.lobbyIn = 26000; done(); },
+    // all five on one space: the tallest stack the phone has to draw
+    dl5stack: () => { mid({ track: { 6: ['purple', 'red', 'green', 'blue', 'yellow'] }, out: [['green', 2, 'Linh'], ['purple', 3, 'Huy']] }); done(); },
+    // Bùn lầy: yellow 3 lands on Linh's mud on 12 and slides back UNDER green on 11
+    dlmud: () => { mid({ track: { 5: ['red', 'blue'], 7: ['purple'], 9: ['yellow'], 11: ['green'] } }); done(); go(() => { roll('yellow', 3); hold(); }); },
     dl2p: () => { start({ names: ['Nam', 'Linh'], leg: 3, track: { 6: ['blue'], 8: ['purple', 'red'], 9: ['green', 'yellow'] }, out: [['red', 3, 'Linh']], tix: { Linh: ['yellow', 'green'] }, spect: { 11: { who: 'Linh', side: 1 } }, coins: { Nam: 6, Linh: 8 } }); done(); },
     // trâu điên: black on 14 under nobody, white on 12 carrying purple; the grey die still in the tower
     dlcrazy: () => { start({ opts: { crazy: 1 }, leg: 2, track: { 3: ['green'], 5: ['blue', 'yellow'], 12: ['white', 'purple'], 14: ['red', 'black'] }, out: [['red', 3, 'Thu']], tix: { Linh: ['red'] }, coins: { Nam: 4, Linh: 3, Huy: 5, Thu: 4 } }); done();

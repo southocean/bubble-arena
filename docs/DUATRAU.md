@@ -68,3 +68,30 @@ Buffalo racing round a village paddy, for 2–8 players. It is our take on Camel
   - There is no buffalo "moo" in the sound library: rattle, tick/knock, thump, boing, splat and gong stand in.
   - A reload mid-roll shows the jump without the hop.
   - The phone pieces are capped by the column width (about 55 px), so the 6×4 cells have spare height.
+
+## Round 2 (persona pass 1, 5 Dec 2026)
+
+- **Suspense held back:**
+  - A gold 1 and a silver 2 ride on the two leading racers (crazies excluded), on phone and TV, recomputed every render.
+  - During the leg board, purses hold back the lines not yet revealed and tick up as each line lands (`coinsShown`). `sync()` schedules its own re-renders, so a reload mid-board also ticks.
+  - The end head shows only "Trâu X về nhất!" while the finish cards turn. The winner, the coins and your place stamp in after the last card (`--t0`).
+  - The end screen has a leg-leaders timeline, one buffalo per chặng.
+- **Actions:**
+  - Về bét is a real red button and Bùn lầy a mud-brown one, both bordered.
+  - The final cards fill with buffalo art, carry one 🏁 on the row, and a used card gets a centred 🏆 / 🐢 stamp.
+  - Legal tile cells are plain (no dashed outline).
+  - Bet confirm just says "Cược chặng"; the wait row says "Bạn gieo" on your own phone.
+- **TV:**
+  - Buffaloes are 1.4× (14.5vh) and labels about 4vh, and the centre plate stages the moment (Cõng N tầng / chui xuống / về đích).
+  - The clock sits on a dark pill.
+  - At 6+ players the players row wraps four by four.
+  - The end's reveal cards no longer clip.
+- **Space:**
+  - My purse appears once (in the strip), and the tower count badge is gone.
+  - The leg board is opaque.
+  - Phone pieces are wider (column − 2px) with stack steps up to 0.8 × height.
+  - Labels clamp by their own half-width.
+- **Sound:** `moo` plays at the finish and on the grey (trâu điên) die.
+- **New scenes:** `dl5stack` (all five on one space), `dlmud` (Bùn lầy, "Chui xuống!"). The mid-hop row dl11 runs at WAIT 1000, because shot latency adds about 500 ms.
+- **Scene fix:** the helper `endBeat` ticks at now, so the leg and finish timestamps are not in the future.
+- **Known:** in a tight 5-high stack at 650 the silver 2 hides under the leader's body. The gold 1 on top always shows.
