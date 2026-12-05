@@ -87,3 +87,13 @@ This turns the loyal win into a second game. Rùa Vàng must steer the table wit
 - The big screen's five rings sit on bg.webp's painted clearings; the top one drops by the cover crop so it stays on screen. The seat row skips the x bands under rings 1 and 5.
 - style.css has global `.nt` and `.tr` classes that clash with this game's prefix and side class; nothan.css resets both where they bite.
 - The record scene (ntrec) uses Nam + 6 bots: the game needs 5+.
+
+### QA pass 1 (Nam Ngu): what changed
+- **Phone table:** a size container. Seats sit in a band along the table's edge (per-count layouts, the bottom corners kept free for the reaction button), so the middle is one clear rectangle; the plate, the cards and the seats size from the box. A revealed role rides the face's lower edge. Checked with an overlap script at 390×760 and 390×650: no seat, tag, plate, card or stamp touches another.
+- **The aim:** electric cyan (no side uses it), a bold crosshair on the face, a dashed line from the hunter's face (measured after each draw), the other faces dimmed. The plate shows only the stakes; the bar says who hunts; the status line says who is aimed at.
+- **The strike:** the card waits face down from the start, a big drum beats beside it on the thumps, the plate is dark under the spotlight, the stamp lands on the card. Both draws and the event book a redraw at the stamp, so the status line moves on (and a reload mid-strike works).
+- **One status each:** "Chờ N" lines dropped where the ticks say it; Theo, Nộp thẻ and Chốt đội wear the clock as a ring.
+- **History:** coin on the leader's face, › before the team, no side stripe, 8 px under the last row, more ✗ faces when the team is small; two rows on a short phone.
+- **End:** the unmasking stamp sits on the card's lower edge; highlights wrap to two lines; a short phone folds the turned-down teams earlier and tightens the rows.
+- Missing scenes added: a plain Gián Điệp's Vai, Âu Lạc tapping Phá, the hunt after Trọng Thủy left, the hunt at 5 from Rùa Vàng's phone.
+- Shared hazard found: bayla.css and oanquan.css register `@property --n` (integer, not inherited) globally, so any other game's `var(--n)` breaks; Nỏ Thần now uses `--ntn`.

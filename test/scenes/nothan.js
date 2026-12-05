@@ -63,6 +63,7 @@ window.MORE_SCENES.push(rig => {
     ntdealmy: () => { start({ deal: 1, nam: 'my' }); ['Mít', 'Thu'].forEach(n => A(n, { type: 'ready' })); done(); },
     ntdealtt: () => { start({ deal: 1, nam: 'tt' }); ['Mít', 'Linh'].forEach(n => A(n, { type: 'ready' })); done(); },
     ntdealgia: () => { start({ deal: 1, nam: 'gia' }); ['Mít', 'Linh'].forEach(n => A(n, { type: 'ready' })); done(); },
+    ntdealgd: () => { start({ deal: 1, nam: 'gd' }); ['Mít', 'Linh'].forEach(n => A(n, { type: 'ready' })); done(); },
     ntdealready: () => { start({ deal: 1 }); ['Nam', 'Mít', 'Linh', 'Thu', 'Huy'].forEach(n => A(n, { type: 'ready' })); done(); },
     ntteamme: () => { start({ opts: { talkSec: 60 } }); S.nt.lead = 0; S.nt.deadline = later(42000); pick('Nam', ['Nam']); done(); },
     ntteamfull: () => { start({ opts: { talkSec: 60 } }); S.nt.deadline = later(31000); pick('Nam', ['Nam', 'Linh']); done(); },
@@ -111,6 +112,11 @@ window.MORE_SCENES.push(rig => {
       run('Thu', ['Thu', 'Nam', 'Mít', 'Linh', 'Khang'], [], false, ['Erik', 'Út', 'Lộc', 'Na']);
       A('Erik', { type: 'aim', who: 'Khang' }); A('Erik', { type: 'stab' }); tick(); F.lobbyIn = 26000; done(); },
     ntmin: () => { start({ names: N5 }); propose('Linh', ['Linh', 'Nam']); vote(true); tick(); done(); },
+    // the last chance after Trọng Thủy walked out: another Triệu takes the bow
+    nthuntgone: () => { three(); window.NoThan.kick(S, 'Erik'); S.nt.stageAt = Date.now() - 6000; S.nt.deadline = later(60000); done(); },
+    // the hunt at 5, seen from Rùa Vàng's phone
+    ntminhuntrua: () => { start({ names: N5, nam: 'rua' }); run('Linh', ['Linh', 'Nam'], []); run('Mít', ['Mít', 'Nam', 'Linh'], []); run('Nam', ['Nam', 'Linh'], []);
+      A('Erik', { type: 'aim', who: 'Nam' }); S.nt.stageAt = Date.now() - 8000; S.nt.deadline = later(60000); done(); },
     ntminhunt: () => { start({ names: N5 }); run('Linh', ['Linh', 'Nam'], []); run('Mít', ['Mít', 'Nam', 'Linh'], []); run('Nam', ['Nam', 'Linh'], []);
       S.nt.stageAt = Date.now() - 3000; S.nt.deadline = later(70000); done(); },
     // the recording: a fresh 7-player game with clocks; Nam (c0) is a seat like any other, every seat played by botMove
