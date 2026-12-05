@@ -45,19 +45,25 @@
       : '<i class="dt-life' + (i < v.lives ? '' : ' lost') + '" data-key="lf' + i + (i < v.lives ? 'on' : 'off') + '">' + img('life') + '</i>').join('');
     const calm = v.calm ? Array.from({ length: v.calm }, (_, i) => '<i class="dt-gong" data-key="cg' + i + '">' + img('calm') + '</i>').join('') : '<i class="dt-gong none">' + img('calm') + '</i>';
     return '<div class="dt-top' + (tv ? ' tv' : '') + '"><span class="dt-lvl"><small>Màn</small><b>' + Math.max(1, v.level) + '<em>/' + v.levels + '</em></b></span>' +
-      '<span class="dt-res dt-lives" aria-label="' + v.lives + ' sen">' + lives + '</span><span class="dt-res dt-calms" aria-label="' + v.calm + ' chuông">' + calm + '</span>' +
+      '<span class="dt-res dt-lives n' + slots + '" aria-label="' + v.lives + ' sen">' + lives + '</span><span class="dt-res dt-calms n' + Math.max(1, v.calm) + '" aria-label="' + v.calm + ' chuông">' + calm + '</span>' +
       (tv ? '' : '<button class="pk-guide-btn dt-guide" data-act="dt-guide">Luật</button>') + '</div>';
   }
 
   /* ---------- seats ---------- */
   function seat(v, p, tv) {
-    const st = v.stage, tick = (st === 'sync' || st === 'count') && p.ready || (st === 'vote' || st === 'agreed') && p.voted;
+    const st = v.stage, tick = (st === 'sync' || st === 'count') && p.ready;
     const ring = (st === 'vote' || st === 'agreed') && v.calmBy === p.name;
     const f = st === 'fail' && v.fail, culprit = f && f.by === p.name, hit = f && !culprit && f.lower.some(x => x.by === p.name);
     const lit = tv && (st === 'sync' || st === 'count') && p.ready;
+    let chip = '';
+    if (hit) {
+      const i0 = f.lower.findIndex(x => x.by === p.name), k = f.lower.filter(x => x.by === p.name).length;
+      const el = born('fl' + v.game + '-' + v.level + '-' + v.pileN + (tv ? 't' : ''), v, v.stageAgo);
+      chip = '<i class="dt-chip" data-key="hc-' + esc(p.name) + '-' + v.pileN + '" style="--cd:' + Math.round(600 + i0 * 160 - el) + 'ms">−' + k + '&nbsp;lá</i>';
+    }
     const backs = tv ? '<span class="dt-fan n' + Math.min(p.count, 12) + '">' + Array.from({ length: Math.min(p.count, 12) }, (_, i) => back('dtm', ' style="--i:' + i + '"')).join('') + '</span>' : '';
     return '<div class="dt-seat' + (p.count ? '' : ' empty') + (ring ? ' bell' : '') + (culprit ? ' culprit' : '') + (hit ? ' hit' : '') + (lit ? ' lit' : '') + (p.name === v.me ? ' me' : '') + '" data-zone="' + esc(p.name) + '" data-key="st-' + esc(p.name) + '">' +
-      '<span class="dt-sav">' + K().av(p.name, tv ? 'md' : 'sm') + (tick ? '<i class="dt-tick">✓</i>' : '') + (ring ? '<i class="dt-sbell">' + img('calm') + '</i>' : '') + (lit ? '<i class="dt-bloom" data-key="bl-' + esc(p.name) + '-' + v.level + '">' + img('life') + '</i>' : '') + '</span>' +
+      '<span class="dt-sav">' + K().av(p.name, tv ? 'md' : 'sm') + (tick ? '<i class="dt-tick">✓</i>' : '') + (ring ? '<i class="dt-sbell">' + img('calm') + '</i>' : '') + (lit ? '<i class="dt-bloom" data-key="bl-' + esc(p.name) + '-' + v.level + '">' + img('life') + '</i>' : '') + '</span>' + chip +
       '<span class="dt-sinfo"><small>' + esc(p.name) + '</small><b>' + (p.count ? '<i class="dt-mback"></i>' + p.count : '<em>hết lá</em>') + '</b></span>' + backs + '</div>';
   }
 
@@ -89,7 +95,7 @@
     return '<div class="dt-outs"><small>Ra hồ</small>' + list.slice(0, max).map(o => card(o.c, 'xs ' + o.why, ' data-key="o' + v.level + '-' + o.c + '"')).join('') + (more > 0 ? '<em>+' + more + '</em>' : '') + '</div>';
   }
   // the cards a moment turns up (the crack's lower cards, the chuông's lowest cards), with whose they were
-  const fanned = (v, list, cls) => '<div class="dt-low n' + Math.min(list.length, 6) + '">' + list.map((x, i) =>
+  const fanned = (v, list, cls) => '<div class="dt-low n' + Math.min(list.length, 6) + '" style="--n:' + Math.max(2, list.length) + '">' + list.map((x, i) =>
     '<span class="dt-lw" data-i="' + i + '" style="--i:' + i + '">' + card(x.c, 'sm ' + cls) + '<small>' + who(v, x.by) + '</small></span>').join('') + '</div>';
   function moment(v, tv) {
     const st = v.stage, T2 = tv ? 't' : '';
@@ -178,15 +184,15 @@
     if (st === 'play') {
       let badge = '';
       if (v.idleAgo != null) { const start = rcv - v.idleAgo, show = start + v.idleShow; if (Date.now() >= show) badge = '<div class="dt-idle">' + A.tbar(start + v.idleMs, v.idleMs - v.idleShow, 'Hết giờ: lá nhỏ nhất tự đi') + '</div>'; }
-      return row(bell(v.calm > 0 && v.left > 0), wait(v.myHand.length ? 'Cả bàn còn ' + v.left + '&nbsp;lá' : 'Bạn hết lá · bàn còn ' + v.left), badge);
+      return row(bell(v.calm > 0 && v.left > 0), wait('Bàn còn ' + v.left + '&nbsp;lá'), badge);
     }
     if (st === 'vote') {
       const lab = clock('Hết giờ: huỷ chuông');
-      if (v.calmBy === v.me) return row(thoi('dt-calm'), wait('Bạn gõ chuông'), lab);
+      if (v.calmBy === v.me) return row(thoi('dt-calm'), wait('Lặng chờ…'), lab);
       if (!me.voted) return row(thoi('dt-vote', 0), '<button class="btn dt-yes" data-act="dt-vote" data-y="1">' + img('calm', 'dt-bic') + 'Đồng ý</button>', lab);
-      return row(bell(false), wait('Bạn đã đồng ý'), lab);
+      return row(bell(false), wait('Lặng chờ…'), lab);
     }
-    if (st === 'agreed') return row(bell(false), wait('Cả bàn đồng ý'));
+    if (st === 'agreed') return row(bell(false), wait('Lặng chờ…'));
     if (st === 'fail') return row(bell(false), wait(v.fail && v.fail.lives > 0 ? 'Lặng lại…' : 'Hết sen'));
     if (st === 'calm') return row(bell(false), wait('Mỗi người bỏ 1&nbsp;lá'));
     if (st === 'clear') return row(bell(false), wait(v.lastLevel ? 'Qua hết ' + v.levels + '&nbsp;màn!' : 'Tiếp: màn ' + (v.level + 1) + ' · ' + (v.level + 1) + '&nbsp;lá'));
@@ -201,13 +207,21 @@
     const lis = [...end.querySelectorAll('.dt-hl li.cl')]; lis.forEach(li => li.classList.remove('cut'));
     if (tog) tog.classList.add('off');
     let cut = 0;
-    const label = () => { if (tog) tog.querySelector('b').textContent = dt.endMore ? '▴ Xem lại từng màn' : '▾ ' + cut + ' lần sát nút nữa'; };
+    const label = () => { if (tog) tog.querySelector('b').textContent = dt.endMore ? '▴ Xem lại từng màn' : '▾ ' + cut + (cut >= lis.length ? ' lần sát nút' : ' lần sát nút nữa'); };
     if (tog && dt.endMore) { tog.classList.remove('off'); label(); }
-    for (let i = lis.length - 1; i > 0 && over(); i--) {
+    for (let i = lis.length - 1; i >= 0 && over(); i--) {
       lis[i].classList.add('cut'); cut++;
       if (tog && tog.classList.contains('off')) tog.classList.remove('off'); // the toggle takes a row too: keep cutting until both fit
       label();
     }
+    // the toggle's own row may have cost one more than needed: give rows back while they fit
+    for (let i = lis.length - cut; i < lis.length && cut; i++) {
+      lis[i].classList.remove('cut'); cut--;
+      if (!cut && tog && !dt.endMore) tog.classList.add('off');
+      if (over()) { lis[i].classList.add('cut'); cut++; if (tog) tog.classList.remove('off'); break; }
+      label();
+    }
+    label();
   }
   function phone(v, ctx) {
     dt.render = ctx.render; dt.ctx = ctx; dt.v = v;
@@ -240,7 +254,7 @@
     const el = born('end' + v.game + (tv ? 't' : ''), v, 0), win = v.win, host = v.why === 'host';
     const reached = v.track.filter(t => t.ok).length, lc = v.lastCrack;
     const title = win ? 'Đồng Tâm!' : host ? 'Ván dừng' : v.why === 'lives' ? 'Hết sen ở màn ' + v.level : 'Ván dừng ở màn ' + v.level;
-    const sub = win ? 'Qua cả ' + v.levels + '&nbsp;màn · còn ' + v.lives + '&nbsp;sen'
+    const sub = win ? '<span class="nw">Qua cả ' + v.levels + '&nbsp;màn</span> <span class="nw">· còn ' + v.lives + '&nbsp;sen</span>'
       : host ? 'Chủ phòng kết thúc sớm'
       : lc ? '<b>' + who(v, lc.by) + '</b> đặt&nbsp;' + lc.c + ' khi <b>' + who(v, lc.lower[0].by) + '</b> còn&nbsp;' + lc.lower[0].c
       : 'Qua ' + reached + '/' + v.levels + '&nbsp;màn';
@@ -368,7 +382,10 @@
       else if (e.type === 'calmAsk') { A.sfx('templeBell', loud ? 0.8 : 0.5); if (!tv && e.who !== v.me) buzz([60, 40, 60]); }
       else if (e.type === 'agreed') { A.sfx('templeBell', 0.9); at(250, () => { if (loud) A.sfx('chip', 0.5); }); if (!tv) buzz([30, 30, 30]); }
       else if (e.type === 'vote') { if (tv || e.who === v.me) A.sfx('chip', 0.6); }
-      else if (e.type === 'calmNo') { if (loud) A.sfx('knock', 0.6); if (e.who) pop(zone(base, e.who) || document.querySelector(base + ' .dt-lake'), '<b>Thôi</b>', 'no'); }
+      else if (e.type === 'calmNo') {
+        if (loud) A.sfx('knock', 0.6);
+        if (e.who) pop((!tv && e.who === v.me ? document.querySelector('.pk-ph.dt .dt-no') || document.querySelector('.pk-ph.dt .dt-big') : zone(base, e.who)) || document.querySelector(base + ' .dt-lake'), '<b>Thôi</b>' + (!tv && e.who === v.me ? '' : '<small>' + who(v, e.who) + '</small>'), 'no');
+      }
       else if (e.type === 'calm') { A.sfx('templeBell', 0.7); (e.cards || []).forEach((c, i) => at(350 + i * 220, () => { if (loud) A.sfx('flip', 0.7); })); if (!tv) buzz([40]); }
       else if (e.type === 'clear') {
         if (e.perfect) { A.sfx('lift', 0.7); at(250, () => { A.sfx(e.last ? 'win' : 'chipsWin', 0.75); if (loud) A.sfx('crackers', 0.4); }); if (CT && (tv || e.last)) at(300, () => CT.confetti(e.last ? 110 : 50)); }
