@@ -67,7 +67,7 @@
     const MAXV = 8;
     const GHOST_DICE = 4, GHOST_MOVE = 2, MOVE = 2;
     const PRAY_NEED = 4, PRAY_BIG = 8;
-    const ROOM_MS = 3200, ROLL_MS = 3200, HAUNT_MS = 6000, DUEL_MS = 3000, ATTACK_MS = 1500, ATTACK_PER = 1400, PRAY_MS = 3000, STUN_MS = 1800, DAWN_MS = 3000;
+    const ROOM_MS = 3200, ROLL_MS = 3200, HAUNT_MS = 6000, DUEL_MS = 3000, ATTACK_MS = 2100, ATTACK_PER = 1400, PRAY_MS = 3000, STUN_MS = 1800, DAWN_MS = 3000;
     const DAWN = 10;      // rounds into the haunt: the rooster crows and the ghost must go (the heroes win)
     const LOSS_CAP = 2;   // a lost duel costs at most 2 Sức
     // heroes → [nhang to win, hồn to win] (tuned by test/nhama-sim.js to about even with bots at every table)
@@ -179,6 +179,11 @@
       const g = s.nh;
       if (!g.queue.length) { g.mo = null; afterBeat(s, now); return; }
       const mo = g.queue.shift(); mo.id = ++g.moN; g.mo = mo; g.stage = 'beat'; g.stageAt = now; g.deadline = now + mo.ms;
+      // what the table looked like before the moment: screens show it until the dice land
+      if (mo.type === 'room' || mo.type === 'pray' || mo.type === 'attack' || mo.type === 'duel') {
+        const hs = {}; heroNames(g).forEach(n => { const h = g.heroes[n]; hs[n] = { str: h.str, tam: h.tam, pos: h.pos, items: h.items.slice() }; });
+        mo.before = { incense: g.incense || 0, souls: g.souls || 0, omens: g.omens.slice(), ghost: g.ghost ? { pos: g.ghost.pos, stun: g.ghost.stun } : null, heroes: hs };
+      }
       apply(s, mo, now);
     }
     function afterBeat(s, now) {

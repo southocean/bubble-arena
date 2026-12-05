@@ -56,16 +56,20 @@
   function top(v, tv) {
     let h = '<div class="nh-top' + (tv ? ' tv' : '') + '">';
     if (!v.haunt) {
-      const om = ['bell', 'doll', 'mirror'];
-      h += '<span class="nh-chip nh-om"><small>Điềm</small>' + om.map(o => '<i class="nh-omi' + (v.omens.indexOf(o) >= 0 ? ' on' : '') + '" data-key="om-' + o + (v.omens.indexOf(o) >= 0 ? '1' : '0') + '">' + img(ARTOF[o]) + '</i>').join('') + '</span>' +
-        '<span class="nh-chip nh-rooms"><small>Phòng tối</small><b>' + v.left + '</b></span>';
+      // the dread meter: the omens found so far glow, the rest are empty slots; then what the next omen's dice must beat
+      const n = v.omens.length, next = n >= 2 ? 'chắc chắn' : '≤' + (2 + 2 * (n + 1));
+      h += '<span class="nh-chip nh-om' + (n ? ' d' + n : '') + '"><small>Điềm</small>' + [0, 1, 2].map(i => i < n
+        ? '<i class="nh-omi on" data-key="om-' + v.omens[i] + '">' + img(ARTOF[v.omens[i]]) + '</i>' : '<i class="nh-omi slot" data-key="om-s' + i + '"></i>').join('') +
+        '<em class="nh-omn" title="Điềm tới: ' + next + ' là ma ám">🎲' + next + '</em></span>' +
+        '<span class="nh-chip nh-rooms"><small>' + (tv ? 'Phòng tối' : 'Tối') + '</small><b>' + v.left + '</b></span>';
     } else {
-      const left = v.dawn - v.hauntRound;
-      h += '<span class="nh-chip nh-inc" title="Nhang"><small>Nhang</small>' + sticks(v.incense, v.needI) + '<b>' + v.incense + '<em>/' + v.needI + '</em></b></span>' +
-        '<span class="nh-chip nh-soul" title="Hồn"><small>Hồn</small>' + wisps(v.souls, v.needS) + '<b>' + v.souls + '<em>/' + v.needS + '</em></b></span>' +
-        (tv || left <= 3 ? '<span class="nh-chip nh-dawn' + (left <= 3 ? ' near' : '') + '"><small>' + (tv ? 'Gà gáy' : '🐓') + '</small><b>' + Math.max(0, left) + '</b></span>' : '');
+      // the race: the heroes' incense (gold) against the ghost's souls (red); the rooster counts the rounds to dawn
+      const left = Math.max(0, v.dawn - v.hauntRound);
+      h += '<span class="nh-chip nh-inc" title="Nhang: ' + v.incense + '/' + v.needI + '"><small>🕯️' + (tv ? ' Nhang' : '') + '</small>' + sticks(v.incense, v.needI) + (tv ? '<b>' + v.incense + '<em>/' + v.needI + '</em></b>' : '') + '</span>' +
+        '<span class="nh-chip nh-soul" title="Hồn: ' + v.souls + '/' + v.needS + '"><small>👻' + (tv ? ' Hồn' : '') + '</small>' + wisps(v.souls, v.needS) + (tv ? '<b>' + v.souls + '<em>/' + v.needS + '</em></b>' : '') + '</span>' +
+        '<span class="nh-chip nh-dawn' + (left <= 3 ? ' near' : '') + '" title="Gà gáy: còn ' + left + ' vòng"><small>🐓' + (tv ? ' Gà gáy: còn' : '') + '</small><b>' + left + '</b><small>vòng</small></span>';
     }
-    return h + (tv ? '' : '<button class="pk-guide-btn nh-guide" data-act="nh-guide">Luật</button>') + '</div>';
+    return h + (tv ? '' : '<button class="pk-guide-btn nh-guide" data-act="nh-guide" aria-label="Luật">' + (v.haunt ? '?' : 'Luật') + '</button>') + '</div>';
   }
 
   /* ---------- seats ---------- */
@@ -73,15 +77,63 @@
   function seat(v, p, tv) {
     const turn = v.turn === p.name && v.phase === 'play', ghost = p.traitor;
     const mo = v.mo, hit = mo && (mo.type === 'attack' || mo.type === 'duel') && mo.duels.some(d => d.who === p.name);
+    const nums = '<span class="nh-sst"><b class="s' + (p.str <= 1 ? ' low' : '') + '">💪' + p.str + '</b><b class="t">🙏' + p.tam + '</b></span>';
     const stats = ghost ? '<span class="nh-sst g">Ma</span>' : tv
-      ? '<span class="nh-strks">' + track(p.str, 'str', true, p.str <= 1) + track(p.tam, 'tam', true) + '<small>💪</small><small>🙏</small></span>'
-      : '<span class="nh-sst"><b class="s' + (p.str <= 1 ? ' low' : '') + '">💪' + p.str + '</b><b class="t">🙏' + p.tam + '</b></span>';
+      ? nums + '<span class="nh-strks">' + track(p.str, 'str', true, p.str <= 1) + track(p.tam, 'tam', true) + '<small>💪</small><small>🙏</small></span>' : nums;
+    // the possessed one: the hero's face cracks into the mask while the haunt plays
+    const hm = ghost && v.mo && v.mo.type === 'haunt' && v.mo.who === p.name, hel = hm ? born('hs' + v.game + '-' + v.mo.id + (tv ? 't' : ''), v, v.moAgo) : 0;
+    const face = hm ? '<span class="nh-sb nh-unmask" style="--hel:' + Math.round(-hel) + 'ms">' + img('hero-' + p.hero, 'nh-sbi nh-uh') + img('mask', 'nh-sbi nh-um') + '</span>' : '<span class="nh-sb">' + heroImg(p, 'nh-sbi') + '</span>';
     return '<div class="nh-seat' + (turn ? ' turn' : '') + (ghost ? ' ghost' : '') + (hit ? ' hit' : '') + (p.name === v.me ? ' me' : '') + '" data-zone="' + esc(p.name) + '" data-key="st-' + esc(p.name) + (ghost ? '-g' : '') + '">' +
-      '<span class="nh-sb">' + heroImg(p, 'nh-sbi') + '</span><span class="nh-sn"><b>' + esc(p.name) + '</b>' + (tv ? '<small>' + (ghost ? 'bị nhập' : HERO[p.hero]) + '</small>' : '') + '</span>' +
+      face + '<span class="nh-sn"><b>' + esc(p.name) + '</b>' + (tv ? '<small>' + (ghost ? 'bị nhập' : HERO[p.hero]) + '</small>' : '') + '</span>' +
       stats + (ghost ? '' : items(p.items)) + '</div>';
   }
 
+  /* ---------- the table until the dice land ----------
+     The engine applies a moment when it starts; mo.before holds the table as it was. Until each result shows (the card,
+     the prayer total, each duel's verdict) the screens draw the old numbers, then switch: the top chips, the altar sticks,
+     the tracks, the seats and the tokens all change on the beat. A timer re-renders at each switch. */
+  function revealAt(v) {
+    const mo = v.mo; if (!mo || !mo.before) return null;
+    if (mo.type === 'room') { if (mo.card !== 'event') return { all: 900 }; return { all: mo.dice ? 700 + mo.dice.length * 90 + 650 : 700 }; }
+    if (mo.type === 'pray') return { all: 600 + mo.dice.length * 90 + 700 };
+    if (mo.type === 'attack' || mo.type === 'duel') return { duels: mo.duels.map((d, i) => (mo.type === 'attack' ? ATK0 : 500) + i * (N().ATTACK_PER || 1400) + 1000) };
+    return null;
+  }
+  const wakes = {};
+  function wake(at, tv) { // one re-render per switch time
+    const k = (tv ? 't' : 'p') + Math.round(at / 50); if (wakes[k]) return;
+    wakes[k] = setTimeout(() => { delete wakes[k]; const f = tv ? nh.rerender : nh.render; if (f) f(); }, Math.max(0, at - Date.now()) + 30);
+  }
+  function shown(v, tv) {
+    const ra = revealAt(v); if (!ra || v.phase !== 'play') return v;
+    const mo = v.mo, B = mo.before, el = since(v, v.moAgo), t0 = Date.now() - el, out = Object.assign({}, v);
+    const back = (n, keepPos) => { const b = B.heroes[n]; if (!b) return; out.players = out.players.map(p => p.name === n ? Object.assign({}, p, { str: b.str, tam: b.tam, items: b.items.slice() }, keepPos ? {} : { pos: b.pos }) : p); };
+    if (ra.all != null) {
+      if (el >= ra.all) return v;
+      wake(t0 + ra.all, tv);
+      Object.keys(B.heroes).forEach(n => back(n, true));
+      out.incense = B.incense; out.omens = B.omens.slice();
+      return out;
+    }
+    let caught = 0, stunned = false, pend = false;
+    mo.duels.forEach((d, i) => {
+      if (el >= ra.duels[i]) { if (d.caught) caught++; if (d.heroWin) stunned = true; return; }
+      pend = true; wake(t0 + ra.duels[i], tv); back(d.who, false);
+    });
+    if (!pend) return v;
+    out.souls = Math.min(v.souls, B.souls + caught);
+    if (B.ghost && v.ghost && !stunned) out.ghost = Object.assign({}, v.ghost, { stun: B.ghost.stun });
+    return out;
+  }
+
   /* ---------- the house ---------- */
+  // the ghost pulses on its tile right after the haunt plate (the delay is fixed at first sight, so re-renders keep it)
+  function wokeDelay(v, tv) {
+    const HM = N().HAUNT_MS || 6000, k = 'wk' + v.game + (tv ? 't' : 'p');
+    if (v.mo && v.mo.type === 'haunt') { const b = born(k, v, v.moAgo); if (!nh[k]) nh[k] = Date.now() - since(v, v.moAgo); return Math.round(HM - b) || 1; }
+    if (nh[k] && Date.now() - nh[k] < HM + 2600 && k in nh.born) return Math.round(HM - nh.born[k]) || 1;
+    return 0;
+  }
   function cellHas(v, c, r) { return v.cells.some(x => x[0] === c && x[1] === r); }
   function house(v, tv) {
     const tg = {}; (v.can ? v.can.go : []).forEach(t => { tg[t.c] = t; });
@@ -89,7 +141,7 @@
     const near = i => (N().ADJ || [])[i] ? N().ADJ[i].some(j => v.tiles[j]) : false;
     const toks = {};
     v.players.forEach(p => { if (p.traitor || p.pos == null) return; (toks[p.pos] = toks[p.pos] || []).push(p); });
-    const altar = v.tiles.indexOf('altar');
+    const altar = v.tiles.indexOf('altar'), woke = wokeDelay(v, tv);
     let h = '<div class="nh-house' + (tv ? ' tv' : '') + (v.can && v.can.go.length ? ' picking' : '') + (ghostTurn ? ' gturn' : '') + '" data-src="house">';
     v.cells.forEach(([c, r], i) => {
       const t = v.tiles[i], T = tg[i], cur = v.turn && pOf(v, v.turn), here = toks[i] || [];
@@ -99,14 +151,16 @@
       h += '<div class="' + cls + '" style="grid-column:' + (c + 1) + ';grid-row:' + (r + 1) + '"' + (T ? ' data-act="nh-go" data-c="' + i + '"' : '') + ' data-key="cell' + i + (t ? '-' + t : '-d') + '">' +
         (t ? '<span class="nh-tile" style="' + dl(-nb) + '">' + img('room-' + t, 'nh-timg') + walls + '<b class="nh-rn">' + ROOM[t] + '</b></span>' : '<span class="nh-fog">' + (T ? '<b>?</b>' : '') + '</span>') +
         (v.haunt && i === altar ? sticks(v.incense, v.needI, 'alt') : '') +
-        '<span class="nh-toks n' + here.length + '">' + here.map(p => '<i class="nh-tok' + (v.turn === p.name && v.phase === 'play' ? ' cur' : '') + (p.name === v.me ? ' me' : '') + '" data-k="tk-' + esc(p.name) + '" title="' + esc(p.name) + '">' + img('hero-' + p.hero, 'nh-toki') + '</i>').join('') + '</span>' +
-        (v.ghost && v.ghost.pos === i ? '<i class="nh-gtok' + (v.ghost.stun ? ' stun' : '') + (ghostTurn ? ' cur' : '') + '" data-k="tk-ghost">' + img('ghost-lurk', 'nh-gtoki') + (v.ghost.stun ? '<em>💫</em>' : '') + '</i>' : '') +
+        '<span class="nh-toks n' + here.length + '">' + here.map(p => '<i class="nh-tok' + (v.turn === p.name && v.phase === 'play' ? ' cur' : '') + (p.name === v.me ? ' me' : '') + '" data-k="tk-' + esc(p.name) + '" title="' + esc(p.name) + '">' + img('hero-' + p.hero, 'nh-toki') +
+          (v.haunt ? '<b class="nh-tb' + (p.str <= 1 ? ' low' : '') + '">' + p.str + '</b>' + (p.items.indexOf('mirror') >= 0 ? '<em class="nh-ti">' + img('omen-mirror') + '</em>' : p.items.indexOf('doll') >= 0 ? '<em class="nh-ti">' + img('omen-doll') + '</em>' : '') : '') + '</i>').join('') + '</span>' +
+        (v.ghost && v.ghost.pos === i ? '<i class="nh-gtok' + (v.ghost.stun ? ' stun' : '') + (ghostTurn ? ' cur' : '') + (woke ? ' woke' : '') + '"' + (woke ? ' style="--wd:' + woke + 'ms"' : '') + ' data-k="tk-ghost">' + img('ghost-lurk', 'nh-gtoki') + (v.ghost.stun ? '<em>💫</em>' : '') + '</i>' : '') +
         '</div>';
     });
     return h + (tv ? '' : '<i class="fab-spot nh-fab" aria-hidden="true"></i>') + '</div>';
   }
 
   /* ---------- the moment over the house ---------- */
+  const ATK0 = 1300; // the attack plate waits ~600 ms so the ghost's swoop shows first
   function cardFace(kind, inner, cls) { return '<div class="nh-card k-' + kind + ' ' + (cls || '') + '">' + inner + '</div>'; }
   const kindName = { item: 'Đồ vật', omen: 'Điềm gở', event: 'Biến cố' };
   function moment(v, tv) {
@@ -116,11 +170,12 @@
     const head = n => '<p class="nh-mwho">' + heroImg(pOf(v, n), 'nh-mwi') + '<span><b>' + who(v, n) + '</b></span></p>';
     if (mo.type === 'room') {
       let face = '';
-      if (mo.card === 'item' || mo.card === 'omen') face = cardFace(mo.card, '<small>' + kindName[mo.card] + '</small>' + img(ARTOF[mo.got], 'nh-cart') + '<b>' + CARD[mo.got][0] + '</b><em>' + CARD[mo.got][1] + '</em>');
+      if (mo.card === 'item' || mo.card === 'omen') face = cardFace(mo.card, '<small>' + kindName[mo.card] + '</small>' + img(ARTOF[mo.got], 'nh-cart') + '<b>' + CARD[mo.got][0] + '</b><em>' + CARD[mo.got][1] + '</em>' +
+        (mo.card === 'omen' && !v.haunt ? '<span class="nh-cdread">🎲 Gieo xúc xắc ma ám…</span>' : ''));
       else if (mo.card === 'event') {
         const E = EVT[mo.got], ev = (N().EVENTS || []).find(x => x.id === mo.got) || {};
         let res = '';
-        if (ev.stat) res = dice(mo.dice || [], 700) + '<em class="nh-res ' + (mo.ok ? 'ok' : 'bad') + '" style="' + dl(700 + (mo.dice || []).length * 90 + 650 - el) + '">' + sum(mo.dice || []) + ' / cần ' + mo.need + ' · ' + (mo.delta ? (mo.delta > 0 ? '+' : '−') + Math.abs(mo.delta) + ST[ev.stat] : mo.ok ? 'Bình tĩnh' : 'Không sao') + '</em>';
+        if (ev.stat) res = dice(mo.dice || [], 700) + '<em class="nh-res ' + (mo.ok ? 'ok' : 'bad') + '" style="' + dl(700 + (mo.dice || []).length * 90 + 650 - el) + '">' + sum(mo.dice || []) + ' · ' + (mo.delta ? (mo.delta > 0 ? '+' : '−') + Math.abs(mo.delta) + ST[ev.stat] : mo.ok ? 'Bình tĩnh' : 'Không sao') + '</em>';
         else if (ev.gift) res = '<em class="nh-res ok">+1' + ST[ev.gift] + '</em>';
         else if (ev.all) res = '<em class="nh-res bad">Cả nhóm −1🙏</em>';
         face = cardFace('event', '<small>' + kindName.event + '</small><b>' + E[0] + '</b><i class="nh-etxt">' + E[1] + '</i>' + (ev.stat ? '<i class="nh-etest">' + ST[ev.stat] + ' cần ' + ev.need + '</i>' : '') + res, ev.stat ? 'test' : '');
@@ -129,23 +184,25 @@
     }
     if (mo.type === 'roll') {
       const t = sum(mo.dice), at = 600 + 6 * 90 + 700;
-      return open + '<p class="nh-mt">Xúc xắc ma ám</p><p class="nh-msub">' + (mo.max == null ? 'Điềm thứ 3: ma ám chắc chắn' : 'Từ ' + mo.max + ' trở xuống là ma ám') + '</p>' + dice(mo.dice, 600) +
+      return open + head(mo.who) + '<p class="nh-mt">Xúc xắc ma ám</p><p class="nh-msub">' + (mo.max == null ? 'Điềm thứ 3: ma ám chắc chắn' : 'Từ ' + mo.max + ' trở xuống là ma ám') + '</p>' + dice(mo.dice, 600) +
         '<p class="nh-rollres ' + (mo.hit ? 'hit' : 'calm') + '" style="' + dl(at - el) + '"><b>' + t + '</b>' + (mo.hit ? 'Ma ám!' : 'Yên… lúc này') + '</p></div>';
     }
     if (mo.type === 'haunt') {
-      const H = v.players.filter(p => !p.traitor).length;
-      return open + '<span class="nh-burst">' + img('fx-haunt') + '</span>' + img('ghost-attack', 'nh-hghost') +
-        '<p class="nh-htitle">MA ÁM!</p><p class="nh-hwho">' + img('mask', 'nh-hmask') + '<span><b>' + who(v, mo.who) + '</b> bị nhập' + (mo.who === v.me ? ': bạn là ma!' : '') + '</span></p>' +
-        '<p class="nh-hgoal">' + H + ' người thắp <b>' + v.needI + ' nhang</b> ở Bàn thờ · ma bắt <b>' + v.needS + ' hồn</b></p></div>';
+      // the possessed one's own moment: their face cracks into the mask, then their goal in the first person
+      const p = pOf(v, mo.who) || {}, me = mo.who === v.me && !tv;
+      const face = '<span class="nh-hface">' + img('hero-' + (p.hero || 'student'), 'nh-hh') + '<i class="nh-crack"></i>' + img('mask', 'nh-hm') + '</span>';
+      const line = me ? '<p class="nh-hwho">Con ma nhập vào <b>bạn</b></p><p class="nh-hgoal me">Bắt <b>' + v.needS + ' hồn</b> trước khi họ thắp đủ ' + v.needI + ' nhang</p>'
+        : '<p class="nh-hwho"><b>' + esc(mo.who) + '</b> bị nhập</p><p class="nh-hgoal">Thắp <b>' + v.needI + ' nhang</b> ở Bàn thờ trước khi ma bắt ' + v.needS + ' hồn</p>';
+      return open + '<span class="nh-burst">' + img('fx-haunt') + '</span><p class="nh-htitle">MA ÁM!</p>' + face + line + '</div>';
     }
     if (mo.type === 'attack' || mo.type === 'duel') {
       const rows = mo.duels.map((d, i) => {
-        const t0 = (mo.type === 'attack' ? 700 : 500) + i * (N().ATTACK_PER || 1400), p = pOf(v, d.who), res = d.mirror ? ['win', 'Gương phản!'] : d.caught ? ['dead', 'Bị bắt!'] : d.doll ? ['save', 'Búp bê thế mạng'] : d.heroWin ? ['win', 'Ma choáng!'] : d.tie ? ['tie', 'Hoà'] : ['hurt', '−' + d.loss + '💪'];
+        const t0 = (mo.type === 'attack' ? ATK0 : 500) + i * (N().ATTACK_PER || 1400), p = pOf(v, d.who), res = d.mirror ? ['win', 'Gương phản!'] : d.caught ? ['dead', 'Bị bắt!'] : d.doll ? ['save', 'Búp bê thế mạng'] : d.heroWin ? ['win', 'Ma choáng!'] : d.tie ? ['tie', 'Hoà'] : ['hurt', '−' + d.loss + '💪'];
         return '<li class="nh-du r-' + res[0] + '" style="' + dl(t0 - el) + '">' + heroImg(p, 'nh-dui') + '<span class="nh-dun">' + who(v, d.who) + '</span>' +
           (d.mirror ? '<span class="nh-mir">' + img('omen-mirror') + '</span>' : dice(d.heroDice, t0 + 100, 'h') + '<b class="nh-dut">' + d.hero + '</b>') + '<i class="nh-vs">vs</i><b class="nh-dut g">' + d.ghost + '</b>' + (d.mirror ? '' : dice(d.ghostDice, t0 + 100, 'g')) +
           '<em class="nh-dur" style="' + dl(t0 + 1000 - el) + '">' + res[1] + '</em></li>';
       }).join('');
-      return open + '<p class="nh-mt">' + img('ghost-attack', 'nh-mtg') + (mo.type === 'attack' ? 'Ma vồ!' : who(v, mo.duels[0].who) + ' đánh ma!') + '</p><ul class="nh-duels n' + mo.duels.length + '">' + rows + '</ul></div>';
+      return open + '<p class="nh-mt">' + img('ghost-attack', 'nh-mtg') + (mo.type === 'attack' ? 'Ma vồ!' : 'Đánh ma!') + '</p><ul class="nh-duels n' + mo.duels.length + '">' + rows + '</ul></div>';
     }
     if (mo.type === 'pray') {
       const t = sum(mo.dice), at = 600 + mo.dice.length * 90 + 700, lit = mo.lit || 0;
@@ -162,8 +219,8 @@
     const me = meOf(v); if (!me) return '';
     if (me.traitor) {
       const g = v.ghost || {};
-      return '<div class="nh-me ghost" data-key="me-g"><span class="nh-mb">' + img('ghost-lurk', 'nh-mbi') + '</span><div class="nh-mi"><b class="nh-role">Bạn là ma</b>' +
-        '<small>Bay 2 phòng · vồ ai ở đó · 4 xúc xắc</small>' + (g.stun ? '<em class="nh-stunl">💫 Choáng: mất lượt tới</em>' : '<small>Bắt đủ ' + v.needS + ' hồn là thắng</small>') + '</div></div>';
+      return '<div class="nh-me ghost" data-key="me-g"><span class="nh-mb">' + img('ghost-lurk', 'nh-mbi') + '</span><div class="nh-mi"><b class="nh-role">Bắt ' + v.needS + ' hồn</b>' +
+        (g.stun ? '<em class="nh-stunl">💫 Choáng: mất lượt tới</em>' : '<small>Đứng ở Bàn thờ: chặn cúng</small>') + '<small>Vồ người ít 💪 · né ai cầm gương</small></div></div>';
     }
     return '<div class="nh-me" data-key="me-h"><span class="nh-mb">' + img('hero-' + me.hero, 'nh-mbi') + '</span>' +
       '<div class="nh-mt2"><span class="nh-trow"><i>💪</i>' + track(me.str, 'str', false, me.str <= 1) + '</span><span class="nh-trow"><i>🙏</i>' + track(me.tam, 'tam', false) + '</span></div>' +
@@ -175,7 +232,7 @@
     const A = K(), me = meOf(v); if (!me) return '';
     const rcv = v.receivedAt || Date.now(), k = v.can || {}, mineT = v.turn === v.me && (v.stage === 'turn' || v.stage === 'act');
     const clock = (v.stage === 'turn' || v.stage === 'act') && v.ms != null && v.msTotal ? A.tbar(rcv + v.ms, v.msTotal, 'Hết giờ: tự đi') : '';
-    const wait = t => '<p class="pk-status pk-wait-row nh-wait"><i></i><span>' + t + '</span></p>';
+    const wait = t => '<p class="pk-status pk-wait-row nh-wait"><span>' + t + '</span></p>';
     const xong = '<button class="btn ghost nh-stay" data-act="nh-stay"' + (mineT ? '' : ' disabled') + '><i class="nh-bic">✋</i>Xong</button>';
     const btns = [];
     if (mineT && k.pray) btns.push('<button class="btn nh-pray" data-act="nh-pray"><i class="nh-bic">🙏</i>Cúng</button>');
@@ -183,7 +240,7 @@
     if (mineT && k.pounce) btns.push('<button class="btn nh-red nh-pounce" data-act="nh-pounce">' + img('ghost-attack', 'nh-bimg') + 'Vồ</button>');
     let right;
     if (btns.length) right = btns.join('');
-    else if (mineT) right = wait(me.traitor ? 'Chạm phòng để bay tới' : v.stage === 'act' ? 'Đi xong rồi' : 'Chạm phòng sáng để đi');
+    else if (mineT) right = wait(me.traitor ? 'Chạm phòng để bay' : v.stage === 'act' ? 'Đi xong rồi' : 'Chạm phòng sáng');
     else if (v.stage === 'beat') right = wait('Xem nào…');
     else right = wait(v.haunt && v.turn === v.traitor ? 'Ma đang rình…' : 'Lượt của ' + esc(v.turn || ''));
     return '<div class="pk-turn">' + clock + '<div class="pk-btns ' + (btns.length > 1 ? 'cols3' : 'cols2') + ' nh-row">' + xong + right + '</div></div>';
@@ -191,7 +248,7 @@
 
   /* ---------- phone ---------- */
   function phone(v, ctx) {
-    nh.render = ctx.render; nh.ctx = ctx;
+    nh.render = ctx.render; nh.ctx = ctx; v = shown(v, false);
     if (v.phase === 'over') return '<section class="pk-ph nh over">' + endHTML(v, false) + '</section>';
     const others = v.players.filter(p => p.name !== v.me), me = meOf(v);
     const html = '<section class="pk-ph nh st-' + v.stage + (v.haunt ? ' hnt' : '') + (me && me.traitor ? ' me-ghost' : '') + (v.inGame ? '' : ' watch') + '">' + top(v, false) +
@@ -204,6 +261,7 @@
 
   /* ---------- big screen ---------- */
   function tvHTML(v) {
+    v = shown(v, true);
     if (v.phase === 'over') return '<main class="nh-tv over"><div class="nh-tvbg"></div>' + endHTML(v, true) + '</main>';
     const ps = v.players, half = Math.ceil(ps.length / 2), L = ps.slice(0, half), R = ps.slice(half);
     const clock = (v.stage === 'turn' || v.stage === 'act') && v.ms != null && v.msTotal ? K().tbar((v.receivedAt || Date.now()) + v.ms, v.msTotal, 'Hết giờ: tự đi') : '';
@@ -220,7 +278,7 @@
   function endHTML(v, tv) {
     const el = born('end' + v.game + (tv ? 't' : ''), v, 0), win = v.win, host = v.why === 'host' || !win;
     const st = v.story || [], t = v.traitor;
-    const title = win === 'heroes' ? (v.why === 'dawn' ? 'Gà gáy, ma tan!' : 'Trấn yểm xong!') : win === 'ghost' ? 'Ma thắng!' : 'Ván dừng';
+    const title = win === 'heroes' ? (v.why === 'dawn' ? 'Gà gáy, ma&nbsp;tan!' : 'Trấn yểm&nbsp;xong!') : win === 'ghost' ? 'Ma&nbsp;thắng!' : 'Ván&nbsp;dừng';
     let sub = '';
     if (win === 'heroes' && v.why === 'incense') { const last = st.filter(x => x.k === 'pray').slice(-1)[0]; sub = last ? '<b>' + who(v, last.who) + '</b> thắp nén nhang cuối' : 'Đủ ' + v.needI + ' nén nhang'; }
     else if (win === 'heroes' && v.why === 'dawn') sub = 'Cả nhóm cầm cự tới sáng';
@@ -243,7 +301,12 @@
     const cau = by('caught'); if (cau && cau.stats.caught) hl.push(['Bị bắt nhiều nhất', img('hero-' + cau.hero, 'nh-hli'), '<b>' + who(v, cau.name) + '</b> · ' + HERO[cau.hero], cau.stats.caught + ' lần']);
     const rooms = v.players.slice().sort((a, b) => (b.stats.rooms || 0) - (a.stats.rooms || 0))[0];
     if (rooms && rooms.stats.rooms && hl.length < 4) hl.push(['Mở nhiều phòng nhất', heroImg(rooms, 'nh-hli'), '<b>' + who(v, rooms.name) + '</b>', rooms.stats.rooms + ' phòng']);
-    const body = race + '<ul class="nh-ehl">' + hl.map((x, i) => '<li style="' + dl(hlAt + i * 260 - el) + '"><span class="nh-hk">' + x[0] + '</span>' + x[1] + '<span class="nh-hx">' + x[2] + '</span>' + (x[3] ? '<em>' + x[3] + '</em>' : '') + '</li>').join('') + '</ul>';
+    // the night in order: every nhang lit and every soul caught since the haunt
+    const flow = [];
+    st.forEach(x => { if (x.k === 'pray') for (let j = 0; j < (x.lit || 0); j++) flow.push('i'); else if (x.k === 'caught') flow.push('s'); });
+    const fl = flow.slice(-20);
+    const flowRow = v.haunt && fl.length ? '<div class="nh-eflow"><small>Diễn biến</small><span>' + fl.map((f, i) => '<i class="nh-fl ' + (f === 'i' ? 'nh-stk on' : 'nh-wsp on') + '" style="' + dl(T0 + i * 90 - el) + '"></i>').join('') + '</span></div>' : '';
+    const body = race + flowRow + '<ul class="nh-ehl">' + hl.map((x, i) => '<li style="' + dl(hlAt + i * 260 - el) + '"><span class="nh-hk">' + x[0] + '</span>' + x[1] + '<span class="nh-hx">' + x[2] + '</span>' + (x[3] ? '<em>' + x[3] + '</em>' : '') + '</li>').join('') + '</ul>';
     const wrap = '<div class="nh-end' + (tv ? ' tv' : '') + (win === 'ghost' ? ' ghostwin' : win === 'heroes' ? ' herowin' : ' stop') + '">';
     if (tv) return wrap + '<div class="nh-endl">' + head + '</div><div class="nh-endr">' + body + '</div></div>';
     return wrap + head + body + '<div class="nh-endback">' + K().backBtn(v, v.receivedAt || Date.now(), true, 'Về phòng chờ') + '</div></div>';
@@ -312,7 +375,7 @@
         flash('haunt'); if (CT) CT.shake(3, me); buzz(me ? [300, 100, 300, 100, 500] : [200, 80, 200]);
       }
       else if (e.type === 'attack' || e.type === 'duel') {
-        const t0 = e.type === 'attack' ? 700 : 500, per = N().ATTACK_PER || 1400;
+        const t0 = e.type === 'attack' ? ATK0 : 500, per = N().ATTACK_PER || 1400;
         if (loud || (e.duels || []).some(d => mine(d.who)) || mine(e.who)) A.sfx(e.type === 'attack' ? 'growl' : 'pow', 0.6);
         (e.duels || []).forEach((d, i) => {
           const t = t0 + i * per; at(t + 100, () => { if (loud || mine(d.who)) A.sfx('rattle', 0.5); });

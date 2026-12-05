@@ -91,6 +91,9 @@ window.MORE_SCENES.push(rig => {
     nhprayno: () => { hunt(); turn('Nam'); A('Nam', { type: 'go', to: 4 }); forced([0, 1, 0, 1, 0, 1, 0, 0]); A('Nam', { type: 'pray' }); hold(0); done(); },
     // the ghost (Linh) flies onto the altar: Mít is hurt, Nam (Sức 1) is caught
     nhattack: () => { hunt({ pos: { Nam: 4, 'Mít': 4, Erik: 2, Linh: 1 } }); g().heroes.Nam.str = 1; turn('Linh'); forced([0, 1, 2, 2, 1, 2, 1, 0, 1, 1, 0, 0, 0, 2, 2, 2, 2]); A('Linh', { type: 'go', to: 4 }); hold(0); done(); },
+    // 6 players: the ghost (Linh) swoops onto the altar where three heroes stand: Nam is caught, Mít stuns it, Huy is hurt
+    nh6attack: () => { hunt({ names: N6 }); place({ Nam: 4, 'Mít': 4, Huy: 4, Erik: 2, Thu: 9 }); g().heroes.Nam.str = 2; g().heroes.Huy.tam = 6; turn('Linh');
+      forced([0, 1, 2, 2, 1, 1, 1, 1, 2, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 0, 2, 2, 1, 1]); A('Linh', { type: 'go', to: 4 }); hold(0); done(); },
     // Nam (the kid, Sức 5 + the flashlight) fights the ghost in the Sảnh and wins
     nhduel: () => { hunt({ gc: 7, items: { Nam: ['flashlight'], 'Mít': ['key'], Erik: ['doll'], Linh: [] } }); heroes({ Nam: 'kid' }, { Nam: { str: 5 } }); turn('Nam'); forced([2, 2, 1, 2, 1, 2, 0, 1, 1, 0, 1]); A('Nam', { type: 'fight' }); hold(0); done(); },
     // Nam is the ghost: his turn, three heroes in reach (red), Vồ where he is
@@ -109,6 +112,7 @@ window.MORE_SCENES.push(rig => {
     nhend: () => end(3, 'heroes', { why: 'incense' }),
     nhendghost: () => end(3, 'ghost'),
     nhendmeghost: () => end(3, 'ghost', { traitor: 'Nam' }),
+    nhend3: () => end(3, 'heroes', { names: ['Nam', 'Mít', 'Erik'] }),
     nhend6: () => end(5, 'heroes', { names: N6 }),
     nhend6ghost: () => end(5, 'ghost', { names: N6 }),
     // the recording: a fresh game, Nam + 3 bots
