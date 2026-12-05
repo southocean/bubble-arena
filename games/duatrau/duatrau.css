@@ -113,7 +113,7 @@ body.pk-on .pk-ph.dl .pk-act { padding: 12px 20px calc(16px + env(safe-area-inse
 /* the buffaloes: absolute over the ring, a fixed offset per stack level (squeezed when a stack is tall) */
 .dl-pieces { position: absolute; inset: 0; z-index: 5; pointer-events: none;
   --cw: calc(100cqw / 6); --ch: calc(100cqh / 4); --pw: min(calc(var(--cw) - 2px), calc(var(--ch) * .9)); --ph: calc(var(--pw) * .676); }
-.dl-b { position: absolute; display: block; width: var(--pw); height: var(--ph); --st: min(calc(var(--ph) * .8), calc((var(--ch) - var(--ph) - 24px) / var(--n1)));
+.dl-b { position: absolute; display: block; width: var(--pw); height: var(--ph); --st: min(calc(var(--ph) * .8), calc((var(--ch) - var(--ph) - 30px) / var(--n1)));
   left: calc((var(--c) + .5) * var(--cw) - var(--pw) / 2); top: calc((var(--r) + 1) * var(--ch) - 5px - var(--ph) - var(--k) * var(--st)); z-index: calc(10 + var(--k)); }
 .dl-b.off { display: none; }
 .dl-b.flip > b, .dl-lb.flip > b { transform: scaleX(-1); }
@@ -181,8 +181,8 @@ body.pk-on .pk-ph.dl .pk-act { padding: 12px 20px calc(16px + env(safe-area-inse
 .dl-fdc { display: block; width: 24px; height: 32px; border-radius: 5px; background: repeating-linear-gradient(45deg, #7a1d12 0 4px, #a8321f 4px 8px); box-shadow: inset 0 0 0 2px var(--dl-gold, #ffd36b), 0 2px 4px rgba(0, 0, 0, .5); }
 .dl-lbl { position: fixed; z-index: 75; transform: translate(-50%, -50%); pointer-events: none; padding: 2px 10px; border-radius: 99px; background: rgba(20, 12, 4, .9); color: #fff; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 15px; white-space: nowrap; box-shadow: 0 0 0 1.5px rgba(255, 211, 107, .6); animation: dlLbl 1.5s cubic-bezier(.2, 1.2, .4, 1) both; }
 .dl-lbl.plus { background: #1f7a45; } .dl-lbl.minus { background: #6d4220; } .dl-lbl.down { background: #5a4a44; }
-.dl-lbl.stack { background: linear-gradient(180deg, #ffe08a, #e0a21c); color: #4a2a06; }
-.dl-lbl.fin { font-size: 22px; background: linear-gradient(180deg, #ffe08a, #e0a21c); color: #4a2a06; }
+.dl-lbl.stack, .dl-lbl.fin { background: rgba(20, 12, 4, .94); color: var(--dl-gold); box-shadow: 0 0 0 2px var(--dl-gold), 0 3px 8px rgba(0, 0, 0, .5); }
+.dl-lbl.fin { font-size: 22px; }
 @keyframes dlLbl { 0% { transform: translate(-50%, -50%) scale(.5); opacity: 0; } 15% { transform: translate(-50%, calc(-50% - 4px)) scale(1.08); opacity: 1; } 75% { transform: translate(-50%, calc(-50% - 6px)); opacity: 1; } 100% { transform: translate(-50%, calc(-50% - 10px)); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .dl-lbl, .dl-bet.can .dl-ticket::after, .dl-card.can::after, .dl-ghost, .dl-lp.p0 .dl-lb { animation: none !important; } }
 
@@ -356,7 +356,7 @@ body.pk-on .pk-ph.dl .pk-act { padding: 12px 20px calc(16px + env(safe-area-inse
 
 /* ---------- persona pass 2 ---------- */
 /* the badge layer: the top piece wears it on its back, a covered piece at the stack's side edge (its visible strip) */
-.dl-pieces .dl-rk { --st: min(calc(var(--ph) * .8), calc((var(--ch) - var(--ph) - 24px) / var(--n1)));
+.dl-pieces .dl-rk { --st: min(calc(var(--ph) * .8), calc((var(--ch) - var(--ph) - 30px) / var(--n1)));
   left: calc((var(--c) + .5) * var(--cw) - 9px); top: calc((var(--r) + 1) * var(--ch) - 5px - var(--ph) - var(--k) * var(--st) - 9px); }
 .dl-pieces .dl-rk.side { left: calc((var(--c) + .5) * var(--cw) - var(--pw) / 2 - 3px); top: calc((var(--r) + 1) * var(--ch) - 5px - var(--k) * var(--st) - var(--st) / 2 - 9px); }
 .dl-rk.off { display: none; }
@@ -365,10 +365,39 @@ body.pk-on .pk-ph.dl .pk-act { padding: 12px 20px calc(16px + env(safe-area-inse
 /* the disabled Gieo: dim grey, not mud */
 .pk-ph.dl .dl-gieo:disabled { background: linear-gradient(180deg, #6d675c, #4d483f); color: #d8d1c0; box-shadow: 0 4px 0 #2b2823; opacity: .7; filter: none; }
 /* the reveal rows never run past the panel: compact cards when the pile is long */
-.dl-rvl.k5 .dl-rc, .dl-rvl.k6 .dl-rc, .dl-rvl.k7 .dl-rc, .dl-rvl.k8 .dl-rc, .dl-rvl.k9 .dl-rc { position: relative; padding-left: 6px; }
-.dl-rvl.k5 .dl-rc > .av, .dl-rvl.k6 .dl-rc > .av, .dl-rvl.k7 .dl-rc > .av, .dl-rvl.k8 .dl-rc > .av, .dl-rvl.k9 .dl-rc > .av { position: absolute; left: 0; bottom: -3px; z-index: 4; width: 15px; height: 15px; font-size: 8px; }
-.dl-rvl.k5 .dl-rcc, .dl-rvl.k6 .dl-rcc, .dl-rvl.k7 .dl-rcc, .dl-rvl.k8 .dl-rcc, .dl-rvl.k9 .dl-rcc { width: 21px; height: 27px; }
-.dl-rvl.k5 .dl-rc > em, .dl-rvl.k6 .dl-rc > em, .dl-rvl.k7 .dl-rc > em, .dl-rvl.k8 .dl-rc > em, .dl-rvl.k9 .dl-rc > em { font-size: 11px; }
-.dl-rvl.k5, .dl-rvl.k6, .dl-rvl.k7, .dl-rvl.k8, .dl-rvl.k9 { gap: 4px 3px; }
+.dl-end:not(.tv) .dl-rvl.k5 .dl-rc, .dl-end:not(.tv) .dl-rvl.k6 .dl-rc, .dl-end:not(.tv) .dl-rvl.k7 .dl-rc, .dl-end:not(.tv) .dl-rvl.k8 .dl-rc, .dl-end:not(.tv) .dl-rvl.k9 .dl-rc { position: relative; padding-left: 6px; }
+.dl-end:not(.tv) .dl-rvl.k5 .dl-rc > .av, .dl-end:not(.tv) .dl-rvl.k6 .dl-rc > .av, .dl-end:not(.tv) .dl-rvl.k7 .dl-rc > .av, .dl-end:not(.tv) .dl-rvl.k8 .dl-rc > .av, .dl-end:not(.tv) .dl-rvl.k9 .dl-rc > .av { position: absolute; left: 0; bottom: -3px; z-index: 4; width: 15px; height: 15px; font-size: 8px; }
+.dl-end:not(.tv) .dl-rvl.k5 .dl-rcc, .dl-end:not(.tv) .dl-rvl.k6 .dl-rcc, .dl-end:not(.tv) .dl-rvl.k7 .dl-rcc, .dl-end:not(.tv) .dl-rvl.k8 .dl-rcc, .dl-end:not(.tv) .dl-rvl.k9 .dl-rcc { width: 21px; height: 27px; }
+.dl-end:not(.tv) .dl-rvl.k5 .dl-rc > em, .dl-end:not(.tv) .dl-rvl.k6 .dl-rc > em, .dl-end:not(.tv) .dl-rvl.k7 .dl-rc > em, .dl-end:not(.tv) .dl-rvl.k8 .dl-rc > em, .dl-end:not(.tv) .dl-rvl.k9 .dl-rc > em { font-size: 11px; }
+.dl-end:not(.tv) .dl-rvl.k5, .dl-end:not(.tv) .dl-rvl.k6, .dl-end:not(.tv) .dl-rvl.k7, .dl-end:not(.tv) .dl-rvl.k8, .dl-end:not(.tv) .dl-rvl.k9 { gap: 4px 3px; }
 .dl-end:not(.tv) .dl-rvl { min-width: 0; }
 .dl-end.tv .dl-med.m1, .dl-end.tv .dl-med.m2, .dl-end.tv .dl-med.m3 { width: 5vh; height: 5vh; font-size: 2.8vh; box-shadow: 0 0 0 .25vh #3a2205, 0 .3vh .5vh rgba(0, 0, 0, .45); }
+
+/* ---------- persona pass 3 ---------- */
+/* the end: the ranking rows hold their place while the cards turn (dim, seat order), each swapped in place by the real row */
+.dl-fwrap { display: grid; flex: 1 1 auto !important; min-height: 0; }
+.dl-fwrap > .dl-final { grid-area: 1 / 1; min-height: 0; }
+.dl-ghosts { pointer-events: none; }
+.dl-ghosts li { opacity: .42; background: rgba(0, 0, 0, .22); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); animation: dlOut .3s ease-in both; animation-delay: calc(var(--ago) + var(--t0) + var(--i) * 140ms); }
+.dl-ghosts .dl-med.q { height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; color: #cfc6b4; background: rgba(255, 255, 255, .1); }
+.dl-ghosts .dl-fc { color: #cfc6b4; }
+.dl-end.tv .dl-ghosts .dl-med.q { height: 5vh; font-size: 2.8vh; }
+/* the end on a crowded phone: the wrong cards fold into one chip under the row's head; the right ones keep full-size cards */
+.dl-end:not(.tv) .dl-rvh.fold { width: 60px; flex-wrap: wrap; row-gap: 2px; align-content: center; }
+.dl-rx { flex: 0 0 100%; box-sizing: border-box; padding: 1px 3px; border-radius: 8px; background: rgba(107, 98, 92, .6); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .15); color: #e6ddd6; font-style: normal; font-weight: 800; font-size: 10.5px; line-height: 1.2; text-align: center; white-space: nowrap;
+  animation: dlPop .35s cubic-bezier(.2, 1.4, .5, 1) both; animation-delay: calc(var(--ago) + var(--d) + 300ms); }
+.dl-end:not(.tv) .dl-rvl.fold { flex-wrap: nowrap; gap: 3px; }
+.dl-end:not(.tv) .dl-rvl.fold .dl-rc { padding-left: 0; }
+.dl-end:not(.tv) .dl-rvl.fold .dl-rc > .av { position: absolute; left: -4px; bottom: -3px; z-index: 4; width: 15px; height: 15px; font-size: 8px; }
+.dl-end:not(.tv) .dl-rvl.fold .dl-rcc { width: 26px; height: 32px; }
+.dl-end:not(.tv) .dl-rvl.fold .dl-rc > em { font-size: 11px; }
+.dl-end:not(.tv) .dl-rvl.fold.k7 .dl-rcc, .dl-end:not(.tv) .dl-rvl.fold.k8 .dl-rcc { width: 21px; height: 27px; }
+/* the big screen end: bigger finish cards and faces */
+.dl-end.tv .dl-rcc { width: 7.6vh; height: 9.5vh; }
+.dl-end.tv .dl-rc > .av { width: 5.3vh; height: 5.3vh; font-size: 2.8vh; }
+.dl-end.tv .dl-rc > em { font-size: 4vh; }
+.dl-end.tv .dl-rv { max-height: 21vh; }
+.dl-end.tv .dl-rc.no .dl-rcc::after { width: 3.4vh; height: 3.4vh; font-size: 2.2vh; }
+/* the big screen with 7–8 players: a tighter middle, so the players row keeps clear of the bottom track */
+.dl-tmid:has(.dl-tpl.n7), .dl-tmid:has(.dl-tpl.n8) { gap: .5vh; }
+.dl-tpl.n7 .dl-tp, .dl-tpl.n8 .dl-tp { padding: .25vh .9vh .25vh .3vh; }

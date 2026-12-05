@@ -37,7 +37,7 @@ export default [
   ['dl25-rules', G, 'Rules', '', 'dlmid', P, ME, [click('[data-act=dl-guide]'), 'WAIT:300']],
   ['dl50-tv-first', GT, 'Big screen: the start', '', 'dlfirst', T, TV, []],
   ['dl51-tv-mid', GT, 'Big screen: mid-leg', '', 'dlmid', T, TV, []],
-  ['dl52-tv-roll', GT, 'Big screen: the die and the hop', '', 'dlstack', T, TV, [`window.__dlGo()`, 'WAIT:1700']],
+  ['dl52-tv-roll', GT, 'Big screen: the die and the hop', 'Caught mid-hop, before the landing.', 'dlstack', T, TV, [`window.__dlGo()`, 'WAIT:850']],
   ['dl53-tv-thump', GT, 'Big screen: the stack lands', '', 'dlstack', T, TV, [`window.__dlGo()`, 'WAIT:2150']],
   ['dl54-tv-leg', GT, 'Big screen: the leg board', '', 'dllegon', T, TV, ['WAIT:6500']],
   ['dl55-tv-fin', GT, 'Big screen: over the line', '', 'dlfin', T, TV, [`window.__dlGo()`, 'WAIT:2700']],

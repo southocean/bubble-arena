@@ -114,3 +114,21 @@ Buffalo racing round a village paddy, for 2–8 players. It is our take on Camel
   - The disabled Gieo is dim grey.
   - TV tickets are 4vh and the pile cards larger.
   - Taking a ticket pops its stack and flies the ticket into your row (scene `dlbet`, row dl31).
+
+## Round 4 (persona pass 3, 5 Dec 2026)
+
+- **Phone pills:**
+  - `label()` takes one element or a whole stack and tries above, below, inward and outward. It keeps the first spot whose box hits no buffalo, ticket or badge; otherwise it takes the spot that covers least.
+  - A tile is told once, on the landed stack ("🪷 Ao sen · lên 1 ô"), not on the tile's cell.
+  - Về đích tries the empty cells 2–3 first, then cell 3.
+  - Pills appear 80 ms after the landing, so the badges have already moved.
+- **Pill colours:** stack and finish pills are dark with gold text and a gold ring. Any Bùn lầy pill uses the brown `.minus` fill, and an Ao sen pill uses the green `.plus` fill.
+- **TV stacks:** `tvStack()` caps the step up by the room to the space above (or the screen top). Where there is no room (spaces 6–8, 16 and the finish), the stack fans inward by 3.4vh a piece. Pieces, badges and the hop all use `tvOff()`.
+- **TV plate:** the buffalo is named and the line is capitalised ("Trâu Tím cõng 3 tầng!", with the carrier at the bottom of the stack). The moment is keyed per roll and re-timed to the hop's landing, so it never shows while the stack is still in the air.
+- **End:**
+  - The ranking rows wait as dim placeholders in seat order (avatar, name, "?"), and each is replaced in place as the real ranking stamps in.
+  - On the phone, a pile of 5+ cards folds its wrong cards into one "✗ N · −N" chip under the row head; the right ones stay full size.
+  - TV finish cards and faces are 1.4× bigger.
+- **Phone stacks:** the step keeps 30px at the top of the cell, so the space number (and the badge) stay clear.
+- **Wait slot:** "hoặc chọn vé · ô · thẻ" shows only on your first turn; after that the slot says "Lượt của bạn".
+- **TV, 8 players:** a tighter middle (gap .5vh) keeps the players row clear of the bottom track.

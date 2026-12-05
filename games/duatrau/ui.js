@@ -38,6 +38,20 @@
   const FIN = [0, 2.36];
   // the big screen: 17 slots round the painted oval (the 17th, between 16 and 1, is the finish)
   const tvXY = sp => { const slot = sp > 16 ? 16 : sp - 1, a = (140 - slot * 360 / 17) * Math.PI / 180; return [50 + 43 * Math.cos(a), 53.6 + 33 * Math.sin(a)]; };
+  // a stack on the big screen never climbs over the next space: the step up is capped by the room to the space above
+  // (and the screen top); where that room is too tight (the sides of the oval) the stack fans inward instead
+  const TVW = 14.5, TVH = TVW * 0.676;
+  function tvStack(sp, n) {
+    sp = Math.min(sp, 17);
+    const A = innerWidth / Math.max(1, innerHeight), xy = tvXY(sp); let room = xy[1] - 0.6 * TVH - 0.5;
+    for (let j = 1; j <= 16; j++) { if (j === sp) continue; const o = tvXY(j); if (o[1] < xy[1] && Math.abs(o[0] - xy[0]) * A < 14.75) room = Math.min(room, xy[1] - 0.6 * TVH - (o[1] + 5) - 0.6); }
+    if (n < 2) return { sx: 0, sy: 0.4 * TVH };
+    const sy = Math.min(0.4 * TVH, Math.max(0, room) / (n - 1));
+    return { sx: sy < 0.25 * TVH ? (xy[0] > 50 ? -1 : 1) * 3.4 : 0, sy };
+  }
+  // a TV piece: its box offset (vh) from the space's centre
+  const tvOff = (sp, k, n) => { const s = tvStack(sp, n); return [-TVW / 2 + k * s.sx, -0.6 * TVH - k * s.sy, s]; };
+  const tvStyle = (sp, k, n) => { const xy = tvXY(sp), o = tvOff(sp, k, n); return '--x:' + xy[0].toFixed(2) + ';--y:' + xy[1].toFixed(2) + ';--k:' + k + ';left:calc(' + xy[0].toFixed(2) + '% + ' + o[0].toFixed(2) + 'vh);top:calc(' + xy[1].toFixed(2) + '% + ' + o[1].toFixed(2) + 'vh)'; };
   const flipAt = sp => sp >= 9; // the top row and the left side run leftwards (a crazy runs the other way, and faces left already)
   // what the track looks like right now: while the die is still tumbling, the moving unit stands where it came from
   function shownTrack(v) {
@@ -64,7 +78,7 @@
       const f = placeOf(t, c);
       if (!f) return '<i class="dl-b off" data-key="b-' + c + '"></i>';
       let style;
-      if (tv) { const xy = tvXY(f.sp); style = '--x:' + xy[0].toFixed(2) + ';--y:' + xy[1].toFixed(2) + ';--k:' + f.k; }
+      if (tv) style = tvStyle(f.sp, f.k, f.n);
       else { const cr = f.sp > 16 ? FIN : CELL[f.sp]; style = '--c:' + cr[0] + ';--r:' + cr[1] + ';--k:' + f.k + ';--n1:' + Math.max(1, f.n - 1); }
       return '<i class="dl-b c-' + c + (flipAt(f.sp) ? ' flip' : '') + (CRAZY.indexOf(c) >= 0 ? ' crazy' : '') + '" data-key="b-' + c + '" data-c="' + c + '" style="' + style + '"><b></b>' + badge + '</i>';
     }).join('') + badgesHTML(v, tv) + '</div>';
@@ -85,7 +99,13 @@
       const c = rk[i], f = c && fly.indexOf(c) < 0 ? placeOf(t, c) : null;
       if (!f) return '<i class="dl-rk off" data-key="rk' + (i + 1) + '"></i>';
       let style;
-      if (tv) { const xy = tvXY(f.sp); style = '--x:' + xy[0].toFixed(2) + ';--y:' + xy[1].toFixed(2) + ';--k:' + f.k; }
+      if (tv) {
+        // on the top piece: centred on its back; on a covered piece: on the strip that still shows (the fanned side, else the tail edge)
+        const xy = tvXY(f.sp), o = tvOff(f.sp, f.k, f.n), s = o[2], top = f.k === f.n - 1;
+        const dx = top ? o[0] + TVW / 2 - 1.8 : s.sx < 0 ? o[0] + TVW - 3.5 : s.sx > 0 ? o[0] - 0.1 : o[0] - 1;
+        const dy = top ? o[1] - 1.8 : s.sx ? o[1] - 1 : o[1] + TVH - s.sy / 2 - 1.8;
+        style = 'left:calc(' + xy[0].toFixed(2) + '% + ' + dx.toFixed(2) + 'vh);top:calc(' + xy[1].toFixed(2) + '% + ' + dy.toFixed(2) + 'vh)';
+      }
       else { const cr = f.sp > 16 ? FIN : CELL[f.sp]; style = '--c:' + cr[0] + ';--r:' + cr[1] + ';--k:' + f.k + ';--n1:' + Math.max(1, f.n - 1); }
       return '<i class="dl-rk r' + (i + 1) + (f.k < f.n - 1 ? ' side' : '') + '" data-key="rk' + (i + 1) + '" style="' + style + '">' + (i + 1) + '</i>';
     }).join('');
@@ -98,8 +118,8 @@
     return { tv, W: r.width, H: r.height, cw, ch, pw, ph };
   }
   function px(g, sp, k, n) {
-    if (g.tv) { const xy = tvXY(sp); return [xy[0] / 100 * g.W - g.pw / 2, xy[1] / 100 * g.H - g.ph * 0.6 - k * g.st]; }
-    const cr = sp > 16 ? FIN : CELL[sp], st = Math.min(g.ph * 0.8, (g.ch - g.ph - 24) / Math.max(1, n - 1));
+    if (g.tv) { const xy = tvXY(sp), o = tvOff(sp, k, n), vh = innerHeight / 100; return [xy[0] / 100 * g.W + o[0] * vh, xy[1] / 100 * g.H + o[1] * vh]; }
+    const cr = sp > 16 ? FIN : CELL[sp], st = Math.min(g.ph * 0.8, (g.ch - g.ph - 30) / Math.max(1, n - 1));
     return [(cr[0] + 0.5) * g.cw - g.pw / 2, (cr[1] + 1) * g.ch - 5 - g.ph - k * st];
   }
 
@@ -236,7 +256,9 @@
       return row('two', gieo(false) + wait(v.beat === 'roll' || v.beat === 'fin' || v.beat === 'legend' ? '🎲 ' + c + ' gieo' : c + ' đang chọn'), badge);
     }
     const p = dl.pick;
-    if (!p) return row('two', gieo(true) + wait('hoặc chọn vé · ô · thẻ'));
+    // the hint only on your very first turn (nothing done yet); after that the slot just says it's your go
+    const fresh = v.leg === 1 && !(me.st && me.st.rolls) && !me.tickets.length && !v.spect.some(x => x.who === v.me) && !v.myCards.some(x => x.pile);
+    if (!p) return row('two', gieo(true) + wait(fresh ? 'hoặc chọn vé · ô · thẻ' : 'Lượt của bạn'));
     if (p.k === 'bet') return row('two', gieo(true) + go('', '', 'Cược chặng', false, false), badge);
     if (p.k === 'cell') {
       const s = v.spect.find(x => x.sp === p.sp && x.who === v.me);
@@ -291,10 +313,10 @@
       const mover = L.mover || L.c, top = L.unit[L.unit.length - 1];
       const line = nm(L.who) + ' gieo: trâu ' + CNAME[mover] + (L.dir > 0 ? ' chạy ' : ' lùi ') + L.v + ' ô' + (L.tile ? (L.tile.side > 0 ? ' · ao sen!' : ' · bùn lầy!') : '');
       const ts = L.tile ? (L.tile.side > 0 ? '🪷 Ao sen · ' : '🟤 Bùn lầy · ') : '';
-      const moment = L.finished ? '🏁 Trâu ' + CNAME[top] + ' về đích!' : L.under ? ts + 'trâu ' + CNAME[mover] + ' chui xuống!' : L.below > 0 ? ts + 'cõng ' + (L.below + L.unit.length) + ' tầng!' : L.tile ? ts + 'trâu ' + CNAME[mover] + (L.tile.side > 0 ? ' lên 1 ô' : ' lùi 1 ô') : '';
+      const moment = L.finished ? '🏁 Trâu ' + CNAME[top] + ' về đích!' : L.under ? ts + 'Trâu ' + CNAME[mover] + ' chui xuống!' : L.below > 0 ? ts + 'Trâu ' + CNAME[(v.track[L.to] || [])[0] || mover] + ' cõng ' + (L.below + L.unit.length) + ' tầng!' : L.tile ? ts + 'Trâu ' + CNAME[mover] + (L.tile.side > 0 ? ' lên 1 ô' : ' lùi 1 ô') : '';
       if (!moment) return line;
       const landAt = T().ROLL_MS + L.path.length * T().STEP_MS + (L.tile ? 650 : 0);
-      return '<span class="dl-sayg" style="--md:' + Math.round(landAt - since(v, L.ago)) + 'ms"><span class="dl-pre">' + line + '</span><span class="dl-moment">' + moment + '</span></span>';
+      return '<span class="dl-sayg" data-key="say' + L.seq + '" style="--md:' + Math.round(landAt - since(v, L.ago)) + 'ms"><span class="dl-pre">' + line + '</span><span class="dl-moment">' + moment + '</span></span>';
     }
     return 'Lượt của ' + nm(v.cur || '');
   }
@@ -337,17 +359,26 @@
     let idx = 0;
     const pileRow = (k, list) => {
       const target = k === 'win' ? fr[0] : fr[fr.length - 1];
-      return '<div class="dl-rv ' + k + '"><span class="dl-rvh">' + (k === 'win' ? '🏆' : '🐢') + '<i class="dl-rb sm c-' + target + '"><b></b></i></span><span class="dl-rvl k' + Math.min(list.length, 9) + '">' + (list.length ? list.map(x => {
-        const d = UV + (idx++) * STEP;
-        return '<span class="dl-rc ' + (x.ok ? 'ok' : 'no') + (x.who === v.me ? ' me' : '') + (x.d >= 8 ? ' big' : '') + '" style="--d:' + Math.round(d) + 'ms">' + K().av(x.who, 'xs') + '<span class="dl-rcc"><i class="dl-rcb"></i><i class="dl-rcf c-' + x.c + '"><b></b></i></span><em>' + (x.ok ? '+' + x.d : '−1') + '</em></span>';
-      }).join('') : '<small>Không ai cược</small>') + '</span></div>';
+      // a long pile on the phone folds its wrong cards into one chip under the row's head ("✗ 3 · −3"); the right ones stay full size
+      const nNo = list.filter(x => !x.ok).length, fold = !tv && list.length >= 5 && nNo > 0, shown = fold ? list.length - nNo : list.length;
+      let lastNo = 0;
+      const items = list.map(x => {
+        const i = idx++, d = UV + i * STEP;
+        if (fold && !x.ok) { lastNo = d; return ''; }
+        return '<span class="dl-rc ' + (x.ok ? 'ok' : 'no') + (x.who === v.me ? ' me' : '') + (x.d >= 8 ? ' big' : '') + '" data-i="' + i + '" style="--d:' + Math.round(d) + 'ms">' + K().av(x.who, 'xs') + '<span class="dl-rcc"><i class="dl-rcb"></i><i class="dl-rcf c-' + x.c + '"><b></b></i></span><em>' + (x.ok ? '+' + x.d : '−1') + '</em></span>';
+      }).join('');
+      const chip = fold ? '<em class="dl-rx" style="--d:' + Math.round(lastNo) + 'ms">✗&nbsp;' + nNo + ' ·&nbsp;−' + nNo + '</em>' : '';
+      return '<div class="dl-rv ' + k + '"><span class="dl-rvh' + (fold ? ' fold' : '') + '">' + (k === 'win' ? '🏆' : '🐢') + '<i class="dl-rb sm c-' + target + '"><b></b></i>' + chip + '</span><span class="dl-rvl' + (fold ? ' fold' : '') + ' k' + Math.min(shown, 9) + '">' + (list.length ? items : '<small>Không ai cược</small>') + '</span></div>';
     };
     const reveal = v.why === 'line' ? '<div class="dl-rvs">' + pileRow('win', R.win) + pileRow('lose', R.lose) + '</div>' : '';
     const ranked = v.players.slice().sort((a, b) => (a.place || 9) - (b.place || 9));
     const MED = ['🥇', '🥈', '🥉'];
-    const rows = '<ol class="dl-final n' + ranked.length + '">' + ranked.map((p, i) => { const d = p.before != null ? p.coins - p.before : 0;
+    // while the cards turn, the ranking rows already hold their place: dim, in seat order, "?" for the place and the coins;
+    // each row is replaced in place by the real one as the ranking stamps in
+    const ghosts = '<ol class="dl-final dl-ghosts n' + v.players.length + '" aria-hidden="true">' + v.players.map((p, i) => '<li style="--i:' + i + '"><span class="dl-med q">?</span>' + K().av(p.name, 'sm') + '<b>' + esc(p.name) + '</b><span class="dl-fc">?</span></li>').join('') + '</ol>';
+    const rows = '<div class="dl-fwrap">' + ghosts + '<ol class="dl-final n' + ranked.length + '">' + ranked.map((p, i) => { const d = p.before != null ? p.coins - p.before : 0;
       return '<li class="' + (p.name === v.me ? 'me' : '') + (p.place === 1 && ws.length ? ' first' : '') + '" style="--i:' + i + '"><span class="dl-med' + (p.place && p.place <= 3 ? ' m' + p.place : '') + '">' + (p.place || '') + '</span>' + K().av(p.name, 'sm') + '<b>' + esc(p.name) + '</b>' +
-        (d ? '<em class="dl-fd ' + (d > 0 ? 'up' : 'down') + '">' + (d > 0 ? '+' : '−') + Math.abs(d) + '</em>' : '') + '<span class="dl-fc"><i class="dl-coinic"></i>' + p.coins + '</span></li>'; }).join('') + '</ol>';
+        (d ? '<em class="dl-fd ' + (d > 0 ? 'up' : 'down') + '">' + (d > 0 ? '+' : '−') + Math.abs(d) + '</em>' : '') + '<span class="dl-fc"><i class="dl-coinic"></i>' + p.coins + '</span></li>'; }).join('') + '</ol></div>';
     const st = story(v), hl = [];
     if (st.upset) hl.push('<li class="' + (st.upset.calm ? '' : 'hot') + '"><span>' + (st.upset.calm ? 'Trâu bền bỉ' : 'Bất ngờ nhất') + '</span><b><i class="dl-rb sm c-' + st.upset.c + '"><b></b></i>Trâu ' + CNAME[st.upset.c] + '</b><small>' + st.upset.line + '</small></li>');
     if (st.best) hl.push('<li class="gold"><span>Cú cược đẹp nhất</span><b>' + esc(st.best.who) + ' +' + st.best.d + '</b><small>' + (st.best.kind === 'leg' ? 'vé ' + CNAME[st.best.c] + ' ' + st.best.v + ', chặng ' + st.best.leg : 'trâu ' + CNAME[st.best.c] + (st.best.kind === 'win' ? ' về nhất' : ' về bét')) + '</small></li>');
@@ -375,18 +406,34 @@
     });
   }
   const purse = (tv, n) => document.querySelector(root(tv) + '[data-pn="' + (window.CSS && CSS.escape ? CSS.escape(n) : n) + '"]');
-  // a short word over an element (dark pill), removes itself
-  function label(el, html, cls, delayMs) {
+  // a short word by an element (a pill), removes itself. It tries above, below, then inward and outward, and takes the first
+  // side whose box hits no buffalo and no ticket (else the side that covers least); `alts` (elements) are tried first
+  function label(els, html, cls, delayMs, alts) {
     at(delayMs || 0, () => {
-      const r = el && el.getBoundingClientRect(); if (!r || !r.width) return;
+      // one element, or a whole stack (its pieces): the pill keeps clear of the union
+      const list = (Array.isArray(els) ? els : [els]).filter(x => x && x.getBoundingClientRect), el = list[list.length - 1];
+      const rs = list.map(x => x.getBoundingClientRect()).filter(q => q.width); if (!rs.length) return;
+      const r = { left: Math.min(...rs.map(q => q.left)), right: Math.max(...rs.map(q => q.right)), top: Math.min(...rs.map(q => q.top)), bottom: Math.max(...rs.map(q => q.bottom)) }; r.width = r.right - r.left; r.height = r.bottom - r.top;
       const d = document.createElement('div'); d.className = 'dl-lbl ' + (cls || '') + (el.closest && el.closest('.dl-tv') ? ' tv' : ''); d.innerHTML = html;
       d.style.top = '0px'; d.style.left = '0px';
       document.body.appendChild(d);
-      // anchored above the element, the whole pill inside the board's inner edge (the ring, else the phone panel, else the screen)
       const box = el.closest && (el.closest('.dl-ring') || el.closest('.pk-ph.dl') || el.closest('.dl-tv')), b = box ? box.getBoundingClientRect() : { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
-      const hw = d.offsetWidth / 2 + 6, hh = d.offsetHeight / 2 + 4, clamp = (x, a, z) => Math.max(a, Math.min(z, x));
-      d.style.left = clamp(r.left + r.width / 2, b.left + hw, b.right - hw) + 'px';
-      d.style.top = clamp(r.top - hh, b.top + hh + 10, b.bottom - hh) + 'px';
+      const w = d.offsetWidth, h = d.offsetHeight, hw = w / 2 + 6, hh = h / 2 + 4, clamp = (x, a, z) => Math.max(a, Math.min(z, x));
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2, inw = cx < (b.left + b.right) / 2 ? 1 : -1, side = r.width / 2 + w / 2 + 2;
+      const cands = (alts || []).filter(Boolean).map(a => { const q = a.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; })
+        .concat([[cx, r.top - h / 2], [cx, r.bottom + h / 2 + 10], [cx + inw * side, cy], [cx - inw * side, cy]]);
+      const scope = (box && box.closest('.pk-ph.dl, .dl-tv')) || document;
+      const obs = [...scope.querySelectorAll('.dl-b:not(.off), .dl-bet, .dl-rk:not(.off)')].map(o => o.getBoundingClientRect()).filter(q => q.width)
+        .map(q => ({ l: q.left + 3, r: q.right - 3, t: q.top + 3, b: q.bottom - 3 }));
+      let best = null;
+      for (const c of cands) {
+        const x = clamp(c[0], b.left + hw, b.right - hw), y = clamp(c[1], b.top + hh + 10, b.bottom - hh);
+        const L = x - w / 2, R = x + w / 2, T0 = y - h / 2 - 10, B = y + h / 2;
+        const hit = obs.reduce((s, o) => s + Math.max(0, Math.min(R, o.r) - Math.max(L, o.l)) * Math.max(0, Math.min(B, o.b) - Math.max(T0, o.t)), 0);
+        if (!best || hit < best.hit) best = { x, y, hit };
+        if (!hit) break;
+      }
+      d.style.left = best.x + 'px'; d.style.top = best.y + 'px';
       setTimeout(() => d.remove(), 1500);
     });
   }
@@ -446,6 +493,8 @@
         at(R - ago, () => {
           const re = tv ? dl.rerender : dl.render; if (re) re();
           const dur = hop(tv, e, v);
+          // the big screen's moment line stamps in exactly when the hop lands (re-timed to the hop, which may start late)
+          if (tv && dur) { const sg = q('.dl-sayg'), now = document.timeline && document.timeline.currentTime; if (sg && sg.getAnimations && now != null) sg.getAnimations({ subtree: true }).forEach(an => { try { an.startTime = now + dur - (an.effect.getTiming().delay || 0); } catch (_) {} }); }
           const hops = e.path.length;
           if (e.die === 'grey' && (loud || mine)) A.sfx('moo', 0.6);
           for (let i = 0; i < hops; i++) at((i + 1) * S - 60, () => { if (loud || mine) A.sfx(i === hops - 1 ? 'knock' : 'tick', i === hops - 1 ? 0.5 : 0.35); });
@@ -455,7 +504,6 @@
               const cell = q('.dl-cell[data-sp="' + e.tile.sp + '"]');
               if (cell && cell.animate) cell.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 380, easing: 'cubic-bezier(.3,1.6,.5,1)' });
               if (loud || mine || e.tile.who === v.me) A.sfx(e.tile.side > 0 ? 'boing' : 'splat', 0.7);
-              if (!tv && !(e.below > 0 || e.under)) label(cell, e.tile.side > 0 ? '🪷 Ao sen +1' : '🟤 Bùn lầy −1', e.tile.side > 0 ? 'plus' : 'minus');
               flyTo(cell, purse(tv, e.tile.who), COIN, 'coin', 120);
               if (e.tile.who === v.me && !tv) buzz([40]);
             });
@@ -466,12 +514,17 @@
               const els = (v.track[e.to] || []).map(c => q('.dl-b[data-c="' + c + '"] b')).filter(Boolean);
               els.forEach(el => el.animate([{ transform: el.parentNode.classList.contains('flip') ? 'scale(-1.15,.8)' : 'scale(1.15,.8)' }, { transform: el.parentNode.classList.contains('flip') ? 'scaleX(-1)' : 'none' }], { duration: 300, easing: 'cubic-bezier(.3,1.6,.5,1)' }));
               const st = v.track[e.to] || [], top = q('.dl-b[data-c="' + st[st.length - 1] + '"]'), ts = e.tile ? (e.tile.side > 0 ? '🪷 Ao sen · ' : '🟤 Bùn lầy · ') : '';
-              if (top && !tv) label(top, ts + (e.under ? 'chui xuống!' : 'Cõng ' + (e.below + e.unit.length) + ' tầng'), 'stack');
+              const stackEls = st.map(c => q('.dl-b[data-c="' + c + '"]')).filter(Boolean);
+              if (top && !tv) label(stackEls, ts + (e.under ? 'chui xuống!' : 'Cõng ' + (e.below + e.unit.length) + ' tầng'), e.tile ? (e.tile.side > 0 ? 'plus' : 'minus') : 'stack', 80);
               if (CT && (tv || !quiet) && (e.below + e.unit.length >= 4)) CT.shake(1, false);
+            } else if (e.tile && !tv && !e.finished) {
+              // the tile told on the buffalo that took it: one pill on the landed top piece
+              const st = v.track[e.to] || [], top = q('.dl-b[data-c="' + st[st.length - 1] + '"]');
+              if (top) label(st.map(c => q('.dl-b[data-c="' + c + '"]')).filter(Boolean), e.tile.side > 0 ? '🪷 Ao sen · lên 1 ô' : '🟤 Bùn lầy · lùi 1 ô', e.tile.side > 0 ? 'plus' : 'minus', 80);
             }
             if (e.finished) {
               const top = q('.dl-b[data-c="' + e.unit[e.unit.length - 1] + '"]');
-              if (!tv) label(top, '🏁 Về đích!', 'fin');
+              if (!tv) label(e.unit.map(c => q('.dl-b[data-c="' + c + '"]')).filter(Boolean), '🏁 Về đích!', 'fin', 80, [q('.dl-cell[data-sp="2"]') && q('.dl-cell[data-sp="3"]') ? (() => { const a = q('.dl-cell[data-sp="2"]').getBoundingClientRect(), z = q('.dl-cell[data-sp="3"]').getBoundingClientRect(); return { getBoundingClientRect: () => ({ left: a.left, top: a.top, width: z.right - a.left, height: a.height }) }; })() : null, q('.dl-cell[data-sp="3"]')]);
               if (loud) { A.sfx('moo', 0.8); at(250, () => A.sfx('crackers', 0.8)); at(550, () => A.sfx('win', 0.6)); }
               if (CT && (tv || !quiet)) { CT.shake(2, false); CT.confetti(tv ? 120 : 70); }
             }
@@ -513,7 +566,7 @@
         if (e.why !== 'line') { if (loud) A.sfx('gong', 0.6); return; }
         const R = v.reveal || { win: [], lose: [] }, cards = R.win.concat(R.lose), STEP = cards.length ? Math.min(650, 5200 / cards.length) : 0, UV = 1300;
         at(300, () => { if (loud) A.sfx('win', 0.5); });
-        cards.forEach((x, i) => at(UV + i * STEP + 250, () => { if (loud || x.who === v.me) A.sfx(x.ok ? (x.d >= 5 ? 'chipsWin' : 'coin') : 'nope', x.ok ? 0.6 : 0.4); if (x.ok && x.d >= 8 && CT) CT.slam(document.querySelectorAll((tv ? '.dl-tv ' : '.pk-ph.dl ') + '.dl-rc')[i], 2); }));
+        cards.forEach((x, i) => at(UV + i * STEP + 250, () => { if (loud || x.who === v.me) A.sfx(x.ok ? (x.d >= 5 ? 'chipsWin' : 'coin') : 'nope', x.ok ? 0.6 : 0.4); if (x.ok && x.d >= 8 && CT) CT.slam(document.querySelector((tv ? '.dl-tv ' : '.pk-ph.dl ') + '.dl-rc[data-i="' + i + '"]'), 2); }));
         const won = (e.winners || []).indexOf(v.me) >= 0;
         at(UV + cards.length * STEP + 600, () => { if (loud || won) A.sfx('crackers', 0.7); if (CT && (tv || won)) CT.confetti(120); });
       }
