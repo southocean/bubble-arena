@@ -52,8 +52,17 @@ Argued between versions (our pick in bold):
   fx-capture, "ĂN QUAN!" on the board, shake and confetti; the player who lost it sees a grey "MẤT QUAN!" with the red edge and a long buzz. Count badges from 10 stones (up to 9 are drawn). Tappable squares have a dark ink ring inside a bright one and breathe; the fill label ("Rải lại quân" / "Vay N dân") holds for the whole refill. Reloads draw the right moment
   silently.
 - TV: the big board in the middle, the two strips above and below with the turn block in the active one.
-- End: the winner's kid on rays, the score as dân + quan ± loan, highlights (biggest haul, longest chain, who took which
+- End: the winner's kid on rays, the score as dân + quan stones ×N (a dim stone ×0 when none) ± loan, highlights (biggest haul, longest chain, who took which
   quan), Về phòng / Ván nữa.
+
+## Lobby with more than two
+The shell caps the table at 2 (games/index.js CAP), so a third person cannot claim a seat; that is shared shell
+behaviour for every capped game and is left alone. The lobby options say it instead: someone without a seat reads
+"Bàn đủ 2 người · bạn xem ván này"; the two players read who plays and that anyone who joins later watches.
+
+## Mascot moods
+think while waiting; an eager lean (the think art, bouncing) while your own hand sows; then happy if the sow ate,
+sad for the one who lost a quan, think otherwise; sad during your refill; happy / sad at the end.
 
 ## Tests
 - `node test/oanquan-sim.js` — rules unit checks and 600 bot games (all end, 70 points conserved, replay exact).

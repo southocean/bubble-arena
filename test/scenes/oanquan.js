@@ -46,6 +46,8 @@ window.MORE_SCENES.push(rig => {
   const MID = { d: [3, 0, 6, 1, 4, 2, 2, 5, 0, 3, 8, 0], q: Q2.slice(), cap: [{ d: 8, q: 0 }, { d: 11, q: 0 }] };
   return {
     oqlobby: () => { seat(['Nam', 'Linh']); S.oqOpts = {}; done(); },
+    // the third person's phone: the two seats are taken (the shell refuses a third claim), so they watch
+    oqlobby3: () => { seat(['Nam', 'Linh']); S.oqOpts = {}; done(); },
     oqlobby1: () => { seat(['Nam']); S.oqOpts = {}; done(); },
     oqfirst: () => { start(); done(); },
     oqmid: () => { start(MID); done(); },

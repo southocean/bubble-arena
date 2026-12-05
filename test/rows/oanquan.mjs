@@ -33,6 +33,8 @@ export default [
   ['oq28-pick-none', G, 'No clock: nothing picked yet', 'Both buttons stay dim until a square is tapped.', 'oqnoclock', P, ME, []],
   ['oq29-quan-victim', G, 'MẤT QUAN! (Linh’s phone)', 'The same capture seen by the one who lost it: grey MẤT QUAN!, the red edge, a long buzz.', 'oqquan', P, '&room=DEMO&cid=c1', [`window.__oqGo()`, 'WAIT:2100']],
   ['oq30-land-both', G, 'Both ways land on one square', 'Six dân: left and right both drop the last stone on the same pit, so it is dashed half blue, half gold.', 'oqmid', P, ME, [`(() => { const e = document.querySelector('.oq-pit.can[data-p="2"]'); if (!e) throw new Error('no pit 2'); e.click(); })()`, 'WAIT:300']],
+  ['oq31-lobby-watch', G, 'Waiting room: a third person', 'The table holds two; Huy, without a seat, is told he watches this game.', 'oqlobby3', P, '&room=DEMO&cid=c9', [`document.querySelector('.pk-opts') && document.querySelector('.pk-opts').scrollIntoView({ block: 'center' })`]],
+  ['oq32-end-more', G, 'The end at a short screen: ▾ 2 nữa', 'The extra cards fold away; tapping opens them.', 'oqend', P, ME, ['WAIT:3600', `(() => { const e = document.querySelector('[data-act=oq-more]'); if (e && getComputedStyle(e).display !== 'none') e.click(); })()`, 'WAIT:300']],
   ['oq50-tv-first', GT, 'Big screen: the start', '', 'oqfirst', T, TV, []],
   ['oq51-tv-mid', GT, 'Big screen: mid-game', '', 'oqwait', T, TV, []],
   ['oq52-tv-sow', GT, 'Big screen: a sow', '', 'oqsow', T, TV, [`window.__oqGo()`, 'WAIT:900']],
