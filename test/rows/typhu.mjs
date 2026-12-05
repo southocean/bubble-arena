@@ -1,2 +1,52 @@
 // Tỷ Phú shots: [file, group, title, note, scene, 'phone'|'tv', extra, steps]
-export default [];
+const P = 'phone', T = 'tv', ME = '&room=DEMO&cid=c0', TV = '&host&code=DEMO';
+const G = 'Tỷ Phú — phone', GT = 'Tỷ Phú — big screen';
+const click = sel => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) throw new Error('missing ${sel}'); e.click(); })()`;
+const opts = `document.querySelector('.pk-opts') && document.querySelector('.pk-opts').scrollIntoView({ block: 'center' })`;
+const go = ms => [`window.__tpGo()`, 'WAIT:' + Math.max(60, ms - 200), `window.__tpAt(${ms})`];
+export default [
+  ['tp01-lobby', G, 'Waiting room set to Tỷ Phú', 'Số vòng (10 / 15 / 20 / Không giới hạn) and Mỗi lượt.', 'tplobby', P, ME, [opts]],
+  ['tp02-lobby-2', G, 'Waiting room: 2 players, no limit', '', 'tplobby2', P, ME, [opts]],
+  ['tp03-first', G, 'The first turn: tap the dice cup', 'An empty board; the strip shows the later-seat bonus in cash.', 'tpfirst', P, ME, ['WAIT:300']],
+  ['tp04-roll', G, 'Mid-game: your turn to roll', 'Owned streets show the owner token and houses; the hũ on Cà phê.', 'tproll', P, ME, ['WAIT:300']],
+  ['tp05-other', G, 'Mid-game: Mít to roll', 'The wait slot; the clock badge says what happens at zero.', 'tpother', P, ME, ['WAIT:300']],
+  ['tp06-rolling', G, 'The dice in the air', '', 'tprolling', P, ME, go(450)],
+  ['tp07-move', G, 'The dice landed, the token runs', '', 'tprolling', P, ME, go(1500)],
+  ['tp08-again', G, 'A double: roll again', '', 'tpagain', P, ME, ['WAIT:300']],
+  ['tp09-buy', G, 'An empty street: Mua', 'The street card with the rent ladder; the clock picked a level, tap another to change it.', 'tpbuy', P, ME, ['WAIT:400']],
+  ['tp09b-buy-pick', G, 'Picking 2 nhà (live)', '', 'tpbuy', P, ME, ['WAIT:300', click('[data-act=tp-lv][data-l="2"]'), 'WAIT:300']],
+  ['tp10-buy-dear', G, 'A dear street, rich', '', 'tpbuydear', P, ME, ['WAIT:400']],
+  ['tp11-buy-poor', G, 'Short of cash: dearer levels struck through', '', 'tpbuypoor', P, ME, ['WAIT:400']],
+  ['tp12-buy-other', G, 'Mít is deciding', 'Everyone sees the card.', 'tpbuyother', P, ME, ['WAIT:400']],
+  ['tp13-build', G, 'Your own street: Xây', '', 'tpbuild', P, ME, ['WAIT:400']],
+  ['tp14-build-ks', G, 'Three houses: khách sạn next', '', 'tpbuildks', P, ME, ['WAIT:400']],
+  ['tp15-take', G, 'After the rent: Mua lại', 'Pay 1.5× the street to take it from Erik.', 'tptake', P, ME, ['WAIT:400']],
+  ['tp16-rent-me', G, 'The rent hit: you pay a khách sạn', '', 'tprentme', P, ME, ['WAIT:400']],
+  ['tp17-rent', G, 'Linh pays you a small rent', '', 'tprent', P, ME, ['WAIT:400']],
+  ['tp18-card', G, 'Cơ hội: you treat the table', '', 'tpcard', P, ME, ['WAIT:400']],
+  ['tp18b-card-flip', G, 'The card flips (mid-flip)', '', 'tpcard', P, ME, go(330)],
+  ['tp19-lixi', G, 'Lì xì: Mít’s birthday', '', 'tplixi', P, ME, ['WAIT:400']],
+  ['tp20-tax', G, 'Thuế into the hũ', '', 'tptax', P, ME, ['WAIT:400']],
+  ['tp21-pot', G, 'Cà phê: you take the hũ', '', 'tppot', P, ME, ['WAIT:400']],
+  ['tp22-jail', G, 'Mít goes to the đồn', '', 'tpjail', P, ME, ['WAIT:400']],
+  ['tp23-jail-me', G, 'Your turn in the đồn', 'Nộp 50 or Gieo đôi.', 'tpjailme', P, ME, ['WAIT:300']],
+  ['tp24-bk', G, 'Erik goes bankrupt on your street', '', 'tpbk', P, ME, ['WAIT:400']],
+  ['tp25-six', G, '6 players: Erik out, Linh in the đồn', '', 'tp6', P, ME, ['WAIT:300']],
+  ['tp26-six-other', G, '6 players: Hà decides', '', 'tp6other', P, ME, ['WAIT:400']],
+  ['tp27-two', G, '2 players, no round limit', '', 'tp2', P, ME, ['WAIT:300']],
+  ['tp28-rules', G, 'Rules', '', 'tproll', P, ME, [click('[data-act=tp-guide]'), 'WAIT:300']],
+  ['tp29-end', G, 'The end: you are Tỷ Phú', 'Ranking by net worth, worth chart, highlights.', 'tpend', P, ME, ['WAIT:5000']],
+  ['tp29b-end-mid', G, 'The end, rolling in', '', 'tpend', P, ME, go(1200)],
+  ['tp30-end-lose', G, 'The end: Mít wins', '', 'tpendlose', P, ME, ['WAIT:5000']],
+  ['tp31-end-last', G, 'The end: last one standing', '', 'tpendlast', P, ME, ['WAIT:5000']],
+  ['tp32-end-6', G, 'The end at 6 players', '', 'tpend6', P, ME, ['WAIT:5000']],
+  ['tp33-end-2', G, 'The end at 2 players', '', 'tpend2', P, ME, ['WAIT:5000']],
+  ['tp40-tv-roll', GT, 'Big screen: Nam to roll', '', 'tproll', T, TV, ['WAIT:1500']],
+  ['tp41-tv-buy', GT, 'Big screen: Mít deciding', '', 'tpbuyother', T, TV, ['WAIT:1500']],
+  ['tp42-tv-rent', GT, 'Big screen: the rent hit', '', 'tprentme', T, TV, ['WAIT:1500']],
+  ['tp43-tv-card', GT, 'Big screen: a card', '', 'tpcard', T, TV, ['WAIT:1500']],
+  ['tp44-tv-six', GT, 'Big screen: 6 players', '', 'tp6', T, TV, ['WAIT:1500']],
+  ['tp45-tv-bk', GT, 'Big screen: bankruptcy', '', 'tpbk', T, TV, ['WAIT:1500']],
+  ['tp46-tv-end', GT, 'Big screen: the end', '', 'tpend', T, TV, ['WAIT:5000']],
+  ['tp47-tv-end6', GT, 'Big screen: the end at 6', '', 'tpend6', T, TV, ['WAIT:5000']]
+];
