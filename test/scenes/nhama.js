@@ -60,7 +60,7 @@ window.MORE_SCENES.push(rig => {
       const n = Gm.needed(S)[0], m = NH().botMove(S, n); t += 1000; const e = Gm.act(S, n, m || { type: 'stay' }, t); if (e) Gm.act(S, n, { type: 'stay' }, t);
     }
   }
-  const end = (seedFrom, win, o) => { for (let sd = seedFrom; sd < seedFrom + 80; sd++) { botEnd(Object.assign({ seed: sd }, o || {})); if (g().win === win && (!o || !o.traitor || g().traitor === o.traitor) && (!o || !o.why || g().why === o.why)) break; } F.lobbyIn = 26000; done(); };
+  const end = (seedFrom, win, o) => { for (let sd = seedFrom; sd < seedFrom + 80; sd++) { botEnd(Object.assign({ seed: sd }, o || {})); if (g().win === win && (!o || !o.traitor || g().traitor === o.traitor) && (!o || !o.hero || g().traitor !== o.hero) && (!o || !o.why || g().why === o.why)) break; } F.lobbyIn = 26000; done(); };
   return {
     nhlobby: () => { S.gameId = 'nhama'; claimAll(N4); S.events = []; },
     nhlobby6: () => { S.gameId = 'nhama'; claimAll(N6); S.nhOpts = { turnSec: 60 }; S.events = []; },
@@ -112,6 +112,8 @@ window.MORE_SCENES.push(rig => {
     nhend: () => end(3, 'heroes', { why: 'incense' }),
     nhendghost: () => end(3, 'ghost'),
     nhendmeghost: () => end(3, 'ghost', { traitor: 'Nam' }),
+    // a ghost win seen by a hero who lost (Nam is not the ghost)
+    nhendghosthero: () => end(3, 'ghost', { hero: 'Nam' }),
     nhend3: () => end(3, 'heroes', { names: ['Nam', 'Mít', 'Erik'] }),
     nhend6: () => end(5, 'heroes', { names: N6 }),
     nhend6ghost: () => end(5, 'ghost', { names: N6 }),

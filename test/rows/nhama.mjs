@@ -38,6 +38,7 @@ export default [
   ['nh22b-end-mid', G, 'The end, rolling in', '', 'nhend', P, ME, go(1200)],
   ['nh23-end-ghost', G, 'The end: the ghost wins', '', 'nhendghost', P, ME, ['WAIT:4500']],
   ['nh23b-end-meghost', G, 'The end: you were the ghost and won', '', 'nhendmeghost', P, ME, ['WAIT:4500']],
+  ['nh23c-end-ghost-hero', G, 'The end: the ghost wins, you were a hero', 'Red/grey for the losers.', 'nhendghosthero', P, ME, ['WAIT:4500']],
   ['nh24b-end-3', G, 'The end at 3 players', '', 'nhend3', P, ME, ['WAIT:4500']],
   ['nh24-end-6', G, 'The end at 6 players', '', 'nhend6', P, ME, ['WAIT:4500']],
   ['nh25-rules', G, 'Rules', '', 'nhexplore', P, ME, [click('[data-act=nh-guide]'), 'WAIT:300']],
