@@ -3,9 +3,9 @@ window.MORE_SCENES.push(rig => {
   const { S, Gm, F, claimAll, seeded } = rig;
   const N8 = ['Nam', 'Mít', 'Erik', 'Linh', 'Huy', 'Thu', 'Út', 'Bảo'];
   const HERO = { Nam: 'quanvu', 'Mít': 'taothao', Erik: 'giacat', Linh: 'tonthuong', Huy: 'truongphi', Thu: 'huchu', 'Út': 'trieuvan', 'Bảo': 'luubi' };
-  // the seat order follows the engine's role lists: 4 = mc pd pd md, 5 adds hp, 6 pd, 7 hp, 8 pd
-  const ROLES = { Nam: 'pd', 'Mít': 'mc', Erik: 'md', Linh: 'pd', Huy: 'hp', Thu: 'pd', 'Út': 'hp', 'Bảo': 'pd' };
-  const EMPTY = () => ({ w: null, nguathu: null, nguacong: null, giap: null });
+  // the seat order follows the engine's role lists: 4 = mc pd pd md, 5 adds hp, 6 pd, 7 hp, 8 a second md
+  const ROLES = { Nam: 'pd', 'Mít': 'mc', Erik: 'md', Linh: 'pd', Huy: 'hp', Thu: 'pd', 'Út': 'hp', 'Bảo': 'md' };
+  const EMPTY = () => ({ w: null, giap: null });
   const A = (n, m) => { const e = Gm.act(S, n, m, Date.now()); if (e) console.warn('tq scene:', n, JSON.stringify(m), e); return e; };
   let nid = 600;
   const C = t => ({ id: nid++, t });
@@ -32,10 +32,10 @@ window.MORE_SCENES.push(rig => {
     if (g.stage === 'pick') { names.forEach(x => A(x, { type: 'pick', hero: g.p[x].offer[0] })); if (g.pickDone) Gm.tick(S, g.deadline + 1); } // the last-pick beat runs out: the deal
     names.forEach(x => { const p = g.p[x]; p.hand.forEach(c => g.deck.push(c)); p.hand = []; if (p.judge) { g.deck.push(p.judge); p.judge = null; } });
     let made = 0;
-    const hands = Object.assign({ Nam: ['sat', 'ne', 'ruou', 'trom', 'kiem', 'dao'], 'Mít': ['sat', 'ne', 'sat', 'pha'], Erik: ['sat', 'sat', 'quyetdau', 'ne'], Linh: ['ne', 'dao', 'sat'],
+    const hands = Object.assign({ Nam: ['sat', 'ne', 'ruou', 'trom', 'cung', 'dao'], 'Mít': ['sat', 'ne', 'sat', 'pha'], Erik: ['sat', 'sat', 'quyetdau', 'ne'], Linh: ['ne', 'dao', 'sat'],
       Huy: ['dao', 'ne', 'sat', 'muaten'], Thu: ['sat', 'ne'], 'Út': ['ne', 'sat', 'dao'], 'Bảo': ['dao', 'sat', 'ne'] }, o.hands || {});
     names.forEach(x => { g.p[x].hand = (hands[x] || []).map(C); made += g.p[x].hand.length; });
-    const eq = Object.assign({ 'Mít': { w: 'daidao' }, Erik: { nguathu: 'nguathu' }, Linh: { w: 'kiem', nguacong: 'nguacong' }, Huy: { giap: 'giap' }, 'Út': { w: 'lienno' } }, o.eq || {});
+    const eq = Object.assign({ 'Mít': { w: 'cung' }, Erik: { giap: 'giap' }, Linh: { w: 'lienno' }, Huy: { giap: 'giap' }, 'Út': { w: 'lienno' } }, o.eq || {});
     names.forEach(x => { g.p[x].eq = EMPTY(); Object.keys(eq[x] || {}).forEach(k => { g.p[x].eq[k] = C(eq[x][k]); made++; }); });
     names.forEach(x => { const p = g.p[x], H = TQ().HEROES[p.hero]; p.max = (H ? H.hp : 4) + (p.role === 'mc' ? 1 : 0); p.hp = p.max; p.minHp = p.hp; });
     Object.keys(o.hp || {}).forEach(x => { g.p[x].hp = o.hp[x]; });
@@ -71,7 +71,7 @@ window.MORE_SCENES.push(rig => {
     tqturn8: () => { play(8, { dead: ['Bảo'], killer: 'Huy', hp: { Erik: 2, Linh: 2, 'Út': 3 }, judge: { Thu: 1 } }); },
     tqwait: () => { play(5, { turn: 'Erik', dead: ['Linh'], killer: 'Huy', hp: { Nam: 3, 'Mít': 4 }, judge: { Huy: 1 } }); },
     tqhit: () => { play(5, { turn: 'Mít' }); A('Mít', { type: 'play', id: id('Mít', 'sat'), to: 'Nam' }); S.events = []; },
-    tqhitnone: () => { play(5, { turn: 'Mít', hands: { Nam: ['sat', 'trom', 'kiem'] }, hp: { Nam: 2 } }); A('Mít', { type: 'play', id: id('Mít', 'sat'), to: 'Nam' }); S.events = []; },
+    tqhitnone: () => { play(5, { turn: 'Mít', hands: { Nam: ['sat', 'trom', 'cung'] }, hp: { Nam: 2 } }); A('Mít', { type: 'play', id: id('Mít', 'sat'), to: 'Nam' }); S.events = []; },
     // Quan Vũ's Sát: I need two Né
     tqquanvu: () => { play(5, { turn: 'Mít', heroes: { 'Mít': 'quanvu', Nam: 'giacat', Erik: 'taothao' }, hands: { Nam: ['ne', 'ne', 'sat', 'dao'] } }); A('Mít', { type: 'play', id: id('Mít', 'sat'), to: 'Nam' }); S.events = []; },
     // Triệu Vân answers with a Sát as his Né
@@ -88,9 +88,9 @@ window.MORE_SCENES.push(rig => {
     tqdead: () => { play(5, { turn: 'Huy', dead: ['Nam'], killer: 'Huy' }); },
     tqdeadguess: () => { play(6, { turn: 'Huy', dead: ['Nam'], killer: 'Erik' }); S.tq.p.Nam.guess = { Erik: 'md', Linh: 'pd' }; },
     // the killing blow, live: Nam's Sát on Linh (1 máu, no Né) after a short wait
-    tqkill: () => { play(5, { hands: { Linh: ['sat'] }, hp: { Linh: 1 }, eq: { Nam: { w: 'kiem' } } }); A('Nam', { type: 'play', id: id('Nam', 'sat'), to: 'Linh' }); S.events = []; },
+    tqkill: () => { play(5, { hands: { Linh: ['sat'] }, hp: { Linh: 1 }, eq: { Nam: { w: 'cung' } } }); A('Nam', { type: 'play', id: id('Nam', 'sat'), to: 'Linh' }); S.events = []; },
     // Rượu then Sát: the cup on my seat, the hint says −2
-    tqwine: () => { play(5, { eq: { Nam: { w: 'kiem' } } }); A('Nam', { type: 'play', id: id('Nam', 'ruou') }); S.events = []; },
+    tqwine: () => { play(5, { eq: { Nam: { w: 'cung' } } }); A('Nam', { type: 'play', id: id('Nam', 'ruou') }); S.events = []; },
     // Sấm Sét in front of Nam; Huy ends his turn and Nam's judge runs (the row fixes the roll)
     tqsamset: () => { play(5, { turn: 'Huy', judge: { Nam: 1 }, hands: { Huy: ['ne', 'sat'] } }); },
     tqsamsetset: () => { play(5, { hands: { Nam: ['samset', 'sat', 'ne', 'dao'] } }); },
@@ -98,15 +98,17 @@ window.MORE_SCENES.push(rig => {
     tqarmor: () => { play(5, { turn: 'Mít', hands: { Huy: ['sat', 'dao'] } }); A('Mít', { type: 'play', id: id('Mít', 'sat'), to: 'Huy' }); S.events = []; },
     // Gia Cát Lượng's turn starts after Mít's: Thần Toán draws him 3
     tqskill: () => { play(5, { turn: 'Mít' }); },
+    // Tào Tháo (Mít) takes a Sát with no Né: Mưu Bá draws him one
+    tqtaothao: () => { play(5, { hands: { 'Mít': ['sat', 'pha'] }, eq: { Nam: { w: 'cung' } } }); },
     tqluubi: () => { play(5, { heroes: { Nam: 'luubi', 'Bảo': 'quanvu' }, hp: { Huy: 2 } }); },
     tqrescue: () => { play(5, { turn: 'Mít', hands: { Nam: ['dao', 'sat', 'trom'] }, hp: { Nam: 1 } }); },
     tqmcdeath: () => { play(5, { turn: 'Linh', hp: { 'Mít': 1 }, hands: { 'Mít': ['sat'], Linh: ['sat', 'ne'] }, eq: { Linh: { w: 'cung' } }, dead: ['Huy'], killer: 'Linh' }); S.tq.turnNo = 23; },
-    tqmchp: () => { play(5, { turn: 'Mít', hp: { Huy: 1 }, hands: { Huy: ['sat'], 'Mít': ['sat', 'ne', 'pha'] }, eq: { 'Mít': { w: 'daidao' }, Huy: {} } }); },
+    tqmchp: () => { play(5, { turn: 'Mít', hp: { Huy: 1 }, hands: { Huy: ['sat'], 'Mít': ['sat', 'ne', 'pha'] }, eq: { 'Mít': { w: 'cung' }, Huy: {} } }); },
     tqother: () => { play(5, { turn: 'Mít' }); A('Mít', { type: 'play', id: id('Mít', 'sat'), to: 'Linh' }); S.events = []; },
-    tqphame: () => { play(5, { turn: 'Mít', eq: { Nam: { w: 'kiem', giap: 'giap' } } }); },
+    tqphame: () => { play(5, { turn: 'Mít', eq: { Nam: { w: 'lienno', giap: 'giap' } } }); },
     tqstealme: () => { play(5, { turn: 'Mít', hands: { 'Mít': ['trom', 'sat', 'ne'] } }); },
     tqequip: () => { play(5, {}); },
-    tqequipover: () => { play(5, { eq: { Nam: { w: 'daidao' } } }); },
+    tqequipover: () => { play(5, { eq: { Nam: { w: 'lienno' } } }); },
     tqend: () => {
       play(5, { turn: 'Linh', hp: { 'Mít': 1 } }); const g = S.tq;
       kill('Huy', 'Linh', 7);

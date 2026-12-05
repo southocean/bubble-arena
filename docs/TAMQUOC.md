@@ -12,11 +12,21 @@ Code: `games/tamquoc/engine.js` (rules, `s.tq`), `games/tamquoc/ui.js` (`TamQuoc
 | 5 | + Trung Thần |
 | 6 | + Phản Tặc |
 | 7 | + Trung Thần |
-| 8 | + Phản Tặc |
+| 8 | + Nội Gián (two Nội Gián) |
 
-- Chúa Công: +1 máu, goes first. Wins with the Trung Thần when every Phản Tặc and the Nội Gián are dead.
+- Chúa Công goes first. Wins with the Trung Thần when every Phản Tặc and the Nội Gián are dead.
 - Phản Tặc: win when Chúa Công dies (as a team, dead or alive).
-- Nội Gián: wins only by being the last one standing with Chúa Công dead last.
+- Nội Gián: wins only by being the last one standing with Chúa Công dead last. At 8 there are two; only the one still standing wins.
+- Extra máu by table size, tuned with the sim:
+
+  | Players | Chúa Công | Nội Gián |
+  |---|---|---|
+  | 4 | +2 | 0 |
+  | 5 | 0 | 0 |
+  | 6 | +2 | +1 |
+  | 7 | +1 | +3 |
+  | 8 | +1 | +1 |
+
 - Killing a Phản Tặc draws 3. Chúa Công killing his own Trung Thần loses every card in hand and gear.
 
 **Generals**: each player is offered 2 and picks 1 (one offer each at 7–8 players, since there are 8 generals; never two the same at a table). A 900 ms beat after the last pick, then the deal: everyone draws as many cards as their máu.
@@ -33,9 +43,9 @@ Code: `games/tamquoc/engine.js` (rules, `s.tq`), `games/tamquoc/ui.js` (`TamQuoc
 
 **Turn**: Sấm Sét check (if one is in front of you) → draw 2 → play any number of cards, one Sát (unless Trương Phi or Liên Nỏ) → Hết lượt → discard down to máu. Turn clock option: Tắt/30/45/60 s (default 45).
 
-**Distance**: living seats round the table, the shorter way. Chiến Mã: others see you 1 farther. Khoái Mã: you see others 1 closer. Range = weapon (bare hands 1), +2 for Tôn Thượng Hương.
+**Distance**: living seats round the table, the shorter way. Range = weapon (bare hands 1, Cung 3), +2 for Tôn Thượng Hương. Distance badges show only while choosing a target.
 
-**Deck (80)**: Sát 22 · Né 15 · Đào 10 · Rượu 4 · Quyết Đấu 3 · Mưa Tên 3 · Sấm Sét 1 · Trộm 4 · Phá 4 · Liên Nỏ 2 (range 1, unlimited Sát) · Kiếm 3 (2) · Đại Đao 2 (3) · Trường Cung 1 (4) · Chiến Mã 2 · Khoái Mã 2 · Giáp 2.
+**Deck (80)**: Sát 24 · Né 17 · Đào 12 · Rượu 4 · Quyết Đấu 3 · Mưa Tên 3 · Sấm Sét 1 · Trộm 4 · Phá 4 · Liên Nỏ 2 (range 1, unlimited Sát) · Cung 4 (range 3) · Giáp 2. Gear slots: one weapon, one Giáp.
 - Sát: someone in range plays a Né or loses 1.
 - Rượu: the next Sát this turn does +1 (once a turn). At 0 máu it is drunk automatically, like a Đào.
 - Đào: heal 1. At 0 máu a Đào in hand is eaten automatically (the rescue).
@@ -51,7 +61,10 @@ Code: `games/tamquoc/engine.js` (rules, `s.tq`), `games/tamquoc/ui.js` (`TamQuoc
 - **The original game's skills, simplified to one sentence each.** Every skill fires by itself with no extra button (P1 essentialism; buttons are for actions). The only exception is Lưu Bị's Đào, which simply becomes a targeted card. Original skills that need a choice in the middle of someone else's turn (Gia Cát's deck look, Tào Tháo taking the card that hurt him) were turned into draws.
 - **No suits or judgement cards.** Sấm Sét uses a plain 1-in-6 roll, close to the original's ≈1-in-6.5 (spades 2–9). Suits would have added a reading burden for one card.
 - **Dealing max-máu cards** instead of 4 made the Chúa Công side viable (it was 30% with 4) and pushed games to the target length.
-- **Sát 22 / Né 15 / Đào 10** (the original has 30/15/8 out of 108). With fewer Sát per player, a turn has fewer dead draws. The extra Đào keeps the Chúa Công alive in the middle game.
+- **Sát 24 / Né 17 / Đào 12** (the original has 30/15/8 out of 108). With fewer Sát per player, a turn has fewer dead draws. The extra Đào keeps the Chúa Công alive in the middle game.
+- **No horses, one bow** (persona pass 1). The two horses and three weapons with ranges 2/3/4 were too much to read on a phone seat. Kiếm, Đại Đao and Trường Cung became one "Cung" (range 3); Liên Nỏ stays. The 7 freed cards went to Sát/Né/Đào.
+- **Nội Gián bot**: it never hits Chúa Công while a Phản Tặc lives or anyone else stands. Otherwise it sides with the weaker team by total máu (loyal side: Chúa Công plus those who hit rebels), so neither team wins before it is alone.
+- **Two Nội Gián at 8** (one Phản Tặc fewer): with one, the Nội Gián was rarely the last one standing in the sim (under 10%).
 - **Giáp is our own simple armour** (the original's Bát Quái needs a judgement). It also gives Phá a good target.
 - **Big TV moments** follow the NAM-NGU juice ladder: −1 pow, −2 explode (Rượu, Hứa Chử), −3 megaBoom (the lightning). Deaths get the general's face with the role badge stamped on over a dimmed table. Skills get the golden fx-skill swirl and the skill name. The lightning gets a white screen flash, the bolt art and a shake.
 
@@ -60,22 +73,22 @@ Code: `games/tamquoc/engine.js` (rules, `s.tq`), `games/tamquoc/ui.js` (`TamQuoc
 - TV: the same ring, with the general's name and skill under each seat. The 6–8 seat layout puts the portrait beside the stats.
 - End: the stamp, the unmasking of hidden roles one by one, kills in order, highlights and moments (lightning strikes, skill counts, armour saves). It folds to fit the phone.
 
-## Sim (`node test/tamquoc-sim.js`, GAMES=1000)
+## Sim (`GAMES=8000 node test/tamquoc-sim.js`)
 The rule checks pass, and the 80 cards are conserved in every game.
-- Average 30.6 turns (median 26, longest 136), about 21 minutes at 40 s a turn. About 0.73 lightning strikes a game.
-- Overall wins: Chúa Công side 37%, Phản Tặc 51%, Nội Gián 11%.
+- Average ≈35 turns (median 31), about 24 minutes at 40 s a turn. About 0.83 lightning strikes a game.
+- Overall wins: Chúa Công side 39%, Phản Tặc 44%, Nội Gián 17%.
 
 | Players | Chúa Công | Phản Tặc | Nội Gián | Turns |
 |---|---|---|---|---|
-| 4 | 25% | 47% | 29% | 30 |
-| 5 | 57% | 35% | 9% | 32 |
-| 6 | 36% | 55% | 10% | 31 |
-| 7 | 48% | 48% | 5% | 32 |
-| 8 | 23% | 73% | 4% | 28 |
+| 4 | 41% | 34% | 25% | 35 |
+| 5 | 39% | 48% | 13% | 27 |
+| 6 | 36% | 47% | 17% | 37 |
+| 7 | 37% | 48% | 16% | 36 |
+| 8 | 41% | 44% | 15% | 40 |
 
-- General win rates range from 33% to 49%: Tào Tháo 49, Hứa Chử 44, Gia Cát Lượng 42, Lưu Bị 41, Quan Vũ 41, Trương Phi 39, Triệu Vân 38, Tôn Thượng Hương 33.
-- Seat win rates at 5 players range from 33% to 43%.
+- General win rates range from 30% to 47%: Tào Tháo 47, Hứa Chử 44, Gia Cát Lượng 39, Quan Vũ 37, Lưu Bị 32, Triệu Vân 32, Trương Phi 31, Tôn Thượng Hương 30.
+- Seat win rates at 5 players range from 35% to 39%.
 
 ## Known gaps
-- At 8 players the Chúa Công side is weak (≈23%) with bots, and the Nội Gián is almost never alone at 7–8. That is typical of the genre with bots, but worth watching in real play.
+- The balance is bot balance. The bonus table (above) is the lever to retune after real games.
 - Trộm and Phá have no painted art, so they show emoji on the cream frame.

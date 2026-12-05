@@ -18,7 +18,7 @@
     const STRIKE = 6; // Sấm Sét strikes one time in STRIKE at the start of its holder's turn
     const ROLE = { mc: 'Chúa Công', hp: 'Trung Thần', pd: 'Phản Tặc', md: 'Nội Gián' };
     const ROLES = { 4: ['mc', 'pd', 'pd', 'md'], 5: ['mc', 'pd', 'pd', 'md', 'hp'], 6: ['mc', 'pd', 'pd', 'md', 'hp', 'pd'],
-      7: ['mc', 'pd', 'pd', 'md', 'hp', 'pd', 'hp'], 8: ['mc', 'pd', 'pd', 'md', 'hp', 'pd', 'hp', 'pd'] };
+      7: ['mc', 'pd', 'pd', 'md', 'hp', 'pd', 'hp'], 8: ['mc', 'pd', 'pd', 'md', 'hp', 'pd', 'hp', 'md'] }; // 8: a second Nội Gián instead of a fourth Phản Tặc (sim balance)
     // the generals: real figures of the era, one skill each (our own skill names and text; tuned in docs/TAMQUOC.md)
     const HEROES = {
       quanvu: { name: 'Quan Vũ', hp: 4, sk: 'Uy Chấn', short: 'Né Sát phải 2 lá', txt: 'Muốn né Sát của Quan Vũ phải ra 2 lá Né.' },
@@ -34,24 +34,20 @@
     const HERO_IDS = Object.keys(HEROES);
     // the deck: 80 cards
     const CARDS = {
-      sat: { name: 'Sát', n: 22, aim: 'range', txt: 'Đánh một người trong tầm. Họ phải Né, không thì mất 1 máu.' },
-      ne: { name: 'Né', n: 15, txt: 'Tránh một Sát hoặc Mưa Tên. Chỉ dùng khi bị đánh.' },
-      dao: { name: 'Đào', n: 10, txt: 'Hồi 1 máu. Hết máu mà còn Đào thì tự ăn để sống.' },
-      ruou: { name: 'Rượu', n: 4, txt: 'Sát kế tiếp trong lượt mất thêm 1 máu. Hết máu thì tự uống để sống.' },
+      sat: { name: 'Sát', n: 24, aim: 'range', txt: 'Đánh một người trong tầm. Họ phải Né, không thì mất 1 máu.' },
+      ne: { name: 'Né', n: 17, txt: 'Tránh một Sát hoặc Mưa Tên. Chỉ dùng khi bị đánh.' },
+      dao: { name: 'Đào', n: 12, txt: 'Hồi 1 máu. Hết máu mà còn Đào thì tự ăn để sống.' },
+      ruou: { name: 'Rượu', n: 4, txt: 'Sát kế tiếp +1 máu. Hết máu thì tự uống để sống.' },
       quyetdau: { name: 'Quyết Đấu', n: 3, aim: 'any', txt: 'Hai bên lần lượt ra Sát, ai hết trước mất 1 máu.' },
       muaten: { name: 'Mưa Tên', n: 3, txt: 'Mọi người khác phải Né, không thì mất 1 máu.' },
       samset: { name: 'Sấm Sét', n: 1, txt: 'Đặt trước mặt mình. Đầu lượt: 1 phần 6 bị sét đánh mất 3 máu, không thì sét sang người kế.' },
-      trom: { name: 'Trộm', n: 4, aim: 'near', txt: 'Lấy một lá (trên tay hoặc trang bị) của người cách 1.' },
+      trom: { name: 'Trộm', n: 4, aim: 'near', txt: 'Lấy một lá (trên tay hoặc trang bị) của người ngồi cạnh.' },
       pha: { name: 'Phá', n: 4, aim: 'any', txt: 'Bỏ một lá (trên tay hoặc trang bị) của bất kỳ ai.' },
       lienno: { name: 'Liên Nỏ', n: 2, eq: 'w', range: 1, txt: 'Vũ khí tầm 1. Sát bao nhiêu lần tùy ý.' },
-      kiem: { name: 'Kiếm', n: 3, eq: 'w', range: 2, txt: 'Vũ khí tầm 2.' },
-      daidao: { name: 'Đại Đao', n: 2, eq: 'w', range: 3, txt: 'Vũ khí tầm 3.' },
-      cung: { name: 'Trường Cung', n: 1, eq: 'w', range: 4, txt: 'Vũ khí tầm 4.' },
-      nguathu: { name: 'Chiến Mã', n: 2, eq: 'nguathu', txt: 'Người khác thấy bạn xa thêm 1.' },
-      nguacong: { name: 'Khoái Mã', n: 2, eq: 'nguacong', txt: 'Bạn thấy người khác gần thêm 1.' },
+      cung: { name: 'Cung', n: 4, eq: 'w', range: 3, txt: 'Vũ khí tầm 3.' },
       giap: { name: 'Giáp', n: 2, eq: 'giap', txt: 'Chặn 1 máu cho bạn một lần, rồi vỡ.' }
     };
-    const EQ_SLOTS = ['w', 'nguathu', 'nguacong', 'giap'];
+    const EQ_SLOTS = ['w', 'giap'];
     const DECK_N = Object.keys(CARDS).reduce((a, t) => a + CARDS[t].n, 0);
     const rnd = n => Math.floor(Math.random() * n);
     const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -72,7 +68,7 @@
       const l = alive(s), i = l.indexOf(a), j = l.indexOf(b);
       if (i < 0 || j < 0) return 99;
       const d = Math.abs(i - j), ring = Math.min(d, l.length - d);
-      return Math.max(1, ring + (P(s, b).eq.nguathu ? 1 : 0) - (P(s, a).eq.nguacong ? 1 : 0));
+      return Math.max(1, ring);
     }
     const baseRange = (s, n) => { const w = P(s, n).eq.w; return w ? CARDS[w.t].range : 1; };
     const range = (s, n) => baseRange(s, n) + (has(s, n, 'tonthuong') ? 2 : 0);
@@ -113,7 +109,7 @@
       const pool = shuffle(HERO_IDS.slice()), two = Math.max(0, HERO_IDS.length - names.length), order = shuffle(names.map((n, i) => i));
       const offers = names.map(() => []); order.forEach(i => offers[i].push(pool.pop())); order.slice(0, two).forEach(i => offers[i].push(pool.pop()));
       names.forEach((n, i) => {
-        g.p[n] = { role: roles[i], hero: null, offer: offers[i], hp: 0, max: 0, hand: [], eq: { w: null, nguathu: null, nguacong: null, giap: null }, judge: null, alive: true,
+        g.p[n] = { role: roles[i], hero: null, offer: offers[i], hp: 0, max: 0, hand: [], eq: { w: null, giap: null }, judge: null, alive: true,
           dealt: 0, taken: 0, dodges: 0, minHp: 99, low: 0, killedBy: null, diedAt: null, kills: 0, skills: 0, guess: {} };
         g.heat[n] = 0;
         if (roles[i] === 'mc') g.mc = n;
@@ -124,6 +120,9 @@
       g.deadline = now + PICK_MS; g.total = PICK_MS;
       return null;
     }
+    // extra máu by table size and role (tuned with the sim): Chúa Công stands alone against more at 4, 6 and 8
+    const BONUS = { 4: { mc: 2 }, 5: {}, 6: { mc: 2, md: 1 }, 7: { mc: 1, md: 3 }, 8: { mc: 1, md: 1 } };
+    function bonus(n, role) { return (BONUS[n] && BONUS[n][role]) || 0; }
     function again(s) { if (s.phase === 'play') return 'Game still running'; s.tq = null; return E.again(s); }
 
     function deal(s, now) {
@@ -131,7 +130,7 @@
       g.order.forEach(n => {
         const p = g.p[n];
         if (!p.hero) p.hero = p.offer[0];
-        p.max = hero(s, n).hp + (p.role === 'mc' ? 1 : 0); p.hp = p.max; p.minHp = p.hp;
+        p.max = hero(s, n).hp + bonus(g.order.length, p.role); p.hp = p.max; p.minHp = p.hp;
         draw(s, n, p.max);
       });
       g.stage = 'play';
@@ -271,8 +270,9 @@
       const g = s.tq;
       g.stage = 'end'; g.deadline = null; g.pend = null; g.win = win; g.why = why || null; g.endAt = Date.now();
       s.phase = 'over'; s.winner = win;
-      const team = r => (win === 'mc' ? r === 'mc' || r === 'hp' : r === win);
-      s.players.forEach(p => { p.place = win && g.p[p.name] && team(g.p[p.name].role) ? 1 : 2; });
+      // a Nội Gián wins alone (at 8 there are two: only the one left standing)
+      const team = q => (win === 'mc' ? q.role === 'mc' || q.role === 'hp' : win === 'md' ? q.role === 'md' && q.alive : q.role === win);
+      s.players.forEach(p => { p.place = win && g.p[p.name] && team(g.p[p.name]) ? 1 : 2; });
       g.winners = s.players.filter(p => p.place === 1).map(p => p.name);
       log(s, win ? '🏆 ' + TEAM[win] + ' thắng' : '🛑 Ván dừng');
       ev(s, { type: 'gameover', win, winners: g.winners.slice(), why: why || null });
@@ -513,10 +513,15 @@
       if (r === 'mc') return h > 0 ? h : h < 0 ? -1 : 0.4;
       if (r === 'hp') return xr === 'mc' ? -99 : h > 0 ? h : h < 0 ? -1 : 0.3;
       if (r === 'pd') return xr === 'mc' ? 9 : h < 0 ? 1 - h : h > 2 ? -1 : 0.3;
-      // Nội Gián: thin the table, keep Chúa Công for last
+      // Nội Gián, from what is public (the role counts, the fallen, the heat): never at Chúa Công while a Phản Tặc lives
+      // or anyone else stands; otherwise side with the weaker team, so neither wins before it is alone
       const others = alive(s).filter(n => n !== me && g.p[n].role !== 'mc');
-      if (xr === 'mc') return others.length ? -2 : 9;
-      return h > 0 ? 1.5 + h * 0.5 : 0.6; // the ones going after Chúa Công first: they would end the game too early
+      const pdLeft = ROLES[g.order.length].filter(x => x === 'pd').length - g.kills.filter(k => k.role === 'pd').length;
+      if (xr === 'mc') return others.length || pdLeft > 0 ? -2 : 9;
+      const reb = others.filter(n => (g.heat[n] || 0) > 0), loy = [g.mc].concat(others.filter(n => (g.heat[n] || 0) < 0));
+      const hpOf = l => l.reduce((a, n) => a + g.p[n].hp, 0);
+      if (hpOf(loy) <= hpOf(reb)) return h > 0 ? 1.5 + h * 0.5 : h < 0 ? -0.5 : 0.5; // Chúa Công is losing: hit the rebels
+      return h < 0 ? 1.5 - h * 0.5 : h > 0 ? 0.25 : 0.5; // the rebels are losing: hit the loyal
     }
     const best = (s, me, list) => list.map(x => ({ x, f: foe(s, me, x) + Math.random() * 0.2 })).filter(o => o.f > 0.2).sort((a, b) => b.f - a.f).map(o => o.x)[0] || null;
     const PREF = ['huchu', 'quanvu', 'truongphi', 'trieuvan', 'taothao', 'giacat', 'luubi', 'tonthuong'];
@@ -600,7 +605,7 @@
         const p = g.p[n], seeRole = over || n === me || p.role === 'mc' || !p.alive;
         const d = myAlive && p.alive && n !== me ? dist(s, me, n) : null;
         return { name: n, alive: p.alive, hero: p.hero, hp: p.hp, max: p.max, cards: p.hand.length,
-          eq: { w: p.eq.w ? p.eq.w.t : null, nguathu: p.eq.nguathu ? p.eq.nguathu.t : null, nguacong: p.eq.nguacong ? p.eq.nguacong.t : null, giap: p.eq.giap ? p.eq.giap.t : null },
+          eq: { w: p.eq.w ? p.eq.w.t : null, giap: p.eq.giap ? p.eq.giap.t : null },
           judge: p.judge ? p.judge.id : null, wine: !!(g.wine && g.turn === n && p.alive),
           role: seeRole ? p.role : null, picked: !!p.hero, dist: d, inRange: d != null && d <= range(s, me), near: d != null && d <= 1,
           range: p.alive && g.stage === 'play' ? range(s, n) : null, killedBy: p.killedBy, diedAt: p.diedAt };
@@ -618,7 +623,7 @@
         myTurn: !!(myAlive && g.turn === me && !pd && g.stage === 'play'), wine: !!g.wine, drank: !!g.drank,
         mustDrop: mp && g.sub === 'discard' && g.turn === me ? Math.max(0, mp.hand.length - Math.max(0, mp.hp)) : 0,
         pend: pd ? { id: pd.id, kind: pd.kind, from: pd.from, wait: pd.wait.slice(), all: (pd.all || []).slice(), a: pd.a || null, b: pd.b || null, cur: pd.cur || null, rounds: pd.rounds || 0, card: pd.card, res: Object.assign({}, pd.res || {}), done: !!pd.doneAt, loser: pd.loser || null, cardId: pd.cardId || null, ans: (pd.ans || []).map(x => Object.assign({}, x)),
-          need: pd.need || 1, dmg: pd.dmg || 1 } : null, myGuess: Object.assign({}, g2 || {}),
+          need: pd.need || 1, dmg: pd.dmg || 1, wine: !!pd.wine, huchu: !!pd.huchu } : null, myGuess: Object.assign({}, g2 || {}),
         myResp, ms, msTotal: pd ? REACT_MS : g.total, deck: g.deck.length, discTop: g.disc.length ? g.disc[g.disc.length - 1].t : null, discTail: g.disc.slice(-16).map(c => ({ id: c.id, t: c.t })), pile: g.disc.length && g.pile && g.pile.id === g.disc[g.disc.length - 1].id ? Object.assign({}, g.pile) : null, last: g.last,
         win: g.win, why: g.why || null, winners: g.winners.slice(), kills: g.kills.slice(), hits: over ? g.hits.slice() : [], strikes: g.strikes.slice(),
         stats: over ? g.order.map(n => ({ name: n, saves: g.p[n].saves || 0, duels: g.p[n].duels || 0, armor: g.p[n].armor || 0, skills: g.p[n].skills || 0, dealt: g.p[n].dealt, taken: g.p[n].taken, dodges: g.p[n].dodges, minHp: g.p[n].minHp, low: g.p[n].low, kills: g.p[n].kills, alive: g.p[n].alive, guessN: Object.keys(g.p[n].guess).length, guessOk: Object.keys(g.p[n].guess).filter(x => g.p[x] && g.p[x].role === g.p[n].guess[x]).length, hp: g.p[n].hp, max: g.p[n].max, role: g.p[n].role, hero: g.p[n].hero })) : null,
@@ -626,7 +631,7 @@
       });
     }
 
-    return { DEFAULTS, OPTS_OK, ROLE, ROLES, HEROES, PLAIN, CARDS, TEAM, EQ_SLOTS, DECK_N, STRIKE, REACT_MS, PICK_MS, DONE_MS, start, again, act, tick, due, needed, botMove, kick, view, dist, range };
+    return { BONUS, bonus, DEFAULTS, OPTS_OK, ROLE, ROLES, HEROES, PLAIN, CARDS, TEAM, EQ_SLOTS, DECK_N, STRIKE, REACT_MS, PICK_MS, DONE_MS, start, again, act, tick, due, needed, botMove, kick, view, dist, range };
   }
 
   if (typeof module !== 'undefined' && module.exports) module.exports = make; else root.TamQuoc = make(root.Engine);

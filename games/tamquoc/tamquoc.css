@@ -696,14 +696,56 @@ body:has(.pk-ph.tq.over) .react-fab { top: 76px !important; bottom: auto !import
 .tq-end.tv .tq-known { flex-wrap: wrap; gap: .8vh 1.4vw; }
 .tq-end.tv .tq-known > span { font-size: 2vh; } .tq-end.tv .tq-known .tq-pic.kn { width: 3.6vh; height: 3.6vh; } .tq-end.tv .tq-known .tq-rc { font-size: 1.5vh; }
 .tq-end.tv .tq-endtl li, .tq-end.tv .tq-moms li { min-height: 4.6vh; padding-top: .5vh; padding-bottom: .5vh; } .tq-end.tv .tq-endr { gap: 2vh; }
-/* 4 seats on the big screen: one straight above and one below the piles, so the short 6–8 seat layout */
-.tq-ring.tv.n4 .tq-seat { width: 18vw; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .8vw; row-gap: .3vh; align-items: center; justify-items: start; text-align: left; padding: .8vh .6vw; }
-.tq-ring.tv.n4 .tq-sport { grid-row: 1 / span 4; }
-.tq-ring.tv.n4 .tq-seat .tq-pic.hero { width: 10vh; height: 10vh; }
-.tq-ring.tv.n4 .tq-smeta { justify-content: flex-start; }
-.tq-ring.tv.n4 .tq-sname, .tq-ring.tv.n4 .tq-shero { max-width: 100%; }
-.tq-ring.tv.n4 .tq-shero { white-space: normal; text-overflow: clip; max-height: 3.6em; overflow: hidden; }
 /* the phone end, 8 at the table: the known roles without faces, tighter */
 .tq-end.tight .tq-known .tq-pic.kn { display: none; } .tq-end.tight .tq-known { gap: 3px 8px; } .tq-end.tight .tq-unveil { gap: 4px; padding-top: 4px; padding-bottom: 6px; }
 /* the long phone banners wrap inside the screen */
 .tq-moment:not(.tv) { max-width: calc(100vw - 24px); box-sizing: border-box; } .tq-moment:not(.tv) > div { min-width: 0; } .tq-moment:not(.tv) b, .tq-moment:not(.tv) small { white-space: normal; }
+
+/* ===================== persona pass 1 ===================== */
+/* the phone caption hangs above the piles (the bottom seat is mine: it keeps its room) */
+.tq-ring:not(.tv):not(.pick) .tq-center .tq-cline { top: auto; bottom: calc(100% + 6px); }
+/* the general's name under the player's (≤6 at the table) */
+.tq-sgen { max-width: 76px; font-size: 9.5px; line-height: 1.1; color: #e8d3b5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 3px; border-radius: 4px; background: rgba(20, 10, 6, .6); }
+.tq-ring:not(.tv).n6 .tq-sgen { max-width: 68px; font-size: 9px; }
+/* 7–8 on the phone: short seats; the count on the portrait, hearts and gear on one row */
+.tq-ring:not(.tv).n7 .tq-seat, .tq-ring:not(.tv).n8 .tq-seat { width: 76px; gap: 0; }
+.tq-ring:not(.tv).n7 .tq-seat .tq-pic.hero, .tq-ring:not(.tv).n8 .tq-seat .tq-pic.hero { width: 30px; height: 30px; border-radius: 8px; }
+.tq-ring:not(.tv).n7 .tq-sname, .tq-ring:not(.tv).n8 .tq-sname { font-size: 10.5px; max-width: 74px; }
+.tq-srow { display: flex; align-items: center; justify-content: center; gap: 2px; padding: 1px 3px; border-radius: 6px; background: rgba(20, 10, 6, .78); }
+.tq-srow .tq-hearts { padding: 0 !important; background: none !important; } .tq-srow .tq-hearts i { font-size: 9px !important; }
+.tq-srow .tq-eq { width: 18px; height: 15px; } .tq-srow .tq-eq .tq-pic { width: 11px; height: 13px; } .tq-srow .tq-eq b { font-size: 10px; } .tq-srow .tq-eq.k-giap, .tq-srow .tq-eq.k-judge { width: 15px; }
+.tq-ccnt { position: absolute; right: -11px; bottom: -3px; min-width: 15px; height: 15px; padding: 0 2px; box-sizing: border-box; border-radius: 4px; display: grid; place-items: center; font-size: 10px; font-weight: 900; line-height: 1; color: #fff; background: #6a120c; box-shadow: 0 0 0 1.2px #e8b44f; }
+.tq-ring:not(.tv).n7 .tq-srole, .tq-ring:not(.tv).n8 .tq-srole { width: 16px; height: 16px; font-size: 10px; right: calc(100% + 1px); top: -2px; }
+.tq-ring:not(.tv).n7 .tq-dist, .tq-ring:not(.tv).n8 .tq-dist { min-width: 16px; height: 16px; font-size: 10px; top: -4px; left: calc(100% + 1px); }
+.tq-ring:not(.tv).n7 .tq-ccnt ~ .tq-dist, .tq-ring:not(.tv).n8 .tq-ccnt ~ .tq-dist { top: -4px; }
+/* discard: the picked cards rise (room kept), tinted red with the ✕ */
+.pk-ph.tq .tq-hand.dropping { padding-top: 16px; }
+.tq-card.drop { filter: none; background: linear-gradient(170deg, #ffd9d2, #f0a898); }
+.tq-card.drop .tq-pic.face { opacity: .75; }
+/* my own seat's labels sit on my portrait */
+.tq-fx.save.me, .tq-fx.dodge.me { margin-left: 0; margin-top: -26px; scale: .85; }
+/* the caption steps aside while a moment plays */
+body.tq-momp .pk-ph.tq .tq-cline, body.tq-momt .tq-tv .tq-cline { opacity: 0; transition: opacity .15s; }
+/* the kill: a big face card with the role stamp; the last one (or Chúa Công) with the splash */
+.tq-moment.death .tq-dpair > .tq-pic.hero.mom, .tq-moment.death .tq-dpair > .av { width: 84px; height: 84px; border-radius: 12px; }
+.tq-moment.death .tq-dpair > .tq-pic.role.badge { width: 46px; height: 46px; }
+.tq-moment.death b { text-wrap: balance; }
+.tq-moment.death.final { flex-direction: column; text-align: center; gap: 14px; padding: 18px 20px; box-shadow: 0 10px 30px rgba(0, 0, 0, .7), 0 0 0 100vmax rgba(0, 0, 0, .55), inset 0 0 0 3px var(--rc), 0 0 40px var(--rc); }
+.tq-moment.death.final b { font-size: 26px; } .tq-moment.tv.death.final b { font-size: 7vh; }
+.tq-moment.death.final .tq-pic.splash { position: absolute; left: 50%; top: 40%; width: 240px; height: 240px; translate: -50% -50%; z-index: -1; opacity: .55; animation: tqSplashIn .6s cubic-bezier(.2, 1.4, .5, 1) both; }
+.tq-moment.tv.death.final .tq-pic.splash { width: 60vh; height: 60vh; }
+.tq-moment.tv.death .tq-dpair > .tq-pic.hero.mom { width: 20vh; height: 20vh; }
+@keyframes tqSplashIn { from { scale: .3; opacity: 0; } }
+/* the end on the phone: the highlights come in with the unmasking (no empty band while it plays) */
+.pk-ph.tq .tq-end .tq-hl li { animation-delay: calc(var(--t0) - 300ms + var(--h, 0) * 120ms - var(--el, 0ms)); }
+/* the big screen: skill lines read from the sofa */
+.tq-ring.tv .tq-shero { font-size: 2.3vh; }
+.tq-ring.tv.n6 .tq-shero, .tq-ring.tv.n7 .tq-shero { font-size: 2.1vh; }
+/* 7–8 on the big screen: the seats grow into the empty felt */
+.tq-ring.tv.n7 .tq-seat, .tq-ring.tv.n8 .tq-seat { width: 19vw; padding: 1vh .7vw; column-gap: 1vw; }
+.tq-ring.tv.n7 .tq-seat .tq-pic.hero, .tq-ring.tv.n8 .tq-seat .tq-pic.hero { width: 12vh; height: 12vh; }
+.tq-ring.tv.n7 .tq-sname, .tq-ring.tv.n8 .tq-sname { font-size: 3vh; }
+.tq-ring.tv.n7 .tq-hearts i, .tq-ring.tv.n8 .tq-hearts i { font-size: 2.6vh; }
+.tq-ring.tv.n8 .tq-shero { font-size: 2.1vh; max-height: 2.5em; }
+.tq-ring.tv.n7 .tq-cnt, .tq-ring.tv.n8 .tq-cnt { height: 3.4vh; font-size: 2.4vh; }
+.tq-ring.tv.n7 .tq-eq, .tq-ring.tv.n8 .tq-eq { width: 5vh; height: 3.4vh; } .tq-ring.tv.n7 .tq-eq .tq-pic, .tq-ring.tv.n8 .tq-eq .tq-pic { width: 3vh; height: 3vh; } .tq-ring.tv.n7 .tq-eq b, .tq-ring.tv.n8 .tq-eq b { font-size: 2.4vh; }

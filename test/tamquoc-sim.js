@@ -38,7 +38,7 @@ for (let n = 4; n <= 8; n++) {
   assert(G.act(s, g.order[0], { type: 'pick', hero: 'nope' }));
   g.order.forEach(x => act(s, x, { type: 'pick', hero: g.p[x].offer[g.p[x].offer.length - 1] }));
   assert.strictEqual(g.stage, 'play'); assert.strictEqual(g.turn, g.mc);
-  g.order.forEach(x => { const p = g.p[x]; assert.strictEqual(p.max, G.HEROES[p.hero].hp + (p.role === 'mc' ? 1 : 0)); });
+  g.order.forEach(x => { const p = g.p[x]; assert.strictEqual(p.max, G.HEROES[p.hero].hp + G.bonus(g.order.length, p.role)); });
   assert.strictEqual(g.p[g.mc].hand.length, g.p[g.mc].max + (g.p[g.mc].hero === 'giacat' ? 3 : 2));
 }
 { const s = E.newRoom(); s.gameId = 'tamquoc'; ['A', 'B', 'C'].forEach((n, i) => E.claim(s, 'c' + i, n)); assert(G.start(s)); }
@@ -50,17 +50,15 @@ for (let n = 4; n <= 8; n++) {
   assert(!G.tick(s, Date.now())); assert(G.tick(s, g.deadline + 1)); assert.strictEqual(g.stage, 'play'); }
 { const s = room(4); s.tq.deadline = Date.now() - 1; G.tick(s, Date.now()); assert.strictEqual(s.tq.stage, 'play'); assert(s.tq.order.every(x => s.tq.p[x].hero)); }
 { const s = room(4); assert.strictEqual(s.tq.deck.length, 80); assert.strictEqual(G.DECK_N, 80); }
-ok('roles 4–8 as specified; Chúa Công seen by all, others hidden; pick 1 of 2 generals, never twice at a table (clock picks the first); +1 máu for Chúa Công; 4 cards dealt; 80 cards');
+ok('roles 4–8 as specified; Chúa Công seen by all, others hidden; pick 1 of 2 generals, never twice at a table (clock picks the first); extra máu by table size (BONUS); 4 cards dealt; 80 cards');
 
 // distance and range
 { const s = rig(6), D = (a, b) => G.dist(s, a, b);
   assert.strictEqual(D('A', 'B'), 1); assert.strictEqual(D('A', 'C'), 2); assert.strictEqual(D('A', 'D'), 3); assert.strictEqual(D('A', 'F'), 2); assert.strictEqual(D('A', 'H'), 1);
-  s.tq.p.B.eq.nguathu = C('nguathu'); assert.strictEqual(D('A', 'B'), 2); assert.strictEqual(D('B', 'A'), 1);
-  s.tq.p.A.eq.nguacong = C('nguacong'); assert.strictEqual(D('A', 'B'), 1); assert.strictEqual(D('A', 'C'), 1); assert.strictEqual(D('A', 'H'), 1);
-  s.tq.p.B.alive = false; assert.strictEqual(D('A', 'C'), 1); s.tq.p.A.eq.nguacong = null; assert.strictEqual(D('A', 'C'), 1); assert.strictEqual(D('A', 'D'), 2);
-  assert.strictEqual(G.range(s, 'A'), 1); s.tq.p.A.eq.w = C('daidao'); assert.strictEqual(G.range(s, 'A'), 3); }
+  s.tq.p.B.alive = false; assert.strictEqual(D('A', 'C'), 1); assert.strictEqual(D('A', 'D'), 2);
+  assert.strictEqual(G.range(s, 'A'), 1); s.tq.p.A.eq.w = C('cung'); assert.strictEqual(G.range(s, 'A'), 3); }
 { const s = rig(5, { A: 'tonthuong' }); assert.strictEqual(G.range(s, 'A'), 3); }
-ok('distance: shortest way round the living, Chiến Mã +1 to be reached, Khoái Mã −1, min 1; weapon range; Tôn Thượng Hương +2');
+ok('distance: shortest way round the living, min 1; weapon range; Tôn Thượng Hương +2');
 
 // Sát: range, one a turn, Né or lose 1; the skills that touch it
 { const s = rig(5); const [c1, c2] = give(s, 'A', 'sat', 'sat');
@@ -117,8 +115,8 @@ ok('Mưa Tên: everyone else Né or −1 (at once); Quyết Đấu alternates, f
   act(s, 'A', { type: 'play', id: t, to: 'B', what: 'w' }); assert.strictEqual(s.tq.p.B.eq.w, null); assert(s.tq.p.A.hand.some(c => c.t === 'cung'));
   act(s, 'A', { type: 'play', id: t2, to: 'B', what: 'hand' }); assert.strictEqual(s.tq.p.B.hand.length, 0); }
 { const s = rig(5); const [p1] = give(s, 'A', 'pha'); s.tq.p.D.eq.giap = C('giap'); act(s, 'A', { type: 'play', id: p1, to: 'D', what: 'giap' }); assert.strictEqual(s.tq.p.D.eq.giap, null); assert.strictEqual(s.tq.disc[s.tq.disc.length - 1].t, 'giap'); }
-{ const s = rig(5); const [k, t, n1, n2] = give(s, 'A', 'kiem', 'daidao', 'nguathu', 'nguathu'); act(s, 'A', { type: 'play', id: k }); act(s, 'A', { type: 'play', id: t }); assert.strictEqual(s.tq.p.A.eq.w.t, 'daidao');
-  assert.strictEqual(s.tq.disc[s.tq.disc.length - 1].t, 'kiem'); act(s, 'A', { type: 'play', id: n1 }); assert(G.act(s, 'A', { type: 'play', id: n2 })); }
+{ const s = rig(5); const [k, t, g1, g2] = give(s, 'A', 'lienno', 'cung', 'giap', 'giap'); act(s, 'A', { type: 'play', id: k }); act(s, 'A', { type: 'play', id: t }); assert.strictEqual(s.tq.p.A.eq.w.t, 'cung');
+  assert.strictEqual(s.tq.disc[s.tq.disc.length - 1].t, 'lienno'); act(s, 'A', { type: 'play', id: g1 }); assert(G.act(s, 'A', { type: 'play', id: g2 })); }
 { const s = rig(5); const [d] = give(s, 'A', 'ne'); assert(G.act(s, 'A', { type: 'play', id: d })); }
 // Giáp: takes 1 of the first blow, then breaks (a Hứa Chử hit still costs 1)
 { const s = rig(5, { A: 'huchu' }); s.tq.p.B.eq.giap = C('giap'); const [c, c2] = give(s, 'A', 'sat', 'sat'); act(s, 'A', { type: 'play', id: c, to: 'B' }); act(s, 'B', { type: 'resp', ids: [] });
@@ -127,7 +125,7 @@ ok('Mưa Tên: everyone else Né or −1 (at once); Quyết Đấu alternates, f
 // Tào Tháo draws when hurt; Gia Cát draws 3
 { const s = rig(5, { B: 'taothao' }); const [c] = give(s, 'A', 'sat'); act(s, 'A', { type: 'play', id: c, to: 'B' }); act(s, 'B', { type: 'resp', ids: [] }); assert.strictEqual(s.tq.p.B.hand.length, 1); }
 { const s = rig(5, { B: 'giacat' }); act(s, 'A', { type: 'end' }); assert.strictEqual(s.tq.turn, 'B'); assert.strictEqual(s.tq.p.B.hand.length, 3); }
-ok('Đào heals (only Lưu Bị on others, and draws 1); Trộm at 1 takes hand/gear; Phá discards; one weapon, one of each horse and Giáp; Né only as an answer; Giáp takes 1 then breaks; Tào Tháo +1 when hurt; Gia Cát draws 3');
+ok('Đào heals (only Lưu Bị on others, and draws 1); Trộm at 1 takes hand/gear; Phá discards; one weapon and one Giáp; Né only as an answer; Giáp takes 1 then breaks; Tào Tháo +1 when hurt; Gia Cát draws 3');
 
 // Sấm Sét: sits in front of its player; at the turn start it strikes for 3 (1 in 6) or moves on
 { const s = rig(5); const [l, l2] = give(s, 'A', 'samset', 'samset'); act(s, 'A', { type: 'play', id: l }); assert(s.tq.p.A.judge); assert(G.act(s, 'A', { type: 'play', id: l2 }));
@@ -152,10 +150,10 @@ ok('end turn: discard exactly down to máu (the clock throws the worst); next pl
 // rescue, deaths, rewards, the win
 { const s = rig(5); s.tq.p.B.hp = 1; give(s, 'B', 'dao'); const [c] = give(s, 'A', 'sat'); act(s, 'A', { type: 'play', id: c, to: 'B' }); act(s, 'B', { type: 'resp', ids: [] }); assert.strictEqual(s.tq.p.B.hp, 1); assert(s.tq.p.B.alive); }
 { const s = rig(5); s.tq.p.B.hp = 1; give(s, 'B', 'ruou'); const [c] = give(s, 'A', 'sat'); act(s, 'A', { type: 'play', id: c, to: 'B' }); act(s, 'B', { type: 'resp', ids: [] }); assert(s.tq.p.B.alive); assert.strictEqual(s.tq.p.B.hand.length, 0); }
-{ const s = rig(5); s.tq.p.B.hp = 1; give(s, 'B', 'sat', 'kiem'); const [c] = give(s, 'A', 'sat'); act(s, 'A', { type: 'play', id: c, to: 'B' }); act(s, 'B', { type: 'resp', ids: [] });
+{ const s = rig(5); s.tq.p.B.hp = 1; give(s, 'B', 'sat', 'cung'); const [c] = give(s, 'A', 'sat'); act(s, 'A', { type: 'play', id: c, to: 'B' }); act(s, 'B', { type: 'resp', ids: [] });
   assert(!s.tq.p.B.alive); assert.strictEqual(s.players.find(p => p.name === 'B').alive, false); assert.strictEqual(s.tq.p.A.hand.length, 3); // killed a Phản Tặc: +3
   assert.strictEqual(G.view(s, 'C').seatsV.find(x => x.name === 'B').role, 'pd'); assert.strictEqual(G.dist(s, 'A', 'C'), 1); }
-{ const s = rig(5); s.tq.p.F.hp = 1; give(s, 'A', 'dao', 'pha'); s.tq.p.A.eq.w = C('kiem'); const [c] = give(s, 'A', 'sat'); act(s, 'A', { type: 'play', id: c, to: 'F' }); act(s, 'F', { type: 'resp', ids: [] });
+{ const s = rig(5); s.tq.p.F.hp = 1; give(s, 'A', 'dao', 'pha'); s.tq.p.A.eq.w = C('cung'); const [c] = give(s, 'A', 'sat'); act(s, 'A', { type: 'play', id: c, to: 'F' }); act(s, 'F', { type: 'resp', ids: [] });
   assert(!s.tq.p.F.alive); assert.strictEqual(s.tq.p.A.hand.length, 0); assert.strictEqual(s.tq.p.A.eq.w, null); } // Chúa Công killed his Trung Thần
 { const s = rig(4); ['B', 'C'].forEach(x => { s.tq.p[x].alive = false; }); s.tq.p.D.hp = 1; const [c] = give(s, 'A', 'sat'); s.tq.p.A.eq.w = C('cung'); act(s, 'A', { type: 'play', id: c, to: 'D' }); act(s, 'D', { type: 'resp', ids: [] });
   assert.strictEqual(s.phase, 'over'); assert.strictEqual(s.winner, 'mc'); assert.deepStrictEqual(s.tq.winners, ['A']); }
@@ -163,7 +161,7 @@ ok('end turn: discard exactly down to máu (the clock throws the worst); next pl
   assert.strictEqual(s.winner, 'pd'); assert.deepStrictEqual(s.tq.winners.sort(), ['B', 'C']); assert(G.view(s, 'B').seatsV.every(x => x.role)); }
 { const s = rig(5); ['B', 'C', 'F'].forEach(x => { s.tq.p[x].alive = false; }); s.tq.p.A.hp = 1; s.tq.turn = 'D'; const [c] = give(s, 'D', 'sat'); act(s, 'D', { type: 'play', id: c, to: 'A' }); act(s, 'A', { type: 'resp', ids: [] });
   assert.strictEqual(s.winner, 'md'); assert.deepStrictEqual(s.tq.winners, ['D']); }
-{ const s = rig(5); ['C'].forEach(x => { s.tq.p[x].alive = false; }); s.tq.p.A.hp = 1; s.tq.turn = 'D'; s.tq.p.D.eq.w = C('kiem'); const [c] = give(s, 'D', 'sat'); act(s, 'D', { type: 'play', id: c, to: 'A' }); act(s, 'A', { type: 'resp', ids: [] });
+{ const s = rig(5); ['C'].forEach(x => { s.tq.p[x].alive = false; }); s.tq.p.A.hp = 1; s.tq.turn = 'D'; s.tq.p.D.eq.w = C('cung'); const [c] = give(s, 'D', 'sat'); act(s, 'D', { type: 'play', id: c, to: 'A' }); act(s, 'A', { type: 'resp', ids: [] });
   assert.strictEqual(s.winner, 'pd'); } // Nội Gián killed Chúa Công too early: Phản Tặc win
 { const s = rig(5); s.tq.p.A.hp = 1; s.tq.turn = 'B'; const [q] = give(s, 'B', 'quyetdau'); give(s, 'A', 'sat'); act(s, 'B', { type: 'play', id: q, to: 'A' }); act(s, 'A', { type: 'resp', ids: [s.tq.p.A.hand[0].id] }); s.tq.p.B.hp = 1; act(s, 'B', { type: 'resp', ids: [] });
   assert(!s.tq.p.B.alive); assert.strictEqual(s.tq.turn, 'C'); assert.strictEqual(s.tq.pend, null); } // died on own turn in a duel: next player
