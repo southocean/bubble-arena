@@ -228,4 +228,18 @@ ok('a 10-player final: the bots write on-topic lines (at most one canned)');
   const pr = s.cg.prompts[0], d = G.view(s, pr.by[0]).mine.find(x => x.p === 0).dice;
   act(s, pr.by[0], { type: 'answer', p: 0, text: d, dice: true }); assert(s.cg.prompts[0].ans[0].dice === true); }
 ok('🎲 offers your own slot line (never the other author\'s) and the answer is flagged');
+// the final reveal never ends on (or crowns) a canned line when a written one ties with it
+{ const fin = s => { s.cg.deadline = Date.now(); G.tick(s, Date.now()); };
+  const toFvote = () => { const s = room(4); while (s.cg.round < 3 || s.cg.stage !== 'write') { if (s.cg.stage === 'write' || s.cg.stage === 'vote') { for (const n of G.needed(s)) { const m = G.botMove(s, n); if (m) act(s, n, m); } } fin(s); }
+    act(s, 'A', { type: 'answer', text: 'Câu thật của A' }); act(s, 'B', { type: 'answer', text: s.cg.final.bot[0], dice: true }); act(s, 'C', { type: 'answer', text: 'Câu thật của C' });
+    for (let k = 0; k < 6 && s.cg.stage !== 'fvote'; k++) fin(s); assert.strictEqual(s.cg.stage, 'fvote'); assert(s.cg.final.ans.D.auto); return s; };
+  for (let k = 0; k < 30; k++) {
+    let s = toFvote(); s.cg.final.roses = {}; fin(s); const q = s.cg.final.res.seq;
+    assert(!s.cg.final.ans[q[q.length - 1].who].auto && !s.cg.final.ans[q[q.length - 1].who].dice, 'no roses: ends on a written line');
+    s = toFvote(); const o = s.cg.final.order; s.cg.final.roses = { A: [o.indexOf('B'), o.indexOf('D')], D: [o.indexOf('C')], B: [o.indexOf('C')] }; fin(s);
+    const r = s.cg.final.res.seq; assert.strictEqual(r[r.length - 1].who, 'C'); assert.deepStrictEqual(r.filter(x => x.top).map(x => x.who), ['C']);
+    s = toFvote(); const o2 = s.cg.final.order; s.cg.final.roses = { A: [o2.indexOf('B')], C: [o2.indexOf('B'), o2.indexOf('C')], D: [o2.indexOf('C')] }; fin(s);
+    const r2 = s.cg.final.res.seq; assert.strictEqual(r2[r2.length - 1].who, 'C'); assert.deepStrictEqual(r2.filter(x => x.top).map(x => x.who), ['C']);
+  } }
+ok('the final reveal: canned lines go first in a tie, a written line is unveiled last and only it is crowned');
 console.log('ALL OK');

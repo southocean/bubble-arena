@@ -46,7 +46,7 @@ body.cg-typing .cg-wfaces { display: none; }
 .cg-count { font-size: 15px; font-weight: 700; color: rgba(255, 243, 230, .7); font-variant-numeric: tabular-nums; }
 .cg-count.near { color: var(--cg-saff); }
 .cg-nope { animation: cgNope .4s; }
-.cg-wwait { display: flex; flex-direction: column; gap: 10px; padding: 4px; overflow-y: auto; }
+.cg-wwait { display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 4px; overflow-y: auto; }
 .cg-mine { background: rgba(0, 0, 0, .3); border-radius: 16px; padding: 10px 12px; }
 .cg-mine h4, .cg-fh { margin: 0 0 6px; font-size: 14px; font-weight: 700; letter-spacing: .02em; color: var(--cg-gold); text-align: center; }
 .cg-mine p { margin: 6px 0 0; display: flex; flex-direction: column; gap: 2px; }
@@ -81,7 +81,7 @@ body.cg-typing .cg-wfaces { display: none; }
 .cg-bub.can { cursor: pointer; }
 .cg-bub.can:active { transform: scale(.97); }
 .cg-bub.picked { box-shadow: 0 0 0 4px var(--cg-rose), 0 0 22px rgba(255, 92, 122, .6), 0 5px 0 rgba(0, 0, 0, .3); }
-.cg-duel:has(.picked) .cg-bub.can:not(.picked) { filter: brightness(.72) saturate(.7); }
+.cg-duel:has(.picked) .cg-bub.can:not(.picked) { opacity: .55; }
 .cg-pick { position: absolute; top: -10px; right: -6px; width: 44px; height: 44px; z-index: 3; animation: cgPop .35s both; }
 .cg-pick img { width: 100%; height: 100%; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .4)); }
 .cg-mid { flex: none; position: relative; height: 40px; display: flex; align-items: center; justify-content: center; z-index: 4; }
@@ -342,7 +342,7 @@ body.cg-typing .cg-wfaces { display: none; }
 /* 15: the write screen fills the panel; the box grows into the room */
 .pk-ph.cg .cg-write { gap: 14px; }
 .pk-ph.cg .cg-in { flex: 1 1 auto; min-height: 0; }
-.pk-ph.cg #cg-ans { flex: 1 1 auto; min-height: 108px; max-height: 240px; }
+.pk-ph.cg #cg-ans { flex: 1 1 auto; min-height: 108px; max-height: 340px; }
 .pk-ph.cg .cg-write .cg-qcard p { font-size: 23px; }
 /* 4: keyboard up: no chip, a smaller prompt, the dice and the counter inside the box edge, 8 px clear above the bar */
 body.cg-kb .pk-ph.cg { height: calc(100dvh - 62px - var(--pk-act-h, 96px) - var(--cg-kb, 0px) - 16px); }
@@ -357,7 +357,10 @@ body.cg-kb .pk-ph.cg .cg-dice { padding: 5px 11px; font-size: 13px; background: 
 body.cg-kb .pk-ph.cg .cg-count { font-size: 13px; color: rgba(42, 21, 48, .6); } body.cg-kb .pk-ph.cg .cg-count.near { color: #b8540a; }
 /* 8: the stamp lands big, then settles small onto the meter line before the plates turn */
 .cg-banner { --cg-bt0: 50%; --cg-bt1: 50%; animation: cgStamp .5s cubic-bezier(.2, .9, .3, 1.4) both, cgSettle .35s ease both; }
-@keyframes cgSettle { from { scale: 1; top: var(--cg-bt0); } to { scale: .6; top: var(--cg-bt1); } }
+/* settles at .75, off to the left of the winner's crown, and the small print drops out (--cg-sm flips to 0) */
+.cg-banner { --cg-bl1: 50%; } .pk-ph.cg .cg-banner { --cg-bl1: 22%; }
+.cg-banner small { font-size: calc(13px * var(--cg-sm, 1)); } .cg-match.tv .cg-banner small { font-size: calc(2vh * var(--cg-sm, 1)); }
+@keyframes cgSettle { from { scale: 1; top: var(--cg-bt0); left: 50%; --cg-sm: 1; } to { scale: .75; top: var(--cg-bt1); left: var(--cg-bl1); --cg-sm: 0; } }
 .cg-match.tv .cg-banner { --cg-bt0: 50%; --cg-bt1: calc(100% + 3.4vh); }
 /* 9: big-screen readability */
 .cg-match.tv .cg-rose { width: 5.6vh; height: 5.6vh; }
@@ -374,7 +377,7 @@ body.cg-kb .pk-ph.cg .cg-count { font-size: 13px; color: rgba(42, 21, 48, .6); }
 .cg-fgrid.tv .cg-crown { font-size: 4.4vh; top: .4vh; right: 1vh; left: auto; margin: 0; }
 .st-fshow .cg-fans .cg-by { bottom: 5px; max-width: calc(100% - 12px); }
 .cg-ftxt { text-wrap: balance; }
-.pk-ph.cg .st-fshow .cg-fgrid.two { grid-auto-rows: max-content; }
+.pk-ph.cg .cg-fgrid { grid-auto-rows: minmax(max-content, 1fr); }
 .pk-ph.cg .st-fshow .cg-fgrid.two .cg-fans { padding: 16px 6px 30px; }
 .pk-ph.cg .st-fshow .cg-fgrid.two .cg-by { right: 4px; bottom: 4px; }
 /* 17: no sideways scrolling */
@@ -410,6 +413,46 @@ body.cg-kb .pk-ph.cg .cg-count { font-size: 13px; color: rgba(42, 21, 48, .6); }
 .cg-hlbox.open .cg-hl { display: flex; position: absolute; left: 0; right: 0; bottom: calc(100% + 6px); z-index: 6; padding: 8px; border-radius: 16px; background: rgba(28, 8, 36, .97); box-shadow: 0 -6px 24px rgba(0, 0, 0, .5); }
 @media (min-height: 800px) { .cg-hlbox .cg-hlbtn { display: none; } .cg-hlbox .cg-hl { display: flex; } .cg-hlbox.open .cg-hl { position: static; padding: 0; background: none; box-shadow: none; } }
 @media (max-height: 720px) { .pk-ph.cg .cg-write .cg-qcard p { font-size: 19px; } .pk-ph.cg .cg-fgrid { gap: 10px 8px; } .pk-ph.cg .cg-foot { min-height: 52px; } .cg-fsp, .cg-foot .fab-spot { width: 52px; height: 52px; } }
+
+/* ---------- persona pass 2 ---------- */
+/* 11: the crown on the top tile keeps clear of the text */
+.cg-fans:has(.cg-crown) { padding-right: 30px; } .cg-fgrid.tv .cg-fans:has(.cg-crown) { padding-right: 5.6vh; }
+/* 2: the 10-player reveal fits: both badges ride the top edge, smaller text and padding */
+.pk-ph.cg .st-fshow .cg-fgrid.n9, .pk-ph.cg .st-fshow .cg-fgrid.n10 { gap: 12px 8px; padding-top: 12px; }
+.pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-fans, .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-fans { min-height: 0; padding: 17px 6px 6px; }
+.pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-ftxt, .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-ftxt { font-size: 13px; }
+.pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-by, .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-by { top: -10px; bottom: auto; right: -4px; }
+.pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-by em, .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-by em { font-size: 12px; }
+.pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-crown, .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-crown { top: auto; bottom: 1px; right: 3px; font-size: 17px; }
+.pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-fans:has(.cg-crown), .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-fans:has(.cg-crown) { padding-right: 22px; }
+/* 16: big screen */
+.cg-match.tv .cg-mhead em { font-size: 2.8vh; }
+.cg-board.tv li.lead { background: linear-gradient(90deg, #ffe58a, #f6b52d); }
+.cg-board.tv li.lead .cg-btot, .cg-board.tv li.lead .cg-bname { color: #3a1300; }
+.cg-board.tv li.lead .cg-bmove.up { color: #145c2a; } .cg-board.tv li.lead .cg-bmove.dn { color: #8a1a0a; }
+/* 1, 3: short phones */
+@media (max-height: 720px) {
+  .pk-ph.cg .cg-match .cg-faces.n7 .cg-face, .pk-ph.cg .cg-match .cg-faces.n8 .cg-face, .pk-ph.cg .cg-match .cg-faces.n9 .cg-face, .pk-ph.cg .cg-match .cg-faces.n10 .cg-face { width: 28px; font-size: 13px; }
+  .pk-ph.cg .cg-match .cg-faces.n7, .pk-ph.cg .cg-match .cg-faces.n8, .pk-ph.cg .cg-match .cg-faces.n9, .pk-ph.cg .cg-match .cg-faces.n10 { flex-wrap: nowrap; gap: 1px; }
+  .pk-ph.cg .cg-match .cg-faces .cg-tick { width: 14px; height: 14px; font-size: 9px; left: calc(50% + 5px); top: -4px; }
+}
+@media (max-height: 720px) {
+  .pk-ph.cg .cg-final.st-fshow:has(.cg-fgrid.n9, .cg-fgrid.n10) { gap: 6px; }
+  .pk-ph.cg .cg-final.st-fshow:has(.cg-fgrid.n9, .cg-fgrid.n10) .cg-qcard p { font-size: 15px; }
+  .pk-ph.cg .st-fshow .cg-fgrid.n9, .pk-ph.cg .st-fshow .cg-fgrid.n10 { gap: 11px 8px; padding-bottom: 4px; }
+  .pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-fans, .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-fans { padding: 15px 6px 4px; }
+  .pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-ftxt, .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-ftxt { line-height: 1.12; }
+}
+@media (max-height: 700px) {
+  .pk-ph.cg .cg-end { gap: 6px; }
+  .pk-ph.cg .cg-endart { width: 56px; height: 56px; } .pk-ph.cg .cg-ecrown { width: 30px; height: 30px; right: -9px; bottom: -4px; }
+  .pk-ph.cg .cg-endhead h2 { font-size: 18px; } .pk-ph.cg .cg-endhead .fab-spot { width: 48px; height: 48px; }
+  .pk-ph.cg .cg-rank { gap: 4px; } .pk-ph.cg .cg-rank li { height: 38px; } .pk-ph.cg .cg-rank.two li { height: 34px; }
+  .pk-ph.cg .cg-rank b, .pk-ph.cg .cg-rank em { font-size: 15px; }
+  .pk-ph.cg .cg-best { padding: 8px 12px; } .pk-ph.cg .cg-best h4 { margin-bottom: 2px; } .pk-ph.cg .cg-best small { display: none; }
+  .pk-ph.cg .cg-best p { -webkit-line-clamp: 1; font-size: 17px; margin: 2px 0 4px; }
+  .pk-ph.cg .cg-hlbtn { min-height: 42px; }
+}
 
 /* ---------- motion ---------- */
 @keyframes cgIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }

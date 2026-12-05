@@ -62,7 +62,8 @@ rows `test/rows/chemgio.mjs` (`cg01…`, big screen `cg50…`).
 - **The show** (`showTimes(n, jinx)`): the votes land one every 420 ms from 0.8 s, alternating sides with the minority side
   first, so who leads stays open until the end; the counts pop; the tomatoes hit the loser; the loser's author plate turns
   over; 1.2 s later the winner's plate, the crown and the glow; hold 3 s. Trùng ý skips the votes: the stamp, both plates.
-- **The final show** (`fshowTimes(n)`): the answers are unveiled from the fewest roses up, one every 1.3 s, the last three
+- **The final show** (`fshowTimes(n)`): the answers are unveiled from the fewest roses up (within a tie: ⏰ lines, then
+  unedited 🎲 or canned lines, written lines last; a canned line tying with a written one is not crowned), one every 1.3 s, the last three
   slower (2.3 s); the top answer gets the crown; hold 3.4 s.
 - Every timed moment is computed from `stageAt`, which the view sends as `stageAgo`, so a phone that reconnects mid-show
   lands at the same point of the animation.
@@ -86,7 +87,7 @@ spread their final roses over real answers at random.
   other to change), the voters with ✓. Your own duel: your bubble tagged Câu của bạn, the bar says sit tight.
 - **The show (phone and TV):** roses with faces fly on, the laugh meter fills from both ends one segment per vote, the
   tomatoes splat around the loser's edges (clear of the text) and a veil dims it, the stamp (Bão Gió / Hoà /
-  Trùng ý) lands big over the middle, then settles small onto the meter line before the plates; the loser greys out; then the plates: loser first, winner last in gold with 👑. The TV host swaps to laughing at the winner's reveal
+  Trùng ý) lands big over the middle, then settles at .75 onto the meter line, left of the winner's crown, dropping its small print, before the plates; the loser greys out; then the plates: loser first, winner last in gold with 👑. The TV host swaps to laughing at the winner's reveal
   (shocked at a Trùng ý). One vote = one rose with its face + one meter segment (no count badge); the phone's voter row
   gives way to an "Đối đầu k/n" label during the show.
 - **Board:** gains pop, totals roll over, rows slide into the new order with ▲/▼; tied scores share a place. Phone rows
@@ -96,7 +97,7 @@ spread their final roses over real answers at random.
 - **End:** trophy and crown over spinning rays, "X là Vua Chém Gió!", the ranking rolling in from last to first (two
   columns above 6), the best line of the night (most votes, a sweep counts extra), and highlights: most Bão Gió, most
   tomatoes (votes against), most final roses. On the phone it is one screen: 72 px trophy, 44 px rows, the best line clamped
-  to 2 lines, the highlights folded into one "✨ Điểm nhấn" row that opens upward (listed outright from 800 px tall).
+  to 2 lines, the highlights folded into one "✨ Điểm nhấn" row that opens upward (listed outright from 800 px tall); under 700 px tall: 56 px trophy, 38 px rows, the best line on one line.
 - Sounds (from the shared kit): gong at a round, chip per rose, splat at the tomatoes, crackers and shout at a sweep,
   flip at each plate, pow and laugh at the winner, win for your own win. Phones stay quiet when a TV is present except for their
   own moments (your duel, your win).
@@ -105,7 +106,7 @@ spread their final roses over real answers at random.
 189 original round prompts and 18 finals (10 bot lines each), written for friends in their 20s and 30s (work, family
 pressure, dating, Tết, money, phones, food, the group chat) plus a Stockholm-life block (dark at 15:00, Systembolaget,
 fika, SFI, mẹ gọi video, gửi đồ, Swedish colleagues, Midsommar, snow). Round prompts carry two bot answers. Repeated
-motifs are capped (cưới, trà sữa, lương, người yêu cũ about 2 each) and the obvious answers are twisted; 21 safe canned lines for time-outs and 🎲. No real people,
+motifs are capped (cưới, trà sữa, lương, người yêu cũ, lagom, lateness, sleep, drunk, snow, karaoke about 2 each) and the obvious answers are twisted; 21 safe canned lines for time-outs and 🎲. No real people,
 no slurs; `{ai}` teasing stays affectionate.
 
 ## QA notes

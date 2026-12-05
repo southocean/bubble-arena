@@ -149,7 +149,8 @@
   function finalHTML(v, tv) {
     const f = v.final, left = Math.max(0, f.R - (f.myRoses || []).length);
     const pips = !tv && v.stage === 'fvote' && v.inGame && !f.sent ? '<span class="cg-pips">' + Array.from({ length: f.R }, (_, i) => '<i class="' + (i < left ? 'on' : '') + '">' + img('vote-rose') + '</i>').join('') + '<b>' + (left ? 'còn ' + left + ' bông' : 'hết hoa') + '</b></span>' : '';
-    const lab = v.stage === 'fshow' ? '<em class="cg-flab">Từ ít hoa tới nhiều hoa</em>' : f.sent ? '<em class="cg-flab">Đã tặng hoa</em>' : '';
+    // one status line in the reveal (the bar has it); once your roses are in, the room's ticks
+    const lab = v.stage === 'fvote' && (f.sent || v.beat) ? faces(v, false, null, n => v.beat || (v.players.find(p => p.name === n) || {}).done) : '';
     return '<div class="cg-final' + (tv ? ' tv' : '') + ' st-' + v.stage + '">' + qcard(f.text, '', 'fq' + v.game, tv) + finalGrid(v, tv) +
       (tv ? (v.stage === 'fvote' ? faces(v, tv, null, n => v.beat || (v.players.find(p => p.name === n) || {}).done) : '') : foot(pips || lab)) + '</div>';
   }
