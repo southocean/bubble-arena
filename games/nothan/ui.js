@@ -51,6 +51,8 @@
   const armFlip = (v, re) => { if (!re || v.stage !== 'flip' || !v.cards) return; const left = resultAt(v.cards.length) - since(v, v.flipAgo); if (left <= 0) return;
     clearTimeout(nt.ftT); nt.ftT = setTimeout(() => re(), left + 60); };
   const hunterRole = v => ROLE[roleOf(v, v.hunter)] || ROLE.tt;
+  const struck = v => v.stage === 'strike' && since(v, v.stageAgo) >= hitAt();
+  const ruaShown = v => struck(v) && !v.hit && v.rua ? v.rua : null; // a miss: the real Rùa Vàng is revealed at the stamp
 
   /* ---------- who is on the team right now ---------- */
   function teamNow(v) {
@@ -131,7 +133,9 @@
     const aimable = !tv && st === 'hunt' && v.huntTargets.indexOf(p.name) >= 0;
     const aimed = st === 'hunt' && v.aim === p.name, shot = st === 'strike' && v.shot === p.name;
     let badge = '', tick = '';
+    const rv = ruaShown(v) === p.name;
     if (over && p.role) badge = '<span class="nt-side ' + p.side + ' r-' + p.role + '">' + ROLE[p.role] + '</span>';
+    else if (rv) badge = '<span class="nt-side al r-rua pop rv" data-key="rv' + esc(p.name) + '" data-keep="rv' + esc(p.name) + '" style="' + (since(v, v.stageAgo) - hitAt() > 700 ? 'animation:none' : delay(hitAt() - since(v, v.stageAgo))) + '">' + ROLE.rua + '</span>';
     else if (hunt && p.role) { const k = 'hb' + p.name, el = since(v, v.stageAgo), d = 300 + v.players.filter((q, j) => q.role && j < i).length * 260;
       badge = '<span class="nt-side tr r-' + p.role + ' pop" data-key="' + esc(k) + '" data-keep="' + esc(k) + '" style="' + (st === 'strike' || el - d > 600 ? 'animation:none' : delay(d - el)) + '">' + ROLE[p.role] + '</span>'; }
     else if (st === 'deal' && p.ready) tick = '<i class="nt-tick">✓</i>';
@@ -144,7 +148,7 @@
     }
     const lv = lastVotes(v), vm = lv && p.name in lv ? voteTok(lv[p.name], 'nt-vm') : '';
     const cls = 'nt-seat' + (lead ? ' lead' : '') + (on ? ' on' : '') + (p.name === v.me ? ' me' : '') + (p.gone ? ' gone' : '') + (pickable || aimable ? ' can' : '') + (aimed ? ' aim' : '') + (shot ? ' shot' : '') +
-      ((over || hunt) && p.role ? ' r-' + p.side + ' rr-' + p.role : '') + (over && v.winners.indexOf(p.name) >= 0 ? ' win' : '') + (hunt && !p.role ? ' prey' : '');
+      ((over || hunt) && p.role ? ' r-' + p.side + ' rr-' + p.role : '') + (over && v.winners.indexOf(p.name) >= 0 ? ' win' : '') + (hunt && !p.role ? ' prey' : '') + (rv ? ' rvseat' : '');
     const act = pickable ? ' data-act="nt-pick" data-n="' + esc(p.name) + '"' : aimable ? ' data-act="nt-aim" data-n="' + esc(p.name) + '"' : '';
     const tag = act ? 'button' : 'div';
     return '<' + tag + ' class="' + cls + '" data-key="s-' + esc(p.name) + '" data-nm="' + esc(p.name) + '" style="' + posCSS(pos) + '"' + act + '>' +
@@ -157,7 +161,12 @@
     const i = v.players.findIndex(p => p.name === v.shot); if (i < 0) return '';
     const pos = seatPos(v, i, tv), el = since(v, v.stageAgo), k = 'lt' + v.shot;
     return '<div class="nt-sfx' + (v.hit ? ' hit' : ' miss') + '" data-key="' + esc(k) + '" data-keep="' + esc(k) + '" style="--el:' + Math.round(-el) + 'ms;--ht:' + hitAt() + 'ms" aria-hidden="true">' +
-      '<i class="nt-light' + (v.hit ? ' hit' : ' miss') + '" style="' + posCSS(pos) + '"></i><i class="nt-wash"></i></div>';
+      '<i class="nt-light' + (v.hit ? ' hit' : ' miss') + '" style="' + posCSS(pos) + '"></i><i class="nt-wash"></i>' + ruaLight(v, tv) + '</div>';
+  }
+  function ruaLight(v, tv) {
+    if (v.hit || !v.rua) return '';
+    const j = v.players.findIndex(p => p.name === v.rua); if (j < 0) return '';
+    return '<i class="nt-glight" style="' + posCSS(seatPos(v, j, tv)) + '"></i>';
   }
   // the aim: a line from the hunter's face to the face he is pointing at (everyone sees it)
   function aimLine(v, tv) {
@@ -193,12 +202,12 @@
     if (v.phase === 'over') return '';
     if (st === 'deal') {
       const n = v.players.filter(p => p.ready).length;
-      return '<div class="nt-dealc">' + cardBack() + '</div><p class="nt-say">' + (tv ? 'Giữ nút <b>Vai</b> trên điện thoại để xem vai' : 'Giữ <b>Vai</b> để xem vai') + '</p><p class="nt-sub">' + n + '/' + v.players.length + ' đã xem</p>';
+      return '<div class="nt-dealc">' + cardBack() + '</div><p class="nt-say">' + (tv ? 'Giữ nút <b>Vai</b> trên điện thoại để xem vai' : 'Giữ <b>Vai</b> để xem vai') + '</p>' + (v.players.length >= 9 ? '<p class="nt-sub">' + n + '/' + v.players.length + ' đã xem</p>' : '');
     }
     if (st === 'team') {
       const full = v.team.length === size;
       return '<h4>Vòng thành ' + (v.mission + 1) + '</h4>' + slots(v, v.team, size) +
-        '<p class="nt-say">' + (L === v.me && !tv ? (full ? '<b>Đội đủ người</b>' : 'Chọn <b>' + size + '</b> người đi xây') : full ? '<b>' + lname + '</b> đã chọn đủ ' + size + ' người' : '<b>' + lname + '</b> chọn ' + size + ' người') + '</p>' +
+        '<p class="nt-say">' + (!tv ? (full ? '<b>Đội đủ người</b>' : 'Chọn <b>' + size + '</b> người đi xây') : full ? '<b>' + lname + '</b> đã chọn đủ ' + size + ' người' : '<b>' + lname + '</b> chọn ' + size + ' người') + '</p>' +
         (v.need2[v.mission] ? '<p class="nt-sub warn">Cần 2 thẻ Phá mới sụp</p>' : v.rejects ? '<p class="nt-sub">Đề cử lần ' + (v.rejects + 1) + '/5</p>' : '');
     }
     if (st === 'vote') {
@@ -238,7 +247,8 @@
         '<span class="nt-tfc' + (i === tr.length - 1 ? (v.aim === n ? ' cur' : ' off') : '') + '">' + K().av(n, 'sm') + '<b>' + esc(n === v.me ? 'bạn' : n) + '</b></span>').join('') + '</div>' : '';
       return (tv ? '<div class="nt-huntc" data-key="' + k + '" data-keep="' + k + '" style="' + (el > 900 ? 'animation:none' : delay(-el)) + '"><i class="nt-rays" aria-hidden="true"></i>' + pic('claw', 'nt-claw hero', '<i class="nt-bow"></i>') + '</div>' : '') +
         '<h4>' + (tv ? 'Cơ hội cuối' : (tr.length ? '' : pic('claw', 'nt-claw hi', '<i class="nt-bow"></i>')) + 'Tìm Rùa Vàng') + '</h4>' + (tv ? '<p class="nt-say"><b>' + esc(H) + '</b> tìm Rùa Vàng</p>' : '') +
-        (trail || (mine ? '<p class="nt-say nt-hint">Chạm một mặt để nhắm</p>' : ''));
+        (trail || (mine ? '<p class="nt-say nt-hint">Chạm một mặt để nhắm</p>' : '')) +
+        (mine && v.ms != null ? '<p class="nt-sub nt-hzero">' + (v.aim ? 'Hết giờ: chỉ người đang nhắm' : 'Hết giờ: chỉ ngẫu nhiên') + '</p>' : '');
     }
     if (st === 'strike') {
       // the face, then the drum, then the card turns, then the stamp (timed from the server's moment: a reload continues)
@@ -247,7 +257,7 @@
         '<p class="nt-say nt-sline"><b>' + esc(v.hunter === v.me ? 'Bạn' : v.hunter) + '</b> chỉ mặt <b>' + esc(v.shot === v.me ? 'bạn' : v.shot) + '</b></p>' +
         '<div class="nt-sbox"><span class="nt-drum" aria-hidden="true">' + pic('drum', 'nt-drumi', '<i></i>') + '</span>' +
         '<span class="nt-scard"><span class="nt-sin"><span class="nt-fside back">' + cardBack() + '</span><span class="nt-fside front nt-sface">' + (r === 'rua' ? pic('claw', 'nt-sclaw', '') : '') + K().av(v.shot, 'lg') + '<em class="nt-srole r-' + r + '">' + ROLE[r] + '</em></span></span></span></div>' +
-        '<div class="nt-stamp sres big ' + (v.hit ? 'no' : 'ok') + '">' + (v.hit ? 'Trúng rồi!' : 'Trượt rồi!') + '<small>' + (v.hit ? 'Triệu cướp nỏ thần' : 'Âu Lạc giữ được nỏ thần') + '</small></div></div>';
+        '<div class="nt-stamp sres big ' + (v.hit ? 'no' : 'ok') + '">' + (v.hit ? 'Trúng rồi!' : 'Trượt rồi!') + '<small>' + (v.hit ? 'Triệu cướp nỏ thần' : v.rua ? 'Rùa Vàng: ' + esc(v.rua === v.me ? 'bạn' : v.rua) : 'Âu Lạc giữ được nỏ thần') + '</small></div></div>';
     }
     return '';
   }
@@ -265,11 +275,13 @@
   // the end folds the turned-down teams only when the page really does not fit: drawn open first, measured, folded if it spills
   function fitEnd(v, re) {
     const key = v.props.length + '|' + v.why + '|' + (typeof innerHeight !== 'undefined' ? innerHeight : 0);
-    if (nt.fitKey === key) return; nt.fitKey = key; nt.tlFold = false;
+    if (nt.fitKey === key) return; nt.fitKey = key; nt.tlFold = false; nt.tlTight = false;
     if (typeof requestAnimationFrame === 'undefined') return;
-    requestAnimationFrame(() => { const e = document.querySelector('.pk-ph.nt.over'); if (!e || nt.fitKey !== key) return;
-      const min = parseFloat(getComputedStyle(e).minHeight) || 0;
-      if (e.offsetHeight > min + 1) { nt.tlFold = true; if (re) re(); } });
+    const spills = () => { const e = document.querySelector('.pk-ph.nt.over'); return e && (e.offsetHeight > (parseFloat(getComputedStyle(e).minHeight) || 0) + 1 || document.scrollingElement.scrollHeight > innerHeight + 1); };
+    // step 1: fold the turned-down teams; step 2 (still spilling): one highlight fewer
+    const step = () => { if (nt.fitKey !== key || !spills()) return false; if (!nt.tlFold) nt.tlFold = true; else if (!nt.tlTight) nt.tlTight = true; else return false; if (re) re(); return true; };
+    requestAnimationFrame(() => { if (step()) requestAnimationFrame(step); });
+    setTimeout(() => { if (step()) requestAnimationFrame(step); }, 600); // fonts and faces settle
   }
   if (typeof window !== 'undefined') window.addEventListener('resize', () => { if (nt.fitKey && nt.render) { nt.fitKey = null; nt.render(); } });
   // every voted proposal, newest first: Lạc Tướng (coin) → team, ✗ voters, Đéo or ✓/✗ + Phá.
@@ -277,14 +289,15 @@
   function hist(v) {
     const voted = v.props.filter(p => p.votes), cur = v.phase === 'play' ? v.mission : 5;
     const build = fold => { const out = [];
-      for (let m = 0; m <= Math.min(cur, 4); m++) {
+      for (let m = 0; m <= Math.min(Math.max(cur, ...voted.map(p => p.m)), 4); m++) {
         const ps = voted.filter(p => p.m === m), go = ps.filter(p => p.ok).pop();
         if (m < fold && go) out.push(propRow(v, go, 0, ps.length - 1)); else ps.forEach(p => out.push(propRow(v, p, 0)));
       }
       return out; };
-    let fold = 0, rows = build(0);
-    const MAXR = short() ? 3 : 4;
-    while (rows.length > MAXR && fold < cur) rows = build(++fold);
+    let fold = hunting(v) ? 5 : 0, rows = build(fold); // the last chance: every ring on one row (the team that went, +N đéo)
+    const MAXR = hunting(v) ? (short() ? 3 : 5) : short() ? 3 : 4;
+    const lim = hunting(v) || v.phase !== 'play' ? 5 : cur;
+    while (rows.length > MAXR && fold < lim) rows = build(++fold);
     return '<ol class="nt-hist r' + Math.max(1, Math.min(MAXR, rows.length)) + '" data-key="nt-hist">' + (rows.length ? rows.reverse().join('') : '<li class="none" aria-hidden="true"></li>') + '</ol>';
   }
   // the bottom row: Vai always in the left slot; the moment's buttons on the right, or a status line (NAM-NGU §D4a)
@@ -304,7 +317,7 @@
     }
     if (st === 'team') {
       if (L === v.me) return row('<button class="btn' + (v.ms != null ? ' timed' : '') + '" data-act="nt-go"' + (v.team.length === size ? '' : ' disabled') + '>' + ring() + 'Chốt đội</button>');
-      return row(say('<b>' + esc(L) + '</b> đang chọn đội'), clock('Hết giờ: đội ngẫu nhiên'));
+      return row(say(v.team.length === size ? 'Chờ Lạc Tướng chốt đội' : 'Lạc Tướng đang chọn đội'), clock('Hết giờ: đội ngẫu nhiên'));
     }
     if (st === 'vote') {
       if (v.myVote === null) return row('<button class="btn nt-no" data-act="nt-vote" data-y="0">' + voteTok(false, 'nt-btok') + 'Không</button><button class="btn nt-yes' + (v.ms != null ? ' timed' : '') + '" data-act="nt-vote" data-y="1">' + ring() + voteTok(true, 'nt-btok') + 'Theo</button>', '', true);
@@ -325,7 +338,7 @@
       if (v.hunter === v.me) return row('<button class="btn timed nt-stab" data-act="nt-stab"' + (v.aim ? '' : ' disabled') + '>' + ring() + '<span class="nt-stabl">🏹 Chỉ mặt</span></button>');
       return row(say(v.mySide === 'tr' ? 'Bàn nhau: ai là Rùa Vàng?' : 'Giữ mặt tỉnh bơ'), clock(v.aim ? 'Hết giờ: chỉ người đang nhắm' : 'Hết giờ: chỉ ngẫu nhiên'));
     }
-    if (st === 'strike') return row(say(since(v, v.stageAgo) < hitAt() ? 'Tùng… tùng…' : v.hit ? 'Triệu cướp được nỏ thần' : 'Âu Lạc giữ được nỏ thần'));
+    if (st === 'strike') return row(say(since(v, v.stageAgo) < hitAt() ? 'Tùng… tùng…' : 'Sắp lật bài cả bàn…'));
     return '';
   }
 
@@ -381,6 +394,9 @@
       '<span class="nt-lteam">' + p.team.map(n => K().av(n, 'sm')).join('') + '</span>' + (rejs ? '<i class="nt-hrej">+' + rejs + ' đéo</i>' : '') + (p.votes ? nays(p, max) : '<span class="nt-nays"></span>') + res + '</li>';
   }
   function tvLog(v) {
+    if (hunting(v)) { const rs = [];
+      for (let m = 0; m < 5; m++) { const ps = v.props.filter(p => p.m === m && p.votes), go = ps.filter(p => p.ok).pop(); if (go) rs.push(propRow(v, go, 6, ps.length - 1)); }
+      return '<aside class="nt-log all"><h3>Nhật ký · 5 vòng</h3><ol>' + rs.reverse().join('') + '</ol></aside>'; }
     const MAX = 3, all = v.props.slice().reverse(), rows = all.slice(0, MAX).map(p => propRow(v, p, 10)).join('');
     const more = all.length > MAX ? '<li class="more">+' + (all.length - MAX) + ' đề cử trước</li>' : '';
     return '<aside class="nt-log"><h3>Nhật ký</h3><ol>' + (rows || '<li class="none">Chưa có đội nào</li>') + more + '</ol></aside>';
@@ -420,8 +436,8 @@
   }
   // every proposal in order: the turned-down ones (who said ✗) under their ring, then the team that went, its ✗ voters,
   // ✓/✗ and how many Phá (whose, ringed red)
-  function timeline(v) {
-    const max = 10;
+  function timeline(v, tv) {
+    const max = tv ? 10 : v.players.length >= 9 ? 4 : 6;
     return '<ol class="nt-tl">' + v.done.map((d, i) => {
       const ps = v.props.filter(x => x.m === i && x.votes);
       const rj = ps.filter(x => !x.ok);
@@ -454,24 +470,26 @@
     const sides = '<div class="nt-unveil' + (w === 'tr' ? ' win' : '') + '"><h4>Phe Triệu</h4><div class="nt-uvrow">' + trs.map((p, i) =>
       '<span class="nt-uv' + (p.name === v.me ? ' me' : '') + ' r-' + p.role + '" style="--d:' + (UV + i * STEP) + 'ms"><span class="nt-uvc"><span class="nt-uvs back">' + cardBack() + '</span><span class="nt-uvs face">' + K().av(p.name, 'md') + '</span></span>' +
       '<b>' + esc(p.name) + '</b><em class="nt-uvst">' + ROLE[p.role] + '</em></span>').join('') + '</div></div>' +
-      '<div class="nt-alline' + (w === 'al' ? ' win' : '') + '"><h4>Phe Âu Lạc</h4><div>' + v.players.filter(p => p.side === 'al').sort((a, b) => (a.role === 'rua' ? -2 : a.role === 'my' ? -1 : 0) - (b.role === 'rua' ? -2 : b.role === 'my' ? -1 : 0)).map(p =>
+      '<div class="nt-alline' + (w === 'al' ? ' win' : '') + (v.why === 'miss' && rua ? ' hero' : '') + '"><h4>Phe Âu Lạc</h4>' +
+      (v.why === 'miss' && rua ? '<div class="nt-hero' + (rua === v.me ? ' me' : '') + '"><span class="nt-herof"><i class="nt-rays" aria-hidden="true"></i>' + K().av(rua, tv ? 'lg' : 'md') + '</span><span class="nt-herot"><em>Rùa Vàng</em><b>' + esc(rua) + '</b><small>' + esc(v.hunter || '') + ' chỉ nhầm, nỏ thần còn đây</small></span></div>' : '') +
+      '<div>' + v.players.filter(p => p.side === 'al' && !(v.why === 'miss' && p.name === rua)).sort((a, b) => (a.role === 'rua' ? -2 : a.role === 'my' ? -1 : 0) - (b.role === 'rua' ? -2 : b.role === 'my' ? -1 : 0)).map(p =>
         '<span class="' + (p.name === v.me ? 'me ' : '') + 'r-' + p.role + (p.name === shotNm ? ' shot' : '') + '">' + K().av(p.name, tv ? 'md' : 'sm') + '<b>' + esc(p.name) + '</b>' + (p.role === 'rua' || p.role === 'my' ? '<em>' + ROLE[p.role] + '</em>' : '') + '</span>').join('') + '</div></div>';
     const hl = [];
     const who = l => l.map(esc).join(', '), each = l => l.length > 1 ? ' mỗi người' : '';
-    if (v.hunter && shotNm) hl.push('<li class="hunt' + (v.hit ? ' hit' : '') + '"><span>Cơ hội cuối</span><b>' + esc(v.hunter) + ' → ' + esc(shotNm) + '</b><small>' + (v.hit ? 'trúng Rùa Vàng!' : 'trượt · Rùa Vàng: ' + esc(rua || '?')) + '</small></li>');
-    else if (rua) hl.push('<li class="hunt"><span>Rùa Vàng</span><b>' + esc(rua) + '</b><small>biết hết mà giấu mình</small></li>');
+    if (v.hunter && shotNm && !(v.why === 'miss' && !tv)) hl.push('<li class="hunt' + (v.hit ? ' hit' : '') + '"><span>Cơ hội cuối</span><b>' + esc(v.hunter) + ' → ' + esc(shotNm) + '</b><small>' + (v.hit ? 'trúng Rùa Vàng!' : 'trượt · Rùa Vàng: ' + esc(rua || '?')) + '</small></li>');
+    else if (rua && !(v.why === 'miss' && !tv)) hl.push('<li class="hunt"><span>Rùa Vàng</span><b>' + esc(rua) + '</b><small>biết hết mà giấu mình</small></li>');
     if (st.trusted) hl.push('<li><span>Được tin nhất</span><b>' + who(st.trusted) + '</b><small>đi xây ' + st.trustedN + ' lần' + each(st.trusted) + (st.trustedTr.length ? ' · ' + (st.trusted.length > 1 ? who(st.trustedTr) + ' ' : '') + 'là Triệu!' : '') + '</small></li>');
     if (st.sly) hl.push('<li class="trx"><span>' + (st.slyFails ? 'Gián điệp kín nhất' : 'Gián điệp lọt lưới') + '</span><b>' + who(st.sly) + '</b><small>' + (st.slyWent ? 'đi xây ' + st.slyWent + ' lần' + (st.slyFails ? ', ' + st.slyFails + ' vòng sụp' : ', không lộ') : 'chưa từng được chọn') + '</small></li>');
     if (st.breaker) hl.push('<li class="trx"><span>Phá nhiều nhất</span><b>' + who(st.breaker) + '</b><small>' + st.breakerN + ' thẻ Phá' + each(st.breaker) + '</small></li>');
     if (st.nay) hl.push('<li><span>Hay nói Không</span><b>' + who(st.nay) + '</b><small>' + st.nayN + ' lần ✗' + each(st.nay) + '</small></li>');
-    const hlN = Math.min(hl.length, tv ? 6 : short() && v.players.length >= 9 ? 2 : 3);
+    const hlN = Math.min(hl.length, tv ? 6 : (short() && v.players.length >= 9 ? 2 : 3) - (nt.tlTight ? 1 : 0));
     const hlHTML = '<ul class="nt-hl" style="grid-template-columns:repeat(' + Math.max(1, Math.min(hlN, 3)) + ',minmax(0,1fr))">' + hl.slice(0, hlN).join('') + '</ul>';
     // tight space: the teams that were turned down fold into one row; open, they replace the highlights (phone: a tap; big screen: always folded)
     const nRej0 = v.props.filter(x => x.votes && !x.ok).length, nDone = v.done.filter(Boolean).length;
     const nRej = (tv ? nDone + nRej0 > (v.players.length >= 9 ? 4 : 6) : nt.tlFold) ? nRej0 : 0, open = !tv && nt.tlOpen && nRej > 0;
     const fold = !nRej ? '' : tv ? '<p class="nt-tlmore still">+' + nRej + ' lần Đéo</p>'
       : '<button class="nt-tlmore" data-act="nt-tl" aria-expanded="' + open + '">' + (open ? '▴ Thu gọn' : '▾ ' + nRej + ' lần Đéo') + '</button>';
-    const tl = '<section class="nt-endtl"><h4>Năm vòng thành · ✗ ai nói Không</h4>' + timeline(v) + fold + '</section>';
+    const tl = '<section class="nt-endtl"><h4>Năm vòng thành · ✗ ai nói Không</h4>' + timeline(v, tv) + fold + '</section>';
     const wrap = '<div class="nt-end' + (tv ? ' tv' : '') + (w ? ' w-' + w : '') + (!tv && me && w && !mine ? ' lost' : '') + (open ? ' open' : '') + (nRej ? ' fold' : '') + (nt.tlTouched && !tv ? ' calm' : '') + '" style="--t0:' + t0 + 'ms">';
     if (tv) return wrap + '<div class="nt-endl">' + head + sides + '</div><div class="nt-endr">' + tl + hlHTML + '</div></div>';
     return wrap + head + sides + tl + hlHTML + '<div class="nt-endback">' + K().backBtn(v, v.receivedAt || Date.now(), true, 'Về phòng chờ') + '</div></div>';
@@ -530,7 +548,7 @@
           const re2 = tv ? nt.rerender : nt.render; if (re2) re2();
           if (CT) CT.slam(base + ' .nt-stamp.sres', 3);
           if (e.hit) { A.sfx('megaBoom', 0.8); if (CT) CT.shake(3, !tv && e.who === v.me); if (!tv && e.who === v.me) buzz([300, 100, 300]); }
-          else { if (loud) { A.sfx('saved', 0.7); A.sfx('crackers', 0.5); } if (CT) CT.confetti(tv ? 110 : 70); }
+          else { if (loud) { A.sfx('saved', 0.7); A.sfx('crackers', 0.5); } at(350, () => { if (loud) A.sfx('win', 0.7); if (CT) CT.slam(document.querySelector(base + ' .nt-side.rv'), 1); }); if (CT) CT.confetti(tv ? 110 : 70); }
         });
       }
       else if (e.type === 'gameover') {

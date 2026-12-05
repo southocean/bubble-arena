@@ -107,3 +107,22 @@ This turns the loyal win into a second game. Rùa Vàng must steer the table wit
 - **Big screen.** The plate is centred in the painted clearing. Role pills sit on the face's lower edge (as on the phone), larger at 9–10 players. The log faces are bigger. The strike light is aligned to the face.
 - **Polish.** The picked mission card lifts inside the plate, clear of its top edge. On the end timeline the leader coin sits on the face's lower right, clear of the ring number.
 
+### QA pass 3 (Nam Ngu, final): the miss reveal, fixed geometry, big screen
+- **A miss reveals Rùa Vàng.** The view now carries `rua` during a missed strike and at the end. The shot is already locked by then, so the reveal changes nothing anyone can still do. At the stamp, a second, gold light lands on her seat and her seat rises above the dark. A "Rùa Vàng" pill pops on her face, the stamp's small line reads "Rùa Vàng: Mít", and a cheer plays with confetti. This happens on phone and TV. The end screen gives her a hero slot in the Âu Lạc box (face with rays, pill, name, "X chỉ nhầm, nỏ thần còn đây"). On the phone, the duplicate "Cơ hội cuối" tile is dropped.
+- **Nothing jumps at the strike.** The history keeps its place, invisible, so the table and seats don't move. The plate grows only inside the table.
+- **The hunt shows the whole record.** On the phone, every ring folds to the team that went plus "+N đéo", up to 5 rows (4 on a short phone). The big screen's log shows one row per ring ("Nhật ký · 5 vòng").
+- **Big screen.** The plate sits in the clearing between the top ring and the seat row, centred and height-capped, with at least 8 px clear of every face. The flip cards size from that band. The strike lays out as a big card (about 1.8×) with the stamp beside it, and the drum beats on the right. Every role pill sits on the face's lower edge, and the names are pushed below as one row, at every player count.
+- **Strike polish.**
+  - The stamp sits at least 8 px above the plate's bottom.
+  - A miss gets a clean gold glow with slow rays behind the card.
+  - The first line stays lit while the plate is dark.
+  - The aim is a thin ring with four short ticks, so the photo stays readable.
+- **Copy.**
+  - The strike status gives the next step ("Sắp lật bài cả bàn…").
+  - In the team stage the phone plate says what is happening and the status says what we are waiting for ("Chờ Lạc Tướng chốt đội"). The bar names the leader, so no name appears twice.
+  - "N/7 đã xem" shows only at 9 or more players.
+  - The hunter's plate says what happens at zero.
+  - The end timeline caps the ✗ faces at 9–10 players, so each row stays on one line.
+  - The fifth Đéo gets the big stamp.
+- **End fitting** is measured in two steps: first fold the turned-down teams, then show one highlight fewer.
+

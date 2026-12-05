@@ -406,6 +406,8 @@
         hunter: hunting || (over && g.hunter) ? g.hunter : null, aim: hunting ? g.aim : null, trail: hunting ? (g.trail || []).slice() : [],
         huntTargets: st === 'hunt' && me && me.name === g.hunter ? huntTargets(s) : [],
         shot: st === 'strike' || over ? g.shot || null : null, hit: st === 'strike' || over ? g.hit : null, shotRole: (st === 'strike' || over) && g.shot ? g.role[g.shot] : null,
+        // the real Rùa Vàng: shown at the miss stamp (the shot is locked by then: the reveal changes nothing the table can still do)
+        rua: (st === 'strike' && !g.hit) || over ? Object.keys(g.role).find(n => g.role[n] === 'rua') || null : null,
         ms: g.deadline ? Math.max(0, g.deadline - now) : null,
         msTotal: st === 'deal' ? DEAL_MS : st === 'team' ? o.talkSec * 1000 : st === 'vote' || st === 'mission' ? o.voteSec * 1000 : st === 'reveal' ? REVEAL_MS : st === 'flip' ? flipMs(g.cards.length) : st === 'hunt' ? HUNT_MS : st === 'strike' ? STRIKE_MS : 0,
         stageAgo: g.stageAt ? now - g.stageAt : 0,

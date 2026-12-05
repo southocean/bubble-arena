@@ -1177,3 +1177,107 @@ body.pk-on .pk-ph.nt:not(.over) { min-height: calc(100dvh - 62px - var(--pk-act-
 .nt-tll .nt-tok { left: auto !important; top: auto !important; right: -6px; bottom: -5px; }
 .nt-end.tv .nt-tll .nt-tok { right: -1vh; bottom: -.9vh; }
 .pk-ph.nt.st-strike { overflow-y: clip; }
+
+/* ===== QA pass 3 ===== */
+/* A1: a miss reveals the real Rùa Vàng at the stamp: a second, gold light on her seat, her pill pops, the stamp names her */
+.nt-glight { position: absolute; z-index: 1; width: 6.4em; height: 6.4em; translate: -50% -50%; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle, rgba(255, 236, 160, .75), rgba(255, 211, 77, .45) 45%, transparent 70%); animation: ntGlight .8s calc(var(--el) + var(--ht) + 150ms) cubic-bezier(.2, 1.4, .5, 1) both, ntGlow 1.6s calc(var(--el) + var(--ht) + 950ms) ease-in-out infinite; }
+@keyframes ntGlight { from { opacity: 0; scale: 2.4; } to { opacity: 1; scale: 1; } }
+@keyframes ntGlow { 50% { scale: 1.12; } }
+.nt-table:not(.tv) > .nt-sfx > .nt-glight { font-size: var(--S); left: calc(16px + var(--S) * 2.6 + var(--u) * (100% - 32px - var(--S) * 5.2)); top: calc(16px + var(--t) * (100% - 32px - var(--S) * var(--shk)) + var(--S) * 1.8); }
+.nt-table.tv > .nt-sfx > .nt-glight { width: 11cqw; height: 11cqw; margin-top: calc(-1 * var(--cr, 0px) - 1.8cqw); }
+.nt-seat.rvseat { z-index: 5 !important; }
+.nt-table.tv .nt-seat.rvseat { z-index: 6 !important; }
+.nt-seat.rvseat .nt-face .av { box-shadow: 0 0 0 .14em #2b1d12, 0 0 0 .32em #ffd34d, 0 0 1.4em rgba(255, 211, 77, .95) !important; filter: none !important; }
+.nt-seat.rvseat .nt-nm { opacity: 1 !important; }
+.nt-side.rv { box-shadow: 0 0 0 .1em #2b1d12, 0 0 .9em rgba(255, 211, 77, 1) !important; }
+/* the end: a miss gives Rùa Vàng the hero slot */
+.nt-hero { display: flex; align-items: center; gap: 10px; margin: 2px 0 6px; padding: 5px 10px 5px 6px; border-radius: 12px; background: linear-gradient(90deg, rgba(255, 211, 77, .28), rgba(255, 211, 77, .06)); box-shadow: inset 0 0 0 1.5px rgba(255, 211, 77, .55); }
+.nt-herof { position: relative; display: grid; place-items: center; flex: none; }
+.nt-herof .nt-rays { position: absolute; width: 190%; aspect-ratio: 1; left: 50%; top: 50%; translate: -50% -50%; border-radius: 50%; background: repeating-conic-gradient(from 0deg, rgba(255, 211, 77, .45) 0 9deg, transparent 9deg 24deg); -webkit-mask-image: radial-gradient(circle, #000 30%, transparent 70%); mask-image: radial-gradient(circle, #000 30%, transparent 70%); animation: ntSpin 14s linear infinite; }
+.nt-herof .av { position: relative; margin: 0; width: 44px; height: 44px; box-shadow: 0 0 0 2px #2b1d12, 0 0 0 4px #ffd34d, 0 0 14px rgba(255, 211, 77, .9); }
+.nt-herot { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+.nt-herot em { align-self: flex-start; font-style: normal; font-size: 10px; font-weight: 900; padding: 0 7px; border-radius: 99px; background: linear-gradient(180deg, #ffd34d, #c8901a); color: #2b1d12; }
+.nt-herot b { font-size: 17px; font-weight: 900; color: #ffd34d; }
+.nt-herot small { font-size: 11px; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nt-end.tv .nt-hero { gap: 1.4vh; padding: 1vh 1.4vh; margin: .4vh 0 1vh; border-radius: 1.4vh; }
+.nt-end.tv .nt-herof .av { width: 8vh; height: 8vh; font-size: 3.4vh; }
+.nt-end.tv .nt-herot em { font-size: 1.8vh; padding: .1vh 1vh; } .nt-end.tv .nt-herot b { font-size: 3.4vh; } .nt-end.tv .nt-herot small { font-size: 2vh; }
+@media (max-height: 700px) { .pk-ph.nt.over .nt-hero { padding: 3px 8px 3px 5px; margin: 1px 0 4px; } .pk-ph.nt.over .nt-herof .av { width: 34px; height: 34px; } .pk-ph.nt.over .nt-herot b { font-size: 15px; } }
+
+/* A2: the big screen: the pill on the face's lower edge, every name pushed below it (one row of names) */
+.nt-table.tv > .nt-seat .nt-side { top: 3.88em !important; }
+.nt-table.tv.n9 > .nt-seat .nt-side, .nt-table.tv.n10 > .nt-seat .nt-side { top: 2.78em !important; }
+.nt-table.tv:has(> .nt-seat .nt-side) > .nt-seat .nt-nm { translate: 0 .62em; }
+.nt-table.tv.n9:has(> .nt-seat .nt-side) > .nt-seat .nt-nm, .nt-table.tv.n10:has(> .nt-seat .nt-side) > .nt-seat .nt-nm { translate: 0 .86em; }
+
+/* A3: the big screen's log during the hunt: every ring, one row each */
+.nt-tv .nt-log.all { max-height: 62% !important; }
+
+/* A4: the big screen's plate lives in the clearing between the top ring and the seat row (8 px clear), centred, capped */
+.nt-table.tv > .nt-mid { --bt: calc(18.5% + var(--cr, 0px) - 48px); --bh: calc(55.8% + 88px - 2 * var(--cr, 0px)); top: calc(var(--bt) + var(--bh) / 2) !important; margin-top: 0 !important; translate: -50% -50% !important; max-height: var(--bh); overflow: hidden; }
+.nt-table.tv > .nt-mid.st-strike { top: calc(var(--bt) + var(--bh) / 2) !important; width: 34%; }
+.nt-table.tv .nt-flip { width: min(7em, calc((100% - (var(--ntn) - 1) * .4em) / var(--ntn)), calc((55.8cqh - 8.5em) * 360 / 595)) !important; }
+
+/* A5: the strike never resizes the table: the history fades out but keeps its place */
+.pk-ph.nt.st-strike .nt-hist { display: flex !important; visibility: hidden; }
+
+/* B6: the stamp keeps 8 px from the plate's bottom */
+.nt-strike .nt-stamp.sres.big { margin-bottom: .45em; }
+/* B7: the big screen's strike card about 1.8x */
+.nt-table.tv .nt-sbox { width: min(10.4em, calc((55.8cqh - 9.5em) * 360 / 595)) !important; margin-left: 0; }
+.nt-table.tv .nt-sface > .av { width: 62% !important; height: auto !important; aspect-ratio: 1; font-size: 2.4em; }
+.nt-table.tv .nt-srole { font-size: 1em; }
+/* B8: the miss: a clean gold glow (no muddy filter) and slow rays behind the card */
+.nt-sfx.miss .nt-wash { mix-blend-mode: normal; background: radial-gradient(ellipse at 50% 45%, rgba(255, 228, 130, .42), rgba(255, 205, 80, .16) 55%, transparent 85%); }
+.nt-strike.miss .nt-sbox::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 45%; width: 260%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 200, 60, .5) 0 8deg, transparent 8deg 22deg); -webkit-mask-image: radial-gradient(circle, #000 25%, transparent 68%); mask-image: radial-gradient(circle, #000 25%, transparent 68%);
+  opacity: 0; animation: ntShow .8s calc(var(--el) + var(--ht)) both, ntSpin 18s calc(var(--el) + var(--ht)) linear infinite; }
+.nt-strike.miss .nt-sbox { isolation: auto; }
+.nt-strike.miss .nt-scard { z-index: 1; }
+/* B9: the first strike line stays lit while the plate is dark */
+.nt-sline { position: relative; z-index: 7; animation: ntLit .35s calc(var(--el) + var(--sp) - 200ms) both; }
+.nt-sline b { animation: ntLitB .35s calc(var(--el) + var(--sp) - 200ms) both; }
+@keyframes ntLit { from { color: #fff3cf; } }
+@keyframes ntLitB { from { color: #ffb08a; } }
+/* B10: the aim: a thin ring with four short ticks round the face (the photo stays readable) */
+.nt-cross { inset: -.38em !important; background:
+  linear-gradient(#3ee6ff, #3ee6ff) 50% 0 / .16em .5em no-repeat, linear-gradient(#3ee6ff, #3ee6ff) 50% 100% / .16em .5em no-repeat,
+  linear-gradient(#3ee6ff, #3ee6ff) 0 50% / .5em .16em no-repeat, linear-gradient(#3ee6ff, #3ee6ff) 100% 50% / .5em .16em no-repeat !important;
+  box-shadow: 0 0 0 .07em #04222a, 0 0 0 .19em #3ee6ff, 0 0 0 .26em #04222a, 0 0 1em .1em rgba(62, 230, 255, .75) !important; }
+.nt-cross::after { display: none; }
+/* C14: the fifth Đéo ends the game: the big stamp */
+.nt-stamp.five { font-size: 2em !important; padding: .1em .5em .14em; }
+.nt-table.tv .nt-stamp.five { font-size: 2.6em !important; }
+.nt-hzero { margin: 0; font-size: .78em !important; opacity: .85; }
+.nt-hist.r5 { height: 136px !important; }
+.nt-table.tv > .nt-mid.st-strike { --bh: calc(55.8% + 60px - 2 * var(--cr, 0px)); width: auto !important; min-width: 24%; padding-left: 2.2em; padding-right: 2.2em; }
+.nt-herot { align-items: flex-start; text-align: left; }
+.nt-alline .nt-hero { justify-content: flex-start; flex-wrap: nowrap; }
+.pk-ph.nt.over .nt-herof .av { width: 38px; height: 38px; }
+.pk-ph.nt.over .nt-hero { padding-top: 3px; padding-bottom: 3px; margin-bottom: 4px; }
+/* B7: the big screen's strike: the card big on the left, the stamp beside it (no empty cream band) */
+.nt-table.tv .nt-strike { display: grid; grid-template-columns: auto auto; grid-template-areas: "l l" "c s"; align-items: center; justify-content: center; column-gap: 1.6em; row-gap: .4em; }
+.nt-table.tv .nt-strike > .nt-sline { grid-area: l; justify-self: center; }
+.nt-table.tv .nt-strike > .nt-sbox { grid-area: c; width: min(11em, calc((55.8cqh - 36px - 5em) * 360 / 595)) !important; margin-bottom: .9em; }
+.nt-table.tv .nt-strike > .nt-stamp.sres.big { grid-area: s; margin: 0; font-size: 2.2em !important; }
+.nt-table.tv .nt-strike > .nt-sbox { margin-left: 0 !important; animation: none !important; }
+.nt-table.tv .nt-drum { inset: 50% auto auto calc(100% + 1.2em) !important; }
+.nt-table.tv .nt-drumi { width: 9em !important; height: 9em !important; }
+.nt-table:not(.tv) .nt-sbox { width: min(6.4em, calc((100cqh - var(--S) * var(--shk) * 2 - 12px - 8.3em) * 360 / 595)); }
+/* the hero slot: one compact row (face, then the pill and the name, the line under) */
+.nt-alline > .nt-hero { display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; }
+.nt-alline .nt-herot { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 7px; row-gap: 1px; justify-items: start; text-align: left; font-size: inherit; }
+.nt-alline .nt-herot em { grid-column: 1; margin: 0; }
+.nt-alline .nt-herot b { grid-column: 2; }
+.nt-alline .nt-herot small { grid-column: 1 / -1; font-weight: 700; }
+.nt-alline .nt-herof { display: grid; }
+@media (max-height: 700px) { .pk-ph.nt.over .nt-alline .nt-herot small { display: none; } .pk-ph.nt.over .nt-herof .av { width: 30px; height: 30px; } .pk-ph.nt.over .nt-hero { gap: 8px; } }
+@media (max-height: 700px) { .pk-ph.nt.over .nt-alline.hero { padding-top: 3px !important; padding-bottom: 4px !important; } .pk-ph.nt.over .nt-alline.hero > .nt-hero { margin: 0 0 3px; padding: 2px 8px 2px 4px; } .pk-ph.nt.over .nt-alline.hero h4 { margin-bottom: 1px !important; } .pk-ph.nt.over .nt-alline.hero .nt-herof .av { width: 26px; height: 26px; } }
+@media (max-height: 700px) { .pk-ph.nt.over .nt-end:has(.nt-alline.hero) { gap: 2px !important; } }
+/* the card's face scales with the card (a small card on a short phone keeps its face inside) */
+.nt-table:not(.tv) .nt-sface > .av { width: 64% !important; height: auto !important; aspect-ratio: 1; }
+@media (max-height: 700px) {
+  .nt-table:not(.tv) .nt-sbox { width: min(6.4em, calc((100cqh - var(--S) * var(--shk) * 2 - 12px - 6.2em) * 360 / 595)); margin-bottom: .2em; }
+  .nt-table:not(.tv) .nt-strike .nt-stamp.sres.big { margin-top: -.9em; font-size: 1.45em !important; }
+}
