@@ -1,0 +1,56 @@
+# Ô Ăn Quan (`oanquan`)
+
+The pebble-and-chalk game of every Vietnamese schoolyard: ten squares, two half-moon "mandarin" pits, scoop a square and
+sow it round the board, and eat what lies beyond an empty square. Exactly 2 players on phones; anyone else in the room
+watches; the big screen shows the board for the room. Root `OAnQuan`, UI `window.OAnQuanUI`, state `s.oq`, shots `oq`.
+
+## Research
+Sources: vi/en Wikipedia (Ô ăn quan), the rule write-ups that come with Quangame (App Store id1468664097), skich.app and
+ziap.itch.io/o-an-quan, and the usual school / parenting rule pages. Agreed by nearly everyone:
+- 10 dân squares, 5 per side, 5 dân each; 2 quan pits, each holding one big quan stone.
+- Sow from one of your own non-empty squares, either direction, one stone per pit, quan pits included.
+- Next pit after the last stone: a filled dân square → pick it up and go on; empty then filled → eat the filled one, and
+  keep eating while empty, filled repeats; two empties, or a quan pit to pick up from → the turn ends.
+- Your five squares all empty at your turn → put one dân from your pile in each (borrow from the opponent if short, repaid
+  at the end).
+- **Hết quan, tàn dân, thu quân kéo về**: when both quan pits are empty the game ends and each side keeps the dân left on
+  its own row. Quan = 10 (some say 5), dân = 1.
+
+Argued between versions (our pick in bold):
+- Quan worth **10** or 5. 10 is the common school value and makes 70 points in play.
+- Dân in the quan pits at the start: **none** (some put 5 dân in each quan pit; it slows the opening and is less familiar).
+- An empty quan pit counts as a gap for eating: **yes** (empty quan pit, then a filled square → eat it).
+- **Quan non** (you may not eat a quan pit holding fewer than 5 dân while the quan is in it): common in some schoolyards,
+  unknown in others, so it is a **lobby option, off by default**. With it on the turn ends instead ("Quan non" on the pit).
+- Game ends on both quan pits **empty of quan and dân** (a stray dân in a quan pit keeps the game going until it is eaten).
+
+## Rules as built
+- Ring order: pits 0–4 are seat 0's squares, 5 the right quan, 6–10 seat 1's squares, 11 the left quan.
+- Turn: choose a square and ⬅/➡; the engine sows step by step (`pick`, `drop`, `cap`, `stop` steps with times).
+- Empty side at your turn: refill beat ("Rải lại quân"), borrowing the shortfall ("Vay N dân"); if the opponent
+  cannot lend enough either, the rows are swept and the game ends (a quan pit still holding stones stays unclaimed).
+- End: both quan pits empty → the dân on each row fly to their owner (sweep beat) → score = dân + 10 × quan − your loan +
+  the opponent's loan. Highest score wins; ties are draws.
+- Clock (lobby: off / 20 / 30 / 45 s, default 30): at zero the square you tapped is played in the bot's preferred direction
+  (the `aim` message tells the engine what you selected), otherwise the bot's pick.
+- Leaving mid-game: the other player wins (`why: 'empty'`); bots take seats like any other game.
+- Bots: greedy on the turn's points, plus one ply of the opponent's best reply, plus small noise.
+
+## Phone and TV
+- The board is horizontal, full width (so ⬅/➡ read naturally), with your row at the bottom; seat 1 gets remapped pit
+  positions instead of a rotated image. The opponent's strip on top, yours below: mascot (think / happy / sad), name,
+  score, "N dân · M quan · vay X", and the pile of what you ate (quan stones + a heap of dân).
+- Two-step choice: tap a glowing square (the clock's pick is pre-selected), ⬅ ➡ appear under it with both paths dotted and
+  landing squares dashed; tap an arrow to sow. The ring of the clock sits on the arrow the clock would play.
+- Sowing replays the engine's timed steps from `last.before`: the hand carries the count, one pebble per pit with a tick,
+  drops speed up ×0.955 per step (230 ms → 85 ms floor). Captures fly to the pile with +N; a quan capture plays
+  fx-capture, "ĂN QUAN!" on the board, shake and confetti. Count badges at 6+ stones. Reloads draw the right moment
+  silently.
+- TV: the big board in the middle, the two strips above and below with the turn block in the active one.
+- End: the winner's kid on rays, the score as dân + quan ± loan, highlights (biggest haul, longest chain, who took which
+  quan), Về phòng / Ván nữa.
+
+## Tests
+- `node test/oanquan-sim.js` — rules unit checks and 600 bot games (all end, 70 points conserved, replay exact).
+- Shots: `SHOTS_PORT=9376 ONLY='^oq[0-9]' node test/shots.mjs <dir>` (rows in test/rows/oanquan.mjs, rigs in
+  test/scenes/oanquan.js; live moments are fired by `window.__oqGo()`).

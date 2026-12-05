@@ -2,17 +2,15 @@
 .pk-ph.gh, .gh-tv, .gh-fx, .gh-moment, .gh-fly, .gh-modal { --gh-gold: #f2c15a; --gh-red: #e5483b; --gh-blue: #5fa8ff; --gh-green: #7be495; --gh-wood: #2a1710; --gh-ink: #fff3dc; }
 .pk-ph.gh { display: flex; flex-direction: column; gap: 6px; padding: 6px 6px 0; border-radius: 18px; color: var(--gh-ink);
   background: radial-gradient(ellipse at 50% 0%, rgba(242, 193, 90, .16), transparent 55%), linear-gradient(180deg, #2c1912, #170c08 80%); }
-body.pk-on .pk-ph.gh { height: calc(100dvh - 62px - max(var(--pk-act-h, 126px), 126px) - 24px); min-height: 0; overflow: hidden; box-sizing: border-box; }
+body.pk-on .phone:has(.pk-ph.gh) { padding-bottom: calc(var(--pk-act-h, 96px) + 8px); } /* the page ends with the bar: no 24px spare under the panel */
+body.pk-on .pk-ph.gh { height: calc(100dvh - 62px - var(--pk-act-h, 96px) - 8px); min-height: 0; overflow: hidden; box-sizing: border-box; }
 .pk-ph.gh > * { flex: none; }
-/* the bar: one geometry in every state (same gutters, a clock line or its empty twin, one row of 64px) */
-body.pk-on .pk-ph.gh .pk-act, body.pk-on.myturn .pk-ph.gh .pk-act { padding: 16px 22px calc(16px + env(safe-area-inset-bottom)); }
-.pk-ph.gh .pk-act .tbar { margin: 0 0 8px; min-height: 18px; }
+/* the bar: one geometry in every state (same gutters, one row of 64px; the clock is a ring on a button or the badge) */
+body.pk-on .pk-ph.gh .pk-act, body.pk-on.myturn .pk-ph.gh .pk-act { padding: 12px 22px calc(16px + env(safe-area-inset-bottom)); }
 .pk-ph.gh .pk-act .pk-status { min-height: 64px; }
 .pk-ph.gh .pk-btns .btn { white-space: nowrap; min-height: 64px; display: inline-flex; flex-direction: row; align-items: center; justify-content: center; gap: 6px; }
 .pk-ph.gh .pk-act .btn.gh-red { background: linear-gradient(180deg, #ef5a4b, #b8261c); color: #fff; box-shadow: 0 4px 0 #7a140e; }
 .pk-ph.gh .pk-act .btn.gh-no { color: #ffb3aa; box-shadow: inset 0 0 0 2px rgba(229, 72, 59, .6); }
-.pk-ph.gh .pk-status .gh-pic.mini { width: 26px; height: 26px; border-radius: 7px; margin-right: 2px; }
-.pk-ph.gh .pk-status .gh-pic.mini .av { width: 100%; height: 100%; font-size: 12px; box-shadow: none; }
 .pk-ph.gh .gh-endbar .again-row .btn { min-height: 64px; }
 
 /* a painted card face (or the back) inside a button */
@@ -331,8 +329,8 @@ button.gh-card { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .gh-fx, .gh-moment, .gh-slash, .gh-fx.ripple i, .gh-lines line, .gh-seat.wait .gh-pic.hero, .gh-card.ok, .gh-rain i { animation: none !important; } }
 .gh-pickring .gh-pic.hero.none .gh-emo { font-size: 18px; font-weight: 900; color: rgba(255, 243, 220, .55); } .gh-pickring .gh-pic.hero.none.ok .gh-emo { color: var(--gh-green); }
 /* the room's react button: inside my panel, in the hand's reserved right gutter, clear of every border */
-body:has(.pk-ph.gh) .react-fab { width: 40px !important; height: 40px !important; right: 21px !important; bottom: calc(max(var(--pk-act-h, 126px), 126px) + 36px) !important; }
-body:has(.pk-ph.gh.over) .react-fab { bottom: calc(max(var(--pk-act-h, 126px), 126px) + 36px) !important; }
+body:has(.pk-ph.gh) .react-fab { width: 40px !important; height: 40px !important; right: 21px !important; bottom: calc(var(--pk-act-h, 96px) + 20px) !important; }
+body:has(.pk-ph.gh.over) .react-fab { bottom: calc(var(--pk-act-h, 96px) + 20px) !important; }
 .gh-ring:not(.tv).n7 .gh-seat .gh-pic.hero { width: 34px; height: 34px; } .gh-ring:not(.tv).n7 .gh-srole, .gh-ring:not(.tv).n7 .gh-dist { top: -5px; }
 .gh-ring:not(.tv):not(.pick) .gh-center { top: 52.5%; gap: 3px; } .gh-ring:not(.tv) .gh-cline { padding: 3px 8px; line-height: 1.1; } .gh-ring:not(.tv) .gh-piles { gap: 8px; }
 .pk-ph.gh.over .gh-moms ul { padding-right: 52px; }
@@ -375,3 +373,245 @@ body:has(.pk-ph.gh.over) .react-fab { bottom: calc(max(var(--pk-act-h, 126px), 1
 .pk-ph.gh.over .gh-end:not(.tv) { gap: 6px; }
 @keyframes ghEndIn { from { opacity: 0; } to { opacity: 1; } }
 .pk-ph.gh .gh-end:not(.tv) { animation-name: ghEndIn; animation-timing-function: ease-out; }
+
+/* ===== Nam QA round (Dec 4) ===== */
+/* the bar: Hết lượt keeps the left slot all turn (it wears the clock); the right half is the move, or an empty slot */
+.pk-ph.gh .pk-btns.gh-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+.pk-ph.gh .pk-btns.gh-row .btn { min-width: 0; padding-left: 8px; padding-right: 8px; }
+.pk-ph.gh .pk-act .btn.timed { overflow: visible; }
+.pk-ph.gh .pk-act .btn.timed .ring-secs { right: .45em; top: .3em; }
+.pk-ph.gh .gh-slot { min-height: 64px; border-radius: 16px; border: 2px dashed rgba(242, 193, 90, .14); box-sizing: border-box; }
+/* waiting: the dashed wait slot (an empty seat), the player's portrait inside */
+.pk-ph.gh .pk-wait-row.gh-wait { min-height: 64px; padding: 6px 14px; box-sizing: border-box; border-color: rgba(242, 193, 90, .22); color: #e8d3b5; font-size: 15px; font-weight: 700; gap: 6px; text-align: center; }
+.pk-ph.gh .pk-wait-row.gh-wait b { color: var(--gh-ink); }
+.pk-ph.gh .pk-wait-row .gh-pic.gh-wmini { width: 30px; height: 30px; border-radius: 8px; flex: none; }
+.pk-ph.gh .pk-wait-row .gh-pic.gh-wmini .av { width: 100%; height: 100%; font-size: 13px; box-shadow: none; }
+.pk-ph.gh .gh-ok { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--gh-green); color: #10240f; font-weight: 900; font-size: 14px; flex: none; }
+/* the hero pick: the room under the role card goes to the ring and the tiles */
+.gh-hero .gh-pic.big { max-height: 116px; max-width: 116px; }
+.gh-pickring .gh-seat .gh-pic.hero { width: 40px; height: 40px; }
+/* "Thoát chết!" on my own seat: beside the portrait, smaller, so my hearts and the pile caption stay readable */
+.gh-fx.save.me { margin-left: -86px; margin-top: -14px; scale: .82; }
+/* big screen: the pile and its caption read from the sofa (1.3×) */
+.gh-ring.tv .gh-center { width: 38vw; gap: 1.6vh; }
+.gh-ring.tv .gh-deck, .gh-ring.tv .gh-deck .gh-pic { width: 11.7vh; } .gh-ring.tv .gh-deck b { font-size: 1.7vw; right: -1vh; bottom: -.8vh; padding: .2vh .6vh; border-radius: .8vh; }
+.gh-ring.tv .gh-disc { width: 13vh; height: 18.9vh; } .gh-ring.tv .gh-disc .gh-card, .gh-ring.tv .gh-disc .gh-card.sm { --cw: 13vh; padding: .6vh .5vh; } .gh-ring.tv .gh-disc .gh-card .gh-cn { font-size: 1.45vw; } .gh-ring.tv .gh-disc .gh-rng { font-size: 2vh; }
+.gh-ring.tv .gh-disc .gh-card .gh-pic.face .gh-emo { font-size: 6vh; }
+.gh-ring.tv .gh-piles { gap: 2.6vw; }
+.gh-ring.tv .gh-ccap { font-size: 4.4vh; } .gh-ring.tv .gh-ccap.hot { font-size: 4.6vh; } .gh-ring.tv .gh-csub { font-size: 3.1vh; }
+.gh-ring.tv .gh-cline { padding: .8vh 1.8vw; border-radius: 1.8vh; }
+
+/* ---------- the end: the stamp slams, the hidden roles turn over one by one, then the story rolls in ---------- */
+@keyframes ghSlam { 0% { opacity: 0; transform: scale(2.4) rotate(-4deg); } 55% { opacity: 1; transform: scale(.94) rotate(0); } 75% { transform: scale(1.04); } 100% { transform: scale(1); } }
+@keyframes ghRcBack { to { transform: rotateY(90deg); opacity: 0; } }
+@keyframes ghRcFace { from { transform: rotateY(-90deg); opacity: 0; } }
+@keyframes ghCiFlip { 0% { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .08); } 40% { box-shadow: inset 0 0 0 2px var(--rc), 0 0 16px var(--rc); scale: 1.04; } 100% { scale: 1; } }
+@keyframes ghCiWin { from { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .08); background: rgba(0, 0, 0, .3); } }
+@keyframes ghRowIn { from { transform: translateX(-18px); opacity: 0; } }
+@keyframes ghPopIn { from { transform: scale(.7); opacity: 0; } 70% { transform: scale(1.05); } }
+@keyframes ghFadeIn { from { opacity: 0; } }
+@keyframes ghRays { to { rotate: 360deg; } }
+.gh-end .gh-stamp { animation: ghSlam .55s calc(120ms - var(--el, 0ms)) cubic-bezier(.3, 1.4, .5, 1) both; transform-origin: 30% 50%; }
+.gh-end .gh-endsub, .gh-end .gh-mine { animation: ghFadeIn .4s calc(560ms - var(--el, 0ms)) both; }
+/* a hidden role: a red card back over the chip turns away, the chip turns in, the card flashes its role colour */
+.gh-rcf { position: relative; display: inline-flex; perspective: 300px; }
+.gh-rcb { position: absolute; inset: -1px -2px; z-index: 1; display: grid; place-items: center; border-radius: 5px; font-style: normal; font-weight: 900; font-size: 11px; color: #f2c15a;
+  background: repeating-linear-gradient(45deg, rgba(242, 193, 90, .2) 0 1px, transparent 1px 4px), linear-gradient(160deg, #b8261c, #5c0f0b); box-shadow: inset 0 0 0 1.5px #e8b44f;
+  animation: ghRcBack .26s calc(var(--d) - var(--el, 0ms)) ease-in both; }
+.gh-ci.flip .gh-rcf .gh-rc { animation: ghRcFace .3s calc(var(--d) + 200ms - var(--el, 0ms)) ease-out both; }
+.gh-ci.flip { animation: ghCiFlip .6s calc(var(--d) + 200ms - var(--el, 0ms)) both; }
+.gh-ci.flip.win { animation: ghCiWin .3s calc(var(--d) + 200ms - var(--el, 0ms)) both, ghCiFlip .6s calc(var(--d) + 200ms - var(--el, 0ms)) both; }
+/* then the story: the kills row by row, the highlights pop, the small stories last */
+.gh-end .gh-endtl h4, .gh-end .gh-moms h4 { animation: ghFadeIn .3s calc(var(--t0) - var(--el, 0ms)) both; }
+.gh-end .gh-endtl li { animation: ghRowIn .38s calc(var(--t0) + 100ms + var(--r, 0) * 120ms - var(--el, 0ms)) cubic-bezier(.2, 1.2, .5, 1) both; }
+.gh-endtl li:nth-child(2) { --r: 1; } .gh-endtl li:nth-child(3) { --r: 2; } .gh-endtl li:nth-child(4) { --r: 3; } .gh-endtl li:nth-child(5) { --r: 4; } .gh-endtl li:nth-child(n+6) { --r: 5; }
+.gh-end .gh-hl li { animation: ghPopIn .4s calc(var(--t0) + 700ms + var(--h, 0) * 140ms - var(--el, 0ms)) both; }
+.gh-hl li:nth-child(2) { --h: 1; } .gh-hl li:nth-child(3) { --h: 2; }
+.gh-end .gh-moms li { animation: ghRowIn .38s calc(var(--t0) + 1200ms + var(--m, 0) * 120ms - var(--el, 0ms)) cubic-bezier(.2, 1.2, .5, 1) both; }
+.gh-moms li:nth-child(2) { --m: 1; } .gh-moms li:nth-child(3) { --m: 2; } .gh-moms li:nth-child(n+4) { --m: 3; }
+/* the winner's art: bigger, glowing, on slow turning rays */
+.gh-artwrap { position: relative; flex: none; display: grid; place-items: center; }
+.gh-rays { position: absolute; left: 50%; top: 50%; width: 260%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 211, 77, .34) 0 9deg, transparent 9deg 24deg); -webkit-mask: radial-gradient(circle, #000 18%, transparent 68%); mask: radial-gradient(circle, #000 18%, transparent 68%);
+  animation: ghRays 16s linear infinite, ghFadeIn .8s calc(200ms - var(--el, 0ms)) both; }
+.gh-end.w-pd .gh-rays { background: repeating-conic-gradient(from 0deg, rgba(255, 110, 90, .32) 0 9deg, transparent 9deg 24deg); }
+.gh-end.w-md .gh-rays { background: repeating-conic-gradient(from 0deg, rgba(196, 139, 255, .34) 0 9deg, transparent 9deg 24deg); }
+.gh-end.lost .gh-rays { opacity: .35; }
+.gh-artwrap .gh-pic.end { position: relative; filter: drop-shadow(0 0 10px rgba(255, 211, 77, .65)); }
+.gh-end:not(.tv) .gh-endhead .gh-pic.end { width: 64px; }
+.gh-end:not(.tv) .gh-endhead { padding: 4px; min-height: 88px; box-sizing: border-box; }
+.gh-end:not(.tv) .gh-stamp { font-size: 23px; }
+/* the grey rain lives on the title strip only */
+.gh-endhead .gh-rain { inset: 0; border-radius: 14px; z-index: 0; animation-delay: calc(var(--t0) - var(--el, 0ms)); }
+.gh-endhead .gh-rain i { animation-iteration-count: 4; }
+@keyframes ghRain { from { translate: 0 0; } to { translate: -12px 700%; } }
+/* phone: the content spreads over the whole screen, no empty band at the bottom */
+.pk-ph.gh.over .gh-end:not(.tv) { justify-content: space-between; gap: 6px; }
+.pk-ph.gh.over .gh-ci { padding: 5px 7px; row-gap: 1px; }
+.pk-ph.gh.over .gh-ci .gh-pic.ci { width: 38px; height: 38px; }
+.pk-ph.gh.over .gh-ci { grid-template-columns: 38px minmax(0, 1fr); }
+.pk-ph.gh.over .gh-hl li { padding: 6px 7px; }
+.pk-ph.gh.over .gh-endtl li, .pk-ph.gh.over .gh-moms li { min-height: 28px; box-sizing: border-box; }
+/* big screen end: hl | cast | kills + moments; every column fills the height */
+.gh-end.tv .gh-endcols { align-items: stretch; grid-template-columns: 22vw minmax(0, 1fr) 27vw; }
+.gh-end.tv .gh-hl { align-content: space-evenly; }
+.gh-end.tv .gh-endc { justify-content: center; }
+.gh-end.tv .gh-cast { gap: 2vh 1.2vw; }
+.gh-end.tv .gh-ci { padding: 1.4vh .8vw; grid-template-columns: 6vw minmax(0, 1fr); row-gap: .6vh; }
+.gh-end.tv .gh-ci .gh-pic.ci { width: 6vw; height: 6vw; }
+.gh-end.tv .gh-cin b { font-size: 1.8vw; }
+.gh-end.tv .gh-rcb { font-size: 1.3vw; border-radius: .6vh; }
+.gh-end.tv .gh-endr { display: flex; flex-direction: column; justify-content: space-evenly; gap: 2.4vh; }
+.gh-end.tv .gh-endtl li { min-height: 6vh; box-sizing: border-box; font-size: 1.5vw; }
+.gh-end.tv .gh-moms ul { grid-template-columns: 1fr; }
+.gh-end.tv .gh-moms li { font-size: 1.4vw; min-height: 6vh; box-sizing: border-box; }
+.gh-end.tv .gh-endhead .gh-pic.end { width: 16vh; }
+.gh-end.tv .gh-stamp { font-size: 4.4vw; }
+@media (prefers-reduced-motion: reduce) { .gh-rays { animation: none; } .gh-end .gh-stamp, .gh-rcb, .gh-ci.flip, .gh-ci.flip .gh-rcf .gh-rc, .gh-end .gh-endtl li, .gh-end .gh-hl li, .gh-end .gh-moms li { animation-duration: .01s !important; animation-delay: 0s !important; } }
+/* big screen cast: the name on its own line, the role chip under it (never cut to "N…") */
+.gh-end.tv .gh-cin { flex-direction: column; align-items: flex-start; gap: .5vh; }
+.gh-end.tv .gh-cin b { max-width: 100%; }
+.gh-end.tv .gh-ci { grid-template-columns: 5.4vw minmax(0, 1fr); } .gh-end.tv .gh-ci .gh-pic.ci { width: 5.4vw; height: 5.4vw; }
+/* the hand: room for a lifted card (12px) and no more; the rest goes to the table */
+.pk-ph.gh .gh-hand:not(.none):not(.pick) { height: 96px; padding-top: 14px; }
+/* ---------- round 2 (Dec 5): the table ---------- */
+/* the deck and the discard sit in the exact middle; the caption hangs under them */
+.gh-ring:not(.pick) .gh-center, .gh-ring.tv:not(.pick) .gh-center, .gh-ring:not(.tv):not(.pick) .gh-center { top: 50%; }
+.gh-ring:not(.pick) .gh-center .gh-cline { position: absolute; left: 50%; top: calc(100% + 6px); translate: -50% 0; }
+.gh-ring.tv:not(.pick) .gh-center .gh-cline { top: calc(100% + 1.4vh); white-space: nowrap; }
+/* the discard pile is drawn again only when its card changes (keyed by the card): the landing pop plays then, at once */
+.gh-disc .gh-card { animation: ghLand .25s cubic-bezier(.3, 1.6, .5, 1) both; }
+/* cards of the move being answered: on the line between the players, until the move resolves */
+.gh-table { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.gh-tc { position: absolute; translate: -50% -50%; animation: ghLand .22s .4s cubic-bezier(.3, 1.6, .5, 1) both; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .6)); }
+.gh-ring:not(.tv) .gh-tc .gh-card.sm { --cw: 37px; } .gh-ring:not(.tv) .gh-tc .gh-card.sm .gh-cn { font-size: 9px; letter-spacing: -.02em; }
+.gh-ring:not(.tv) .gh-tc .gh-card.sm .gh-rng { display: none; }
+.gh-ring.tv .gh-tc .gh-card.sm { --cw: 10vh; padding: .5vh .4vh; } .gh-ring.tv .gh-tc .gh-card.sm .gh-cn { font-size: 1.6vh; }
+.gh-tc.atk .gh-card { box-shadow: 0 0 0 2px #ff6a4a, 0 0 12px rgba(255, 90, 60, .7); }
+.gh-lines.k-duel ~ .gh-table .gh-tc.atk .gh-card { box-shadow: 0 0 0 2px var(--gh-gold), 0 0 12px rgba(255, 200, 60, .7); }
+/* Phá on gear: the piece cracks and shatters where it lies, after the Phá card has landed on its line */
+.gh-eq.gh-brk { position: relative; animation: ghBrk .8s .55s ease-in both; }
+.gh-crack { position: absolute; inset: 0; pointer-events: none; opacity: 0; animation: ghCrack .8s .55s both;
+  background: linear-gradient(62deg, transparent 44%, #1a0500 45%, #fff 47%, #fff 51%, #1a0500 53%, transparent 54%), linear-gradient(-35deg, transparent 52%, #1a0500 53%, #fff 54%, #fff 57%, #1a0500 58%, transparent 59%), linear-gradient(10deg, transparent 28%, #1a0500 29%, #ffd9a0 30%, #ffd9a0 33%, #1a0500 34%, transparent 35%); }
+@keyframes ghBrk { 0% { transform: none; } 15% { transform: translateX(-2px) rotate(-6deg); } 30% { transform: translateX(2px) rotate(5deg); filter: brightness(1.6); } 45% { transform: none; opacity: 1; } 100% { transform: scale(1.5) rotate(12deg); opacity: 0; filter: blur(3px) brightness(2); } }
+@keyframes ghCrack { 0%, 12% { opacity: 0; } 25%, 60% { opacity: 1; } 100% { opacity: 0; } }
+/* Phá on a hand card: the card shows at the portrait and bursts there */
+.gh-fx.shatter { animation: ghShatter 1.25s ease-out both; } .gh-fx.shatter .gh-card.sm { --cw: 44px; } .gh-fx.shatter.tv .gh-card.sm { --cw: 11vh; }
+@keyframes ghShatter { 0% { scale: .5; opacity: 0; } 18% { scale: 1.1; opacity: 1; } 30% { scale: 1; rotate: 0deg; } 55% { scale: 1; rotate: -5deg; filter: brightness(1.8); opacity: 1; } 100% { scale: 1.7; rotate: 10deg; opacity: 0; filter: blur(5px) brightness(2.4); } }
+/* a weapon swap: the old piece is knocked off its slot as the new one lands (it never travels to the middle) */
+.gh-eqold { position: fixed; z-index: 71; pointer-events: none; display: block; } .gh-eqold .gh-pic { width: 100%; height: 100%; display: block; }
+.gh-eqold.off { animation: ghKnock .5s ease-in forwards; }
+@keyframes ghKnock { to { transform: translate(14px, 18px) rotate(35deg); opacity: 0; } }
+/* the big screen's attack line: thick, long dashes that run toward the target, glowing */
+.gh-ring.tv .gh-lines line { stroke-width: 9; stroke-dasharray: 26 16; filter: drop-shadow(0 0 6px rgba(255, 60, 40, .95)) drop-shadow(0 0 14px rgba(255, 60, 40, .55)); animation: ghDashTv .7s linear infinite; }
+.gh-ring.tv .gh-lines.k-duel line { filter: drop-shadow(0 0 6px rgba(255, 200, 60, .95)) drop-shadow(0 0 14px rgba(255, 200, 60, .5)); }
+.gh-ring.tv .gh-lines line.done { stroke-width: 6; filter: none; animation: none; }
+@keyframes ghDashTv { to { stroke-dashoffset: -42; } }
+@media (prefers-reduced-motion: reduce) { .gh-tc, .gh-eq.gh-brk, .gh-crack, .gh-fx.shatter { animation-duration: .01s !important; animation-delay: 0s !important; } }
+/* the big screen: the bottom seat is close under the piles, so the caption rides above them */
+.gh-ring.tv:not(.pick) .gh-center .gh-cline { top: auto; bottom: calc(100% + 1.4vh); }
+.gh-tc { transition: left .25s ease, top .25s ease; }
+/* ---------- round 2 (Dec 5): the end, a show like Nội Gián's ---------- */
+/* the unmasking is the centre: big cards turn from the back to the face, the role stamp slams on, one by one, bad news last */
+.gh-unveil { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px 8px 8px; border-radius: 14px;
+  background: linear-gradient(180deg, rgba(122, 34, 22, .4), rgba(40, 12, 8, .55)); box-shadow: inset 0 0 0 1.5px rgba(242, 193, 90, .35); }
+.gh-unveil h4 { margin: 0; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--gh-gold); }
+.gh-uvrow { display: flex; justify-content: center; gap: 10px; }
+.gh-uv { --rc: #f2c15a; --rk: #6b4a00; position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; width: var(--uw); }
+.gh-uv.r-pd { --rc: #ff6a5a; --rk: #a3170f; } .gh-uv.r-hp { --rc: #5fa8ff; --rk: #134f9c; } .gh-uv.r-md { --rc: #c48bff; --rk: #5a1fa0; }
+.gh-uvc { position: relative; width: var(--uw); aspect-ratio: 3 / 4; perspective: 500px; }
+.gh-uvs { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 8px; }
+.gh-uvs > .gh-pic { width: 100%; height: 100%; border-radius: 8px; }
+.gh-uvs.back { animation: ghUvBack .42s calc(var(--d) - var(--el, 0ms)) ease-in both; }
+.gh-uvs.back .gh-pic { box-shadow: inset 0 0 0 2px #e8b44f, 0 6px 14px rgba(0, 0, 0, .6); }
+.gh-uvs.face { animation: ghUvFace .42s calc(var(--d) + 200ms - var(--el, 0ms)) ease-out both; box-shadow: 0 0 0 2.5px var(--rc), 0 6px 14px rgba(0, 0, 0, .6); }
+.gh-uv.win .gh-uvs.face { box-shadow: 0 0 0 2.5px var(--rc), 0 0 0 5px #ffd34d, 0 0 18px rgba(255, 211, 77, .6); }
+.gh-uvst { position: absolute; left: 50%; bottom: 9%; z-index: 2; translate: -50% 0; rotate: -10deg; padding: 1px 6px; border: 2px solid var(--rc); border-radius: 4px; background: rgba(251, 241, 218, .96); color: var(--rk);
+  font-style: normal; font-size: 10px; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; box-shadow: 0 2px 6px rgba(0, 0, 0, .5);
+  animation: ghUvStamp .32s calc(var(--d) + 480ms - var(--el, 0ms)) cubic-bezier(.3, 1.6, .5, 1) both; }
+.gh-uv b { max-width: calc(var(--uw) + 8px); font-size: 12.5px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: ghFadeIn .3s calc(var(--d) + 400ms - var(--el, 0ms)) both; }
+.gh-uv.me b { color: #ffd34d; }
+@keyframes ghUvBack { to { transform: rotateY(90deg); opacity: 0; } }
+@keyframes ghUvFace { from { transform: rotateY(-90deg); opacity: 0; } }
+@keyframes ghUvStamp { from { transform: scale(2.6); opacity: 0; } }
+/* the roles everyone knew already (Minh Chủ, the fallen): one line under the cards */
+.gh-known { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; animation: ghFadeIn .4s calc(var(--t0) - 200ms - var(--el, 0ms)) both; }
+.gh-unveil.none .gh-known { animation-delay: calc(700ms - var(--el, 0ms)); }
+.gh-known > span { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 800; }
+.gh-known .gh-pic.kn { width: 22px; height: 22px; border-radius: 6px; } .gh-known > span.dead .gh-pic.kn { filter: grayscale(1) brightness(.7); }
+.gh-known > span.win b { color: #ffd34d; } .gh-known .gh-rc { font-size: 10px; }
+/* then the kills roll in row by row, the highlights pop, the moments follow */
+.gh-end .gh-endtl h4 { animation-delay: calc(var(--t0) + var(--kt) - 120ms - var(--el, 0ms)); }
+.gh-end .gh-endtl li { animation-delay: calc(var(--t0) + var(--kt) + var(--r, 0) * 160ms - var(--el, 0ms)); }
+.gh-end .gh-hl li { animation-delay: calc(var(--t0) + var(--ht) + var(--h, 0) * 150ms - var(--el, 0ms)); }
+.gh-end .gh-moms h4 { animation-delay: calc(var(--t0) + var(--ht) + 500ms - var(--el, 0ms)); }
+.gh-end .gh-moms li { animation-delay: calc(var(--t0) + var(--ht) + 600ms + var(--m, 0) * 120ms - var(--el, 0ms)); }
+/* the phone fold: what has no room hides behind one row; opened, it takes the place of the unmasking and the highlights */
+.gh-endtl li.fk, .gh-moms.fm { display: none; }
+.gh-end.open .gh-endtl li.fk { display: flex; } .gh-end.open .gh-moms.fm { display: block; }
+.gh-end.open .gh-unveil, .gh-end.open > .gh-hl { display: none; }
+.gh-end.calm *, .gh-end.calm *::before, .gh-end.calm { animation-delay: 0s !important; animation-duration: .01s !important; }
+.gh-end.calm .gh-rays { animation: ghRays 14s linear infinite !important; }
+.gh-endmore { display: block; width: 100%; flex: none; min-height: 32px; padding: 0 10px; border: 0; border-radius: 9px; background: rgba(255, 255, 255, .07); box-shadow: inset 0 0 0 1px rgba(242, 193, 90, .35);
+  color: var(--gh-gold); font: inherit; font-size: 12.5px; font-weight: 800; text-align: center; cursor: pointer; position: relative; z-index: 2; animation: ghFadeIn .3s calc(var(--t0) + var(--ht) + 400ms - var(--el, 0ms)) both; }
+/* the end fills the panel, spread top to bottom (no empty band) */
+.pk-ph.gh.over .gh-end:not(.tv) { justify-content: space-between; gap: 6px; }
+.pk-ph.gh.over .gh-end:not(.tv) .gh-endhead { min-height: 0; padding: 4px 50px 4px 4px; }
+.gh-end:not(.tv) .gh-endhead .gh-pic.end { width: 54px; }
+.gh-end:not(.tv) .gh-stamp { font-size: 22px; } .gh-end.w-md:not(.tv) .gh-stamp { font-size: 21px; }
+.gh-end.w-md:not(.tv) .gh-endhead { padding-top: 6px; padding-bottom: 4px; }
+.pk-ph.gh.over .gh-moms ul { padding-right: 0; }
+/* the react button sits in the title's top-right corner on the end (the title keeps 50px clear for it) */
+body:has(.pk-ph.gh.over) .react-fab { top: 76px !important; bottom: auto !important; }
+/* big screen: the unmasking and the highlights on the left, the kills and the moments on the right */
+.gh-end.tv .gh-endcols { grid-template-columns: minmax(0, 1fr) 31vw; align-items: stretch; }
+.gh-end.tv .gh-endc { display: flex; flex-direction: column; justify-content: center; gap: 3vh; }
+.gh-end.tv .gh-unveil { padding: 2.4vh 2vw 3vh; gap: 2.4vh; border-radius: 2.4vh; }
+.gh-end.tv .gh-unveil h4 { font-size: 2.2vh; }
+.gh-end.tv .gh-uvrow { gap: 2.6vw; }
+.gh-end.tv .gh-uvs, .gh-end.tv .gh-uvs > .gh-pic { border-radius: 1.4vh; }
+.gh-end.tv .gh-uv { gap: 1vh; } .gh-end.tv .gh-uv b { font-size: 2.6vh; max-width: calc(var(--uw) + 2vw); }
+.gh-end.tv .gh-uvst { font-size: 2.2vh; border-width: .35vh; padding: .2vh 1vh; border-radius: .6vh; }
+.gh-end.tv .gh-uvs.face { box-shadow: 0 0 0 .4vh var(--rc), 0 1vh 2vh rgba(0, 0, 0, .6); }
+.gh-end.tv .gh-uv.win .gh-uvs.face { box-shadow: 0 0 0 .4vh var(--rc), 0 0 0 .9vh #ffd34d, 0 0 3vh rgba(255, 211, 77, .6); }
+.gh-end.tv .gh-known { gap: 1.2vh 2vw; } .gh-end.tv .gh-known > span { font-size: 2.4vh; gap: .6vw; } .gh-end.tv .gh-known .gh-pic.kn { width: 5vh; height: 5vh; border-radius: 1vh; } .gh-end.tv .gh-known .gh-rc { font-size: 1.8vh; }
+.gh-end.tv .gh-endc .gh-hl { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4vw; }
+.gh-end.tv .gh-endr { justify-content: center; gap: 3vh; }
+.gh-end.tv .gh-endtl li, .gh-end.tv .gh-moms li { min-height: 5.4vh; }
+@media (prefers-reduced-motion: reduce) { .gh-uvs, .gh-uvst, .gh-uv b, .gh-known, .gh-endmore { animation-duration: .01s !important; animation-delay: 0s !important; } }
+/* big screen end: a shorter title band, so the unmasking and the highlights both fit the left column */
+.gh-end.tv .gh-endhead .gh-pic.end { width: 12vh; } .gh-end.tv .gh-stamp { font-size: 3.8vw; }
+.gh-tv.over .gh-end.tv { gap: 2vh; padding-top: 2.4vh; padding-bottom: 2.4vh; }
+.gh-end.tv .gh-endc { gap: 2.2vh; } .gh-end.tv .gh-unveil { padding: 1.8vh 2vw 2.2vh; gap: 1.8vh; }
+.gh-end.tv .gh-endc .gh-hl li { padding: 1vh 1vw; }
+.gh-end.tv .gh-endc .gh-hl li { padding: .8vh 1vw; gap: .2vh; } .gh-end.tv .gh-endc .gh-hl span { font-size: 1.1vw; } .gh-end.tv .gh-endc .gh-hl b { font-size: 1.7vw; } .gh-end.tv .gh-endc .gh-hl small { font-size: 1.15vw; }
+.gh-end.tv .gh-known { flex-wrap: nowrap; gap: 1vh 1.6vw; }
+.gh-ring:not(.tv) .gh-table.tight .gh-tc .gh-card.sm { --cw: 30px; } .gh-ring:not(.tv) .gh-table.tight .gh-tc .gh-card.sm .gh-cn { font-size: 8px; }
+/* ---------- persona pass (Dec 5): the middle of the table ---------- */
+/* one scale for the phone's centre and played cards, from the ring's height (--s, set by ui.js) */
+.gh-ring:not(.tv) .gh-deck, .gh-ring:not(.tv) .gh-deck .gh-pic { width: calc(34px * var(--s, 1)); }
+.gh-ring:not(.tv) .gh-disc { width: calc(47px * var(--s, 1)); min-height: calc(68px * var(--s, 1)); }
+.gh-ring:not(.tv) .gh-disc .gh-card.sm { --cw: calc(47px * var(--s, 1)); }
+.gh-ring:not(.tv) .gh-piles { gap: calc(8px * var(--s, 1)); }
+.gh-ring:not(.tv) .gh-tc .gh-card.sm, .gh-ring:not(.tv) .gh-table.tight .gh-tc .gh-card.sm { --cw: calc(40px * var(--s, 1)); }
+.gh-ring:not(.tv) .gh-tc .gh-card.sm .gh-cn { font-size: calc(9.5px * var(--s, 1)); }
+/* played cards are drawn over the pile and the caption (the collision pass keeps them clear anyway) */
+.gh-table { z-index: 5; }
+/* while a move is open the old discard is a quiet stack: smaller, dimmed; the played cards are the big ones */
+.gh-piles { transition: scale .3s ease, opacity .3s ease; transform-origin: 50% 100%; }
+.gh-ring.tv .gh-piles { transform-origin: 50% 0%; }
+.gh-center.pend .gh-piles { scale: .7; opacity: .45; }
+.gh-ring.tv .gh-tc .gh-card.sm { --cw: 13vh; padding: .6vh .5vh; } .gh-ring.tv .gh-tc .gh-card.sm .gh-cn { font-size: 1.9vh; }
+/* my own Đỡ pop sits beside my portrait, not over the caption above it */
+.gh-fx.dodge.me { margin-left: -80px; margin-top: -10px; scale: .85; }
+/* Phá: the broken piece swells past its chip, cracks and bursts; a burst over the seat */
+.gh-eq.gh-brk { z-index: 8; animation-duration: 1.1s; }
+@keyframes ghBrk { 0% { transform: none; } 12% { transform: scale(2.1) rotate(-8deg); filter: brightness(1.7); } 24% { transform: scale(2.1) rotate(6deg); } 40% { transform: scale(2.1) rotate(-3deg); opacity: 1; } 100% { transform: scale(2.9) rotate(14deg); opacity: 0; filter: blur(4px) brightness(2.2); } }
+.gh-fx.brkburst b { display: block; font-size: calc(var(--s) * 1.15); line-height: 1; animation: ghBurst 1s ease-out both; }
+@keyframes ghBurst { 0% { scale: .3; opacity: 0; } 25% { scale: 1.2; opacity: 1; } 100% { scale: 1.7; opacity: 0; } }
+/* short phones: the hand gives its spare top room to the table */
+@media (max-height: 700px) { .pk-ph.gh .gh-hand { height: 92px; padding-top: 10px; } }
+/* the end: nothing in it shrinks or clips; ui.js measures it and folds until it fits */
+.pk-ph.gh.over .gh-end:not(.tv) > * { flex-shrink: 0; }
+.pk-ph.gh.over .gh-endtl { overflow: visible; }
+@media (prefers-reduced-motion: reduce) { .gh-piles, .gh-fx.brkburst b { transition: none; animation-duration: .01s !important; } }

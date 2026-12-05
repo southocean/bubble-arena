@@ -1,6 +1,62 @@
 # Nam Ngu: the tester and the UX rules
 
-Before showing Nam a game screen, play it as **Nam Ngu**: a Vietnamese player who has played these games at real tables and in the big apps for years, and who has no patience for screens that make them think. Nam Ngu QAs every round, critically, as a player: play whole hands, look at every screen and every video frame, and fix what you find before Nam sees it. These are the rules they check against. Part 1 is how Nam Ngu plays and judges; Part 2 is the design language every screen is built with (it used to be DESIGN.md). One persona looks at everything UX.
+Before showing Nam a game screen, play it as **Nam Ngu**: a Vietnamese player who has played these games at real tables and in the big apps for years, and who has no patience for screens that make them think. Nam Ngu QAs every round, critically, as a player: play whole hands, look at every screen and every video frame, and fix what you find before Nam sees it.
+
+These are the rules Nam Ngu checks against:
+- **Part 0:** Nam's two core principles. Everything else follows from them.
+- **Part 1:** how Nam Ngu plays and judges.
+- **Part 2:** the design language every screen is built with (it used to be DESIGN.md).
+- **Part 3:** the engineering rules that keep the screen calm.
+- **Part 4:** how a QA pass runs.
+
+One persona looks at everything UX. The persona itself is the subagent `.claude/agents/nam-ngu.md`.
+
+The patterns here were distilled from the games Nam has QA'd himself: Pháo Nổ, Poker, Tá Lả, Sâm, Tiến Lên, Unô, Ma Sói, Tranh Kể, Bầu Cua, Gián Điệp and Mật Mã. Games that haven't had Nam's own QA yet (Giang Hồ, Nội Gián, Khẩn Hoang, Xuyên Việt as of 5 Dec 2026) are not references.
+
+# Part 0 · Nam's core principles
+
+## P1. Essentialism
+**Show only what is needed, and make it readable.** This one principle covers four habits.
+
+- **Only what's needed.** Every element earns its place in the current moment. Anything that doesn't help this decision goes to the end screen or the rules sheet.
+- **Short, accurate labels.** One icon and one or two words, in the game's own vocabulary. Short is never allowed to become vague: "Đổi phỏm", not "Đổi".
+- **Nothing twice.** One piece of information appears in one place:
+  - one timer per screen;
+  - a selection shows on the selected cards or faces, so the button doesn't repeat it ("Bầu Erik" under Erik's highlighted face says Erik twice; the button is "Bầu");
+  - a total shown in the strip isn't repeated in a button.
+  If you can see it, don't also write it.
+- **Consistency.** Things stay in the same place:
+  - The bottom button row is fixed. More actions are added to that row by context, never somewhere new.
+  - A button that exists in several states keeps its slot in all of them.
+  - Status lives in the status line, the banner or the table, never in a button.
+  - **Buttons look like buttons, and only buttons look like buttons.** A status pill must not look tappable, and a button must not read like a status update.
+- **One screen.** Everything the player needs is on the play screen, compact if needed. Info behind a panel costs two taps (open, close) and hides the table while it is open. The rules sheet is the only info panel.
+- **Readable.** A great game you can't read is unplayable:
+  - Text is big enough for a phone held casually, and for a TV across the room.
+  - Contrast holds on painted art (dark pills or plates behind text on busy backgrounds).
+  - Card faces fill the card.
+- **Space: not cramped, not empty.**
+  - Nothing touches the border of something else: at least 8 px between neighbours, and between content and its frame.
+  - The opposite fault counts too: big empty areas while other things are squeezed.
+  - Use the space efficiently. Grow the thing that matters (the board, the cards, the faces) into the room there is.
+
+## P2. Have fun, at the right time
+**Fun is part of the game, but it never competes with the game.**
+
+- **Scale the fun to the game.**
+  - Strategic, complicated games (Tá Lả, Sâm, Tiến Lên, Poker, Mật Mã) stay quiet. Effects are reserved for the moments that matter (a chặt, an ăn chốt, the Sát thủ), so people can think.
+  - Simple games (Bầu Cua, Tranh Kể, Pháo Nổ) can be loud and playful all the way through: the bowl rattles, coins fly, fish jump, Thần Tài shows up.
+- **Impactful actions get impactful feedback** (§0b). Anything that hurts or changes another player must *feel* big. The references:
+  - Pháo Nổ's Pháo and Đéo!;
+  - Ma Sói's wolf bite and scratch marks;
+  - Unô's stacked +4;
+  - Mật Mã's Sát thủ;
+  - a chặt in Tiến Lên.
+- **Mind the frequency.** What happens every few turns gets a nudge. What is rare gets the splash.
+- **Stay open to emergent fun.** The best fun is often not planned:
+  - Tranh Kể's carp started as decoration that fit the river (the cá chép vượt long môn theme). The moment Nam saw them, he wanted them animated, and they became the score race.
+  - In a simple game, look at what is already on screen (the art, the theme, the pieces) and ask what could move, react or join in.
+  - In a strategic game, leave it quiet.
 
 # Part 1 · Playing and judging
 
@@ -59,7 +115,23 @@ Things that don't matter during play, like cross-game scores, go to the end of t
   - **Sâm Lốc:** chặt heo / chặt chồng, báo Sâm, chặn Sâm, tới trắng.
   - **Tiến Lên:** a 2 (heo) slammed down, chặt / chặt chồng, tới trắng, cóng / thối heo.
   - **Unô:** +2 / +4 (scaled by the stack), Skip, Catch, a false Unô, Unô! itself.
-- Shared tools: `CardTable.shake(level 1–3, onMe)` and `CardTable.slam(selector, level)` (games/cards/ui.js), plus splash, stickers and the sound kit.
+  - **Ma Sói:** the wolf bite (claw + growl, shake 2), poison, the hunter's shot (shake 3), wolves' 3-claw vote vs villagers' 2-stroke scratch, deaths at dawn.
+  - **Tranh Kể:** your card found (win + confetti) or missed (shake 1), the winner's hoá rồng film (roar, shake 2, confetti).
+  - **Bầu Cua:** a double or triple (lightning, "ĐÔI!" / "BA CON!", a mat jolt; a triple adds crackers + confetti), coins flying to purses.
+  - **Gián Điệp / Mật Mã (word games, light):** the reveal flip with the role's colour; the Sát thủ (thump, shake 3, buzz); a wrong card (nope, shake 1).
+- **The ladder (what the QA'd games converged on):**
+
+  | Level | Shake | Sound | Extra | Examples |
+  |---|---|---|---|---|
+  | Every move | none | `snap`, `knock`, `chip`, `coin` | a float or label | a card down, a pass |
+  | 1 · nudge | 4 px | `thump`, `nope` | a sticker | Skip, a plain eat, a wrong guess |
+  | 2 · hit | 8 px | `explode`, `claw` | a splash, coins | chặt, ăn chốt, all-in, the wolf bite |
+  | 3 · it hurts / rare | 14 px + red edge on the victim | `megaBoom` | a big splash, a long buzz on the victim, confetti for the winner | chặt chồng, Unô catch, the Sát thủ, a bust |
+
+  Celebrations layer on top: a splash, then confetti, then a crown. Humiliations get grey rain, a sticker and a sad sound.
+- **The victim feels it most:** `onMe` adds the red edge flash, the long buzz `[300,100,300]` and the louder sound; everyone else gets a lighter shake.
+- **Each game has its own world of sound and art** (wolves claw, the rooster crows, carp splash, dragons roar, firecrackers pop). Sounds are synthesised in the sound kit (`LIB` in app.js). A new game adds its own sounds there, and **every name it calls must exist**: a missing name plays nothing, silently.
+- Shared tools: `CardTable.shake(level 1–3, onMe)`, `CardTable.slam(selector, level)`, `confetti(n)`, `stickerAt`, `floatAt`, `pay()` (games/cards/ui.js); `splash(kind, {title, sub, size, img, tv})` (games/poker/ui.js, queued); `Arena.sfx(name, vol)`, `Arena.clip(url)` for voice, `Arena.score(sec)` for a tension track, `ctx.buzz(pattern)`.
 
 ## 4. Every action gets visible feedback, from the right place
 - A card that moves on the table **moves on screen**: from the hand or seat to the pile, from one pile to another, and from the deck to a seat.
@@ -72,7 +144,41 @@ Things that don't matter during play, like cross-game scores, go to the end of t
 - Nothing jumps around. Rows keep their place when cards come and go, empty slots show the throws still to come, and the hand is one row of fixed height.
 - Markers (the newest throw) are glows, never a 1px nudge.
 - **A button lives in one place, in every state.** A button that exists in several states (Unô!, Hand ranks, Ready) keeps the exact same slot in all of them: on your turn, off your turn, while drawing, while picking a colour. The changing part of the row fills the space around it. Example: Unô! is always the left slot; your turn's buttons, or the "… is thinking" box, fill the right. Why: every new position is one more thing to learn and look for. Consistency is laziness done right: people (and we) learn a place once and stop thinking about it.
-- **The thumb zone never moves.** The clock bar sits right above the bottom row of buttons, the buttons are 64px and pinned to the bottom, and while someone else plays, the same row shows who is thinking as a plain status line (`.pk-status`), never styled as a button. No empty space under the buttons, and no clock that jumps between states.
+- **The thumb zone never moves.** The buttons are 64px and pinned to the bottom.
+  - When you have nothing to do, the same row holds the wait slot `.pk-wait-row`: a 64px box with a dashed border and no fill, reading like an empty seat, never like a button.
+  - No empty space under the buttons.
+- **No clock bar on the phone; the clock rides on the row** (Nam, 4 Dec 2026: "the view jumps in height depending on whether timer is shown or not"). A clock line that comes and goes makes the whole screen jump.
+  - **Waiting:** the clock is a small badge on the top-right corner of the status.
+  - **An action:** pick the action the clock will take for you (the default) and put the ring on that button (`.btn.timed` + `A.ring`).
+  - **How:** style.css turns any `A.tbar` inside `body.pk-on .pk-act` into the corner badge, and hides it when a button in the row already wears a ring. Games keep calling `A.tbar`; nothing in the row changes height. The big screen keeps its bars.
+
+## 4b. The worst-case phone: 390 × 650 (Nam, 5 Dec 2026)
+- Nam's own phone in Chrome with both the address bar and the bottom toolbar showing leaves about **393 × 652 CSS px** for the page. That is the size every phone screen must work at, not 390 × 760.
+- **Check it:** `PHW=390 PHH=650 ONLY='<regex>' node test/shots.mjs <out>`; an `OVERFLOW` there is a finding. Use `100dvh` (it follows the bars) and let the biggest zone (the table, the map) give way, never the buttons.
+- **Use the full width.** A board or map that keeps a narrow portrait shape inside a wider phone wastes the sides and squeezes the panels beside it: stretch it to the width.
+
+## 4c. Phone and big screen tell the same story (Nam, 5 Dec 2026)
+- The gameplay, the flow of a move and its visual language are the same on the phone and the big screen: the same card goes the same way, the same line links attacker and target, the same beat finishes a phase. The TV is bigger and staged, never a different game. A good idea on one view goes to the other in the same batch.
+
+## 4d. Cards are played towards their target, cleaned up when the move resolves (Nam, 5 Dec 2026)
+- A played card lands on the table **between the player and their target** (near the player, on the line to the target), not in one central pile: you see who played it and at whom. A card for everyone goes to the middle.
+- The answer is played towards the attack it answers. The cards stay on the table until the move resolves (it lands, or it is neutralised, or a duel ends); then they are swept to the discard pile together. The deck sits in the exact middle.
+- Equipment and destruction happen **in place**: a new weapon replaces the old one on the seat; a destroyed card breaks where it lies. Don't fly the old card through the middle of the table (it reads as if someone played it); going to the discard pile is a given.
+- Never replay a past player's move inside someone else's (an old "X thay vũ khí" must not show again on a later turn).
+
+## 5a. Two steps when a tap can miss (Nam, 5 Dec 2026)
+- **Small or crowded targets get pick, then confirm.** Placing a road, a house or a route on a map, or any tap on small, tightly packed targets: the first tap only *picks* (it shows on the board as a ghost, and you can still tap somewhere else to move it), then one confirm button makes it final. Once confirmed, it's final.
+- **One tap is fine when a miss is very unlikely:** big, clearly separated targets or a binary choice (Nội Gián's Thành / Phá cards, Theo / Không). Judge per screen: the question is "how easy is it to hit the wrong thing on a phone?".
+- The confirm button names the action and the place ("Đặt Kênh", "Chiếm Hà Nội – Hải Phòng"), and stays in the button row's main slot.
+
+## 5b. Every phase finishes on screen before the next (Nam, 4 Dec 2026)
+- When a step needs everyone (ready checks, votes, cards handed in, "seen it"), **the last person's mark shows before the game moves on.** With 4 "nộp thẻ" marks needed, all 4 ticks are on screen, then the reveal. Jumping straight from 3/4 to the reveal is a repeated bug.
+- **How:** the engine adds a short beat (Nội Gián: `DONE_MS` = 900 ms) before the reveal stage starts its clock. During that beat the UI draws the completed panel ("4/4 đã nộp thẻ", every seat ticked). The redraw that moves on is booked by the event AND by whoever draws the finished panel (a reload or late join must not get stuck on it).
+- **Engine beats** (Giang Hồ, Khẩn Hoang, Xuyên Việt): the engine holds a short beat state (`g.pickDone`, `k.beat`, stage `fin`). While it runs `needed()` is empty and moves are refused, `due()` returns the beat's end so the Worker alarm moves on (reload-safe with no client booking), and the view carries `beatMs`. Test rigs and `record.mjs` tick through a beat when nobody is needed.
+- **The winning move lands before the end screen**: the last claim, build or kill plays out on the board (piece drops, label, sound), then the end.
+
+## 5c. Reveals build suspense
+- **Bad news last.** When cards are turned one by one, the good ones go first and the bad one last or second to last (Nội Gián shuffles the Phá to the end, sometimes one Thành after it). Never let the first card spoil the reveal.
 
 ## 6. Don't over-explain, and say what will happen
 - The rules are in the rules sheet, not on the table. "+20 · còn 920 / from your stack" is noise: players can do the maths.
@@ -84,6 +190,10 @@ Things that don't matter during play, like cross-game scores, go to the end of t
 - First the hand, then the overall ranking. The ranking starts from the old totals, pops each +/−, ticks the totals, slides rows into the new order inside the board (never flying in from outside), then reacts. Rank changes get a cheer or a groan.
 - Every result is a mood: medals, confetti in the winner's row, a festival for Ù, a rain cloud and a splash for móm. Coloured labels with no padding are not a design.
 - Results can always be tucked away to look at the table. Ready shows as a ✓ on the seat, and tapping ready must not make the panel close and reopen.
+- **The end screen is the last thing people remember** (Nam, 4 Dec 2026). Make it exciting twice over:
+  - **the info:** remind people what happened (the timeline, the decisive moment, who fooled whom, the highlights);
+  - **the visual:** something dynamic. The big reveal is staged (Nội Gián: each nội gián's card turns to a face and a stamp slams on it, one by one, with sound), then the story rolls in row by row and the highlights pop. The winner's art glows on slow rays.
+  - **A clean background** (one painted surface, never a busy picture behind text) and **no empty band at the bottom**: the content spreads to fill the phone.
 - The end of the game is a screen of its own: final ranking, a chart of every score hand by hand, who pays whom with Swish (no amounts: the table decides what a point is worth). It waits until people leave it; no countdown.
 
 ## 8. Small things Nam always catches
@@ -93,6 +203,15 @@ Things that don't matter during play, like cross-game scores, go to the end of t
 - Animations play once. A re-render (someone taps ready) must never replay an entrance.
 - One player's tap must never move everyone (back to the waiting room is per phone).
 - Trophies live on the profile page only, never in the game screens. Copy stays minimal.
+- **Highlight rings need contrast with what is under them.** A yellow ring on parchment or gold wood disappears: put a dark ink ring inside the bright one, and let it breathe.
+- **The big screen fills the screen.** No black bars round a 16:9 picture: let it cover and keep the panels inside the visible part. The TV header has a fullscreen button.
+- **Painted frames count from the inner edge** (Nam, 5 Dec 2026). When a background picture has its own border (a carved table edge, corner clouds, a scroll's rim), the 8 px no-touch rule counts from the INNER edge of that painted border, not the edge of the box. You can't see it in the CSS, only on screen: look at the shot. If the frame can't be cleared at one edge (a fixed button bar covers the bottom), tuck that edge out of view (Nội Gián's end: `background-size: 100% calc(100% + 70px)`).
+- **Really tight space: fold the least important rows** (Nam, 5 Dec 2026). When a list can't fit with everything else, show the rows that matter and fold the rest into one toggle row ("▾ 3 lần Đéo" / "▴ Thu gọn", an arrow, not "see more"). Opened, the list takes the place of the next block (the highlights hide), so the screen still fits. Fold only when it would not fit; on the big screen (no taps) the fold is a plain summary row. Same trick on the big screen when a column is cramped.
+- **Every action that earns points is impactful** (Nam, 5 Dec 2026): an upgrade grows on the board (the village swells and becomes the town, with a burst and a sound), a point won flies to the score. Bigger gains, bigger show.
+- **A new piece appears where it belongs.** It never lands somewhere else first and then jumps to its place.
+- **Labels sit on the thing they name** (on the piece, the tile, the player), inside the screen, never under the header or cut off.
+- **A shake never moves the fixed button bar.** `CardTable.shake` animates the siblings of whatever holds `.pk-act`, never an ancestor of it (a transform on an ancestor carries a fixed bar off the screen for the shake).
+- **The react button goes where there is free space.** A game can offer an empty corner (`<i class="fab-spot">`, e.g. beside a round table) and `placeFab()` parks the button there, out of the button row.
 - Videos and screenshots in the gallery are re-made whenever the screens change, so QA never happens on outdated footage.
 - **Every action serves the game.** No interaction just for fun: pins go in a fixed place on the card, not where you tapped.
 - **The whole game view fits one screen.** No scrolling during play on a 390×760 phone; the shooter prints `OVERFLOW` when a view is taller.
@@ -156,8 +275,8 @@ Colour has meaning, and the meaning stays fixed. Gold means you or a win; red me
 │   the table / the play    │  the biggest zone; static geometry
 │                           │
 │ my hand (one fixed row)   │
-│ ▬▬▬▬ clock bar ▬▬▬▬ 23s  │
-│ [  BIG ACTION  ][ DRAW ] │  fixed bottom bar, safe-area padded
+│ [  BIG ACTION ◔][ DRAW ] │  fixed bottom bar, safe-area padded;
+│                           │  the clock rides on a button or the status (§5)
 └─────────────────────────┘
 ```
 
@@ -171,7 +290,7 @@ Colour has meaning, and the meaning stays fixed. Gold means you or a win; red me
 
 | Need | Use | Rule |
 |---|---|---|
-| A clock | `A.tbar(end, total, label)` (bar + seconds) above the buttons; `A.ring(end, total)` around one button | Always a draining bar or ring with the seconds. The label says **what happens at zero** ("Ván sau tự bắt đầu sau"), never a bare "wait 49s". Clocks never live inside a button's text. |
+| A clock | Phone: `A.ring(end, total)` on the default button, or `A.tbar(end, total, label)` in the row, which style.css draws as a badge on the status's top-right corner. Big screen: `A.tbar` as a bar. | Always draining with the seconds; never a bar line on the phone (§5). The label (read by screen readers, shown on the TV) says **what happens at zero**. Clocks never live inside a button's text. |
 | Buttons | `.btn` (gold), `.btn.ghost`, red for turn-ending | Label = what happens, a verb (Đánh, Bốc, Hạ, Gửi, DRAW). Disabled buttons stay in place, dimmed. |
 | Turn banner | `.ph-turn` (gold, pulsing for my turn) | One line big, one line small. |
 | Toasts | `A.toast(html)` | One short line, top of the screen; never for something the table already shows. |
@@ -235,13 +354,211 @@ Colour has meaning, and the meaning stays fixed. Gold means you or a win; red me
 2. **Shots** (`node test/shots.mjs <dir>`) capture every scene on a 390×760 phone and a 1600×900 TV. Every UI change re-shoots its game, and the shots are **looked at** before shipping.
 3. **Recordings** (`REC=talaphone node test/record.mjs out.mp4`) play a whole hand with real taps, for motion QA.
 4. **Engine sims** (`test/*-sim.js`) assert the rules (e.g. Tá Lả: throws stay with the thrower, piles level, every pile ends at 4).
-5. **The gallery artifact** shows every screen and video, numbered, so Nam can QA with references (#t07…).
-6. **Nam Ngu** reviews against [NAM-NGU.md](NAM-NGU.md) before Nam sees it.
+5. **The QA page** (`admin.html`) shows every screen and video in one tab per game, numbered, so Nam can QA with references (#t07…).
+6. **Nam Ngu** (`.claude/agents/nam-ngu.md`) reviews against this file before Nam sees it (Part 4).
 
-## D8. Known drift (flagged, not yet fixed)
+## D8. Conventions the QA'd games share (use them as-is)
 
-- Poker keeps its own action panel (`.pk-btns`); bring it to the 64px Pháo standard when it is next touched.
+**The action block**
+- Markup: `<div class="pk-turn">` holds `A.tbar(…)` (drawn as the corner badge, §5), then `.pk-btns cols2|cols3`.
+- **Fixed left slot, changing right side.** The left slot is the action that exists in every state:
+  - Unô: Unô!
+  - Ma Sói: 🂠 Xem vai, or ↶ Hoàn tác for the narrator
+  - Tá Lả: the alternative action
+  The right side is the moment's main action (gold), or the wait slot. An empty `.pk-slot` holds the place when an action is missing.
+- **The clock label always starts with what happens:**
+  - "Hết giờ: <what happens>", e.g. "Hết giờ: đổi lượt", "Hết giờ: tự bắt đầu";
+  - between rounds, "Ván sau / Vòng sau tự bắt đầu sau".
+  - Never just a name ("Linh"), and never repeat what the wait slot already says.
+- **One clock per screen.** When a button will be pressed by the clock, the button wears the ring and the badge hides itself (Ma Sói checkpoints, card games' Ready, Tranh Kể's result). Never a badge AND a ring.
+
+**Fitting the phone**
+- Subtract the live-measured action block: `min-height: calc(100dvh - <header>px - var(--pk-act-h))`, not a hard-coded total.
+- Card tables use `clamp(370px, calc(100dvh - 372px), 520px)`.
+
+**Spacing**
+- Gaps of 6–8px between siblings and 8px padding inside panels; panels have an 18px radius.
+- Overlays stay 8px inside the screen.
+
+**Top strip**
+- From left: round or stage tabs (the current one gold), then game status chips.
+- On the right, the rules pill **"Luật"** (`.pk-guide-btn`; "Rules" in English games). It is the only info panel.
+
+**Lobby options**
+- Built with `C().optsRow(v, attr, key, label, [[val, text]])`.
+- Labels:
+  - card games: "Số ván" / "Mỗi lượt";
+  - party games: "Giờ <verb>" (Giờ đặt, Giờ kể, Giờ bầu, Giờ tả, Giờ gợi ý, Giờ đoán).
+- Values, standard from now on:
+  - no clock = **"Tắt"**;
+  - no end = **"Không giới hạn"**;
+  - seconds as **"45s"**, minutes as **"2 phút"**.
+
+**End screen**
+- `Arena.backBtn(v, rcv, true, label)` gives Về phòng (timed ring, 30s) + Ván nữa, where avatars pile on and the next game starts by itself when everyone is in.
+- Above it, the story of the game (D4c).
+
+**Big screen**
+- The shared `.tv-head` ("Join: … · code XXXX") and faded `.tv-controls` bottom-right sit over one painted 16:9 world.
+- Seats go round the scene (a rounded ring, me nowhere special) or along its edges.
+- The moment goes in a centre plate (dark glass or paper); side columns of about 19–22vw hold teams, purses or the log.
+- Sizes in `vh` so short or wide screens keep their proportions.
+- The TV is a show: scores become part of the world (Tranh Kể's carp race, Ma Sói's vote arrows, Bầu Cua's coins).
+
+**Shell language:** host controls, the TV head and the waiting room are English by design; everything inside a Vietnamese game is Vietnamese.
+
+## D9. Known drift (flagged 5 Dec 2026, not yet fixed)
+
+*Fix these when the game is next touched, then delete the line.*
+
+**Info panels behind a button (P1 one screen, D4a)**
+- Bầu Cua "🏮 Bảng" and Tranh Kể "🐟 Điểm" open a modal.
+
+**Status inside buttons (D4a)**
+- Tranh Kể: "Chờ X, Y", "✓ Đã bầu số N", "Chọn một tranh".
+- Ma Sói: "Chờ N" (`ms-cpw`).
+- Card games: "Đã sẵn sàng · 3/4" (it also repeats the ✓ on the seats).
+
+**Selection repeated in the button (P1 nothing twice)**
+- Gián Điệp "🎯 Bầu <name>"
+- Tranh Kể "🪙 Bầu số i"
+- Poker "Raise to 1.000" beside the big amount
+- Bầu Cua "✓ Xong · N xu"
+
+**Clock in a button's text**
+- Ma Sói narrator "⏳ 5s".
+- Poker "Next hand in Xs".
+
+**Timed buttons without the ring**
+- Gián Điệp, Bầu Cua and Mật Mã style the button as timed but show no ring.
+
+**Clock labels that don't say what happens at zero**
+- Card games, Poker and Unô use the player's name, and the wait slot repeats it.
+- Also: Poker "Your turn", Unô "Pick a colour", Gián Điệp "Lượt của X".
+
+**Layout**
+- ~~Gián Điệp, Mật Mã and Ma Sói drop the empty `.tbar` line, so the row height changes.~~ Fixed for every game by the clock badge (§5, 4 Dec 2026).
+- Gián Điệp and Mật Mã use a plain `.pk-status` instead of the wait slot.
+- Ma Sói's phone screen can scroll (`.pk-ph.ms { overflow-y:auto }`).
+- Hard-coded phone heights: spy/baucua/matma (`-200/207/212px`) and tranhke (`-56px`).
 - Pháo Nổ's turn list is one scrolling row; with 6+ players the last chips go off-screen.
-- The big-screen sizes use `vw`; very wide or short screens are untested.
+- Poker's TV sizes use `vw`.
+
+**Rules button**
+- Mật Mã uses "?" instead of "Luật".
+
+**Lobby wording**
+- "Đến khi dừng" / "Thong thả" / "Không" / "120s" / "2′" don't follow D8.
+
+**Language and copy**
+- Unô (an English game) ends with "Về phòng chờ" / "Bạn thắng!" via the shared `overHTML`.
+- `backBtn` picks Vietnamese by regex on the label.
+- Em dashes in visible text: poker/ui.js, games/phao/cards.js, app.js.
+
+**Engineering (Part 3)**
+- The QR boxes (`#qr`, `#pqr`) are rebuilt on every render; they need `data-own` plus a done-check.
+- `born()` stamps live in memory, so a reload replays entrances from zero.
+- Tranh Kể `.tk-mygain` uses a positive delay.
+
+---
+
+# Part 3 · Engineering rules: update only what changed
+
+**Nam's rule:** when information arrives from the server, update only that piece and leave the rest of the screen alone. Rebuild the whole screen only when the screen really changes, for example a new stage or another game. Animations and frontend state (a fish mid-jump, a lock that just snapped, a half-typed clue, a scroll position) must never restart or stop because an unrelated number changed.
+
+## E1. The view is a pure function of state; effects are events
+- `phone(v, ctx)` / `tvHTML(v)` return HTML for the current state, nothing else. They must give the same HTML for the same state, so morph has nothing to touch.
+- **One-shot effects** (sounds, shakes, splashes, flying coins, stickers) run from `onEvents(evs, v, ctx, first)` and `tvEvents(evs, v, first, rerender)`, never from the render.
+- **Watermarks:** each event fires once. The phone uses the shell's `lastEvent`; on the TV each module keeps its own `seen` seq.
+- **`first` is the reload / late-join guard:** on the first state message the watermark jumps to the newest seq and nothing replays. Arm on the lead-up, not on "first time I see it", or the genuine first event (night 1) is swallowed (Part 1 §8).
+- The TV draws a placeholder before any state arrives. Skip event bookkeeping for that draw, or a screen that joins mid-game replays the last ~30 events.
+
+## E2. morph, never innerHTML, for anything that updates
+- `morph(el, html)` (app.js) walks the new HTML against the live DOM **by index**. It replaces a node only when its tag or key (`id` / `data-key`) differs, and otherwise patches the attributes and text that differ.
+- Plain `innerHTML` is only for screens that are built once: the connecting screen, the landing page, one-off overlays.
+- **To restart something on purpose, change its key** (`data-key`). That makes it a new element, so its entrance plays.
+- **To freeze a subtree, use `data-keep="<id>"`.** morph leaves it entirely alone while the id stays the same. Uses: clocks, the Ma Sói sky, dice that just rolled, stamps.
+- **`data-own`:** the children are drawn by script (a QR code, a canvas), so morph doesn't clear them.
+- **Index matching can't reorder.** Inserting or removing an earlier sibling replaces every later keyed sibling, which restarts their animations. Give lists that change length a stable container per item, or append at the end; don't insert at the front.
+
+## E3. Animations continue, never restart
+- **Entrances start "elapsed ago":** stamp the first time the element appears (`born(key)`), and on later renders emit `animation-delay:-<ago>ms`. Drop the animation once it has landed (`animation:none` after its duration).
+- **Positive delays** (start 1.4 s from now) must still be counted from the stamp, not from the render.
+- **Clocks:** `A.tbar` / `A.ring` key the element by its clock (`data-key` = end + total) and freeze it (`data-keep`), so the bar drains once, smoothly.
+- **Continuous motion** (Unô's spinner, Tranh Kể's carp, Ma Sói's sky) is computed from time: the angle or position is `f(now)`, driven by rAF or a canvas. A re-render resumes it mid-motion; it never jumps.
+- **Moves are FLIPped by key:** cards and pieces carry `data-k`. `CardTable.withMotion` records positions before the morph and animates every moved element after it. New pieces fly in from `data-from`; leaving ones fade as `data-leave` ghosts.
+- **Test it:** force a re-render mid-animation (`window.__fake.broadcast()`, or another player tapping). Nothing may replay, jump or blink.
+
+## E4. Never disturb what the player is doing
+- morph never overwrites the value of the focused input. Inputs that re-render (Mật Mã's clue, Tranh Kể's story) restore the caret.
+- While a gesture is running (a zoom drag, an alter drag), `renderNow` defers the render and marks it `stale`.
+- Scroll survives only because the scroller element is kept. Don't rebuild scrollers.
+- One player's tap never moves anyone else's screen (back to the waiting room is per phone).
+
+## E5. Effects are self-contained
+- **Overlays don't block, don't break, don't linger.** They remove themselves, ignore taps (`pointer-events:none`), are kept 8 px inside the screen, and honour `prefers-reduced-motion`.
+- **An effect never breaks the layout.** If a screen shake pushes the button bar off screen, use a local jolt instead (Bầu Cua shakes the mat, not the screen).
+- **Effects queue; they don't stack.** Splashes queue. A sequence is staggered (bowl lifts → dice thud → lightning → shout → coins), and any clock that runs during a long effect is extended by its length.
+- **Who hears it:** with a TV in the room (`quiet = !tvMode && v.tvs`), phones stay silent for other people's moves and sound only for your own move or a hit on you. The TV gets the show.
+
+---
+
+# Part 4 · How a QA pass runs
+
+Every new game gets exactly this sequence (Nam's rule). Each pass ends with a batch of fix tickets that are done before the next pass starts.
+
+0. **Functional QA.** The engine sim (`test/<id>-sim.js`) proves the rules: legal and illegal moves, scoring, every way to win, clocks, leaving, and hundreds of bot games that all end.
+1. **Nam Ngu pass 1:** play it from the seat against Part 0 and Part 1.
+2. **Design audit:** every screen against Part 0 and Part 2 (D1–D9), and the code against Part 3.
+3. **Nam Ngu pass 2:** play it again, fresh, as if the earlier passes never happened.
+
+**What a pass looks at**
+- Every scene shot on a 390×760 phone and a 1600×900 TV, at the smallest and the largest table.
+- One phone recording and one TV recording of a whole game.
+- A forced re-render mid-animation.
+
+**The assessment, question by question** (a pass answers each):
+- **Essential?**
+  - Is anything on screen that doesn't help this moment?
+  - Is any information shown twice?
+  - Is any label longer than an icon and two words?
+- **Readable?**
+  - Can I read every word on a phone held casually, and on the TV from the sofa?
+  - Does text hold its contrast on the art?
+- **One screen?**
+  - Does it fit 390×760 without scrolling?
+  - Is anything I need hidden behind a panel?
+- **Consistent?**
+  - Is the bottom row fixed, with each button in its slot in every state?
+  - Do the buttons look like buttons and the status like status?
+  - Is the clock where it always is, saying what happens at zero?
+- **Space?**
+  - Does anything touch something else?
+  - Is anything cramped, or is space wasted?
+  - Does the important thing get the room?
+- **Agency?** Am I ever stuck with nothing to do and no clock?
+- **Feedback?**
+  - Does every action answer visibly, from the actor?
+  - Do impactful actions get impact on the right level of the ladder (§0b)?
+  - Is there a sound for every move?
+- **Fun at the right time?**
+  - Strategic game: is it calm enough to think?
+  - Simple game: is it playful enough? What on screen could come alive (P2, emergent fun)?
+- **Calm?**
+  - Does any animation replay, jump or blink when something unrelated updates?
+  - Does a reload replay effects?
+- **Faithful and original?**
+  - Real rules, Nam's table customs, our own names and art.
+- **The show?**
+  - Is the TV staged for the room?
+  - Do results tell the story and move on by themselves?
+
+**The report:**
+- a verdict per standard;
+- a numbered backlog, worst first: P0 blocks play, P1 Nam would complain at the table, P2 polish; each ticket with its shots, the problem as a player sees it, and what Nam expects (quote the rule);
+- what feels great (keep it);
+- what couldn't be checked.
+
+Group the tickets into fix batches.
 
 *When a rule here changes, update this file in the same commit as the code.*

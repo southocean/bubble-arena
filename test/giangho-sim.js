@@ -10,7 +10,9 @@ function room(n, o) {
   assert.ifError(G.start(s));
   return s;
 }
-const act = (s, n, m) => assert.ifError(G.act(s, n, m, Date.now()));
+// the beats (every pick in, every answer in) end by the clock: settle() runs them out so the rule checks read the next state
+const settle = s => { const g = s.gh; if (!g || s.phase !== 'play') return; if (g.pend && g.pend.doneAt) G.tick(s, g.pend.doneAt + 1); else if (g.stage === 'pick' && g.pickDone) G.tick(s, g.deadline + 1); };
+const act = (s, n, m) => { assert.ifError(G.act(s, n, m, Date.now())); settle(s); };
 const C = (t, id) => ({ id: id || 1000 + Math.floor(Math.random() * 1e6), t });
 // a dealt game with fixed roles (A = Minh Chủ), no heroes unless given, empty hands
 function rig(n, heroes, roles) {
@@ -38,6 +40,11 @@ for (let n = 4; n <= 7; n++) {
 }
 { const s = E.newRoom(); s.gameId = 'giangho'; ['A', 'B', 'C'].forEach((n, i) => E.claim(s, 'c' + i, n)); assert(G.start(s)); }
 { const s = room(5, { heroes: 0 }); assert.strictEqual(s.gh.stage, 'play'); s.gh.order.forEach(x => assert.strictEqual(s.gh.p[x].max, s.gh.p[x].role === 'mc' ? 5 : 4)); }
+// the last pick shows for a beat (every ✓, no clock), then the deal
+{ const s = room(4), g = s.gh; g.order.forEach(x => assert.ifError(G.act(s, x, { type: 'pick', hero: g.p[x].offer[0] }, Date.now())));
+  assert.strictEqual(g.stage, 'pick'); assert(g.pickDone); assert.deepStrictEqual(G.needed(s), []); const v = G.view(s, g.order[0]); assert(v.pickDone); assert.strictEqual(v.ms, null); assert(v.seatsV.every(x => x.picked));
+  assert(G.act(s, g.order[0], { type: 'pick', hero: g.p[g.order[0]].offer[0] })); assert.deepStrictEqual(G.due(s), [g.deadline]); assert(g.deadline - Date.now() <= G.DONE_MS);
+  assert(!G.tick(s, Date.now())); assert(G.tick(s, g.deadline + 1)); assert.strictEqual(g.stage, 'play'); }
 { const s = room(4); s.gh.deadline = Date.now() - 1; G.tick(s, Date.now()); assert.strictEqual(s.gh.stage, 'play'); assert(s.gh.order.every(x => s.gh.p[x].hero)); }
 { const s = room(4); const d = s.gh.deck.length; assert.strictEqual(d, 80); }
 ok('roles 4–7 as specified; Minh Chủ seen by all, others hidden; pick 1 of 2 (clock picks the first); +1 máu for Minh Chủ; heroes off = 4 máu; 80 cards');
@@ -63,7 +70,7 @@ ok('distance: shortest way round the living, Ngựa Ô +1 to be reached, Khinh C
 { const s = rig(5, { A: 'kiemkhach' }); give(s, 'A', 'chem', 'chem').forEach(id => { act(s, 'A', { type: 'play', id, to: 'B' }); act(s, 'B', { type: 'resp', ids: [] }); }); assert.strictEqual(s.gh.p.B.hp, 2); }
 { const s = rig(5, { B: 'nuhiep' }); const [c] = give(s, 'A', 'chem'), [x] = give(s, 'B', 'chem'); act(s, 'A', { type: 'play', id: c, to: 'B' }); act(s, 'B', { type: 'resp', ids: [x] }); assert.strictEqual(s.gh.p.B.hp, 4); }
 { const s = rig(5); const [c] = give(s, 'A', 'chem'); const [x] = give(s, 'B', 'chem'); act(s, 'A', { type: 'play', id: c, to: 'B' }); assert(G.act(s, 'B', { type: 'resp', ids: [x] })); }
-{ const s = rig(5); const [c] = give(s, 'A', 'chem'); act(s, 'A', { type: 'play', id: c, to: 'B' }); s.gh.pend.deadline = Date.now() - 1; G.tick(s, Date.now()); assert.strictEqual(s.gh.p.B.hp, 3); assert.strictEqual(s.gh.pend, null); }
+{ const s = rig(5); const [c] = give(s, 'A', 'chem'); act(s, 'A', { type: 'play', id: c, to: 'B' }); s.gh.pend.deadline = Date.now() - 1; G.tick(s, Date.now()); settle(s); assert.strictEqual(s.gh.p.B.hp, 3); assert.strictEqual(s.gh.pend, null); }
 ok('Chém: only in range, once a turn (Kiếm Khách / Đoản Đao: no limit); target Đỡ or −1; Nữ Hiệp blocks with Chém; the clock takes the hit');
 
 // area attacks and duels
@@ -80,6 +87,20 @@ ok('Chém: only in range, once a turn (Kiếm Khách / Đoản Đao: no limit); 
   assert.strictEqual(s.gh.p.A.hp, 4); assert.strictEqual(s.gh.p.D.hp, 4); assert.strictEqual(s.gh.pend, null); }
 { const s = rig(5, { A: 'vosu' }); const [q] = give(s, 'A', 'quyetdau'); give(s, 'B', 'chem'); act(s, 'A', { type: 'play', id: q, to: 'B' });
   assert(G.act(s, 'B', { type: 'resp', ids: [s.gh.p.B.hand[0].id] })); act(s, 'B', { type: 'resp', ids: [] }); assert.strictEqual(s.gh.p.B.hp, 3); }
+// the last answer shows for a beat: the move stays with wait [], every chip, no clock; then the turn goes on (clock restored)
+{ const s = rig(5); s.ghOpts = { turnSec: 30, heroes: 0 }; s.gh.deadline = Date.now() + 20000; const [a] = give(s, 'A', 'amkhi'); assert.ifError(G.act(s, 'A', { type: 'play', id: a }, Date.now()));
+  ['B', 'C', 'D', 'F'].forEach(x => assert.ifError(G.act(s, x, { type: 'resp', ids: [] }, Date.now())));
+  const pd = s.gh.pend; assert(pd && pd.doneAt); assert.deepStrictEqual(pd.wait, []); assert.deepStrictEqual(G.needed(s), []); assert.deepStrictEqual(G.due(s), [pd.doneAt]);
+  const v = G.view(s, 'B'); assert(v.pend.done); assert.strictEqual(v.ms, null); assert.strictEqual(Object.keys(v.pend.res).length, 4);
+  assert(G.act(s, 'A', { type: 'end' })); assert(!G.tick(s, Date.now())); assert(G.tick(s, pd.doneAt + 1)); assert.strictEqual(s.gh.pend, null); assert(s.gh.deadline > pd.doneAt); act(s, 'A', { type: 'end' }); }
+{ const s = rig(5); const [q] = give(s, 'A', 'quyetdau'); assert.ifError(G.act(s, 'A', { type: 'play', id: q, to: 'B' }, Date.now())); assert.ifError(G.act(s, 'B', { type: 'resp', ids: [] }, Date.now()));
+  assert(s.gh.pend.doneAt); assert.strictEqual(G.view(s, 'C').pend.loser, 'B'); assert.strictEqual(s.gh.p.B.hp, 3); settle(s); assert.strictEqual(s.gh.pend, null); }
+// a Chém too: the attack card and the Đỡ stay on the table for the beat, then one sweep event takes them both to the pile
+{ const s = rig(5); const [c] = give(s, 'A', 'chem'), [d] = give(s, 'B', 'do'); assert.ifError(G.act(s, 'A', { type: 'play', id: c, to: 'B' }, Date.now())); assert.ifError(G.act(s, 'B', { type: 'resp', ids: [d] }, Date.now()));
+  const v = G.view(s, 'C'); assert(v.pend.done); assert.strictEqual(v.pend.cardId, c); assert.deepStrictEqual(v.pend.ans.map(x => x.id), [d]);
+  settle(s); assert.strictEqual(s.gh.pend, null); const sw = s.events.filter(e => e.type === 'sweep').pop(); assert.deepStrictEqual(sw.cards.map(x => x.id), [c, d]); assert.strictEqual(sw.pend.kind, 'chem');
+  const v2 = G.view(s, 'C'); assert.strictEqual(v2.discTail[v2.discTail.length - 1].id, d); assert.strictEqual(v2.pile.id, d); }
+ok('every pick / every answer stays on screen for a beat (no clock), then the game moves on; the cards of the move are swept together');
 ok('Ám Khí: everyone else Đỡ or −1 (at once); Loạn Chiến: Chém or −1; Quyết Đấu alternates, first out loses 1; Võ Sư: 2 Chém a time');
 
 // cards: Rượu, Tiệc Rượu, Tình Báo, Trộm, Phá, equipment
@@ -139,7 +160,8 @@ for (let k = 0; k < 200; k++) {
   let steps = 0;
   while (s.phase === 'play' && steps < 20000) {
     steps++;
-    const need = G.needed(s); assert(need.length, 'nobody to move');
+    const need = G.needed(s);
+    if (!need.length) { assert(G.tick(s, Date.now() + 5000), 'nobody to move'); continue; } // a beat: it runs out by itself
     const who = need[Math.floor(Math.random() * need.length)];
     const m = G.botMove(s, who); assert(m, 'no bot move for ' + who + ' in ' + JSON.stringify({ stage: s.gh.stage, sub: s.gh.sub, pend: s.gh.pend }));
     const err = G.act(s, who, m, Date.now()); if (err) throw new Error('bot move refused: ' + err + ' ' + JSON.stringify(m) + ' ' + JSON.stringify(s.gh.pend));

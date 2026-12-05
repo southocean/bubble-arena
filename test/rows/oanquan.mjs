@@ -1,0 +1,38 @@
+// Ô Ăn Quan shots: [file, group, title, note, scene, 'phone'|'tv', extra, steps]
+const P = 'phone', T = 'tv', ME = '&room=DEMO&cid=c0', TV = '&host&code=DEMO';
+const G = 'Ô Ăn Quan — phone', GT = 'Ô Ăn Quan — big screen';
+const click = sel => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) throw new Error('missing ${sel}'); e.click(); })()`;
+export default [
+  ['oq01-lobby', G, 'Waiting room set to Ô Ăn Quan', 'Two seats; Quan non (off by default) and Mỗi lượt.', 'oqlobby', P, ME, [`document.querySelector('.pk-opts') && document.querySelector('.pk-opts').scrollIntoView({ block: 'center' })`]],
+  ['oq02-lobby-alone', G, 'Waiting room: one player', 'Says it needs exactly two (a bot can fill the seat).', 'oqlobby1', P, ME, [`document.querySelector('.pk-opts') && document.querySelector('.pk-opts').scrollIntoView({ block: 'center' })`]],
+  ['oq03-first', G, 'The first move', 'Five dân in every square, a quan alone in each half-moon. Your row is the bottom one; the clock’s pick is selected, ⬅ ➡ under it, its paths dotted, the ring on the clock’s way.', 'oqfirst', P, ME, []],
+  ['oq04-mid', G, 'Your turn, mid-game', '', 'oqmid', P, ME, []],
+  ['oq05-pick', G, 'You tap another square', 'The first tap only picks: ⬅ ➡ move under it, both paths dot, the landing squares dashed.', 'oqpick', P, ME, [click('.oq-pit.can[data-p="4"]'), 'WAIT:300']],
+  ['oq06-wait', G, 'Linh is thinking', 'Her mascot thinks, her strip glows; the clock badge says what happens at zero.', 'oqwait', P, ME, []],
+  ['oq07-sow', G, 'A sow in motion', 'The hand drops one pebble per pit (with a tick), the count in its hand.', 'oqsow', P, ME, [`window.__oqGo()`, 'WAIT:900']],
+  ['oq08-sow-repick', G, 'Picked up again: the sow runs on', '', 'oqsow', P, ME, [`window.__oqGo()`, 'WAIT:1850']],
+  ['oq09-chain', G, 'A chain: three captures', 'Each handful flies to your pile, +N on the pit.', 'oqchain', P, ME, [`window.__oqGo()`, 'WAIT:1500']],
+  ['oq10-chain-end', G, 'After the chain', '', 'oqchain', P, ME, [`window.__oqGo()`, 'WAIT:3300']],
+  ['oq11-quan', G, 'ĂN QUAN!', 'The quan is taken: the burst, the slam, the board shakes; the boy cheers, the girl sulks.', 'oqquan', P, ME, [`window.__oqGo()`, 'WAIT:2100']],
+  ['oq12-quan-after', G, 'The quan in your pile', '', 'oqquan', P, ME, [`window.__oqGo()`, 'WAIT:4200']],
+  ['oq13-stop', G, 'Stopped by a quan pit', '“Ô quan” on the pit where the turn ends.', 'oqstop', P, ME, [`window.__oqGo()`, 'WAIT:2450']],
+  ['oq14-big', G, 'Big pits: count badges', '', 'oqbig', P, ME, []],
+  ['oq15-fill', G, 'Your side is empty: rải lại quân', 'One dân from your pile flies into each square.', 'oqfill', P, ME, [`window.__oqGo()`, 'WAIT:1100']],
+  ['oq16-borrow', G, 'Short of dân: borrowed from Linh', '', 'oqborrow', P, ME, [`window.__oqGo()`, 'WAIT:1400']],
+  ['oq17-after-fill', G, 'After a loan', 'The loan shows in your strip (vay 3) and is paid back at the end.', 'oqafterfill', P, ME, []],
+  ['oq18-sweep', G, 'Hết quan, tàn dân: thu quân', 'The last quan is gone: the dân left on each side fly to its owner.', 'oqsweep', P, ME, [`window.__oqGo()`, 'WAIT:1300']],
+  ['oq19-end-live', G, 'The end arriving', 'Caught on the way in: the boy on his rays, the title stamping down.', 'oqendlive', P, ME, [`window.__oqGo()`, 'WAIT:700']],
+  ['oq20-end', G, 'The end: Nam wins', 'The score as dân + quan, the biggest haul, the longest chain, who took which quan; Về phòng + Ván nữa.', 'oqend', P, ME, ['WAIT:3600']],
+  ['oq21-end-lose', G, 'The end: Linh wins', '', 'oqendlose', P, ME, ['WAIT:3600']],
+  ['oq22-seat1', G, 'Nam on the second seat', 'The board turns so his squares are still the bottom row.', 'oqseat1', P, ME, []],
+  ['oq23-watch', G, 'Someone watching', 'A third person in the room watches; no squares glow.', 'oqwatch', P, '&room=DEMO&cid=c9', []],
+  ['oq24-rules', G, 'Rules', '', 'oqmid', P, ME, [click('[data-act=oq-guide]'), 'WAIT:300']],
+  ['oq25-quannon', G, 'Rules with quan non on', '', 'oqquannon', P, ME, [click('[data-act=oq-guide]'), `document.querySelector('.oq-mscroll').scrollTop = 999`, 'WAIT:300']],
+  ['oq50-tv-first', GT, 'Big screen: the start', '', 'oqfirst', T, TV, []],
+  ['oq51-tv-mid', GT, 'Big screen: mid-game', '', 'oqwait', T, TV, []],
+  ['oq52-tv-sow', GT, 'Big screen: a sow', '', 'oqsow', T, TV, [`window.__oqGo()`, 'WAIT:900']],
+  ['oq53-tv-quan', GT, 'Big screen: ĂN QUAN!', '', 'oqquan', T, TV, [`window.__oqGo()`, 'WAIT:2100']],
+  ['oq54-tv-big', GT, 'Big screen: big pits', '', 'oqbig', T, TV, []],
+  ['oq55-tv-sweep', GT, 'Big screen: thu quân', '', 'oqsweep', T, TV, [`window.__oqGo()`, 'WAIT:1300']],
+  ['oq56-tv-end', GT, 'Big screen: the end', '', 'oqend', T, TV, ['WAIT:3600']],
+];

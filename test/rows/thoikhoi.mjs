@@ -1,0 +1,47 @@
+// Thôi Khỏi shots: [file, group, title, note, scene, 'phone'|'tv', extra, steps]
+const P = 'phone', T = 'tv', ME = '&room=DEMO&cid=c0', TV = '&host&code=DEMO';
+const G = 'Thôi Khỏi — phone', GT = 'Thôi Khỏi — big screen';
+const click = sel => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) throw new Error('missing ${sel}'); e.click(); })()`;
+const act = (n, t) => `window.__fake.act(${JSON.stringify(n)}, { type: ${JSON.stringify(t)} })`;
+const LOBBY = `document.querySelector('.pk-opts') && document.querySelector('.pk-opts').scrollIntoView({ block: 'center' })`;
+export default [
+  ['tx01-lobby', G, 'Waiting room set to Thôi Khỏi', 'How many xu each at this table; Mỗi lượt 8/12/20s.', 'txlobby', P, ME, [LOBBY]],
+  ['tx02-lobby-7', G, 'Waiting room: 7 players', '', 'txlobby7', P, ME, [LOBBY]],
+  ['tx03-first', G, 'The first card: your turn', 'Thôi khỏi wears the turn clock; Lấy beside it. The peek under the card says what taking it costs you.', 'txfirst', P, ME, []],
+  ['tx04-turn', G, 'Mid-game: your turn', 'Your runs with the scoring card ringed; everyone\'s xu and live score on the seats.', 'txturn', P, ME, []],
+  ['tx05-run', G, 'A card that extends your run', 'Your neighbour card glows green; taking costs ±0.', 'txrun', P, ME, []],
+  ['tx06-wait', G, 'Someone else thinks', 'The wait slot names them; the clock badge says what happens at zero.', 'txwait', P, ME, []],
+  ['tx07-pile', G, 'A fat pile on a high card', '', 'txpile', P, ME, []],
+  ['tx08-pass-fly', G, 'Thôi khỏi: a coin flies to the card', '', 'txturn', P, ME, [click('[data-act=tx-pass]'), 'WAIT:250']],
+  ['tx09-take-fly', G, 'Lấy: the card and its pile fly to you', 'Mid-flight.', 'txpile', P, ME, [click('[data-act=tx-take]'), 'WAIT:350']],
+  ['tx10-take-cat', G, 'Lấy a fat pile: Mèo Khỏi hugs the card', '', 'txpile', P, ME, [click('[data-act=tx-take]'), 'WAIT:900']],
+  ['tx11-took', G, 'After the take: the beat, then the next card', '', 'txpile', P, ME, [click('[data-act=tx-take]'), 'WAIT:1300']],
+  ['tx12-broke', G, 'Broke: you must take', 'Thôi khỏi dimmed in its slot; Lấy wears the clock.', 'txbroke', P, ME, []],
+  ['tx13-broke-cat', G, 'Your purse runs out', '', 'txturn', P, ME, [`(() => { const S = window.__S(); S.players[0].chips = 1; window.__fake.act('Nam', { type: 'pass' }); })()`, 'WAIT:800']],
+  ['tx14-other-take', G, 'Someone else takes', '', 'txwait', P, ME, [`(() => { const S = window.__S(); window.__fake.act(S.players[S.tx.turn].name, { type: 'take' }); })()`, 'WAIT:500']],
+  ['tx15-min', G, '3 players', '', 'txmin', P, ME, []],
+  ['tx16-max', G, '7 players: your turn', '', 'txmax', P, ME, []],
+  ['tx17-max-wait', G, '7 players: waiting', '', 'txmaxwait', P, ME, []],
+  ['tx18-late', G, 'Late game: three cards left', '', 'txlate', P, ME, []],
+  ['tx19-rules', G, 'Rules', '', 'txturn', P, ME, [click('[data-act=tx-guide]'), 'WAIT:300']],
+  ['tx20-end-reveal', G, 'The end: last place first', 'Runs fold into their scoring cards, the xu come off.', 'txend', P, ME, ['WAIT:2600']],
+  ['tx21-end', G, 'The end: the winner stamp', 'Ít điểm nhất thắng; highlights; the 9 cards that were out; Về phòng + Ván nữa.', 'txend', P, ME, ['WAIT:7000']],
+  ['tx22-end-7', G, 'The end at 7', '', 'txend7', P, ME, ['WAIT:9000']],
+  ['tx23-end-3', G, 'The end at 3', '', 'txend3', P, ME, ['WAIT:5500']],
+  ['tx24-bridge', G, 'Lấy a card that bridges your runs', 'The run flashes green, the score drop pops off your score, the pill sits on the card.', 'txbridge', P, ME, [click('[data-act=tx-take]'), 'WAIT:900']],
+  ['tx25-lap', G, 'The card goes round again: Vòng 2!', '', 'txlap', P, ME, [click('[data-act=tx-pass]'), 'WAIT:1000']],
+  ['tx26-ouch', G, 'Someone takes a painful card', 'Mèo Khỏi sweats by their seat.', 'txouch', P, ME, [act('Mít', 'take'), 'WAIT:1000']],
+  ['tx27-other-pass', G, 'Someone else says Thôi khỏi', 'Their coin flies to the card; the pill sits on their runs.', 'txwait', P, ME, [`(() => { const S = window.__S(); window.__fake.act(S.players[S.tx.turn].name, { type: 'pass' }); })()`, 'WAIT:350']],
+  ['tx28-fin', G, 'The last card is taken: the beat before the end', '', 'txlast', P, ME, [click('[data-act=tx-take]'), 'WAIT:900']],
+  ['tx50-tv-first', GT, 'Big screen: the first card', '', 'txfirst', T, TV, []],
+  ['tx51-tv-turn', GT, 'Big screen: mid-game', '', 'txwait', T, TV, []],
+  ['tx52-tv-pile', GT, 'Big screen: a fat pile', '', 'txpile', T, TV, []],
+  ['tx53-tv-take', GT, 'Big screen: the pile flies to the taker', '', 'txpile', T, TV, [act('Nam', 'take'), 'WAIT:400']],
+  ['tx54-tv-take-cat', GT, 'Big screen: Ăn đậm!', '', 'txpile', T, TV, [act('Nam', 'take'), 'WAIT:950']],
+  ['tx55-tv-max', GT, 'Big screen: 7 players', '', 'txmaxwait', T, TV, []],
+  ['tx56-tv-min', GT, 'Big screen: 3 players', '', 'txmin', T, TV, []],
+  ['tx59-tv-ouch', GT, 'Big screen: a painful card', '', 'txouch', T, TV, [act('Mít', 'take'), 'WAIT:1000']],
+  ['tx60-tv-bridge', GT, 'Big screen: a card bridges a run', '', 'txbridge', T, TV, [act('Nam', 'take'), 'WAIT:900']],
+  ['tx57-tv-end', GT, 'Big screen: the end', '', 'txend', T, TV, ['WAIT:7000']],
+  ['tx58-tv-end-7', GT, 'Big screen: the end at 7', '', 'txend7', T, TV, ['WAIT:9000']],
+];

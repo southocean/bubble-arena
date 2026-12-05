@@ -232,7 +232,7 @@
     ov.innerHTML = '<i class="bc-dim"></i>' + svg + '</svg><i class="bc-flashw"></i><b class="bc-impact"></b>' + sparks;
     if (!tvMode) zone(ov, true);
     document.body.appendChild(ov);
-    for (let b = 0; b < n; b++) setTimeout(() => { A.sfx('boom', n === 3 ? 0.55 : 0.4); if (!tvMode && ctx && ctx.buzz) ctx.buzz([60, 40, 90]); }, b * 240);
+    for (let b = 0; b < n; b++) setTimeout(() => { A.sfx('crash', n === 3 ? 0.55 : 0.4); if (!tvMode && ctx && ctx.buzz) ctx.buzz([60, 40, 90]); }, b * 240);
     ov.querySelectorAll('.bc-spark').forEach((el, i) => { const a = Math.random() * Math.PI * 2, d = 50 + Math.random() * (n === 3 ? 140 : 90);
       el.animate([{ transform: 'translate(-50%, -50%) scale(1)', opacity: 1 }, { transform: 'translate(calc(-50% + ' + (Math.cos(a) * d).toFixed(0) + 'px), calc(-50% + ' + (Math.sin(a) * d).toFixed(0) + 'px)) scale(.2)', opacity: 0 }], { duration: 520 + Math.random() * 380, delay: 80 + (i % n) * 240, easing: 'cubic-bezier(.1, .7, .3, 1)', fill: 'both' }); });
     setTimeout(() => ov.remove(), 1300 + n * 260);

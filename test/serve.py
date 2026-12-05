@@ -55,4 +55,7 @@ class RangeHandler(SimpleHTTPRequestHandler):
 if __name__ == '__main__':
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 5190
     root = sys.argv[2] if len(sys.argv) > 2 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    ThreadingHTTPServer(('127.0.0.1', port), partial(RangeHandler, directory=root)).serve_forever()
+    class Server(ThreadingHTTPServer):
+        request_queue_size = 256  # the default backlog of 5 drops connections when several headless browsers load ~80 scripts at once
+        daemon_threads = True
+    Server(('127.0.0.1', port), partial(RangeHandler, directory=root)).serve_forever()

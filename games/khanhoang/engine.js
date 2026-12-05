@@ -21,6 +21,8 @@
     const CN = { danquan: 'Dân Quân', diem: 'Điểm', daokenh: 'Đào Kênh', duocmua: 'Được Mùa', docquyen: 'Độc Quyền' };
     const COLORS = ['do', 'xanh', 'trang', 'cam'];
     const BANK = 19, TRADE_MS = 20000, DISCARD_MS = 45000, MAX_TURNS = 600;
+    // a step finishes on screen before the next (NAM-NGU §5b): the last discard / the last ✗ shows DONE_MS, the winning build lands WIN_MS
+    const DONE_MS = 900, WIN_MS = 1200;
     const rnd = n => Math.floor(Math.random() * n);
     const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
     const byName = (s, n) => s.players.find(p => p.name === n);
@@ -90,7 +92,8 @@
         deck: shuffle([].concat(...Object.keys(CARDS).map(c => Array(CARDS[c]).fill(c)))),
         turn: 0, turnNo: 0, setupStep: 0, setupWant: 'lang', setupV: null, rolled: false, dice: null, rolls: 0,
         playedDev: false, free: 0, after: null, discard: {}, trade: null, offers: 0, botOffered: false, botTrades: 0,
-        longest: null, mightiest: null, roadLen: {}, deadline: null, tl: [], target: o.target, why: null, win: null, final: null
+        longest: null, mightiest: null, roadLen: {}, deadline: null, tl: [], target: o.target, why: null, win: null, final: null,
+        beat: null, discardWho: [], endAt: null
       };
       order.forEach((n, i) => { k.color[n] = COLORS[i]; k.hands[n] = zero(); k.dev[n] = []; k.army[n] = 0; k.roadLen[n] = 0; });
       log(s, '🌾 Khẩn Hoang · ' + order.length + ' người · ' + order[0] + ' đặt trước');
@@ -179,7 +182,7 @@
 
     /* ---------- the flow ---------- */
     function finish(s, win, why) {
-      const k = s.kh; k.stage = 'end'; k.deadline = null; k.trade = null; k.win = win; k.why = why || 'points';
+      const k = s.kh; k.stage = 'end'; k.deadline = null; k.trade = null; k.beat = null; k.win = win; k.why = why || 'points'; k.endAt = Date.now();
       s.phase = 'over'; s.winner = win;
       const rank = k.order.slice().sort((a, b) => points(k, b, true) - points(k, a, true) || (a === win ? -1 : b === win ? 1 : 0));
       s.players.forEach(p => { p.place = rank.indexOf(p.name) + 1 || rank.length + 1; });
@@ -187,11 +190,29 @@
       log(s, win ? '🏆 ' + win + ' thắng với ' + points(k, win, true) + ' điểm' : '🛑 Ván dừng');
       ev(s, { type: 'gameover', winner: win, why: k.why });
     }
-    function checkWin(s) {
+    // reaching the target: the winning piece lands first (WIN_MS beat: drop, ring, the winner's chip glows), then the end
+    function checkWin(s, now) {
       const k = s.kh; if (k.stage === 'setup' || k.stage === 'end') return false;
+      if (k.beat && k.beat.k === 'win') return true;
       const n = k.order[k.turn];
-      if (points(k, n, true) >= k.target) { finish(s, n, 'points'); return true; }
+      if (points(k, n, true) >= k.target) {
+        now = now || Date.now();
+        k.beat = { k: 'win', at: now + WIN_MS, who: n }; k.deadline = null;
+        ev(s, { type: 'winning', who: n, pts: points(k, n, true) });
+        return true;
+      }
       return false;
+    }
+    // the last discard lands: every chip ticked for DONE_MS, then the Ghe Cướp moves
+    function discardsDone(s, now) {
+      const k = s.kh; k.beat = { k: 'discard', at: now + DONE_MS }; k.deadline = null;
+      ev(s, { type: 'discarded', who: k.discardWho.slice() });
+    }
+    function endBeat(s, now) {
+      const k = s.kh, b = k.beat; k.beat = null;
+      if (b.k === 'discard') { k.stage = 'robber'; clock(s, now); }
+      else if (b.k === 'trade') { const t = k.trade; k.trade = null; if (t) ev(s, { type: 'tradeoff', who: t.by, why: 'none' }); }
+      else if (b.k === 'win') finish(s, b.who, 'points');
     }
     function nextTurn(s, now) {
       const k = s.kh;
@@ -199,7 +220,7 @@
       k.stage = 'roll'; k.rolled = false; k.playedDev = false; k.free = 0; k.after = null; k.offers = 0; k.botOffered = false; k.botTrades = 0;
       ev(s, { type: 'turn', who: k.order[k.turn], no: k.turnNo });
       if (k.turnNo > MAX_TURNS) { const lead = k.order.slice().sort((a, b) => points(k, b, true) - points(k, a, true))[0]; finish(s, lead, 'limit'); return; }
-      if (checkWin(s)) return;
+      if (checkWin(s, now)) return;
       clock(s, now);
     }
     function setupNext(s, now) {
@@ -235,7 +256,7 @@
       if (total === 7) {
         const need = {};
         k.order.forEach(x => { const c = sum(k.hands[x]); if (c > 7) need[x] = Math.floor(c / 2); });
-        k.discard = need;
+        k.discard = need; k.discardWho = Object.keys(need);
         ev(s, { type: 'roll', who: n, d, sum: 7, flows: [], gains: {}, need: Object.assign({}, need) });
         log(s, '🎲 ' + n + ' tung 7: Ghe Cướp!');
         tl(k, { t: 'roll', who: n, sum: 7, got: 0 });
@@ -297,7 +318,7 @@
         log(s, '🏠 ' + n + ' lập Làng');
         if (!setup) { updateLongest(s); tl(k, { t: 'build', who: n, what }); }
         clock(s, now);
-        checkWin(s);
+        checkWin(s, now);
         return null;
       }
       if (what === 'kenh') {
@@ -312,7 +333,7 @@
         updateLongest(s);
         if (free) { k.free--; if (k.free <= 0 || !legalKenh(k, n).length || left(k, n, 'kenh') <= 0) { k.free = 0; k.stage = k.after || 'main'; k.after = null; } }
         clock(s, now);
-        checkWin(s);
+        checkWin(s, now);
         return null;
       }
       if (what === 'town') {
@@ -326,7 +347,7 @@
         log(s, '🏯 ' + n + ' lên Thị Trấn');
         tl(k, { t: 'build', who: n, what });
         clock(s, now);
-        checkWin(s);
+        checkWin(s, now);
         return null;
       }
       return 'Không xây được';
@@ -341,6 +362,7 @@
         if (name !== hostOf(s) && s.players.some(q => q.name === hostOf(s))) return 'Chỉ chủ phòng (' + hostOf(s) + ') mới kết thúc được';
         const lead = k.order.slice().sort((a, b) => points(k, b, true) - points(k, a, true))[0]; finish(s, lead, 'host'); return null;
       }
+      if (k.beat) return 'Chờ chút';
       const me = curName(s), mine = me === name, st = k.stage;
       // replies to a trade offer and discards come from anyone
       if (msg.type === 'answer') {
@@ -350,7 +372,7 @@
         if (yes && !has(k.hands[name], t.want)) return 'Bạn không đủ để đổi';
         t.resp[name] = yes ? 'yes' : 'no';
         ev(s, { type: 'answer', who: name, yes });
-        closeIfDone(s);
+        closeIfDone(s, now);
         return null;
       }
       if (msg.type === 'discard') {
@@ -363,7 +385,7 @@
         delete k.discard[name];
         ev(s, { type: 'discard', who: name, n: t, cards: c });
         log(s, '🗑️ ' + name + ' bỏ ' + t + ' lá');
-        if (!Object.keys(k.discard).length) { k.stage = 'robber'; clock(s, now); }
+        if (!Object.keys(k.discard).length) discardsDone(s, now);
         return null;
       }
       if (!mine) return st === 'discard' ? 'Chờ mọi người bỏ bài' : 'Chưa tới lượt bạn';
@@ -410,7 +432,7 @@
         ev(s, { type: 'buy', who: name, k: c });
         log(s, '🃏 ' + name + ' mua Thẻ Vận May');
         clock(s, now);
-        checkWin(s);
+        checkWin(s, now);
         return null;
       }
       if (msg.type === 'bank') {
@@ -436,7 +458,7 @@
         ev(s, { type: 'offer', who: name, give: g, want: w });
         log(s, '📣 ' + name + ' mời đổi');
         // nobody can take it at all: it closes at once
-        if (!k.order.some(x => x !== name && has(k.hands[x], w))) { k.order.forEach(x => { if (x !== name) k.trade.resp[x] = 'no'; }); closeIfDone(s); }
+        if (!k.order.some(x => x !== name && has(k.hands[x], w))) { k.order.forEach(x => { if (x !== name) k.trade.resp[x] = 'no'; }); closeIfDone(s, now); }
         return null;
       }
       if (msg.type === 'end') {
@@ -445,12 +467,13 @@
       }
       return 'Not a move';
     }
-    function closeIfDone(s) {
-      const k = s.kh, t = k.trade; if (!t) return;
+    // everyone answered: with a yes the offerer picks; all ✗ stay on the card DONE_MS, then it closes
+    function closeIfDone(s, now) {
+      const k = s.kh, t = k.trade; if (!t || k.beat) return;
       const others = k.order.filter(x => x !== t.by);
       if (others.some(x => !t.resp[x])) return;
       t.deadline = null;
-      if (!others.some(x => t.resp[x] === 'yes')) { k.trade = null; ev(s, { type: 'tradeoff', who: t.by, why: 'none' }); }
+      if (!others.some(x => t.resp[x] === 'yes')) k.beat = { k: 'trade', at: (now || Date.now()) + DONE_MS };
     }
     function closeDeal(s, w, now) {
       const k = s.kh, t = k.trade;
@@ -507,7 +530,7 @@
       ev(s, { type: 'play', who: n, k: c, n: k.army[n] });
       log(s, '🛡️ ' + n + ' dùng Dân Quân');
       updateArmy(s, n);
-      if (checkWin(s)) return null;
+      if (checkWin(s, now)) return null;
       k.after = k.stage; k.stage = 'robber'; clock(s, now);
       return null;
     }
@@ -517,9 +540,11 @@
       const k = s.kh;
       if (s.phase !== 'play' || !k) return false;
       let changed = false;
+      if (k.beat) { if (now < k.beat.at) return false; endBeat(s, now); return true; }
       if (k.trade && k.trade.deadline && now >= k.trade.deadline) {
         k.order.forEach(x => { if (x !== k.trade.by && !k.trade.resp[x]) k.trade.resp[x] = 'no'; });
-        closeIfDone(s); changed = true;
+        closeIfDone(s, now); changed = true;
+        if (k.beat) return true;
       }
       if (!k.deadline || now < k.deadline) return changed;
       if (k.stage === 'discard') { Object.keys(k.discard).forEach(n => { const m = botMove(s, n); if (m) act(s, n, m, now); }); return true; }
@@ -531,9 +556,10 @@
       if (s.phase === 'play' && k.deadline && now >= k.deadline) clock(s, now);
       return true;
     }
-    const due = s => { const k = s.kh; if (s.phase !== 'play' || !k) return []; return [k.deadline, k.trade && k.trade.deadline].filter(Boolean); };
+    const due = s => { const k = s.kh; if (s.phase !== 'play' || !k) return []; return k.beat ? [k.beat.at] : [k.deadline, k.trade && k.trade.deadline].filter(Boolean); };
     function needed(s) {
       const k = s.kh; if (!k || s.phase !== 'play') return [];
+      if (k.beat) return []; // a beat: nobody owes a move, the clock moves on
       if (k.stage === 'discard') return Object.keys(k.discard);
       if (k.trade) { const w = k.order.filter(x => x !== k.trade.by && !k.trade.resp[x]); return w.length ? w : [k.trade.by]; }
       return [curName(s)];
@@ -565,7 +591,7 @@
     }
     const missing = (h, c) => RES.filter(r => (c[r] || 0) > h[r]);
     function botMove(s, name) {
-      const k = s.kh; if (!k || s.phase !== 'play') return null;
+      const k = s.kh; if (!k || s.phase !== 'play' || k.beat) return null;
       const st = k.stage, h = k.hands[name];
       if (!h) return null;
       if (st === 'discard') {
@@ -652,13 +678,15 @@
       log(s, '🚪 ' + name + ' rời ván');
       if (i < 0) return null;
       delete k.discard[name];
-      if (k.trade) { if (k.trade.by === name) k.trade = null; else delete k.trade.resp[name]; }
+      if (k.beat && k.beat.k === 'win' && k.beat.who === name) k.beat = null;
+      if (k.trade) { if (k.trade.by === name) { k.trade = null; if (k.beat && k.beat.k === 'trade') k.beat = null; } else delete k.trade.resp[name]; }
+      k.discardWho = k.discardWho.filter(x => x !== name);
       k.order.splice(i, 1);
       if (k.order.length < 2) { finish(s, k.order[0] || null, 'empty'); return null; }
       if (k.stage === 'setup') { k.setupStep = Math.min(k.setupStep, 2 * k.order.length - 1); k.setupWant = 'lang'; k.setupV = null; clock(s, Date.now()); return null; }
       if (i < k.turn) k.turn--;
       if (wasTurn) { k.turn = (k.turn - 1 + k.order.length) % k.order.length; nextTurn(s, Date.now()); }
-      else { k.turn = k.turn % k.order.length; if (k.stage === 'discard' && !Object.keys(k.discard).length) { k.stage = 'robber'; clock(s, Date.now()); } closeIfDone(s); }
+      else { k.turn = k.turn % k.order.length; if (k.stage === 'discard' && !k.beat && !Object.keys(k.discard).length) discardsDone(s, Date.now()); closeIfDone(s, Date.now()); }
       return null;
     }
 
@@ -671,7 +699,7 @@
       const cn = over ? null : curName(s), myTurn = !!me && cn === me;
       const st = k.stage;
       const can = {};
-      if (myTurn) {
+      if (myTurn && !k.beat) {
         if (st === 'setup') { if (k.setupWant === 'lang') can.lang = legalLang(k, me, true); else can.kenh = legalKenh(k, me, k.setupV); }
         if (st === 'main' && !k.trade) {
           can.lang = left(k, me, 'lang') > 0 ? legalLang(k, me, false) : [];
@@ -704,7 +732,9 @@
         hand, afford, rates: me ? rates(k, me) : null, myPts: me ? points(k, me, true) : null,
         dev: me ? k.dev[me].map(d => ({ k: d.k, ok: d.k !== 'diem' && d.born !== k.turnNo && !k.playedDev && (st === 'roll' || st === 'main') && myTurn && !k.trade, fresh: d.born === k.turnNo })) : [],
         playedDev: k.playedDev, deck: k.deck.length, bank: Object.assign({}, k.bank),
-        mustDiscard: me ? (k.discard[me] || 0) : 0, discardWait: Object.keys(k.discard),
+        mustDiscard: me ? (k.discard[me] || 0) : 0, discardWait: Object.keys(k.discard), discardWho: st === 'discard' ? k.discardWho.slice() : [],
+        beat: k.beat ? k.beat.k : null, beatWho: k.beat && k.beat.who || null, beatMs: k.beat ? Math.max(0, k.beat.at - now) : null,
+        endAgo: over && k.endAt ? Math.max(0, now - k.endAt) : null,
         trade: tr, can, longest: k.longest, mightiest: k.mightiest,
         ms: k.deadline ? Math.max(0, k.deadline - now) : null,
         msTotal: st === 'discard' ? DISCARD_MS : o.turnSec * 1000,
@@ -715,7 +745,7 @@
       };
     }
 
-    return { DEFAULTS, OPTS_OK, RES, RN, TILE, COST, CN, CARDS, SUPPLY, HEX, VX, ED, COLORS, TRADE_MS,
+    return { DEFAULTS, OPTS_OK, RES, RN, TILE, COST, CN, CARDS, SUPPLY, HEX, VX, ED, COLORS, TRADE_MS, DONE_MS, WIN_MS,
       start, again, act, tick, due, needed, botMove, kick, view,
       _t: { points, roadLength, rates, legalLang, legalKenh, victims, produce, roll, curName } };
   }

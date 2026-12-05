@@ -30,7 +30,7 @@ body.pk-on .phone:has(.pk-ph.kh:not(.over)) { padding-bottom: calc(var(--pk-act-
 .kh-help { flex: none; width: 28px; align-self: center; height: 28px; font-size: 14px !important; border-radius: 50%; border: 1.5px solid rgba(255, 210, 90, .55); background: rgba(255, 255, 255, .06); color: var(--kh-gold); font: inherit; font-weight: 900; font-size: 16px; cursor: pointer; }
 
 /* ---------- the line under the players: dice + what is happening ---------- */
-.kh-say { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 2px 52px 2px 6px; border-radius: 12px; background: rgba(255, 255, 255, .05); }
+.kh-say { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 2px 6px; border-radius: 12px; background: rgba(255, 255, 255, .05); }
 .kh-say p { margin: 0; flex: 1; min-width: 0; font-size: 13px; font-weight: 700; line-height: 1.2; text-wrap: balance; }
 .kh-say p b { color: var(--kh-gold); }
 .kh-dice { position: relative; display: inline-flex; align-items: center; gap: 3px; flex: none; }
@@ -85,9 +85,15 @@ body.pk-on .phone:has(.pk-ph.kh:not(.over)) { padding-bottom: calc(var(--pk-act-
 .kh-tgts { pointer-events: auto; }
 .kh-hit { fill: rgba(0, 0, 0, 0); stroke: rgba(0, 0, 0, 0); stroke-width: .92; stroke-linecap: round; pointer-events: all; }
 .kh-tgv, .kh-tge { cursor: pointer; }
-.kh-tg { fill: rgba(255, 226, 122, .9); stroke: #fff; stroke-width: .05; animation: khTg 1.2s ease-in-out infinite; pointer-events: none; }
+/* a lit corner / edge: gold dot, a dark ink ring round it, a bright ring outside, breathing (reads on pale rice and dark forest) */
+.kh-tgd { pointer-events: none; }
+.kh-tgd circle { transform-box: fill-box; transform-origin: center; animation: khBreath 1.4s ease-in-out infinite; }
+.kh-tgo { fill: none; stroke: #fff4c2; stroke-width: .17; }
+.kh-tg { fill: #ffd84d; stroke: #1b120a; stroke-width: .065; pointer-events: none; }
 .kh-tgv.sel .kh-tg, .kh-tge.sel .kh-tg { fill: #fff; }
-.kh-tgl { stroke: rgba(255, 226, 122, .45); stroke-width: .12; stroke-linecap: round; pointer-events: none; }
+@keyframes khBreath { 50% { scale: 1.18; } }
+.kh-tgl0 { stroke: rgba(27, 18, 10, .7); stroke-width: .2; stroke-linecap: round; pointer-events: none; }
+.kh-tgl { stroke: #ffe27a; stroke-width: .09; stroke-linecap: round; pointer-events: none; animation: khTg 1.4s ease-in-out infinite; }
 .kh-tgh polygon { fill: rgba(255, 226, 122, .24); stroke: rgba(255, 226, 122, .9); stroke-width: .08; stroke-dasharray: .12 .08; cursor: pointer; }
 .kh-tgh.sel polygon { fill: rgba(255, 226, 122, .38); stroke: #fff; stroke-dasharray: none; stroke-width: .08; }
 .kh-ghost { pointer-events: none; animation: khGhost 1s ease-in-out infinite; }
@@ -207,7 +213,7 @@ body.pk-on .phone:has(.pk-ph.kh:not(.over)) { padding-bottom: calc(var(--pk-act-
 .kh-flash { position: fixed; inset: 0; z-index: 9989; pointer-events: none; box-shadow: inset 0 0 0 6px #ff3b2f, inset 0 0 60px 20px rgba(255, 40, 30, .55); }
 .kh-ring.big { border-width: 5px; } .kh-ring.rob { --pc: #ff6b5b; }
 @keyframes khRing { 0% { opacity: 1; scale: .6; } 100% { opacity: 0; scale: 2.4; } }
-@media (prefers-reduced-motion: reduce) { .kh-dice.roll .kh-die, .kh-lab, .kh-ring, .kh-tg, .kh-ghost { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .kh-dice.roll .kh-die, .kh-lab, .kh-ring, .kh-tgd circle, .kh-tgl, .kh-ghost { animation: none; } }
 
 /* ---------- the end ---------- */
 .kh-end { display: flex; flex-direction: column; gap: 8px; padding: 2px 2px 0; }
@@ -301,8 +307,6 @@ body.pk-on .phone:has(.pk-ph.kh:not(.over)) { padding-bottom: calc(var(--pk-act-
 .kh-tside.tight { gap: 1.1vh; } .kh-tside.tight .kh-score { gap: .7vh; } .kh-tside.tight .kh-sr { padding: .6vh 1vw; }
 .kh-tside.tight .kh-sav .av { width: 4.6vh; height: 4.6vh; } .kh-tside.tight .kh-spts { font-size: 4.6vh; } .kh-tside.tight .kh-dice.big .kh-die { width: 6.4vh; height: 6.4vh; }
 
-/* the shell's react button: on the play screen it sits at the right end of the say row (kept free for it), not over the cards */
-body:has(.pk-ph.kh:not(.over)) .react-fab { top: calc(var(--kh-fab-y, 128px) - 18px); bottom: auto !important; right: 28px; width: 36px; height: 36px; padding: 4px; }
 /* the side panel must fit the room left under the header: a smaller dice row, whole log lines only */
 .kh-tside .kh-dice.big .kh-die { width: 6.6vh; height: 6.6vh; padding: .8vh; } .kh-tside .kh-dice.big > b { font-size: 6vh; }
 .kh-tside { gap: 1.2vh; padding: 1.8vh 1.2vw; } .kh-score { gap: .8vh; } .kh-sname b { font-size: 2.6vh; }
@@ -315,8 +319,6 @@ body:has(.pk-ph.kh.over) .react-fab { bottom: calc(18px + env(safe-area-inset-bo
 /* TV: every clock label 2.2vh, the offer's too; the end's tie note and medals scale with the screen */
 .kh-tv .tbar > span, .kh-tv .kh-offer.tv .tbar > span { font-size: 2.2vh; } .kh-tv .tbar .secs { font-size: 2.2vh; }
 .kh-end.tv .kh-tie { font-size: 2.2vh; margin: 0; } .kh-end.tv .kh-medal { width: 3.4vh; height: 3.4vh; font-size: 2.2vh; } .kh-end.tv .kh-pts td.kh-md { width: 4.4vh; }
-/* the hidden clock-height spacer while an offer is open (the bar and the rows don't jump) */
-.pk-ph.kh .kh-tspace { visibility: hidden; }
 /* a confirm waiting for its pick: dimmed in place */
 .pk-ph.kh .pk-btns .btn.dis { opacity: .45; filter: saturate(.4); cursor: default; }
 /* pass 3 */
@@ -336,3 +338,92 @@ body:has(.pk-ph.kh.over) .react-fab { bottom: calc(18px + env(safe-area-inset-bo
 .kh-endmid { grid-template-columns: 176px 1fr; }
 .kh-endisle { background: radial-gradient(ellipse, #3aa8ad, #1d6670); } .kh-board.kh-mini { opacity: 1; filter: brightness(1.08) saturate(1.1); }
 .kh-pk { white-space: nowrap; }
+
+/* ===== Nam QA round (Dec 4) ===== */
+/* the 7's discards: who still drops (red) and who is done (green tick); the last tick shows before the Ghe Cướp moves */
+.kh-cst.done { justify-content: center; color: #12301c; background: #7be495; border-radius: 99px; font-size: 10px; animation: khDone .35s cubic-bezier(.3, 1.7, .5, 1) both; }
+@keyframes khDone { from { scale: .5; opacity: 0; } }
+.kh-chip.done { opacity: 1; box-shadow: inset 0 0 0 2px #7be495; }
+.kh-sname small.done { color: #12301c; background: #7be495; padding: 0 .6vw; border-radius: 99px; opacity: 1; font-weight: 800; }
+/* the winning build lands: the winner's chip glows gold before the end screen */
+.kh-chip.winning { opacity: 1; animation: khWinChip 1s ease-in-out infinite; }
+@keyframes khWinChip { 0%, 100% { box-shadow: inset 0 0 0 2px #1b120a, 0 0 0 2px var(--kh-gold), 0 0 12px rgba(255, 210, 90, .6); } 50% { box-shadow: inset 0 0 0 2px #1b120a, 0 0 0 4px #fff0a8, 0 0 26px 6px rgba(255, 210, 90, .95); } }
+.kh-sr.winning { animation: khWinRow 1s ease-in-out infinite; }
+@keyframes khWinRow { 50% { box-shadow: inset .5vh 0 0 var(--pc), 0 0 0 .5vh #fff0a8, 0 0 4vh 1vh rgba(255, 210, 90, .9); } }
+.kh-lab.win { font-size: 22px; padding: 6px 16px; box-shadow: 0 0 0 3px #1b120a, 0 0 24px rgba(255, 210, 90, .9); } .kh-lab.win.tv { font-size: 5vh; }
+/* nothing mine to do: the dashed wait slot, the clock badge on its corner */
+.pk-ph.kh .kh-wait { gap: 8px; padding: 0 44px 0 12px; font-size: .95em; }
+.pk-ph.kh .kh-wait .kh-avc { flex: none; } .pk-ph.kh .kh-wait .kh-avc .av { width: 26px; height: 26px; font-size: 12px; }
+.pk-ph.kh .kh-wait .kh-avc + .kh-avc { margin-left: -4px; }
+.pk-ph.kh .kh-wait span { min-width: 0; text-wrap: balance; } .pk-ph.kh .kh-wait b { color: #f6ead2; }
+/* the react button: full size, in the empty water at the island's bottom-left (top-left while a card covers the bottom) */
+.kh-isle .fab-spot { position: absolute; left: 8px; bottom: 8px; width: 56px; height: 56px; pointer-events: none; }
+.kh-isle .fab-spot.up { bottom: auto; top: 8px; }
+html body:has(.pk-ph.kh) .react-fab.spotted, html body.myturn:has(.pk-ph.kh) .react-fab.spotted { right: auto !important; bottom: auto !important; }
+
+/* ---------- the end: the hidden Điểm cards turn over, the totals tick, then the story rolls in ---------- */
+/* every delay is "ms after the end began" minus --el (how far the show already is), so a re-render or a reload continues it */
+.kh-end { --el: 0ms; --t0: 800ms; }
+.kh-artwrap { position: relative; flex: none; display: grid; place-items: center; }
+.kh-artwrap .kh-avc { position: relative; }
+.kh-rays { position: absolute; left: 50%; top: 50%; width: 260%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 210, 90, .38) 0 9deg, transparent 9deg 24deg); -webkit-mask: radial-gradient(circle, #000 20%, transparent 68%); mask: radial-gradient(circle, #000 20%, transparent 68%);
+  animation: khRays 14s linear infinite, khFade .8s calc(var(--t0) - var(--el)) both; }
+.kh-end.lost .kh-rays { opacity: .4; }
+@keyframes khRays { to { rotate: 360deg; } }
+@keyframes khFade { from { opacity: 0; } }
+.kh-end .kh-endhead .kh-avc .av { animation: khWinAv 2.4s ease-in-out calc(var(--t0) - var(--el)) infinite; }
+@keyframes khWinAv { 50% { box-shadow: 0 0 0 3px var(--pc), 0 0 0 6px #fff0a8, 0 0 22px 6px rgba(255, 210, 90, .8); } }
+.kh-end .kh-stamp { animation: zoomin .5s calc(200ms - var(--el)) both; }
+/* the points table lands row by row, a row lights up while its cards turn */
+@keyframes khRowIn { from { transform: translateX(-18px); opacity: 0; } }
+.kh-pts tbody tr { animation: khRowIn .4s calc(150ms + var(--r, 0) * 110ms - var(--el)) cubic-bezier(.2, 1.2, .5, 1) both; }
+.kh-pts tr.vp td { animation: khRowHit 1.2s calc(var(--hit) - 150ms - var(--el)) ease-out both; }
+@keyframes khRowHit { 20% { background-color: rgba(255, 226, 122, .3); } }
+.kh-vps { display: inline-flex; justify-content: center; gap: 2px; vertical-align: middle; }
+.kh-vp { position: relative; display: inline-block; width: 15px; height: 21px; perspective: 200px; font-style: normal; }
+.kh-vp > i { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 3px; font-style: normal; }
+.kh-vpb { background: repeating-linear-gradient(45deg, rgba(255, 255, 255, .1) 0 2px, transparent 2px 5px), linear-gradient(160deg, #3f9aa3, #1f5f66); box-shadow: 0 0 0 1px #12343a; animation: khVpBack .3s calc(var(--at) - var(--el)) ease-in both; }
+.kh-vpf { animation: khVpFace .4s calc(var(--at) + 180ms - var(--el)) cubic-bezier(.3, 1.5, .5, 1) both; }
+.kh-vpf .kh-cf { border-radius: 3px; box-shadow: 0 0 0 1.5px #ffd25a, 0 0 8px rgba(255, 210, 90, .7); } .kh-vpf .kh-cf b { font-size: 10px; }
+@keyframes khVpBack { to { transform: rotateY(90deg); opacity: 0; } }
+@keyframes khVpFace { from { transform: rotateY(-90deg) scale(1.4); opacity: 0; } }
+/* the total ticks once per card: stacked numbers, each in at its card, out at the next */
+.kh-tick { display: inline-grid; } .kh-tick > b { grid-area: 1 / 1; font: inherit; }
+.kh-tick > b.in { animation: khNumIn .45s calc(var(--in) - var(--el)) cubic-bezier(.3, 1.8, .5, 1) both; color: #ffd25a; }
+.kh-tick > b.out { animation: khNumOut .01s calc(var(--out) - var(--el)) forwards; }
+.kh-tick > b.in.out { animation: khNumIn .45s calc(var(--in) - var(--el)) cubic-bezier(.3, 1.8, .5, 1) both, khNumOut .01s calc(var(--out) - var(--el)) forwards; }
+@keyframes khNumIn { from { opacity: 0; scale: 2; } }
+@keyframes khNumOut { to { opacity: 0; } }
+/* then the story: the island fades up, the moments roll in, the highlights pop */
+.kh-end .kh-endisle { animation: khFade .6s calc(var(--t0) - var(--el)) both; }
+.kh-end h4, .kh-tie { animation: khFade .3s calc(var(--t0) + 100ms - var(--el)) both; }
+.kh-mom li { animation: khRowIn .38s calc(var(--t0) + 200ms + var(--m, 0) * 120ms - var(--el)) cubic-bezier(.2, 1.2, .5, 1) both; }
+.kh-mom li:nth-child(2) { --m: 1; } .kh-mom li:nth-child(3) { --m: 2; } .kh-mom li:nth-child(4) { --m: 3; } .kh-mom li:nth-child(5) { --m: 4; } .kh-mom li:nth-child(6) { --m: 5; }
+@keyframes khPop { from { transform: scale(.7); opacity: 0; } 70% { transform: scale(1.05); } }
+.kh-hl li { animation: khPop .4s calc(var(--t0) + 1000ms + var(--h, 0) * 130ms - var(--el)) both; }
+.kh-hl li:nth-child(2) { --h: 1; } .kh-hl li:nth-child(3) { --h: 2; } .kh-hl li:nth-child(4) { --h: 3; }
+@media (prefers-reduced-motion: reduce) { .kh-rays, .kh-end .kh-endhead .kh-avc .av { animation: none; } .kh-pts tbody tr, .kh-vp > i, .kh-tick > b, .kh-mom li, .kh-hl li, .kh-end .kh-endisle { animation-duration: .01s !important; } }
+/* big-screen end: the left column fills its height (taller rows, bigger cards), no empty band under the table */
+.kh-end.tv .kh-endl { align-self: stretch; justify-content: space-evenly; }
+.kh-end.tv .kh-pts { border-spacing: 0 .6vh; font-size: 2.7vh; } .kh-end.tv .kh-pts td { padding: .95vh .3vw; } .kh-end.tv .kh-tot { font-size: 4.2vh; }
+.kh-end.tv .kh-pts .kh-avc .av.xs { width: 4.2vh; height: 4.2vh; font-size: 1.9vh; } .kh-end.tv .kh-pn > span { gap: .7vw; }
+.kh-end.tv .kh-vp { width: 3vh; height: 4.2vh; } .kh-end.tv .kh-vpf .kh-cf b { font-size: 2vh; } .kh-end.tv .kh-vps { gap: .4vh; }
+.kh-end.tv .kh-endhead .kh-avc .av { width: 9.5vh; height: 9.5vh; font-size: 4.2vh; } .kh-end.tv .kh-stamp { font-size: 5.6vh; } .kh-end.tv .kh-endsub { font-size: 2.6vh; }
+.kh-end.tv .kh-endl { gap: 1.2vh; } .kh-end.tv .kh-endl > .kh-pts { margin: 0; }
+/* phone end: the story spreads to the bottom (no empty band above Về phòng / Ván nữa) */
+.pk-ph.kh.over > .kh-end { flex: 1 1 auto; justify-content: space-between; }
+
+/* ===== Nam QA round 2 (Dec 5) ===== */
+/* the phone's water: the big screen's painted lotus water, turned river-blue and calmed so the island stands out */
+.kh-isle { background: url('../../art/khanhoang/water-bg.webp') 50% 50% / cover no-repeat, #1f6c74; }
+.kh-isle::before { opacity: 1; background: linear-gradient(180deg, #1b7f8f, #155f72); mix-blend-mode: color; }
+.kh-isle > .kh-board { filter: drop-shadow(0 4px 10px rgba(0, 20, 30, .45)); }
+.kh-isle .kh-board::before { content: none; }
+/* sparks out of a point won */
+.kh-spark { position: fixed; z-index: 9991; width: 9px; height: 9px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, #fff 0 25%, #ffd25a 45%, rgba(255, 160, 40, 0) 70%); }
+/* the big screen's dice tumble from further away */
+.kh-dice.big.roll .kh-die { animation-name: khTumbleBig; } .kh-dice.big.roll .kh-die.d2 { animation-name: khTumbleBig2; }
+@keyframes khTumbleBig { 0% { transform: translate(-14vh, -9vh) rotate(-300deg) scale(.5); opacity: 0; } 20% { opacity: 1; } 55% { transform: translate(1vh, .8vh) rotate(30deg) scale(1.18); } 80% { transform: rotate(-6deg); } 100% { transform: none; } }
+@keyframes khTumbleBig2 { 0% { transform: translate(12vh, -11vh) rotate(320deg) scale(.5); opacity: 0; } 20% { opacity: 1; } 60% { transform: translate(-.8vh, 1vh) rotate(-24deg) scale(1.18); } 100% { transform: none; } }
+/* the pick's Huỷ is dimmed until there is a pick */

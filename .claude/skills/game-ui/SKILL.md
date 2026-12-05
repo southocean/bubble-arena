@@ -5,7 +5,14 @@ description: Workflow for building or changing any screen of a phone-first party
 
 # Game UI workflow
 
-Apply in this order. The rules live in `docs/NAM-NGU.md`: Part 1 is the tester persona, Part 2 the design language (look and layout). Read it first.
+Apply in this order. The rules live in `docs/NAM-NGU.md`. Read it first:
+- Part 0: Nam's core principles (essentialism; fun at the right time);
+- Part 1: the tester persona;
+- Part 2: the design language, its shared conventions (D8) and the known drift (D9);
+- Part 3: engineering (update only what changed);
+- Part 4: the QA passes.
+
+The tester is the `nam-ngu` subagent (`.claude/agents/nam-ngu.md`).
 
 ## 1. Research before designing (classic games)
 - Find how the established apps do it (for Vietnamese games, the Vietnamese apps: they were made by and for that audience) and the real-table rules from at least two sources. If sources disagree, pick the most common rule and say so.

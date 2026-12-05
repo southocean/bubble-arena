@@ -9,11 +9,13 @@ const seven = `(() => { const S = window.__S(); window.KhanHoang._t.roll(S, Date
 const payNam = `(() => { const S = window.__S(), K = window.KhanHoang, k = S.kh; let n = 8;
   K.HEX.some((h, i) => { const t = k.tiles[i]; if (!t.n || t.n === 7 || i === k.robber || !h.v.some(v => k.bld[v] && k.bld[v].o === 'Nam')) return false; n = t.n; return true; });
   K._t.roll(S, Date.now(), [Math.floor(n / 2), Math.ceil(n / 2)]); window.__fake.broadcast(); })()`;
+const namLang = `(() => { const S = window.__S(), K = window.KhanHoang; window.__fake.act('Nam', { type: 'build', what: 'lang', at: K._t.legalLang(S.kh, 'Nam', false)[0] }); })()`;
+const namTown = `(() => { const S = window.__S(), K = window.KhanHoang; window.__fake.act('Nam', { type: 'build', what: 'town', at: K._t.legalLang ? S.kh.bld.findIndex(b => b && b.o === 'Nam' && b.k === 'lang') : 0 }); })()`;
 const bot = who => `(() => { const S = window.__S(); const m = window.Games.botMove(S, ${JSON.stringify(who)}); window.__fake.act(${JSON.stringify(who)}, m); })()`;
 export default [
   ['l01-lobby', GP, 'Waiting room set to Khẩn Hoang', 'Settings: points to win, turn clock, friendly Ghe Cướp; seating order matters (turns go round).', 'khlobby', P, ME, [`document.querySelector('.pk-opts') && document.querySelector('.pk-opts').scrollIntoView({ block: 'center' })`]],
   ['l02-setup', GP, 'Setup: place your first Làng', 'Every legal corner glows; distance rule already applied.', 'khsetup', P, ME, []],
-  ['l03-setup-sel', GP, 'Setup: a corner picked', 'A ghost Làng in your colour; ✓ Lập Làng confirms (tap the same corner again also confirms).', 'khsetupsel', P, ME, [tapN('.kh-tg', 12)]],
+  ['l03-setup-sel', GP, 'Setup: a corner picked', 'A ghost Làng in your colour; another tap moves it, ✓ Lập Làng makes it final (two steps, NAM-NGU 5a).', 'khsetupsel', P, ME, [tapN('.kh-tg', 12)]],
   ['l04-setup-kenh', GP, 'Setup: the Kênh next to it', 'Only the edges touching the new Làng glow.', 'khsetupkenh', P, ME, [tapN('.kh-tge', 1)]],
   ['l05-setup-wait', GP, 'Setup: someone else places', '', 'khsetupwait', P, ME, []],
   ['l06-setup-2', GP, 'Setup round 2: the paying Làng', 'The second Làng gives the resources of its tiles.', 'khsetup2', P, ME, []],
@@ -39,7 +41,16 @@ export default [
   ['l23b-robbed', GP, 'You get robbed (800 ms)', 'The card lands on the thief’s chip.', 'khsteal', P, '&room=DEMO&cid=c1', [act('Nam', { type: 'steal', from: 'Mít' }), 'WAIT:800']],
   ['l24-late', GP, 'Late game', 'A crowded island, bonuses on the chips.', 'khlate', P, ME, []],
   ['l25-3p', GP, '3 players', '', 'kh3', P, ME, []],
-  ['l26-end', GP, 'The end: who won and how', 'Points per player (Làng, Thị Trấn, bonuses, hidden Điểm), the moments, the final island; Về phòng / Ván nữa pinned.', 'khend', P, ME, ['WAIT:600']],
+  ['l26-end', GP, 'The end: the rows land', 'Points per player (Làng, Thị Trấn, bonuses, hidden Điểm still face down), Về phòng / Ván nữa pinned.', 'khend', P, ME, ['WAIT:600']],
+  ['l26b-end-reveal', GP, 'The end: the hidden Điểm turn over', 'Each hidden Điểm card turns over its row with a thump (last place first, the winner last); the total ticks up.', 'khend', P, ME, ['WAIT:2350']],
+  ['l26c-end-settled', GP, 'The end: settled', 'After the unveiling: the moments rolled in, the highlights popped, the winner glows on slow rays.', 'khend', P, ME, ['WAIT:6500']],
+  ['l51-discard-last', GP, 'The last discard lands', 'Linh drops her cards: every chip ticked, “Mọi người đã bỏ bài” for a beat before the Ghe Cướp moves.', 'khdiscardlast', P, ME, [act('Linh', { type: 'discard', cards: { lua: 2, go: 2 } }), 'WAIT:300']],
+  ['l52-offer-allno', GP, 'Everyone refuses your offer', 'The last ✗ shows on the card for a beat, then it closes (no toast).', 'khofferallno', P, ME, [act('Linh', { type: 'answer', yes: false }), 'WAIT:300']],
+  ['l53-win-build', GP, 'The winning Làng lands', 'The piece drops, ring + “đủ N điểm!”, the winner’s chip glows; then the end screen.', 'khwinbuild', P, ME, [tap('[data-act=kh-build][data-b=lang]'), tapN('.kh-tg', 0), tap('[data-act=kh-ok]'), 'WAIT:500']],
+  ['l53b-win-other', GP, 'The winning Làng lands (another phone)', '', 'khwinbuild', P, '&room=DEMO&cid=c1', [namLang, 'WAIT:500']],
+  ['l54-tv-win', GT, 'Big screen: the winning Làng lands', 'The winner row glows, the label lands on the island.', 'khwinbuild', T, TV, [namLang, 'WAIT:500']],
+  ['l46b-tv-end-settled', GT, 'Big screen: the end, settled', '', 'khend', T, TV, ['WAIT:6500']],
+  ['l55-tv-discard-last', GT, 'Big screen: the last discard', '', 'khdiscardlast', T, TV, [act('Linh', { type: 'discard', cards: { lua: 2, go: 2 } }), 'WAIT:300']],
   ['l27-rules', GP, 'Rules', '', 'khroll', P, ME, [tap('[data-act=kh-guide]')]],
   ['l29-seven', GP, 'You roll a 7', '“7 · Ghe Cướp!” over the boat; the players who must discard are marked red.', 'khseven', P, ME, [seven, 'WAIT:1300']],
   ['l28-built', GP, 'A Làng goes down', 'The piece drops in with a ring in your colour.', 'khmain', P, ME, [tap('[data-act=kh-build][data-b=lang]'), tapN('.kh-tg', 0), tap('[data-act=kh-ok]'), 'WAIT:150']],
@@ -62,6 +73,12 @@ export default [
   ['l47-tv-3p', GT, 'Big screen: 3 players', '', 'kh3', T, TV, []],
   ['l49-tv-mono', GT, 'Big screen: Độc Quyền', 'Every Lúa flies to Nam.', 'khmono', T, TV, [act('Nam', { type: 'play', k: 'docquyen', res: 'lua' }), 'WAIT:700']],
   ['l50-tv-trade', GT, 'Big screen: a trade goes through', '', 'khoffer', T, TV, [act('Nam', { type: 'deal', with: 'Mít' }), 'WAIT:0']],
+  ['l56-kenh-pick', GP, 'Kênh: picked, waiting for the confirm', 'Two steps (NAM-NGU 5a): the tap only picks (ghost canal), "✓ Đặt Kênh" makes it final; Huỷ backs out.', 'khmain', P, ME, [tap('[data-act=kh-build][data-b=kenh]'), tapN('.kh-tge', 2)]],
+  ['l56b-kenh-moved', GP, 'Kênh: tapping another edge moves the pick', '', 'khmain', P, ME, [tap('[data-act=kh-build][data-b=kenh]'), tapN('.kh-tge', 2), tapN('.kh-tge', 0)]],
+  ['l57-town-grow', GP, 'Thị Trấn grows out of the Làng (mid-grow)', 'The village swells and gives way, the town grows up in its own corner, sparks, "Thị Trấn! +1 điểm" on the piece.', 'khmain', P, ME, [tap('[data-act=kh-build][data-b=town]'), tapN('.kh-tg', 0), tap('[data-act=kh-ok]'), 'WAIT:420']],
+  ['l57b-town-grown', GP, 'Thị Trấn: the burst and the label', '', 'khmain', P, ME, [tap('[data-act=kh-build][data-b=town]'), tapN('.kh-tg', 0), tap('[data-act=kh-ok]'), 'WAIT:900']],
+  ['l57c-tv-town', GT, 'Big screen: a Thị Trấn grows', '', 'khmain', T, TV, [namTown, 'WAIT:850']],
+  ['l58-tv-dice', GT, 'Big screen: the dice tumble (mid-roll)', '', 'khmidroll', T, TV, [act('Nam', { type: 'roll' }), 'WAIT:90']],
   ['l48-tv-lobby', GT, 'Big screen: waiting room', '', 'khlobby', T, TV, []]
 ];
 void bot;

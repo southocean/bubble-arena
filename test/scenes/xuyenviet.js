@@ -1,5 +1,5 @@
 /* Xuyên Việt harness rigs: a seeded game, then the bots play real moves until the moment we want.
-   Nam is c0. ?n=5 seats five. Helpers for shot steps: window.__xv.claim(name, routeId) etc. */
+   Nam is c0. ?n=5 seats five; ?map=eu / ?map=world plays Europe / the world. Helpers for shot steps: window.__xv.claim(name, routeId) etc. */
 window.MORE_SCENES.push(rig => {
   const { S, Gm, F, claimAll, seeded, later } = rig;
   const q = new URLSearchParams(location.search);
@@ -7,14 +7,14 @@ window.MORE_SCENES.push(rig => {
   const XV = () => window.XuyenViet;
   const x = () => S.xv;
   function start(o, seed) {
-    Math.random = seeded(seed || 7); S.gameId = 'xuyenviet'; claimAll(NAMES); S.xvOpts = Object.assign({ cars: 40, turnSec: 0 }, o || {}); Gm.start(S);
+    Math.random = seeded(seed || 7); S.gameId = 'xuyenviet'; claimAll(NAMES); S.xvOpts = Object.assign({ cars: 40, turnSec: 0 }, q.get('map') ? { map: q.get('map') } : {}, o || {}); Gm.start(S);
     x().turn = 1; // Mít goes first, Nam last: the bots play a whole round before Nam
   }
-  function keepAll() { NAMES.forEach(n => { if (x().offer[n]) Gm.act(S, n, { type: 'keep', ids: x().offer[n].slice(0, 2) }, Date.now()); }); }
-  // bots play until pred() (Nam too, unless stopAtNam)
+  function keepAll(stay) { NAMES.forEach(n => { if (x().offer[n]) Gm.act(S, n, { type: 'keep', ids: x().offer[n].slice(0, 2) }, Date.now()); }); if (!stay && x().stage === 'tickets') Gm.tick(S, x().deadline); }
+  // bots play until pred() (Nam too, unless stopAtNam); a beat (the ✓ after the tickets, the final move) is ticked through
   function run(pred, max) {
     for (let i = 0; i < (max || 2000) && S.phase === 'play' && !pred(); i++) {
-      const who = Gm.needed(S); if (!who.length) break;
+      const who = Gm.needed(S); if (!who.length) { if (x().deadline) { Gm.tick(S, x().deadline); continue; } break; }
       const m = Gm.botMove(S, who[0]); if (!m || Gm.act(S, who[0], m, Date.now())) break;
     }
   }
@@ -29,6 +29,7 @@ window.MORE_SCENES.push(rig => {
   // Nam's hand and tickets for the decision shots (known, so the rows can tap a route he can pay for)
   function namHand() {
     set('Nam', { do: 2, cam: 1, vang: 3, luc: 2, lam: 0, tim: 1, trang: 4, den: 0, loco: 2 });
+    if (x().map && x().map !== 'vn') return;   // the other maps: the hand only (the route and ticket ids below are Việt Nam's)
     ['r15', 'r4', 'r34a', 'r52'].forEach(free);   // Hà Nội–Hải Phòng (Lục 2), Lào Cai–Sơn La (xám 2), Quy Nhơn–Nha Trang (Đen 3), BMT–Nha Trang (Tím 2)
     x().tickets.Nam = ['t1', 't14', 't27']; x().done.Nam = { t14: x().turnNo };
   }
@@ -71,6 +72,16 @@ window.MORE_SCENES.push(rig => {
     xvend: () => { start({ cars: 30 }, 11); keepAll(); run(() => S.phase !== 'play', 4000); F.lobbyIn = 30000; },
     xvend2: () => { start({ cars: 30 }, 5); keepAll(); run(() => S.phase !== 'play', 4000); F.lobbyIn = 30000; },
     // a fresh game for the recording: everyone (Nam too) is a bot
-    xvrec: () => { start({ cars: 30, turnSec: 0 }, 9); S.events = []; }
+    // the last ticket choice is in: every seat shows ✓ for a beat before play starts (not ticked on here)
+    xvkept: () => { start(); NAMES.filter(n => n !== 'Nam').forEach(n => Gm.act(S, n, { type: 'keep', ids: x().offer[n].slice(0, 2) }, Date.now())); Gm.act(S, 'Nam', { type: 'keep', ids: x().offer.Nam.slice() }, Date.now()); S.events = S.events.filter(e => e.type === 'allkept'); },
+    // the very last turn is Nam's: his claim plays out on the board (stage fin) before the end screen
+    xvfin: () => { mid(); namHand(); x().last = { by: 'Linh', left: 1 }; x().cars.Linh = 2; x().hist.push({ k: 'last', who: 'Linh', turn: x().turnNo - 1, cars: 2 }); },
+    // the very last turn is Erik's (the big screen watches it)
+    xvfinwait: () => { mid(); namHand(); run(() => x().order[x().turn] === 'Erik'); x().last = { by: 'Linh', left: 1 }; x().cars.Linh = 2; S.events = []; },
+    xvrec: () => {
+      start({ cars: 30, turnSec: 0 }, 9); S.events = [];
+      // the beats run on the engine's clock (the Worker's alarm in a real room): tick them here
+      setInterval(() => { const X2 = S.xv; if (S.phase === 'play' && X2 && X2.deadline && (X2.stage === 'fin' || X2.stage === 'tickets') && Date.now() >= X2.deadline && Gm.tick(S, Date.now())) F.broadcast(); }, 150);
+    }
   };
 });

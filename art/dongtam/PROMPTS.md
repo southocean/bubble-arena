@@ -1,0 +1,33 @@
+# Đồng Tâm art: prompts
+
+Generated 5 Dec 2026 in the ChatGPT "Art prompts" chat. Sheets are in `src/`; `cut_dongtam.py` cuts them. [STYLE] and [MAGENTA] are the same two blocks as in `art/lathinh/PROMPTS.md` (STYLE now names Lật Hình, Đào Vàng, Chém Gió and Cờ Cá Ngựa in its list of earlier games). The card number itself is printed in code on `card-front.webp`.
+
+## dt1.png: card back, card front, life, calm, level-clear, fail (1536×1024)
+```
+Generate the image now, no questions. One landscape image (1536×1024) containing a 3 columns × 2 rows grid of 6 separate pieces for a calm cooperative Vietnamese party game called Đồng Tâm (friends silently play numbered cards in rising order, feeling the right moment together; the mood is a quiet night lake with floating lanterns). Each piece alone, large and centred in its cell, straight-on front view, no tilt, no perspective. [STYLE] Palette for this game: deep night indigo and teal, soft lotus pink, warm lantern gold. [MAGENTA]
+
+Top row, left to right: 1) CARD BACK: an upright portrait card (about 5:7, softly rounded corners, flat and straight-on) in deep indigo with a fine gold border, a centred gold lotus floating on concentric ripple rings with one small glowing lantern above it, small gold corner ornaments, perfectly symmetrical and calm. 2) CARD FRONT FRAME: the same card shape, a warm cream rice-paper face with a thin indigo-and-gold border and tiny lotus ornaments in the four corners, and a large completely EMPTY plain centre (a number is printed there later, so draw no number and no symbol in the middle). 3) LIFE TOKEN: a round glossy token shaped like a pink lotus blossom whose inner petals form a soft heart shape, a thin gold rim, one small jade leaf.
+Bottom row, left to right: 4) CALM POWER TOKEN: a small round bronze gong hanging in a little dark-wood frame with a padded mallet leaning on it, three soft ripple arcs beside the gong (attached to it). 5) LEVEL CLEAR burst: a round celebratory burst of small rising paper lanterns, gold and white four-pointed sparkles and pink lotus petals flying outward in a star shape, crisp hard-edged shapes, no soft glow or haze. 6) FAIL CRACK: a round dark indigo glass disc split by one bold jagged crack, sharp shards flying apart and a few small red sparks, crisp hard-edged shapes, no soft glow.
+```
+
+## dt2.png: lantern-spirit mascot ×3 (1536×1024)
+```
+Generate the image now, no questions. One landscape image (1536×1024) containing a 3 columns × 1 row grid of 3 separate pieces: the MASCOT of the calm Vietnamese card game Đồng Tâm in 3 poses. Identical character design in all three: a cute chibi living paper lantern spirit (đèn lồng), a round glowing silk lantern body in soft lotus pink and warm gold with a small gold cap and a short tassel, a big friendly face on the lantern, tiny cream arms and little feet, floating slightly, a small pink lotus bud on top of its head. Each pose alone, large and centred in its cell, full body. [STYLE] [MAGENTA]
+
+Left to right: 1) CALM: floating cross-legged in meditation, eyes peacefully closed, tiny hands pressed together, a serene little smile, glowing softly. 2) NERVOUS: eyes wide and darting sideways, a big sweat drop, biting its lip, clutching a small blank cream card to its chest with both hands, glow flickering. 3) CELEBRATE: jumping up with both arms raised high, eyes squeezed happily shut, mouth wide open in a cheer, glowing bright gold, a few small gold sparkles around it (attached).
+```
+
+## dt3.png: night lake, landscape (came back 1672×941)
+```
+Generate the image now, no questions. One wide landscape illustration (16:9, 1536×864) for the TV background of a calm Vietnamese card game called Đồng Tâm: a still lake at night seen from a low wooden dock, a deep indigo-teal sky with a few soft stars, dark willow branches and lotus leaves framing the left and right edges, a few pink lotus flowers near the bottom corners, small glowing paper lanterns floating on the water near the edges and a few sky lanterns rising far away at the top, their warm gold light reflected in long gentle ripples. The whole centre 70% is calm, dark, even, uncluttered water and sky so cards and text placed on top read clearly; the detail lives at the edges. Meditative and peaceful, painterly storybook style matching the earlier Bubble Arena art in this chat, deep indigo and teal with warm lantern gold and soft lotus pink. No people, no text, letters or logos.
+```
+
+## dt4.png: night lake, portrait (came back 941×1672)
+```
+Generate the image now, no questions. The same still night lake as the previous image but as a tall PORTRAIT image (9:16, 864×1536) for phones: a deep indigo-teal sky with a few soft stars and a few sky lanterns rising far away at the top, dark willow branches hanging from the top corners, lotus leaves and pink lotus flowers along the bottom edge, small glowing paper lanterns floating near the bottom corners with long gentle gold reflections. The whole middle is calm, dark, even and uncluttered water so buttons and cards on top read clearly; the detail lives at the top and bottom edges. Meditative and peaceful, painterly storybook style, deep indigo and teal with warm lantern gold and soft lotus pink. No people, no text, letters or logos.
+```
+
+## dt5.png: cover (came back 1672×941)
+```
+Generate the image now, no questions. One wide 16:9 cover illustration (1536×864) for a calm cooperative Vietnamese card game called Đồng Tâm (do NOT write the name or any text). Scene: four cute chibi Vietnamese friends sit in a circle on a wooden dock over a still night lake full of floating paper lanterns and pink lotus flowers, each holding a small fan of cream cards close to their chest (card faces hidden, no numbers visible). Nobody speaks: a girl in a pink áo dài holds her breath and slowly lowers one card onto a small pile in the middle of the circle, eyes closed in concentration; a boy in a teal shirt watches her with wide nervous eyes and a sweat drop; a grandpa in a nón lá smiles serenely with his eyes half closed; a teenage girl with a hair clip is about to tap a small bronze gong beside her. A cute round chibi pink-and-gold paper lantern spirit with a lotus bud on its head floats above the pile, meditating. Glowing lotus-heart tokens rest beside the pile. Sky lanterns rise in the deep indigo sky, warm gold reflections ripple on the teal water; tense but peaceful and funny, natural hands with five fingers. [STYLE] Painterly storybook quality like the earlier Giang Hồ, Bầu Cua and Đào Vàng covers in this chat. Absolutely no text, letters, numbers or logos anywhere.
+```

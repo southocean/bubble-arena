@@ -24,8 +24,9 @@
     const SIZES = { 5: [2, 3, 2, 3, 3], 6: [2, 3, 4, 3, 4], 7: [2, 3, 3, 4, 4], 8: [3, 4, 4, 5, 5], 9: [3, 4, 4, 5, 5], 10: [3, 4, 4, 5, 5] };
     const SIDE = { nq: 'Nghĩa Quân', ng: 'Nội Gián' };
     const DEAL_MS = 30000;            // look at your side, then the first team is picked
-    const REVEAL_MS = 4200;           // the votes stay on the faces
-    const FLIP_LEAD = 1300, FLIP_STEP = 1150, FLIP_HOLD = 2900; // the cards gather, turn one by one, the result stays
+    const DONE_MS = 900;              // a phase completes on screen first: the last ✓ lands before the reveal (NAM-NGU §5b)
+    const REVEAL_MS = 4200 + DONE_MS; // the votes stay on the faces
+    const FLIP_LEAD = 1300 + DONE_MS, FLIP_STEP = 1150, FLIP_HOLD = 2900; // the cards gather, turn one by one, the result stays
     const LETTER_MS = 45000, LETTER_SHOW = 4500; // the Chỉ Huy picks who to read; the seal breaks
     const rnd = n => Math.floor(Math.random() * n);
     const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -88,7 +89,7 @@
       pr.votes = Object.assign({}, g.votes); pr.ok = yes > no;
       g.stage = 'reveal'; g.stageAt = now; g.deadline = now + REVEAL_MS;
       if (pr.ok) g.rejects = 0; else g.rejects++;
-      log(s, (pr.ok ? '✅ Đội được duyệt' : '❌ Đội bị bác') + ' · Theo ' + yes + ' · Không ' + no);
+      log(s, (pr.ok ? '✅ Đội được duyệt' : '❌ Đéo') + ' · Theo ' + yes + ' · Không ' + no);
       ev(s, { type: 'reveal', ok: pr.ok, yes, no, rejects: g.rejects, mission: g.mission, team: pr.team.slice() });
     }
     function afterReveal(s, now) {
@@ -103,9 +104,15 @@
       ev(s, { type: 'mission', team: g.team.slice(), mission: g.mission });
       if (g.team.every(n => g.plays[n])) toFlip(s, now);
     }
+    // the cards turn over Thành first, Phá last (or second to last, a Thành after it), so the table holds its breath
+    function suspense(c) {
+      const t = c.filter(x => x === 't'), p = c.filter(x => x === 'p'), out = t.concat(p);
+      if (p.length && t.length && rnd(2)) { out.splice(t.length - 1, 1); out.push('t'); }
+      return out;
+    }
     function toFlip(s, now) {
       const g = s.ng, fails = g.team.filter(n => g.plays[n] === 'p').length, ok = fails < (g.need2[g.mission] ? 2 : 1);
-      g.cards = shuffle(g.team.map(n => g.plays[n]));
+      g.cards = suspense(g.team.map(n => g.plays[n]));
       g.done[g.mission] = { ok, fails, team: g.team.slice(), leader: leader(s), plays: Object.assign({}, g.plays), tries: g.props.filter(p => p.m === g.mission).length };
       g.stage = 'flip'; g.stageAt = now; g.flipAt = now; g.deadline = now + flipMs(g.cards.length);
       log(s, (ok ? '🏯 Phi vụ ' + (g.mission + 1) + ' thành công' : '🔥 Phi vụ ' + (g.mission + 1) + ' thất bại') + (fails ? ' · ' + fails + ' Phá' : ''));
@@ -367,7 +374,7 @@
       };
     }
 
-    return { DEFAULTS, OPTS_OK, MOLES, SIZES, SIDE, DEAL_MS, REVEAL_MS, FLIP_LEAD, FLIP_STEP, FLIP_HOLD, LETTER_MS, LETTER_SHOW, flipMs,
+    return { DEFAULTS, OPTS_OK, MOLES, SIZES, SIDE, DEAL_MS, DONE_MS, REVEAL_MS, FLIP_LEAD, FLIP_STEP, FLIP_HOLD, LETTER_MS, LETTER_SHOW, flipMs,
       start, again, act, tick, due, needed, botMove, kick, view };
   }
 

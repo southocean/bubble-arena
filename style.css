@@ -558,6 +558,8 @@ body.out .ph-status .ph-turn { opacity: .75; }
 .tbar:has(.urgent) .bar i { background: #ff6b6b; }
 .modal .tbar { margin: -2px 0 2px; }
 .timed { position: relative; overflow: visible; }
+.pk-act .pk-btns:has(> .btn.timed) { column-gap: 14px; } /* the ring needs 8px clear of its neighbour */
+.pk-act .pk-btns .btn.timed { overflow: visible; } /* masoi.css clips row buttons for ellipsis; the clock ring sits 6px outside */
 .tring { position: absolute; inset: -6px; border-radius: 19px; padding: 3.5px; pointer-events: none;
   background: conic-gradient(#fff8e7 var(--p), rgba(255, 248, 231, .12) 0);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
@@ -1634,3 +1636,20 @@ body:has(.again-row):not(:has(.pk-act)) .phone { padding-bottom: 80px; }
 @keyframes pkPulse { 50% { opacity: .25; scale: .7; } }
 /* Pháo Nổ cover: keep the firecracker in frame when tiles crop the sides */
 .gc-art.phaocv img { object-position: 68% 50%; }
+
+/* Nam, 5 Dec 2026: no timer bar on phones. The clock no longer takes a line above the buttons (the screen jumped when it
+   came and went). Inside the pinned action block it becomes a badge on the top-right corner of the button row: on the
+   status slot when you wait, on the default action when you act. A button that wears its own ring (.btn.timed) already
+   shows the clock, so the badge hides. The label stays for screen readers only. TV panels and modals keep their bars. */
+body.pk-on .pk-act { --tb-r: max(22px, calc(50% - 268px + 6px)); }
+body.pk-on .pk-act .tbar { position: absolute; z-index: 4; top: 6px; right: var(--tb-r); left: auto; width: auto; max-width: none !important; margin: 0 !important; min-height: 0;
+  display: flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px 0 5px; border-radius: 12px; box-sizing: border-box;
+  background: rgba(24, 6, 10, .94); border: 1.5px solid rgba(255, 201, 74, .55); box-shadow: 0 2px 8px rgba(0, 0, 0, .45); pointer-events: none; font-size: 15px; }
+body.pk-on .pk-act .tbar:not(:has(.bar)) { display: none; }
+body.pk-on .pk-act .tbar > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+body.pk-on .pk-act .tbar .bar { flex: none; width: 15px; height: 15px; border-radius: 50%; margin: 0; padding: 0; background: rgba(255, 248, 231, .14); overflow: hidden; border: 0; }
+body.pk-on .pk-act .tbar .bar i { display: block; width: 100%; height: 100%; border-radius: 50%; transform: none; background: conic-gradient(var(--gold) var(--p), transparent 0); animation-name: tdrain; animation-timing-function: linear; animation-fill-mode: forwards; }
+body.pk-on .pk-act .tbar:has(.urgent) { border-color: #ff6b6b; animation: none; }
+body.pk-on .pk-act .tbar:has(.urgent) .bar i { background: conic-gradient(#ff6b6b var(--p), transparent 0); }
+body.pk-on .pk-act .tbar .secs { min-width: 0; font-size: 1em; font-weight: 800; line-height: 1; }
+body.pk-on .pk-act:has(.btn.timed .tring) .tbar { display: none; }

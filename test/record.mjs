@@ -11,7 +11,7 @@ const PHONE_REC = /swipe|phone|online/.test(REC);
 const SWIPE = REC === 'swipe';
 const SCENE = { phao: 'tvdemo&host&code=DEMO', swipe: 'zoomfood&room=DEMO&cid=c0', pokertv: 'pkfresh6&host&code=DEMO', pokerphone: 'pkwait&room=DEMO&cid=c0',
   talatv: 'tlplay&host&code=DEMO', talaphone: 'tlplay&room=DEMO&cid=c0', samtv: 'smplay&host&code=DEMO', samphone: 'smplay&room=DEMO&cid=c0',
-  tienlentv: 'tnplay&host&code=DEMO', tienlenphone: 'tnplay&room=DEMO&cid=c0', unotv: 'unplay&host&code=DEMO', unophone: 'unplay&room=DEMO&cid=c0', masoitv: 'msfastseer&host&code=DEMO', masoiphone: 'msplay&room=DEMO&cid=c0', masoiphonewolf: 'msfastwolf&room=DEMO&cid=c0', masoiphonenarr: 'msfastnarr&room=DEMO&cid=c0', masoiphonevill: 'msfastvill&room=DEMO&cid=c0', masoiphoneseer: 'msfastseer&room=DEMO&cid=c0', masoionline: 'msonline&live&room=DEMO&cid=c0', tranhketv: 'tkrec&host&code=DEMO', tranhkephone: 'tkrec&room=DEMO&cid=c0', tkcuttv: 'tkend&host&code=DEMO', tkcutphone: 'tkend&room=DEMO&cid=c0', baucuatv: 'bcrec&host&code=DEMO', baucuaphone: 'bcrec&room=DEMO&cid=c0', spytv: 'sprec&host&code=DEMO', spyphone: 'sprec&room=DEMO&cid=c0', matmatv: 'mmrec&host&code=DEMO', matmaphone: 'mmrec&room=DEMO&cid=c0', gianghotv: 'ghrec&host&code=DEMO', gianghophone: 'ghrec&room=DEMO&cid=c0', noigiantv: 'ngrec&host&code=DEMO', noigianphone: 'ngrec&room=DEMO&cid=c0', khanhoangtv: 'khrec&host&code=DEMO', khanhoangphone: 'khrec&room=DEMO&cid=c0', xuyenviettv: 'xvrec&host&code=DEMO', xuyenvietphone: 'xvrec&room=DEMO&cid=c0' }[REC];
+  tienlentv: 'tnplay&host&code=DEMO', tienlenphone: 'tnplay&room=DEMO&cid=c0', unotv: 'unplay&host&code=DEMO', unophone: 'unplay&room=DEMO&cid=c0', masoitv: 'msfastseer&host&code=DEMO', masoiphone: 'msplay&room=DEMO&cid=c0', masoiphonewolf: 'msfastwolf&room=DEMO&cid=c0', masoiphonenarr: 'msfastnarr&room=DEMO&cid=c0', masoiphonevill: 'msfastvill&room=DEMO&cid=c0', masoiphoneseer: 'msfastseer&room=DEMO&cid=c0', masoionline: 'msonline&live&room=DEMO&cid=c0', tranhketv: 'tkrec&host&code=DEMO', tranhkephone: 'tkrec&room=DEMO&cid=c0', tkcuttv: 'tkend&host&code=DEMO', tkcutphone: 'tkend&room=DEMO&cid=c0', baucuatv: 'bcrec&host&code=DEMO', baucuaphone: 'bcrec&room=DEMO&cid=c0', spytv: 'sprec&host&code=DEMO', spyphone: 'sprec&room=DEMO&cid=c0', matmatv: 'mmrec&host&code=DEMO', matmaphone: 'mmrec&room=DEMO&cid=c0', gianghotv: 'ghrec&host&code=DEMO', gianghophone: 'ghrec&room=DEMO&cid=c0', noigiantv: 'ngrec&host&code=DEMO', noigianphone: 'ngrec&room=DEMO&cid=c0', khanhoangtv: 'khrec&host&code=DEMO', khanhoangphone: 'khrec&room=DEMO&cid=c0', xuyenviettv: 'xvrec&host&code=DEMO', xuyenvietphone: 'xvrec&room=DEMO&cid=c0', lathinhtv: 'lhrec&host&code=DEMO', lathinhphone: 'lhrec&room=DEMO&cid=c0', baylatv: 'blrec&host&code=DEMO', baylaphone: 'blrec&room=DEMO&cid=c0', thoikhoitv: 'txrec&host&code=DEMO', thoikhoiphone: 'txrec&room=DEMO&cid=c0', daovangtv: 'dvrec&host&code=DEMO', daovangphone: 'dvrec&room=DEMO&cid=c0', chemgiotv: 'cgrec&host&code=DEMO', chemgiophone: 'cgrec&room=DEMO&cid=c0', bangmautv: 'bmrec&host&code=DEMO', bangmauphone: 'bmrec&room=DEMO&cid=c0', nhanhmattv: 'nmrec&host&code=DEMO', nhanhmatphone: 'nmrec&room=DEMO&cid=c0', canguatv: 'cnrec&host&code=DEMO', canguaphone: 'cnrec&room=DEMO&cid=c0', dongtamtv: 'dtrec&host&code=DEMO', dongtamphone: 'dtrec&room=DEMO&cid=c0', oanquantv: 'oqrec&host&code=DEMO', oanquanphone: 'oqrec&room=DEMO&cid=c0', duatrautv: 'dlrec&host&code=DEMO', duatrauphone: 'dlrec&room=DEMO&cid=c0', chongoctv: 'cqrec&host&code=DEMO', chongocphone: 'cqrec&room=DEMO&cid=c0', typhutv: 'tprec&host&code=DEMO', typhuphone: 'tprec&room=DEMO&cid=c0', nhamatv: 'nhrec&host&code=DEMO', nhamaphone: 'nhrec&room=DEMO&cid=c0', tamquoctv: 'tqrec&host&code=DEMO', tamquocphone: 'tqrec&room=DEMO&cid=c0' }[REC];
 const BASE = (process.argv[3] || 'http://localhost:5190') + '/test/shots.html?scene=' + SCENE;
 const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const FFMPEG = process.env.FFMPEG || 'ffmpeg';
@@ -208,14 +208,15 @@ const NEW_AUTO = `(() => { window.__errs = []; window.addEventListener('error', 
     }
   } catch (e) { window.__newErr = String(e && e.stack || e); } }, 300); })()`;
 const GEN_AUTO = `(() => { window.__errs = []; window.addEventListener('error', e => window.__errs.push(e.message)); const F = window.__fake, G = window.Games, phone = !!document.querySelector('.pk-ph');
-  const UI = { giangho: window.GiangHoUI, noigian: window.NoiGianUI, khanhoang: window.KhanHoangUI, xuyenviet: window.XuyenVietUI }[F.S.gameId] || {};
+  const UI = { giangho: window.GiangHoUI, noigian: window.NoiGianUI, khanhoang: window.KhanHoangUI, xuyenviet: window.XuyenVietUI , lathinh: window.LatHinhUI , bayla: window.BayLaUI , thoikhoi: window.ThoiKhoiUI , daovang: window.DaoVangUI , chemgio: window.ChemGioUI , bangmau: window.BangMauUI , nhanhmat: window.NhanhMatUI , cangua: window.CaNguaUI , dongtam: window.DongTamUI , oanquan: window.OAnQuanUI , duatrau: window.DuaTrauUI , chongoc: window.ChoNgocUI , typhu: window.TyPhuUI , nhama: window.NhaMaUI , tamquoc: window.TamQuocUI }[F.S.gameId] || {};
   const GAP = UI.recGap || 1600; let busy = 0;
   setInterval(() => { try { const S = F.S; if (S.phase !== 'play' || Date.now() < busy) return; const need = G.needed(S);
+    if (!need.length) { if (G.tick && G.tick(S, Date.now())) F.broadcast(); return; } // an engine beat (the last ✓, the final move): let its deadline pass
     for (const n of need) { if (n === 'Nam' && phone) continue; const m = G.botMove(S, n); if (!m) continue; F.act(n, m); busy = Date.now() + (UI.recGapFor ? UI.recGapFor(S, m) : GAP); return; }
     if (phone && need.indexOf('Nam') >= 0) { const m = G.botMove(S, 'Nam'); if (!m) return; busy = Date.now() + Math.max(GAP + 600, UI.recGapFor ? UI.recGapFor(S, m) + 300 : 0);
       if (!(UI.recTap && UI.recTap(m, S))) F.act('Nam', m); }
   } catch (e) { window.__errs.push(String(e)); } }, 250); return 'ok'; })()`;
-globalThis.GEN_REC = [[600, 'autoplay', GEN_AUTO], [600000, 'until', 'window.__fake.S.phase === "over"'], [14000, 'end', '0']];
+globalThis.GEN_REC = [[600, 'autoplay', GEN_AUTO], [600000, 'until', 'window.__fake.S.phase === "over"'], [20000, 'end', '0']];
 globalThis.NEW_REC = [[600, 'autoplay', NEW_AUTO], [240000, 'until', 'window.__fake.S.phase === "over"'], [12000, 'end', '0']];
 globalThis.TK_REC = [[600, 'autoplay', TK_AUTO], [230000, 'until', 'window.__fake.S.phase === "over"'], [18000, 'end', '0']];
 globalThis.MS_TV = [[600, 'autoplay', MS_AUTO], [240000, 'until', MS_OVER], [9000, 'end', '0']];
@@ -230,7 +231,7 @@ globalThis.TN_TV = autoSteps(100000, [[9000, 'reaction', R('Erik', 'shock')], [1
 globalThis.TN_PHONE = autoSteps(105000, [[12000, 'reaction', R('Mít', 'fire')]]);
 globalThis.UN_TV = autoSteps(60000, [[8000, 'reaction', R('Mít', 'laugh')], [15000, 'reaction', R('Erik', 'shock')]]);
 globalThis.UN_PHONE = autoSteps(65000, [[12000, 'reaction', R('Linh', 'cool')]]);
-const STEPS = { swipe: SWIPE_STEPS, pokertv: POKER_TV, pokerphone: POKER_PHONE, talatv: globalThis.TALA_TV, talaphone: globalThis.TALA_PHONE, samtv: globalThis.SAM_TV, samphone: globalThis.SAM_PHONE, tienlentv: globalThis.TN_TV, tienlenphone: globalThis.TN_PHONE, unotv: globalThis.UN_TV, unophone: globalThis.UN_PHONE, masoitv: globalThis.MS_TV, masoiphone: globalThis.MS_PHONE, masoiphonewolf: globalThis.MS_FAST, masoiphonenarr: globalThis.MS_FAST, masoiphonevill: globalThis.MS_FAST, masoiphoneseer: globalThis.MS_FAST, masoionline: globalThis.MSO_REC, tranhketv: globalThis.TK_REC, tranhkephone: globalThis.TK_REC, tkcuttv: [[11000, 'end', '0']], tkcutphone: [[11000, 'end', '0']], baucuatv: globalThis.NEW_REC, baucuaphone: globalThis.NEW_REC, spytv: globalThis.NEW_REC, spyphone: globalThis.NEW_REC, matmatv: globalThis.NEW_REC, matmaphone: globalThis.NEW_REC, gianghotv: globalThis.GEN_REC, gianghophone: globalThis.GEN_REC, noigiantv: globalThis.GEN_REC, noigianphone: globalThis.GEN_REC, khanhoangtv: globalThis.GEN_REC, khanhoangphone: globalThis.GEN_REC, xuyenviettv: globalThis.GEN_REC, xuyenvietphone: globalThis.GEN_REC }[REC] || [
+const STEPS = { swipe: SWIPE_STEPS, pokertv: POKER_TV, pokerphone: POKER_PHONE, talatv: globalThis.TALA_TV, talaphone: globalThis.TALA_PHONE, samtv: globalThis.SAM_TV, samphone: globalThis.SAM_PHONE, tienlentv: globalThis.TN_TV, tienlenphone: globalThis.TN_PHONE, unotv: globalThis.UN_TV, unophone: globalThis.UN_PHONE, masoitv: globalThis.MS_TV, masoiphone: globalThis.MS_PHONE, masoiphonewolf: globalThis.MS_FAST, masoiphonenarr: globalThis.MS_FAST, masoiphonevill: globalThis.MS_FAST, masoiphoneseer: globalThis.MS_FAST, masoionline: globalThis.MSO_REC, tranhketv: globalThis.TK_REC, tranhkephone: globalThis.TK_REC, tkcuttv: [[11000, 'end', '0']], tkcutphone: [[11000, 'end', '0']], baucuatv: globalThis.NEW_REC, baucuaphone: globalThis.NEW_REC, spytv: globalThis.NEW_REC, spyphone: globalThis.NEW_REC, matmatv: globalThis.NEW_REC, matmaphone: globalThis.NEW_REC, gianghotv: globalThis.GEN_REC, gianghophone: globalThis.GEN_REC, noigiantv: globalThis.GEN_REC, noigianphone: globalThis.GEN_REC, khanhoangtv: globalThis.GEN_REC, khanhoangphone: globalThis.GEN_REC, xuyenviettv: globalThis.GEN_REC, xuyenvietphone: globalThis.GEN_REC, lathinhtv: globalThis.GEN_REC, lathinhphone: globalThis.GEN_REC, baylatv: globalThis.GEN_REC, baylaphone: globalThis.GEN_REC, thoikhoitv: globalThis.GEN_REC, thoikhoiphone: globalThis.GEN_REC, daovangtv: globalThis.GEN_REC, daovangphone: globalThis.GEN_REC, chemgiotv: globalThis.GEN_REC, chemgiophone: globalThis.GEN_REC, bangmautv: globalThis.GEN_REC, bangmauphone: globalThis.GEN_REC, nhanhmattv: globalThis.GEN_REC, nhanhmatphone: globalThis.GEN_REC, canguatv: globalThis.GEN_REC, canguaphone: globalThis.GEN_REC, dongtamtv: globalThis.GEN_REC, dongtamphone: globalThis.GEN_REC, oanquantv: globalThis.GEN_REC, oanquanphone: globalThis.GEN_REC, duatrautv: globalThis.GEN_REC, duatrauphone: globalThis.GEN_REC, chongoctv: globalThis.GEN_REC, chongocphone: globalThis.GEN_REC, typhutv: globalThis.GEN_REC, typhuphone: globalThis.GEN_REC, nhamatv: globalThis.GEN_REC, nhamaphone: globalThis.GEN_REC, tamquoctv: globalThis.GEN_REC, tamquocphone: globalThis.GEN_REC }[REC] || [
   [1500, 'Nam lifts a Trà Sữa', `${F}.holdT('Nam', 'trasua', 1)`],
   [800, '…and the second one', `${F}.holdT('Nam', 'trasua', 2)`],
   [1100, 'Nam plays the pair at Mít (flies from Nam’s seat)', `${F}.act('Nam', { type: 'play', ids: ${F}.ids('Nam', 'trasua', 2), target: 'Mít' })`],
@@ -258,13 +259,13 @@ for (let i = 0; i < 50 && !wsUrl; i++) {
 if (!wsUrl) { console.error('Edge did not start'); edge.kill(); process.exit(1); }
 const ws = new WebSocket(wsUrl);
 await new Promise(r => { ws.onopen = r; });
-let id = 0; const pending = new Map(); const frames = [];
+let id = 0; const pending = new Map(); const frames = []; let lastFrame = 0;
 const cdp = (method, params) => new Promise(r => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params: params || {} })); });
 ws.onmessage = e => {
   const m = JSON.parse(e.data);
   if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); return; }
   if (m.method === 'Page.screencastFrame') {
-    frames.push({ t: m.params.metadata.timestamp, data: m.params.data });
+    frames.push({ t: m.params.metadata.timestamp, data: m.params.data }); lastFrame = Date.now();
     ws.send(JSON.stringify({ id: ++id, method: 'Page.screencastFrameAck', params: { sessionId: m.params.sessionId } }));
   }
 };
@@ -278,6 +279,10 @@ for (let i = 0; i < 60 && !FILM_REC; i++) { const r = await cdp('Runtime.evaluat
 // the fake room has no server clock: tick the engine so Đéo! windows close and turns move on
 await cdp('Runtime.evaluate', { expression: `setInterval(() => { if ((window.Games || window.Engine).tick(${F}.S, Date.now())) ${F}.broadcast(); }, 200); localStorage.setItem('phao-sound', 'false'); document.getElementById('toasts').innerHTML = ''` });
 if (!FILM_REC) await cdp('Page.startScreencast', { format: 'jpeg', quality: 88, maxWidth: W * (PHONE_REC ? 2 : 1), maxHeight: H * (PHONE_REC ? 2 : 1), everyNthFrame: 1 });
+// Edge sometimes stops sending screencast frames minutes into a long game (the page keeps running): restart the cast when it goes quiet
+const CAST = { format: 'jpeg', quality: 88, maxWidth: W * (PHONE_REC ? 2 : 1), maxHeight: H * (PHONE_REC ? 2 : 1), everyNthFrame: 1 };
+let recasts = 0; lastFrame = Date.now();
+const castDog = setInterval(async () => { if (Date.now() - lastFrame < 3000) return; lastFrame = Date.now(); recasts++; await cdp('Page.stopScreencast'); await cdp('Page.startScreencast', CAST); }, 1000);
 for (const [ms, what, expr] of STEPS) {
   if (what === 'until') { // poll until the expression is true (or ms runs out)
     const t0 = Date.now(); let ok = false;
@@ -290,6 +295,7 @@ for (const [ms, what, expr] of STEPS) {
   console.log((ex ? 'WARN ' : 'ok ') + what + (ex ? ' ' + (ex.exception && ex.exception.description) : ''));
   if (what === 'debug') console.log('  →', r.result && r.result.result && r.result.result.value);
 }
+clearInterval(castDog); if (recasts) console.log('screencast restarted ' + recasts + 'x');
 await cdp('Page.stopScreencast');
 ws.close(); edge.kill();
 
@@ -305,7 +311,11 @@ frames.forEach((f, i) => {
 });
 list += 'file f' + String(frames.length - 1).padStart(5, '0') + '.jpg\n';
 writeFileSync(join(dir, 'list.txt'), list);
-const ff = spawnSync(FFMPEG, ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', join(dir, 'list.txt'), '-vf', 'fps=30,format=yuv420p', '-c:v', 'libx264', '-crf', '22', '-preset', 'slow', '-movflags', '+faststart', OUT], { stdio: 'inherit' });
+// every frame is scaled to the most common (even) frame size: a restarted cast can deliver an odd-sized frame, which libx264 refuses
+const jpgSize = b => { for (let i = 2; i < b.length - 9;) { if (b[i] !== 0xFF) { i++; continue; } const m = b[i + 1]; if (m >= 0xC0 && m <= 0xC3) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)]; i += 2 + b.readUInt16BE(i + 2); } return null; };
+const tally = {}; frames.forEach((f, i) => { if (i % 25) return; const z = jpgSize(Buffer.from(f.data, 'base64')); if (z) tally[z] = (tally[z] || 0) + 1; });
+const [VW, VH] = (Object.keys(tally).sort((x, y) => tally[y] - tally[x])[0] || '1280,720').split(',').map(n => Math.floor(n / 2) * 2);
+const ff = spawnSync(FFMPEG, ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', join(dir, 'list.txt'), '-vf', 'scale=' + VW + ':' + VH + ',setsar=1,fps=30,format=yuv420p', '-c:v', 'libx264', '-crf', '22', '-preset', 'slow', '-movflags', '+faststart', OUT], { stdio: 'inherit' });
 rmSync(dir, { recursive: true, force: true });
 console.log(frames.length + ' frames → ' + OUT + (ff.status ? ' (ffmpeg failed)' : ''));
 process.exit(ff.status || 0);

@@ -14,7 +14,9 @@
   const CT = () => window.CardTable;
   const G = () => window.GiangHo;
   const ART = 'art/giangho/', AV = '?v=1';
-  const gh = { inc: {}, incD: {}, incIds: [], incT: 0, sel: null, tgt: null, what: null, look: null, drop: [], monk: false, guide: false, peek: false, seen: 0, born: {}, hold: {}, render: null, from: null };
+  const gh = { inc: {}, incD: {}, incIds: [], incT: 0, sel: null, tgt: null, what: null, look: null, drop: [], monk: false, guide: false, peek: false, seen: 0, pre: 0, born: {}, hold: {}, render: null, rerender: null, from: null, held: {}, brk: {}, cap: {}, endFit: {}, blind: {}, blindN: {} };
+  // one redraw for either screen (the TV's own re-render comes from app.js through tvEvents)
+  const redraw = tv => { if (tv) { if (gh.rerender) gh.rerender(); } else if (gh.render) gh.render(); };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
   const born = key => { const t = gh.born[key] || (gh.born[key] = Date.now()); return Date.now() - t; };
   // cards still flying (a draw, the +3 reward, a steal): the hand and the counts leave them out until each one lands
@@ -33,7 +35,7 @@
     if (gh.inc[k] > 0) gh.inc[k]--;
     if (fromDeck && incDeck(tv) > 0) gh.incD[side(tv)]--;
     if (!tv && name === me && gh.incIds.length) gh.incIds.shift();
-    if (tv) window.dispatchEvent(new Event('resize')); else if (gh.render) gh.render();
+    redraw(tv);
   }
   const incCheck = () => { if (gh.incT && Date.now() > gh.incT) { gh.inc = {}; gh.incD = {}; gh.incIds = []; gh.incT = 0; } };
   const miss = () => (window.__ghMiss = window.__ghMiss || {});
@@ -72,13 +74,17 @@
   function card(t, o) {
     o = o || {};
     const c = G().CARDS[t], tag = o.act ? 'button' : 'span';
-    return '<' + tag + ' class="gh-card k-' + KIND(t) + ' t-' + t + (o.cls ? ' ' + o.cls : '') + '"' + (o.act ? ' data-act="' + o.act + '" data-id="' + o.id + '"' : '') + (o.style ? ' style="' + o.style + '"' : '') + '>' +
+    return '<' + tag + ' class="gh-card k-' + KIND(t) + ' t-' + t + (o.cls ? ' ' + o.cls : '') + '"' + (o.act ? ' data-act="' + o.act + '" data-id="' + o.id + '"' : '') + (o.key ? ' data-key="' + o.key + '"' : '') + (o.style ? ' style="' + o.style + '"' : '') + '>' +
       pic(cardFile(t), CARD_EMO[t], 'face') + (c.range ? '<b class="gh-rng">' + c.range + '</b>' : '') + '<b class="gh-cn">' + esc(c.name) + '</b>' + (o.mark || '') + '</' + tag + '>';
   }
   // gear in front of a seat: mini card faces; the weapon carries its range big, the mounts their ±1
   const MOUNT = { nguao: '+1', khinhcong: '−1' };
-  const eqIcons = eq => SLOTS.filter(k => eq[k]).map(k => '<span class="gh-eq k-' + k + '" data-k="' + k + '" title="' + esc(cname(eq[k])) + '">' + pic(cardFile(eq[k]), CARD_EMO[eq[k]], 'eqi') +
-    '<b>' + (k === 'w' ? G().CARDS[eq[k]].range : MOUNT[k]) + '</b></span>').join('');
+  const eqIcons = (eq, name, tv) => {
+    const b = name && gh.brk[side(tv) + ':' + name], ghost = b && b.until > Date.now() ? b : null;
+    return SLOTS.filter(k => eq[k] || (ghost && ghost.slot === k)).map(k => { const t = eq[k] || ghost.t, gone = !eq[k];
+      return '<span class="gh-eq k-' + k + (gone ? ' gh-brk' : '') + '" data-k="' + k + '" data-key="e' + k + t + (gone ? 'x' : '') + '" title="' + esc(cname(t)) + '">' + pic(cardFile(t), CARD_EMO[t], 'eqi') +
+        '<b>' + (k === 'w' ? G().CARDS[t].range : MOUNT[k]) + '</b>' + (gone ? '<i class="gh-crack" aria-hidden="true"></i>' : '') + '</span>'; }).join('');
+  };
   const handCount = n => '<span class="gh-cnt" title="Lá trên tay"><i class="gh-cb"></i><b>' + n + '</b></span>';
 
   /* ---------- what the selected card can do ---------- */
@@ -112,7 +118,7 @@
   /* ---------- the ring ---------- */
   function seatPos(v, i, tv, pick) {
     const n = v.order.length, mi = Math.max(0, v.order.indexOf(v.me)), k = (i - (tv ? 0 : mi) + n) % n;
-    const a = (90 - k * 360 / n) * Math.PI / 180, rx = tv ? 41 : 36, ry = tv ? 35 : pick ? 32 : v.inGame && !v.myAlive && v.phase === 'play' ? 31 : 35; // guessing seats are a line taller
+    const a = (90 - k * 360 / n) * Math.PI / 180, rx = tv ? 41 : 36, ry = tv ? 35 : pick ? 32 : v.inGame && !v.myAlive && v.phase === 'play' ? 31 : n === 4 ? 33.5 : 35; // guessing seats are a line taller
     return { x: 50 + rx * Math.cos(a), y: 50 + ry * Math.sin(a) };
   }
   function seatHTML(v, x, i, tv, aim, pick) {
@@ -132,7 +138,7 @@
     let body;
     if (v.stage === 'pick') body = '<span class="gh-sname">' + name + '</span>' + pk;
     else if (!x.alive) body = '<span class="gh-sname">' + name + '</span><span class="gh-smeta gone">' + roleChip(x.role) + '</span><span class="gh-sdied">💀 lượt ' + (x.diedAt || '?') + '</span>';
-    else body = '<span class="gh-sname">' + name + '</span>' + hearts(x.hp, x.max) + ('<span class="gh-smeta">' + handCount(Math.max(0, x.cards - incN(tv, x.name))) + eqIcons(x.eq) + '</span>' + (gs ? '<span class="gh-gline">' + gs + '</span>' : '')) +
+    else body = '<span class="gh-sname">' + name + '</span>' + hearts(x.hp, x.max) + ('<span class="gh-smeta">' + handCount(Math.max(0, x.cards - incN(tv, x.name))) + eqIcons(x.eq, x.name, tv) + '</span>' + (gs ? '<span class="gh-gline">' + gs + '</span>' : '')) +
       (tv ? '<span class="gh-shero"><b>' + esc(heroOf(x.hero).name) + '</b> ' + esc(nb(x.hero ? SHORT[x.hero] : 'không tuyệt kỹ')) + '</span>' : '');
     const port = v.stage === 'pick' && (!tv || !x.picked) ? '<span class="gh-pic hero none' + (x.picked ? ' ok' : '') + '"><i class="gh-emo">' + (x.picked ? '✓' : '?') + '</i></span>' : face(v, x.name);
     return '<div class="' + cls + '" data-n="' + esc(x.name) + '" style="left:' + p.x.toFixed(2) + '%;top:' + p.y.toFixed(2) + '%"' + (tap || guess ? ' data-act="gh-seat" data-name="' + esc(x.name) + '" role="button"' : '') + '>' +
@@ -141,16 +147,124 @@
   }
   // the attack lines of the move being answered: drawn once (keyed by the move), stopping at the portraits' edges
   function lines(v, tv) {
-    const pd = v.pend; if (!pd) return '';
+    const pd = v.pend; if (!pd || v.stage !== 'play') return '<svg class="gh-lines" data-key="ln0" aria-hidden="true"></svg>';
     const idx = n => v.order.indexOf(n), W = tv ? 1530 : 370, H = tv ? 680 : 400, R = tv ? 80 : 30;
     const dy = tv ? (v.order.length >= 6 ? 0 : -10) : -5.5, at = i => { const p = seatPos(v, i, tv); return { x: p.x, y: p.y + dy }; };
     const from = at(idx(pd.kind === 'duel' ? pd.a : pd.from));
     const tos = pd.kind === 'duel' ? [pd.b] : pd.all;
     const cut = (a, b) => { const dx = (b.x - a.x) * W / 100, dy = (b.y - a.y) * H / 100, L = Math.hypot(dx, dy) || 1, f = Math.min(0.4, R / L); return { x1: a.x + (b.x - a.x) * f, y1: a.y + (b.y - a.y) * f, x2: b.x - (b.x - a.x) * f, y2: b.y - (b.y - a.y) * f }; };
     return '<svg class="gh-lines k-' + pd.kind + '" viewBox="0 0 100 100" preserveAspectRatio="none" data-key="ln' + pd.id + '" aria-hidden="true">' +
-      tos.map(n => { const c = cut(from, at(idx(n))); return '<line x1="' + c.x1.toFixed(1) + '" y1="' + c.y1.toFixed(1) + '" x2="' + c.x2.toFixed(1) + '" y2="' + c.y2.toFixed(1) + '" class="' + (pd.kind === 'duel' || pd.wait.indexOf(n) >= 0 ? 'on' : 'done') + '"/>'; }).join('') + '</svg>';
+      tos.map(n => { const c = cut(from, at(idx(n))); return '<line x1="' + c.x1.toFixed(1) + '" y1="' + c.y1.toFixed(1) + '" x2="' + c.x2.toFixed(1) + '" y2="' + c.y2.toFixed(1) + '" class="' + (!pd.done && (pd.kind === 'duel' || pd.wait.indexOf(n) >= 0) ? 'on' : 'done') + '"/>'; }).join('') + '</svg>';
   }
+  /* ---------- the table: a played card lands near its player, on the line to its target; the answers on the line back ---------- */
+  const GEO = tv => { const el = document.querySelector(root(tv) + '.gh-ring'), r = el && el.getBoundingClientRect(); return r && r.width > 50 ? { W: Math.round(r.width / 10) * 10, H: Math.round(r.height / 10) * 10 } : tv ? { W: 1530, H: 680 } : { W: 370, H: 400 }; };
+  const MID = { x: 50, y: 50 };
+  // the phone's table shrinks with the ring (390×650 with both browser bars: the ring is an oval): piles, played cards, clearances
+  const scaleOf = (g, tv) => (tv ? 1 : Math.max(0.72, Math.min(1, g.H / 400)));
+  function seatPt(v, n, tv) { const p = seatPos(v, Math.max(0, v.order.indexOf(n)), tv), dy = tv ? (v.order.length >= 6 ? 0 : -10) : -5.5; return { x: p.x, y: p.y + dy }; }
+  // from a seat toward b, just clear of the seat (its portrait above the point, its name, hearts and gear below), at most halfway
+  function toward(a, b, tv, D) {
+    const g = GEO(tv), dx = (b.x - a.x) * g.W / 100, dy = (b.y - a.y) * g.H / 100, L = Math.hypot(dx, dy) || 1, ux = Math.abs(dx / L), uy = dy / L;
+    const k = tv ? g.H / 680 : scaleOf(g), hx = tv ? g.W * 0.08 + 50 * k : 39 + 20 * k, hy = tv ? (uy > 0 ? 200 : 66) * k + 70 * k : (uy > 0 ? 79 : 27) + 29 * k;
+    const d = D != null ? D : Math.min(ux > 0.01 ? hx / ux : 1e9, Math.abs(uy) > 0.01 ? hy / Math.abs(uy) : 1e9), f = Math.min(a === MID ? 0.42 : 0.5, d / L);
+    return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f };
+  }
+  // a card for everyone sits just above the deck and the discard, leaning toward its player (the gap between the top seats)
+  const areaPt = (from, tv, g) => (tv ? toward(MID, from, true, g.W * 0.13) : { x: 50 + (from.x - 50) * 0.3, y: 50 - 62 * scaleOf(g) * 100 / g.H }); // TV: beside the piles (its caption rides above them)
+  const pendCards = pd => (pd && pd.cardId ? [{ id: pd.cardId, t: pd.card, by: pd.from, atk: true }].concat(pd.ans || []) : []);
+  // where each card of a move sits: the attack on its line (a card for everyone beside the middle, on its player's side)
+  function spots(p, cards, v, tv) {
+    const S = n => seatPt(v, n, tv), seen = {}, g = GEO(tv);
+    const out = cards.map(c => {
+      let pt;
+      if (c.atk) pt = p.kind === 'chem' ? toward(S(p.from), S(p.all[0]), tv) : p.kind === 'duel' ? toward(S(p.a || p.from), S(p.b || p.all[0]), tv) : areaPt(S(p.from), tv, g);
+      else pt = p.kind === 'chem' ? toward(S(c.by), S(p.from), tv) : p.kind === 'duel' ? toward(S(c.by), S(c.by === (p.a || p.from) ? (p.b || p.all[0]) : (p.a || p.from)), tv) : toward(S(c.by), MID, tv);
+      const k = seen[c.by + (c.atk ? 'a' : '')] = (seen[c.by + (c.atk ? 'a' : '')] || 0) + 1, o = Math.min(k - 1, 5); // a duel's Chém stack up a little
+      return { id: c.id, t: c.t, by: c.by, atk: !!c.atk, x: pt.x + o * (tv ? 0.7 : 2.2), y: pt.y - o * (tv ? 0.9 : 1.6) };
+    });
+    // two players close together: the answer is laid onto the attack, a little toward its own player (both stay readable)
+    const atk = out[0];
+    if (atk && atk.atk && (p.kind === 'chem' || p.kind === 'duel')) {
+      const A_ = S(p.kind === 'duel' ? (p.a || p.from) : p.from), B_ = S(p.kind === 'duel' ? (p.b || p.all[0]) : p.all[0]);
+      const lx = (B_.x - A_.x) * g.W / 100, ly = (B_.y - A_.y) * g.H / 100, L = Math.hypot(lx, ly) || 1, ux = lx / L, uy = ly / L, sep = tv ? 120 * g.H / 680 : 30;
+      const crowd = out.slice(1).some(r => Math.hypot((r.x - atk.x) * g.W / 100, (r.y - atk.y) * g.H / 100) < sep * 1.6);
+      if (crowd) {
+        const mx = (atk.x + out.slice(1).reduce((m, r) => m + r.x, 0) / (out.length - 1)) / 2, my = (atk.y + out.slice(1).reduce((m, r) => m + r.y, 0) / (out.length - 1)) / 2;
+        // the pair moves off the line a little, away from the middle (the felt between two neighbours is free there)
+        let nx = -uy, ny = ux; if (nx * (mx - 50) * g.W + ny * (my - 50) * g.H < 0) { nx = -nx; ny = -ny; }
+        const out_ = tv ? 26 : 12, jog = tv ? 10 : 5;
+        const put = (r, k) => { r.x = mx + (k * ux * sep / 2 + nx * (out_ - k * jog)) * 100 / g.W; r.y = my + (k * uy * sep / 2 + ny * (out_ - k * jog)) * 100 / g.H; };
+        put(atk, -1); out.slice(1).forEach((r, i) => { put(r, 1); r.x += Math.min(i, 5) * (tv ? 0.7 : 2.2); r.y -= Math.min(i, 5) * (tv ? 0.9 : 1.6); });
+      }
+    }
+    return declash(out, p, tv, g);
+  }
+  // measured from the screen as drawn (the seats never move): push each card out of whatever it overlaps, the shortest way
+  function declash(out, p, tv, g) {
+    const ringEl = typeof document !== 'undefined' && document.querySelector(root(tv) + '.gh-ring');
+    const R0 = ringEl && ringEl.getBoundingClientRect();
+    // not on screen yet (the first draw after a join or a reload): placed by the plan, measured again right after
+    if (!R0 || R0.width < 50) { if ((gh.blindN[side(tv)] || 0) < 3) gh.blind[side(tv)] = 1; return out; }
+    gh.blindN[side(tv)] = 0;
+    const m = tv ? 8 : 4, box = el => { const r = el.getBoundingClientRect(); return { l: r.left - R0.left, t: r.top - R0.top, r: r.right - R0.left, b: r.bottom - R0.top }; };
+    const obs = [];
+    // a seat is everything drawn for it (its gear row is wider than the seat box)
+    ringEl.querySelectorAll(':scope > .gh-seat').forEach(el => { const u = box(el); u.w = 4; el.querySelectorAll('.gh-sport, .gh-sname, .gh-hearts, .gh-smeta > *, .gh-shero, .gh-srole, .gh-dist').forEach(k => { const b = box(k); if (b.r - b.l < 1) return; u.l = Math.min(u.l, b.l); u.t = Math.min(u.t, b.t); u.r = Math.max(u.r, b.r); u.b = Math.max(u.b, b.b); }); obs.push(u); });
+    const pl = ringEl.querySelector('.gh-piles');
+    if (pl) {
+      const b = box(pl), cx = (b.l + b.r) / 2, cwid = tv ? R0.width * 0.3 : Math.min(R0.width - 40, 190), chgt = tv ? R0.height * 0.13 : 24;
+      obs.push(b); // the caption hangs under the piles on the phone, above them on the big screen
+      obs.push(tv ? { l: cx - cwid / 2, r: cx + cwid / 2, t: b.t - chgt - 10, b: b.t } : { l: cx - cwid / 2, r: cx + cwid / 2, t: b.b, b: b.b + chgt + 6 });
+    }
+    const cl = ringEl.querySelector('.gh-center .gh-cline'); if (cl) { const b = box(cl); if (b.r - b.l > 1) obs.push(b); } // the caption as drawn now (it may be wider)
+    const cw = p.cw || (tv ? (window.innerHeight || 900) * 0.13 : 40 * scaleOf(g, tv)), ch = cw * 1.45, placed = [], area = p.kind === 'amkhi' || p.kind === 'loan';
+    out.forEach(c => {
+      let x = c.x * R0.width / 100, y = c.y * R0.height / 100;
+      const x0 = x, y0 = y, all = obs.concat(placed), inR = (X, Y) => X - cw / 2 - m >= 0 && X + cw / 2 + m <= R0.width && Y - ch / 2 - m >= 0 && Y + ch / 2 + m <= R0.height;
+      const hitAt = (X, Y) => all.find(o => X - cw / 2 - m < o.r && X + cw / 2 + m > o.l && Y - ch / 2 - m < o.b && Y + ch / 2 + m > o.t);
+      for (let it = 0; it < 18; it++) {
+        const l = x - cw / 2 - m, r = x + cw / 2 + m, t = y - ch / 2 - m, b = y + ch / 2 + m;
+        const hit = hitAt(x, y); if (!hit) break;
+        const dl = r - hit.l, dr = hit.r - l, dt = b - hit.t, db = hit.b - t, mn = Math.min(dl, dr, dt, db);
+        if (mn === dl) x -= dl; else if (mn === dr) x += dr; else if (mn === dt) y -= dt; else y += db;
+        x = Math.max(cw / 2 + m, Math.min(R0.width - cw / 2 - m, x)); y = Math.max(ch / 2 + m, Math.min(R0.height - ch / 2 - m, y));
+      }
+      // still covering something (squeezed between two things): the nearest free spot around where it wanted to be
+      // (the big screen's cards are large: the search runs across the whole ring; nowhere free, the least covered spot, a seat counting most)
+      if (hitAt(x, y)) {
+        const lim = Math.max(R0.width, R0.height), st = tv ? 12 : 6, cost = (X, Y) => all.reduce((s_, o) => { const w = Math.max(0, Math.min(X + cw / 2 + m, o.r) - Math.max(X - cw / 2 - m, o.l)), h = Math.max(0, Math.min(Y + ch / 2 + m, o.b) - Math.max(Y - ch / 2 - m, o.t)); return s_ + w * h * (o.w || 1); }, 0);
+        let best = null, low = null;
+        for (let rr = st; rr <= lim && !best; rr += st) for (let a = 0; a < 24 && !best; a++) { const X = x0 + rr * Math.cos(a * Math.PI / 12), Y = y0 + rr * Math.sin(a * Math.PI / 12); if (!inR(X, Y)) continue; if (!hitAt(X, Y)) best = [X, Y]; else if (rr <= lim / 3) { const c_ = cost(X, Y) + rr * 2; if (!low || c_ < low[2]) low = [X, Y, c_]; } }
+        const here = cost(x, y);
+        if (best) { x = best[0]; y = best[1]; } else if (low && low[2] < here) { x = low[0]; y = low[1]; }
+      }
+      c.x = x * 100 / R0.width; c.y = y * 100 / R0.height;
+      // the cards of a move keep apart (an answer may lie half over the attack it answers, never hide it)
+      const k_ = area ? 0 : 0.28; placed.push({ l: x - cw * (0.5 - k_), r: x + cw * (0.5 - k_), t: y - ch * (0.5 - k_), b: y + ch * (0.5 - k_) });
+    });
+    return out;
+  }
+  const spotOf = (v, tv, id) => { const pd = v.pend; if (!pd || !pd.cardId) return null; return spots(pd, pendCards(pd), v, tv).find(x => x.id === id) || null; };
+  function tableHTML(v, tv) {
+    const pd = v.pend;
+    const inner = pd && pd.cardId && v.stage === 'play' ? spots(pd, pendCards(pd), v, tv).map(c => '<span class="gh-tc' + (c.atk ? ' atk' : '') + '" data-key="tc' + c.id + '" style="left:' + c.x.toFixed(2) + '%;top:' + c.y.toFixed(2) + '%">' + card(c.t, { cls: 'sm' }) + '</span>').join('') : '';
+    return '<div class="gh-table" aria-hidden="true">' + inner + '</div>';
+  }
+  // the discard pile shows its newest card that is not still on the table or in the air (held until its flight lands)
+  const heldK = (tv, id) => side(tv) + ':' + id;
+  function hold(tv, ids, ms) { const until = Date.now() + (ms || 5000); (ids || []).forEach(id => { if (id != null) gh.held[heldK(tv, id)] = until; }); setTimeout(() => redraw(tv), (ms || 5000) + 30); }
+  function release(tv, ids) { let any = false; (ids || []).forEach(id => { if (gh.held[heldK(tv, id)]) { delete gh.held[heldK(tv, id)]; any = true; } }); if (any) redraw(tv); }
+  function discShown(v, tv) {
+    const on = {}, now = Date.now(); pendCards(v.pend).forEach(c => { on[c.id] = 1; });
+    const tail = v.discTail || [];
+    for (let i = tail.length - 1; i >= 0; i--) { const c = tail[i]; if (on[c.id] || (gh.held[heldK(tv, c.id)] || 0) > now) continue; return c; }
+    return null;
+  }
+  const tOf = (v, id) => { const c = (v.discTail || []).find(x => x.id === id); return c ? c.t : null; };
   const PEND_TXT = { chem: 'chém', amkhi: 'phóng Ám Khí', loan: 'gây Loạn Chiến', duel: 'thách đấu' };
+  // how far a step that needs everyone has got ("3/4 đã đáp", "5/5 đã chọn")
+  const answered = pd => (pd.all.length - pd.wait.length) + '/' + pd.all.length + ' đã đáp';
+  const pickCount = v => v.seatsV.filter(x => x.picked).length + '/' + v.seatsV.length;
   function pileLine(v, p) {
     const a = who(v, p.by), c = esc(cname(p.t));
     const t = p.to ? whoL(v, p.to) : '';
@@ -160,31 +274,31 @@
       monk: a + ' thiền', dead: 'Bài của ' + whoL(v, p.by) + ' rơi xuống', penalty: 'Minh Chủ ' + a + ' mất hết bài', replace: a + ' thay vũ khí', break: a + ' phá ' + c + (p.to ? ' của ' + whoL(v, p.to) : '') }[p.how] || a + ' · ' + c;
   }
   function centerHTML(v, tv) {
-    const pd = v.pend;
+    const pd = v.pend, shown = discShown(v, tv);
     let cap;
-    if (v.stage === 'pick') cap = '<b class="gh-ccap">Chọn nhân vật</b><span class="gh-csub">👑 Minh Chủ: ' + who(v, v.mc) + '</span>';
+    if (v.stage === 'pick') cap = '<b class="gh-ccap">' + (v.pickDone ? 'Vào trận!' : 'Chọn nhân vật') + '</b><span class="gh-csub">👑 Minh Chủ: ' + who(v, v.mc) + '</span>';
     else if (pd) {
       const tgt = pd.kind === 'duel' ? pd.b : pd.kind === 'chem' ? pd.all[0] : null;
-      cap = '<b class="gh-ccap hot">' + who(v, pd.from) + ' ' + PEND_TXT[pd.kind] + (tgt ? ' ' + whoL(v, tgt) : '') + '</b>' +
-        (pd.kind === 'duel' ? '<span class="gh-csub">' + who(v, pd.cur) + ' phải ra ' + (pd.need || 1) + ' Chém' + (pd.rounds ? ' · đã ' + pd.rounds + ' lượt' : '') + '</span>'
-          : pd.kind !== 'chem' ? '<span class="gh-csub">Còn ' + pd.wait.length + ' người chưa ' + (pd.kind === 'loan' ? 'ra Chém' : 'đỡ') + '</span>' : '');
-    } else if (v.phase === 'over') cap = '<b class="gh-ccap">Ván kết thúc</b>';
+      cap = '<b class="gh-ccap' + (pd.done ? '' : ' hot') + '">' + who(v, pd.from) + ' ' + PEND_TXT[pd.kind] + (tgt ? ' ' + whoL(v, tgt) : '') + '</b>' +
+        (!tv ? '' : pd.kind === 'duel' ? '<span class="gh-csub">' + (pd.done && pd.loser ? who(v, pd.loser) + ' thua sau ' + pd.rounds + ' lượt Chém' : who(v, pd.cur) + ' phải ra ' + (pd.need || 1) + ' Chém' + (pd.rounds ? ' · đã ' + pd.rounds + ' lượt' : '')) + '</span>'
+          : pd.kind !== 'chem' ? '<span class="gh-csub">' + answered(pd) + '</span>' : '');
+    } else if (gh.cap[side(tv)] && gh.cap[side(tv)].until > Date.now()) cap = '<b class="gh-ccap hot">' + gh.cap[side(tv)].html + '</b>';
+    else if (v.phase === 'over') cap = '<b class="gh-ccap">Ván kết thúc</b>';
     else if (v.sub === 'discard' && !tv && v.turn === v.me) cap = '';
     else if (v.sub === 'discard' && seatOf(v, v.turn)) { const x = seatOf(v, v.turn), k = Math.max(0, x.cards - x.hp); cap = '<b class="gh-ccap">' + who(v, v.turn) + ' bỏ bớt ' + (k || '') + ' lá</b>'; }
-    else if (v.pile && v.pile.by) cap = '<span class="gh-csub">' + pileLine(v, v.pile) + '</span>';
+    else if (v.pile && v.pile.by && shown && v.pile.id === shown.id && v.pile.turn === v.turnNo) cap = '<span class="gh-csub">' + pileLine(v, v.pile) + '</span>';
     else cap = '<span class="gh-csub">Lượt ' + v.turnNo + '</span>';
-    // while a move is being answered its card stays on top of the pile (the Đỡ cards slide in under it)
-    const top = pd ? pd.card : v.discTop, key = pd ? 'pc' + pd.id : 'dt' + v.discTop + (v.pile ? v.pile.how + v.pile.by : '') + (v.last ? v.last.turn + v.last.by : '');
+    // the discard pile is keyed by the card it shows: it is touched only when that card changes (cards on the table are not on it yet)
     const piles = v.stage === 'play' || v.phase === 'over' ? '<div class="gh-piles"><span class="gh-deck">' + back() + '<b>' + (v.deck + incDeck(tv)) + '</b></span>' +
-      (top ? '<span class="gh-disc" data-key="' + esc(key) + '">' + card(top, { cls: 'sm' }) + '</span>' : '<span class="gh-disc empty"></span>') + '</div>' : '';
-    return '<div class="gh-center' + (pd ? ' hot' : '') + '">' + piles + (cap ? '<div class="gh-cline">' + cap + '</div>' : '') + '</div>';
+      (shown ? '<span class="gh-disc" data-key="d' + shown.id + '">' + card(shown.t, { cls: 'sm' }) + '</span>' : '<span class="gh-disc empty" data-key="d0"></span>') + '</div>' : '';
+    return '<div class="gh-center' + (pd && !pd.done ? ' hot' : '') + (pd ? ' pend' : '') + '">' + piles + (cap ? '<div class="gh-cline">' + cap + '</div>' : '') + '</div>';
   }
   function ring(v, tv, pick) {
     const sel = selCard(v);
     let aim = [];
     if (!tv && v.myTurn && v.sub === 'play' && sel && !gh.monk) aim = targets(v, sel.t);
     if (!tv && v.myTurn && v.sub === 'draw') aim = v.seatsV.filter(x => x.alive && x.name !== v.me && x.cards).map(x => x.name);
-    return '<div class="gh-ring' + (tv ? ' tv' : '') + (pick ? ' pick' : '') + ' n' + v.order.length + '">' + '<div class="gh-felt"></div>' + lines(v, tv) + centerHTML(v, tv) +
+    return '<div class="gh-ring' + (tv ? ' tv' : '') + (pick ? ' pick' : '') + ' n' + v.order.length + '"' + (tv ? '' : ' style="--s:' + scaleOf(GEO(false)).toFixed(2) + '"') + '>' + '<div class="gh-felt"></div>' + lines(v, tv) + tableHTML(v, tv) + centerHTML(v, tv) +
       v.seatsV.map((x, i) => seatHTML(v, x, i, tv, aim, pick)).join('') + '</div>';
   }
 
@@ -229,7 +343,7 @@
       else { cls = 'idle'; act = 'gh-look'; if (gh.sel === c.id) cls += ' sel'; }
       if (ov < 0 && i < n - 1) cls += ' nar';
       if (gh.drop.indexOf(c.id) >= 0 || gh.sel === c.id) cls += ' up';
-      return card(c.t, { act, id: c.id, cls, mark, style: '--cw:' + W + 'px;--vis:' + Math.max(28, Math.floor(W + ov)) + 'px' + (i ? ';margin-left:' + ov.toFixed(1) + 'px' : '') });
+      return card(c.t, { act, id: c.id, key: 'c' + c.id, cls, mark, style: '--cw:' + W + 'px;--vis:' + Math.max(28, Math.floor(W + ov)) + 'px' + (i ? ';margin-left:' + ov.toFixed(1) + 'px' : '') });
     }).join('');
     return '<div class="gh-hand' + (!resp && !(v.myTurn) ? ' rest' : '') + '">' + (n ? cards : '<p class="gh-empty">Hết bài</p>') + '</div>';
   }
@@ -244,7 +358,7 @@
     else if (sel && gh.tgt && (sel.t === 'trom' || sel.t === 'pha') && !gh.what) t = '<b>' + (sel.t === 'trom' ? 'Trộm' : 'Phá') + ' lá nào của ' + esc(gh.tgt) + '?</b>';
     else if (sel && gh.tgt && sel.t === 'ruou') t = '<b>Cho ' + esc(gh.tgt) + ' Rượu Thuốc</b> · ' + esc(gh.tgt) + ' hồi 1 máu, bạn rút 1 lá';
     else if (sel && gh.tgt && (sel.t === 'trom' || sel.t === 'pha')) { const x = seatOf(v, gh.tgt), w = gh.what; t = '<b>' + (sel.t === 'trom' ? 'Trộm' : 'Phá') + ' ' + (w && w !== 'hand' && x.eq[w] ? esc(cname(x.eq[w])) + ' của ' + esc(gh.tgt) : '1 lá trên tay ' + esc(gh.tgt)) + '</b>' + (sel.t === 'trom' ? ' · lá đó về tay bạn' : ' · lá đó bị bỏ'); }
-    else if (sel && gh.tgt) t = '<b>' + esc(cname(sel.t)) + ' ' + esc(gh.tgt) + '</b> · ' + heroLine(v, gh.tgt);
+    else if (sel && gh.tgt) t = '<b>' + esc(gh.tgt) + '</b> · ' + heroLine(v, gh.tgt);
     else if (sel) {
       const def = G().CARDS[sel.t], aim = needsTarget(v, sel.t);
       t = '<b>' + esc(def.name) + '</b> · ' + (v.myTurn && v.sub === 'play' && playable(v, sel) && aim ? (sel.t === 'chem' ? 'chạm người trong tầm ' + v.myRange : 'chạm một người sáng') : esc(def.txt));
@@ -260,44 +374,48 @@
     const w = pd.wait.length === 1 ? esc(pd.wait[0]) + ' ' : pd.wait.length === 2 ? esc(pd.wait[0]) + ', ' + esc(pd.wait[1]) + ' ' : 'ai chưa đáp ';
     return 'Hết giờ: ' + w + (pd.kind === 'duel' ? 'chịu thua' : 'chịu đòn');
   }
-  // the bar: always a clock line (or its empty twin) and one row of the same height, so nothing jumps between states
+  // the bar: one 64px row in every state. The clock rides on the button it will press (.btn.timed + ring); while I wait
+  // it is the badge on the wait slot (style.css draws A.tbar as that badge). Hết lượt keeps the left slot all turn long.
   function actions(v) {
     const A = K(), me = seatOf(v, v.me);
-    const end = (v.receivedAt || Date.now()) + (v.ms || 0);
-    const bar = label => (v.ms != null && v.msTotal ? A.tbar(end, v.msTotal, label) : '<div class="tbar gh-tbph"></div>');
-    const say = t => '<p class="pk-status"><i></i>' + t + '</p>';
+    const end = (v.receivedAt || Date.now()) + (v.ms || 0), on = v.ms != null && !!v.msTotal;
+    const bar = label => (on ? A.tbar(end, v.msTotal, label) : '');
+    const T = () => (on ? ' timed' : ''), ring = () => (on ? A.ring(end, v.msTotal) : '');
+    const say = t => '<div class="pk-btns cols1"><div class="pk-wait-row gh-wait">' + t + '</div></div>';
     const row = btns => '<div class="pk-btns cols' + btns.length + '">' + btns.join('') + '</div>';
     const wrap = (label, inner) => '<div class="pk-turn">' + bar(label) + inner + '</div>';
-    const mini = n => face(v, n, 'mini');
-    if (!me) return wrap('Hết giờ: qua lượt', say(v.stage === 'pick' ? 'Mọi người đang chọn nhân vật' : v.turn ? mini(v.turn) + esc(v.turn) + ' đang ra chiêu' : 'Đang xem'));
+    const mini = n => face(v, n, 'gh-wmini'), nm = n => '<b>' + esc(n) + '</b>';
+    if (!me) return wrap('Hết giờ: qua lượt', say(v.stage === 'pick' ? (v.pickDone ? pickCount(v) + ' đã chọn' : 'Mọi người đang chọn nhân vật') : v.turn ? mini(v.turn) + nm(v.turn) + ' đang ra chiêu' : 'Đang xem'));
     if (v.stage === 'pick') {
       const left = v.seatsV.filter(x => !x.picked && x.name !== v.me).map(x => esc(x.name));
+      if (v.pickDone) return wrap('', say('<span class="gh-ok">✓</span>' + pickCount(v) + ' đã chọn'));
       return v.myPicked ? wrap('Hết giờ: chọn hộ người còn lại', say(left.length ? 'Chờ ' + left.join(', ') : 'Bắt đầu…')) : wrap('Hết giờ: tự chọn', say('Chạm một nhân vật để chọn'));
     }
     const pd = v.pend;
     if (v.myResp) {
       const r = v.myResp, k = pd.kind;
-      const no = '<button class="btn ghost gh-no" data-act="gh-resp" data-no="1">' + (k === 'duel' ? '💔 Chịu thua' : '💔 Chịu đòn') + '</button>';
+      const no = '<button class="btn ghost gh-no' + T() + '" data-act="gh-resp" data-no="1">' + (k === 'duel' ? '💔 Chịu thua' : '💔 Chịu đòn') + ring() + '</button>';
       const yes = r.ids ? '<button class="btn" data-act="gh-resp">' + (k === 'chem' || k === 'amkhi' ? '🛡️ Đỡ' : '⚔️ Ra ' + (r.k > 1 ? r.k + ' ' : '') + 'Chém') + '</button>' : '';
       return wrap(k === 'duel' ? 'Hết giờ: chịu thua' : 'Hết giờ: chịu đòn', row(yes ? [no, yes] : [no]));
     }
-    if (pd) return wrap(clockWho(pd), say(pd.wait.length === 1 ? mini(pd.wait[0]) + esc(pd.wait[0]) + (pd.kind === 'duel' || pd.kind === 'loan' ? ' đang ra Chém…' : ' đang đỡ…') : 'Mọi người đang đáp trả… (' + pd.wait.length + ')'));
-    if (!v.myAlive || v.turn !== v.me) return wrap(v.sub === 'discard' ? 'Hết giờ: tự bỏ lá' : 'Hết giờ: qua lượt', say(v.turn ? mini(v.turn) + esc(v.turn) + (v.sub === 'discard' ? ' đang bỏ bớt bài' : ' đang ra chiêu') : 'Đang xem'));
-    if (v.sub === 'draw') return wrap('Hết giờ: tự hết lượt', row(['<button class="btn" data-act="gh-deck"><span class="gh-bi">' + back() + '</span>Rút từ nọc</button>']));
-    if (v.mustDrop) return wrap('Hết giờ: tự bỏ lá', row(['<button class="btn gh-red" data-act="gh-drop"' + (gh.drop.length === v.mustDrop ? '' : ' disabled') + '>Bỏ ' + v.mustDrop + ' lá</button>']));
-    if (gh.monk) return wrap('Hết giờ: tự hết lượt', row(['<button class="btn" data-act="gh-monkgo"' + (gh.drop.length === 2 ? '' : ' disabled') + '>📿 Thiền</button>']));
+    if (pd && pd.done) return wrap('', say('<span class="gh-ok">✓</span>' + (pd.kind === 'duel' ? (pd.loser ? (pd.loser === v.me ? 'Bạn' : esc(pd.loser)) + ' thua Quyết Đấu' : 'Quyết Đấu xong') : answered(pd))));
+    if (pd) return wrap(clockWho(pd), say(pd.wait.length === 1 ? mini(pd.wait[0]) + nm(pd.wait[0]) + (pd.kind === 'duel' || pd.kind === 'loan' ? ' đang ra Chém…' : ' đang đỡ…') : 'Mọi người đang đáp trả · ' + answered(pd)));
+    if (!v.myAlive || v.turn !== v.me) return wrap(v.sub === 'discard' ? 'Hết giờ: tự bỏ lá' : 'Hết giờ: qua lượt', say(v.turn ? mini(v.turn) + nm(v.turn) + (v.sub === 'discard' ? ' đang bỏ bớt bài' : ' đang ra chiêu') : 'Đang xem'));
+    if (v.sub === 'draw') return wrap('Hết giờ: tự hết lượt', row(['<button class="btn' + T() + '" data-act="gh-deck"><span class="gh-bi">' + back() + '</span>Rút từ nọc' + ring() + '</button>']));
+    if (v.mustDrop) return wrap('Hết giờ: tự bỏ lá', row(['<button class="btn gh-red' + T() + '" data-act="gh-drop"' + (gh.drop.length === v.mustDrop ? '' : ' disabled') + '>Bỏ ' + v.mustDrop + ' lá' + ring() + '</button>']));
+    // my turn: Hết lượt (wearing the clock) is always the left slot; the right is the move being made, or an empty slot
+    const endB = '<button class="btn gh-red gh-endt' + T() + '" data-act="gh-end">⏭️ Hết lượt' + ring() + '</button>';
     const sel = selCard(v);
-    if (sel && gh.tgt) {
+    let right = '';
+    if (gh.monk) right = '<button class="btn" data-act="gh-monkgo"' + (gh.drop.length === 2 ? '' : ' disabled') + '>📿 Thiền</button>';
+    else if (sel && gh.tgt) {
       const steal = sel.t === 'trom' || sel.t === 'pha', ok = !steal || !!gh.what;
       const t = esc(gh.tgt), x = seatOf(v, gh.tgt), what = gh.what && gh.what !== 'hand' && x && x.eq[gh.what] ? esc(cname(x.eq[gh.what])) : gh.what === 'hand' ? '1 lá của ' + t : '';
-      const lbl = { chem: 'Chém ' + t, trom: what ? 'Trộm ' + what : 'Trộm của ' + t, pha: what ? 'Phá ' + what : 'Phá của ' + t, quyetdau: 'Đấu với ' + t, ruou: 'Cho ' + t + ' Rượu Thuốc' }[sel.t] || t;
-      return wrap('Hết giờ: tự hết lượt', row(['<button class="btn" data-act="gh-go"' + (ok ? '' : ' disabled') + '>' + bicon(sel.t) + lbl + '</button>']));
-    }
-    const endB = '<button class="btn gh-red" data-act="gh-end">⏭️ Hết lượt</button>';
-    let use = '';
-    if (sel && playable(v, sel) && !needsTarget(v, sel.t)) use = '<button class="btn" data-act="gh-use">' + bicon(sel.t) + (G().CARDS[sel.t].eq ? 'Trang bị' : 'Dùng') + '</button>';
-    else if (!sel && v.myHero === 'hoathuong' && me.hp < me.max && v.hand.length >= 2) use = '<button class="btn ghost" data-act="gh-monk">📿 Thiền</button>';
-    return wrap('Hết giờ: tự hết lượt', row(use ? [endB, use] : [endB]));
+      const lbl = { chem: 'Chém ' + t, trom: what ? 'Trộm ' + what : 'Trộm của ' + t, pha: what ? 'Phá ' + what : 'Phá của ' + t, quyetdau: 'Đấu với ' + t, ruou: 'Cho ' + t + ' Rượu' }[sel.t] || t;
+      right = '<button class="btn" data-act="gh-go"' + (ok ? '' : ' disabled') + '>' + bicon(sel.t) + lbl + '</button>';
+    } else if (sel && playable(v, sel) && !needsTarget(v, sel.t)) right = '<button class="btn" data-act="gh-use">' + bicon(sel.t) + (G().CARDS[sel.t].eq ? 'Trang bị' : 'Dùng') + '</button>';
+    else if (!sel && v.myHero === 'hoathuong' && me.hp < me.max && v.hand.length >= 2) right = '<button class="btn ghost" data-act="gh-monk">📿 Thiền</button>';
+    return wrap('Hết giờ: tự hết lượt', '<div class="pk-btns cols2 gh-row">' + endB + (right || '<div class="pk-slot gh-slot"></div>') + '</div>');
   }
   function pickHTML(v) {
     const offer = v.offer || [], mc = v.myRole === 'mc', show = mc || gh.peek;
@@ -310,8 +428,18 @@
       '<div><small>Vai của bạn</small>' + (show ? '<b>' + G().ROLE[v.myRole] + '</b><p>' + ROLE_GOAL[v.myRole] + (mc ? ' Ai cũng biết bạn là Minh Chủ.' : '') + '</p>' : '<b>Giữ lá bài để xem</b><p>Thả tay là úp lại. Đừng cho ai thấy.</p>') + '</div></div>' +
       '<div class="gh-pickring">' + ring(v, false, true) + '</div>';
   }
+  // after the end is drawn (before the screen paints): while it is taller than its panel, fold one more step and draw again
+  function fitEnd(v) {
+    const e = document.querySelector('.pk-ph.gh.over .gh-end'); if (!e || e.classList.contains('open')) return;
+    const L = gh.endFit[v.game] || 0;
+    if (e.scrollHeight > e.clientHeight + 1 && L < 10) { gh.endFit[v.game] = L + 1; if (gh.render) gh.render(); }
+  }
+  // the table was laid out before the ring existed: draw once more now that the seats can be measured
+  function reMeasure(tv) { const k = side(tv); if (!gh.blind[k]) return; gh.blind[k] = 0; gh.blindN[k] = (gh.blindN[k] || 0) + 1; redraw(tv); }
   function phone(v, ctx) {
     gh.render = ctx.render; incCheck();
+    if (v.phase === 'over' && typeof queueMicrotask === 'function') queueMicrotask(() => fitEnd(v));
+    if (typeof queueMicrotask === 'function') queueMicrotask(reMeasure.bind(null, false));
     const now = Date.now(), hold = gh.hold[v.game] || 0;
     if (v.phase === 'over' && now >= hold) return '<section class="pk-ph gh over">' + endHTML(v, false) + '<div class="pk-act"><div class="pk-turn gh-endbar">' + K().backBtn(v, v.receivedAt || Date.now(), true, 'Về phòng chờ') + '</div></div></section>';
     if (v.phase === 'over') setTimeout(() => gh.render && gh.render(), hold - now + 30);
@@ -327,7 +455,7 @@
     if (v.stage === 'pick') return '<section class="pk-ph gh st-pick">' + pickHTML(v) + '<div class="pk-act">' + actions(v) + '</div></section>';
     const hit = v.myResp ? ' under' : '';
     return '<section class="pk-ph gh st-play' + (v.myTurn ? ' myturn' : '') + hit + (v.me ? '' : ' watch') + '">' + meStrip(v) + '<div class="gh-ringbox">' + ring(v, false) + peekPanel(v) + '</div>' + (v.me ? selLine(v) + handHTML(v) : '') +
-      '<div class="pk-act">' + (v.phase === 'over' ? '<div class="pk-turn"><div class="tbar gh-tbph"></div><p class="pk-status"><i></i>Ván kết thúc…</p></div>' : actions(v)) + '</div></section>';
+      '<div class="pk-act">' + (v.phase === 'over' ? '<div class="pk-turn"><div class="pk-btns cols1"><div class="pk-wait-row gh-wait">Ván kết thúc…</div></div></div>' : actions(v)) + '</div></section>';
   }
 
   /* ---------- rules ---------- */
@@ -359,14 +487,15 @@
   /* ---------- big screen ---------- */
   function ribbon(v) {
     // newest first: when the line is too long, it is the oldest entry that fades out at the right
-    const l = (v.log || []).slice(-3).reverse();
+    const l = []; (v.log || []).slice().reverse().forEach(t => { if (l.length < 3 && l.indexOf(t) < 0) l.push(t); }); // an older repeat of the same line is left out
     return '<div class="gh-ribbon">' + l.map((t, i) => '<span class="' + (i === 0 ? 'new' : '') + '">' + esc(t) + '</span>').join('') + '</div>';
   }
   function tvHTML(v) {
     incCheck();
     const now = Date.now(), hold = gh.hold[v.game] || 0;
     if (v.phase === 'over' && now >= hold) return '<main class="gh-tv over">' + tvBg() + endHTML(v, true) + '</main>';
-    if (v.phase === 'over') setTimeout(() => window.dispatchEvent(new Event('resize')), hold - now + 30);
+    if (v.phase === 'over') setTimeout(() => redraw(true), hold - now + 30);
+    preHold(v, true);
     if (!v.seatsV) return '<main class="gh-tv">' + tvBg() + '</main>';
     const label = v.pend ? clockWho(v.pend) : v.stage === 'pick' ? 'Hết giờ: chọn hộ' : v.sub === 'discard' ? 'Hết giờ: tự bỏ lá' : 'Hết giờ: qua lượt';
     const clock = v.ms != null && v.msTotal ? K().tbar((v.receivedAt || now) + v.ms, v.msTotal, label) : '';
@@ -397,36 +526,73 @@
     const hlDodge = !st.some(x => x.guessOk); // the highlights already name the best guard when nobody guessed right
     if (!hlDodge && dodge && dodge.dodges >= 2) out.push(li(card('do', { cls: 'xs' }), '<b>' + who(v, dodge.name) + '</b> đỡ ' + dodge.dodges + ' đòn'));
     // only as many as the phone has room for (the kills list and the cast come first)
-    const room = tv ? 4 : Math.min(3, 7 - (v.kills || []).length - Math.ceil(st.length / 2));
-    return out.slice(0, Math.max(0, room));
+    return out.slice(0, 4); // the phone folds what has no room (endHTML)
+  }
+  // the unmasking: the roles nobody knew yet (the living, not Minh Chủ) turn over one by one, Phản Đồ first, Hộ Pháp and
+  // Ma Đầu last (bad news last, NAM-NGU §5c); then the story rolls in. One timeline, shared by the render and the sounds.
+  const END = { STAMP: 0, FLIP0: 900 };
+  const RANK = { hp: 0, pd: 1, md: 2 };
+  const hiddenCast = v => (v.stats || []).filter(x => x.alive && x.role !== 'mc').sort((a, b) => RANK[a.role] - RANK[b.role]);
+  const endStep = n => (n ? Math.min(700, Math.round(2600 / n)) : 0); // a card a beat, the whole unmasking under ~3.5 s
+  const endT0 = v => { const n = hiddenCast(v).length; return END.FLIP0 + n * endStep(n) + (n ? 350 : 0); };
+  // the kills roll in after the unmasking, then the highlights pop, then the moments (the same offsets drive the sounds)
+  const endKillAt = (v, r) => endT0(v) + 250 + r * 160;
+  const endHlAt = (v, h) => endKillAt(v, Math.min((v.kills || []).length, 6)) + 150 + h * 150;
+  // ms since this end screen began: live, from the moment the last blow has played out (gh.hold); after a reload, from the
+  // server's end time, so a late phone shows it settled instead of replaying
+  function endEl(v, tv) {
+    const key = 'end' + v.game + (tv ? 't' : ''), now = Date.now();
+    if (!gh.born[key]) {
+      const endAt = v.endAgo != null ? (v.receivedAt || now) - v.endAgo : now;
+      gh.born[key] = gh.hold[v.game] ? Math.min(now, gh.hold[v.game]) : Math.min(now, endAt + 3500);
+    }
+    return Math.max(0, now - gh.born[key]);
   }
   function endHTML(v, tv) {
     const w = v.win, st = story(v), mine = v.winners.indexOf(v.me) >= 0, lost = !tv && v.inGame && w && !mine;
     const title = w === 'md' ? 'Ma Đầu một mình đứng cuối!' : w ? G().TEAM[w] + ' thắng!' : 'Ván kết thúc';
     const mcKill = (v.kills || []).find(k => k.role === 'mc');
     const sub = v.why === 'host' ? 'Chủ phòng kết thúc sớm' : v.why === 'empty' ? 'Không đủ người' : w === 'mc' ? 'Phản Đồ và Ma Đầu đã gục hết' : w === 'md' ? 'Hạ cả giang hồ, Minh Chủ sau chót' : mcKill ? 'Minh Chủ ' + esc(mcKill.who) + ' gục ở lượt ' + mcKill.turn + (mcKill.by ? ' dưới tay ' + esc(mcKill.by) : '') : '';
-    const head = '<div class="gh-endhead">' + (w === 'md' ? '<div class="gh-mdsplash" aria-hidden="true">' + rolePic('md', 'splash') + '</div>' : '') + (w ? rolePic(w, 'end') : '') + '<div><h2 class="gh-stamp">' + title + '</h2><p class="gh-endsub">' + sub + '</p>' +
+    const el = endEl(v, tv), t0 = endT0(v);
+    // losing has a mood: grey rain on the title strip only (never over the text below), once the roles are out
+    const rain = lost && el < t0 + 6000 ? '<div class="gh-rain" aria-hidden="true">' + Array.from({ length: 22 }, (_, i) => '<i style="left:' + ((i * 37) % 100) + '%;animation-delay:calc(' + (t0 + ((i * 53) % 17) * 100) + 'ms - var(--el))"></i>').join('') + '</div>' : '';
+    const art = w ? '<span class="gh-artwrap"><i class="gh-rays" aria-hidden="true"></i>' + rolePic(w, 'end') + '</span>' : '';
+    const head = '<div class="gh-endhead">' + (w === 'md' ? '<div class="gh-mdsplash" aria-hidden="true">' + rolePic('md', 'splash') + '</div>' : '') + rain + art + '<div><h2 class="gh-stamp">' + title + '</h2><p class="gh-endsub">' + sub + '</p>' +
       (!tv && v.inGame && w ? '<p class="gh-mine' + (mine ? ' won' : '') + '">' + (mine ? '🎉 Bạn thắng!' : 'Bạn thua rồi… vai của bạn: ' + G().ROLE[v.myRole]) + '</p>' : '') + '</div></div>';
-    const stats = v.stats || [];
-    const diedAt = n => (v.kills.find(k => k.who === n) || {}).turn || '?';
-    const cast = '<div class="gh-cast">' + stats.map(x => '<div class="gh-ci r-' + x.role + (x.alive ? '' : ' dead') + (v.winners.indexOf(x.name) >= 0 ? ' win' : '') + '">' + face(v, x.name, 'ci') +
-      '<span class="gh-cin"><b>' + who(v, x.name) + '</b>' + roleChip(x.role) + '</span><span class="gh-cis">' + (x.alive ? hearts(x.hp, x.max) : '<i class="gh-ded">💀 lượt ' + diedAt(x.name) + '</i>') +
-      (x.guessN ? '<i class="gh-gok">🎯 ' + x.guessOk + '/' + x.guessN + '</i>' : '') + '</span></div>').join('') + '</div>';
+    const stats = v.stats || [], hid = hiddenCast(v), n = hid.length, step = endStep(n);
+    const diedAt = nm => (v.kills.find(k => k.who === nm) || {}).turn || '?';
+    const winr = nm => v.winners.indexOf(nm) >= 0;
+    // the unmasking, the centre of the screen: every role nobody knew turns from its back to the face, the stamp slams on
+    const uw = tv ? (n <= 3 ? 14 : n === 4 ? 13 : 10.5) + 'vh' : (n <= 3 ? ((window.innerHeight || 760) >= 740 ? 78 : 66) : n === 4 ? 60 : n === 5 ? 54 : 48) + 'px';
+    const cards = hid.map((x, i) => '<span class="gh-uv r-' + x.role + (winr(x.name) ? ' win' : '') + (x.name === v.me ? ' me' : '') + '" style="--d:' + (END.FLIP0 + i * step) + 'ms">' +
+      '<span class="gh-uvc"><span class="gh-uvs back">' + back('uvb') + '</span><span class="gh-uvs face">' + face(v, x.name, 'uvf') + '</span><em class="gh-uvst r-' + x.role + '">' + G().ROLE[x.role] + '</em></span>' +
+      '<b>' + who(v, x.name) + '</b></span>').join('');
+    // the ones everyone already knew (Minh Chủ, the fallen): one line under the cards
+    const known = stats.filter(x => hid.indexOf(x) < 0).map(x => '<span class="' + (x.alive ? '' : 'dead') + (winr(x.name) ? ' win' : '') + '">' + face(v, x.name, 'kn') + '<b>' + who(v, x.name) + '</b>' + roleChip(x.role) + '</span>').join('');
+    const unveil = '<section class="gh-unveil' + (n ? '' : ' none') + '" style="--uw:' + uw + '"><h4>' + (n ? 'Lật mặt' : 'Vai của mọi người') + '</h4>' + (n ? '<div class="gh-uvrow">' + cards + '</div>' : '') + '<div class="gh-known">' + known + '</div></section>';
     const hl = [];
     if (st.top) hl.push('<li><span>Ra đòn nhiều nhất</span><b>' + who(v, st.top.name) + '</b><small>' + st.top.dealt + ' máu · ' + st.top.kills + ' mạng</small></li>');
     if (st.last) hl.push('<li class="gold"><span>' + (st.last.minHp <= 1 ? 'Trụ đến cùng' : 'Đứng vững') + '</span><b>' + who(v, st.last.name) + '</b><small>' + (st.last.minHp <= 1 ? 'từng chỉ còn 1 máu' : 'còn ' + st.last.hp + ' máu') + '</small></li>');
     if (st.seer) hl.push('<li><span>Đoán vai giỏi nhất</span><b>' + who(v, st.seer.name) + '</b><small>đúng ' + st.seer.guessOk + '/' + st.seer.guessN + '</small></li>');
     else if (st.dodge) hl.push('<li><span>Đỡ giỏi nhất</span><b>' + who(v, st.dodge.name) + '</b><small>' + st.dodge.dodges + ' lần đỡ</small></li>');
-    const kills = (v.kills || []);
-    const tl = '<section class="gh-endtl"><h4>Ai hạ ai</h4><ol>' + (kills.length ? kills.map(k => '<li class="r-' + k.role + '"><span class="gh-tlk">💀 lượt ' + k.turn + '</span>' + (k.by ? '<b>' + who(v, k.by) + '</b> hạ ' : '') + '<b>' + who(v, k.who) + '</b>' + roleChip(k.role) + '</li>').join('') : '<li class="none">Không ai gục</li>') + '</ol></section>';
-    const ago = born('end' + v.game + (tv ? 't' : ''));
-    const wrap = '<div class="gh-end' + (tv ? ' tv' : '') + (w ? ' w-' + w : '') + (lost ? ' lost' : '') + '" style="--ago:-' + ago + 'ms">';
-    // losing has a mood (grey rain, once); a Ma Đầu solo win gets its own splash
-    const rain = lost && ago < 6000 ? '<div class="gh-rain" aria-hidden="true">' + Array.from({ length: 28 }, (_, i) => '<i style="left:' + ((i * 37) % 100) + '%;animation-delay:' + (((i * 53) % 17) / 10 - ago / 1000).toFixed(2) + 's"></i>').join('') + '</div>' : '';
-    const splash = '';
-    const moms = moments(v, tv), momsH = moms.length ? '<section class="gh-moms"><h4>Khoảnh khắc</h4><ul>' + moms.join('') + '</ul></section>' : '';
-    if (tv) return wrap + splash + '<div class="gh-endtop">' + head + '</div><div class="gh-endcols"><ul class="gh-hl">' + hl.join('') + '</ul><div class="gh-endc">' + cast + momsH + '</div><div class="gh-endr">' + tl + '</div></div></div>';
-    return wrap + rain + head + cast + '<ul class="gh-hl">' + hl.join('') + '</ul>' + tl + momsH + '</div>';
+    const kills = (v.kills || []), moms = moments(v, tv).slice(0, tv ? Math.max(1, 5 - kills.length) : 4); // the big screen's right column holds ~6 rows
+    // the phone fits one screen (390×650 at worst): the last kills always show; earlier kills and the moments that have no
+    // room fold behind one ▾ row, and opened, they take the place of the unmasking and the highlights (NAM-NGU fold)
+    let showK = kills.length, inlineM = moms.length;
+    const L = tv ? 0 : gh.endFit[v.game] || 0;
+    if (L >= 1 && moms.length) inlineM = 0;
+    showK = Math.max(Math.min(1, kills.length), kills.length - Math.max(0, L - (moms.length ? 1 : 0)));
+    const fold = inlineM < moms.length || showK < kills.length;
+    const open = !tv && fold && gh.endOpen === v.game;
+    const firstK = kills.length - showK;
+    const tl = '<section class="gh-endtl"><h4>Ai hạ ai</h4><ol>' + (kills.length ? kills.map((k, i) => '<li class="r-' + k.role + (i < firstK ? ' fk' : '') + '" style="--r:' + Math.max(0, i - (open ? 0 : firstK)) + '"><span class="gh-tlk">💀 lượt ' + k.turn + '</span>' + (k.by ? '<b>' + who(v, k.by) + '</b> hạ ' : '') + '<b>' + who(v, k.who) + '</b>' + roleChip(k.role) + '</li>').join('') : '<li class="none">Không ai gục</li>') + '</ol></section>';
+    const momsH = moms.length ? '<section class="gh-moms' + (inlineM < moms.length ? ' fm' : '') + '"><h4>Khoảnh khắc</h4><ul>' + moms.join('') + '</ul></section>' : '';
+    const parts = (firstK > 0 ? [firstK + ' lượt hạ trước'] : []).concat(inlineM < moms.length ? [moms.length + ' khoảnh khắc'] : []);
+    const more = fold && parts.length ? '<button class="gh-endmore" data-act="gh-endmore" aria-expanded="' + open + '">' + (open ? '▴ Thu gọn' : '▾ ' + parts.join(' · ')) + '</button>' : '';
+    // frozen once drawn (data-keep): every delay counts from the start of the end (--el), so a re-render never replays it
+    const wrap = '<div class="gh-end' + (tv ? ' tv' : '') + (w ? ' w-' + w : '') + (lost ? ' lost' : '') + (open ? ' open' : '') + (gh.endTouched === v.game && !tv ? ' calm' : '') + '" data-keep="end' + v.game + (open ? 'o' : '') + 'f' + L + (gh.endTouched === v.game ? 'c' : '') + '" style="--el:' + el + 'ms;--t0:' + t0 + 'ms;--ago:-' + el + 'ms;--kt:' + (endKillAt(v, 0) - t0) + 'ms;--ht:' + (endHlAt(v, 0) - t0) + 'ms">';
+    if (tv) return wrap + '<div class="gh-endtop">' + head + '</div><div class="gh-endcols"><div class="gh-endc">' + unveil + '<ul class="gh-hl">' + hl.join('') + '</ul></div><div class="gh-endr">' + tl + momsH + '</div></div></div>';
+    return wrap + head + unveil + '<ul class="gh-hl">' + hl.join('') + '</ul>' + tl + momsH + more + '</div>';
   }
 
   /* ---------- moments: self-removing overlays on the thing they are about (a re-render never replays them) ---------- */
@@ -475,7 +641,8 @@
       const deck = q(tv, '.gh-deck'), dest = mine ? q(false, '.gh-hand') : portEl(who_, tv);
       if (!deck || !dest) { incLand(tv, who_, true, v.me); return; }
       const cs = mine ? dest.querySelectorAll('.gh-card') : [], last = cs.length ? R(cs[cs.length - 1]) : null, hr = R(dest);
-      const tgt = !mine ? hr : last ? { left: last.left + 23, top: last.top, width: last.width, height: last.height } : hr; // lands just right of my last card
+      let tgt = !mine ? hr : last ? { left: last.left + 23, top: last.top, width: last.width, height: last.height } : hr; // lands just right of my last card
+      if (mine && last && hr) { const lim = hr.right - 58 - last.width / 2; if (tgt.left + tgt.width / 2 > lim) tgt = Object.assign({}, tgt, { left: lim - tgt.width / 2 }); } // never into the react button's gutter
       flyR(R(deck), tgt, tv, back('flyback'), { dur: 460, s0: 0.9, s1: mine ? 1 : 0.6, onland: () => incLand(tv, who_, true, v.me) });
     }, (delay || 0) + i * 160);
   }
@@ -495,8 +662,42 @@
     d.innerHTML = Array.from({ length: 24 }, (_, i) => '<i style="left:' + ((i * 37) % 100) + '%;animation-delay:' + (((i * 53) % 17) / 20).toFixed(2) + 's"></i>').join('');
     document.body.appendChild(d); setTimeout(() => d.remove(), ms || 3000);
   }
+  // which discard-pile cards an event keeps in the air (so the pile never shows a card before it lands)
+  function holdsOf(e) {
+    if (e.type === 'sweep') return (e.cards || []).map(c => c.id);
+    if (e.type === 'play') return ['chem', 'amkhi', 'loanchien', 'quyetdau'].indexOf(e.card) >= 0 ? [] : [e.id];
+    if (e.type === 'break') return [e.id];
+    if (e.type === 'equip') return [e.oldId];
+    if (e.type === 'discard' || e.type === 'monk') return e.ids || [];
+    return [];
+  }
+  function preHold(v, tv) {
+    const evs = v.events || [], L = tv ? gh.pre : 0;
+    if (!tv || !evs.length) return;
+    if (!gh.rerender) { gh.pre = evs[evs.length - 1].seq; return; } // first sight of the room: nothing is in the air
+    evs.forEach(e => { if (e.seq > L) hold(tv, holdsOf(e), 5000); });
+    gh.pre = Math.max(L, evs[evs.length - 1].seq);
+  }
+  // a card that flies to a spot on the table, rests there, then goes on to the discard pile (one element, one animation)
+  function flyVia(ra, mid, rb, tv, html, o) {
+    o = o || {};
+    if (!ra || !mid || !rb) { if (o.onland) o.onland(); return; }
+    const go = () => {
+      const d = document.createElement('div'); d.className = 'gh-fly' + (tv ? ' tv' : ''); d.innerHTML = html; document.body.appendChild(d);
+      const c = r => (r.left + r.width / 2) + 'px,' + (r.top + r.height / 2) + 'px', T = (o.dur || 460) + (o.rest || 650) + 420, a = (o.dur || 460) / T, b = a + (o.rest || 650) / T;
+      // each leg eases on its own (an easing over the whole run ate most of the rest: the card barely stopped)
+      const an = d.animate([{ transform: 'translate(' + c(ra) + ') translate(-50%,-50%) scale(.8)', opacity: 0, easing: 'cubic-bezier(.3,.8,.35,1)' },
+        { transform: 'translate(' + c(mid) + ') translate(-50%,-50%) scale(1)', opacity: 1, offset: a, easing: 'linear' }, { transform: 'translate(' + c(mid) + ') translate(-50%,-50%) scale(1)', opacity: 1, offset: b, easing: 'cubic-bezier(.5,0,.5,1)' },
+        { transform: 'translate(' + c(rb) + ') translate(-50%,-50%) scale(1)', opacity: 1 }], { duration: T, fill: 'forwards' });
+      if (o.atMid) setTimeout(o.atMid, o.dur || 460);
+      an.onfinish = () => { d.remove(); if (o.onland) o.onland(); };
+    };
+    if (o.delay) setTimeout(go, o.delay); else go();
+  }
+  const spotRect = (tv, pt) => { const r = R(q(tv, '.gh-ring')); return r && pt ? { left: r.left + r.width * pt.x / 100 - 1, top: r.top + r.height * pt.y / 100 - 1, width: 2, height: 2 } : null; };
   function events(evs, v, ctx, first, tv) {
     if (first) return;
+    evs.forEach(e => hold(tv, holdsOf(e), 5000));
     const A = K(), C = CT(), me = v.me, quiet = !tv && v.tvs, buzz = p => { if (!tv && ctx && ctx.buzz) ctx.buzz(p); };
     const mine = e => [e.by, e.to, e.who, e.from, e.loser, e.winner].indexOf(me) >= 0 || (e.type === 'play' && v.pend && v.pend.all.indexOf(me) >= 0);
     // with a big screen in the room, a phone that is not in the move only gets a small nudge (the TV carries the show)
@@ -513,8 +714,12 @@
       else if (e.type === 'draw') { dealTo(v, e.who, e.n, tv, at); if (big(e)) later(() => A.sfx('draw', 0.4)); t += 160 * e.n + 200; }
       else if (e.type === 'play') {
         // the card flies from the player's hand (my own: from where it sat in my hand) to the pile
-        const ra = fromRect(e.by);
-        later(() => { flyR(ra, R(q(tv, '.gh-disc')), tv, card(e.card, { cls: 'sm' }), { dur: 460 }); if (big(e)) A.sfx(e.card === 'chem' ? 'flick' : 'snap', 0.7); });
+        const ra = fromRect(e.by), sp = spotOf(v, tv, e.id), S = n => seatPt(v, n, tv);
+        if (sp) later(() => { flyR(ra, spotRect(tv, sp), tv, card(e.card, { cls: 'sm' }), { dur: 440 }); if (big(e)) A.sfx(e.card === 'chem' ? 'flick' : 'snap', 0.7); });
+        else {
+          const pt = declash([e.to && e.to !== e.by ? toward(S(e.by), S(e.to), tv) : toward(S(e.by), MID, tv)], { kind: e.card, cw: tv ? (window.innerHeight || 900) * 0.1 : 44 }, tv, GEO(tv))[0]; // it rests clear of the seats, the piles and the caption
+          later(() => { flyVia(ra, spotRect(tv, pt), R(q(tv, '.gh-disc')), tv, card(e.card, { cls: 'sm' }), { dur: 440, rest: e.card === 'pha' ? 900 : 650, onland: () => release(tv, [e.id]) }); if (big(e)) A.sfx('snap', 0.7); });
+        }
         t += 460;
         const at2 = t, then = f => setTimeout(f, at2);
         if (e.card === 'chem') then(() => { fxAt(e.to, tv, 'slash' + sm(e), '<i class="gh-slash"></i>', 900); if (big(e)) A.sfx('attack', 0.5); if (!tv && e.to === me) { buzz([80, 40, 80]); A.sfx('targeted', 0.7); } });
@@ -529,11 +734,17 @@
           if (!tv && e.to === me) { shake(2, true); buzz([200, 60, 120]); } else if (tv) shake(1, false);
         }); t += 250;
       } else if (e.type === 'dodge') {
-        later(() => { flyR(R(portEl(e.who, tv)), R(q(tv, '.gh-disc')), tv, card(e.card, { cls: 'sm' }), { dur: 420, s1: 0.8, cls: 'under' }); fxAt(e.who, tv, 'dodge' + sm(e), '<b>' + (e.card === 'do' ? '🛡️' : '⚔️') + '</b><em>' + (e.kind === 'loan' ? 'Chém!' : 'Đỡ!') + '</em>', 1200); if (big(e)) A.sfx('knock', 0.6); }); t += 160;
-      } else if (e.type === 'duelhit') { later(() => { (e.cards || ['chem']).forEach((c, i) => flyR(R(portEl(e.who, tv)), R(q(tv, '.gh-disc')), tv, card(c, { cls: 'sm' }), { dur: 420, delay: i * 140, s1: 0.8 })); fxAt(e.who, tv, 'dodge duelhit' + sm(e), '<b>⚔️</b><em>Chém!</em>', 1000); if (big(e)) A.sfx('snap', 0.7); }); t += 160; }
+        later(() => { const sp = spotOf(v, tv, e.id); flyR(fromRect(e.who), sp ? spotRect(tv, sp) : R(q(tv, '.gh-disc')), tv, card(e.card, { cls: 'sm' }), { dur: 420 }); fxAt(e.who, tv, 'dodge' + sm(e) + (!tv && e.who === me ? ' me' : ''), '<b>' + (e.card === 'do' ? '🛡️' : '⚔️') + '</b><em>' + (e.kind === 'loan' ? 'Chém!' : 'Đỡ!') + '</em>', 1200); if (big(e)) A.sfx('knock', 0.6); }); t += 160;
+      } else if (e.type === 'duelhit') { later(() => { (e.cards || ['chem']).forEach((c, i) => { const sp = spotOf(v, tv, (e.ids || [])[i]); flyR(i ? R(portEl(e.who, tv)) : fromRect(e.who), sp ? spotRect(tv, sp) : R(q(tv, '.gh-disc')), tv, card(c, { cls: 'sm' }), { dur: 420, delay: i * 140 }); }); fxAt(e.who, tv, 'dodge duelhit' + sm(e), '<b>⚔️</b><em>Chém!</em>', 1000); if (big(e)) A.sfx('snap', 0.7); }); t += 160; }
+      else if (e.type === 'sweep') {
+        const sp = spots(e.pend, e.cards || [], v, tv), ids = sp.map(c => c.id), disc = R(q(tv, '.gh-disc'));
+        if (!disc || !sp.length) release(tv, ids);
+        else sp.forEach((c, i) => flyR(spotRect(tv, c), disc, tv, card(c.t, { cls: 'sm' }), { dur: 380, delay: i * 70, s0: 1, s1: 1, onland: i === sp.length - 1 ? () => release(tv, ids) : null }));
+        if (big(e)) A.sfx('fold', 0.35);
+      }
       else if (e.type === 'duelend') { later(() => { fxAt(e.winner, tv, 'win' + sm(e), '<em>Thắng!</em>', 1300); }); }
       else if (e.type === 'heal') { later(() => { fxAt(e.who, tv, 'heal' + sm(e), '<b>+' + e.n + '</b>', 1300); if (big(e)) A.sfx('coin', 0.5); }); }
-      else if (e.type === 'save') { later(() => { fxAt(e.who, tv, 'save', '<b>' + (e.how === 'ruou' ? card('ruou', { cls: 'sm' }) : heroPic('hoathuong', 'mom')) + '</b><em>Thoát chết!</em>', 1800); if (big(e)) A.sfx('saved', 0.7); if (!tv && e.who === me) buzz([40, 30, 40]); }); t += 500; }
+      else if (e.type === 'save') { later(() => { fxAt(e.who, tv, 'save' + (!tv && e.who === me ? ' me' : ''), '<b>' + (e.how === 'ruou' ? card('ruou', { cls: 'sm' }) : heroPic('hoathuong', 'mom')) + '</b><em>Thoát chết!</em>', 1800); if (big(e)) A.sfx('saved', 0.7); if (!tv && e.who === me) buzz([40, 30, 40]); }); t += 500; }
       else if (e.type === 'death') {
         later(() => {
           fxAt(e.who, tv, 'death' + sm(e), '<i class="gh-skull">💀</i>', 2200);
@@ -545,13 +756,21 @@
         const ra = fromRect(e.who), slot = G().CARDS[e.card].eq;
         later(() => {
           const s = seatEl(e.who, tv), dest = s && (s.querySelector('.gh-eq[data-k="' + slot + '"]') || s.querySelector('.gh-sport'));
-          if (dest && dest.classList.contains('gh-eq')) dest.animate([{ opacity: 0 }, { opacity: 0, offset: 0.99 }, { opacity: 1 }], { duration: 480 });
-          flyR(ra, R(dest), tv, card(e.card, { cls: 'sm' }), { dur: 480, s1: 0.45, onland: () => { if (dest) dest.animate([{ transform: 'scale(1.6)' }, { transform: 'scale(1)' }], { duration: 300, easing: 'cubic-bezier(.3,1.6,.5,1)' }); } });
+          let ghost = null;
+          if (dest && dest.classList.contains('gh-eq')) {
+            dest.animate([{ opacity: 0 }, { opacity: 0, offset: 0.99 }, { opacity: 1 }], { duration: 480 });
+            if (e.old) { const r = R(dest); ghost = document.createElement('div'); ghost.className = 'gh-eqold' + (tv ? ' tv' : ''); ghost.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px'; ghost.innerHTML = pic(cardFile(e.old), CARD_EMO[e.old], 'eqi'); document.body.appendChild(ghost); }
+          }
+          flyR(ra, R(dest), tv, card(e.card, { cls: 'sm' }), { dur: 480, s1: 0.45, onland: () => {
+            if (ghost) { const g = ghost; g.classList.add('off'); setTimeout(() => g.remove(), 520); }
+            release(tv, [e.oldId]);
+            if (dest) dest.animate([{ transform: 'scale(1.6)' }, { transform: 'scale(1)' }], { duration: 300, easing: 'cubic-bezier(.3,1.6,.5,1)' }); } });
           if (big(e)) A.sfx('chip', 0.6);
         }); t += 480;
       }
       else if (e.type === 'steal') {
         incAdd(v, e.by, 1, tv, false);
+        gh.cap[side(tv)] = { html: who(v, e.by) + ' trộm ' + (e.card && !tv && (e.from === me || e.by === me) ? esc(cname(e.card)) + ' ' : '1 lá ') + 'của ' + whoL(v, e.from), until: Date.now() + at + 1800 }; setTimeout(() => redraw(tv), at + 1830);
         later(() => {
           const dest = !tv && e.by === me ? R(q(false, '.gh-hand')) : R(portEl(e.by, tv));
           const src = !tv && e.from === me ? R(q(false, '.gh-hand')) : R(portEl(e.from, tv));
@@ -560,21 +779,40 @@
           if (big(e)) A.sfx('steal', 0.6); if (!tv && e.from === me) { buzz([60]); shake(1, true); }
         }); t += 300;
       } else if (e.type === 'break') {
-        later(() => { flyR(R(portEl(e.from, tv)), R(q(tv, '.gh-disc')), tv, card(e.card, { cls: 'sm' }), { dur: 520 }); fxAt(e.from, tv, 'break' + sm(e), '💥', 900); if (big(e)) A.sfx('explode', 0.35); if (!tv && e.from === me) { buzz([60]); shake(1, true); } }); t += 300;
+        const slot = e.what && e.what !== 'hand' ? e.what : null;
+        gh.cap[side(tv)] = { html: who(v, e.by) + ' phá ' + (e.card ? esc(cname(e.card)) + ' ' : '1 lá ') + 'của ' + whoL(v, e.from), until: Date.now() + at + 2200 }; setTimeout(() => redraw(tv), at + 2230);
+        later(() => { fxAt(e.from, tv, 'brkburst' + sm(e), '<b>💥</b>', 1100); if (!tv && e.from === me) { shake(2, true); buzz([90, 40, 90]); } else if (tv) shake(1, false); }, 560);
+        if (slot) { gh.brk[side(tv) + ':' + e.from] = { slot, t: e.card, until: Date.now() + at + 1500 }; setTimeout(() => redraw(tv), at + 1530); }
+        later(() => { if (!slot) fxAt(e.from, tv, 'shatter' + sm(e), card(e.card, { cls: 'sm' }), 1300); if (big(e)) A.sfx('crash', 0.45); if (!tv && e.from === me) { buzz([60]); shake(1, true); } }, 60);
+        setTimeout(() => release(tv, [e.id]), at + 1500); t += 300;
       } else if (e.type === 'monk' || e.type === 'discard') {
         const n = e.type === 'monk' ? 2 : e.n;
-        later(() => { for (let i = 0; i < n; i++) flyR(R(portEl(e.who, tv)), R(q(tv, '.gh-disc')), tv, back('flyback'), { dur: 420, delay: i * 120, s1: 0.8 }); if (big(e)) A.sfx('fold', 0.4); });
+        const ids = e.ids || [];
+        later(() => { const src = !tv && e.who === me ? R(q(false, '.gh-hand')) : R(portEl(e.who, tv)), disc = R(q(tv, '.gh-disc'));
+          if (!disc) { release(tv, ids); return; }
+          for (let i = 0; i < n; i++) { const t_ = tOf(v, ids[i]); flyR(src, disc, tv, t_ ? card(t_, { cls: 'sm' }) : back('flyback'), { dur: 420, delay: i * 120, onland: () => release(tv, [ids[i]]) }); }
+          if (big(e)) A.sfx('fold', 0.4); });
       }
       else if (e.type === 'reward') { later(() => { fxAt(e.who, tv, 'reward' + sm(e), '<em>+' + e.n + ' lá</em>', 1400); if (big(e)) A.sfx('give', 0.6); }); dealTo(v, e.who, e.n, tv, at + 200); t += 160 * e.n + 400; }
       else if (e.type === 'penalty') { later(() => { fxAt(e.who, tv, 'penalty', '<em>Mất hết bài</em>', 1800); bigMoment(tv, rolePic('mc', 'mom') + '<div><b>Minh Chủ hạ nhầm Hộ Pháp!</b><small>' + who(v, e.who) + ' mất hết bài và trang bị</small></div>', 'death penalty r-mc', 2600); A.sfx('miss', 0.8); rainFx(tv, 3000); shake(2, !tv && e.who === me); }); t += 2400; }
       else if (e.type === 'gameover') {
-        const won = (e.winners || []).indexOf(me) >= 0, lost = !tv && v.inGame && !won && e.win;
-        gh.hold[v.game] = Date.now() + t + 400; // the last blow plays out on the table, then the end screen
+        const won = (e.winners || []).indexOf(me) >= 0, lost = !tv && v.inGame && !won && e.win, loud = tv || !quiet;
+        const lead = t + 400, hid = hiddenCast(v), t0 = endT0(v);
+        gh.hold[v.game] = Date.now() + lead; // the last blow plays out on the table, then the end screen
+        gh.born['end' + v.game + (tv ? 't' : '')] = gh.hold[v.game]; // the reveal's clock starts with the screen
+        setTimeout(() => { if (loud || won || lost) A.sfx('thump', 0.6); }, lead + 120);
+        const step = endStep(hid.length), base = tv ? '.gh-tv' : '.pk-ph.gh', on = loud || won || lost;
+        hid.forEach((x, i) => {
+          setTimeout(() => { if (on) A.sfx('flip', 0.7); }, lead + END.FLIP0 + i * step + 200);
+          setTimeout(() => { if (on) A.sfx('thump', 0.6); if (C && C.slam) C.slam(document.querySelectorAll(base + ' .gh-uvst')[i], x.role === 'md' ? 2 : 1); if (on && i === hid.length - 1 && (x.role === 'md' || x.role === 'pd')) setTimeout(() => A.sfx('gong', 0.45), 140); }, lead + END.FLIP0 + i * step + 480);
+        });
+        (v.kills || []).slice(0, 6).forEach((k, r) => setTimeout(() => { if (on) A.sfx('knock', 0.35); }, lead + endKillAt(v, r) + 80));
+        setTimeout(() => { if (on) A.sfx('chip', 0.5); }, lead + endHlAt(v, 0) + 100);
         setTimeout(() => {
           if (lost) { A.sfx('miss', 0.8); return; }
-          if (tv || !quiet || won) A.sfx('win', 0.8);
+          if (loud || won) A.sfx('win', 0.8);
           if ((tv || won) && C && C.confetti) C.confetti(110);
-        }, t + 500);
+        }, lead + t0);
       }
     });
   }
@@ -585,6 +823,7 @@
   function onAct(a, el, ctx) {
     const v = ctx.view;
     if (a === 'gh-guide') { gh.guide = !gh.guide; ctx.render(); return; }
+    if (a === 'gh-endmore' && v) { gh.endOpen = gh.endOpen === v.game ? null : v.game; gh.endTouched = v.game; K().sfx('tick', 0.4); ctx.render(); return; }
     if (!v || v.phase !== 'play') return;
     const A = K();
     if (a === 'gh-pick') { A.sfx('flip', 0.6); send(ctx, { type: 'pick', hero: el.dataset.hero }); return; }
@@ -670,13 +909,14 @@
       case 'penalty': return 2400;
       case 'save': return 500;
       case 'steal': case 'equip': return 460;
+      case 'sweep': return 120 + 70 * ((e.cards || []).length || 1);
       case 'play': return e.card === 'quyetdau' ? 1800 : 250; // the duel moment reads before the first answer
       case 'deal': case 'picked': case 'start': return 1200;
       default: return 120;
     }
   }
   function recTail(e) {
-    return ({ draw: 460, reward: 660, steal: 520, hit: 900, dodge: 700, duelhit: 700, heal: 700, save: 900, play: 700, discard: 420, monk: 600 })[e.type] || 0;
+    return ({ draw: 460, reward: 660, steal: 520, hit: 900, dodge: 700, duelhit: 700, heal: 700, save: 900, play: 700, discard: 420, monk: 600, sweep: 380, break: 1500 })[e.type] || 0;
   }
   function recGapFor(S, m) {
     const base = ({ resp: 900, end: 600, pick: 900, discard: 900, drawfrom: 900 })[m.type] || 1250;
@@ -719,11 +959,14 @@
   window.GiangHoUI = {
     phone, tvHTML, onAct, phoneModal, recGapFor, recTap, recGap: 1000, // Nam's own taps: GEN_AUTO waits recGap + 600 after each (a 4-tap play needs ~0.9 s)
     onEvents: (evs, v, ctx, first) => events(evs, v, ctx, first, false),
-    tvEvents: (evs, v, first) => { const L0 = gh.seen || 0; events(evs.filter(e => e.seq > L0), v, null, first, true); gh.seen = evs.length ? evs[evs.length - 1].seq : L0; },
+    // the watermark moves before the events run: a redraw from inside them re-enters here with nothing new
+    tvEvents: (evs, v, first, rerender) => { if (rerender) gh.rerender = rerender; const L0 = gh.seen || 0, news = evs.filter(e => e.seq > L0); gh.seen = evs.length ? evs[evs.length - 1].seq : L0; if (first) gh.pre = gh.seen; events(news, v, null, first, true); if (news.length && !first) Promise.resolve().then(() => redraw(true)); else Promise.resolve().then(() => reMeasure(true)); },
     lobbyOptsHTML: (v, attr) => { const o = v.ghOpts || {}, Rw = (k, l, list) => CT().optsRow(v, attr, k, l, list, o); return '<div class="pk-opts">' + Rw('turnSec', 'Mỗi lượt', [[0, 'Không'], [30, '30s'], [45, '45s'], [60, '60s']]) + Rw('heroes', 'Nhân vật', [[1, 'Có'], [0, 'Không']]) + '</div>'; },
     rulesHTML: rules,
     // a picture that fails is retried once (a hiccup must not hide the art for the whole session); the second failure keeps the fallback
     _miss: img => { const m = miss(), k = img.getAttribute('src').replace(/&r=1$/, ''); m[k] = (m[k] || 0) + 1; if (m[k] < 2) setTimeout(() => { if (img.isConnected) img.src = k + '&r=1'; }, 700); else img.remove(); },
-    _peek: on => { gh.peek = !!on; if (gh.render) gh.render(); } // test harness: hold the role card
+    _peek: on => { gh.peek = !!on; if (gh.render) gh.render(); }, // test harness: hold the role card
+    // test harness: draw the end screen again as if it began ms ago (shots of the reveal mid-way)
+    _endAt: ms => { Object.keys(gh.born).forEach(k => { if (k.indexOf('end') === 0) gh.born[k] = Date.now() - (ms || 0); }); document.querySelectorAll('.gh-end').forEach(e => e.remove()); redraw(false); redraw(true); }
   };
 })();

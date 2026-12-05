@@ -13,6 +13,7 @@
     const DEFAULTS = { turnSec: 45, heroes: 1 };
     const OPTS_OK = { turnSec: [0, 30, 45, 60], heroes: [0, 1] };
     const PICK_MS = 30000, REACT_MS = 10000, DISCARD_MS = 20000;
+    const DONE_MS = 900; // a step that needs everyone finishes on screen first: the last ✓ / answer shows before the game moves on (NAM-NGU §5b)
     const ROLE = { mc: 'Minh Chủ', hp: 'Hộ Pháp', pd: 'Phản Đồ', md: 'Ma Đầu' };
     const ROLES = { 4: ['mc', 'pd', 'pd', 'md'], 5: ['mc', 'pd', 'pd', 'md', 'hp'], 6: ['mc', 'pd', 'pd', 'md', 'hp', 'pd'], 7: ['mc', 'pd', 'pd', 'md', 'hp', 'pd', 'hp'] };
     // heroes: máu and one ability each (tuned so every hero is worth picking; see docs/GIANGHO.md)
@@ -87,7 +88,7 @@
     }
     function draw(s, n, k) { const got = []; for (let i = 0; i < k; i++) { const c = draw1(s); if (!c) break; P(s, n).hand.push(c); got.push(c); } return got; }
     // the pile remembers what put its top card there, so the table can say it (the caption and the pile never disagree)
-    const toDisc = (s, c, m) => { if (c) { s.gh.disc.push(c); s.gh.pile = Object.assign({ t: c.t, by: null, how: 'drop', to: null }, m || {}); } };
+    const toDisc = (s, c, m) => { if (c) { s.gh.disc.push(c); s.gh.pile = Object.assign({ t: c.t, id: c.id, turn: s.gh.turnNo, by: null, how: 'drop', to: null }, m || {}); } };
     function takeCard(s, n, id) { const h = P(s, n).hand, i = h.findIndex(c => c.id === id); return i < 0 ? null : h.splice(i, 1)[0]; }
 
     /* ---------- start ---------- */
@@ -177,7 +178,7 @@
     }
     function doDiscard(s, n, ids, now) {
       ids.forEach(id => toDisc(s, takeCard(s, n, id), { by: n, how: 'discard' }));
-      ev(s, { type: 'discard', who: n, n: ids.length });
+      ev(s, { type: 'discard', who: n, n: ids.length, ids: ids.slice() });
       ev(s, { type: 'endturn', who: n });
       nextTurn(s, now);
     }
@@ -239,7 +240,7 @@
     const TEAM = { mc: 'Minh Chủ và Hộ Pháp', pd: 'Phản Đồ', md: 'Ma Đầu' };
     function finish(s, win, why) {
       const g = s.gh;
-      g.stage = 'end'; g.deadline = null; g.pend = null; g.win = win; g.why = why || null;
+      g.stage = 'end'; g.deadline = null; g.pend = null; g.win = win; g.why = why || null; g.endAt = Date.now();
       s.phase = 'over'; s.winner = win;
       const team = r => (win === 'mc' ? r === 'mc' || r === 'hp' : r === win);
       s.players.forEach(p => { p.place = win && g.p[p.name] && team(g.p[p.name].role) ? 1 : 2; });
@@ -265,8 +266,15 @@
       pd.deadline = now + REACT_MS; pd.id = (g.pendNo = (g.pendNo || 0) + 1);
       g.pend = pd;
     }
+    // everyone has answered an area attack (or the duel is decided): the answers stay on screen for a beat, then the turn goes on
+    function donePend(s, pd, now) {
+      pd.wait = []; pd.doneAt = now + DONE_MS;
+    }
     function closePend(s, now) {
-      const g = s.gh; g.pend = null;
+      const g = s.gh, pd = g.pend; g.pend = null;
+      // the cards of the move leave the table together, to the discard pile
+      if (pd && pd.cardId) ev(s, { type: 'sweep', pend: { kind: pd.kind, from: pd.from, a: pd.a || null, b: pd.b || null, all: (pd.all || []).slice() },
+        cards: [{ id: pd.cardId, t: pd.card, by: pd.from, atk: true }].concat((pd.ans || []).map(x => ({ id: x.id, t: x.t, by: x.by }))) });
       if (s.phase !== 'play') return;
       if (!g.p[g.turn].alive) { nextTurn(s, now); return; }
       if (g.pauseLeft != null) { g.deadline = now + g.pauseLeft; g.pauseLeft = null; }
@@ -279,30 +287,31 @@
         const hand = P(s, n).hand;
         if (!ids.every(id => hand.some(c => c.id === id && need.types.indexOf(c.t) >= 0))) return pd.kind === 'chem' || pd.kind === 'amkhi' ? 'Cần lá Đỡ' : 'Cần lá Chém';
         const used = ids.map(id => takeCard(s, n, id)); used.forEach(c => toDisc(s, c, { by: n, how: pd.kind === 'chem' || pd.kind === 'amkhi' ? 'dodge' : 'chem' }));
+        pd.ans = (pd.ans || []).concat(used.map(c => ({ id: c.id, t: c.t, by: n })));
         if (pd.kind === 'duel') {
-          pd.rounds++; ev(s, { type: 'duelhit', who: n, cards: used.map(c => c.t), round: pd.rounds });
+          pd.rounds++; ev(s, { type: 'duelhit', who: n, cards: used.map(c => c.t), ids: used.map(c => c.id), round: pd.rounds });
           log(s, '⚔️ ' + n + ' ra Chém');
           pd.cur = n === pd.a ? pd.b : pd.a; pd.wait = [pd.cur]; pd.deadline = now + REACT_MS;
           return null;
         }
         P(s, n).dodges++; pd.res = pd.res || {}; pd.res[n] = 'ok';
         log(s, '🛡️ ' + n + ' ' + (pd.kind === 'loan' ? 'ra Chém' : 'đỡ được'));
-        ev(s, { type: 'dodge', who: n, card: used[0].t, kind: pd.kind, by: pd.from });
+        ev(s, { type: 'dodge', who: n, card: used[0].t, id: used[0].id, kind: pd.kind, by: pd.from });
         pd.wait = pd.wait.filter(x => x !== n);
       } else {
         if (pd.kind === 'duel') {
           const foe = n === pd.a ? pd.b : pd.a;
           log(s, '⚔️ ' + n + ' thua Quyết Đấu');
           ev(s, { type: 'duelend', loser: n, winner: foe }); g.p[foe].duels = (g.p[foe].duels || 0) + 1;
-          pd.wait = [];
+          pd.wait = []; pd.loser = n;
           hurt(s, n, 1, foe, 'quyetdau');
-          if (s.phase === 'play') closePend(s, now);
+          if (s.phase === 'play' && g.pend === pd) donePend(s, pd, now);
           return null;
         }
         pd.wait = pd.wait.filter(x => x !== n); pd.res = pd.res || {}; pd.res[n] = 'hit';
         hurt(s, n, 1, pd.from, pd.kind === 'chem' ? 'chem' : pd.kind === 'amkhi' ? 'amkhi' : 'loanchien');
       }
-      if (s.phase === 'play' && g.pend === pd && !pd.wait.length) closePend(s, now);
+      if (s.phase === 'play' && g.pend === pd && !pd.wait.length) donePend(s, pd, now);
       return null;
     }
 
@@ -349,15 +358,15 @@
         const old = p.eq[def.eq]; if (old) toDisc(s, old, { by: n, how: 'replace' });
         p.eq[def.eq] = c;
         log(s, '🎒 ' + n + ' trang bị ' + def.name);
-        ev(s, { type: 'equip', who: n, card: t, old: old ? old.t : null });
+        ev(s, { type: 'equip', who: n, card: t, id: c.id, old: old ? old.t : null, oldId: old ? old.id : null });
         return null;
       }
       toDisc(s, c, { by: n, how: 'play', to: to || null });
-      ev(s, { type: 'play', by: n, card: t, to: to || null });
+      ev(s, { type: 'play', by: n, card: t, id: c.id, to: to || null });
       if (t === 'chem') {
         g.chem++; heat(s, n, to);
         log(s, '⚔️ ' + n + ' chém ' + to);
-        openPend(s, { kind: 'chem', from: n, wait: [to], all: [to], card: t }, now);
+        openPend(s, { kind: 'chem', from: n, wait: [to], all: [to], card: t, cardId: c.id, ans: [] }, now);
       } else if (t === 'ruou') {
         const who = to && to !== n ? to : n, k = has(s, who, 'tuuquy') ? 2 : 1;
         heal(s, who, k, n); log(s, '🍶 ' + (who === n ? n + ' uống Rượu Thuốc' : n + ' cho ' + who + ' uống Rượu Thuốc'));
@@ -369,17 +378,17 @@
       } else if (t === 'amkhi' || t === 'loanchien') {
         const l = alive(s), i = l.indexOf(n), wait = l.slice(i + 1).concat(l.slice(0, i));
         log(s, (t === 'amkhi' ? '✴️ ' + n + ' phóng Ám Khí' : '🔥 ' + n + ' gây Loạn Chiến'));
-        openPend(s, { kind: t === 'amkhi' ? 'amkhi' : 'loan', from: n, wait, all: wait.slice(), card: t }, now);
+        openPend(s, { kind: t === 'amkhi' ? 'amkhi' : 'loan', from: n, wait, all: wait.slice(), card: t, cardId: c.id, ans: [] }, now);
       } else if (t === 'quyetdau') {
         heat(s, n, to); log(s, '🤺 ' + n + ' thách ' + to + ' Quyết Đấu');
-        openPend(s, { kind: 'duel', from: n, a: n, b: to, cur: to, wait: [to], all: [to], rounds: 0, card: t }, now);
+        openPend(s, { kind: 'duel', from: n, a: n, b: to, cur: to, wait: [to], all: [to], rounds: 0, card: t, cardId: c.id, ans: [] }, now);
       } else if (t === 'trom' || t === 'pha') {
         heat(s, n, to);
         const v = g.p[to]; let got;
         if (what === 'hand') got = v.hand.splice(rnd(v.hand.length), 1)[0]; else { got = v.eq[what]; v.eq[what] = null; }
         if (t === 'trom') { p.hand.push(got); log(s, '🤏 ' + n + ' trộm ' + (what === 'hand' ? '1 lá' : CARDS[got.t].name) + ' của ' + to); }
         else { toDisc(s, got, { by: n, how: 'break', to }); log(s, '💥 ' + n + ' phá ' + CARDS[got.t].name + ' của ' + to); }
-        ev(s, { type: t === 'trom' ? 'steal' : 'break', by: n, from: to, what, card: what === 'hand' && t === 'trom' ? null : got.t, secret: what === 'hand' && t === 'trom' ? got.t : undefined });
+        ev(s, { type: t === 'trom' ? 'steal' : 'break', by: n, from: to, what, card: what === 'hand' && t === 'trom' ? null : got.t, id: t === 'pha' ? got.id : undefined, secret: what === 'hand' && t === 'trom' ? got.t : undefined });
       }
       return null;
     }
@@ -395,9 +404,11 @@
       const p = g.p[name];
       if (g.stage === 'pick') {
         if (msg.type !== 'pick') return 'Đang chọn nhân vật';
+        if (g.pickDone) return 'Bắt đầu…';
         if (!p.offer || p.offer.indexOf(msg.hero) < 0) return 'Chọn một trong hai nhân vật';
         p.hero = msg.hero; ev(s, { type: 'picked', who: name });
-        if (g.order.every(n => g.p[n].hero)) deal(s, now);
+        // everyone has picked: every ✓ shows for a beat, then the deal (tick, at the deadline)
+        if (g.order.every(n => g.p[n].hero)) { g.pickDone = true; g.deadline = now + DONE_MS; g.total = 0; }
         return null;
       }
       if (msg.type === 'guess') {
@@ -410,10 +421,10 @@
       }
       if (!p.alive) return 'Bạn đã gục ngã';
       if (msg.type === 'resp') {
-        if (!g.pend || g.pend.wait.indexOf(name) < 0) return 'Không có gì để đáp trả';
+        if (!g.pend || g.pend.doneAt || g.pend.wait.indexOf(name) < 0) return 'Không có gì để đáp trả';
         return respond(s, name, msg.ids, now);
       }
-      if (g.pend) return 'Chờ ' + g.pend.wait.join(', ') + ' đáp trả';
+      if (g.pend) return g.pend.doneAt ? 'Chờ một chút' : 'Chờ ' + g.pend.wait.join(', ') + ' đáp trả';
       if (g.turn !== name) return 'Chưa tới lượt bạn';
       if (g.sub === 'draw') {
         if (msg.type === 'draw') { stealDraw(s, name, null); return null; }
@@ -436,7 +447,7 @@
         if (ids.length !== 2 || ids[0] === ids[1] || !ids.every(id => p.hand.some(c => c.id === id))) return 'Chọn 2 lá';
         if (p.hp >= p.max) return 'Bạn đang đầy máu';
         ids.forEach(id => toDisc(s, takeCard(s, name, id), { by: name, how: 'monk' }));
-        heal(s, name, 1, name); log(s, '📿 ' + name + ' thiền, hồi 1 máu'); ev(s, { type: 'monk', who: name });
+        heal(s, name, 1, name); log(s, '📿 ' + name + ' thiền, hồi 1 máu'); ev(s, { type: 'monk', who: name, ids: ids.slice() });
         return null;
       }
       if (msg.type === 'end' || msg.type === 'draw') { endTurn(s, name, now, msg.type === 'draw'); return null; }
@@ -447,6 +458,7 @@
     function tick(s, now) {
       const g = s.gh;
       if (s.phase !== 'play' || !g) return false;
+      if (g.pend && g.pend.doneAt) { if (now < g.pend.doneAt) return false; closePend(s, now); return true; }
       if (g.pend) {
         if (now < g.pend.deadline) return false;
         log(s, '⏰ Hết giờ đáp trả');
@@ -462,10 +474,10 @@
       endTurn(s, n, now, true);
       return true;
     }
-    const due = s => { const g = s.gh; if (s.phase !== 'play' || !g) return []; if (g.pend) return [g.pend.deadline]; return g.deadline ? [g.deadline] : []; };
+    const due = s => { const g = s.gh; if (s.phase !== 'play' || !g) return []; if (g.pend) return [g.pend.doneAt || g.pend.deadline]; return g.deadline ? [g.deadline] : []; };
     function needed(s) {
       const g = s.gh; if (!g || s.phase !== 'play') return [];
-      if (g.stage === 'pick') return g.order.filter(n => !g.p[n].hero);
+      if (g.stage === 'pick') return g.pickDone ? [] : g.order.filter(n => !g.p[n].hero);
       if (g.pend) return g.pend.wait.slice();
       return g.turn ? [g.turn] : [];
     }
@@ -535,7 +547,7 @@
       if (g.stage === 'pick') {
         s.players = s.players.filter(q => q !== pl); g.order = g.order.filter(n => n !== name); delete g.p[name];
         if (name === g.mc || g.order.length < 2) { finish(s, null, 'empty'); return null; }
-        if (g.order.every(n => g.p[n].hero)) deal(s, now);
+        if (!g.pickDone && g.order.every(n => g.p[n].hero)) { g.pickDone = true; g.deadline = now + DONE_MS; g.total = 0; }
         return null;
       }
       if (!p.alive) return null;
@@ -544,7 +556,8 @@
       die(s, name, null);
       if (s.phase !== 'play') return null;
       if (pd && g.pend === pd) {
-        if (pd.kind === 'duel' && (pd.a === name || pd.b === name)) closePend(s, now);
+        if (pd.doneAt) { /* the beat runs out by itself */ }
+        else if (pd.kind === 'duel' && (pd.a === name || pd.b === name)) closePend(s, now);
         else if (!pd.wait.length) closePend(s, now);
       } else if (turnWas && !g.pend) nextTurn(s, now);
       return null;
@@ -570,23 +583,25 @@
       const g2 = mp ? mp.guess : {};
       let myResp = null;
       if (pd && me && pd.wait.indexOf(me) >= 0) { const need = respNeed(s, me), ids = pickResp(s, me, need); myResp = { k: need.k, types: need.types, ids: ids || null }; }
-      const ms = pd ? Math.max(0, pd.deadline - now) : g.deadline ? Math.max(0, g.deadline - now) : null;
+      // the beats (every pick ✓, every answer in) run no clock: the turn clock stays paused
+      const beat = !!((pd && pd.doneAt) || (g.stage === 'pick' && g.pickDone));
+      const ms = beat ? null : pd ? Math.max(0, pd.deadline - now) : g.deadline ? Math.max(0, g.deadline - now) : null;
       return Object.assign(base, {
-        stage: g.stage, order: g.order.slice(), seatsV, mc: g.mc, turn: g.turn, turnNo: g.turnNo, sub: g.sub, chemUsed: g.chem, heroesOn: !!o.heroes,
+        stage: g.stage, pickDone: !!g.pickDone, endAgo: g.endAt ? Math.max(0, now - g.endAt) : null, order: g.order.slice(), seatsV, mc: g.mc, turn: g.turn, turnNo: g.turnNo, sub: g.sub, chemUsed: g.chem, heroesOn: !!o.heroes,
         myRole: mp ? mp.role : null, myHero: mp ? mp.hero : null, offer: mp && g.stage === 'pick' ? mp.offer : null, myPicked: !!(mp && mp.hero),
         hand: mp ? mp.hand.map(c => ({ id: c.id, t: c.t })) : [], myAlive, canChem: !!(myAlive && g.turn === me && canChem(s, me)), myRange: myAlive ? range(s, me) : null,
         myTurn: !!(myAlive && g.turn === me && !pd && g.stage === 'play'),
         mustDrop: mp && g.sub === 'discard' && g.turn === me ? Math.max(0, mp.hand.length - Math.max(0, mp.hp)) : 0,
-        pend: pd ? { id: pd.id, kind: pd.kind, from: pd.from, wait: pd.wait.slice(), all: (pd.all || []).slice(), a: pd.a || null, b: pd.b || null, cur: pd.cur || null, rounds: pd.rounds || 0, card: pd.card, res: Object.assign({}, pd.res || {}),
-          need: pd.kind === 'duel' && pd.cur ? respNeed(s, pd.cur).k : 1 } : null, myGuess: Object.assign({}, g2 || {}),
-        myResp, ms, msTotal: pd ? REACT_MS : g.total, deck: g.deck.length, discTop: g.disc.length ? g.disc[g.disc.length - 1].t : null, pile: g.disc.length && g.pile && g.pile.t === g.disc[g.disc.length - 1].t ? Object.assign({}, g.pile) : null, last: g.last,
+        pend: pd ? { id: pd.id, kind: pd.kind, from: pd.from, wait: pd.wait.slice(), all: (pd.all || []).slice(), a: pd.a || null, b: pd.b || null, cur: pd.cur || null, rounds: pd.rounds || 0, card: pd.card, res: Object.assign({}, pd.res || {}), done: !!pd.doneAt, loser: pd.loser || null, cardId: pd.cardId || null, ans: (pd.ans || []).map(x => Object.assign({}, x)),
+          need: pd.kind === 'duel' && pd.cur && !pd.doneAt ? respNeed(s, pd.cur).k : 1 } : null, myGuess: Object.assign({}, g2 || {}),
+        myResp, ms, msTotal: pd ? REACT_MS : g.total, deck: g.deck.length, discTop: g.disc.length ? g.disc[g.disc.length - 1].t : null, discTail: g.disc.slice(-16).map(c => ({ id: c.id, t: c.t })), pile: g.disc.length && g.pile && g.pile.id === g.disc[g.disc.length - 1].id ? Object.assign({}, g.pile) : null, last: g.last,
         win: g.win, why: g.why || null, winners: g.winners.slice(), kills: g.kills.slice(), hits: over ? g.hits.slice() : [],
         stats: over ? g.order.map(n => ({ name: n, saves: g.p[n].saves || 0, duels: g.p[n].duels || 0, dealt: g.p[n].dealt, taken: g.p[n].taken, dodges: g.p[n].dodges, minHp: g.p[n].minHp, low: g.p[n].low, kills: g.p[n].kills, alive: g.p[n].alive, guessN: Object.keys(g.p[n].guess).length, guessOk: Object.keys(g.p[n].guess).filter(x => g.p[x] && g.p[x].role === g.p[n].guess[x]).length, hp: g.p[n].hp, max: g.p[n].max, role: g.p[n].role, hero: g.p[n].hero })) : null,
         inGame: !!me, canEnd: !!(me && (me === hostOf(s) || !s.players.some(q => q.name === hostOf(s))))
       });
     }
 
-    return { DEFAULTS, OPTS_OK, ROLE, ROLES, HEROES, PLAIN, CARDS, TEAM, REACT_MS, PICK_MS, start, again, act, tick, due, needed, botMove, kick, view, dist, range };
+    return { DEFAULTS, OPTS_OK, ROLE, ROLES, HEROES, PLAIN, CARDS, TEAM, REACT_MS, PICK_MS, DONE_MS, start, again, act, tick, due, needed, botMove, kick, view, dist, range };
   }
 
   if (typeof module !== 'undefined' && module.exports) module.exports = make; else root.GiangHo = make(root.Engine);

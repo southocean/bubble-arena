@@ -28,7 +28,7 @@ window.MORE_SCENES.push(rig => {
     o = o || {};
     const names = setup(n, o), g = S.gh;
     if (o.pickOnly) { S.events = []; return names; }
-    if (g.stage === 'pick') names.forEach(x => A(x, { type: 'pick', hero: g.p[x].offer[0] }));
+    if (g.stage === 'pick') { names.forEach(x => A(x, { type: 'pick', hero: g.p[x].offer[0] })); if (g.pickDone) Gm.tick(S, g.deadline + 1); } // the last-pick beat runs out: the deal
     names.forEach(x => { g.p[x].hand.forEach(c => g.deck.push(c)); g.p[x].hand = []; });
     let made = 0;
     const hands = Object.assign({ Nam: ['chem', 'do', 'tinhbao', 'trom', 'kiem', 'ruou'], 'Mít': ['chem', 'do', 'chem', 'pha'], Erik: ['chem', 'chem', 'quyetdau', 'do'], Linh: ['do', 'ruou', 'chem'], Huy: ['ruou', 'do', 'chem', 'amkhi'], Thu: ['chem', 'do'], 'Út': ['do', 'chem', 'ruou'] }, o.hands || {});
@@ -49,6 +49,8 @@ window.MORE_SCENES.push(rig => {
     return names;
   }
   const id = (n, t) => S.gh.p[n].hand.find(c => c.t === t).id;
+  // a move that is all answered rests a beat on the table: run it out (the cards are swept to the pile)
+  const beat = () => { const pd = S.gh.pend; if (pd && pd.doneAt) Gm.tick(S, pd.doneAt + 1); };
   window.__ghid = id; // rows act live: window.__fake.act('Mít', { type: 'play', id: window.__ghid('Mít', 'pha'), to: 'Nam' })
   const kill = (x, by, turn) => { const g = S.gh, p = g.p[x]; p.alive = false; p.hp = 0; p.hand = []; p.eq = { w: null, nguao: null, khinhcong: null }; p.killedBy = by; p.diedAt = turn; S.players.find(q => q.name === x).alive = false; g.kills.push({ who: x, role: p.role, by, turn }); };
   return {
@@ -56,6 +58,10 @@ window.MORE_SCENES.push(rig => {
     ghpick: () => { play(5, { pickOnly: true }); },
     ghpickmc: () => { play(5, { pickOnly: true, roles: { Nam: 'mc', 'Mít': 'pd' } }); },
     ghpicked: () => { play(5, { pickOnly: true }); ['Nam', 'Erik', 'Huy'].forEach(x => A(x, { type: 'pick', hero: S.gh.p[x].offer[0] })); S.events = []; },
+    // the last pick is in: every seat ticked, '5/5 đã chọn', for a beat before the deal (no tick here, so it holds)
+    ghpickdone: () => { play(5, { pickOnly: true }); S.gh.order.forEach(x => A(x, { type: 'pick', hero: S.gh.p[x].offer[0] })); S.events = []; },
+    // everyone has answered the Ám Khí: the beat with every chip, the lines done, '4/4 đã đáp'
+    ghamkhidone: () => { play(5, { turn: 'Huy' }); A('Huy', { type: 'play', id: id('Huy', 'amkhi') }); A('Erik', { type: 'resp', ids: [id('Erik', 'do')] }); A('Nam', { type: 'resp', ids: [id('Nam', 'do')] }); A('Mít', { type: 'resp', ids: [id('Mít', 'do')] }); A('Linh', { type: 'resp', ids: [] }); S.events = []; },
     ghturn: () => { play(5); },
     ghturn7: () => { play(7, { dead: ['Thu'], hp: { Erik: 2, Linh: 3 } }); },
     ghwait: () => { play(5, { turn: 'Erik', dead: ['Linh'], killer: 'Huy', hp: { Nam: 3, 'Mít': 4 } }); },
@@ -75,7 +81,7 @@ window.MORE_SCENES.push(rig => {
       kill('Huy', 'Linh', 7);
       Object.assign(g.p.Nam, { dealt: 5, dodges: 3, kills: 0 }); Object.assign(g.p.Linh, { dealt: 6, kills: 1, minHp: 1 }); Object.assign(g.p['Mít'], { dealt: 4, dodges: 2 }); Object.assign(g.p.Erik, { dealt: 2 }); Object.assign(g.p.Nam, { saves: 1, taken: 4 }); Object.assign(g.p.Linh, { duels: 1 }); Object.assign(g.p['Mít'], { taken: 2, minHp: 1 });
       g.p.Linh.hp = 1; g.p.Linh.eq.w = C('cung'); g.p.Linh.hand.push(C('chem'));
-      A('Linh', { type: 'play', id: g.p.Linh.hand.find(c => c.t === 'chem').id, to: 'Mít' }); A('Mít', { type: 'resp', ids: [g.p['Mít'].hand.find(c => c.t === 'do').id] });
+      A('Linh', { type: 'play', id: g.p.Linh.hand.find(c => c.t === 'chem').id, to: 'Mít' }); A('Mít', { type: 'resp', ids: [g.p['Mít'].hand.find(c => c.t === 'do').id] }); beat();
       g.turn = 'Linh'; g.chem = 0; g.p.Linh.hand.push(C('chem')); g.p['Mít'].hand = [];
       g.turnNo = 23; A('Linh', { type: 'play', id: g.p.Linh.hand.find(c => c.t === 'chem').id, to: 'Mít' }); A('Mít', { type: 'resp', ids: [] }); F.lobbyIn = 21000;
     },
@@ -91,6 +97,8 @@ window.MORE_SCENES.push(rig => {
     ghphame: () => { play(5, { turn: 'Mít', eq: { Nam: { w: 'kiem', nguao: 'nguao' } } }); },
     ghstealme: () => { play(5, { turn: 'Mít', hands: { 'Mít': ['trom', 'chem', 'do'] } }); },
     ghequip: () => { play(5, {}); },
+    // Nam already holds a Thương: the Kiếm in hand replaces it on the seat
+    ghequipover: () => { play(5, { eq: { Nam: { w: 'thuong' } } }); },
     ghthany: () => { play(5, { heroes: { Nam: 'thany', Huy: 'cungthu' }, hp: { Linh: 2 } }); },
     ghtiec: () => { play(5, { turn: 'Huy', hands: { Huy: ['tiecruou', 'do'] }, hp: { Nam: 2, Linh: 3, 'Mít': 4, Erik: 2 } }); },
     ghrescue: () => { play(5, { turn: 'Mít', hands: { Nam: ['ruou', 'chem', 'trom'] }, hp: { Nam: 1 } }); },
@@ -103,6 +111,15 @@ window.MORE_SCENES.push(rig => {
       kill('Linh', 'Erik', 8); kill('Huy', 'Mít', 12); kill('Nam', 'Erik', 17);
       Object.assign(g.p.Erik, { dealt: 9, kills: 2, dodges: 3, minHp: 1 }); Object.assign(g.p['Mít'], { dealt: 5, kills: 1 }); g.p.Nam.guess = { Erik: 'md', 'Huy': 'hp' };
       g.turnNo = 26; A('Erik', { type: 'play', id: id('Erik', 'chem'), to: 'Mít' }); A('Mít', { type: 'resp', ids: [] }); F.lobbyIn = 21000;
+    },
+    // 7 players, Huy's Ám Khí: Erik already blocked (the crowded table at 390×650)
+    gham7: () => { play(7, { turn: 'Huy', hands: { Huy: ['amkhi', 'do'] } }); A('Huy', { type: 'play', id: id('Huy', 'amkhi') }); A('Erik', { type: 'resp', ids: [id('Erik', 'do')] }); S.events = []; },
+    // 7 players, Ma Đầu alone after five kills, with moments (the end at 760 with a long kills list)
+    ghend7: () => {
+      play(7, { turn: 'Erik', hp: { 'Mít': 1, Erik: 2 }, hands: { 'Mít': ['chem'], Erik: ['chem', 'do'] }, eq: { Erik: { w: 'no' } } }); const g = S.gh;
+      kill('Linh', 'Erik', 5); kill('Thu', 'Mít', 8); kill('Huy', 'Erik', 11); kill('Út', 'Erik', 15); kill('Nam', 'Erik', 19);
+      Object.assign(g.p.Erik, { dealt: 12, kills: 4, dodges: 3, minHp: 1, saves: 1 }); Object.assign(g.p['Mít'], { dealt: 6, kills: 1, duels: 1, taken: 5 }); Object.assign(g.p.Nam, { taken: 3, saves: 1 }); g.p.Nam.guess = { Erik: 'md' };
+      g.turnNo = 23; A('Erik', { type: 'play', id: id('Erik', 'chem'), to: 'Mít' }); A('Mít', { type: 'resp', ids: [] }); F.lobbyIn = 21000;
     },
     ghturn4: () => { play(4, { roles: { Linh: 'pd', Erik: 'md' } }); },
     ghnoheroes: () => { play(5, { opts: { heroes: 0 } }); },

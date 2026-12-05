@@ -1,0 +1,43 @@
+// Lật Hình shots: [file, group, title, note, scene, 'phone'|'tv', extra, steps]
+const P = 'phone', T = 'tv', ME = '&room=DEMO&cid=c0', TV = '&host&code=DEMO';
+const G = 'Lật Hình — phone', GT = 'Lật Hình — big screen';
+const click = sel => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) throw new Error('missing ${sel}'); e.click(); })()`;
+const opts = `document.querySelector('.pk-opts') && document.querySelector('.pk-opts').scrollIntoView({ block: 'center' })`;
+export default [
+  ['lh01-lobby', G, 'Waiting room set to Lật Hình', 'Số lá (Tự động picks by table size: 24 / 36 / 48) and Giờ lật.', 'lhlobby', P, ME, [opts]],
+  ['lh02-lobby-10', G, 'Waiting room: 10 players', 'Tự động gives the big 48-card board.', 'lhlobby10', P, ME, [opts]],
+  ['lh03-deal', G, 'The deal', 'The cards drop onto the felt one after another.', 'lhdeal', P, ME, ['WAIT:200']],
+  ['lh04-turn', G, 'Your turn', 'Gold frame, "Lượt bạn · Lật 2 lá"; tap any back. The clock is the corner badge on the banner; Luật on the right.', 'lhturn', P, ME, []],
+  ['lh05-turn1', G, 'One card up', '"Lật thêm 1 lá".', 'lhturn1', P, ME, []],
+  ['lh06-wait', G, 'Someone else flips', 'Erik\'s first card is up on every phone.', 'lhwait', P, ME, []],
+  ['lh07-pair', G, 'A pair (a streak)', 'Late in the pair beat: the pair has left the board for your face, the count still waits for it to land; Chuỗi ×N on the banner, 🔥 on your face.', 'lhpair', P, ME, ['WAIT:700']],
+  ['lh08-pair-live', G, 'A pair, live: the burst', 'fx-pair bursts on both cards.', 'lhlive', P, ME, [`window.__lhPair()`, 'WAIT:450']],
+  ['lh09-pair-fly', G, 'A pair, live: flying to you', '', 'lhlive', P, ME, [`window.__lhPair()`, 'WAIT:1500']],
+  ['lh10-miss', G, 'A miss', 'Both stay up (red rim, a wobble) so everyone can memorise; "Tiếp: Linh".', 'lhmiss', P, ME, ['WAIT:800']],
+  ['lh11-tense', G, 'The last pairs', 'Còn 2 cặp cuối: the inlay pulses, a heartbeat under each flip.', 'lhtense', P, ME, ['WAIT:400']],
+  ['lh12-16', G, '2 players, 16 cards', '', 'lh16', P, ME, []],
+  ['lh13-solo', G, 'Solo, 24 cards', '', 'lhsolo', P, ME, []],
+  ['lh14-48', G, '10 players, 48 cards: your turn', 'The crowded case: 6 × 8 cards and a 10-face strip.', 'lh48', P, ME, []],
+  ['lh15-48-wait', G, '10 players, 48 cards: waiting', '', 'lh48wait', P, ME, []],
+  ['lh16-rules', G, 'Rules', '', 'lhturn', P, ME, [click('[data-act=lh-guide]'), 'WAIT:300']],
+  ['lh17-end-mid', G, 'The end: the ranking rolls in', 'Last place first, each count ticking up.', 'lhend', P, ME, ['WAIT:2000']],
+  ['lh18-end', G, 'The end', 'The winner\'s stamp slams on; the story in two lines; Về phòng + Ván nữa.', 'lhend', P, ME, ['WAIT:5200']],
+  ['lh19-end-tie', G, 'The end: a tie, shared', '', 'lhendtie', P, ME, ['WAIT:4800']],
+  ['lh20-end-10', G, 'The end at 10', '', 'lhend10', P, ME, ['WAIT:9500']],
+  ['lh21-rerender', G, 'A re-render mid-pair (nothing replays)', 'Three forced broadcasts while the pair glows and flies: the burst and the flight run on.', 'lhlive', P, ME, [`window.__lhPair()`, 'WAIT:470', `window.__fake.broadcast()`, `window.__fake.broadcast()`, 'WAIT:60', `window.__fake.broadcast()`]],
+  ['lh22-auto', G, 'The clock flipped one', 'Hết giờ: a red pill on the card the table turned for you.', 'lhauto', P, ME, ['WAIT:300']],
+  ['lh23-react', G, 'The face answers its pair, then leaves', 'Each face has its own beat (a sound and a move: xe máy honks and zooms, trống đồng booms, cá chép hops) before it fades as its copies fly.', 'lhlive', P, ME, [`window.__lhPair()`, 'WAIT:1350']],
+  ['lh24-last', G, 'The last pair: the table slams', '', 'lhlast', P, ME, [`window.__lhPair()`, 'WAIT:900']],
+  ['lh25-press', G, 'A tap on a slow network', 'The card lifts under the finger at once and waits for the server: it turns only when the view brings its face.', 'lhturn', P, ME,
+    [`(() => { const o = window.Games.act; window.Games.act = (s, n, m, t) => m && m.type === 'flip' ? null : o(s, n, m, t); document.querySelectorAll('[data-act=lh-flip]')[2].click(); })()`, 'WAIT:400']],
+  ['lh50-tv-deal', GT, 'Big screen: the deal', '', 'lhdeal', T, TV, ['WAIT:300']],
+  ['lh51-tv-turn', GT, 'Big screen: a turn', 'The same grid as the phones; players down both sides with the pairs they hold.', 'lhwait', T, TV, []],
+  ['lh52-tv-pair', GT, 'Big screen: a pair, live', '', 'lhlive', T, TV, [`window.__lhPair()`, 'WAIT:450']],
+  ['lh53-tv-miss', GT, 'Big screen: a miss', '', 'lhmiss', T, TV, ['WAIT:800']],
+  ['lh54-tv-tense', GT, 'Big screen: the last pairs', '', 'lhtense', T, TV, []],
+  ['lh55-tv-48', GT, 'Big screen: 10 players, 48 cards', '', 'lh48wait', T, TV, []],
+  ['lh56-tv-16', GT, 'Big screen: 2 players, 16 cards', '', 'lh16', T, TV, []],
+  ['lh57-tv-end', GT, 'Big screen: the end', '', 'lhend', T, TV, ['WAIT:5200']],
+  ['lh59-tv-auto', GT, 'Big screen: the clock flipped one', '', 'lhauto', T, TV, ['WAIT:300']],
+  ['lh58-tv-end10', GT, 'Big screen: the end at 10', '', 'lhend10', T, TV, ['WAIT:9500']],
+];

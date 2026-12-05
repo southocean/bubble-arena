@@ -429,7 +429,7 @@ const SHOTS = [
 ];
 
 // the newer games keep their rows in test/rows/<game>.mjs (export default [[file, group, title, note, scene, 'phone'|'tv', extra, steps], …])
-for (const g of ['giangho', 'noigian', 'khanhoang', 'xuyenviet']) { try { SHOTS.push(...(await import('./rows/' + g + '.mjs')).default); } catch (e) { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; } }
+for (const g of ['giangho', 'noigian', 'khanhoang', 'xuyenviet', 'lathinh', 'bayla', 'thoikhoi', 'daovang', 'chemgio', 'bangmau', 'nhanhmat', 'cangua', 'dongtam', 'oanquan', 'duatrau', 'chongoc', 'typhu', 'nhama', 'tamquoc']) { try { SHOTS.push(...(await import('./rows/' + g + '.mjs')).default); } catch (e) { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; } }
 
 const port = +(process.env.SHOTS_PORT || 9333); // SHOTS_PORT lets several shot runs go at once
 const edge = spawn(EDGE, ['--headless=new', '--remote-debugging-port=' + port, '--disable-gpu', '--no-first-run', '--user-data-dir=' + join(process.env.TEMP || '.', 'phao-shots-edge' + (process.env.SHOTS_PORT || '')), 'about:blank'], { stdio: 'ignore' });
@@ -442,7 +442,8 @@ if (!wsUrl) { console.error('Edge did not start'); edge.kill(); process.exit(1);
 const ws = new WebSocket(wsUrl);
 await new Promise(r => { ws.onopen = r; });
 let id = 0; const pending = new Map();
-ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); } if (m.method === 'Runtime.exceptionThrown') console.log('PAGE ERROR', (m.params.exceptionDetails.exception || {}).description || m.params.exceptionDetails.text); };
+let loadErr = 0;
+ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); } if (m.method === 'Runtime.exceptionThrown') loadErr++; if (m.method === 'Runtime.exceptionThrown') console.log('PAGE ERROR', (m.params.exceptionDetails.exception || {}).description || m.params.exceptionDetails.text); };
 const cdp = (method, params) => new Promise(r => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params: params || {} })); });
 await cdp('Page.enable'); await cdp('Runtime.enable'); await cdp('Network.enable'); await cdp('Network.setCacheDisabled', { cacheDisabled: true });
 
@@ -452,11 +453,14 @@ const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY) : null; // ONLY=reg
 for (const [file, group, title, note, scene, device, extra, steps] of SHOTS) {
   if (ONLY && !ONLY.test(file)) continue;
   const phone = device === P;
-  await cdp('Emulation.setDeviceMetricsOverride', phone ? { width: 390, height: 760, deviceScaleFactor: 2, mobile: true } : { width: +(process.env.TVW || 1600), height: +(process.env.TVH || 900), deviceScaleFactor: 1, mobile: false });
+  await cdp('Emulation.setDeviceMetricsOverride', phone ? { width: +(process.env.PHW || 390), height: +(process.env.PHH || 760), deviceScaleFactor: 2, mobile: true } : { width: +(process.env.TVW || 1600), height: +(process.env.TVH || 900), deviceScaleFactor: 1, mobile: false });
   await cdp('Emulation.setUserAgentOverride', { userAgent: phone ? PHONE_UA : 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36 Edg/130.0' });
   await cdp('Emulation.setTouchEmulationEnabled', { enabled: phone, maxTouchPoints: phone ? 5 : 0 });
+  loadErr = 0;
   await cdp('Page.navigate', { url: BASE + '?scene=' + scene + extra });
   await wait(1400);
+  // under load a script can arrive cut short (one engine missing → the router throws): reload until the page came up with no load error
+  for (let k = 0; k < 3; k++) { const up = await cdp('Runtime.evaluate', { expression: '!!(window.Games && window.Poker && window.__fake && window.__fake.S)', returnByValue: true }); if (up.result && up.result.result && up.result.result.value && !loadErr) break; if (k) console.log('RELOAD', file, loadErr ? 'after page error' : 'harness not up'); loadErr = 0; await cdp('Page.reload', { ignoreCache: true }); await wait(2200); }
   let err = null;
   for (const s of steps) {
     if (s.startsWith('WAIT:')) { await wait(+s.slice(5)); continue; } // let an animation reach the frame we want
@@ -470,7 +474,9 @@ for (const [file, group, title, note, scene, device, extra, steps] of SHOTS) {
   const ov = phone ? await cdp('Runtime.evaluate', { expression: "(() => { const d = document.scrollingElement, q = document.querySelector('.pk-ph'); return [d.scrollHeight - innerHeight, q ? q.scrollHeight - q.clientHeight : 0].join(',') })()", returnByValue: true }) : null;
   const over = ov && ov.result && ov.result.result ? ov.result.result.value.split(',').map(Number) : [0, 0];
   if (over[0] > 1 || over[1] > 1) console.log('OVERFLOW ' + file + ' page+' + over[0] + ' panel+' + over[1]);
-  const shot = await cdp('Page.captureScreenshot', { format: 'png' });
+  let shot = await cdp('Page.captureScreenshot', { format: 'png' });
+  if (!shot.result) { await wait(800); shot = await cdp('Page.captureScreenshot', { format: 'png' }); } // a busy Edge sometimes answers with an error once
+  if (!shot.result) { console.log('WARN ' + file + ' no screenshot'); continue; }
   writeFileSync(join(OUT, file + '.png'), Buffer.from(shot.result.data, 'base64'));
   index.push({ file: file + '.png', group, title, note, device });
   console.log(err ? 'WARN ' + file + ' ' + err : 'ok ' + file);

@@ -1,0 +1,324 @@
+/* Nhanh Mắt: a café-terrace table (honey teak, iced tea, bougainvillea), round ivory cards with a gold cloud ring.
+   Phone: one screen, no button row (the card is the button). Big screen: sizes in vh. */
+.pk-ph.nm { --nm-gold: var(--gold, #ffc94a); --nm-ivory: #fdf0cf; --nm-ink: #2b1608; --nm-plate: rgba(34, 15, 6, .82); --nm-ice: #9fdcff; --nm-red: #ff6b6b;
+  position: relative; box-sizing: border-box; border-radius: 18px; color: var(--ink, #fff8e7); }
+.pk-ph.nm.play { height: calc(100dvh - var(--nm-chrome, 68px)); min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 8px; overflow: hidden;
+  background: linear-gradient(180deg, rgba(20, 8, 2, .25), rgba(20, 8, 2, 0) 30%, rgba(20, 8, 2, .2)), url(../../art/nhanhmat/bg-ph.webp?v=1) center / cover no-repeat, #8a4a1c; }
+.phone:has(> .pk-ph.nm.play) { padding: 10px 6px 6px; }
+.pk-ph.nm > * { flex: none; }
+
+/* ---------- the card ---------- */
+.nm-card { position: relative; width: 100%; aspect-ratio: 1; border-radius: 50%; box-sizing: border-box; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+.nm-card .nm-face { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 .35em .5em rgba(40, 14, 0, .45)); pointer-events: none; }
+.nm-s { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%) rotate(var(--r)); display: block; border-radius: 50%; }
+.nm-s img { display: block; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 .06em .08em rgba(60, 24, 0, .35)); }
+.nm-s[data-nm-sym] { cursor: pointer; }
+/* the match glows: a gold halo behind it and a slow throb (scale is its own property, so the rotation stays) */
+.nm-s.hit::before { content: ''; position: absolute; inset: -24%; border-radius: 50%; background: radial-gradient(circle, rgba(255, 214, 90, 1) 30%, rgba(255, 190, 40, .75) 52%, rgba(255, 201, 74, 0) 70%); animation: nmHalo .9s ease-in-out infinite alternate; }
+.nm-s.hit img { position: relative; animation: nmThrob .45s cubic-bezier(.2, 1.4, .5, 1) both; }
+@keyframes nmHalo { from { opacity: .65; scale: .92; } to { opacity: 1; scale: 1.08; } }
+@keyframes nmThrob { from { scale: .8; } 60% { scale: 1.25; } to { scale: 1.12; } }
+/* your tap answers at once */
+.nm-s.tap img { animation: nmTap .3s cubic-bezier(.2, 1.4, .5, 1); }
+.nm-s.bad img, .nm-s.miss img { filter: drop-shadow(0 0 .25em rgba(255, 60, 60, .95)) saturate(.6); }
+.nm-s.bad { animation: nmNo .32s ease-out; }
+@keyframes nmTap { 40% { scale: 1.3; } }
+@keyframes nmNo { 25% { translate: -8% 0; } 50% { translate: 7% 0; } 75% { translate: -4% 0; } }
+/* the back: lacquer red, a gold ring, the eyes */
+.nm-back { display: grid; place-items: center; background: radial-gradient(circle at 50% 45%, rgba(255, 201, 74, .25), transparent 45%), repeating-conic-gradient(from 0deg, rgba(255, 201, 74, .12) 0 6deg, transparent 6deg 12deg), radial-gradient(circle, #a31d16, #5a0b08 75%);
+  box-shadow: inset 0 0 0 .5em #e0b25a, inset 0 0 0 .85em #6d0f0a, inset 0 0 0 1em rgba(224, 178, 90, .6), 0 .4em .7em rgba(40, 14, 0, .45); }
+.nm-eye { font-style: normal; font-size: 3.2em; filter: drop-shadow(0 .08em .1em rgba(0, 0, 0, .5)); }
+.nm-empty { display: grid; place-items: center; background: radial-gradient(circle, rgba(255, 248, 231, .15), rgba(255, 248, 231, .04)); border: 3px dashed rgba(255, 248, 231, .5); }
+.nm-empty b { font-size: 1.6em; color: var(--nm-gold); }
+
+/* ---------- top line ---------- */
+.nm-top { display: flex; align-items: center; gap: 8px; min-height: 36px; }
+.nm-mode { display: inline-flex; flex-direction: column; line-height: 1.05; padding: 4px 12px; border-radius: 12px; background: var(--nm-plate); box-shadow: inset 0 0 0 1px rgba(255, 201, 74, .3); }
+.nm-mode b { color: var(--nm-gold); font-size: 15px; font-weight: 800; }
+.nm-mode small { font-size: 12px; color: var(--muted, #e8c9b5); white-space: nowrap; }
+.nm-say { flex: 1; min-width: 0; text-align: center; font-weight: 800; font-size: 16px; padding: 5px 10px; border-radius: 99px; background: var(--nm-plate); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nm-say:empty { visibility: hidden; }
+.nm-say .g { color: var(--nm-gold); } .nm-say .r { color: var(--nm-red); }
+.pk-ph.nm .pk-guide-btn { flex: none; background: var(--nm-plate); box-shadow: inset 0 0 0 1px rgba(255, 201, 74, .45); border-radius: 99px; padding: 6px 14px; }
+
+/* ---------- the table: the centre card, the others down both sides ---------- */
+.nm-table { --ct: clamp(150px, calc(100dvh * .25), 190px); height: calc(var(--ct) + 14px); display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--ct) + 8px) minmax(0, 1fr); gap: 6px; align-items: center; } /* +8 px: the pile's edge, right and below */
+/* up to 5 players the centre card takes the room the side columns don't need (the pile's 14 px are reserved below it) */
+.nm-table.n1, .nm-table.n2, .nm-table.n3, .nm-table.n4 { --ct: clamp(160px, calc(100dvh * .3), 240px); }
+.nm-side { display: flex; flex-direction: column; justify-content: center; gap: 6px; min-width: 0; height: 100%; }
+.nm-mid { position: relative; width: var(--ct); height: var(--ct); align-self: start; justify-self: start; }
+.nm-mid > .nm-ccard { position: absolute; inset: 0; z-index: 2;
+  /* a flight's target: the middle of the seat (side columns share what the centre card leaves; --sh is a seat row) */
+  --tx: calc(var(--dx, 0) * (25cqw + var(--ct) / 4 + 4px)); --ty: calc(var(--dy, 0) * var(--sh, 44px)); }
+.nm-table { container-type: inline-size; --sh: 44px; }
+.nm-table:is(.n1, .n2, .n3, .n4) { --sh: 92px; } .nm-table:is(.n5, .n6, .n7) { --sh: 40px; }
+.nm-seat { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 4px 8px 4px 4px; border-radius: 14px; background: var(--nm-plate); box-shadow: inset 0 0 0 1px rgba(255, 201, 74, .22); transition: box-shadow .2s; }
+.nm-side.r .nm-seat { flex-direction: row-reverse; padding: 4px 4px 4px 8px; text-align: right; }
+.nm-sav { position: relative; flex: none; display: grid; }
+.nm-sav .av.sm { width: 32px; height: 32px; font-size: 15px; margin: 0; }
+.nm-sinfo { display: flex; flex-direction: column; min-width: 0; line-height: 1.05; }
+.nm-sinfo small { font-size: 12px; color: var(--muted, #e8c9b5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nm-sinfo b { font-size: 20px; font-weight: 800; display: inline-flex; align-items: center; gap: 4px; }
+.nm-side.r .nm-sinfo b { justify-content: flex-end; }
+.nm-pile { width: .7em; height: .7em; border-radius: 50%; background: var(--nm-ivory); box-shadow: 0 .08em 0 #c9a25a, 0 .16em 0 #fdf0cf, 0 .22em 0 #c9a25a; margin-bottom: .2em; }
+.nm-seat.lead .nm-sinfo b { color: var(--nm-gold); }
+.nm-seat.won { box-shadow: inset 0 0 0 2px var(--nm-gold), 0 0 14px rgba(255, 201, 74, .7); }
+.nm-seat.frozen { box-shadow: inset 0 0 0 2px var(--nm-red); }
+.nm-seat.frozen .av { filter: grayscale(1) brightness(.75); }
+.nm-ice { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-weight: 900; font-size: 20px; color: var(--nm-red); text-shadow: 0 0 4px #000, 0 0 2px #000; }
+/* up to 5 players: narrow side columns, so a seat stands upright (face, name, count) */
+.nm-table:is(.n1, .n2, .n3, .n4) .nm-seat, .nm-table:is(.n1, .n2, .n3, .n4) .nm-side.r .nm-seat { flex-direction: column; gap: 2px; padding: 6px 3px 4px; text-align: center; }
+.nm-table:is(.n1, .n2, .n3, .n4) .nm-sinfo { align-items: center; max-width: 100%; }
+.nm-table:is(.n1, .n2, .n3, .n4) .nm-sinfo small { max-width: 100%; }
+.nm-table:is(.n1, .n2, .n3, .n4) .nm-sinfo b, .nm-table:is(.n1, .n2, .n3, .n4) .nm-side.r .nm-sinfo b { justify-content: center; }
+.nm-table.n7 .nm-side, .nm-table.n6 .nm-side, .nm-table.n5 .nm-side { gap: 4px; }
+.nm-table.n7 .nm-sinfo b, .nm-table.n6 .nm-sinfo b, .nm-table.n5 .nm-sinfo b { font-size: 18px; }
+.nm-table.n7 .nm-sav .av.sm, .nm-table.n6 .nm-sav .av.sm, .nm-table.n5 .nm-sav .av.sm { width: 26px; height: 26px; font-size: 12px; }
+.nm-table:is(.n5, .n6, .n7) .nm-seat { gap: 4px; padding: 3px 6px 3px 3px; } .nm-table:is(.n5, .n6, .n7) .nm-side.r .nm-seat { padding: 3px 3px 3px 6px; }
+.nm-table:is(.n5, .n6, .n7) .nm-sinfo small { font-size: 11px; }
+
+/* the face-up pile under the centre card: its thickness is what is left */
+.nm-deck { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.nm-deck i { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, rgba(255, 201, 74, .3), transparent 45%), radial-gradient(circle, #a31d16, #5a0b08 72%); box-shadow: inset 0 0 0 4px #e0b25a, inset 0 0 0 7px #6d0f0a, 0 2px 3px rgba(40, 14, 0, .35); transform: translate(calc(var(--i) * 1.5px), calc(var(--i) * 2.5px)); z-index: calc(10 - var(--i)); }
+/* the count: 3, 2, 1 over the backs */
+.nm-count { position: absolute; inset: 0; z-index: 3; pointer-events: none; display: grid; place-items: center; }
+.nm-count b { grid-area: 1 / 1; font-size: calc(var(--ct, 200px) * .5); font-weight: 800; color: #fff3cf; text-shadow: 0 .05em 0 #7a1a10, 0 .08em .2em rgba(0, 0, 0, .6); opacity: 0; animation: nmCount 1s cubic-bezier(.2, 1.4, .5, 1) both; }
+@keyframes nmCount { 0% { opacity: 0; scale: 2; } 20% { opacity: 1; scale: 1; } 75% { opacity: 1; scale: .95; } 100% { opacity: 0; scale: .6; } }
+/* a fresh centre card flips up */
+.nm-ccard.in { animation: nmFlipIn .42s cubic-bezier(.25, .9, .35, 1) both; }
+@keyframes nmFlipIn { from { transform: perspective(600px) rotateY(85deg) scale(.85); opacity: .4; } to { transform: none; opacity: 1; } }
+/* Gom: the won card glows on its match, then flies to the winner and lands on their seat (opaque until it lands) */
+.nm-ccard.nm-out { z-index: 3; animation: nmOut .8s cubic-bezier(.45, 0, .3, 1) both; }
+@keyframes nmOut { 0% { transform: scale(1); } 10% { transform: scale(1.07); } 25% { transform: scale(1.04); opacity: 1; } 88% { transform: translate(var(--tx), var(--ty)) scale(.24); opacity: 1; } 100% { transform: translate(var(--tx), var(--ty)) scale(.2); opacity: 0; } }
+/* the last card of the game: a slower flight, and it stays on the winner's seat */
+.nm-ccard.nm-out.fin { animation: nmOutFin 1.2s cubic-bezier(.45, 0, .3, 1) both; }
+@keyframes nmOutFin { 0% { transform: scale(1); } 12% { transform: scale(1.08); } 30% { transform: scale(1.04); } 85%, 100% { transform: translate(var(--tx), var(--ty)) scale(.32); } }
+.nm-ccard.nm-out.me, .nm-ccard.nm-out.me.fin { animation: nmOutMe .8s cubic-bezier(.45, 0, .3, 1) both; }
+@keyframes nmOutMe { 0% { transform: scale(1); } 10% { transform: scale(1.07); } 28% { transform: scale(1.04); opacity: 1; } 62%, 100% { transform: translate(0, 55%) scale(1.15); opacity: 0; visibility: hidden; } }
+/* Xả: the winner's card lands on the centre */
+.nm-ccard.nm-under { z-index: 1; filter: brightness(.92); }
+.nm-ccard.nm-land { z-index: 3; animation: nmLand .7s cubic-bezier(.25, .9, .35, 1) both; }
+@keyframes nmLand { 0% { transform: translate(var(--tx), var(--ty)) scale(.35) rotate(-25deg); opacity: 0; } 15% { opacity: 1; } 70% { transform: scale(1.06) rotate(3deg); } 100% { transform: none; } }
+/* Lá cuối!: a gold stamp over the table, rays turning behind it */
+.nm-last { position: absolute; inset: 0; z-index: 6; pointer-events: none; display: grid; place-items: center; animation: nmLastIn .55s cubic-bezier(.3, 1.6, .5, 1) both; }
+.nm-last b { position: relative; padding: .12em .5em .05em; border-radius: .5em; font-size: calc(var(--ct, 200px) * .2); font-weight: 800; white-space: nowrap; color: #6a1a06; rotate: -6deg;
+  background: linear-gradient(180deg, #ffe58a, #f0a51b); box-shadow: 0 0 0 .06em #fff3cf, 0 .12em .3em rgba(0, 0, 0, .55); }
+.nm-last i { position: absolute; inset: -18%; border-radius: 50%; background: repeating-conic-gradient(rgba(255, 214, 90, .55) 0 9deg, transparent 9deg 22deg); -webkit-mask: radial-gradient(circle, #000 25%, transparent 68%); mask: radial-gradient(circle, #000 25%, transparent 68%); animation: nmSpin 9s linear infinite; }
+@keyframes nmLastIn { from { transform: scale(2.4) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---------- your card ---------- */
+.nm-mine { flex: 1 1 auto !important; min-height: 0; position: relative; container-type: size; display: grid; place-items: center; }
+.nm-mycard { position: relative; width: min(calc(100cqw - 16px), 100cqh); aspect-ratio: 1; }
+/* frozen: the card greys out, but the symbol you tapped stays red (the mistake must be seen) */
+.nm-my.frozen > .nm-face, .nm-my.frozen > .nm-s:not(.miss) { filter: grayscale(.85) brightness(.8); }
+.nm-s.miss { z-index: 2; }
+.nm-s.miss::after { content: ''; position: absolute; inset: -8%; border-radius: 50%; border: 4px solid var(--nm-red); box-shadow: 0 0 12px rgba(255, 60, 60, .85), inset 0 0 10px rgba(255, 60, 60, .5); }
+.nm-my.nm-catch { animation: nmCatch .8s cubic-bezier(.25, .9, .35, 1) both; }
+@keyframes nmCatch { 0%, 40% { transform: translateY(-22%) scale(.86); opacity: 0; } 58% { opacity: 1; } 80% { transform: translateY(1.5%) scale(1.03); } 100% { transform: none; opacity: 1; } }
+.nm-my.nm-gone { position: absolute; inset: 0; z-index: 0; pointer-events: none; animation: nmGone .8s cubic-bezier(.4, 0, .6, 1) both; }
+.nm-my.nm-catch { position: relative; z-index: 1; }
+@keyframes nmGone { 0%, 30% { transform: none; opacity: 1; } 65%, 100% { transform: translateY(6%) scale(.82); opacity: 0; } }
+.nm-my.nm-next { animation: nmNext .7s cubic-bezier(.25, .9, .35, 1) .2s both; }
+@keyframes nmNext { from { transform: translateY(10%) scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
+.nm-freeze { position: absolute; inset: 0; z-index: 4; pointer-events: none; display: grid; place-items: center; border-radius: 50%; box-shadow: inset 0 0 0 6px rgba(255, 107, 107, .85), inset 0 0 40px rgba(255, 60, 60, .45);
+  animation: nmFz var(--fz, 1s) linear both; }
+/* Khựng! sits in the free bottom-left corner of the card's square (never on a symbol), the 1 s bar under it */
+.nm-freeze b { position: absolute; left: -4px; bottom: 8px; padding: 4px 14px 3px; border-radius: 99px; background: rgba(120, 10, 10, .92); color: #fff; font-size: 20px; font-weight: 800; letter-spacing: .02em; box-shadow: 0 4px 12px rgba(0, 0, 0, .5); }
+.nm-freeze i { position: absolute; left: 6px; width: 72px; bottom: 0; height: 5px; border-radius: 3px; background: #fff; transform-origin: left; animation: nmDrain var(--fz, 1s) linear both; animation-delay: inherit; }
+@keyframes nmFz { 0% { opacity: 0; } 8% { opacity: 1; } 88% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes nmDrain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.nm-me { position: absolute; left: 0; top: 0; z-index: 3; display: flex; align-items: center; gap: 6px; padding: 4px 12px 4px 4px; border-radius: 14px; background: var(--nm-plate); box-shadow: inset 0 0 0 1px rgba(255, 201, 74, .4); line-height: 1.05; }
+.nm-me .av.sm { width: 32px; height: 32px; margin: 0; font-size: 15px; }
+.nm-me span:last-child { display: flex; flex-direction: column; }
+.nm-me small { font-size: 12px; color: var(--muted, #e8c9b5); } .nm-me b { font-size: 22px; font-weight: 800; color: var(--nm-gold); }
+.pk-ph.nm .fab-spot { position: absolute; right: 0; bottom: 0; width: 56px; height: 56px; }
+.pk-ph.nm.watch .pk-watch { margin: auto; }
+
+/* ---------- moments ---------- */
+.nm-burst { position: fixed; z-index: 62; pointer-events: none; width: var(--sz); height: var(--sz); transform: translate(-50%, -50%); }
+.nm-burst img { position: absolute; inset: 0; width: 100%; height: 100%; animation: nmBurst .8s cubic-bezier(.2, .8, .3, 1) both; }
+.nm-burst i { position: absolute; inset: 25%; border-radius: 50%; border: 4px solid var(--gold, #ffc94a); animation: nmRing .6s cubic-bezier(.2, .8, .3, 1) both; }
+@keyframes nmBurst { from { transform: scale(.3) rotate(-20deg); opacity: 0; } 30% { opacity: 1; } to { transform: scale(1.1) rotate(25deg); opacity: 0; } }
+@keyframes nmRing { from { transform: scale(.4); opacity: 1; } to { transform: scale(2.2); opacity: 0; } }
+.nm-pop { position: fixed; z-index: 63; pointer-events: none; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; line-height: 1; padding: 6px 14px; border-radius: 16px;
+  background: rgba(34, 15, 6, .9); box-shadow: 0 0 0 2px var(--gold, #ffc94a), 0 6px 16px rgba(0, 0, 0, .5); animation: nmPop 1.3s cubic-bezier(.2, 1.4, .5, 1) both; font-family: 'Baloo 2', sans-serif; }
+.nm-pop b { font-size: 30px; font-weight: 800; color: var(--gold, #ffc94a); } .nm-pop small { font-size: 15px; font-weight: 700; color: #fff8e7; }
+.nm-pop.seat { padding: 2px 10px; } .nm-pop.seat b { font-size: 22px; }
+.nm-pop.wow { background: linear-gradient(180deg, #ffde7a, #f0a51b); box-shadow: 0 6px 16px rgba(0, 0, 0, .5); } .nm-pop.wow b { color: #6a1a06; font-size: 26px; }
+.nm-pop.wow.tv b { font-size: 6vh; }
+@keyframes nmPop { 0% { transform: translate(-50%, -30%) scale(.4); opacity: 0; } 18% { transform: translate(-50%, -60%) scale(1.1); opacity: 1; } 70% { transform: translate(-50%, -80%) scale(1); opacity: 1; } 100% { transform: translate(-50%, -120%) scale(.95); opacity: 0; } }
+
+/* ---------- rules ---------- */
+.nm-rex { display: flex; justify-content: center; gap: 12px; margin: 8px 0; }
+.nm-rex .nm-card { width: 42%; max-width: 170px; }
+.nm-modal .nm-mscroll { max-height: calc(100dvh - 170px); overflow-y: auto; }
+.nm-lobline { margin: 4px 0 0; font-size: 14px; color: var(--muted, #e8c9b5); }
+
+/* ---------- the end (phone) ---------- */
+.pk-ph.nm.over { height: calc(100dvh - var(--nm-chrome, 68px)); box-sizing: border-box; display: flex; flex-direction: column; padding: 10px; overflow: hidden;
+  background: linear-gradient(180deg, rgba(30, 12, 4, .8), rgba(30, 12, 4, .88)), url(../../art/nhanhmat/bg-ph.webp?v=1) center / cover no-repeat, #3a1a08; }
+.phone:has(> .pk-ph.nm.over) { padding-bottom: 6px; }
+.nm-end { flex: 1; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.pk-ph.nm > .nm-end { flex: 1 1 auto; position: relative; } /* beats .pk-ph.nm > * { flex: none }: the end fills the phone, Về phòng sits at the bottom */
+.nm-endhead { display: flex; align-items: center; gap: 14px; }
+.nm-endt { flex: 1; min-width: 0; }
+/* the react button parks here (app.js looks for .fab-spot.end-ok): a free corner beside the title */
+.nm-endhead .fab-spot.end-ok { position: static; flex: none; width: 52px; height: 52px; align-self: flex-start; }
+.nm-endart { position: relative; flex: none; width: 84px; height: 84px; display: grid; place-items: center; }
+.nm-endart .av.lg { width: 64px; height: 64px; font-size: 30px; margin: 0; box-shadow: 0 0 0 3px var(--gold, #ffc94a); }
+.nm-faces { position: relative; z-index: 1; display: flex; align-items: center; }
+/* a tie: every winner's face, overlapping a little */
+.nm-endart.f2, .nm-endart.f3 { width: auto; min-width: 84px; padding: 0 4px; }
+.nm-endart.f2 .av.lg { width: 52px; height: 52px; font-size: 24px; } .nm-endart.f3 .av.lg { width: 44px; height: 44px; font-size: 20px; }
+.nm-faces .av.lg + .av.lg { margin-left: -12px; }
+.nm-rays { position: absolute; inset: -14px; border-radius: 50%; background: repeating-conic-gradient(rgba(255, 201, 74, .45) 0 10deg, transparent 10deg 24deg); -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%); mask: radial-gradient(circle, #000 30%, transparent 70%); animation: nmSpin 14s linear infinite; }
+.nm-crown { position: absolute; z-index: 2; top: -8px; right: -2px; font-style: normal; font-size: 28px; rotate: 18deg; animation: nmCrown .6s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(var(--t, 2000ms) + var(--ago, 0ms)); }
+@keyframes nmSpin { to { rotate: 360deg; } }
+@keyframes nmCrown { from { transform: translateY(-40px) scale(2); opacity: 0; } to { transform: none; opacity: 1; } }
+.nm-stamp { margin: 0; font-size: 28px; line-height: 1.1; font-weight: 800; color: var(--gold, #ffc94a); text-shadow: 0 2px 0 #6a1a06, 0 4px 12px rgba(0, 0, 0, .5); animation: nmStamp .5s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: var(--ago, 0ms); }
+@keyframes nmStamp { from { transform: scale(2.2) rotate(-6deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.nm-endsub { margin: 2px 0 0; font-size: 16px; color: var(--muted, #e8c9b5); font-weight: 700; }
+.nm-final { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.nm-final li { display: flex; align-items: center; gap: 10px; padding: 4px 12px; border-radius: 14px; background: var(--nm-plate, rgba(34, 15, 6, .82)); box-shadow: inset 0 0 0 1px rgba(255, 201, 74, .2);
+  animation: nmRow .5s cubic-bezier(.25, .9, .35, 1) both; animation-delay: calc(var(--d) + var(--ago, 0ms)); }
+.nm-final li.first { background: linear-gradient(90deg, rgba(255, 201, 74, .35), rgba(34, 15, 6, .85)); box-shadow: inset 0 0 0 2px var(--gold, #ffc94a); }
+.nm-final li.me b { color: var(--gold, #ffc94a); }
+.nm-final .nm-rk { width: 30px; text-align: center; font-size: 22px; font-weight: 800; }
+.nm-final .av.sm { width: 34px; height: 34px; margin: 0; font-size: 16px; }
+.nm-final b { flex: 1; min-width: 0; font-size: 19px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nm-final em { font-style: normal; font-size: 24px; font-weight: 800; } .nm-final em small { font-size: 13px; font-weight: 700; color: var(--muted, #e8c9b5); margin-left: 4px; }
+@keyframes nmRow { from { transform: translateX(-30px); opacity: 0; } to { transform: none; opacity: 1; } }
+.nm-race h4, .nm-hl::before { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: var(--muted, #e8c9b5); text-transform: uppercase; letter-spacing: .05em; }
+.nm-race { padding: 8px 10px; border-radius: 14px; background: var(--nm-plate, rgba(34, 15, 6, .82)); }
+.nm-dots { display: flex; flex-wrap: wrap; gap: 3px; }
+.nm-dots span { display: grid; animation: nmDot .3s cubic-bezier(.2, 1.4, .5, 1) both; animation-delay: calc(var(--d) + var(--ago, 0ms)); }
+.nm-dots .av.xs, .nm-dots .av { width: 25px; height: 25px; font-size: 12px; margin: 0; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .7); }
+@keyframes nmDot { from { transform: scale(0); } to { transform: none; } }
+.nm-hl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; animation: nmRow .5s cubic-bezier(.25, .9, .35, 1) both; animation-delay: calc(var(--d) + var(--ago, 0ms)); }
+.nm-hl li { display: grid; grid-template-columns: 34px 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; padding: 4px 12px; border-radius: 14px; background: var(--nm-plate, rgba(34, 15, 6, .82)); }
+.nm-hl li.cut { display: none; } /* fitEnd(): what doesn't fit above the buttons */
+.nm-hl li > img, .nm-hl li > i { grid-row: 1 / 3; width: 34px; height: 34px; font-style: normal; font-size: 26px; display: grid; place-items: center; }
+.nm-hl span { font-size: 13px; color: var(--muted, #e8c9b5); font-weight: 700; }
+.nm-hl b { margin-left: 4px; font-size: 18px; font-weight: 800; color: var(--gold, #ffc94a); text-transform: none; }
+.nm-hl li.cold b { color: var(--nm-ice, #9fdcff); }
+.nm-hl small { font-size: 14px; font-weight: 700; }
+.nm-endback { margin-top: auto; padding-top: 4px; }
+.nm-end.n7 .nm-final li, .nm-end.n8 .nm-final li { padding-top: 2px; padding-bottom: 2px; }
+.nm-end.n7 .nm-final .av.sm, .nm-end.n8 .nm-final .av.sm { width: 28px; height: 28px; font-size: 13px; }
+.nm-end.n7 .nm-final b, .nm-end.n8 .nm-final b { font-size: 17px; } .nm-end.n7 .nm-final em, .nm-end.n8 .nm-final em { font-size: 20px; } .nm-end.n7 .nm-final .nm-rk, .nm-end.n8 .nm-final .nm-rk { font-size: 18px; }
+.nm-end.n7 .nm-endart, .nm-end.n8 .nm-endart { width: 72px; height: 72px; } .nm-end.n7 .nm-endart.f1 .av.lg, .nm-end.n8 .nm-endart.f1 .av.lg { width: 56px; height: 56px; }
+.nm-end.n7 .nm-final, .nm-end.n8 .nm-final { gap: 4px; }
+
+/* ---------- the big screen ---------- */
+.nm-tv { position: absolute; inset: 0; display: grid; grid-template-columns: 23vw 1fr 23vw; gap: 2vw; padding: 11vh 2vw 3vh; box-sizing: border-box; color: var(--ink, #fff8e7); overflow: hidden;
+  --nm-gold: var(--gold, #ffc94a); --nm-ivory: #fdf0cf; --nm-plate: rgba(34, 15, 6, .84); --nm-red: #ff6b6b; --nm-ice: #9fdcff; }
+.nm-tvbg { position: absolute; inset: 0; z-index: 0; background: url(../../art/nhanhmat/bg.webp?v=1) center / cover no-repeat, #8a4a1c; }
+.nm-tv > *:not(.nm-tvbg) { position: relative; z-index: 1; }
+.nm-tvmid { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; min-width: 0; min-height: 0; }
+.nm-tvtop .nm-mode { padding: .8vh 2vh; border-radius: 2vh; flex-direction: row; align-items: baseline; gap: 1.5vh; }
+.nm-tvtop .nm-mode b { font-size: 3.4vh; } .nm-tvtop .nm-mode small { font-size: 2.4vh; }
+.nm-tvcard { --ct: min(62vh, 44vw); position: relative; width: var(--ct); height: var(--ct); }
+.nm-tvcard > .nm-ccard { position: absolute; inset: 0; z-index: 2; --tx: calc(var(--dx, 0) * 36.5vw); --ty: calc(var(--dy, 0) * var(--sh, 30vh)); }
+.nm-tv:is(.n2, .n3, .n4) { --sh: 40vh; } .nm-tv:is(.n5, .n6) { --sh: 29vh; } .nm-tv:is(.n7, .n8) { --sh: 19vh; }
+.nm-tvcard .nm-deck i { transform: translate(calc(var(--i) * .5vh), calc(var(--i) * .7vh)); }
+.nm-tvcard .nm-eye { font-size: 14vh; }
+.nm-tvmsg { margin: 0; padding: .8vh 3vh; border-radius: 99px; background: var(--nm-plate); font-size: 3vh; font-weight: 800; text-align: center; }
+.nm-tvmsg.off { visibility: hidden; }
+.nm-tvmsg b { color: var(--nm-gold); } .nm-tvmsg small { font-size: 2.4vh; color: var(--muted, #e8c9b5); font-weight: 700; margin-left: .6vh; }
+.nm-tvside { display: flex; flex-direction: column; justify-content: center; gap: 1.6vh; min-width: 0; min-height: 0; }
+.nm-tv .nm-seat { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1.4vh; padding: 1vh 1.2vh 1vh 1.6vh; border-radius: 2vh; text-align: left; flex-direction: row; }
+.nm-tvside.r .nm-seat { grid-template-columns: auto minmax(0, 1fr) auto; }
+.nm-tv .nm-sav .av.md { width: 6vh; height: 6vh; font-size: 3vh; margin: 0; }
+.nm-tv .nm-ice { font-size: 4vh; }
+.nm-tv .nm-sinfo small { font-size: 2.3vh; color: var(--ink, #fff8e7); font-weight: 700; }
+.nm-tv .nm-sinfo b { font-size: 5vh; justify-content: flex-start; }
+.nm-tv .nm-smini { width: 14vh; height: 14vh; display: block; }
+.nm-tv .nm-smini .nm-card { width: 100%; height: 100%; max-height: none; margin: 0; }
+/* the shell's header over the painted table: lifted above it, on a dark band so the title reads on the art */
+.tv-wrap:has(> .nm-tv) > .tv-head { position: relative; z-index: 5; background: linear-gradient(180deg, rgba(30, 10, 2, .78), rgba(30, 10, 2, .45) 70%, transparent); text-shadow: 0 .1em .3em rgba(0, 0, 0, .8); }
+/* up to 6 players the seat's own card goes big on top (readable from the sofa), the face and count under it */
+.nm-tv:is(.n2, .n3, .n4, .n5, .n6) .nm-seat { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'm m' 'a i'; justify-items: start; row-gap: 1vh; padding: 1.2vh 1.6vh; }
+.nm-tv:is(.n2, .n3, .n4, .n5, .n6) .nm-sav { grid-area: a; } .nm-tv:is(.n2, .n3, .n4, .n5, .n6) .nm-sinfo { grid-area: i; flex-direction: row; align-items: baseline; gap: 1.4vh; }
+.nm-tv:is(.n2, .n3, .n4, .n5, .n6) .nm-smini { grid-area: m; justify-self: center; }
+.nm-tv:is(.n2, .n3, .n4) .nm-smini { width: 27vh; height: 27vh; }
+.nm-tv:is(.n5, .n6) .nm-smini { width: 18.5vh; height: 18.5vh; }
+.nm-tv:is(.n5, .n6) .nm-sinfo b { font-size: 4vh; }
+.nm-tv.n7 .nm-smini, .nm-tv.n8 .nm-smini { width: 16vh; height: 16vh; }
+.nm-tv.n7 .nm-tvside, .nm-tv.n8 .nm-tvside { gap: 1vh; }
+.nm-tv.n7 .nm-seat, .nm-tv.n8 .nm-seat { padding: .6vh 1.2vh; }
+.nm-tv .nm-seat.won { box-shadow: inset 0 0 0 .4vh var(--nm-gold), 0 0 3vh rgba(255, 201, 74, .7); }
+.nm-tv .nm-seat.frozen { box-shadow: inset 0 0 0 .4vh var(--nm-red); }
+.nm-tv .nm-count b { font-size: calc(var(--ct) * .5); }
+/* the end on the big screen: two panels the full height; the ranking rows share the height (8 fit, 2–4 are big) */
+.nm-end.tv { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 3vw; align-items: stretch; padding: 0 3vw 1vh; font-size: 2.2vh; min-height: 0; }
+.nm-end.tv .nm-endl, .nm-end.tv .nm-endr { display: flex; flex-direction: column; justify-content: center; gap: 2.4vh; min-height: 0; padding: 3vh 2vw; border-radius: 2.4vh; background: rgba(34, 15, 6, .86); box-shadow: inset 0 0 0 .2vh rgba(255, 201, 74, .35); }
+.nm-end.tv .nm-endart { width: 16vh; height: 16vh; } .nm-end.tv .nm-endart .av.lg { width: 12vh; height: 12vh; font-size: 5.5vh; }
+.nm-end.tv .nm-endart.f2 .av.lg { width: 10vh; height: 10vh; } .nm-end.tv .nm-endart.f3 .av.lg { width: 8.5vh; height: 8.5vh; }
+.nm-end.tv .nm-faces .av.lg + .av.lg { margin-left: -2.4vh; }
+.nm-end.tv .nm-crown { font-size: 5vh; top: -2vh; }
+.nm-end.tv .nm-stamp { font-size: 6.4vh; } .nm-end.tv .nm-endsub { font-size: 3vh; }
+.nm-end.tv .nm-final { flex: 0 1 auto; min-height: 0; justify-content: center; gap: 1.2vh; }
+.nm-end.tv .nm-final li { flex: 0 1 10vh; min-height: 0; padding: 0 1.5vw; border-radius: 1.6vh; gap: 1.8vh; }
+.nm-end.tv .nm-final .av.sm { width: 6.4vh; height: 6.4vh; font-size: 3vh; } .nm-end.tv .nm-final b { font-size: 4vh; } .nm-end.tv .nm-final em { font-size: 4.6vh; } .nm-end.tv .nm-final em small { font-size: 2.2vh; }
+.nm-end.tv .nm-final .nm-rk { width: 6vh; font-size: 4vh; }
+/* 5–8 players: smaller rows so all of them fit under the head */
+.nm-end.tv:is(.n5, .n6) .nm-final li { flex-basis: 8.4vh; } .nm-end.tv:is(.n7, .n8) .nm-final li { flex-basis: 6.6vh; }
+.nm-end.tv:is(.n5, .n6, .n7, .n8) .nm-final .av.sm { width: 5vh; height: 5vh; font-size: 2.4vh; }
+.nm-end.tv:is(.n5, .n6, .n7, .n8) .nm-final b { font-size: 3.2vh; } .nm-end.tv:is(.n5, .n6, .n7, .n8) .nm-final em { font-size: 3.6vh; } .nm-end.tv:is(.n5, .n6, .n7, .n8) .nm-final .nm-rk { font-size: 3.2vh; }
+.nm-end.tv:is(.n7, .n8) .nm-final { gap: .8vh; } .nm-end.tv:is(.n7, .n8) .nm-endart { width: 13vh; height: 13vh; } .nm-end.tv:is(.n7, .n8) .nm-endart.f1 .av.lg { width: 10vh; height: 10vh; }
+.nm-end.tv:is(.n7, .n8) .nm-stamp { font-size: 5.4vh; } .nm-end.tv:is(.n7, .n8) .nm-endl { gap: 1.6vh; padding-top: 2vh; padding-bottom: 2vh; }
+.nm-end.tv .nm-race h4 { font-size: 2.4vh; } .nm-end.tv .nm-dots { gap: .7vh; } .nm-end.tv .nm-dots .av { width: 5.2vh; height: 5.2vh; font-size: 2.4vh; }
+.nm-end.tv .nm-race { background: none; padding: 0; }
+.nm-end.tv .nm-hl { gap: 1.6vh; }
+.nm-end.tv .nm-hl li { padding: 1.6vh 1.4vw; grid-template-columns: 8vh 1fr; border-radius: 1.6vh; background: rgba(255, 248, 231, .06); }
+.nm-end.tv .nm-hl li > img, .nm-end.tv .nm-hl li > i { width: 8vh; height: 8vh; font-size: 5.6vh; }
+.nm-end.tv .nm-hl span { font-size: 2.4vh; } .nm-end.tv .nm-hl b { font-size: 4vh; } .nm-end.tv .nm-hl small { font-size: 2.6vh; }
+
+@media (prefers-reduced-motion: reduce) {
+  .nm-ccard.in, .nm-my.nm-catch, .nm-my.nm-next, .nm-my.nm-gone, .nm-rays, .nm-s.hit::before { animation: none !important; }
+  .nm-my.nm-gone { display: none; }
+}
+
+/* the end on a short phone (390×650): a tighter head and rows (the highlights then show as many as fit: fitEnd) */
+@media (max-height: 720px) {
+  .pk-ph.nm .nm-end { gap: 7px; }
+  .pk-ph.nm .nm-endart { width: 64px; height: 64px; } .pk-ph.nm .nm-endart.f1 .av.lg { width: 50px; height: 50px; font-size: 24px; }
+  .pk-ph.nm .nm-endhead .fab-spot.end-ok { width: 48px; height: 48px; }
+  .pk-ph.nm .nm-crown { font-size: 22px; }
+  .pk-ph.nm .nm-stamp { font-size: 26px; } .pk-ph.nm .nm-endsub { font-size: 14px; }
+  .pk-ph.nm .nm-final { gap: 4px; }
+  .pk-ph.nm .nm-final li { padding-top: 2px; padding-bottom: 2px; }
+  .pk-ph.nm .nm-final .av.sm { width: 28px; height: 28px; font-size: 13px; }
+  .pk-ph.nm .nm-final b { font-size: 17px; } .pk-ph.nm .nm-final em { font-size: 20px; }
+  .pk-ph.nm .nm-race { padding: 6px 10px; }
+  /* 7–8 players on a short phone: slim rows and dots so the buttons stay on screen */
+  .pk-ph.nm .nm-end:is(.n7, .n8) .nm-final li { padding-top: 1px; padding-bottom: 1px; line-height: 1.1; }
+  .pk-ph.nm .nm-end:is(.n7, .n8) .nm-final .av.sm { width: 26px; height: 26px; }
+  .pk-ph.nm .nm-end:is(.n7, .n8) .nm-final { gap: 3px; }
+  .pk-ph.nm .nm-end:is(.n7, .n8) .nm-dots .av { width: 22px; height: 22px; font-size: 11px; }
+}
+/* a tie's faces need their own width (the single-face sizes above would squeeze them onto the title) */
+.nm-end .nm-endart.f2, .nm-end .nm-endart.f3 { width: auto; }
+.nm-end.tv .nm-endart.f2, .nm-end.tv .nm-endart.f3 { width: auto; min-width: 16vh; padding: 0 1vh; }
+.nm-end.tv:is(.n2, .n3, .n4) .nm-final li { flex-basis: 12vh; } .nm-end.tv:is(.n2, .n3, .n4) .nm-final { gap: 1.6vh; }
+/* a highlight row is compact (two short lines), so one more fits above the buttons */
+.pk-ph.nm .nm-hl li { line-height: 1.15; padding-top: 5px; padding-bottom: 5px; }
+.pk-ph.nm .nm-hl li > img, .pk-ph.nm .nm-hl li > i { width: 30px; height: 30px; font-size: 24px; }
+.pk-ph.nm .nm-end.n7, .pk-ph.nm .nm-end.n8 { gap: 8px; }
+
+/* ---------- persona pass 2 ---------- */
+/* your Xả count: the little pile beside the number */
+.nm-me b { display: inline-flex; align-items: center; gap: 4px; }
+/* your own Xả win: the card rises from your hand (below the table) and lands on the centre */
+.nm-ccard.nm-land.me { animation-name: nmLandMe; }
+@keyframes nmLandMe { 0% { transform: translate(0, 140%) scale(1.4) rotate(-6deg); opacity: 1; } 70% { transform: scale(1.06) rotate(3deg); } 100% { transform: none; } }
+/* the TV seat card: full brightness; the won card appears on the seat as the flight lands (the old card under it till then) */
+.nm-tv .nm-smini { position: relative; }
+.nm-tv .nm-smini .nm-card.nm-arrive { position: absolute; inset: 0; animation: nmArrive .8s linear both; }
+.nm-tv .nm-smini .nm-card.nm-arrive.fin { animation-duration: 1.2s; }
+@keyframes nmArrive { 0%, 85% { opacity: 0; transform: scale(.7); } 93% { opacity: 1; transform: scale(1.08); } 100% { opacity: 1; transform: none; } }
+.nm-tv .nm-smini .nm-back { box-shadow: inset 0 0 0 .4em #e0b25a, inset 0 0 0 .65em #6d0f0a, 0 .3em .5em rgba(40, 14, 0, .45); }
+/* 2 players: one seat, so no empty right column; the centre card takes the room */
+.nm-table.n1 { --ct: clamp(170px, calc(100dvh * .33), 256px); grid-template-columns: minmax(0, 1fr) calc(var(--ct) + 8px); }
+.nm-table.n1 .nm-side.r { display: none; }
+.nm-table.n1 .nm-mid > .nm-ccard { --tx: calc(var(--dx, 0) * (50cqw - 1px)); } /* the seat column's middle */

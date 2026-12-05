@@ -19,6 +19,21 @@
 <link rel="stylesheet" href="games/noigian/noigian.css">
 <link rel="stylesheet" href="games/khanhoang/khanhoang.css">
 <link rel="stylesheet" href="games/xuyenviet/xuyenviet.css">
+<link rel="stylesheet" href="games/lathinh/lathinh.css">
+<link rel="stylesheet" href="games/bayla/bayla.css">
+<link rel="stylesheet" href="games/thoikhoi/thoikhoi.css">
+<link rel="stylesheet" href="games/daovang/daovang.css">
+<link rel="stylesheet" href="games/chemgio/chemgio.css">
+<link rel="stylesheet" href="games/bangmau/bangmau.css">
+<link rel="stylesheet" href="games/nhanhmat/nhanhmat.css">
+<link rel="stylesheet" href="games/cangua/cangua.css">
+<link rel="stylesheet" href="games/dongtam/dongtam.css">
+<link rel="stylesheet" href="games/oanquan/oanquan.css">
+<link rel="stylesheet" href="games/duatrau/duatrau.css">
+<link rel="stylesheet" href="games/chongoc/chongoc.css">
+<link rel="stylesheet" href="games/typhu/typhu.css">
+<link rel="stylesheet" href="games/nhama/nhama.css">
+<link rel="stylesheet" href="games/tamquoc/tamquoc.css">
 </head>
 <body>
 <div id="app"></div>
@@ -43,12 +58,42 @@
 <script src="games/noigian/engine.js"></script>
 <script src="games/khanhoang/engine.js"></script>
 <script src="games/xuyenviet/engine.js"></script>
+<script src="games/lathinh/engine.js"></script>
+<script src="games/bayla/engine.js"></script>
+<script src="games/thoikhoi/engine.js"></script>
+<script src="games/daovang/engine.js"></script>
+<script src="games/chemgio/engine.js"></script>
+<script src="games/bangmau/engine.js"></script>
+<script src="games/nhanhmat/engine.js"></script>
+<script src="games/cangua/engine.js"></script>
+<script src="games/dongtam/engine.js"></script>
+<script src="games/oanquan/engine.js"></script>
+<script src="games/duatrau/engine.js"></script>
+<script src="games/chongoc/engine.js"></script>
+<script src="games/typhu/engine.js"></script>
+<script src="games/nhama/engine.js"></script>
+<script src="games/tamquoc/engine.js"></script>
 <script src="games/index.js"></script>
 <script>window.MORE_SCENES = [];</script>
 <script src="test/scenes/giangho.js"></script>
 <script src="test/scenes/noigian.js"></script>
 <script src="test/scenes/khanhoang.js"></script>
 <script src="test/scenes/xuyenviet.js"></script>
+<script src="test/scenes/lathinh.js"></script>
+<script src="test/scenes/bayla.js"></script>
+<script src="test/scenes/thoikhoi.js"></script>
+<script src="test/scenes/daovang.js"></script>
+<script src="test/scenes/chemgio.js"></script>
+<script src="test/scenes/bangmau.js"></script>
+<script src="test/scenes/nhanhmat.js"></script>
+<script src="test/scenes/cangua.js"></script>
+<script src="test/scenes/dongtam.js"></script>
+<script src="test/scenes/oanquan.js"></script>
+<script src="test/scenes/duatrau.js"></script>
+<script src="test/scenes/chongoc.js"></script>
+<script src="test/scenes/typhu.js"></script>
+<script src="test/scenes/nhama.js"></script>
+<script src="test/scenes/tamquoc.js"></script>
 <script>
 /* Dev-only: runs the real engine in the page behind a fake WebSocket, so the UI can be put into any state
    (test/shots.mjs drives it with headless Edge). ?scene=<name>&room=DEMO&cid=c0 (phone) or ?host&code=DEMO&scene=… (TV). */
@@ -552,7 +597,7 @@
   }
   window.WebSocket = FakeWS; window.__S = () => S;
   // ?live: the engine's clock keeps running (the online mode moves on by itself)
-  if (q.has('live')) setInterval(() => { if (['masoi', 'baucua', 'spy', 'matma', 'giangho', 'noigian', 'khanhoang', 'xuyenviet'].indexOf(S.gameId) >= 0 && Gm.tick(S, Date.now())) F.broadcast(); }, 400);
+  if (q.has('live')) setInterval(() => { if (['masoi', 'baucua', 'spy', 'matma', 'giangho', 'noigian', 'khanhoang', 'xuyenviet', 'lathinh', 'bayla', 'thoikhoi', 'daovang', 'chemgio', 'bangmau', 'nhanhmat', 'cangua', 'dongtam', 'oanquan', 'duatrau', 'chongoc', 'typhu', 'nhama', 'tamquoc'].indexOf(S.gameId) >= 0 && Gm.tick(S, Date.now())) F.broadcast(); }, 400);
   window.PHAO_SERVER = 'ws://fake';
   try { localStorage.clear(); localStorage.setItem('phao-sound', 'false'); if (q.get('ref') === '1') localStorage.setItem('phao-ref', 'true'); if (q.get('recent')) localStorage.setItem('ba-recent', JSON.stringify(q.get('recent').split(','))); if (q.get('fav')) localStorage.setItem('ba-fav', JSON.stringify(q.get('fav').split(','))); if (q.get('lay')) localStorage.setItem('ba-lay', JSON.stringify(q.get('lay'))); if (q.get('last')) localStorage.setItem('ba-last', JSON.stringify({ code: q.get('last').split(':')[0], game: q.get('last').split(':')[1], tv: false, t: Date.now() - 12 * 60000 })); } catch (e) { /* */ }
 })();
@@ -573,6 +618,21 @@
 <script src="games/noigian/ui.js"></script>
 <script src="games/khanhoang/ui.js"></script>
 <script src="games/xuyenviet/ui.js"></script>
+<script src="games/lathinh/ui.js"></script>
+<script src="games/bayla/ui.js"></script>
+<script src="games/thoikhoi/ui.js"></script>
+<script src="games/daovang/ui.js"></script>
+<script src="games/chemgio/ui.js"></script>
+<script src="games/bangmau/ui.js"></script>
+<script src="games/nhanhmat/ui.js"></script>
+<script src="games/cangua/ui.js"></script>
+<script src="games/dongtam/ui.js"></script>
+<script src="games/oanquan/ui.js"></script>
+<script src="games/duatrau/ui.js"></script>
+<script src="games/chongoc/ui.js"></script>
+<script src="games/typhu/ui.js"></script>
+<script src="games/nhama/ui.js"></script>
+<script src="games/tamquoc/ui.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

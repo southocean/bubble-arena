@@ -29,6 +29,12 @@
   const since = (v, ago) => Date.now() - ((v.receivedAt || Date.now()) - (ago || 0));
   const delay = ms => 'animation-delay:' + Math.round(ms) + 'ms';
   const resultAt = n => T().FLIP_LEAD + n * T().FLIP_STEP + 250;
+  // a phase completes on screen before the next one starts: the last ✓ (vote seal, card handed in) shows for DONE ms
+  const DONE = () => T().DONE_MS || 900;
+  const doneWin = v => (v.stage === 'reveal' && since(v, v.stageAgo) < DONE()) || (v.stage === 'flip' && since(v, v.flipAgo) < DONE());
+  // whoever draws the finished panel (a late join, a reload, a missed event) also books the redraw that moves on to the reveal
+  const armDone = (v, re) => { if (!re || !doneWin(v)) return; clearTimeout(ng.dwT);
+    ng.dwT = setTimeout(() => re(), Math.max(0, DONE() - since(v, v.stage === 'reveal' ? v.stageAgo : v.flipAgo)) + 30); };
 
   /* ---------- who is on the team right now ---------- */
   function teamNow(v) {
@@ -49,7 +55,7 @@
     if (d) {
       const k = 'r' + i + (flipping ? 'f' : '');
       const el = flipping ? since(v, v.flipAgo) - resultAt(d.team.length) : 9e9;
-      res = '<span class="ng-nres ' + (d.ok ? 'ok' : 'fail') + (el > 1200 ? ' still' : '') + '" data-key="' + k + '" data-keep="' + k + '" style="' + (el > 1200 ? '' : delay(-el)) + '">' + (d.ok ? '✓' : '✗') + '</span>';
+      res = '<span class="ng-nres ' + (d.ok ? 'ok' : 'fail') + (el > 1200 ? ' still' : '') + '" data-key="' + k + '" data-keep="' + k + '" style="' + (el > 1200 ? '' : delay(-el)) + '">' + pic(d.ok ? 'seal-ok' : 'seal-fail', 'ng-seal', '<i class="ng-sealfb">' + (d.ok ? '✓' : '✗') + '</i>') + '</span>';
       if (shown(v, i)) dots = phaDots(d.fails);
     }
     const sub = dots || v.need2[i] ? '<span class="ng-nsub">' + dots + (v.need2[i] ? '<em class="ng-2p">2 Phá</em>' : '') + '</span>' : '';
@@ -66,7 +72,7 @@
     return h + '</div>';
   }
   function rejects(v) {
-    return '<div class="ng-rej" aria-label="Đội bị bác liên tiếp: ' + v.rejects + ' trên 5"><span>Bác</span>' + [0, 1, 2, 3, 4].map(k => '<i class="' + (k < v.rejects ? 'on' : '') + '"></i>').join('') + '<b class="ng-skull" title="Bác lần 5: Nội Gián thắng">☠</b></div>';
+    return '<div class="ng-rej" aria-label="Đéo liên tiếp: ' + v.rejects + ' trên 5"><span>Đéo</span>' + [0, 1, 2, 3, 4].map(k => '<i class="' + (k < v.rejects ? 'on' : '') + '"></i>').join('') + '<b class="ng-skull" title="Đéo lần 5: Nội Gián thắng">☠</b></div>';
   }
   // the votes of the last proposal that was voted on (shown on the name tags until the next reveal)
   function lastVotes(v) {
@@ -102,10 +108,11 @@
     let badge = '', tick = '';
     if (over && p.role) badge = '<span class="ng-side ' + p.role + '">' + SIDE[p.role] + '</span>';
     else if (st === 'deal' && p.ready) tick = '<i class="ng-tick">✓</i>';
-    else if (st === 'vote' && p.voted) tick = '<i class="ng-tick seal">✓</i>';
+    else if ((st === 'vote' && p.voted) || (st === 'reveal' && doneWin(v) && !p.gone)) tick = '<i class="ng-tick seal">✓</i>';
+    else if (st === 'flip' && on && doneWin(v)) tick = '<i class="ng-tick">✓</i>';
     else if (st === 'mission' && on && p.played) tick = '<i class="ng-tick">✓</i>';
     else if (st === 'reveal' && p.vote !== null && p.vote !== undefined) {
-      const k = 'vc' + (v.last ? v.last.idx : 0), el = since(v, v.stageAgo);
+      const k = 'vc' + (v.last ? v.last.idx : 0), el = since(v, v.stageAgo) - DONE();
       badge = '<span class="ng-vchip ' + (p.vote ? 'yes' : 'no') + '" data-key="' + k + '" data-keep="' + k + '" style="' + (el > 1500 ? 'animation:none' : delay(-el)) + '">' + voteTok(p.vote) + '</span>';
     }
     const lv = lastVotes(v), vm = lv && p.name in lv ? voteTok(lv[p.name], 'ng-vm') : '';
@@ -119,7 +126,7 @@
   }
   function table(v, tv) {
     return '<div class="ng-table' + (tv ? ' tv' : '') + ' n' + v.players.length + '"><div class="ng-map" aria-hidden="true"></div>' +
-      v.players.map((p, i) => seat(v, p, i, tv)).join('') + '<div class="ng-mid st-' + (v.phase === 'over' ? 'end' : v.stage) + '">' + mid(v, tv) + '</div></div>';
+      v.players.map((p, i) => seat(v, p, i, tv)).join('') + (tv ? '' : '<i class="fab-spot" aria-hidden="true"></i>') + '<div class="ng-mid st-' + (v.phase === 'over' ? 'end' : v.stage) + '">' + mid(v, tv) + '</div></div>';
   }
 
   /* ---------- the middle of the table: what this moment is about ---------- */
@@ -141,9 +148,13 @@
     if (st === 'vote') {
       return '<h4>Duyệt đội?</h4>' + slots(v, v.team, size) + '<p class="ng-sub">' + v.nVoted + '/' + v.players.length + ' đã bỏ phiếu' + (v.rejects ? ' · đề cử lần ' + (v.rejects + 1) + '/5' : '') + '</p>';
     }
+    if (st === 'reveal' && doneWin(v)) { const l = v.last || {}, n = v.players.filter(p => !p.gone).length;
+      return '<h4>Duyệt đội?</h4>' + slots(v, l.team || [], (l.team || []).length) + '<p class="ng-sub">' + n + '/' + n + ' đã bỏ phiếu</p>'; }
+    if (st === 'flip' && doneWin(v)) { const d = v.done[v.mission] || { team: [] };
+      return '<h4>Phi vụ ' + (v.mission + 1) + '</h4>' + slots(v, d.team, d.team.length, () => true) + '<p class="ng-sub">' + d.team.length + '/' + d.team.length + ' đã nộp thẻ</p>'; }
     if (st === 'reveal') {
-      const l = v.last || {}, no = v.players.length - l.yes, el = since(v, v.stageAgo), k = 'stp' + l.idx;
-      const word = l.ok ? 'Lên đường!' : v.rejects >= 5 ? 'Bác lần 5' : 'Bác!';
+      const l = v.last || {}, no = v.players.length - l.yes, el = since(v, v.stageAgo) - DONE(), k = 'stp' + l.idx;
+      const word = l.ok ? 'Lên đường!' : v.rejects >= 5 ? 'Đéo lần 5' : 'Đéo!';
       return '<div class="ng-stamp ' + (l.ok ? 'ok' : 'no') + (v.rejects >= 5 ? ' five' : '') + '" data-key="' + k + '" data-keep="' + k + '" style="' + (el > 1800 ? 'animation:none' : delay(500 - el)) + '">' + word + (v.rejects >= 5 ? '<small>Nội Gián thắng</small>' : '') + '</div>' +
         '<p class="ng-tally"><b class="yes">✓ Theo ' + l.yes + '</b><b class="no">✗ Không ' + no + '</b></p>';
     }
@@ -177,6 +188,7 @@
   /* ---------- phone ---------- */
   function phone(v, ctx) {
     ng.render = ctx.render;
+    armDone(v, ctx.render); if (v.phase !== "over") ng.tlOpen = ng.tlTouched = false;
     if (v.phase === 'over') return '<section class="pk-ph ng over">' + endHTML(v, false) + '</section>';
     if (v.stage !== 'mission' || v.myPlay) ng.sel = null;
     if (v.stage !== 'letter' || v.letterRead || v.letterTargets.indexOf(ng.tgt) < 0) ng.tgt = null;
@@ -265,7 +277,7 @@
       '<p><b>Nội Gián</b>. 5–10 người. Nghĩa quân lên kế hoạch năm <b>phi vụ</b> đánh quan phủ, nhưng trong hàng ngũ có <b class="ng-sname ng">nội gián</b>. Nội gián biết mặt nhau; nghĩa quân thì không biết ai.</p>' +
       '<table class="ng-rt"><tr><th>Người</th><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td></tr><tr><th>Nội gián</th><td>2</td><td>2</td><td>3</td><td>3</td><td>3</td><td>4</td></tr></table>' +
       '<p><b>Chọn đội:</b> Chỉ Huy (' + token() + ', đổi theo vòng ghế) chạm mặt để chọn người đi phi vụ, rồi <b>Chốt đội</b>.</p>' +
-      '<p><b>Duyệt:</b> cả bàn bỏ phiếu <b class="ng-y">Theo</b> hoặc <b class="ng-n">Không</b>, lật cùng lúc. Theo nhiều hơn thì đội lên đường; không thì Chỉ Huy kế tiếp chọn lại. Bác <b>5 lần liên tiếp</b> là nội gián thắng.</p>' +
+      '<p><b>Duyệt:</b> cả bàn bỏ phiếu <b class="ng-y">Theo</b> hoặc <b class="ng-n">Không</b>, lật cùng lúc. Theo nhiều hơn thì đội lên đường; không thì Chỉ Huy kế tiếp chọn lại. <b>Đéo</b> 5 lần liên tiếp là nội gián thắng.</p>' +
       '<p><b>Phi vụ:</b> người trong đội bí mật nộp thẻ <b>Thành</b> hoặc <b>Phá</b>. Nghĩa quân chỉ được nộp Thành. Thẻ được xáo rồi lật từng lá: có một Phá là phi vụ thất bại (phi vụ 4 từ 7 người cần 2 Phá).</p>' +
       '<div class="ng-rcards"><span>' + cardFace('t') + '</span><span>' + cardFace('p') + '</span></div>' +
       '<p><b>Mật Thư:</b> sau phi vụ 2 và 3, Chỉ Huy kế tiếp nhận một mật thư và đọc phe của một người khác. Chỉ người đọc thấy; cả bàn biết ai bị đọc. Không ai bị đọc hai lần.</p>' +
@@ -279,9 +291,9 @@
   // one proposal as a row: a team that went is coloured by its phi vụ's result (✓/✗ and the Phá), a turned-down one says Bác
   function propRow(v, p, max, rejs) {
     const d = p.ok ? shown(v, p.m) : null, cls = p.ok === null ? 'now' : !p.ok ? 'rej' : !d ? 'go' : d.ok ? 'ok' : 'no';
-    const res = p.ok === null ? '<em>đang duyệt</em>' : !p.ok ? '<b>Bác</b>' : !d ? '<b>Đi</b>' : '<b>' + (d.ok ? '✓' : '✗') + (d.fails ? ' ' + d.fails + ' Phá' : '') + '</b>';
+    const res = p.ok === null ? '<em>đang duyệt</em>' : !p.ok ? '<b>Đéo</b>' : !d ? '<b>Đi</b>' : '<b>' + (d.ok ? '✓' : '✗') + (d.fails ? ' ' + d.fails + ' Phá' : '') + '</b>';
     return '<li class="' + cls + '"><span class="ng-lm">' + (p.m + 1) + '</span><span class="ng-ldr">' + K().av(p.leader, 'sm') + token() + '</span>' +
-      '<span class="ng-lteam">' + p.team.map(n => K().av(n, 'sm')).join('') + '</span>' + (rejs ? '<i class="ng-hrej">+' + rejs + ' bác</i>' : '') + (p.votes ? nays(p, max) : '<span class="ng-nays"></span>') + res + '</li>';
+      '<span class="ng-lteam">' + p.team.map(n => K().av(n, 'sm')).join('') + '</span>' + (rejs ? '<i class="ng-hrej">+' + rejs + ' đéo</i>' : '') + (p.votes ? nays(p, max) : '<span class="ng-nays"></span>') + res + '</li>';
   }
   function tvLog(v) {
     const MAX = 3, all = v.props.slice().reverse(), rows = all.slice(0, MAX).map(p => propRow(v, p, 10)).join('');
@@ -294,9 +306,10 @@
     if (!lab || v.ms == null || !v.msTotal || (v.stage === 'letter' && v.letterRead)) return '';
     return '<div class="ng-tclock">' + K().tbar((v.receivedAt || Date.now()) + v.ms, v.msTotal, lab) + '</div>';
   }
-  const bg = () => '<div class="ng-bg">' + pic('map-bg', 'ng-bgimg', '') + '</div>';
+  const bg = () => '<div class="ng-bg">' + pic('table-wood', 'ng-bgimg', '') + '</div>';
   const SPOTS = [[16, 53], [31, 47], [47, 52], [64, 50], [78, 44]]; // the five clearings on map-bg.webp
   function tvHTML(v) {
+    armDone(v, () => { if (ng.rerender) ng.rerender(); });
     if (v.phase === 'over') return '<main class="ng-tv over">' + bg() + endHTML(v, true) + '</main>';
     const nodes = [0, 1, 2, 3, 4].map(i => '<div class="ng-spot" style="left:' + SPOTS[i][0] + '%;top:' + SPOTS[i][1] + '%">' + node(v, i, true) + '</div>').join('');
     return '<main class="ng-tv st-' + v.stage + '"><div class="ng-stage ng-table tv n' + v.players.length + '">' + pic('map-bg', 'ng-mapimg', '<span class="ng-mapfb"></span>') + nodes +
@@ -330,7 +343,7 @@
       const ps = v.props.filter(x => x.m === i && x.votes);
       const rj = ps.filter(x => !x.ok);
       const rej = !rj.length ? '' : rj.map(p => '<li class="rej"><span class="ng-tln">' + (i + 1) + '</span><span class="ng-tll">' + K().av(p.leader, 'xs') + token() + '</span>' +
-        '<span class="ng-tlt">' + p.team.map(n => '<span>' + K().av(n, 'xs') + '</span>').join('') + '</span>' + nays(p, max) + '<b>Bác</b></li>').join('');
+        '<span class="ng-tlt">' + p.team.map(n => '<span>' + K().av(n, 'xs') + '</span>').join('') + '</span>' + nays(p, max) + '<b>Đéo</b></li>').join('');
       if (!d) { // the phi vụ that never happened fold into one line
         if (ps.length) return rej; // turned down five times: its Bác rows say it all
         if (i && !v.done[i - 1] && !v.props.some(x => x.m === i - 1)) return rej;
@@ -345,12 +358,16 @@
   }
   function endHTML(v, tv) {
     const w = v.win, st = story(v), me = meOf(v), mine = me && v.winners.indexOf(v.me) >= 0;
-    const sub = { three: 'Ba phi vụ thành công', fail: 'Ba phi vụ thất bại', reject: 'Năm đội bị bác liên tiếp', host: 'Chủ phòng kết thúc sớm', empty: 'Một phe không còn ai' }[v.why] || '';
+    const sub = { three: 'Ba phi vụ thành công', fail: 'Ba phi vụ thất bại', reject: 'Năm lần Đéo liên tiếp', host: 'Chủ phòng kết thúc sớm', empty: 'Một phe không còn ai' }[v.why] || '';
     const title = w ? SIDE[w] + ' thắng!' : 'Ván kết thúc';
-    const head = '<div class="ng-endhead">' + (w ? roleArt(w) : '') + '<div><h2 class="ng-endst">' + title + '</h2><p class="ng-endsub">' + sub + '</p>' +
+    const head = '<div class="ng-endhead">' + (w ? '<span class="ng-artwrap"><i class="ng-rays" aria-hidden="true"></i>' + roleArt(w) + '</span>' : '') + '<div><h2 class="ng-endst">' + title + '</h2><p class="ng-endsub">' + sub + '</p>' +
       (!tv && me && w ? '<p class="ng-mine' + (mine ? ' won' : '') + '">' + (mine ? '🎉 Phe bạn thắng!' : 'Phe bạn thua rồi') + '</p>' : '') + '</div></div>';
-    const sides = '<div class="ng-sides">' + ['nq', 'ng'].map(r => '<div class="ng-sidecol ' + r + (w === r ? ' win' : '') + '"><h4>' + SIDE[r] + '</h4><div>' +
-      v.players.filter(p => p.role === r).map(p => '<span class="' + (p.name === v.me ? 'me' : '') + '">' + K().av(p.name, tv ? 'md' : 'sm') + '<b>' + esc(p.name) + '</b></span>').join('') + '</div></div>').join('') + '</div>';
+    // the unmasking: every nội gián's card turns over one by one and the stamp lands on the face; then the loyal side, then the story
+    const moles = v.players.filter(p => p.role === 'ng'), UV = 900, STEP = 700, t0 = UV + moles.length * STEP;
+    const sides = '<div class="ng-unveil' + (w === 'ng' ? ' win' : '') + '"><h4>Nội gián là</h4><div class="ng-uvrow">' + moles.map((p, i) =>
+      '<span class="ng-uv' + (p.name === v.me ? ' me' : '') + '" style="--d:' + (UV + i * STEP) + 'ms"><span class="ng-uvc"><span class="ng-uvs back">' + cardBack() + '</span><span class="ng-uvs face">' + K().av(p.name, 'md') + '</span></span>' +
+      '<b>' + esc(p.name) + '</b><em class="ng-uvst">Nội gián</em></span>').join('') + '</div></div>' +
+      '<div class="ng-nqline' + (w === 'nq' ? ' win' : '') + '"><h4>Nghĩa Quân</h4><div>' + v.players.filter(p => p.role === 'nq').map(p => '<span class="' + (p.name === v.me ? 'me' : '') + '">' + K().av(p.name, tv ? 'md' : 'sm') + '<b>' + esc(p.name) + '</b></span>').join('') + '</div></div>';
     const hl = [];
     const who = l => l.map(esc).join(', '), each = l => l.length > 1 ? ' mỗi người' : '';
     if (st.trusted) hl.push('<li><span>Được tin nhất</span><b>' + who(st.trusted) + '</b><small>đi ' + st.trustedN + ' phi vụ' + each(st.trusted) + (st.trustedNg.length ? ' · ' + (st.trusted.length > 1 ? who(st.trustedNg) + ' ' : '') + 'là nội gián!' : '') + '</small></li>');
@@ -359,9 +376,14 @@
     if (st.nay) hl.push('<li><span>Hay nói Không</span><b>' + who(st.nay) + '</b><small>' + st.nayN + ' lần ✗' + each(st.nay) + '</small></li>');
     const lets = v.letters.map(l => '<li class="lt"><span>Mật Thư</span><b>' + esc(l.by) + ' → ' + esc(l.who) + '</b><small class="ng-sname ' + l.side + '">' + esc(l.who) + ' là ' + SIDE[l.side] + '</small></li>');
     const hlHTML = '<ul class="ng-hl">' + hl.slice(0, 4).concat(lets).join('') + '</ul>';
-    const tl = '<section class="ng-endtl"><h4>Năm phi vụ · ✗ ai nói Không</h4>' + timeline(v, tv) + '</section>';
-    const wrap = '<div class="ng-end' + (tv ? ' tv' : '') + (w ? ' w-' + w : '') + (!tv && me && w && !mine ? ' lost' : '') + '">' + (!tv && me && w && !mine ? '<i class="ng-rain" aria-hidden="true"></i>' : '');
-    if (tv) return wrap + '<div class="ng-endl">' + head + sides + hlHTML + '</div><div class="ng-endr">' + tl + '</div></div>';
+    // tight space: the teams that were turned down fold into one row; open, they replace the highlights (phone: a tap; big screen: always folded)
+    const nRej0 = v.props.filter(x => x.votes && !x.ok).length, nDone = v.done.filter(Boolean).length;
+    const nRej = nDone + nRej0 > (v.players.length >= 9 ? 4 : 6) ? nRej0 : 0, open = !tv && ng.tlOpen && nRej > 0; // fold only when the list would not fit
+    const fold = !nRej ? '' : tv ? '<p class="ng-tlmore still">+' + nRej + ' lần Đéo</p>'
+      : '<button class="ng-tlmore" data-act="ng-tl" aria-expanded="' + open + '">' + (open ? '▴ Thu gọn' : '▾ ' + nRej + ' lần Đéo') + '</button>';
+    const tl = '<section class="ng-endtl"><h4>Năm phi vụ · ✗ ai nói Không</h4>' + timeline(v, tv) + fold + '</section>';
+    const wrap = '<div class="ng-end' + (tv ? ' tv' : '') + (w ? ' w-' + w : '') + (!tv && me && w && !mine ? ' lost' : '') + (open ? ' open' : '') + (nRej ? ' fold' : '') + (ng.tlTouched && !tv ? ' calm' : '') + '" style="--t0:' + t0 + 'ms">';
+    if (tv) return wrap + '<div class="ng-endl">' + head + sides + '</div><div class="ng-endr">' + tl + hlHTML + '</div></div>';
     return wrap + head + sides + tl + hlHTML + '<div class="ng-endback">' + K().backBtn(v, v.receivedAt || Date.now(), true, 'Về phòng chờ') + '</div></div>';
   }
 
@@ -378,8 +400,8 @@
       else if (e.type === 'propose') { if (loud) A.sfx('gong', 0.5); buzz([40, 30, 40]); }
       else if (e.type === 'voted') { if (tv) A.sfx('blip', 0.4); }
       else if (e.type === 'reveal') {
-        if (loud) A.sfx('flip', 0.6);
-        at(520, () => {
+        const re0 = tv ? ng.rerender : ng.render; at(DONE() + 20, () => { if (re0) re0(); if (loud) A.sfx('flip', 0.6); });
+        at(520 + DONE(), () => {
           const sel = (tv ? '.ng-tv' : '.pk-ph.ng') + ' .ng-stamp';
           if (e.ok) { if (loud) A.sfx('start', 0.6); if (CT) CT.slam(sel, 1); }
           else if (e.rejects >= 5) { A.sfx('thump', 0.9); if (CT) { CT.slam(sel, 3); CT.shake(3, !tv); } buzz([200, 60, 200]); }
@@ -389,7 +411,7 @@
       else if (e.type === 'mission') { ng.sel = null; if (!tv && e.team.indexOf(v.me) >= 0) { A.sfx('yourturn', 0.8); buzz([60, 40, 60]); } }
       else if (e.type === 'played') { if (tv) A.sfx('chip', 0.4); }
       else if (e.type === 'flip') {
-        if (loud) A.sfx('shuffle', 0.5);
+        const re1 = tv ? ng.rerender : ng.render; at(DONE() + 20, () => { if (re1) re1(); if (loud) A.sfx('shuffle', 0.5); });
         const base = tv ? '.ng-tv' : '.pk-ph.ng';
         e.cards.forEach((c, i) => at(T().FLIP_LEAD + i * T().FLIP_STEP + 260, () => {
           if (loud) A.sfx('flip', 0.7);
@@ -406,8 +428,11 @@
       else if (e.type === 'read') { if (loud || e.by === v.me) A.sfx('peek', 0.7); if (!tv && e.by === v.me) buzz([40]); }
       else if (e.type === 'gameover') {
         const won = (e.winners || []).indexOf(v.me) >= 0;
-        if (loud || won) A.sfx('win', 0.8);
-        if (tv || won) at(500, () => CT && CT.confetti(110));
+        // the unmasking, card by card (timed like endHTML: 900 ms, then 700 ms a face), then the winners' cheer
+        const nMole = v.players.filter(p => p.role === 'ng').length, base = tv ? '.ng-tv' : '.pk-ph.ng';
+        for (let i = 0; i < nMole; i++) at(900 + i * 700 + 280, () => { if (loud) A.sfx('flip', 0.7); });
+        for (let i = 0; i < nMole; i++) at(900 + i * 700 + 520, () => { if (loud) A.sfx('thump', 0.55); if (CT) CT.slam(document.querySelectorAll(base + ' .ng-uvst')[i], 1); });
+        at(900 + nMole * 700, () => { if (loud || won) A.sfx('win', 0.8); if (tv || won) { if (CT) CT.confetti(110); } });
       }
     });
   }
@@ -416,6 +441,7 @@
   function onAct(a, el, ctx) {
     const v = ctx.view;
     if (a === 'ng-guide') { ng.guide = !ng.guide; ctx.render(); return; }
+    if (a === 'ng-tl') { ng.tlOpen = !ng.tlOpen; ng.tlTouched = true; K().sfx('tick', 0.4); ctx.render(); return; }
     if (!v || v.phase !== 'play') return;
     if (a === 'ng-ready') { K().sfx('chip', 0.5); ctx.send({ type: 'ready' }); return; }
     if (a === 'ng-pick') { K().sfx('tick', 0.5); ctx.send({ type: 'pick', who: el.dataset.n }); return; }

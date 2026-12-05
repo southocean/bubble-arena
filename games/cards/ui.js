@@ -122,7 +122,9 @@
     if (el && !calm) {
       const a = [0, 4, 8, 14][level], n = [0, 6, 8, 12][level], k = [];
       for (let i = 0; i <= n; i++) { const f = 1 - i / n, x = (i % 2 ? 1 : -1) * a * f, y = ((i * 7) % 3 - 1) * a * 0.5 * f; k.push({ transform: 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + (x * 0.06).toFixed(2) + 'deg)' }); }
-      el.animate(k, { duration: [0, 320, 460, 720][level], easing: 'ease-out' });
+      // a transform on an ancestor of the fixed action bar would carry the bar off the screen for the shake: shake its siblings instead
+      const parts = e => { const act = e.querySelector('.pk-act'); if (!act) return [e]; return Array.from(e.children).flatMap(c => c === act ? [] : c.contains(act) ? parts(c) : [c]); };
+      parts(el).forEach(t => t.animate(k, { duration: [0, 320, 460, 720][level], easing: 'ease-out' }));
     }
     if (onMe || level >= 3) {
       const d = document.createElement('div'); d.className = 'ct-hit' + (onMe ? ' me' : '');

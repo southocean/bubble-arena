@@ -21,6 +21,7 @@ function bots(s, pred, max) {
   for (let i = 0; i < (max || 5000) && s.phase === 'play' && !(pred && pred()); i++) {
     const need = K.needed(s); let moved = false;
     for (const n of need) { const m = K.botMove(s, n); if (m && !K.act(s, n, m, Date.now())) { moved = true; break; } }
+    if (!moved && s.kh.beat) { K.tick(s, s.kh.beat.at); continue; } // a beat (last discard, all ✗, the winning build): let its clock run out
     if (!moved) { throw new Error('stuck: ' + s.kh.stage + ' need ' + need.join(',') + ' move ' + JSON.stringify(K.botMove(s, need[0])) + ' err ' + K.act(s, need[0], K.botMove(s, need[0]) || {}, Date.now())); }
   }
 }
@@ -96,7 +97,11 @@ ok('a roll pays 1 per Làng, 2 per Thị Trấn on every tile with the number; t
   K._t.roll(s, Date.now(), [3, 4]);
   assert.strictEqual(k.stage, 'discard'); assert.deepStrictEqual(K.needed(s), [o[0]]);
   assert(K.act(s, o[0], { type: 'discard', cards: { lua: 2, go: 2 } }), 'must be 5'); assert(K.act(s, me, { type: 'robber', h: 0 }));
-  act(s, o[0], { type: 'discard', cards: { lua: 2, go: 2, dat: 1 } }); assert.strictEqual(sum(k.hands[o[0]]), 5); assert.strictEqual(k.stage, 'robber');
+  act(s, o[0], { type: 'discard', cards: { lua: 2, go: 2, dat: 1 } }); assert.strictEqual(sum(k.hands[o[0]]), 5);
+  // the last discard shows first (NAM-NGU §5b): a DONE_MS beat, every chip ticked, nobody owes a move, moves wait
+  assert.strictEqual(k.stage, 'discard'); assert(k.beat && k.beat.k === 'discard'); assert.deepStrictEqual(K.needed(s), []); assert.deepStrictEqual(K.due(s), [k.beat.at]);
+  assert.deepStrictEqual(K.view(s, me).discardWho, [o[0]]); assert.deepStrictEqual(K.view(s, me).discardWait, []); assert.strictEqual(K.view(s, me).beat, 'discard');
+  assert(K.act(s, me, { type: 'robber', h: 0 }), 'waits for the beat'); assert(!K.tick(s, k.beat.at - 1)); assert(K.tick(s, k.beat.at)); assert.strictEqual(k.stage, 'robber'); assert(!k.beat);
   assert(K.act(s, me, { type: 'robber', h: k.robber }), 'must move');
   const h = HEX.findIndex((x, i) => i !== k.robber && o.every(n => x.v.some(v => k.bld[v] && k.bld[v].o === n)) && !x.v.some(v => k.bld[v] && k.bld[v].o === me));
   if (h >= 0) { act(s, me, { type: 'robber', h }); assert.strictEqual(k.stage, 'steal'); const t = sum(k.hands[o[1]]); act(s, me, { type: 'steal', from: o[1] }); assert.strictEqual(sum(k.hands[o[1]]), t - 1); assert.strictEqual(sum(k.hands[me]), 1); }
@@ -107,6 +112,12 @@ ok('a roll pays 1 per Làng, 2 per Thị Trấn on every tile with the number; t
   const h = HEX.findIndex((x, i) => i !== k.robber && x.v.some(v => k.bld[v] && k.bld[v].o === o[0]));
   assert.deepStrictEqual(K._t.victims(s, h), []); // 2 points: safe
   const v = k.bld.findIndex(b => b && b.o === o[0]); k.bld[v].k = 'town'; assert.deepStrictEqual(K._t.victims(s, h).indexOf(o[0]) >= 0, HEX[h].v.some(x => k.bld[x] && k.bld[x].o === o[0])); }
+// the last discarder leaves: the same beat, then the Ghe Cướp
+{ const s = room(4, { friendly: 0 }); bots(s, setupDone(s)); const k = s.kh, me = cur(s), o = k.order.filter(x => x !== me);
+  RES.forEach(r => { k.hands[o[0]][r] = 2; k.hands[o[1]][r] = 0; k.hands[o[2]][r] = 0; k.hands[me][r] = 0; });
+  K._t.roll(s, Date.now(), [3, 4]); assert.strictEqual(k.stage, 'discard');
+  assert.ifError(K.kick(s, o[0])); assert(k.beat && k.beat.k === 'discard', 'leaving ends the discards with a beat'); assert.strictEqual(k.stage, 'discard');
+  K.tick(s, k.beat.at); assert.strictEqual(k.stage, 'robber'); }
 ok('7: over 7 cards discard half (they choose), then the roller moves the Ghe Cướp (must move) and steals 1; friendly: ≤2 điểm cannot be robbed');
 
 // building: costs, placement, supply; the Thị Trấn upgrade
@@ -147,9 +158,12 @@ ok('Kênh = Gỗ+Đất and must connect; Thị Trấn = 2 Lúa + 3 Đá on your
   act(s, o[0], { type: 'answer', yes: false }); act(s, o[1], { type: 'answer', yes: true }); assert.deepStrictEqual(K.needed(s), [me]);
   assert(K.act(s, me, { type: 'deal', with: o[0] }), 'refused');
   act(s, me, { type: 'deal', with: o[1] }); assert.strictEqual(k.hands[me].lua, 1); assert.strictEqual(k.hands[o[1]].go, 2); assert.strictEqual(k.hands[o[1]].lua, 1); assert(!k.trade);
-  k.hands[me].lua = 0; k.hands[me].go = 1; act(s, me, { type: 'offer', give: { go: 1 }, want: { da: 1 } }); assert(!k.trade, 'nobody has Đá: closes at once');
+  k.hands[me].lua = 0; k.hands[me].go = 1; act(s, me, { type: 'offer', give: { go: 1 }, want: { da: 1 } });
+  // nobody has Đá: every ✗ stays on the card for the beat, then it closes
+  assert(k.trade && k.beat && k.beat.k === 'trade', 'all ✗ shown first'); assert(o.every(x => K.view(s, me).trade.resp[x] === 'no'));
+  assert(K.act(s, me, { type: 'end' }), 'waits for the beat'); K.tick(s, k.beat.at); assert(!k.trade, 'then closes'); assert(s.events.some(e => e.type === 'tradeoff' && e.why === 'none'));
   k.hands[o[0]].da = 1; act(s, me, { type: 'offer', give: { go: 1 }, want: { da: 1 } }); assert(K.act(s, o[1], { type: 'answer', yes: true }), 'cannot agree without it');
-  K.tick(s, Date.now() + K.TRADE_MS + 10); assert(!k.trade, 'answers time out'); }
+  K.tick(s, Date.now() + K.TRADE_MS + 10); assert(k.trade && k.beat, 'answers time out: all ✗ shown'); K.tick(s, Date.now() + K.TRADE_MS + 10 + K.DONE_MS); assert(!k.trade, 'then closes'); }
 ok('bank 4:1, Bến 3:1 and 2:1; offers: others agree/refuse (only if they can), the offerer picks one who agreed; nobody able or time out → closes');
 
 // Thẻ Vận May: not the one bought this turn, one per turn; each card
@@ -192,7 +206,11 @@ ok('cards: not the turn you buy it, one per turn, Điểm stays hidden; Được
   // reach the target on your turn → win at once
   k.target = K._t.points(k, me, true) + 1; RES.forEach(r => { k.hands[me][r] = 1; }); k.hands[me].lua = 1;
   const v = K._t.legalLang(k, me, false)[0];
-  if (cur(s) === me && v != null) { act(s, me, { type: 'build', what: 'lang', at: v }); assert.strictEqual(s.phase, 'over'); assert.strictEqual(s.winner, me); assert.strictEqual(K.view(s, o).final[me].diem, 2); } }
+  if (cur(s) === me && v != null) { act(s, me, { type: 'build', what: 'lang', at: v });
+    // the winning Làng lands first: a WIN_MS beat (the piece drops, the chip glows), then the end
+    assert.strictEqual(s.phase, 'play'); assert(k.beat && k.beat.k === 'win' && k.beat.who === me); assert(k.bld[v]); assert(s.events.some(e => e.type === 'winning' && e.who === me));
+    assert.strictEqual(K.view(s, o).beat, 'win'); assert.strictEqual(K.view(s, o).beatWho, me); assert.deepStrictEqual(K.needed(s), []);
+    assert(K.act(s, me, { type: 'end' }), 'no moves in the beat'); assert(!K.tick(s, k.beat.at - 1)); K.tick(s, k.beat.at); assert.strictEqual(s.phase, 'over'); assert(K.view(s, o).endAgo != null); assert.strictEqual(s.winner, me); assert.strictEqual(K.view(s, o).final[me].diem, 2); } }
 { const s = room(3); bots(s, setupDone(s)); const k = s.kh, me = cur(s);
   k.dev[me] = [{ k: 'danquan', born: 0 }]; k.army[me] = 2; act(s, me, { type: 'play', k: 'danquan' }); assert.strictEqual(k.mightiest, me);
   const o = k.order.find(x => x !== me); k.army[o] = 3; assert.strictEqual(k.mightiest, me, 'a tie does not take it'); }

@@ -260,6 +260,10 @@
     };
     // the library ----------------------------------------------------------
     const LIB = {
+      ding: () => { bell(1568, 0, 0.18); tone(2093, 0.04, 0.35, { type: 'triangle', vol: 0.1 }); }, // a short bright match ding (Nhanh Mắt)
+      neigh: () => { tone(620, 0, 0.5, { type: 'sawtooth', to: 900, vol: 0.06 }); for (let i = 0; i < 6; i++) tone(900 - i * 60, 0.12 + i * 0.06, 0.08, { type: 'sawtooth', vol: 0.07 }); tone(500, 0.5, 0.3, { type: 'sawtooth', to: 300, vol: 0.05 }); }, // a cartoon whinny (Cờ Cá Ngựa)
+      splat: () => { noise(0, 0.18, { filter: 'lowpass', f: 900, fTo: 120, q: 0.7, vol: 0.8 }); tone(160, 0, 0.12, { type: 'sine', to: 60, vol: 0.18 }); for (let i = 0; i < 4; i++) noise(0.05 + i * 0.03, 0.04, { f: 1800 + i * 500, q: 2, vol: 0.12 }); }, // a wet tomato (Chém Gió)
+      laugh: () => { for (let k = 0; k < 3; k++) for (let i = 0; i < 5; i++) { const f = 300 + k * 90 + Math.random() * 40; tone(f, k * 0.04 + i * 0.13, 0.08, { type: 'sawtooth', to: f * 0.8, vol: 0.035 }); } noise(0, 0.8, { f: 1200, q: 0.6, vol: 0.12, attack: 0.1 }); }, // a small crowd laugh (Chém Gió)
       flick: () => { noise(0, 0.07, { f: 3500, q: 1.5, vol: 0.35 }); tone(880, 0, 0.12, { type: 'triangle', vol: 0.08 }); },
       draw: () => noise(0, 0.22, { f: 1200, fTo: 3500, q: 1.2, vol: 0.25, attack: 0.05 }),
       turn: () => { tone(784, 0, 0.35, { type: 'triangle', vol: 0.12 }); tone(1047, 0.12, 0.5, { type: 'triangle', vol: 0.12 }); },
@@ -539,14 +543,29 @@
     giangho: { name: 'Giang Hồ', icon: '<span class="gico" aria-hidden="true">⚔️</span>', players: '4–7', desc: 'Võ lâm loạn chiến, vai bí mật: Minh Chủ và Hộ Pháp giữ đại hội, Phản Đồ muốn hạ Minh Chủ, Ma Đầu muốn đứng cuối cùng. Chém, đỡ, ám khí; tầm đánh tính theo chỗ ngồi.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
     noigian: { name: 'Nội Gián', icon: '<span class="gico" aria-hidden="true">🏮</span>', players: '5–10', desc: 'Nghĩa quân chọn người đi phi vụ, nhưng trong hàng ngũ có nội gián của quan phủ. Cả bàn duyệt đội, người đi bí mật bỏ Thành hay Phá. Ba phi vụ định thắng thua.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
     khanhoang: { name: 'Khẩn Hoang', icon: '<span class="gico" aria-hidden="true">🌾</span>', players: '3–4', desc: 'Mở đất miền Tây: tung xúc xắc thu Lúa, Gỗ, Đất, Trâu, Đá; đào kênh, lập làng, lên thị trấn, đổi chác với nhau. Ai đủ 10 điểm trước thắng.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
-    xuyenviet: { name: 'Xuyên Việt', icon: '<span class="gico" aria-hidden="true">🚂</span>', players: '2–5', desc: 'Nối đường sắt khắp Việt Nam: gom toa cùng màu, chiếm chặng giữa các thành phố, hoàn thành vé Hà Nội – Sài Gòn, Đà Lạt – Huế… trước khi hết toa.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' }
+    xuyenviet: { name: 'Xuyên Việt', icon: '<span class="gico" aria-hidden="true">🚂</span>', players: '2–5', desc: 'Nối đường sắt khắp Việt Nam: gom toa cùng màu, chiếm chặng giữa các thành phố, hoàn thành vé Hà Nội – Sài Gòn, Đà Lạt – Huế… trước khi hết toa.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
+    lathinh: { name: 'Lật Hình', short: 'Lật Hình', icon: '<span class="gico" aria-hidden="true">🎴</span>', players: '1–10', desc: 'Lật hai lá, trùng hình thì giữ. Bàn lớn trên màn hình, nhớ chỗ từng lá; ai giữ nhiều cặp nhất thắng.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
+    bayla: { name: 'Bảy Lá', short: 'Bảy Lá', icon: '<span class="gico" aria-hidden="true">🃏</span>', players: '2–12', desc: 'Lật thêm hay dừng? Trùng số là cháy cả lượt; đủ bảy số khác nhau là thưởng lớn. Ai tới 200 điểm trước thắng.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
+    thoikhoi: { name: 'Thôi Khỏi', short: 'Thôi Khỏi', icon: '<span class="gico" aria-hidden="true">🪙</span>', players: '3–7', desc: 'Một lá số lật lên: Lấy cả đống xu trên đó, hay trả một xu để Thôi khỏi? Dây số liền nhau chỉ tính lá nhỏ nhất. Ít điểm nhất thắng.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
+    daovang: { name: 'Đào Vàng', short: 'Đào Vàng', icon: '<span class="gico" aria-hidden="true">💎</span>', players: '3–8', desc: 'Cả nhóm vào hang chia ngọc. Mỗi lượt, ai cũng chọn cùng lúc: ở lại đào tiếp hay ôm ngọc về? Gặp hiểm họa thứ hai là mất hết.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
+    chemgio: { name: 'Chém Gió', short: 'Chém Gió', icon: '<span class="gico" aria-hidden="true">🎤</span>', players: '3–10', desc: 'Mỗi người nhận hai câu hỏi, gõ câu trả lời bá đạo nhất. Hai câu đối đầu, cả nhóm bỏ phiếu. Ai làm cả phòng cười nhiều nhất thắng.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
+    bangmau: { name: 'Bảng Màu', short: 'Bảng Màu', icon: '<span class="gico" aria-hidden="true">🎨</span>', players: '3–10', desc: 'Một người thấy một ô màu bí mật và gợi ý bằng một chữ. Cả nhóm đặt quân lên bảng màu; ai đoán gần nhất thì được điểm.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
+    nhanhmat: { name: 'Nhanh Mắt', short: 'Nhanh Mắt', icon: '<span class="gico" aria-hidden="true">👀</span>', players: '2–8', desc: 'Hai lá bài luôn có đúng một hình giống nhau. Ai thấy trước, chạm trước, thắng lá đó. Nhanh mắt nhanh tay!', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
+    cangua: { name: 'Cờ Cá Ngựa', short: 'Cờ Cá Ngựa', icon: '<span class="gico" aria-hidden="true">🐴</span>', players: '2–4', desc: 'Gieo hai xúc xắc, ra quân bằng 1 hoặc 6, chạy hết vòng rồi leo chuồng 1–6. Đá ngựa đối thủ về chuồng! Ai đưa đủ ngựa lên chuồng trước thắng.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
+    dongtam: { name: 'Đồng Tâm', short: 'Đồng Tâm', icon: '<span class="gico" aria-hidden="true">🤫</span>', players: '2–4', desc: 'Không ai được nói. Cả nhóm cùng đặt bài theo thứ tự từ nhỏ đến lớn, chỉ bằng cảm giác. Đồng lòng vượt hết các màn!', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
+    oanquan: { name: 'Ô Ăn Quan', short: 'Ô Ăn Quan', icon: '<span class="gico" aria-hidden="true">🪨</span>', players: '2', desc: 'Trò chơi dân gian: rải sỏi quanh bàn, ăn sỏi và ăn quan của đối thủ. Ai ăn được nhiều nhất thắng.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
+    duatrau: { name: 'Đua Trâu', short: 'Đua Trâu', icon: '<span class="gico" aria-hidden="true">🐃</span>', players: '2–8', desc: 'Năm chú trâu đua nhau, cõng nhau chạy. Đặt cược con nào về nhất, con nào bét. Đoán đúng thì giàu!', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
+    chongoc: { name: 'Chợ Ngọc', short: 'Chợ Ngọc', icon: '<span class="gico" aria-hidden="true">💍</span>', players: '3–5', desc: 'Đấu giá ngọc quý bằng giá bí mật. Giá ngọc lên xuống theo những gì được bán. Ai giàu nhất khi chợ tan thắng.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
+    typhu: { name: 'Tỷ Phú', short: 'Tỷ Phú', icon: '<span class="gico" aria-hidden="true">🎩</span>', players: '2–6', desc: 'Gieo xúc xắc, đi vòng quanh Việt Nam, mua đất xây nhà, thu tiền thuê. Ai làm cả bàn phá sản trước thì làm tỷ phú!', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
+    nhama: { name: 'Nhà Ma', short: 'Nhà Ma', icon: '<span class="gico" aria-hidden="true">🏚️</span>', players: '3–6', desc: 'Cả nhóm cùng khám phá căn nhà hoang, mở từng phòng một. Đến lúc ma ám, một người trong nhóm phản bội! Chạy thoát hay bị bắt?', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
+    tamquoc: { name: 'Tam Quốc', short: 'Tam Quốc', icon: '<span class="gico" aria-hidden="true">⚔️</span>', players: '4–8', desc: 'Chúa công, trung thần, phản tặc và nội gián. Mỗi người một tướng, một vai bí mật. Đánh, né, cứu: ai còn đứng cuối cùng?', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' }
   };
   const SOON = [];
   const gameOf = v => (v && GAMES[v.gameId] ? v.gameId : 'phao');
   // the game modules with their own UI (Pháo's lives in this file); data-act prefixes route clicks to them
-  const MODS = () => ({ poker: window.PokerUI, tala: window.TalaUI, sam: window.SamUI, tienlen: window.TienLenUI, uno: window.UnoUI, masoi: window.MaSoiUI, tranhke: window.TranhKeUI, baucua: window.BauCuaUI, spy: window.SpyUI, matma: window.MatMaUI, giangho: window.GiangHoUI, noigian: window.NoiGianUI, khanhoang: window.KhanHoangUI, xuyenviet: window.XuyenVietUI });
+  const MODS = () => ({ poker: window.PokerUI, tala: window.TalaUI, sam: window.SamUI, tienlen: window.TienLenUI, uno: window.UnoUI, masoi: window.MaSoiUI, tranhke: window.TranhKeUI, baucua: window.BauCuaUI, spy: window.SpyUI, matma: window.MatMaUI, giangho: window.GiangHoUI, noigian: window.NoiGianUI, khanhoang: window.KhanHoangUI, xuyenviet: window.XuyenVietUI , lathinh: window.LatHinhUI , bayla: window.BayLaUI , thoikhoi: window.ThoiKhoiUI , daovang: window.DaoVangUI , chemgio: window.ChemGioUI , bangmau: window.BangMauUI , nhanhmat: window.NhanhMatUI , cangua: window.CaNguaUI , dongtam: window.DongTamUI , oanquan: window.OAnQuanUI , duatrau: window.DuaTrauUI , chongoc: window.ChoNgocUI , typhu: window.TyPhuUI , nhama: window.NhaMaUI , tamquoc: window.TamQuocUI });
   const modOf = v => MODS()[gameOf(v)] || null;
-  const PREFIX = { pk: 'poker', tl: 'tala', sm: 'sam', tn: 'tienlen', un: 'uno', ms: 'masoi', tk: 'tranhke', bc: 'baucua', sp: 'spy', mm: 'matma', gh: 'giangho', ng: 'noigian', kh: 'khanhoang', xv: 'xuyenviet' };
+  const PREFIX = { pk: 'poker', tl: 'tala', sm: 'sam', tn: 'tienlen', un: 'uno', ms: 'masoi', tk: 'tranhke', bc: 'baucua', sp: 'spy', mm: 'matma', gh: 'giangho', ng: 'noigian', kh: 'khanhoang', xv: 'xuyenviet' , lh: 'lathinh' , bl: 'bayla' , tx: 'thoikhoi' , dv: 'daovang' , cg: 'chemgio' , bm: 'bangmau' , nm: 'nhanhmat' , cn: 'cangua' , dt: 'dongtam' , oq: 'oanquan' , dl: 'duatrau' , cq: 'chongoc' , tp: 'typhu' , nh: 'nhama' , tq: 'tamquoc' };
   /* Top left of every room screen: the Bubble Arena mark, a link back to the landing. In the waiting room it says
      Bubble Arena; during a game, the game (phones: its short name, so the header stays one line). Mid-game the first tap
      only warns, the second leaves (a stray tap never drops you out of a hand). */
@@ -565,7 +584,7 @@
      popular ones) plus "More games", which opens a search over the whole library. The shelf order only changes when a game
      is actually played, never while you tap around the lobby (nothing jumps); a game picked from More takes the last slot.
      In a room every game says whether it fits the people seated ("needs 4+", "max 8"). */
-  const POPULAR = ['phao', 'tienlen', 'masoi', 'baucua', 'spy', 'uno', 'tala', 'poker', 'matma', 'tranhke', 'sam', 'noigian', 'giangho', 'xuyenviet', 'khanhoang'];
+  const POPULAR = ['phao', 'tienlen', 'masoi', 'baucua', 'spy', 'uno', 'tala', 'poker', 'matma', 'tranhke', 'sam', 'noigian', 'giangho', 'xuyenviet', 'khanhoang', 'lathinh', 'bayla', 'thoikhoi', 'daovang', 'chemgio', 'bangmau', 'nhanhmat', 'cangua', 'dongtam', 'oanquan', 'duatrau', 'chongoc', 'typhu', 'nhama', 'tamquoc'];
   const recentGames = () => (Array.isArray(load('ba-recent')) ? load('ba-recent') : []).filter(k => GAMES[k]);
   function markPlayed(k) { if (!GAMES[k]) return; store('ba-recent', [k].concat(recentGames().filter(x => x !== k)).slice(0, 6)); }
   // the room this device was last in, with its game: the landing offers it back ("Continue") for a few hours
@@ -647,9 +666,21 @@
   // The react button floats in a corner; on a result screen it must never sit on Về phòng / Ván nữa: if it would, it rises above them.
   function placeFab() {
     const f = document.querySelector('.react-fab'), r = document.querySelector('.again-row'); if (!f) return;
-    f.style.bottom = ''; if (!r) return;
-    const a = f.getBoundingClientRect(), b = r.getBoundingClientRect();
-    if (a.right > b.left && a.left < b.right && a.bottom > b.top - 10 && a.top < b.bottom + 10) f.style.bottom = Math.round(innerHeight - b.top + 12) + 'px';
+    // a game can offer an empty spot for the button (Nội Gián: the corner beside the round table), out of the button row
+    const spot = (!r && document.querySelector('.pk-on .fab-spot')) || document.querySelector('.pk-on .fab-spot.end-ok'), sb = spot && spot.getBoundingClientRect(); // .end-ok: an end screen's free corner, used even beside Về phòng / Ván nữa
+    if (sb && sb.width) {
+      const fw = f.offsetWidth || 56, fh = f.offsetHeight || 56;
+      f.style.left = Math.round(sb.left + sb.width / 2 - fw / 2) + 'px'; f.style.top = Math.round(sb.top + sb.height / 2 - fh / 2) + 'px';
+      f.style.right = 'auto'; f.style.bottom = 'auto'; f.classList.add('spotted'); return;
+    }
+    if (f.classList.contains('spotted')) { f.classList.remove('spotted'); f.style.left = f.style.top = f.style.right = ''; }
+    // measure the default spot with any bottom transition off (poker.css slides it), then write only a changed value: no mid-slide jitter
+    const was = f.style.bottom; f.style.transition = 'none'; f.style.bottom = '';
+    let want = '';
+    if (r) { const a = f.getBoundingClientRect(), b = r.getBoundingClientRect();
+      if (a.right > b.left && a.left < b.right && a.bottom > b.top - 10 && a.top < b.bottom + 10) want = Math.round(innerHeight - b.top + 12) + 'px'; }
+    f.style.bottom = was; void f.offsetWidth; f.style.transition = '';
+    if (want !== was) f.style.bottom = want;
   }
   let fabRaf = 0; addEventListener('scroll', () => { if (!fabRaf) fabRaf = requestAnimationFrame(() => { fabRaf = 0; placeFab(); }); }, true);
   addEventListener('resize', () => placeFab());
@@ -665,7 +696,7 @@
       '<button class="btn ' + (big ? 'big ' : '') + 'more-btn' + (mine ? ' on' : '') + '" data-act="more">' + pile + '<span class="more-l">' + (mine ? '✓ ' : icon('play') + ' ') + (vi ? 'Ván nữa' : 'One more') + '</span></button></div>';
   }
   // the 3 s countdown to a new game, over whatever screen this device shows
-  const startCountdown = (v, rcv) => v && v.startIn != null ? '<div class="start-cd"><span>' + (v.gameId === 'tala' || v.gameId === 'sam' || v.gameId === 'tienlen' || v.gameId === 'tranhke' || v.gameId === 'baucua' || v.gameId === 'spy' || v.gameId === 'matma' || ['giangho', 'noigian', 'khanhoang', 'xuyenviet'].indexOf(v.gameId) >= 0 ? 'Ván mới' : 'New game') + '</span><b class="secs" data-end="' + (rcv + v.startIn) + '">' + Math.max(1, Math.ceil(v.startIn / 1000)) + 's</b></div>' : '';
+  const startCountdown = (v, rcv) => v && v.startIn != null ? '<div class="start-cd"><span>' + (v.gameId === 'tala' || v.gameId === 'sam' || v.gameId === 'tienlen' || v.gameId === 'tranhke' || v.gameId === 'baucua' || v.gameId === 'spy' || v.gameId === 'matma' || ['giangho', 'noigian', 'khanhoang', 'xuyenviet', 'lathinh', 'bayla', 'thoikhoi', 'daovang', 'chemgio', 'bangmau', 'nhanhmat', 'cangua', 'dongtam', 'oanquan', 'duatrau', 'chongoc', 'typhu', 'nhama', 'tamquoc'].indexOf(v.gameId) >= 0 ? 'Ván mới' : 'New game') + '</span><b class="secs" data-end="' + (rcv + v.startIn) + '">' + Math.max(1, Math.ceil(v.startIn / 1000)) + 's</b></div>' : '';
   window.Arena = { api, profile, backBtn, icon, av, esc, sfx, score, clip, preloadClip, toast, tbar, ring, paint, colorOf, XSVG };
 
   /* =====================================================================
@@ -692,7 +723,22 @@
       giangho: '<div class="gc-art poker giangho"><img src="art/giangho/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'⚔️\'}))"></div>',
       noigian: '<div class="gc-art poker noigian"><img src="art/noigian/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🏮\'}))"></div>',
       khanhoang: '<div class="gc-art poker khanhoang"><img src="art/khanhoang/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🌾\'}))"></div>',
-      xuyenviet: '<div class="gc-art poker xuyenviet"><img src="art/xuyenviet/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🚂\'}))"></div>'
+      xuyenviet: '<div class="gc-art poker xuyenviet"><img src="art/xuyenviet/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🚂\'}))"></div>',
+      lathinh: '<div class="gc-art poker lathinh"><img src="art/lathinh/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🎴\'}))"></div>',
+      bayla: '<div class="gc-art poker bayla"><img src="art/bayla/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🃏\'}))"></div>',
+      thoikhoi: '<div class="gc-art poker thoikhoi"><img src="art/thoikhoi/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🪙\'}))"></div>',
+      daovang: '<div class="gc-art poker daovang"><img src="art/daovang/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'💎\'}))"></div>',
+      chemgio: '<div class="gc-art poker chemgio"><img src="art/chemgio/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🎤\'}))"></div>',
+      bangmau: '<div class="gc-art poker bangmau"><img src="art/bangmau/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🎨\'}))"></div>',
+      nhanhmat: '<div class="gc-art poker nhanhmat"><img src="art/nhanhmat/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'👀\'}))"></div>',
+      cangua: '<div class="gc-art poker cangua"><img src="art/cangua/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🐴\'}))"></div>',
+      dongtam: '<div class="gc-art poker dongtam"><img src="art/dongtam/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🤫\'}))"></div>',
+      oanquan: '<div class="gc-art poker oanquan"><img src="art/oanquan/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🪨\'}))"></div>',
+      duatrau: '<div class="gc-art poker duatrau"><img src="art/duatrau/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🐃\'}))"></div>',
+      chongoc: '<div class="gc-art poker chongoc"><img src="art/chongoc/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'💍\'}))"></div>',
+      typhu: '<div class="gc-art poker typhu"><img src="art/typhu/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🎩\'}))"></div>',
+      nhama: '<div class="gc-art poker nhama"><img src="art/nhama/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🏚️\'}))"></div>',
+      tamquoc: '<div class="gc-art poker tamquoc"><img src="art/tamquoc/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'⚔️\'}))"></div>'
     };
     const gameCard = k => { const g = GAMES[k]; return '<article class="gcard">' + art[k] + '<div class="gc-body"><h3>' + g.icon + ' ' + g.name + '</h3>' +
       '<p class="gc-meta">' + g.players + ' players · ' + g.modes + '</p><p>' + g.desc + '</p>' +
@@ -703,7 +749,7 @@
        as you type. Above it, Continue: the room you were just in, and the games you played last. */
     const rankOf = () => { const out = []; POPULAR.concat(Object.keys(GAMES)).forEach(k => { if (GAMES[k] && out.indexOf(k) < 0) out.push(k); }); return out; };
     // the order the games came to Bubble Arena (git history), oldest first: Newest reads it backwards
-    const ADDED = ['phao', 'poker', 'tala', 'sam', 'tienlen', 'uno', 'tranhke', 'masoi', 'baucua', 'spy', 'matma', 'giangho', 'noigian', 'khanhoang', 'xuyenviet'];
+    const ADDED = ['phao', 'poker', 'tala', 'sam', 'tienlen', 'uno', 'tranhke', 'masoi', 'baucua', 'spy', 'matma', 'giangho', 'noigian', 'khanhoang', 'xuyenviet', 'lathinh', 'bayla', 'thoikhoi', 'daovang', 'chemgio', 'bangmau', 'nhanhmat', 'cangua', 'dongtam', 'oanquan', 'duatrau', 'chongoc', 'typhu', 'nhama', 'tamquoc'];
     const SORTS = [['pop', 'Popular'], ['new', 'Newest'], ['last', 'Last played']]; // plain words: an <option> can't hold the painted emoji
     const lib = { lay: ['big', 'grid', 'list'].indexOf(load('ba-lay')) >= 0 ? load('ba-lay') : 'grid', sort: 'pop', n: 0, fav: false }; // every visit starts on Popular
     const newestOf = () => { const out = ADDED.slice().reverse().filter(k => GAMES[k]); Object.keys(GAMES).forEach(k => { if (out.indexOf(k) < 0) out.unshift(k); }); return out; };
@@ -945,6 +991,7 @@
         '<header class="tv-head"><div class="logo">' + brandHTML(v, true) + '</div>' +
         '<div class="room">Join: <b>' + esc(baseUrl().replace(/^https?:\/\//, '')) + '</b> · code <b class="code">' + code + '</b></div>' +
         (Sound.isOn() && !Sound.unlocked() ? '<button class="btn sound-btn" data-admin="sound" data-arg="unlock">' + icon('soundOn') + ' Click to enable sound</button>' : '<button class="icon-btn" data-admin="sound" title="Sound on/off">' + icon(Sound.isOn() ? 'soundOn' : 'soundOff') + '</button>') +
+        '<button class="icon-btn" data-admin="fs" title="Fullscreen">' + icon('fullscreen') + '</button>' +
         '<div id="net" class="net"></div></header>';
 
       const mod = modOf(v), poker = !!mod;

@@ -197,14 +197,14 @@ A hex island in the Mekong delta. Players open up land, trade, and build. The fi
 ## After the design-principles audit (pass 2)
 
 - Phone section is `100dvh - 66px - act-h` (xuyenviet pattern, `.phone` padding override), so the island is about 12% bigger. Harbour pills keep 8px or more of water from the island edge.
-- While an offer is open, a hidden clock-height spacer (`.kh-tspace`) keeps the action rows from jumping.
+- (Superseded 4 Dec: the offer card no longer has a phone clock bar, so the `.kh-tspace` spacer is gone.)
 - Confirm and Mời đổi buttons dim in place (`.dis` + disabled).
 - Spacing is 8px throughout: panel padding and gaps, hand, builds, devs. Dev cards are 34px wide (32 when tight).
 - Phone text is at least 10px; TV text is at least 2.2vh, including clocks, scores and the end screen.
 - One clock wording `clockWord(v)` ("Hết giờ: …") on phone and TV, shown on every turn.
 - End table uses full headers (Thị Trấn, Kênh Dài, Dân Quân, Điểm thẻ, Tổng). Moments and highlights go through `nb()`.
 - Dev cards only glow or tap when one can really be played (never with the trade sheet open). The Thẻ buy tile is lit only in buy mode.
-- Robber targets are stronger (fill .24, stroke .08). Kênh hit stroke is .92 and the edge mid circle r is .46. Label pills are clamped 8px inside the screen. The react button sits at right 28px.
+- Robber targets are stronger (fill .24, stroke .08). Kênh hit stroke is .92 and the edge mid circle r is .46. Label pills are clamped 8px inside the screen. (The react button moved to the island corner on 4 Dec.)
 
 ## Final pass (Nam Ngu pass 2 fixes)
 
@@ -222,3 +222,29 @@ A hex island in the Mekong delta. Players open up land, trade, and build. The fi
 - Labels on a chip sit under it, not over it. "Ghe chặn!" picks a spot clear of every house. The clock names the player on others' turns ("Hết giờ: Mít hết lượt").
 - Trades: each card flies from its own tile and back, my counts tick in as they land, and "Đổi!" shows after the cards land.
 - Spectators: no hand and no cost card; the status line reads "Bạn đang xem · …".
+
+## Nam QA round (4 Dec 2026)
+
+- **Beats (NAM-NGU §5b).** The engine holds `k.beat = { k, at, who }`; while it runs nobody owes a move (`needed` is empty), every move answers "Chờ chút", `due` returns `beat.at`, and `tick` ends it (the server alarm and the recorder's 200 ms tick both drive it; sims and scene rigs tick it when the bots stall).
+  - `discard` (`DONE_MS` 900): the last discard (or the last discarder leaving) keeps the 'discard' stage with every chip on "✓ đã bỏ" and the say row "Mọi người đã bỏ bài", then the Ghe Cướp moves. `discardWho` (view) lists everyone who had to drop, so chips show red "bỏ N lá" or green "✓ đã bỏ".
+  - `trade` (900): an offer everyone refused keeps its card with every ✗ drawn ("Không ai đồng ý đổi" on the say row), then closes. The toast is gone.
+  - `win` (`WIN_MS` 1200): reaching the target (a build, a bought Điểm, a Dân Quân bonus, a turn start) emits `winning`; the piece drops with its ring, "Bạn / Mít đủ N điểm!" lands on the island, the winner's chip (TV: row) glows, a gong; then `finish`.
+- **Clocks (§5).** Tung xúc xắc and Hết lượt are `.btn.timed` with `A.ring`; an open offer rings ✗ Huỷ lời mời (offerer) or ✗ Từ chối (answerer); once answered the corner badge reads "Lời mời hết hạn". The phone offer card has no bar any more and `.kh-tspace` is gone. Setup, discard, robber, steal and waiting keep the badge. The TV keeps its bars.
+- **Wait slot.** Nothing mine to do: `.pk-wait-row` (dashed, 64 px) with the avatar of who we wait for; the badge sits on its corner.
+- **React button.** `<i class="fab-spot">` in the island's bottom-left water (top-left while the trade sheet or an offer card covers the bottom); app.js `placeFab()` parks the full-size button there. The say-row override and its right padding are gone.
+- **Lit corners and edges** (`tgDot`): a gold dot, a dark ink ring, a bright outer ring, breathing; edges get a dark line under the bright one. They read on rice fields.
+- **Labels on the table.** My card plays, bonuses, "Không ai được gì" and "X cướp!" land on the island's middle (Dân Quân and the robbed label by the Ghe Cướp), never on the say row or the dice. Others' card plays read "Mít: Độc Quyền!". Another player's discard is their chip turning green (no label under the chip). The Độc Quyền victim gets "−N Lúa" on the tile instead of a toast.
+- **Discard copy.** Say row "Mít ra 7!" or "Bạn đã bỏ 4 lá"; the button reads "✓ Bỏ bài".
+- **The end is staged** (`revealPlan`): rows land (110 ms apart), then every hidden Điểm card turns over on its row (back → face, 700 ms apart, last place first and the winner last) with flip + thump, the Tổng ticks once per card; at `--t0` the island fades up, the moments roll in, the highlights pop, the winner's avatar glows on slow rays. Every delay is `X - var(--el)`, where `--el` is how far the show already is (from the view's `endAgo`), measured once per game so re-renders send the same value and a reload continues mid-show. TV end: bigger rows and cards fill the left column.
+- Shots: l26 / l26b / l26c (end: rows, unveiling, settled), l46b, l51 (last discard), l52 (all ✗), l53 / l53b / l54 (winning Làng), l55.
+
+## Nam QA round 2 (5 Dec 2026)
+
+- **Thị Trấn is the top build.** As in the genre, a Làng upgrades once, to a Thị Trấn (2 điểm, 2 lá a roll); nothing goes above it.
+- **Two steps on the board (NAM-NGU §5a).** Every corner, edge or tile tap only picks: a ghost piece shows, and another tap moves it (tapping the same spot again no longer confirms). The main slot names what becomes final: "✓ Lập Làng", "✓ Đặt Kênh", "✓ Lên Thị Trấn", "✓ Đặt Ghe Cướp". The left slot is "Huỷ" (clears the pick in setup, free Kênh and the Ghe Cướp; leaves the build mode in main), dimmed until there is a pick. Clocks unchanged: the badge stays (the clock doesn't press the confirm).
+- **A new piece drops in its own corner.** The drop used to animate the positioned slot `<g transform="translate(…)">`; a WAAPI transform replaces that attribute, so the piece showed at the island's middle and then jumped. The animation now runs on the inner `.kh-pc` with `transform-box: fill-box`.
+- **Points are impactful (§8).** A Thị Trấn grows out of its Làng (`growTown`): the old village swells, flashes and fades, the town grows from 35 % with an overshoot, two shock rings, sparks (`burst`), coin + chipsWin, "Thị Trấn! +1 điểm" on the piece, the score on the chip / scoreboard swells (`popPts`). A Làng gets "+1 điểm" and the pop; a bonus (+2) gets a bigger burst at the chip and a bigger pop; a bought Điểm shows "⭐ +1 điểm" with sparks to its buyer only.
+- **Labels sit on what they name**, clamped inside the game view (never under the header); build labels sit just above their piece.
+- **The big screen's dice tumble** like the phone's, from further away (`khTumbleBig`); the TV redraws as soon as the roll event arrives (it had drawn before the event, so its dice never got the rolling class).
+- **Phone water** is the TV's painted lotus water (`water-bg.webp`, no painted border), turned river-blue with a `mix-blend-mode: color` wash so it stays quiet under the island.
+- Shots: l56 / l56b (pick, moved pick), l57 / l57b / l57c (Thị Trấn grows, phone and TV), l58 (TV dice mid-roll).

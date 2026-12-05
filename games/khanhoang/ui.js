@@ -106,6 +106,8 @@
     const m = .24; // ≥ 8 px of water round the harbours
     return (vbCache[key] = (x0 - m).toFixed(2) + ' ' + (y0 - m).toFixed(2) + ' ' + (x1 - x0 + 2 * m).toFixed(2) + ' ' + (y1 - y0 + 2 * m).toFixed(2));
   }
+  // a lit corner / edge: a dark ink ring inside a bright one, breathing, so it reads on pale rice fields and dark forest alike (§8)
+  const tgDot = (x, y, k) => '<g class="kh-tgd" transform="translate(' + x.toFixed(3) + ' ' + y.toFixed(3) + ') scale(' + k + ')"><circle r=".2" class="kh-tgo"/><circle r=".2" class="kh-tg"/></g>';
   /* o: { tag, mode: 'v'|'e'|'h'|null, targets: [], sel, ghost: 'lang'|'kenh'|'town'|'robber', tv, mini, vic: [names] } */
   function board(v, o) {
     const g = G(), H = g.HEX, VX = g.VX, ED = g.ED, tag = o.tag || 'kh-';
@@ -155,10 +157,10 @@
     if ((o.mode === 'v' || o.mode === 'e') && o.targets) {
       s += '<g class="kh-tgts m-' + o.mode + '">' + o.targets.map(i => {
         const sel = o.sel === i ? ' sel' : '';
-        if (o.mode === 'v') { const x = VX[i]; return '<g class="kh-tgv' + sel + '" data-act="kh-tap" data-i="' + i + '" transform="translate(' + f(x.x) + ' ' + f(x.y) + ')"><circle r=".42" class="kh-hit"/><circle r=".2" class="kh-tg"/></g>'; }
+        if (o.mode === 'v') { const x = VX[i]; return '<g class="kh-tgv' + sel + '" data-act="kh-tap" data-i="' + i + '" transform="translate(' + f(x.x) + ' ' + f(x.y) + ')"><circle r=".42" class="kh-hit"/>' + tgDot(0, 0, .85) + '</g>'; }
         const e = ED[i], a = VX[e.a], b = VX[e.b], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
         return '<g class="kh-tge' + sel + '" data-act="kh-tap" data-i="' + i + '"><line x1="' + f(a.x + (b.x - a.x) * .2) + '" y1="' + f(a.y + (b.y - a.y) * .2) + '" x2="' + f(b.x - (b.x - a.x) * .2) + '" y2="' + f(b.y - (b.y - a.y) * .2) + '" class="kh-hit"/><circle cx="' + f(mx) + '" cy="' + f(my) + '" r=".46" class="kh-hit"/>' +
-          '<line x1="' + f(a.x) + '" y1="' + f(a.y) + '" x2="' + f(b.x) + '" y2="' + f(b.y) + '" class="kh-tgl"/><circle cx="' + f(mx) + '" cy="' + f(my) + '" r=".16" class="kh-tg"/></g>';
+          '<line x1="' + f(a.x) + '" y1="' + f(a.y) + '" x2="' + f(b.x) + '" y2="' + f(b.y) + '" class="kh-tgl0"/><line x1="' + f(a.x) + '" y1="' + f(a.y) + '" x2="' + f(b.x) + '" y2="' + f(b.y) + '" class="kh-tgl"/>' + tgDot(mx, my, .7) + '</g>';
       }).join('') + '</g>';
     }
     if (o.mode && o.sel != null) {
@@ -184,12 +186,14 @@
   /* ---------- the players strip (phone): name + points, then lá / Kênh / Dân Quân (gold = holds the bonus) ---------- */
   function chips(v) {
     return '<div class="kh-top">' + v.players.map(p => {
-      const on = v.cur === p.name, must = (v.discardWait || []).indexOf(p.name) >= 0;
+      const on = v.cur === p.name, must = (v.discardWait || []).indexOf(p.name) >= 0, done = !must && (v.discardWho || []).indexOf(p.name) >= 0;
+      const win = v.beat === 'win' && v.beatWho === p.name;
       const stats = must ? '<span class="kh-cst must">bỏ ' + (p.discard || '') + ' lá</span>'
+        : done ? '<span class="kh-cst done">✓ đã bỏ</span>'
         : '<span class="kh-cst"><span title="Lá trong tay"><i class="kh-ic cards"></i>' + p.cards + '</span>' +
           '<span class="kh-cb' + (p.longest ? ' won' : '') + '" title="Kênh dài nhất của ' + esc(p.name) + '"><i class="kh-bon road"></i>' + (p.road || 0) + '</span>' +
           '<span class="kh-cb' + (p.mightiest ? ' won' : '') + '" title="Dân Quân đã dùng"><i class="kh-bon army"></i>' + (p.army || 0) + '</span></span>';
-      return '<div class="kh-chip c-' + p.color + (on ? ' on' : '') + (must ? ' must' : '') + (p.name === v.me ? ' me' : '') + '" data-pn="' + esc(p.name) + '">' +
+      return '<div class="kh-chip c-' + p.color + (on ? ' on' : '') + (must ? ' must' : '') + (done ? ' done' : '') + (win ? ' winning' : '') + (p.name === v.me ? ' me' : '') + '" data-pn="' + esc(p.name) + '">' +
         '<span class="kh-crow"><span class="kh-cav">' + K().av(p.name, 'sm') + '</span><b class="kh-cn">' + esc(p.name) + '</b>' +
         '<b class="kh-cpts">' + (p.name === v.me && v.myPts != null ? v.myPts : p.pts) + '</b></span>' + stats + '</div>';
     }).join('') + '</div>';
@@ -214,13 +218,20 @@
       if (!mine) return lastLog(v);
       return 'Đặt đầu ván · <b>' + (v.setupWant === 'lang' ? 'Làng' : 'Kênh') + '</b>' + (v.setupWant === 'lang' && v.setupRound === 2 ? ' thứ hai: nhận tài nguyên quanh nó' : v.setupWant === 'lang' ? ' đầu tiên' : ' cạnh Làng vừa lập');
     }
+    if (v.beat === 'win') return '<b>' + who(v, v.beatWho) + '</b> đủ ' + v.target + ' điểm!';
     if (kh.mode === 'trade') return 'Đổi chác · chọn <b>đưa</b> và <b>muốn</b>';
     if (v.trade) {
       const t = v.trade, yes = Object.keys(t.resp || {}).filter(n => t.resp[n] === 'yes');
+      if (v.beat === 'trade') return 'Không ai đồng ý đổi';
       if (t.by === v.me) return yes.length ? '<b>' + yes.map(esc).join(', ') + '</b> đồng ý · chạm để đổi' : 'Lời mời của bạn đang chờ';
       return esc(t.by) + ' mời bạn đổi';
     }
-    if (st === 'discard') return who(v, c) + ' ra 7! Chờ ' + v.discardWait.map(n => esc(n)).join(', ') + ' bỏ bài';
+    // the 7's discards: the chips say who still drops what; the line says the moment once
+    if (st === 'discard') {
+      if (v.beat === 'discard') return 'Mọi người đã bỏ bài';
+      const mine = (v.events || []).filter(e => e.type === 'discard' && e.who === v.me && (v.discardWho || []).indexOf(v.me) >= 0).pop();
+      return mine ? 'Bạn đã bỏ <b>' + mine.n + '</b> lá' : who(v, c) + ' ra 7!';
+    }
     if (st === 'robber') {
       const why = isSeven(v) ? 'Ra 7! ' : 'Dân Quân! ';
       if (!mine) return why + esc(c) + ' dời Ghe Cướp';
@@ -298,14 +309,14 @@
     return '<span class="kh-cost">' + rows.map(row => '<span>' + row.map(r => '<span class="kh-ci">' + resIco(r, 'xs') + (c[r] > 1 ? '<b>' + c[r] + '</b>' : '') + '</span>').join('') + '</span>').join('') + '</span>';
   }
   function toolRow(v) {
-    const can = v.can || {}, a = v.afford || {}, live = v.myTurn && v.stage === 'main' && !v.trade && !v.mustDiscard && kh.mode !== 'trade';
+    const can = v.can || {}, a = v.afford || {}, live = v.myTurn && !v.beat && v.stage === 'main' && !v.trade && !v.mustDiscard && kh.mode !== 'trade';
     const ready = { kenh: a.kenh && (can.kenh || []).length, lang: a.lang && (can.lang || []).length, town: a.town && (can.town || []).length, card: a.card };
     const tiles = ['kenh', 'lang', 'town', 'card'].map(b => {
       const on = live && ready[b], sel = b === 'card' ? kh.mode === 'buy' : kh.mode === b;
       return '<button class="kh-bt b-' + b + (on ? ' on' : ' off') + (sel ? ' sel' : '') + '"' + (on ? ' data-act="kh-build" data-b="' + b + '"' : ' tabindex="-1"') + '><b>' + BN[b] + '</b>' + costGrid(COST[b]) + '</button>';
     }).join('');
     const groups = {}; (v.dev || []).forEach(d => { const g = groups[d.k] || (groups[d.k] = { n: 0, ok: false, fresh: 0 }); g.n++; if (d.ok) g.ok = true; if (d.fresh) g.fresh++; });
-    const ks = Object.keys(groups), cardLive = v.myTurn && (v.stage === 'main' || v.stage === 'roll') && !v.trade && !v.mustDiscard && kh.mode !== 'trade';
+    const ks = Object.keys(groups), cardLive = v.myTurn && !v.beat && (v.stage === 'main' || v.stage === 'roll') && !v.trade && !v.mustDiscard && kh.mode !== 'trade';
     const devs = ks.map(c => { const g = groups[c], sel = kh.mode === 'card' && kh.card === c, ok = g.ok && cardLive;
       return '<button class="kh-dv' + (ok ? ' ok' : '') + (sel ? ' sel' : '') + (c === 'diem' ? ' diem' : '') + '"' + (ok ? ' data-act="kh-card" data-c="' + c + '"' : ' tabindex="-1"') + ' title="' + CN[c] + '"><span class="kh-dvf">' + cardFace(c) + (g.n > 1 ? '<em>×' + g.n + '</em>' : '') + (g.fresh ? '<small>mới</small>' : '') + '</span><i>' + SN[c] + '</i></button>'; }).join('');
     return '<div class="kh-tools"><div class="kh-builds">' + tiles + '</div><div class="kh-devs' + (ks.length ? '' : ' none') + (ks.length > 3 ? ' tight' : '') + '">' + (ks.length ? devs : '<span class="kh-nodev">Thẻ Vận May</span>') + '</div></div>';
@@ -344,7 +355,8 @@
     const side = (lab, o) => '<span class="kh-ofs"><small>' + lab + '</small>' + RES.filter(r => o[r]).map(r => '<span class="kh-ofr">' + resIco(r, 'sm') + '<em>' + o[r] + ' ' + RN[r] + '</em></span>').join('') + '</span>';
     const deal = tv ? side(esc(t.by) + ' đưa', t.give) + side('lấy', t.want)
       : mineOffer ? side('Bạn đưa', t.give) + side('Bạn nhận', t.want) : side('Bạn nhận', t.give) + side('Bạn đưa', t.want);
-    const clock = t.ms != null ? K().tbar((v.receivedAt || Date.now()) + t.ms, G().TRADE_MS, tv || mineOffer ? 'Lời mời hết hạn' : 'Hết giờ: coi như từ chối') : '';
+    // the big screen keeps its bar in the card; a phone wears the clock on its button (or the corner badge once answered)
+    const clock = tv && t.ms != null ? K().tbar((v.receivedAt || Date.now()) + t.ms, G().TRADE_MS, 'Lời mời hết hạn') : '';
     return '<div class="kh-offer' + (tv ? ' tv' : '') + '" data-key="of' + esc(t.by) + sumOf(t.give) + sumOf(t.want) + '">' +
       (tv ? '<div class="kh-ofh">' + avC(v, t.by, 'md') + '<b>' + esc(t.by) + ' mời đổi</b></div>' : '') +
       '<div class="kh-ofx">' + deal + '</div>' +
@@ -374,65 +386,76 @@
     let h = '<section class="pk-ph kh st-' + v.stage + (v.myTurn ? ' mine' : '') + '">' + chips(v) +
       '<div class="kh-say">' + dice(v, false) + '<p>' + say(v) + '</p><button class="kh-help" data-act="kh-guide" aria-label="Luật chơi">?</button></div>' +
       '<div class="kh-isle">' + board(v, Object.assign({ tag: 'khp-', sel: kh.sel, hot: hotNow(v) }, bm)) +
+      // the react button parks in the empty water at the island's bottom-left (app.js placeFab), out of the button row
+      '<i class="fab-spot' + (kh.mode === 'trade' || v.trade ? ' up' : '') + '" aria-hidden="true"></i>' + // (top-left while a card covers the bottom)
       (kh.mode === 'trade' ? tradeSheet(v) : '') + (v.trade ? offerCard(v, false) : '') + '</div>' +
       (v.inGame ? handRow(v) + toolRow(v) : '');
     h += '<div class="pk-act">' + actions(v) + '</div>';
-    requestAnimationFrame(placeFab);
     return h + '</section>';
-  }
-  // the shell's react button floats bottom-right; on this screen it sits at the end of the say row (kept free for it)
-  function placeFab() {
-    const r = rectOf('.pk-ph.kh .kh-say');
-    if (r) document.body.style.setProperty('--kh-fab-y', Math.round(r.top + r.height / 2) + 'px');
   }
   const hotNow = v => (v.dice && kh.rollSeq && Date.now() - kh.rollAt < 3200 ? v.dice[0] + v.dice[1] : null);
 
-  // the bottom bar: actions only (NAM-NGU §D4a); a status line when nothing is mine to do. One clock: an open offer has its own.
+  // the bottom bar: actions only (NAM-NGU §D4a). One clock per screen (§5): the default action wears the ring (Tung xúc xắc,
+  // Hết lượt, ✗ Huỷ lời mời, ✗ Từ chối); otherwise the clock is the corner badge (setup, the 7, the Ghe Cướp, waiting).
+  // Nothing mine to do: the dashed wait slot .pk-wait-row, same 64 px as a button.
   function actions(v) {
     const A = K(), me = v.players.find(p => p.name === v.me);
-    if (!me) return v.cur ? '<div class="pk-turn"><p class="pk-status"><i></i>Bạn đang xem · ' + esc(v.cur) + ' ' + stageWord(v) + '</p></div>' : '';
+    const wait = (n, t) => '<div class="pk-btns cols1"><div class="pk-wait-row kh-wait">' + (n ? avC(v, n, 'sm') : '') + '<span>' + t + '</span></div></div>';
+    if (!me) return v.cur ? '<div class="pk-turn">' + wait(v.cur, 'Bạn đang xem · <b>' + esc(v.cur) + '</b> ' + stageWord(v)) + '</div>' : '';
     const end = (v.receivedAt || Date.now()) + (v.ms || 0);
-    const bar = () => (v.ms != null ? (v.trade ? '<div class="tbar kh-tspace" aria-hidden="true"><span>·</span><div class="bar"></div><b class="secs">0s</b></div>' : A.tbar(end, v.msTotal, clockWord(v))) : '');
-    const st = v.stage, mine = v.myTurn;
-    const stat = t => '<p class="pk-status"><i></i>' + t + '</p>';
+    const st = v.stage, mine = v.myTurn, t = v.trade;
+    const tEnd = t && t.ms != null ? (v.receivedAt || Date.now()) + t.ms : null;
+    // the badge (style.css draws A.tbar in the action block as a corner badge; it hides itself when a button wears a ring)
+    const bar = () => (t ? (tEnd ? A.tbar(tEnd, G().TRADE_MS, 'Lời mời hết hạn') : '') : v.ms != null ? A.tbar(end, v.msTotal, clockWord(v)) : '');
+    const ringOn = () => (t ? (tEnd ? A.ring(tEnd, G().TRADE_MS) : '') : v.ms != null ? A.ring(end, v.msTotal) : '');
+    const stat = x => '<p class="pk-status"><i></i>' + x + '</p>';
     // unavailable buttons are hidden, not greyed (NAM-NGU): B() returns '' when dis
     const btns = (list, cols) => { list = list.filter(Boolean); return '<div class="pk-btns cols' + (list.length === 1 ? 1 : (cols || list.length)) + '">' + list.join('') + '</div>'; };
     const B = (act, label, cls, dis, extra) => (dis ? '' : '<button class="btn' + (cls ? ' ' + cls : '') + '" data-act="' + act + '"' + (extra || '') + '>' + label + '</button>');
+    const R = (act, label, cls) => '<button class="btn timed' + (cls ? ' ' + cls : '') + '" data-act="' + act + '">' + ringOn() + label + '</button>'; // the clock's own button
+    const turn = x => '<div class="pk-turn">' + bar() + x + '</div>';
+    // a beat: the step is complete on screen, nobody taps (§5b)
+    if (v.beat === 'win') return turn(wait(v.beatWho, '<b>' + who(v, v.beatWho) + '</b> thắng!'));
+    if (v.beat === 'discard') return turn(wait(v.cur, v.cur === v.me ? 'Bạn dời Ghe Cướp ngay' : '<b>' + esc(v.cur) + '</b> sắp dời Ghe Cướp'));
+    if (v.beat === 'trade') return turn(wait(t && t.by, t && t.by === v.me ? 'Lời mời đóng lại' : '<b>' + esc(t ? t.by : '') + '</b> tiếp tục lượt'));
     if (v.mustDiscard) {
       const n = sumOf(kh.pick), left = v.mustDiscard - n;
-      return '<div class="pk-turn">' + bar() + (n ? btns([B('kh-pclear', '↺ Chọn lại', 'ghost'), left ? '' : B('kh-discard', '✓ Bỏ ' + v.mustDiscard + ' lá')], 2) : stat('Chạm những lá bạn muốn bỏ')) + '</div>';
+      return turn(n ? btns([B('kh-pclear', '↺ Chọn lại', 'ghost'), left ? '' : B('kh-discard', '✓ Bỏ bài')], 2) : stat('Chạm những lá bạn muốn bỏ'));
     }
-    if (v.trade) {
-      const t = v.trade;
-      if (t.by === v.me) return '<div class="pk-turn">' + bar() + btns([B('kh-cancel', '✗ Huỷ lời mời', 'ghost')]) + '</div>';
-      if (!t.resp[v.me]) return '<div class="pk-turn">' + bar() + btns([B('kh-no', '✗ Từ chối', 'ghost')].concat(t.canYes ? [B('kh-yes', '✓ Đồng ý')] : []), 2) + '</div>';
-      return '<div class="pk-turn">' + bar() + stat(t.resp[v.me] === 'yes' ? 'Bạn đồng ý · chờ ' + esc(t.by) + ' chọn' : 'Bạn đã từ chối') + '</div>';
+    if (t) {
+      if (t.by === v.me) return turn(btns([tEnd ? R('kh-cancel', '✗ Huỷ lời mời', 'ghost') : B('kh-cancel', '✗ Huỷ lời mời', 'ghost')]));
+      if (!t.resp[v.me]) return turn(btns([tEnd ? R('kh-no', '✗ Từ chối', 'ghost') : B('kh-no', '✗ Từ chối', 'ghost')].concat(t.canYes ? [B('kh-yes', '✓ Đồng ý')] : []), 2));
+      return turn(wait(t.by, t.resp[v.me] === 'yes' ? 'Bạn đồng ý · chờ <b>' + esc(t.by) + '</b> chọn' : 'Bạn đã từ chối'));
     }
     if (!mine) {
-      const c = esc(v.cur);
-      const line = st === 'setup' ? c + ' đang đặt ' + (v.setupWant === 'lang' ? 'Làng' : 'Kênh') : st === 'discard' ? 'Chờ ' + v.discardWait.map(esc).join(', ') + ' bỏ bài' : st === 'roll' ? c + ' sắp tung xúc xắc' : st === 'robber' || st === 'steal' ? c + ' đang dời Ghe Cướp' : st === 'roads' ? c + ' đang đào Kênh' : c + ' đang xây, đổi chác';
-      return '<div class="pk-turn">' + bar() + stat(line) + '</div>';
+      if (st === 'discard') { const w = v.discardWait || [];
+        return turn('<div class="pk-btns cols1"><div class="pk-wait-row kh-wait">' + w.map(n => avC(v, n, 'sm')).join('') + '<span>' + (w.length === 1 ? '<b>' + esc(w[0]) + '</b> đang bỏ bài' : 'Chờ ' + w.length + ' người bỏ bài') + '</span></div></div>'); }
+      const c = '<b>' + esc(v.cur) + '</b>';
+      const line = st === 'setup' ? c + ' đang đặt ' + (v.setupWant === 'lang' ? 'Làng' : 'Kênh') : st === 'roll' ? c + ' sắp tung xúc xắc' : st === 'robber' || st === 'steal' ? c + ' đang dời Ghe Cướp' : st === 'roads' ? c + ' đang đào Kênh' : c + ' đang xây, đổi chác';
+      return turn(wait(v.cur, line));
     }
     const D = (act, label, cls, dis) => '<button class="btn' + (cls ? ' ' + cls : '') + (dis ? ' dis' : '') + '" data-act="' + act + '"' + (dis ? ' disabled' : '') + '>' + label + '</button>';
     const confirm = (label, can) => btns([B('kh-cancelmode', 'Huỷ', 'ghost'), D('kh-ok', label, '', !can)]);
-    if (st === 'setup') return '<div class="pk-turn">' + bar() + (kh.sel != null ? btns([B('kh-ok', v.setupWant === 'lang' ? '✓ Lập Làng' : '✓ Đào Kênh')]) : stat(v.setupWant === 'lang' ? 'Chạm một góc sáng trên đảo' : 'Chạm một cạnh sáng')) + '</div>';
-    if (st === 'roads') return '<div class="pk-turn">' + bar() + (kh.sel != null ? btns([B('kh-ok', '✓ Đào Kênh')]) : stat('Chạm một cạnh sáng')) + '</div>';
-    if (st === 'robber') return '<div class="pk-turn">' + bar() + (kh.sel != null ? btns([B('kh-ok', '✓ Đặt Ghe Cướp')]) : stat('Chạm một ô trên đảo')) + '</div>';
+    // a pick on the board (setup, free Kênh, the Ghe Cướp): Huỷ clears the pick, the main slot names what the tap makes final
+    const place = label => btns([D('kh-unpick', 'Huỷ', 'ghost', kh.sel == null), D('kh-ok', label, '', kh.sel == null)]);
+    if (st === 'setup') return turn(place(v.setupWant === 'lang' ? '✓ Lập Làng' : '✓ Đặt Kênh'));
+    if (st === 'roads') return turn(place('✓ Đặt Kênh'));
+    if (st === 'robber') return turn(place('✓ Đặt Ghe Cướp'));
     if (st === 'steal') { const vs = v.can.steal || [], P = n => (v.players.find(p => p.name === n) || {});
-      return '<div class="pk-turn">' + bar() + btns(vs.map(n => B('kh-steal', avC(v, n, 'sm') + '<span>' + esc(n) + '</span><small>' + P(n).cards + ' lá</small>', 'kh-vic', false, ' data-n="' + esc(n) + '"')), Math.max(1, vs.length)) + '</div>'; }
+      return turn(btns(vs.map(n => B('kh-steal', avC(v, n, 'sm') + '<span>' + esc(n) + '</span><small>' + P(n).cards + ' lá</small>', 'kh-vic', false, ' data-n="' + esc(n) + '"')), Math.max(1, vs.length))); }
     if (st === 'roll') {
-      if (kh.mode === 'card') return '<div class="pk-turn">' + bar() + confirm('✓ Dùng ' + CN[kh.card], cardReady()) + '</div>';
-      return '<div class="pk-turn">' + bar() + btns([B('kh-roll', '🎲 Tung xúc xắc', 'kh-rollb')]) + '</div>';
+      if (kh.mode === 'card') return turn(confirm('✓ Dùng ' + CN[kh.card], cardReady()));
+      return turn(btns([v.ms != null ? R('kh-roll', '🎲 Tung xúc xắc', 'kh-rollb') : B('kh-roll', '🎲 Tung xúc xắc', 'kh-rollb')]));
     }
     if (st === 'main') {
-            if (kh.mode === 'trade') {
+      if (kh.mode === 'trade') {
         const bank = bankDeal(v), can = sumOf(kh.give) && sumOf(kh.want) && !RES.some(r => kh.give[r] && kh.want[r]);
-        return '<div class="pk-turn">' + bar() + btns([B('kh-tclose', 'Đóng', 'ghost'), bank ? B('kh-bank', '🏦 Đổi kho') : D('kh-offer', '📣 Mời đổi', '', !can)]) + '</div>';
+        return turn(btns([B('kh-tclose', 'Đóng', 'ghost'), bank ? B('kh-bank', '🏦 Đổi kho') : D('kh-offer', '📣 Mời đổi', '', !can)]));
       }
-      if (kh.mode === 'lang' || kh.mode === 'kenh' || kh.mode === 'town') return '<div class="pk-turn">' + bar() + confirm(kh.mode === 'lang' ? '✓ Lập Làng' : kh.mode === 'kenh' ? '✓ Đào Kênh' : '✓ Lên Thị Trấn', kh.sel != null) + '</div>';
-      if (kh.mode === 'buy') return '<div class="pk-turn">' + bar() + confirm('✓ Mua thẻ', true) + '</div>';
-      if (kh.mode === 'card') return '<div class="pk-turn">' + bar() + confirm('✓ Dùng ' + CN[kh.card], cardReady()) + '</div>';
-      return '<div class="pk-turn">' + bar() + btns([B('kh-trade', '⇄ Đổi', 'ghost'), B('kh-end', 'Hết lượt', 'kh-endb')]) + '</div>';
+      if (kh.mode === 'lang' || kh.mode === 'kenh' || kh.mode === 'town') return turn(confirm(kh.mode === 'lang' ? '✓ Lập Làng' : kh.mode === 'kenh' ? '✓ Đặt Kênh' : '✓ Lên Thị Trấn', kh.sel != null));
+      if (kh.mode === 'buy') return turn(confirm('✓ Mua thẻ', true));
+      if (kh.mode === 'card') return turn(confirm('✓ Dùng ' + CN[kh.card], cardReady()));
+      return turn(btns([B('kh-trade', '⇄ Đổi', 'ghost'), v.ms != null ? R('kh-end', 'Hết lượt', 'kh-endb') : B('kh-end', 'Hết lượt', 'kh-endb')]));
     }
     return '<div class="pk-turn">' + stat('…') + '</div>';
   }
@@ -462,14 +485,18 @@
 
   /* ---------- big screen ---------- */
   function scoreRow(v, p) {
-    const on = v.cur === p.name, over = v.phase === 'over', must = (v.discardWait || []).indexOf(p.name) >= 0;
-    return '<li class="kh-sr c-' + p.color + (on ? ' on' : '') + (must ? ' must' : '') + '" data-pn="' + esc(p.name) + '">' +
+    const on = v.cur === p.name, over = v.phase === 'over', must = (v.discardWait || []).indexOf(p.name) >= 0, done = !must && (v.discardWho || []).indexOf(p.name) >= 0;
+    const win = v.beat === 'win' && v.beatWho === p.name;
+    return '<li class="kh-sr c-' + p.color + (on ? ' on' : '') + (must ? ' must' : '') + (win ? ' winning' : '') + '" data-pn="' + esc(p.name) + '">' +
       '<span class="kh-sav">' + K().av(p.name, 'md') + '</span>' +
-      '<span class="kh-sname"><b>' + esc(p.name) + '</b>' + (must ? '<small class="must">phải bỏ ' + p.discard + ' lá</small>' : '') + '</span>' +
+      '<span class="kh-sname"><b>' + esc(p.name) + '</b>' + (must ? '<small class="must">phải bỏ ' + p.discard + ' lá</small>' : done ? '<small class="done">✓ đã bỏ</small>' : '') + '</span>' +
       '<span class="kh-sstat"><span>' + p.cards + ' lá</span><span>' + p.dev + ' thẻ</span><span class="kh-sk' + (p.longest ? ' won' : '') + '"><i class="kh-bon road"></i>Kênh ' + (p.road || 0) + '</span><span class="kh-sk' + (p.mightiest ? ' won' : '') + '"><i class="kh-bon army"></i>Quân ' + (p.army || 0) + '</span></span>' +
       '<b class="kh-spts">' + p.pts + (over ? '' : '<small>/' + v.target + '</small>') + '</b></li>';
   }
   function stageWord(v) {
+    if (v.beat === 'win') return 'đủ ' + v.target + ' điểm!';
+    if (v.beat === 'discard') return 'mọi người đã bỏ bài';
+    if (v.beat === 'trade') return 'không ai đồng ý đổi';
     return { setup: v.setupWant === 'lang' ? 'đang lập Làng' : 'đang đào Kênh', roll: 'sắp tung', main: v.trade ? 'đang mời đổi' : 'đang xây, đổi chác', discard: 'ra 7 · chờ bỏ bài', robber: isSeven(v) ? 'ra 7 · dời Ghe Cướp' : 'Dân Quân · dời Ghe Cướp', steal: 'chọn người cướp', roads: 'đào Kênh miễn phí' }[v.stage] || '';
   }
   // what the clock does at zero: one wording on the phone and the big screen
@@ -540,15 +567,37 @@
     return { list: out.filter(x => x.p), tot, tie: rest.some((p, i) => i && tot(p) === tot(rest[i - 1])) };
   }
   const medal = n => '<i class="kh-medal m' + Math.min(n, 4) + '">' + n + '</i>';
+  /* the end is a show (NAM-NGU §7): the rows land, then every hidden Điểm card turns over on its row, one by one (last place
+     first, the winner last) with a thump, and the total ticks up; then the story rolls in, the highlights pop, the winner
+     glows on slow rays. Times are ms after the end began; endHTML and the gameover sounds share this plan. */
+  const REV0 = 1000, REV_STEP = 700;
+  function revealPlan(v) {
+    const f = v.final || {}, steps = []; let at = REV0;
+    places(v).list.slice().reverse().forEach(({ p }) => { const d = (f[p.name] || {}).diem || 0; for (let j = 0; j < d; j++) { steps.push({ n: p.name, j, at }); at += REV_STEP; } });
+    return { steps, t0: steps.length ? at + 300 : 800 };
+  }
+  // how far into the show this screen is: measured once per game (later renders send the same value, so nothing restarts; E3)
+  function endEl(v, tv) {
+    const key = v.game + (tv ? 't' : 'p') + ':' + (v.win || '');
+    if (!kh.endEl || kh.endEl.key !== key) kh.endEl = { key, el: v.endAgo == null ? 0 : Math.max(0, Math.round(Date.now() - ((v.receivedAt || Date.now()) - v.endAgo))) };
+    return kh.endEl.el;
+  }
+  const ms = n => Math.round(n) + 'ms';
   function endHTML(v, tv) {
-    const w = v.win, st = story(v), f = v.final || {};
+    const w = v.win, st = story(v), f = v.final || {}, plan = revealPlan(v), el = endEl(v, tv);
     const title = w ? (w === v.me ? 'Bạn thắng!' : esc(w) + ' thắng!') : 'Ván kết thúc';
     const sub = v.why === 'host' ? 'Chủ phòng kết thúc sớm' : v.why === 'limit' ? 'Hết số lượt' : v.why === 'empty' ? 'Bàn không còn ai' : (f[w] ? f[w].total + ' điểm sau ' + roundOf(v) + ' vòng' : '');
-    const head = '<div class="kh-endhead">' + (w ? avC(v, w, 'lg') : '') + '<div><h2 class="kh-stamp">' + title + '</h2><p class="kh-endsub">' + sub + '</p></div></div>';
+    const head = '<div class="kh-endhead">' + (w ? '<span class="kh-artwrap"><i class="kh-rays" aria-hidden="true"></i>' + avC(v, w, 'lg') + '</span>' : '') + '<div><h2 class="kh-stamp">' + title + '</h2><p class="kh-endsub">' + sub + '</p></div></div>';
     const pl = places(v);
+    // a hidden Điểm card: its back first, then it turns to its face over the row; the total under it ticks once per card
+    const vps = (p, d) => { const mine = plan.steps.filter(x => x.n === p.name);
+      return '<span class="kh-vps">' + mine.map(x => '<i class="kh-vp" style="--at:' + ms(x.at) + '"><i class="kh-vpb"></i><i class="kh-vpf">' + cardFace('diem') + '</i></i>').join('') + '</span>'; };
+    const total = (p, d) => { const t = pl.tot(p); if (!d) return t; const mine = plan.steps.filter(x => x.n === p.name);
+      return '<span class="kh-tick">' + Array.from({ length: d + 1 }, (_, j) => '<b class="' + (j ? 'in' : '') + (j < d ? ' out' : '') + '" style="--in:' + ms(j ? mine[j - 1].at + 320 : 0) + ';--out:' + ms(j < d ? mine[j].at + 320 : 0) + '">' + (t - d + j) + '</b>').join('') + '</span>'; };
     const table = '<table class="kh-pts"><thead><tr><th></th><th></th><th>Làng</th><th>Thị Trấn</th><th>Kênh Dài</th><th>Dân Quân</th><th>Điểm thẻ</th><th>Tổng</th></tr></thead><tbody>' +
-      pl.list.map(({ p, place }) => { const b = f[p.name] || {}; return '<tr class="c-' + p.color + (p.name === w ? ' win' : '') + (p.name === v.me ? ' me' : '') + '"><td class="kh-md">' + medal(place) + '</td><td class="kh-pn"><span>' + avC(v, p.name, 'xs') + '<b>' + esc(p.name) + '</b></span></td>' +
-        '<td>' + (b.lang || '·') + '</td><td>' + (b.town ? b.town + '<small> · ' + b.town * 2 + 'đ</small>' : '·') + '</td><td>' + (b.road ? '+2đ' : '·') + '</td><td>' + (b.army ? '+2đ' : '·') + '</td><td>' + (b.diem ? b.diem + 'đ' : '·') + '</td><td class="kh-tot">' + pl.tot(p) + '</td></tr>'; }).join('') + '</tbody></table>' +
+      pl.list.map(({ p, place }, i) => { const b = f[p.name] || {}, d = b.diem || 0;
+        return '<tr class="c-' + p.color + (p.name === w ? ' win' : '') + (p.name === v.me ? ' me' : '') + (d ? ' vp' : '') + '" style="--r:' + i + (d ? ';--hit:' + ms(plan.steps.find(x => x.n === p.name).at) : '') + '"><td class="kh-md">' + medal(place) + '</td><td class="kh-pn"><span>' + avC(v, p.name, 'xs') + '<b>' + esc(p.name) + '</b></span></td>' +
+        '<td>' + (b.lang || '·') + '</td><td>' + (b.town ? b.town + '<small> · ' + b.town * 2 + 'đ</small>' : '·') + '</td><td>' + (b.road ? '+2đ' : '·') + '</td><td>' + (b.army ? '+2đ' : '·') + '</td><td class="kh-vpc">' + (d ? vps(p, d) : '·') + '</td><td class="kh-tot">' + total(p, d) + '</td></tr>'; }).join('') + '</tbody></table>' +
       (pl.tie ? '<p class="kh-tie">Bằng điểm thì chung hạng</p>' : '');
     const hl = [];
     if (st.winMove) hl.push('<li class="win"><span>Nước quyết định</span><b>' + esc(w) + ' ' + moveWords(st.winMove) + '</b><small>vòng ' + Math.max(1, Math.ceil(st.winMove.turn / v.order.length)) + ' · đủ ' + v.target + ' điểm</small></li>');
@@ -561,7 +610,8 @@
     const hlHTML = '<ul class="kh-hl">' + nb(hl.slice(0, 4).join('')) + '</ul>';
     const tl = st.moments.length ? '<section class="kh-endtl"><h4>Diễn biến</h4><ol class="kh-mom">' + st.moments.slice(tv ? -6 : -5).map(m => momentHTML(v, m)).join('') + '</ol></section>' : '';
     const isle = '<div class="kh-endisle">' + board(v, { tag: tv ? 'khe-' : 'khm-', mini: !tv, tv }) + '</div>';
-    const wrap = '<div class="kh-end' + (tv ? ' tv' : '') + '">';
+    // --el: how far the show already is (negative delays continue it on a reload or a late join); --t0: the story starts
+    const wrap = '<div class="kh-end' + (tv ? ' tv' : '') + (!tv && v.me && w && w !== v.me ? ' lost' : '') + '" style="--el:' + ms(el) + ';--t0:' + ms(plan.t0) + '">';
     if (tv) return wrap + '<div class="kh-endl">' + head + table + '</div><div class="kh-endc">' + isle + '</div><div class="kh-endr">' + tl + '</div>' + hlHTML + '</div>';
     return wrap + head + table + hlHTML + '<div class="kh-endmid">' + isle + tl + '</div>' +
       '<div class="kh-endback">' + K().backBtn(v, v.receivedAt || Date.now(), true, 'Về phòng chờ') + '</div></div>';
@@ -591,11 +641,14 @@
       const w = d.offsetWidth / 2, hh = d.offsetHeight / 2, mx = r.left + r.width / 2, my = r.top + r.height / 2;
       let at = [mx, my];
       if (pos === 'below' || (pos == null && r.chip)) at = [mx, r.bottom + 8 + hh];
+      else if (pos === 'above') at = [mx, r.top - 6 - hh];
       else if (Array.isArray(pos)) {
         const hit = (x, y) => pos.some(q => q && x - w < q.right && x + w > q.left && y - hh < q.bottom && y + hh > q.top);
         at = [[mx, r.top - 4 - hh], [mx, r.bottom + 4 + hh], [r.left - 4 - w, my], [r.right + 4 + w, my], [mx, r.top - 30 - hh]].find(c => !hit(c[0], c[1])) || [mx, r.top - 4 - hh];
       }
-      const cx = Math.min(innerWidth - 8 - w, Math.max(8 + w, at[0])), cy = Math.min(innerHeight - 8 - hh, Math.max(8 + hh, at[1]));
+      // inside the game view: never under the header bar or off the screen (NAM-NGU §8)
+      const gv = document.querySelector('.kh-tv:not(.over), .pk-ph.kh'), gr = gv ? gv.getBoundingClientRect() : { top: 0, bottom: innerHeight };
+      const cx = Math.min(innerWidth - 8 - w, Math.max(8 + w, at[0])), cy = Math.min(Math.min(innerHeight, gr.bottom) - 8 - hh, Math.max(Math.max(0, gr.top) + 8 + hh, at[1]));
       d.style.left = cx + 'px'; d.style.top = cy + 'px'; setTimeout(() => d.remove(), 1900);
     }, delay || 0);
   }
@@ -611,6 +664,9 @@
   const root = tv => (tv ? '.kh-tv:not(.over) ' : '.pk-ph.kh ');
   const seatR = (n, tv, v) => { if (tv) return rectOf('.kh-score [data-pn="' + CSS.escape(n) + '"] .kh-sav'); if (n === v.me) return null; const r = rectOf('.kh-top [data-pn="' + CSS.escape(n) + '"]'); return r && { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height, chip: true }; };
   const handR = r => rectOf('.kh-hand [data-res="' + r + '"]');
+  // labels on the table, never on the say row or the dice: the island's middle, or the Ghe Cướp
+  const isleR = tv => { const r = rectOf(tv ? '.kh-tisle .kh-board' : '.pk-ph.kh .kh-isle'); if (!r) return null; const c = { left: r.left + r.width / 2 - 1, top: r.top + r.height * .44 - 1, width: 2, height: 2 }; c.right = c.left + 2; c.bottom = c.top + 2; return c; };
+  const robR = tv => rectOf(root(tv) + '.kh-robber .kh-robin');
   function events(evs, v, ctx, first, tv) {
     if (first) return;
     const A = K(), CT = C(), quiet = !tv && v.tvs, buzz = p => { if (!tv && ctx && ctx.buzz) ctx.buzz(p); };
@@ -622,6 +678,7 @@
       }
       else if (e.type === 'roll') {
         kh.rollSeq = e.seq; kh.rollAt = Date.now();
+        if (tv && kh.rerender) requestAnimationFrame(() => kh.rerender()); // the big screen drew before this event: redraw so its dice tumble too
         if (tv || !quiet || e.who === v.me) A.sfx('rattle', 0.8);
         setTimeout(() => { if (kh.render && !tv) kh.render(); if (tv && kh.rerender) kh.rerender(); }, 950);
         setTimeout(() => { if (kh.render && !tv) kh.render(); if (tv && kh.rerender) kh.rerender(); }, 3300);
@@ -645,13 +702,13 @@
             for (let i = 0; i < f.n; i++) fly(from, to, resIco(f.res, 'fly'), 200 + k * 140 + i * 90, tv ? 'tv' : '');
           });
           if ((e.blocked || []).some(b => tv || b.to === v.me)) label(rectOf(root(tv) + '.kh-robber'), 'Ghe chặn!', 'grey' + (tv ? ' tv' : ''), 300, [].map.call(document.querySelectorAll(root(tv) + '.kh-blds .kh-pc'), el => el.getBoundingClientRect()));
-          if (!(e.flows || []).length && !tv && e.who === v.me) label(rectOf('.kh-say .kh-dice'), 'Không ai được gì', 'grey', 100);
+          if (!(e.flows || []).length && !tv && e.who === v.me) label(isleR(false), 'Không ai được gì', 'grey', 100);
         }, 900);
       }
       else if (e.type === 'discard') {
         if (tv || e.who === v.me) A.sfx('fold', 0.5);
-        const r = tv ? seatR(e.who, true, v) : e.who === v.me ? rectOf('.kh-hand') : seatR(e.who, false, v);
-        label(r, '−' + e.n + ' lá', 'down' + (tv ? ' tv' : ''));
+        // on a phone another player's discard is their chip turning to its green tick (a label under it would land on the say row)
+        if (tv || e.who === v.me) label(tv ? seatR(e.who, true, v) : rectOf('.kh-hand'), '−' + e.n + ' lá', 'down' + (tv ? ' tv' : ''));
       }
       else if (e.type === 'robber') {
         kh.robFrom = e.from; kh.robAt = Date.now();
@@ -666,30 +723,42 @@
         else if (e.from === v.me) { // robbed: a red edge, a buzz, "−1 Lúa" on the tile it left, the card flies to the thief's chip
           A.sfx('steal', 0.8); shake(2, true, false); buzz([150, 60, 150]);
           label(e.res ? handR(e.res) : rectOf('.kh-hand'), '−1 ' + (e.res ? RN[e.res] : 'lá'), 'down');
-          label(seatR(e.who, false, v), esc(e.who) + ' cướp!', 'down', 500, 'below');
+          label(robR(false) || isleR(false), esc(e.who) + ' cướp!', 'down', 500);
         }
         else if (e.who === v.me) { A.sfx('steal', 0.6); if (e.res) { holdCard(e.res, 900); label(handR(e.res), '+1 ' + RN[e.res], 'up', 800); } }
         else if (!quiet) A.sfx('steal', 0.4);
       }
       else if (e.type === 'place') {
-        if (tv || !quiet || e.who === v.me) A.sfx(e.what === 'kenh' ? 'snap' : 'thump', e.what === 'kenh' ? 0.6 : 0.5);
+        const loudP = tv || !quiet || e.who === v.me;
+        if (loudP) A.sfx(e.what === 'kenh' ? 'snap' : 'thump', e.what === 'kenh' ? 0.6 : e.what === 'town' ? 0.8 : 0.55);
         requestAnimationFrame(() => {
           const sel = e.what === 'kenh' ? '[data-pe="' + e.at + '"]' : '[data-pv="' + e.at + '"]';
-          const el = document.querySelector(root(tv) + sel); if (!el) return;
-          el.animate([{ opacity: 0, transform: 'translateY(-18px) scale(1.6)' }, { opacity: 1, transform: 'translateY(0) scale(1)', offset: 0.6 }, { transform: 'scale(1)' }], { duration: 520, easing: 'cubic-bezier(.3,1.6,.5,1)' });
-          if (e.what !== 'kenh') ring(rectOf(el), 'c-' + colOf(v, e.who) + (e.what === 'town' ? ' big' : ''), 200);
-          if (e.what === 'town') label(rectOf(el), 'Thị Trấn!', 'gold' + (tv ? ' tv' : ''), 250);
-          if (e.gains) { const gr = rectOf(el); Object.keys(e.gains).forEach((r, i) => { const to = tv ? seatR(e.who, true, v) : e.who === v.me ? handR(r) : seatR(e.who, false, v); fly(gr, to, resIco(r, 'fly'), 400 + i * 120, tv ? 'tv' : ''); }); }
+          const slot = document.querySelector(root(tv) + sel); if (!slot) return;
+          const el = slot.querySelector('.kh-pc') || slot; // never the slot: its transform attribute is its place on the island
+          el.style.transformBox = 'fill-box'; el.style.transformOrigin = '50% 85%';
+          const r = rectOf(slot), col = 'c-' + colOf(v, e.who);
+          if (e.what === 'town') growTown(slot, el, e, v, tv, r, loudP);
+          else {
+            el.animate([{ opacity: 0, transform: 'translateY(-40%) scale(1.6)' }, { opacity: 1, transform: 'translateY(0) scale(1)', offset: 0.6 }, { transform: 'scale(1)' }], { duration: 520, easing: 'cubic-bezier(.3,1.6,.5,1)' });
+            if (e.what === 'lang') { ring(r, col, 200); if (!e.setup) { label(r, '+1 điểm', 'gold' + (tv ? ' tv' : ''), 300, 'above'); popPts(e.who, tv, v, 450); } }
+          }
+          if (e.gains) { Object.keys(e.gains).forEach((x, i) => { const to = tv ? seatR(e.who, true, v) : e.who === v.me ? handR(x) : seatR(e.who, false, v); fly(r, to, resIco(x, 'fly'), 400 + i * 120, tv ? 'tv' : ''); }); }
         });
       }
-      else if (e.type === 'buy') { if (tv || e.who === v.me) A.sfx('flip', 0.6); const r = tv ? seatR(e.who, true, v) : e.who === v.me ? rectOf('.kh-devs') : seatR(e.who, false, v); label(r, '+1 thẻ', 'up' + (tv ? ' tv' : '')); }
+      else if (e.type === 'buy') {
+        if (tv || e.who === v.me) A.sfx('flip', 0.6); const r = tv ? seatR(e.who, true, v) : e.who === v.me ? rectOf('.kh-devs') : seatR(e.who, false, v);
+        // a hidden Điểm: only its buyer sees it, and for them it is a point won (a gold burst, the score pops)
+        if (!tv && e.who === v.me && e.k === 'diem') { label(r, '⭐ +1 điểm', 'gold big', 0, 'above'); burst(r, 'gold', 14); A.sfx('coin', 0.7); popPts(v.me, false, v, 300); }
+        else label(r, '+1 thẻ', 'up' + (tv ? ' tv' : ''), 0, tv ? null : 'above');
+      }
       else if (e.type === 'play') {
-        const r = tv ? seatR(e.who, true, v) : e.who === v.me ? rectOf('.kh-say') : seatR(e.who, false, v);
+        // the card's name on the table (the Dân Quân by the Ghe Cướp it moves), never on the say row; others' plays say whose
+        const r = tv ? seatR(e.who, true, v) : (e.k === 'danquan' && robR(false)) || isleR(false);
         if (tv || !quiet || e.who === v.me) A.sfx(e.k === 'docquyen' ? 'chipsWin' : e.k === 'danquan' ? 'shout' : 'chip', 0.7);
-        label(r, CN[e.k] + '!', 'gold' + (tv ? ' tv' : ''));
+        label(r, (tv || e.who === v.me ? '' : esc(e.who) + ': ') + CN[e.k] + '!', 'gold' + (tv ? ' tv' : ''));
         if (e.k === 'docquyen') {
           Object.keys(e.from || {}).forEach((n, i) => { const fr = tv ? seatR(n, true, v) : n === v.me ? handR(e.res) : seatR(n, false, v); const to = tv ? seatR(e.who, true, v) : e.who === v.me ? handR(e.res) : seatR(e.who, false, v); for (let j = 0; j < Math.min(4, e.from[n]); j++) fly(fr, to, resIco(e.res, 'fly'), 200 + i * 200 + j * 80, tv ? 'tv' : ''); });
-          if (!tv && e.from && e.from[v.me]) { buzz([120, 60, 120]); shake(2, true, false); A.toast('💰 ' + esc(e.who) + ' Độc Quyền: lấy hết ' + e.from[v.me] + ' ' + RN[e.res] + ' của bạn'); }
+          if (!tv && e.from && e.from[v.me]) { buzz([120, 60, 120]); shake(2, true, false); label(handR(e.res), '−' + e.from[v.me] + ' ' + RN[e.res], 'down', 250); } // the say row says the rest
           if (tv) shake(2, false, true);
         }
         if (e.k === 'duocmua' && !tv && e.who === v.me) (e.res || []).forEach((x, i) => label(handR(x), '+1', 'up', 300 + i * 120));
@@ -707,19 +776,67 @@
         RES.forEach(r => { for (let j = 0; j < Math.min(3, e.want[r] || 0); j++) { if (!tv && e.a === v.me) holdCard(r, 160 + k * 110 + 800); fly(at(e.b, r, rb), at(e.a, r, ra), resIco(r, 'fly'), 160 + (k++) * 110, tv ? 'tv' : ''); } });
         label(tv ? seatR(e.b, true, v) : rb, 'Đổi!', 'gold' + (tv ? ' tv' : ''), 1000 + k * 110);
       }
-      else if (e.type === 'tradeoff') { if (!tv && e.who === v.me && e.why === 'none') A.toast('Không ai đồng ý đổi'); }
+      else if (e.type === 'tradeoff') { /* the card showed every ✗ for the beat and the say row said it: no toast */ }
       else if (e.type === 'bonus' && e.who) {
         A.sfx('crackers', 0.7);
-        const r = tv ? seatR(e.who, true, v) : e.who === v.me ? rectOf('.kh-say') : seatR(e.who, false, v);
-        label(r, e.k === 'road' ? '🛶 Kênh Dài Nhất!' : '🛡️ Dân Quân Mạnh Nhất!', 'gold big' + (tv ? ' tv' : ''), 300);
+        const r = tv ? seatR(e.who, true, v) : isleR(false);
+        label(r, (tv || e.who === v.me ? '' : esc(e.who) + ': ') + (e.k === 'road' ? '🛶 Kênh Dài Nhất!' : '🛡️ Dân Quân Mạnh Nhất!'), 'gold big' + (tv ? ' tv' : ''), 300, tv ? null : [rectOf(root(false) + '.kh-robber .kh-robin')]);
         if (tv || e.who === v.me) setTimeout(() => CT && CT.confetti(40), 300);
+        burst(tv ? seatR(e.who, true, v) : rectOf('.kh-top [data-pn="' + CSS.escape(e.who) + '"]'), 'gold', 18, 300); popPts(e.who, tv, v, 500, 2);
+      }
+      else if (e.type === 'discarded') { if (tv || (v.discardWho || []).indexOf(v.me) >= 0 || v.cur === v.me) A.sfx('chip', 0.5); }
+      else if (e.type === 'winning') {
+        // the winning build has just dropped (its 'place' event): the target lands on the island, the winner's chip glows
+        A.sfx('gong', 0.6); if (!tv && e.who === v.me) buzz([80, 40, 80, 40, 160]);
+        label(tv ? isleR(true) : isleR(false), (e.who === v.me && !tv ? 'Bạn' : esc(e.who)) + ' đủ ' + v.target + ' điểm!', 'gold big win' + (tv ? ' tv' : ''), 380);
+        setTimeout(() => ring(tv ? seatR(e.who, true, v) : rectOf('.kh-top [data-pn="' + CSS.escape(e.who) + '"]'), 'big c-' + colOf(v, e.who)), 380);
       }
       else if (e.type === 'gameover') {
-        const won = e.winner === v.me;
-        if (tv || !quiet || won) A.sfx('win', 0.8);
-        if (tv || won) setTimeout(() => CT && CT.confetti(120), 500);
+        // the unveiling, timed like endHTML: each hidden Điểm card turns over its row with a thump, then the winner's cheer
+        const won = e.winner === v.me, plan = revealPlan(v), loud = tv || !quiet || won;
+        plan.steps.forEach(x => { setTimeout(() => { if (loud) A.sfx('flip', 0.6); }, x.at + 120); setTimeout(() => { if (loud) A.sfx('thump', 0.6); }, x.at + 340); });
+        setTimeout(() => { if (loud) A.sfx('win', 0.8); if (tv || won) { if (CT) CT.confetti(120); } }, plan.t0);
       }
     });
+  }
+  // Làng → Thị Trấn: the old village swells, flashes and gives way; the town grows up out of it, overshoots and settles;
+  // a shock ring, a burst of sparks, "Thị Trấn! +1 điểm" on the piece, the score pops (NAM-NGU §8: points are impactful)
+  function growTown(slot, el, e, v, tv, r, loud) {
+    const g = G(), x = g.VX[e.at], NS = 'http://www.w3.org/2000/svg', blds = slot.parentNode, col = colOf(v, e.who);
+    if (blds) {
+      const old = document.createElementNS(NS, 'g'); old.setAttribute('transform', 'translate(' + x.x.toFixed(3) + ' ' + x.y.toFixed(3) + ')'); old.setAttribute('class', 'kh-oldlang');
+      old.innerHTML = piece(tv ? 'kht-' : 'khp-', 'lang', col); blds.appendChild(old);
+      const pc = old.firstElementChild; if (pc) { pc.style.transformBox = 'fill-box'; pc.style.transformOrigin = '50% 85%';
+        pc.animate([{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(1.35)', filter: 'brightness(1.8)', offset: 0.45 }, { transform: 'scale(1.5)', opacity: 0, filter: 'brightness(2.2)' }], { duration: 560, easing: 'ease-in', fill: 'forwards' }); }
+      setTimeout(() => old.remove(), 600);
+    }
+    el.animate([{ transform: 'scale(.35)', opacity: 0 }, { transform: 'scale(.35)', opacity: 0, offset: 0.3 }, { transform: 'scale(1.55)', opacity: 1, filter: 'brightness(1.7)', offset: 0.62 }, { transform: 'scale(.9)', filter: 'brightness(1)', offset: 0.8 }, { transform: 'scale(1.06)', offset: 0.9 }, { transform: 'scale(1)' }],
+      { duration: 1100, easing: 'cubic-bezier(.3,1.3,.5,1)' });
+    setTimeout(() => { ring(r, 'big c-' + col); burst(r, 'gold', tv ? 16 : 12); if (loud) { K().sfx('coin', 0.7); K().sfx('chipsWin', 0.5); } }, 560);
+    setTimeout(() => ring(r, 'big c-' + col), 760);
+    label(r, 'Thị Trấn! +1 điểm', 'gold big' + (tv ? ' tv' : ''), 700, 'above');
+    popPts(e.who, tv, v, 800);
+  }
+  // sparks flying out of a point (self-removing, ignores taps)
+  function burst(r, cls, n, delay) {
+    if (!r || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    setTimeout(() => {
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2, big = Math.max(40, Math.min(110, r.width * 1.6));
+      for (let i = 0; i < n; i++) {
+        const d = document.createElement('i'); d.className = 'kh-spark ' + (cls || ''); d.style.left = cx + 'px'; d.style.top = cy + 'px'; document.body.appendChild(d);
+        const a = (i / n) * Math.PI * 2 + Math.random() * .3, L = big * (.7 + Math.random() * .5);
+        d.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: 'translate(calc(-50% + ' + (Math.cos(a) * L).toFixed(0) + 'px), calc(-50% + ' + (Math.sin(a) * L).toFixed(0) + 'px)) scale(.3)', opacity: 0 }],
+          { duration: 650 + Math.random() * 250, easing: 'cubic-bezier(.2,.8,.4,1)' }).onfinish = () => d.remove();
+      }
+    }, delay || 0);
+  }
+  // the score on the chip (TV: the scoreboard) swells when points land; bigger gains swell more
+  function popPts(n, tv, v, delay, k) {
+    setTimeout(() => {
+      const el = document.querySelector(tv ? '.kh-score [data-pn="' + CSS.escape(n) + '"] .kh-spts' : '.kh-top [data-pn="' + CSS.escape(n) + '"] .kh-cpts'); if (!el) return;
+      const s = k > 1 ? 2.1 : 1.7;
+      el.animate([{ transform: 'scale(1)' }, { transform: 'scale(' + s + ')', color: '#ffd25a', offset: 0.3 }, { transform: 'scale(1)' }], { duration: 700, easing: 'cubic-bezier(.3,1.6,.5,1)' });
+    }, delay || 0);
   }
   // a card still in the air: the hand shows one less until it lands, then the count ticks up (a keyed pop, never replayed)
   function holdCard(r, at) {
@@ -752,7 +869,9 @@
     if (a === 'kh-guide') { kh.guide = !kh.guide; ctx.render(); return; }
     if (!v || v.phase !== 'play') return;
     const A = K(), send = m => ctx.send(m);
-    if (a === 'kh-tap') { const i = +at('data-i'); if (kh.sel === i) { onAct('kh-ok', el, ctx); return; } kh.sel = i; A.sfx('tick', 0.4); ctx.render(); return; }
+    // a tap only picks (a ghost on the board; another tap moves it); the named button makes it final (NAM-NGU §5a)
+    if (a === 'kh-tap') { const i = +at('data-i'); if (kh.sel !== i) { kh.sel = i; A.sfx('tick', 0.4); ctx.render(); } return; }
+    if (a === 'kh-unpick') { kh.sel = null; ctx.render(); return; }
     if (a === 'kh-ok') {
       const bm = boardMode(v);
       if (kh.mode === 'buy') { kh.mode = null; send({ type: 'buy' }); ctx.render(); return; }

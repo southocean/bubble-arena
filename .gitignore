@@ -1,2 +1,6 @@
 server/.wrangler/
 node_modules/
+
+# review-only admin page (shots, videos): local, never published
+admin.html
+admin/

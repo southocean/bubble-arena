@@ -508,7 +508,7 @@ html body.myturn:has(.pk-ph.ng) .react-fab { right: 22px !important; bottom: cal
 /* ===== final pass ===== */
 /* the phone grows into the room above the action bar (less when the clock bar is there); the table gives a little back */
 .pk-ph.ng:not(.over) { min-height: calc(100dvh - 172px); }
-.pk-ph.ng:not(.over):has(.pk-act .tbar) { min-height: calc(100dvh - 212px); }
+/* (no clock-dependent height: the clock is a badge on the row, so nothing here changes with it) */
 .ng-table:not(.tv) { min-height: 280px; }
 /* the vote history: one row per proposal, newest first, three rows tall (more scrolls); same row as the big screen's log */
 .ng-hist { list-style: none; margin: 0; padding: 0 2px; height: 74px; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 4px; scrollbar-width: none; }
@@ -575,3 +575,159 @@ html body.myturn:has(.pk-ph.ng) .react-fab { right: 22px !important; bottom: cal
 /* the phone flip: the card labels fade as the stamp lands, so nothing peeks round it */
 .ng-table:not(.tv) .ng-flips .ng-clab { animation: ngLabOut .3s linear both; animation-delay: var(--rt, 0ms); }
 @keyframes ngLabOut { to { opacity: 0; } }
+
+/* ===== Nam QA round (Dec 4) ===== */
+/* the war-room wood: a painted lacquer table with brass corners, behind the round map and the end */
+.pk-ph.ng { background: url('../../art/noigian/table-wood.webp') 50% 50% / 100% 100% no-repeat, linear-gradient(180deg, #3a2416, #1d120b 85%); gap: 6px; padding-top: 6px; }
+.ng-bar { min-height: 32px; }
+.ng-table:not(.tv) { margin-top: -4px; }
+/* route results: painted seals (jade medallion / cracked lacquer), not flat discs */
+.ng-nres.ok, .ng-nres.fail { background: none; box-shadow: none; }
+.ng-nres .ng-seal { position: absolute; inset: -16%; overflow: visible; }
+.ng-nres .ng-seal > img { object-fit: contain; filter: drop-shadow(0 .08em .14em rgba(0, 0, 0, .55)); }
+.ng-seal:has(img) .ng-sealfb { display: none; }
+.ng-sealfb { border-radius: 50%; inset: 16% !important; } .ng-nres.ok .ng-sealfb { background: radial-gradient(circle at 40% 35%, #6fdcb3, #2f9e7a 70%); } .ng-nres.fail .ng-sealfb { background: radial-gradient(circle at 40% 35%, #ff7a63, #cf3b2a 70%); }
+/* the phi vụ now: a dark ink ring inside a bright gold one, breathing, so it reads on wood and on parchment alike */
+.ng-node.cur { box-shadow: inset 0 0 0 .14em rgba(107, 74, 36, .55), 0 0 0 .13em #1d120b, 0 0 0 .3em #ffd34d, 0 0 1.1em .25em rgba(255, 211, 77, .75); animation: ngCur 1.6s ease-in-out infinite; }
+@keyframes ngCur { 50% { box-shadow: inset 0 0 0 .14em rgba(107, 74, 36, .55), 0 0 0 .13em #1d120b, 0 0 0 .36em #fff0a8, 0 0 1.6em .4em rgba(255, 211, 77, .95); } }
+.ng-spot .ng-node.cur { background: radial-gradient(circle, rgba(255, 246, 220, .92), rgba(255, 236, 190, .75) 70%); box-shadow: 0 0 0 .08em #2b1d12, 0 0 0 .2em #ffd34d, 0 0 0 .28em #2b1d12, 0 0 1.4em .3em rgba(255, 211, 77, .9); animation: ngCurTv 1.6s ease-in-out infinite; }
+@keyframes ngCurTv { 50% { box-shadow: 0 0 0 .08em #2b1d12, 0 0 0 .26em #fff0a8, 0 0 0 .34em #2b1d12, 0 0 2em .5em rgba(255, 211, 77, 1); } }
+/* "3 người": number and word on one centre line */
+.ng-spot .ng-node > b { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; text-align: center; }
+.ng-spot .ng-node > b::after { letter-spacing: 0; margin-top: .12em; }
+/* the flip: cards and their labels never touch */
+.ng-flips { gap: .7em !important; }
+.ng-table:not(.tv) .ng-flip { width: min(4.4em, calc((100% - (var(--n) - 1) * .7em) / var(--n))); }
+.ng-table.tv .ng-flip { width: min(3.9em, calc((100% - (var(--n) - 1) * .7em) / var(--n))); }
+.ng-table.tv .ng-clab { left: 6%; right: 6%; font-size: 1.75vh; letter-spacing: 0; bottom: -1.5em; }
+/* the react button leaves the button row and sits in the free corner beside the round table */
+.pk-ph.ng .pk-act .ng-row { margin-right: 0; }
+.ng-table .fab-spot { position: absolute; right: 0; bottom: 0; width: 54px; height: 54px; pointer-events: none; }
+html body:has(.pk-ph.ng) .react-fab.spotted, html body.myturn:has(.pk-ph.ng) .react-fab.spotted { right: auto !important; bottom: auto !important; }
+
+/* ---------- big screen: the map fills the screen, no black bars (the 16:9 map covers, the edges crop) ---------- */
+.ng-tv { display: block; padding: 0; background: #120a05; }
+.ng-tv .ng-stage { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: max(100vw, calc((100vh - 96px) * 16 / 9)); border-radius: 0; box-shadow: none; }
+
+/* ---------- the end: one clean wood table, the unmasking, then the story rolls in ---------- */
+.ng-bgimg img { filter: brightness(.7) !important; }
+.ng-rain { display: none; }
+.pk-ph.ng.over { min-height: calc(100dvh - 150px); padding-bottom: 82px; }
+.pk-ph.ng.over .ng-end { flex: 1 1 auto !important; justify-content: space-between; gap: 8px; padding: 4px 4px 0; }
+/* the winner's portrait on slow turning rays */
+.ng-artwrap { position: relative; flex: none; display: grid; place-items: center; }
+.ng-rays { position: absolute; left: 50%; top: 50%; width: 230%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 211, 77, .34) 0 9deg, transparent 9deg 24deg); -webkit-mask: radial-gradient(circle, #000 18%, transparent 68%); mask: radial-gradient(circle, #000 18%, transparent 68%);
+  animation: ngRays 14s linear infinite, ngFadeIn .8s .2s both; }
+.ng-end.w-ng .ng-rays { background: repeating-conic-gradient(from 0deg, rgba(255, 110, 170, .32) 0 9deg, transparent 9deg 24deg); }
+.ng-end.lost .ng-rays { opacity: .35; }
+.ng-artwrap .ng-rart { position: relative; }
+@keyframes ngRays { to { rotate: 360deg; } }
+@keyframes ngFadeIn { from { opacity: 0; } }
+.ng-end.lost .ng-endhead .ng-rart { filter: grayscale(.45) brightness(.9); }
+/* Nội gián là …: each card turns to a face, the stamp slams on it */
+.ng-unveil { padding: 8px 10px 10px; border-radius: 14px; background: linear-gradient(180deg, rgba(122, 30, 79, .42), rgba(60, 10, 30, .5)); box-shadow: inset 0 0 0 1.5px rgba(255, 138, 192, .4); }
+.ng-unveil.win { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .25), 0 0 0 2px #ffd34d, 0 0 16px rgba(255, 211, 77, .45); }
+.ng-unveil h4 { margin: 0 0 6px !important; color: #ff8ac0 !important; text-align: center; }
+.ng-uvrow { display: flex; justify-content: center; gap: 18px; }
+.ng-uv { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 70px; }
+.ng-uvc { position: relative; width: 50px; height: 50px; perspective: 400px; }
+.ng-uvs { position: absolute; inset: 0; backface-visibility: hidden; display: grid; place-items: center; }
+.ng-uvs.back { animation: ngUvBack .45s var(--d) ease-in both; }
+.ng-uvs.back .ng-cback { width: 36px; height: 50px; }
+.ng-uvs.face { animation: ngUvFace .45s calc(var(--d) + .22s) ease-out both; }
+.ng-uvs.face .av { width: 50px; height: 50px; font-size: 20px; margin: 0; box-shadow: 0 0 0 2.5px #ff8ac0, 0 4px 10px rgba(0, 0, 0, .55); }
+@keyframes ngUvBack { to { transform: rotateY(90deg); opacity: 0; } }
+@keyframes ngUvFace { from { transform: rotateY(-90deg); opacity: 0; } }
+.ng-uv b { font-size: 13px; font-weight: 900; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; animation: ngFadeIn .3s calc(var(--d) + .4s) both; }
+.ng-uv.me b { color: #ffd34d; }
+.ng-uvst { position: absolute; top: 30px; left: 50%; translate: -50% 0; rotate: -10deg; padding: 1px 6px; border: 2px solid #c8201a; border-radius: 4px; background: rgba(251, 241, 218, .95); color: #b3170f; font-style: normal; font-size: 9.5px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
+  animation: ngUvStamp .32s calc(var(--d) + .5s) cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes ngUvStamp { from { transform: scale(2.6); opacity: 0; } }
+/* the loyal side: one compact line */
+.ng-nqline { padding: 6px 10px; border-radius: 12px; background: rgba(47, 158, 122, .16); box-shadow: inset 0 0 0 1.5px rgba(127, 224, 187, .35); animation: ngRowIn .4s var(--t0) both; }
+.ng-nqline.win { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .25), 0 0 0 2px #ffd34d, 0 0 14px rgba(255, 211, 77, .4); }
+.ng-nqline h4 { margin: 0 0 4px !important; color: #7fe0bb !important; }
+.ng-nqline > div { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.ng-nqline span { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 800; } .ng-nqline span.me b { color: #ffd34d; }
+.ng-nqline .av { margin: 0; width: 22px; height: 22px; font-size: 11px; }
+/* the story rolls in row by row after the unmasking, then the highlights pop */
+@keyframes ngRowIn { from { transform: translateX(-18px); opacity: 0; } }
+@keyframes ngPop { from { transform: scale(.7); opacity: 0; } 70% { transform: scale(1.05); } }
+.ng-endtl h4, .ng-end > .ng-hl, .ng-endl > .ng-hl { animation: ngFadeIn .3s calc(var(--t0) + .2s) both; }
+.ng-tl li { animation: ngRowIn .38s calc(var(--t0) + .3s + var(--r, 0) * 110ms) cubic-bezier(.2, 1.2, .5, 1) both; }
+.ng-tl li:nth-child(2) { --r: 1; } .ng-tl li:nth-child(3) { --r: 2; } .ng-tl li:nth-child(4) { --r: 3; } .ng-tl li:nth-child(5) { --r: 4; } .ng-tl li:nth-child(6) { --r: 5; }
+.ng-tl li:nth-child(7) { --r: 6; } .ng-tl li:nth-child(8) { --r: 7; } .ng-tl li:nth-child(9) { --r: 8; } .ng-tl li:nth-child(10) { --r: 9; } .ng-tl li:nth-child(n+11) { --r: 10; }
+.ng-hl li { animation: ngPop .4s calc(var(--t0) + 1.5s + var(--h, 0) * 120ms) both; }
+.ng-hl li:nth-child(2) { --h: 1; } .ng-hl li:nth-child(3) { --h: 2; } .ng-hl li:nth-child(4) { --h: 3; } .ng-hl li:nth-child(5) { --h: 4; } .ng-hl li:nth-child(n+6) { --h: 5; }
+/* phone: more air in the rows now the screen is filled */
+.pk-ph.ng.over .ng-tl { gap: 5px; }
+.pk-ph.ng.over .ng-end:not(.tv) .ng-tl li { min-height: 30px; }
+.pk-ph.ng.over .ng-end:not(.tv) .ng-hl li { padding: 5px 8px; }
+/* big screen end */
+.ng-end.tv .ng-uvrow { gap: 3vw; } .ng-end.tv .ng-uv { width: 12vh; gap: .8vh; } .ng-end.tv .ng-uvc { width: 9vh; height: 9vh; }
+.ng-end.tv .ng-uvs.back .ng-cback { width: 6.4vh; height: 9vh; } .ng-end.tv .ng-uvs.face .av { width: 9vh; height: 9vh; font-size: 3.6vh; box-shadow: 0 0 0 .4vh #ff8ac0, 0 .6vh 1.4vh rgba(0, 0, 0, .55); }
+.ng-end.tv .ng-uv b { font-size: 2.5vh; } .ng-end.tv .ng-uvst { top: 5.6vh; font-size: 1.8vh; padding: .2vh 1vh; border-width: .3vh; }
+.ng-end.tv .ng-unveil { padding: 1.4vh 1.2vw 1.8vh; border-radius: 2vh; } .ng-end.tv .ng-unveil h4 { margin-bottom: 1.2vh !important; }
+.ng-end.tv .ng-nqline { padding: 1.2vh 1vw; border-radius: 1.6vh; } .ng-end.tv .ng-nqline span { font-size: 2.4vh; gap: .5vw; } .ng-end.tv .ng-nqline > div { gap: .8vh 1.2vw; }
+.ng-end.tv .ng-nqline .av { width: 4vh; height: 4vh; font-size: 1.8vh; }
+.ng-end.tv .ng-endl, .ng-end.tv .ng-endr { background: rgba(20, 11, 6, .78); }
+.ng-end.tv .ng-endr { align-self: stretch; justify-content: center; }
+.ng-end.tv .ng-tl { gap: 1.2vh; }
+@media (prefers-reduced-motion: reduce) { .ng-rays { animation: none; } .ng-uvs, .ng-uvst, .ng-uv b, .ng-tl li, .ng-hl li, .ng-nqline { animation-duration: .01s !important; animation-delay: 0s !important; } }
+/* the cover crop: --cr is how much of the 16:9 map is cut off at the top and at the bottom; the panels and faces stay inside the screen */
+.ng-tv .ng-stage { --cr: calc((max(100vw, (100vh - 96px) * 16 / 9) * 9 / 16 - (100vh - 96px)) / 2); }
+.ng-table.tv .ng-mid, .ng-tv .ng-log { margin-top: var(--cr); }
+.ng-table.tv .ng-seat { margin-top: calc(-1 * var(--cr)); }
+/* big-screen end: the story column carries the timeline and the highlights */
+.ng-end.tv .ng-endl { justify-content: center; gap: 3vh; }
+.ng-end.tv .ng-endr { gap: 2vh; }
+.ng-end.tv .ng-endr .ng-hl { grid-template-columns: 1fr 1fr 1fr; }
+.ng-end.tv .ng-tl li { min-height: 5.6vh; }
+.ng-end.tv .ng-endhead .ng-rart { width: 16vh; } .ng-end.tv .ng-endst { font-size: 7vh; }
+/* phone end: it all fits one screen */
+.pk-ph.ng.over { min-height: calc(100dvh - 150px); padding-bottom: 0; }
+.pk-ph.ng.over .ng-end { gap: 6px; }
+.ng-end:not(.tv) .ng-endhead .ng-rart { width: 50px; }
+.ng-end:not(.tv) .ng-endst { font-size: 1.4em; }
+.ng-unveil { padding: 5px 10px 7px; } .ng-unveil h4 { margin-bottom: 3px !important; }
+.ng-uvc { width: 44px; height: 44px; } .ng-uvs.face .av { width: 44px; height: 44px; font-size: 18px; } .ng-uvs.back .ng-cback { width: 32px; height: 44px; }
+.ng-uvst { top: 26px; } .ng-uv { gap: 3px; }
+.pk-ph.ng.over .ng-tl { gap: 4px; }
+.pk-ph.ng.over .ng-end:not(.tv) .ng-tl li { min-height: 27px; }
+.pk-ph.ng.over .ng-end:not(.tv) .ng-hl li { padding: 3px 7px; }
+
+/* ===== Nam QA round 2 (Dec 5) ===== */
+/* letter faces (no photo): a bigger initial, same face size */
+.ng-face .av { font-size: 1.55em; width: 2.3em; height: 2.3em; }
+.ng-table.tv .ng-face .av { font-size: 1.7em; width: 2.23em; height: 2.23em; }
+/* the Đéo pips follow the faces up out of the cover crop, so they never sit behind the last face */
+.ng-tv .ng-trej { margin-top: calc(-1 * var(--cr) - 1.2cqw); }
+/* the painted table has a carved border and corner clouds: content keeps clear of the INNER edge of that border */
+.pk-ph.ng { padding: 12px 12px 0; }
+.pk-ph.ng.over { padding: 22px 16px 24px; }
+/* the turned-down teams fold into one row; opened, they take the highlights' place */
+.ng-tl li.rej { display: none; }
+.ng-end.open .ng-tl li.rej { display: flex; animation: none; }
+.ng-end.open .ng-hl { display: none; }
+.ng-end.calm *, .ng-end.calm *::before { animation-delay: 0s !important; animation-duration: .01s !important; }
+.ng-end.calm .ng-rays { animation: ngRays 14s linear infinite !important; }
+.ng-tlmore { display: block; width: 100%; margin: 4px 0 0; min-height: 30px; padding: 0 10px; border: 0; border-radius: 9px; background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 1px rgba(224, 178, 90, .3); color: #e0b25a; font: inherit; font-size: 12.5px; font-weight: 800; text-align: center; cursor: pointer; animation: ngFadeIn .3s calc(var(--t0) + 1.2s) both; }
+p.ng-tlmore { cursor: default; }
+/* big screen end: inside the carved border, clear of the host controls bottom-right; rows a little shorter */
+.ng-end.tv { padding: 7vh 4.5vw 10vh; box-sizing: border-box; height: 100%; align-items: stretch; }
+.ng-end.tv .ng-endl, .ng-end.tv .ng-endr { justify-content: center; }
+.ng-end.tv .ng-tl li { min-height: 5vh; }
+.ng-end.tv .ng-tlmore { font-size: 2.2vh; min-height: 4.4vh; margin-top: .8vh; }
+.ng-end.tv .ng-hl b { font-size: 2.5vh; } .ng-end.tv .ng-hl span { font-size: 1.9vh; }
+.pk-ph.ng.over { padding: 18px 14px 12px; }
+.pk-ph.ng.over .ng-end { gap: 5px; }
+.ng-end:not(.tv) .ng-endhead .ng-rart { width: 44px; }
+.ng-end:not(.tv) .ng-uvc { width: 40px; height: 40px; } .ng-end:not(.tv) .ng-uvs.face .av { width: 40px; height: 40px; font-size: 17px; } .ng-end:not(.tv) .ng-uvs.back .ng-cback { width: 29px; height: 40px; }
+.ng-end:not(.tv) .ng-uvst { top: 23px; }
+.pk-ph.ng.over .ng-end:not(.tv) .ng-tl li { min-height: 26px; }
+.pk-ph.ng.over .ng-tl { gap: 3px; }
+.ng-end:not(.tv) .ng-tlmore { min-height: 26px; margin-top: 3px; }
+/* fold only when the end has the fold class (the list would not fit); the bottom carved edge tucks under the button bar */
+.ng-end:not(.fold) .ng-tl li.rej { display: flex; }
+.pk-ph.ng.over { background-size: 100% calc(100% + 70px), auto; background-position: 50% 0, 0 0; }

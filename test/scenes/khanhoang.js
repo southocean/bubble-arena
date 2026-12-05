@@ -20,6 +20,7 @@ window.MORE_SCENES.push(rig => {
       const need = Gm.needed(S).filter(n => !(keep && keep.indexOf(n) >= 0));
       let moved = false;
       for (const n of need) { const m = Gm.botMove(S, n); if (m && !Gm.act(S, n, m, now())) { moved = true; break; } }
+      if (!moved && S.kh && S.kh.beat) { Gm.tick(S, S.kh.beat.at); continue; } // a beat (last discard, all ✗, the winning build): skip its clock
       if (!moved) break;
     }
   }
@@ -72,7 +73,18 @@ window.MORE_SCENES.push(rig => {
     khcard: () => { mid(6); rollTo('Nam', [4, 4]); hand('Nam', { lua: 0, go: 1, dat: 1, trau: 0, da: 2 }); S.kh.dev.Nam = [{ k: 'duocmua', born: 0 }, { k: 'docquyen', born: 0 }, { k: 'daokenh', born: 0 }]; S.events = []; },
     khroads: () => { mid(6); rollTo('Nam', [4, 4]); S.kh.dev.Nam = [{ k: 'daokenh', born: 0 }]; KH().act(S, 'Nam', { type: 'play', k: 'daokenh' }, now()); S.kh.deadline = now() + 90000; S.events = []; },
     // the end
-    khend: () => { start(null, null, 5); bots(() => false, 20000); S.events = []; F.lobbyIn = 21000; },
+    // hidden Điểm cards in three hands, so the end has its unveiling (each card turns over its row, the total ticks)
+    khend: () => { start(null, null, 5); S.kh.dev.Nam.push({ k: 'diem', born: 0 }); S.kh.dev['Mít'].push({ k: 'diem', born: 0 }, { k: 'diem', born: 0 }); S.kh.dev.Linh.push({ k: 'diem', born: 0 });
+      bots(() => false, 20000); S.events = []; F.lobbyIn = 21000; },
+    // the last discard lands: Nam has dropped, Linh is the last (the row makes her discard)
+    khdiscardlast: () => { mid(6); S.kh.stage = 'main'; S.kh.rolled = true; KH().act(S, 'Nam', { type: 'end' }, now()); hand('Nam', { lua: 3, go: 2, dat: 2, trau: 1, da: 1 }); hand('Linh', { lua: 2, go: 2, dat: 2, trau: 2, da: 1 }); hand('Mít', { lua: 1, go: 1, dat: 1, trau: 1, da: 1 }); hand('Erik', { lua: 1, go: 1, dat: 1, trau: 1, da: 0 }); rollTo('Mít', [3, 4]);
+      KH().act(S, 'Nam', { type: 'discard', cards: { lua: 2, go: 2 } }, now()); S.kh.deadline = now() + 40000; S.events = []; },
+    // Nam's offer, Mít and Erik said no; the row makes Linh refuse too
+    khofferallno: () => { mid(6); rollTo('Nam', [3, 3]); hand('Nam', { lua: 0, go: 3, dat: 1, trau: 1, da: 0 }); ['Mít', 'Erik', 'Linh'].forEach(n => hand(n, { lua: 2, go: 0, dat: 1, trau: 1, da: 1 }));
+      KH().act(S, 'Nam', { type: 'offer', give: { go: 2 }, want: { lua: 1 } }, now()); KH().act(S, 'Mít', { type: 'answer', yes: false }, now()); KH().act(S, 'Erik', { type: 'answer', yes: false }, now()); S.events = []; },
+    // Nam one Làng from the target: the row builds it (the winning beat)
+    khwinbuild: () => { mid(6); room4lang(); rollTo('Nam', [4, 4]); hand('Nam', { lua: 2, go: 2, dat: 2, trau: 2, da: 0 }); S.kh.dev.Nam = [];
+      S.kh.target = KH()._t.points(S.kh, 'Nam', true) + 1; S.events = []; },
     khend3: () => { start(N4.slice(0, 3), { target: 8 }, 9); bots(() => false, 20000); S.events = []; F.lobbyIn = 21000; },
     // Nam about to roll, two players over 7 cards (a row forces the 7)
     khseven: () => { mid(6); hand('Nam', { lua: 2, go: 2, dat: 2, trau: 1, da: 1 }); hand('Linh', { lua: 2, go: 2, dat: 2, trau: 2, da: 1 }); S.kh.deadline = now() + 90000; S.events = []; },
