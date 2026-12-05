@@ -81,7 +81,12 @@ window.MORE_SCENES.push(rig => {
     // hết dân and nobody can lend: Linh's sow leaves Nam's row bare, Nam has 2 dân and Linh 1, the game ends (nofill)
     oqnofill: () => {
       start({ d: [0, 0, 0, 0, 0, 0, 1, 0, 2, 0, 1, 0], q: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], cap: [{ d: 2, q: 0 }, { d: 1, q: 1 }], turn: 1 });
-      story(false); A('Linh', { type: 'sow', pit: 6, dir: 1 });
+      story(false);   // then this game's own story: Linh's 15 is the red quan with 1 dân and the 4 she sweeps
+      const t = S.oq;
+      t.st[1] = Object.assign(t.st[1], { best: 11, bestD: 1, bestQ: 1, chain: 2, caps: 2 }); t.st[0] = Object.assign(t.st[0], { best: 2, bestD: 2, bestQ: 0, chain: 1, caps: 1, fills: 1 });
+      t.hauls = [{ seat: 0, who: 'Nam', pts: 2, d: 2, q: 0, caps: 1, turn: 5 }, { seat: 1, who: 'Linh', pts: 11, d: 1, q: 1, caps: 2, turn: 8 }];
+      t.quans = [{ pit: 5, seat: 1, who: 'Linh', turn: 8, with: 1 }];
+      A('Linh', { type: 'sow', pit: 6, dir: 1 });
       endBeat(); endBeat(); if (S.oq.beat) endBeat(); if (S.oq.beat) endBeat(); F.lobbyIn = 26000; done();
     },
     // the recording: a fresh game, Nam plus one bot

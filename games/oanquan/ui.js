@@ -20,9 +20,8 @@
   const oq = { sel: null, key: '', guide: false, seen: 0, born: {}, render: null, rerender: null, tmr: {}, arm: {}, fx: {}, moodT: {} };
   const born = key => { const t = oq.born[key] || (oq.born[key] = Date.now()); return Date.now() - t; };
   const FLY = 520;                               // a captured handful takes this long to reach the pile
-  const KID = ['boy', 'girl'];                   // seat 0 is the boy (indigo), seat 1 the girl (red)...
-  // ...except on a player's own phone: you are always the boy, the other player the girl
-  const kid = (v, seat, tv) => KID[!tv && v.mySeat === 1 ? 1 - seat : seat];
+  const KID = ['boy', 'girl'];                   // seat 0 is the boy (indigo), seat 1 the girl (red), on every screen
+  const kid = (v, seat) => KID[seat];
   const QIMG = { 11: 'quan-1', 5: 'quan-2' };    // the basalt quan sits in the left half-moon, the red one in the right
   const isQ = i => i === 5 || i === 11;
   const owner = i => (i >= 0 && i < 5 ? 0 : i > 5 && i < 11 ? 1 : -1);
@@ -42,19 +41,28 @@
     for (let k = 6; k < 11; k++) a[k] = { x: COLS[10 - k], y: ROWT, w: PW, h: PH };
     a[11] = { x: 0.098, y: 0.5, w: 0.1, h: 0.6 };
     return a; })();
-  // The board art is drawn with border-image: its top and bottom T keep their shape (H0 = the art's natural height at this
-  // width) and the middle stretches to the height the board is given (taller on the phone). yAt maps an art fraction to CSS.
-  const T = 0.19, H0 = '(100cqw * 537 / 1400)';
-  const yIn = y => y <= T ? H0 + ' * ' + y.toFixed(4) : y >= 1 - T ? '100% - ' + H0 + ' * ' + (1 - y).toFixed(4)
-    : H0 + ' * ' + T + ' + (100% - ' + H0 + ' * ' + (2 * T).toFixed(2) + ') * ' + ((y - T) / (1 - 2 * T)).toFixed(4);
+  // The board art is drawn in five horizontal strips: the top and bottom frame and the middle band (the gold scrolls on the
+  // side edges) keep their shape (H0 = the art's natural height at this width); the two bands between stretch to the
+  // height the board is given (taller on the phone; on the TV nothing stretches). yAt maps an art fraction to CSS.
+  const H0 = '(100cqw * 537 / 1400)';
+  const BANDS = [[0, .19, 0], [.19, .42, 1], [.42, .58, 0], [.58, .81, 1], [.81, 1, 0]];   // [from, to, stretches]
+  const FIX = BANDS.reduce((a, b) => a + (b[2] ? 0 : b[1] - b[0]), 0), STR = BANDS.reduce((a, b) => a + (b[2] ? b[1] - b[0] : 0), 0);
+  const S1 = '((100cqh - ' + H0 + ' * ' + FIX.toFixed(2) + ') / ' + STR.toFixed(2) + ')';   // CSS height of one unit of stretched art
+  const yIn = y => BANDS.filter(b => y > b[0]).map(b => { const len = (Math.min(y, b[1]) - b[0]).toFixed(4); return b[2] ? S1 + ' * ' + len : H0 + ' * ' + len; }).join(' + ') || '0px';
   const yAt = y => 'calc(' + yIn(y) + ')';
+  // the strips: each shows its rows of the art, the stretched ones scaled to fit
+  const artHTML = () => '<i class="oq-bimg" aria-hidden="true">' + BANDS.map((b, k) => {
+    const h = '(' + yIn(b[1]) + ') - (' + (b[0] ? yIn(b[0]) : '0px') + ')';
+    const unit = b[2] ? S1 : H0;   // the art scaled so one art-height unit = unit
+    return '<b style="top:calc(' + (b[0] ? yIn(b[0]) : '0px') + ');height:calc(' + h + ' + 1px);background-size:100% calc(' + unit + ');background-position:0 calc(' + unit + ' * ' + (-b[0]).toFixed(4) + ')"></b>';
+  }).join('') + '</i>';
   const box = P => 'left:' + ((P.x - P.w / 2) * 100).toFixed(2) + '%;top:' + yAt(P.y - P.h / 2) + ';width:' + (P.w * 100).toFixed(2) + '%;height:calc((' + yIn(P.y + P.h / 2) + ') - (' + yIn(P.y - P.h / 2) + '))';
   const offOf = (v, tv) => (!tv && v.mySeat === 1 ? 6 : 0);
   const posOf = (i, off) => POS[(i + off) % 12];
   // pebble slots inside a square pit and round the quan stone in a half-moon (x, y as fractions of the pit box)
-  const SQ = [[.3, .3], [.7, .3], [.5, .52], [.29, .73], [.71, .72], [.5, .17], [.5, .84], [.17, .52], [.83, .5]];
-  const HM = [[.5, .12], [.5, .88], [.24, .26], [.76, .74], [.24, .74], [.76, .26], [.17, .5], [.83, .5], [.5, .03]];
-  const SHOW = 9, BADGE = 6;                       // at most 9 pebbles drawn; a count badge from 6 up
+  const SQ = [[.28, .2], [.72, .3], [.3, .5], [.7, .6], [.3, .8], [.72, .84], [.5, .12], [.5, .4], [.5, .68]];
+  const HM = [[.5, .1], [.5, .9], [.24, .18], [.76, .82], [.24, .82], [.76, .18], [.5, .21], [.5, .79], [.8, .5]];   // clear of the quan stone in the middle
+  const SHOW = 9, BADGE = 10;                      // at most 9 pebbles drawn; past that a count badge
 
   /* ---------- the board at this moment: the engine's final board, or mid-sow the steps replayed on the board before ---------- */
   const inBeat = v => v.last && v.beat && v.phase === 'play';
@@ -106,7 +114,7 @@
     const sel = mine && oq.sel != null && v.legal.indexOf(oq.sel) >= 0 ? oq.sel : null;
     const ll = sel != null ? landOf(f, sel, -1) : null, lr = sel != null ? landOf(f, sel, 1) : null;
     const step = f.step, hot = f.hand ? f.hand.p : null;
-    let h = '<div class="oq-board' + (tv ? ' tv' : '') + '" data-off="' + off + '"><i class="oq-bimg" aria-hidden="true"></i>';
+    let h = '<div class="oq-board' + (tv ? ' tv' : '') + '" data-off="' + off + '">' + artHTML();
     for (let i = 0; i < 12; i++) {
       const P = posOf(i, off), q = isQ(i), n = f.d[i], can = mine && v.legal.indexOf(i) >= 0;
       const newest = step && step.k === 'drop' && step.p === i && f.live ? (L.seq + '-' + f.idx) : (step && step.k === 'fill' && step.p === i ? L.seq + '-f' : '');
@@ -146,8 +154,8 @@
     for (let j = 0; j < c.q; j++) h += img(['quan-1', 'quan-2'][quanImgOf(v, seat, j)], 'oq-pq');
     h += '<span class="oq-heap">';
     // a heap: each row a pebble narrower than the one under it, a little jumbled
-    const per = tv ? 10 : 6;
-    let row = 0, inRow = 0, rowN = per;
+    const per = tv ? 8 : 6;
+    let row = 0, inRow = 0, rowN = Math.min(per, Math.max(2, Math.ceil(Math.sqrt(2 * n))));   // a few pebbles make a small heap
     for (let j = 0; j < n; j++) {
       if (inRow >= rowN) { row++; inRow = 0; rowN = Math.max(2, rowN - 1); }
       const span = (rowN - 1) / (per - 1), x = rowN > 1 ? inRow / (rowN - 1) : .5, k = 1 + Math.floor(hash(seat * 31 + j, 5) * 4);
@@ -214,7 +222,7 @@
     return '<div class="pk-rules oq-rules"><img class="rules-cover" src="' + ART + 'cover.webp' + AV + '" alt="" onerror="this.remove()">' +
       '<p><b>Ô Ăn Quan</b>, 2 người. Mười ô dân, mỗi ô 5 viên sỏi; hai ô quan hình bán nguyệt ở hai đầu, mỗi ô một viên quan. Năm ô gần bạn là của bạn.</p>' +
       '<div class="oq-rex">' + img('dan-1') + img('dan-2') + img('dan-3') + img('dan-4') + '<span>= 1</span>' + img('quan-1', 'big') + img('quan-2', 'big') + '<span>= 10</span></div>' +
-      '<p><b>Rải:</b> chạm một ô của bạn còn sỏi (ô viền xanh và ô viền vàng là nơi viên cuối rơi), rồi bấm <b>⬅ Rải</b> hoặc <b>Rải ➡</b>. Bốc hết sỏi trong ô, rải mỗi ô một viên theo chiều đó (rải cả vào ô quan).</p>' +
+      '<p><b>Rải:</b> chạm một ô của bạn còn sỏi (ô viền xanh và ô viền vàng là nơi viên cuối rơi), rồi bấm <b>⬅&nbsp;Rải</b> hoặc <b>Rải&nbsp;➡</b>. Bốc hết sỏi trong ô, rải mỗi ô một viên theo chiều đó (rải cả vào ô quan).</p>' +
       '<p><b>Rải xong, nhìn ô kế tiếp:</b></p><ul>' +
       '<li>Ô dân có sỏi: bốc lên rải tiếp.</li>' +
       '<li>Ô quan còn sỏi: <b>mất lượt</b> (không được bốc ô quan).</li>' +
@@ -246,7 +254,7 @@
     const sub = { quan: 'Hết quan, tàn dân', host: 'Chủ phòng kết thúc sớm', empty: 'Đối thủ đã rời bàn', nofill: 'Hết dân để rải', long: 'Ván quá dài, dừng lại' }[v.why] || '';
     const head = '<div class="oq-endhead">' + '<span class="oq-endart"><i class="oq-rays" aria-hidden="true"></i>' + img(kid(v, W == null ? 0 : W, tv) + '-happy', 'oq-endk') + (W == null ? img(kid(v, 1, tv) + '-happy', 'oq-endk two') : '') + '</span>' +
       (tv ? '' : '<i class="fab-spot end-ok oq-endfab" aria-hidden="true"></i>') +
-      '<div class="oq-endtt"><h2 class="oq-endst"><span class="oq-endt">' + title + '</span><b class="oq-endsc">' + sc[order[0]] + '–' + sc[order[1]] + '</b></h2>' + (sub ? '<p class="oq-endsub">' + sub + '</p>' : '') +
+      '<div class="oq-endtt"><h2 class="oq-endst"><span class="oq-endt">' + title + '</span></h2>' + (sub ? '<p class="oq-endsub">' + sub + '</p>' : '') +
       (!tv && me && W != null && me.seat !== W ? '<p class="oq-mine">Lần sau gỡ nhé!</p>' : '') + '</div></div>';
     // the score, as dân + quan (− what was borrowed), counted up
     const rows = '<ol class="oq-final">' + order.map((s, i) => { const p = pOf(v, s), c = p.cap, lend = (pOf(v, 1 - s).debt || 0) - (p.debt || 0);
@@ -281,9 +289,11 @@
   const pitEl = (tv, i) => document.querySelector(root(tv) + '.oq-pit[data-p="' + i + '"]');
   const pileEl = (tv, seat) => document.querySelector(root(tv) + '.oq-pile[data-seat="' + seat + '"]');
   // stones fly from one element to another (self-removing; nothing replays on a redraw)
-  function fly(from, to, n, ms, cls, imgs) {
+  // a pebble's size in a pit box (as .oq-st: clamp(32cqw, 24cqh, 44cqw))
+  const pebOf = r => Math.max(r.width * .32, Math.min(r.height * .24, r.width * .44));
+  function fly(from, to, n, ms, cls, imgs, toPit) {
     if (!from || !to || !document.body.animate) return;
-    const a = from.getBoundingClientRect(), b = to.getBoundingClientRect(), sz = Math.max(12, Math.min(34, a.width * 0.3));
+    const a = from.getBoundingClientRect(), b = to.getBoundingClientRect(), sz = Math.max(10, Math.min(40, pebOf(toPit ? b : a)));
     for (let j = 0; j < Math.min(n, 6); j++) {
       const e = document.createElement('div'); e.className = 'oq-fly ' + (cls || '');
       e.innerHTML = (imgs && imgs[j]) || img('dan-' + (1 + (j % 4)));
@@ -326,11 +336,11 @@
           if (x.q && x.d) setTimeout(() => fly(pe, pl, x.d, FLY, ''), 80);
           if (x.q) { // ĂN QUAN: the burst, the stamp, the table jumps (rare: twice a game)
             stampAt(pe, img('fx-capture', 'oq-burst'), 'oq-qburst' + (tv ? ' tv' : ''), 1300, tv ? 0 : 85);
-            stampAt(document.querySelector(root(tv) + '.oq-board') || pe, '<b>ĂN QUAN!</b>', 'oq-qword' + (tv ? ' tv' : ''), 1600);
-            if (loud) { A.sfx('thump', 0.9); A.sfx('explode', 0.55); setTimeout(() => A.sfx('crackers', 0.6), 380); setTimeout(() => A.sfx('coin', 0.7), FLY); }
-            const victim = !tv && !mine && v.mySeat != null && !!meOf(v);   // your quan was taken: the red edge and a long buzz
+            const victim = !tv && !mine && v.mySeat != null && !!meOf(v);   // your quan was taken: MẤT QUAN!, the red edge, a long buzz
+            stampAt(document.querySelector(root(tv) + '.oq-board') || pe, victim ? '<b>MẤT QUAN!</b>' : '<b>ĂN QUAN!</b>', 'oq-qword' + (tv ? ' tv' : '') + (victim ? ' lost' : ''), 1600);
+            if (loud) { A.sfx('thump', 0.9); A.sfx('explode', 0.55); if (!victim) setTimeout(() => A.sfx('crackers', 0.6), 380); setTimeout(() => A.sfx(victim ? 'gong' : 'coin', 0.7), FLY); }
             if (CT && (loud || victim)) CT.shake(2, victim);
-            if (victim) buzz([220, 70, 220]);
+            if (victim) buzz([300, 100, 300]);
             if (mine) { buzz([80, 40, 160]); if (CT) setTimeout(() => CT.confetti(tv ? 90 : 50), 300); }
           } else {
             stampAt(pe, '<b>+' + x.d + '</b>', 'oq-plus' + (tv ? ' tv' : ''), 1100);
@@ -338,7 +348,11 @@
             if (mine) buzz([40]);
           }
         }
-        else if (x.k === 'fill') { fly(pileEl(tv, x.from), pitEl(tv, x.p), 1, 380, ''); if (loud) setTimeout(() => A.sfx('tick', 0.4), 360); }
+        else if (x.k === 'fill') {
+          if (i === 0) { const el = pileEl(tv, L.seat), hold = Math.max(1200, L.dur - x.t);
+            if (el) stampAt(el, '<b style="--hold:' + hold + 'ms">' + (L.borrowed ? 'Vay ' + L.borrowed + ' dân' : 'Rải lại quân') + '</b>', 'oq-lbl hold' + (tv ? ' tv' : ''), hold + 50); }
+          fly(pileEl(tv, x.from), pitEl(tv, x.p), 1, 380, '', null, true); if (loud) setTimeout(() => A.sfx('tick', 0.4), 360);
+        }
         else if (x.k === 'sweep') { fly(pitEl(tv, x.p), pileEl(tv, x.to), x.n, FLY, ''); if (loud) A.sfx('chips', 0.35); }
       }
     });
@@ -355,7 +369,6 @@
       }
       else if (e.type === 'sow' || e.type === 'fill' || e.type === 'sweep') {
         oq.arm[k] = e.seq; if (oq.fx[k] && oq.fx[k].seq === e.seq) oq.fx[k].idx = -1;
-        if (e.type === 'fill') setTimeout(() => { const el = document.querySelector(root(tv) + '.oq-pl[data-seat="' + e.seat + '"] .oq-pile'); if (el) stampAt(el, '<b>' + (e.borrowed ? 'Vay ' + e.borrowed + ' dân' : 'Rải lại quân') + '</b>', 'oq-lbl' + (tv ? ' tv' : ''), 1500); }, 60);
         if (e.type === 'sweep' && (tv || !quiet)) A.sfx('gong', 0.5);
         if (re) requestAnimationFrame(() => re());
       }
