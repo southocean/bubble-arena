@@ -52,7 +52,9 @@ window.MORE_SCENES.push(rig => {
     S.dl.best = { who: lose ? 'Linh' : 'Nam', d: 5, kind: 'leg', c: 'yellow', v: 5, leg: 3 }; S.dl.turnNo = 64; S.dl.t0 = Date.now() - 19 * 60000;
     // the four legs before the last: a different leader each time, blue last of all until the final dash
     const legRanks = [['purple', 'green', 'yellow', 'red', 'blue'], ['green', 'purple', 'red', 'yellow', 'blue'], ['yellow', 'green', 'purple', 'red', 'blue'], ['red', 'yellow', 'green', 'blue', 'purple']];
-    S.dl.legs = legRanks.map((rank, i) => ({ n: i + 1, rank, lines: [], out: [], at: Date.now() - (4 - i) * 180000 }));
+    const legLines = [[{ who: 'Huy', items: [{ c: 'purple', v: 5, d: 5 }], sum: 5 }], [{ who: lose ? 'Nam' : 'Linh', items: [{ c: 'green', v: 5, d: 5 }, { c: 'purple', v: 3, d: 1 }], sum: 6 }],
+      [{ who: lose ? 'Linh' : 'Nam', items: [{ c: 'yellow', v: 5, d: 5 }, { c: 'green', v: 3, d: 1 }, { c: 'yellow', v: 3, d: 3 }], sum: 9 }], [{ who: 'Thu', items: [{ c: 'red', v: 5, d: 5 }], sum: 5 }]];
+    S.dl.legs = legRanks.map((rank, i) => ({ n: i + 1, rank, lines: legLines[i], out: [], at: Date.now() - (4 - i) * 180000 }));
   }
   function endSetup(lose, names) {
     const W = lose ? 'Linh' : 'Nam', L = lose ? 'Nam' : 'Linh';
@@ -87,6 +89,12 @@ window.MORE_SCENES.push(rig => {
     dl5stack: () => { mid({ track: { 6: ['purple', 'red', 'green', 'blue', 'yellow'] }, out: [['green', 2, 'Linh'], ['purple', 3, 'Huy']] }); done(); },
     // Bùn lầy: yellow 3 lands on Linh's mud on 12 and slides back UNDER green on 11
     dlmud: () => { mid({ track: { 5: ['red', 'blue'], 7: ['purple'], 9: ['yellow'], 11: ['green'] } }); done(); go(() => { roll('yellow', 3); hold(); }); },
+    // a full table where six players back blue to win: the reveal rows must stay inside 390 px
+    dl8many: () => { start(Object.assign({}, FIN, { names: N8, win: [['Huy', 'blue'], ['Mai', 'blue'], ['Nam', 'blue'], ['Tú', 'blue'], ['Bảo', 'blue'], ['Vy', 'blue'], ['Linh', 'red'], ['Thu', 'yellow']],
+      lose: [['Nam', 'purple'], ['Thu', 'green'], ['Linh', 'purple'], ['Mai', 'purple'], ['Vy', 'red']], coins: { Nam: 12, Linh: 11, Huy: 6, Thu: 8, Mai: 9, 'Tú': 4, 'Bảo': 7, Vy: 5 } }));
+      stats(); roll('red', 3); endBeat(); endBeat(); F.lobbyIn = 26000; done(); },
+    // taking a ticket: the stack pops, the ticket flies into my row
+    dlbet: () => { mid(); done(); go(() => { A('Nam', { type: 'bet', c: 'red' }); }); },
     dl2p: () => { start({ names: ['Nam', 'Linh'], leg: 3, track: { 6: ['blue'], 8: ['purple', 'red'], 9: ['green', 'yellow'] }, out: [['red', 3, 'Linh']], tix: { Linh: ['yellow', 'green'] }, spect: { 11: { who: 'Linh', side: 1 } }, coins: { Nam: 6, Linh: 8 } }); done(); },
     // trâu điên: black on 14 under nobody, white on 12 carrying purple; the grey die still in the tower
     dlcrazy: () => { start({ opts: { crazy: 1 }, leg: 2, track: { 3: ['green'], 5: ['blue', 'yellow'], 12: ['white', 'purple'], 14: ['red', 'black'] }, out: [['red', 3, 'Thu']], tix: { Linh: ['red'] }, coins: { Nam: 4, Linh: 3, Huy: 5, Thu: 4 } }); done();

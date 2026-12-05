@@ -32,6 +32,8 @@ export default [
   ['dl27-5stack', G, 'All five on one space', 'The tallest stack: five buffaloes, the gold 1 on yellow on top, the silver 2 on blue under it.', 'dl5stack', P, ME, []],
   ['dl28-mud-slide', G, 'Bùn lầy: yellow slides back', '', 'dlmud', P, ME, [`window.__dlGo()`, 'WAIT:2300']],
   ['dl29-mud-under', G, 'Bùn lầy: Chui xuống!', 'Yellow ends UNDER green on 11; the mud pays Linh a coin.', 'dlmud', P, ME, [`window.__dlGo()`, 'WAIT:2900']],
+  ['dl30-end-8p-many', G, 'The end: six players backed blue', 'Long piles switch to compact cards (the avatar on the card corner); nothing passes 390 px.', 'dl8many', P, ME, ['WAIT:7500']],
+  ['dl31-bet-fly', G, 'Taking a ticket: it flies into your row', '', 'dlbet', P, ME, [`window.__dlGo()`, 'WAIT:250']],
   ['dl25-rules', G, 'Rules', '', 'dlmid', P, ME, [click('[data-act=dl-guide]'), 'WAIT:300']],
   ['dl50-tv-first', GT, 'Big screen: the start', '', 'dlfirst', T, TV, []],
   ['dl51-tv-mid', GT, 'Big screen: mid-leg', '', 'dlmid', T, TV, []],

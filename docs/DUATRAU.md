@@ -95,3 +95,22 @@ Buffalo racing round a village paddy, for 2–8 players. It is our take on Camel
 - **New scenes:** `dl5stack` (all five on one space), `dlmud` (Bùn lầy, "Chui xuống!"). The mid-hop row dl11 runs at WAIT 1000, because shot latency adds about 500 ms.
 - **Scene fix:** the helper `endBeat` ticks at now, so the leg and finish timestamps are not in the future.
 - **Known:** in a tight 5-high stack at 650 the silver 2 hides under the leader's body. The gold 1 on top always shows.
+
+## Round 3 (persona pass 2, 5 Dec 2026)
+
+- **Badges** are one overlay layer above every piece (`badgesHTML`). The top piece of a stack wears its badge on its back; a covered piece wears it at the stack's side edge, on its visible strip. Until the landing, the old ranks hold and the flying unit's badge waits; `sync()` redraws at the landing.
+- **Clock:** the ring always sits on 🎲 Gieo, because the clock rolls whatever is picked.
+- **Labels:**
+  - On TV, the moment is told only on the centre plate, tiles included ("Bùn lầy · trâu Vàng chui xuống!"), with no pill over the stack.
+  - On the phone, one merged pill ("🟤 Bùn lầy · chui xuống!", "🪷 Ao sen · Cõng 3 tầng") sits above the stack's top piece, clamped inside the ring.
+- **TV track:** the ellipse shrank to rx 43%, ry 33%, so the outer spaces and stacks stay on screen.
+- **Stacks:** the step is capped at (cell height − piece height − 24px) / (n − 1), so the space number stays clear.
+- **Results:**
+  - The leg board has bigger podium buffaloes and taller rows, and Nhì no longer carries "· +1". The wait slot says "Đang chia xu…".
+  - Wrong finish cards keep their colour at 60% with a small grey ✗ in the corner. Medals 1–3 are drawn in gold, silver and bronze (no emoji).
+  - The end header drops the xu. Upset copy is short ("Thứ 5 → Nhất"). "Tay gieo cừ nhất" gave way to "Ăn đậm nhất chặng", the biggest single-leg line; the roll count remains the fallback when no leg paid. There are 8px above Về phòng.
+  - Long finish piles (5+ cards) switch to compact cards with the avatar on the card corner (scene `dl8many`, row dl30).
+- **Misc:**
+  - The disabled Gieo is dim grey.
+  - TV tickets are 4vh and the pile cards larger.
+  - Taking a ticket pops its stack and flies the ticket into your row (scene `dlbet`, row dl31).
