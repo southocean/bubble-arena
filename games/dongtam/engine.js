@@ -173,9 +173,10 @@
       if (allVoted(s)) toAgreed(s, now);
     }
     const allVoted = s => s.players.every(p => s.dt.votes[p.name] === true);
-    function cancelCalm(s, now, who) {
-      log(s, '🔕 Chuông chưa gõ' + (who ? ' · ' + who + ' chưa muốn' : ''));
-      ev(s, { type: 'calmNo', who: who || null });
+    // why: 'no' (someone said Thôi), 'back' (the striker took it back), 'clock' (the vote ran out)
+    function cancelCalm(s, now, who, why) {
+      log(s, '🔕 Chuông chưa gõ' + (who ? ' · ' + who + ' chưa muốn' : why === 'clock' ? ' · hết giờ' : ' · ' + s.dt.calmBy + ' huỷ'));
+      ev(s, { type: 'calmNo', who: who || null, by: s.dt.calmBy, why: why || (who ? 'no' : 'back') });
       resume(s, now);
     }
     // everyone agreed: a beat with every ✓ before the cards turn up
@@ -220,16 +221,17 @@
         lay(s, name, low, now, false); return null;
       }
       if (msg.type === 'calm') {
-        if (g.stage === 'vote' && g.calmBy === name) { cancelCalm(s, now, null); return null; } // strike it again: take it back
+        if (g.stage === 'vote' && g.calmBy === name) { cancelCalm(s, now, null, 'back'); return null; } // strike it again: take it back
         if (g.stage !== 'play') return null;
         if (g.calm < 1) return 'Hết chuông';
         if (!left(g)) return null;
+        if (!g.hands[name] || !g.hands[name].length) return 'Bạn hết lá rồi'; // the doc's rule: only a player with cards strikes it
         startCalm(s, name, now); return null;
       }
       if (msg.type === 'vote') {
         if (g.stage !== 'vote') return null;
         if (g.votes[name] === true) return null;
-        if (!msg.yes) { cancelCalm(s, now, name); return null; }
+        if (!msg.yes) { cancelCalm(s, now, name, 'no'); return null; }
         g.votes[name] = true; delete g.plan[name]; ev(s, { type: 'vote', who: name });
         if (allVoted(s)) toAgreed(s, now);
         return null;
@@ -260,7 +262,7 @@
         const c = cand[0];
         if (c.k === 'clock') {
           if (g.stage === 'sync') toCount(s, c.t);
-          else if (g.stage === 'vote') cancelCalm(s, c.t, null);
+          else if (g.stage === 'vote') cancelCalm(s, c.t, null, 'clock');
           else afterBeat(s, c.t);
         } else if (c.k === 'idle') { // the AFK net: the lowest card on the table plays itself
           const h = names(s).filter(n => g.hands[n].length).sort((a, b) => g.hands[a][0] - g.hands[b][0])[0];

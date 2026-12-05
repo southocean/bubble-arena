@@ -56,6 +56,9 @@ window.MORE_SCENES.push(rig => {
     dtsync3: () => { start({ seed: 3 }); until(() => g().stage === 'sync' && g().level === 3); ['Nam', 'Mít', 'Linh'].forEach(n => A(n, { type: 'ready' })); anchor(2500); hold(); done(); },
     dtcount: () => { start(); ['Nam', 'Mít', 'Erik', 'Linh'].forEach(n => A(n, { type: 'ready' })); anchor(80); hold(); done(); },
     // mid-màn: three cards on the lake, Nam still holding several, and his lowest is the lowest on the table (dt08 lays it cleanly)
+    // play after a crack and a chuông: the "Ra hồ" chip holds the cards thrown out, with whose
+    dtplayout: () => { start({ seed: 5 }); playAt(4, () => g().pile.length >= 3 && g().top > 12); anchor(2000); hold(); const used = new Set(g().pile.map(p => p.c)), who = ['Nam', 'Linh', 'Mít', 'Erik'];
+      g().out = []; for (let c = 1; c < g().top && g().out.length < 5; c++) if (!used.has(c)) g().out.push({ c, by: who[g().out.length % 4], why: g().out.length < 3 ? 'fail' : 'calm' }); done(); },
     dtplay: () => { start({ seed: 5 }); playAt(4, () => g().pile.length >= 3 && g().hands.Nam.length >= 2 && g().hands.Nam[0] - g().top > 6 && lowest('Nam')); anchor(2000); hold(); done(); },
     // Nam's card is close to the pile: the spirit sweats, the card glows pink
     dtplayhot: () => { start({ seed: 8 }); playAt(3, () => g().pile.length >= 2 && g().hands.Nam.length >= 1 && g().hands.Nam[0] - g().top <= 3); anchor(1200); hold(); done(); },
@@ -71,6 +74,12 @@ window.MORE_SCENES.push(rig => {
     // the crack: Erik lays 58 while Nam holds 41 and Linh 52
     dtfail: () => { start({ seed: 5 }); playAt(4, () => g().pile.length >= 2); anchor(0); const tp = g().top;
       hands({ Nam: [tp + 9, tp + 40], 'Mít': [tp + 31], Erik: [tp + 26, tp + 48], Linh: [tp + 20] }); g().plan = {}; t = Date.now(); A('Erik', { type: 'play' }); g().deadline = later(600000); done(); },
+    // a big crack: Erik lays 70 over four lower cards (Nam's two, Mít's, Linh's)
+    dtfail4: () => { start({ seed: 5 }); playAt(4, () => g().pile.length >= 2); anchor(0); const tp = g().top;
+      hands({ Nam: [tp + 6, tp + 21, tp + 60], 'Mít': [tp + 14], Erik: [tp + 33, tp + 50], Linh: [tp + 27, tp + 55] }); g().plan = {}; t = Date.now(); A('Erik', { type: 'play' }); g().deadline = later(600000); done(); },
+    // a huge crack: Erik lays 40 over six lower cards (Nam's three, Mít's, Linh's two)
+    dtfail6: () => { start({ seed: 5 }); playAt(4, () => g().pile.length >= 2); anchor(0); const tp = g().top;
+      hands({ Nam: [tp + 4, tp + 12, tp + 19, tp + 70], 'Mít': [tp + 8, tp + 66], Erik: [tp + 40, tp + 75], Linh: [tp + 16, tp + 30, tp + 80] }); g().plan = {}; t = Date.now(); A('Erik', { type: 'play' }); g().deadline = later(600000); done(); },
     dtfailme: () => { start({ seed: 5 }); playAt(4, () => g().pile.length >= 2); anchor(0); const tp = g().top;
       hands({ Nam: [tp + 15, tp + 40], 'Mít': [tp + 12], Erik: [tp + 26], Linh: [tp + 33] }); g().plan = {}; t = Date.now(); A('Nam', { type: 'play' }); g().deadline = later(600000); done(); },
     // the last sen: lose it

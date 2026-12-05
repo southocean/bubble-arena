@@ -33,7 +33,8 @@ Files: `games/dongtam/{engine.js, ui.js, dongtam.css}`, `test/dongtam-sim.js`, `
 - **Gõ chuông:** anyone holding cards can strike it while they have a chuông. Play pauses and everyone else answers *Đồng ý* or *Thôi*.
   - If all agree, a 0.9 s beat shows every ✓ and rings the bell (stage `agreed`; `due()` holds only its clock, `needed()` is empty). Then −1 chuông, and each player throws out their lowest card face up (a 2.8 s beat). The pile top does not change.
   - The vote clock cancels at zero, so its ring sits on **Thôi** (labelled *Hết giờ: huỷ chuông*).
-  - One *Thôi*, the striker striking again, or 10 s with no answer cancels it.
+  - One *Thôi*, the striker striking again, or 10 s with no answer cancels it. The `calmNo` event says why (`why: 'no' | 'back' | 'clock'`, plus `by`, the striker), so every cancel pops a reason: *Thôi* + the name, *Huỷ chuông* on the striker, or *Hết giờ* on the plate.
+  - A player with no cards cannot strike it: the bell button is disabled, and the engine refuses (`Bạn hết lá rồi`).
 - **Clear:** when every card has been laid, the màn clears (3.2 s). A perfect màn sends up lanterns. The reward lands unless the cap is reached or it was the last màn. Then the next màn is dealt.
 - **Win:** clear the last màn. **Lose:** 0 sen. A game also ends if fewer than 2 players are left, or when the host ends it.
 - **The AFK net:** silence is the game, so there is no turn clock.
@@ -49,8 +50,10 @@ Files: `games/dongtam/{engine.js, ui.js, dongtam.css}`, `test/dongtam-sim.js`, `
 ## Sim (300 bot games per seat count and run, `node test/dongtam-sim.js`)
 | run | 2p | 3p | 4p |
 |---|---|---|---|
-| short (default) | win ≈ 50–53%, avg màn 6.8 / 8 | win ≈ 47–50% | win ≈ 41% (6 màn; was 69–72% at 5) |
+| short (default) | win ≈ 50–53%, avg màn 6.9 / 8 | win ≈ 47–50% | win ≈ 41–46% (6 màn; was 69–72% at 5) |
 | full | win ≈ 18–25% | win ≈ 9–12% | win ≈ 11–16% |
+
+Re-run after the no-cards-no-chuông rule (pass 3): short 51 / 48 / 46%, full 19 / 10 / 15%, unchanged within noise.
 
 - Cracks per game: 2.5–4.2 in short runs, 3.7–5.1 in full runs.
 - Seats are even (cards laid and cracks per seat within noise).
@@ -67,3 +70,10 @@ Files: `games/dongtam/{engine.js, ui.js, dongtam.css}`, `test/dongtam-sim.js`, `
 - **Moments sit beside the pile, never on it.** The crack, the vote, the chuông and the clear move the pile to the left of the lake (still readable) and stand a solid plate beside it, sized by the lake's height. On a crack the cracked card stays in view, red, with the crack on it and the culprit's face; the lower cards fly out of their owners' seats (or your hand) into the plate, named ("Bạn" for yours). *Ra hồ* hides while a plate shows the same cards.
 - **Who cracked it is loud:** the culprit's seat flashes red, the culprit gets the strongest jolt and buzz, those who lost cards a lighter one, everyone else a nudge.
 - **The big screen** opens a lotus on each seat as it touches in, sends a ripple over the lake that comes slower and slower as the silence grows, and its spirit sweats when anybody's card is close (`view().hot`, big screen only: the phones only react to their own card).
+- **Layout fixes from persona pass 3:**
+  - The plate keeps 8 px from the lake frame (`max-height: calc(100cqh - 16px)`).
+  - Plate captions are never under 11 px, and the voter faces are bigger.
+  - The rest of the hand stays on one row up to 7 cards (a grid whose columns shrink).
+  - All three action buttons share the icon-over-label layout (*Thôi* has ✋).
+  - The phone end head uses the 74 px art at every height, so the win line fits one row. The biggest crack with "+N lá" stays on one line.
+  - Big screen: seats have a fixed height and both columns are top-aligned, so a seat going *hết lá* moves nothing. The clock sits under the lake, 8 px clear, with a 2.3vh label. *Ra hồ* is scaled up with the owner's name under each card. The end hero is centred with a bigger spirit.

@@ -96,7 +96,10 @@ ok('rewards after màn 2 (chuông), 3 (sen), 5, 6, 8, 9; capped at 5 sen / 3 chu
 { const s = room(3); syncAll(s, Date.now()); const g = s.dt; set(s, { A: [10], B: [20], C: [30] });
   G.act(s, 'A', { type: 'calm' }); G.act(s, 'B', { type: 'vote', yes: false }); assert.strictEqual(g.stage, 'play'); assert.strictEqual(g.calm, 1);
   G.act(s, 'A', { type: 'calm' }); assert(G.tick(s, g.deadline)); assert.strictEqual(g.stage, 'play'); assert.strictEqual(g.calm, 1); // the clock cancels
-  G.act(s, 'A', { type: 'calm' }); G.act(s, 'A', { type: 'calm' }); assert.strictEqual(g.stage, 'play'); } // strike again: taken back
+  const why = () => s.events.filter(e => e.type === 'calmNo').map(e => e.why + ':' + (e.who || e.by));
+  G.act(s, 'A', { type: 'calm' }); G.act(s, 'A', { type: 'calm' }); assert.strictEqual(g.stage, 'play'); // strike again: taken back
+  assert.deepStrictEqual(why().slice(-3), ['no:B', 'clock:A', 'back:A']); // each cancel says why
+  set(s, { A: [], B: [20], C: [30] }); assert(G.act(s, 'A', { type: 'calm' })); assert.strictEqual(g.stage, 'play'); } // no cards: no chuông
 { const s = room(2); syncAll(s, Date.now()); const g = s.dt; set(s, { A: [10], B: [20] });
   G.act(s, 'A', { type: 'calm' }); G.act(s, 'B', { type: 'vote', yes: true }); assert(G.tick(s, g.deadline)); assert.strictEqual(g.stage, 'calm'); assert(G.tick(s, g.deadline)); assert.strictEqual(g.stage, 'clear'); }
 ok('the chuông pauses play; everyone agrees → a ✓ beat (0.9 s) → each lowest card face up (−1 chuông); one Thôi, the clock or a second strike cancels it');

@@ -91,8 +91,8 @@
   }
   function outs(v, tv) {
     if (!v.out.length) return '<div class="dt-outs none"></div>';
-    const list = v.out.slice().sort((a, b) => a.c - b.c), max = tv ? 14 : 9, more = list.length - max;
-    return '<div class="dt-outs"><small>Ra hồ</small>' + list.slice(0, max).map(o => card(o.c, 'xs ' + o.why, ' data-key="o' + v.level + '-' + o.c + '"')).join('') + (more > 0 ? '<em>+' + more + '</em>' : '') + '</div>';
+    const list = v.out.slice().sort((a, b) => a.c - b.c), max = tv ? 8 : 9, more = list.length - max;
+    return '<div class="dt-outs"><small>Ra hồ</small>' + list.slice(0, max).map(o => tv ? '<span class="dt-oc" data-key="o' + v.level + '-' + o.c + '">' + card(o.c, 'xs ' + o.why) + '<i class="dt-on">' + esc(o.by) + '</i></span>' : card(o.c, 'xs ' + o.why, ' data-key="o' + v.level + '-' + o.c + '"')).join('') + (more > 0 ? '<em>+' + more + '</em>' : '') + '</div>';
   }
   // the cards a moment turns up (the crack's lower cards, the chuông's lowest cards), with whose they were
   const fanned = (v, list, cls) => '<div class="dt-low n' + Math.min(list.length, 6) + '" style="--n:' + Math.max(2, list.length) + '">' + list.map((x, i) =>
@@ -175,7 +175,7 @@
     const waitN = l => l.length === 1 ? esc(l[0]) : l.length + ' người';
     const end = rcv + (v.ms || 0);
     // the vote clock cancels at zero, so it rings the button that does the same: Thôi
-    const thoi = (act, y) => '<button class="btn ghost dt-no timed" data-act="' + act + '"' + (y != null ? ' data-y="' + y + '"' : '') + ' aria-label="Thôi · hết giờ: huỷ chuông">' + (v.ms != null && v.msTotal ? A.ring(end, v.msTotal) : '') + 'Thôi</button>';
+    const thoi = (act, y) => '<button class="btn ghost dt-no timed" data-act="' + act + '"' + (y != null ? ' data-y="' + y + '"' : '') + ' aria-label="Thôi · hết giờ: huỷ chuông">' + (v.ms != null && v.msTotal ? A.ring(end, v.msTotal) : '') + '<i class="dt-bic dt-hand" aria-hidden="true">✋</i>Thôi</button>';
     if (st === 'sync') {
       const l = v.players.filter(p => !p.ready).map(p => p.name);
       return row(bell(false), wait(me.ready ? 'Chờ ' + waitN(l) + ' chạm' : 'Chạm lá để vào'), clock('Hết giờ: tự bắt đầu'));
@@ -184,7 +184,7 @@
     if (st === 'play') {
       let badge = '';
       if (v.idleAgo != null) { const start = rcv - v.idleAgo, show = start + v.idleShow; if (Date.now() >= show) badge = '<div class="dt-idle">' + A.tbar(start + v.idleMs, v.idleMs - v.idleShow, 'Hết giờ: lá nhỏ nhất tự đi') + '</div>'; }
-      return row(bell(v.calm > 0 && v.left > 0), wait('Bàn còn ' + v.left + '&nbsp;lá'), badge);
+      return row(bell(v.calm > 0 && v.left > 0 && me.count > 0), wait('Bàn còn ' + v.left + '&nbsp;lá'), badge);
     }
     if (st === 'vote') {
       const lab = clock('Hết giờ: huỷ chuông');
@@ -193,7 +193,7 @@
       return row(bell(false), wait('Lặng chờ…'), lab);
     }
     if (st === 'agreed') return row(bell(false), wait('Lặng chờ…'));
-    if (st === 'fail') return row(bell(false), wait(v.fail && v.fail.lives > 0 ? 'Lặng lại…' : 'Hết sen'));
+    if (st === 'fail') return row(bell(false), wait('Lặng lại…'));
     if (st === 'calm') return row(bell(false), wait('Mỗi người bỏ 1&nbsp;lá'));
     if (st === 'clear') return row(bell(false), wait(v.lastLevel ? 'Qua hết ' + v.levels + '&nbsp;màn!' : 'Tiếp: màn ' + (v.level + 1) + ' · ' + (v.level + 1) + '&nbsp;lá'));
     return '';
@@ -254,7 +254,7 @@
     const el = born('end' + v.game + (tv ? 't' : ''), v, 0), win = v.win, host = v.why === 'host';
     const reached = v.track.filter(t => t.ok).length, lc = v.lastCrack;
     const title = win ? 'Đồng Tâm!' : host ? 'Ván dừng' : v.why === 'lives' ? 'Hết sen ở màn ' + v.level : 'Ván dừng ở màn ' + v.level;
-    const sub = win ? '<span class="nw">Qua cả ' + v.levels + '&nbsp;màn</span> <span class="nw">· còn ' + v.lives + '&nbsp;sen</span>'
+    const sub = win ? 'Qua&nbsp;cả&nbsp;' + v.levels + '&nbsp;màn ·&nbsp;còn&nbsp;' + v.lives + '&nbsp;sen'
       : host ? 'Chủ phòng kết thúc sớm'
       : lc ? '<b>' + who(v, lc.by) + '</b> đặt&nbsp;' + lc.c + ' khi <b>' + who(v, lc.lower[0].by) + '</b> còn&nbsp;' + lc.lower[0].c
       : 'Qua ' + reached + '/' + v.levels + '&nbsp;màn';
@@ -271,8 +271,8 @@
     cls.forEach((c, i) => hl.push('<li class="cl' + (i ? ' more' : '') + '"><span class="dt-hk">' + (i ? '' : 'Sát nút nhất') + '</span>' + K().av(c.by, 'sm') +
       '<span class="dt-hx"><b>' + who(v, c.by) + '</b> đặt ' + card(c.c, 'xs') + ' khi <b>' + who(v, c.holder) + '</b> giữ <span class="nw">' + card(c.next, 'xs') + '</span></span><em class="g">cách&nbsp;' + c.margin + '</em></li>'));
     if (!tv && cls.length > 1) hl.push('<li class="tog off" data-act="dt-endmore"><b>▾</b></li>');
-    if (v.blunder) { const b = v.blunder; hl.push('<li class="bl"><span class="dt-hk">Vỡ to nhất</span>' + K().av(b.by, 'sm') +
-      '<span class="dt-hx"><b>' + who(v, b.by) + '</b> đặt ' + card(b.c, 'xs red') + ' khi <b>' + who(v, b.lower[0].by) + '</b> còn <span class="nw">' + card(b.lower[0].c, 'xs') + (b.lower.length > 1 ? ' <small>+' + (b.lower.length - 1) + '&nbsp;lá</small>' : '') + '</span></span><em class="r">lệch&nbsp;' + b.gap + '</em></li>'); }
+    if (v.blunder) { const b = v.blunder; hl.push('<li class="bl' + (b.lower.length > 1 ? ' plus' : '') + '"><span class="dt-hk">Vỡ to nhất</span>' + K().av(b.by, 'sm') +
+      '<span class="dt-hx"><b>' + who(v, b.by) + '</b> đặt ' + card(b.c, 'xs red') + ' khi <b>' + who(v, b.lower[0].by) + '</b> còn <span class="nw">' + card(b.lower[0].c, 'xs') + (b.lower.length > 1 ? '<small>+' + (b.lower.length - 1) + '&nbsp;lá</small>' : '') + '</span></span><em class="r">lệch&nbsp;' + b.gap + '</em></li>'); }
     const most = v.players.slice().sort((a, b) => b.played - a.played)[0];
     if (most && most.played) { const tie = v.players.filter(p => p.played === most.played); if (tie.length < v.players.length) hl.push('<li class="mp"><span class="dt-hk">Đặt nhiều nhất</span>' + tie.slice(0, 2).map(p => K().av(p.name, 'sm')).join('') +
       '<span class="dt-hx"><b>' + tie.slice(0, 2).map(p => who(v, p.name)).join(', ') + '</b></span><em>' + most.played + '&nbsp;lá</em></li>'); }
@@ -385,6 +385,8 @@
       else if (e.type === 'calmNo') {
         if (loud) A.sfx('knock', 0.6);
         if (e.who) pop((!tv && e.who === v.me ? document.querySelector('.pk-ph.dt .dt-no') || document.querySelector('.pk-ph.dt .dt-big') : zone(base, e.who)) || document.querySelector(base + ' .dt-lake'), '<b>Thôi</b>' + (!tv && e.who === v.me ? '' : '<small>' + who(v, e.who) + '</small>'), 'no');
+        else if (e.why === 'clock') pop(document.querySelector(base + ' .dt-plate') || document.querySelector(base + ' .dt-lake'), '<b>Hết giờ</b><small>chuông chưa gõ</small>', 'no');
+        else if (e.by) pop((!tv && e.by === v.me ? document.querySelector('.pk-ph.dt .dt-no') || document.querySelector('.pk-ph.dt .dt-big') : zone(base, e.by)) || document.querySelector(base + ' .dt-lake'), '<b>Huỷ chuông</b>' + (!tv && e.by === v.me ? '' : '<small>' + who(v, e.by) + '</small>'), 'no');
       }
       else if (e.type === 'calm') { A.sfx('templeBell', 0.7); (e.cards || []).forEach((c, i) => at(350 + i * 220, () => { if (loud) A.sfx('flip', 0.7); })); if (!tv) buzz([40]); }
       else if (e.type === 'clear') {
