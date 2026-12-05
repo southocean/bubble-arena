@@ -267,6 +267,7 @@
       plop: () => { tone(900, 0, 0.09, { type: 'sine', to: 300, vol: 0.16 }); noise(0, 0.05, { f: 1400, q: 4, vol: 0.12 }); }, // a water drop (Đồng Tâm card laid)
       templeBell: () => { bell(523, 0, 0.12); tone(1046, 0.01, 1.4, { type: 'sine', vol: 0.05 }); tone(784, 0.02, 1.8, { type: 'sine', vol: 0.04 }); }, // a soft temple bell (Đồng Tâm chuông)
       gavel: () => { for (let i = 0; i < 2; i++) { tone(210, i * 0.16, 0.09, { type: 'square', to: 120, vol: 0.12 }); noise(i * 0.16, 0.05, { filter: 'lowpass', f: 1600, q: 1, vol: 0.5 }); } }, // cộc cộc: an auction gavel (Chợ Ngọc)
+      moo: () => { tone(150, 0, 0.9, { type: 'sawtooth', to: 110, vol: 0.09, attack: 0.08 }); tone(300, 0.05, 0.8, { type: 'triangle', to: 220, vol: 0.05 }); noise(0, 0.6, { filter: 'lowpass', f: 500, q: 0.7, vol: 0.15, attack: 0.1 }); }, // a buffalo bellow (Đua Trâu)
       flick: () => { noise(0, 0.07, { f: 3500, q: 1.5, vol: 0.35 }); tone(880, 0, 0.12, { type: 'triangle', vol: 0.08 }); },
       draw: () => noise(0, 0.22, { f: 1200, fTo: 3500, q: 1.2, vol: 0.25, attack: 0.05 }),
       turn: () => { tone(784, 0, 0.35, { type: 'triangle', vol: 0.12 }); tone(1047, 0.12, 0.5, { type: 'triangle', vol: 0.12 }); },

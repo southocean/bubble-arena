@@ -1,2 +1,42 @@
 // Đua Trâu shots: [file, group, title, note, scene, 'phone'|'tv', extra, steps]
-export default [];
+const P = 'phone', T = 'tv', ME = '&room=DEMO&cid=c0', TV = '&host&code=DEMO';
+const G = 'Đua Trâu — phone', GT = 'Đua Trâu — big screen';
+const click = sel => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) throw new Error('missing ${sel}'); e.click(); })()`;
+const opts = `document.querySelector('.pk-opts') && document.querySelector('.pk-opts').scrollIntoView({ block: 'center' })`;
+export default [
+  ['dl01-lobby', G, 'Waiting room set to Đua Trâu', 'Mỗi lượt (Tắt/20/30/45 s) and Trâu điên (off by default).', 'dllobby', P, ME, [opts]],
+  ['dl02-lobby-crazy', G, 'Waiting room: 2 players, trâu điên on', '', 'dllobby2', P, ME, [opts]],
+  ['dl03-first', G, 'First turn: the herd at the start', 'Five buffaloes stacked on spaces 1–3; the tower full; Gieo wears the clock.', 'dlfirst', P, ME, []],
+  ['dl04-mid', G, 'Your turn, mid-leg', 'A stack of three on space 5, two dice out, Thu’s lotus and Linh’s mud on the track, tickets taken.', 'dlmid', P, ME, []],
+  ['dl05-pick-bet', G, 'Picked a leg ticket', 'The red 5 ticket is picked; the right button becomes 🎟 Cược chặng.', 'dlmid', P, ME, [click('[data-act=dl-bet][data-c="red"]')]],
+  ['dl06-pick-cell', G, 'Picked a space for a tile', 'Space 14: the ghost tile shows; Ao sen (+1) or Bùn lầy (−1).', 'dlmid', P, ME, [click('[data-act=dl-cell][data-sp="14"]')]],
+  ['dl07-pick-card', G, 'Picked a final card', 'The blue card: bet it to finish first (🏆) or last (🐢).', 'dlmid', P, ME, [click('[data-act=dl-card][data-c="blue"]')]],
+  ['dl08-wait', G, 'Someone else’s turn', '', 'dlwait', P, ME, []],
+  ['dl09-roll-die', G, 'The roll: the tower shakes, a die tumbles out', '', 'dlrolling', P, ME, [`window.__dlGo()`, 'WAIT:700']],
+  ['dl10-roll-hop', G, 'The roll: the buffalo hops', '', 'dlrolling', P, ME, [`window.__dlGo()`, 'WAIT:1450']],
+  ['dl11-stack-hop', G, 'A stack carried two spaces', 'Blue carries yellow toward purple.', 'dlstack', P, ME, [`window.__dlGo()`, 'WAIT:1700']],
+  ['dl12-stack-thump', G, 'The thump: the stack lands on purple', 'Cõng 3 tầng.', 'dlstack', P, ME, [`window.__dlGo()`, 'WAIT:2150']],
+  ['dl13-tile', G, 'The lotus: +1 and a coin for Thu', '', 'dltile', P, ME, [`window.__dlGo()`, 'WAIT:2600']],
+  ['dl14-tile-after', G, 'After the lotus: the stack on 9', '', 'dltile', P, ME, [`window.__dlGo()`, 'WAIT:4200']],
+  ['dl15-leg-in', G, 'The last die: the leg is scored', 'The podium, then the lines from the worst to the best.', 'dlleg', P, ME, [`window.__dlGo()`, 'WAIT:1500']],
+  ['dl16-leg', G, 'The leg board, all lines in', '', 'dllegon', P, ME, ['WAIT:4500']],
+  ['dl17-fin', G, 'Over the line', 'Red carries blue over the finish; blue on top wins the race.', 'dlfin', P, ME, [`window.__dlGo()`, 'WAIT:2700']],
+  ['dl18-end-live', G, 'The end arrives: the final cards flip', 'Caught halfway: the wrong cards first, the 8 last.', 'dlendlive', P, ME, [`window.__dlGo()`, 'WAIT:2600']],
+  ['dl19-end', G, 'The end: Nam richest', 'Trophy, the finish order, the final cards revealed, the ranking, the highlights; Về phòng + Ván nữa.', 'dlend', P, ME, ['WAIT:7000']],
+  ['dl20-end-lose', G, 'The end: Linh richest', '', 'dlendlose', P, ME, ['WAIT:7000']],
+  ['dl21-8p', G, '8 players', '', 'dl8', P, ME, []],
+  ['dl22-2p', G, '2 players', '', 'dl2p', P, ME, []],
+  ['dl23-crazy', G, 'Trâu điên on the track', 'Black and white run backwards; the grey die in the tower.', 'dlcrazy', P, ME, []],
+  ['dl24-crazy-roll', G, 'The grey die: white runs back carrying purple', '', 'dlcrazy', P, ME, [`window.__dlGo()`, 'WAIT:2400']],
+  ['dl26-end-8p', G, 'The end at a full table of 8', '', 'dl8end', P, ME, ['WAIT:7000']],
+  ['dl25-rules', G, 'Rules', '', 'dlmid', P, ME, [click('[data-act=dl-guide]'), 'WAIT:300']],
+  ['dl50-tv-first', GT, 'Big screen: the start', '', 'dlfirst', T, TV, []],
+  ['dl51-tv-mid', GT, 'Big screen: mid-leg', '', 'dlmid', T, TV, []],
+  ['dl52-tv-roll', GT, 'Big screen: the die and the hop', '', 'dlstack', T, TV, [`window.__dlGo()`, 'WAIT:1700']],
+  ['dl53-tv-thump', GT, 'Big screen: the stack lands', '', 'dlstack', T, TV, [`window.__dlGo()`, 'WAIT:2150']],
+  ['dl54-tv-leg', GT, 'Big screen: the leg board', '', 'dllegon', T, TV, ['WAIT:6500']],
+  ['dl55-tv-fin', GT, 'Big screen: over the line', '', 'dlfin', T, TV, [`window.__dlGo()`, 'WAIT:2700']],
+  ['dl56-tv-end', GT, 'Big screen: the end', '', 'dlend', T, TV, ['WAIT:7000']],
+  ['dl57-tv-8p', GT, 'Big screen: 8 players', '', 'dl8', T, TV, []],
+  ['dl58-tv-crazy', GT, 'Big screen: trâu điên', '', 'dlcrazy', T, TV, []],
+];
