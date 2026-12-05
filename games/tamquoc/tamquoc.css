@@ -820,3 +820,19 @@ body.tq-momp .pk-ph.tq .tq-cline, body.tq-momt .tq-tv .tq-cline { opacity: 0; tr
 .tq-ring.tv.n8 .tq-seat { row-gap: 0; padding: .7vh .6vw; } .tq-ring.tv.n8 .tq-seat .tq-pic.hero { width: 11vh; height: 11vh; }
 /* short screens: the caption sits lower and smaller, clear of the top seats' rows */
 @media (max-height: 699px) { .tq-ring:not(.tv):not(.pick) .tq-center .tq-cline { bottom: calc(100% + 2px); padding-top: 1px; padding-bottom: 1px; } .tq-ring:not(.tv) .tq-ccap, .tq-ring:not(.tv) .tq-ccap.hot { font-size: 12px; } }
+
+/* ===================== persona pass 3 ===================== */
+/* my compact seat: the gear sits beside the portrait, left of it (the count is on its right) */
+.tq-meq { position: absolute; right: calc(100% + 3px); bottom: -3px; display: flex; gap: 2px; }
+.tq-meq .tq-eq { width: 18px; height: 15px; } .tq-meq .tq-eq .tq-pic { width: 11px; height: 13px; } .tq-meq .tq-eq b { font-size: 10px; } .tq-meq .tq-eq.k-giap, .tq-meq .tq-eq.k-judge { width: 15px; }
+/* a label over a top-row seat goes under its portrait */
+.tq-fx.pill.below > em { bottom: auto; top: calc(100% + 3px); }
+/* the bar: a rescue in green */
+.tq-wait .tq-good { display: inline-grid; place-items: center; min-width: 24px; height: 22px; margin-right: 6px; border-radius: 6px; font-weight: 900; color: #10240f; background: var(--tq-green); }
+/* the pick: eight faces on one row; the general tiles take the free height */
+.tq-pkfaces { flex-wrap: nowrap; } .tq-pkf { flex: 0 1 42px; min-width: 0; } .tq-pkf .av { width: min(32px, 100%); height: auto; aspect-ratio: 1; }
+.pk-ph.tq.st-pick .tq-heroes { flex: 1 1 auto; align-content: center; min-height: 0; }
+.pk-ph.tq.st-pick .tq-hero .tq-pic.big { max-width: min(150px, 17vh); max-height: min(150px, 17vh); }
+.pk-ph.tq.st-pick .tq-hero small { font-size: 12px; }
+/* the big screen: the general's name wraps (two lines) rather than cut */
+.tq-ring.tv .tq-shero b { white-space: normal; text-wrap: balance; overflow: visible; }

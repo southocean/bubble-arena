@@ -351,7 +351,9 @@
         const k = pd.kind === 'sat' ? pd.dmg || 1 : 1;
         pd.lost = pd.lost || {}; pd.lost[n] = { n: Math.max(0, k - (g.p[n].eq.giap ? 1 : 0)), armor: !!g.p[n].eq.giap }; // what the blow cost (the result line)
         if (pd.kind === 'sat' && pd.huchu) { g.p[pd.from].skills++; skill(s, pd.from, { to: n }); }
+        const saves0 = g.p[n].saves || 0;
         hurt(s, n, k, pd.from, pd.kind === 'sat' ? (pd.wine ? 'ruou' : 'sat') : 'muaten');
+        if ((g.p[n].saves || 0) > saves0) pd.lost[n].saved = true; // a Đào or Rượu pulled them back
       }
       if (s.phase === 'play' && g.pend === pd && !pd.wait.length) donePend(s, pd, now);
       return null;
