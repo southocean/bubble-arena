@@ -29,10 +29,10 @@ Code: `games/tamquoc/engine.js` (rules, `s.tq`), `games/tamquoc/ui.js` (`TamQuoc
 
 - Killing a Phản Tặc draws 3. Chúa Công killing his own Trung Thần loses every card in hand and gear.
 
-**Generals**: each player is offered 2 and picks 1 (one offer each at 7–8 players, since there are 8 generals; never two the same at a table). A 900 ms beat after the last pick, then the deal: everyone draws as many cards as their máu.
+**Generals**: each player is offered 2 and picks 1 (never two the same at a table). There are 8 generals, so at 7–8 most players get one offer: that general is handed over at once (no fake choice). At 8 nobody picks; a 3.5 s beat shows everyone their general. A 900 ms beat after the last pick, then the deal: everyone draws as many cards as their máu.
 | General | Máu | Skill | Effect |
 |---|---|---|---|
-| Quan Vũ | 4 | Uy Chấn | Dodging his Sát takes 2 Né |
+| Quan Vũ | 4 | Uy Chấn | Dodging his Sát takes 2 Né (the skill shows only when the target held a dodge, i.e. when it changed the answer) |
 | Triệu Vân | 4 | Long Thương | When answering, Sát and Né stand in for each other |
 | Gia Cát Lượng | 3 | Thần Toán | Draws 3 at the start of the turn |
 | Tào Tháo | 4 | Mưu Bá | Draws 1 every time he loses máu |
@@ -69,6 +69,14 @@ Code: `games/tamquoc/engine.js` (rules, `s.tq`), `games/tamquoc/ui.js` (`TamQuoc
 - **Big TV moments** follow the NAM-NGU juice ladder: −1 pow, −2 explode (Rượu, Hứa Chử), −3 megaBoom (the lightning). Deaths get the general's face with the role badge stamped on over a dimmed table. Skills get the golden fx-skill swirl and the skill name. The lightning gets a white screen flash, the bolt art and a shake.
 
 ## Screens
+- Persona pass 2:
+  - Compact seats (portrait, name, one row of hearts and gear, the count on the portrait) at 7–8, at 5–6 on a short screen (under 700 px), and on the fallen's guessing table from 6. Guess chips sit on the portrait.
+  - Rings and glows go round the portrait only. My seat drops its hearts (they are in my strip).
+  - The pick is one row of faces with ✓.
+  - Mưa Tên's card waits on the pile, and each Né lies on the line back to the archer.
+  - The skill swirl is kept for skills that changed the outcome (Uy Chấn, Long Thương, Nhân Tâm, Cuồng Lực), and swirls queue. The other skills float a small label.
+  - The rescue is level 2. After a one-on-one Sát, the bar says what happened ("Bạn mất 3 máu", "Giáp đỡ").
+  - Labels float above the portrait. Liên Nỏ has its own tinted look and an ∞ mark.
 - Phone: my general, jade hearts and the role card on top (hold the card to peek); the ring of seats (hearts, card count, gear chips with range, the crackling Sấm Sét chip, the Rượu cup, the distance badge); the centre piles and caption; the hand; the action bar with the clock as a ring. The "Luật" pill opens the rules.
 - TV: the same ring, with the general's name and skill under each seat. The 6–8 seat layout puts the portrait beside the stats.
 - End: the stamp, the unmasking of hidden roles one by one, kills in order, highlights and moments (lightning strikes, skill counts, armour saves). It folds to fit the phone.

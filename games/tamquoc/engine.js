@@ -13,7 +13,7 @@
   function make(E) {
     const DEFAULTS = { turnSec: 45 };
     const OPTS_OK = { turnSec: [0, 30, 45, 60] };
-    const PICK_MS = 30000, REACT_MS = 10000, DISCARD_MS = 20000;
+    const PICK_MS = 30000, REACT_MS = 10000, DISCARD_MS = 20000, HAND_MS = 3500;
     const DONE_MS = 900; // a step that needs everyone finishes on screen first: the last ✓ / answer shows before the game moves on (NAM-NGU §5b)
     const STRIKE = 6; // Sấm Sét strikes one time in STRIKE at the start of its holder's turn
     const ROLE = { mc: 'Chúa Công', hp: 'Trung Thần', pd: 'Phản Tặc', md: 'Nội Gián' };
@@ -118,6 +118,9 @@
       log(s, '⚔️ Tam Quốc · ' + names.length + ' người · Chúa Công: ' + g.mc);
       ev(s, { type: 'start', mc: g.mc });
       g.deadline = now + PICK_MS; g.total = PICK_MS;
+      // one offer is no choice (7–8 at the table): that general is handed over at once; everyone handed: a beat to read it, then the deal
+      names.forEach(n => { if (g.p[n].offer.length === 1) g.p[n].hero = g.p[n].offer[0]; });
+      if (names.every(n => g.p[n].hero)) { g.pickDone = true; g.deadline = now + HAND_MS; g.total = 0; }
       return null;
     }
     // extra máu by table size and role (tuned with the sim): Chúa Công stands alone against more at 4, 6 and 8
@@ -306,6 +309,11 @@
       if (!g.p[g.turn].alive) { nextTurn(s, now); return; }
       if (g.pauseLeft != null) { g.deadline = now + g.pauseLeft; g.pauseLeft = null; }
     }
+    // Uy Chấn counts only when it changed the answer: the target held a dodge, and one was not enough
+    function uyChan(s, n, pd, need) {
+      if (pd.kind !== 'sat' || !(pd.need > 1) || !P(s, n).hand.some(c => need.types.indexOf(c.t) >= 0)) return;
+      s.tq.p[pd.from].skills++; skill(s, pd.from, { to: n });
+    }
     function respond(s, n, ids, now) {
       const g = s.tq, pd = g.pend, need = respNeed(s, n);
       ids = (ids || []).map(Number);
@@ -313,6 +321,7 @@
         if (ids.length !== need.k || new Set(ids).size !== ids.length) return need.k > 1 ? 'Cần ' + need.k + ' lá Né' : 'Chọn 1 lá';
         const hand = P(s, n).hand;
         if (!ids.every(id => hand.some(c => c.id === id && need.types.indexOf(c.t) >= 0))) return pd.kind === 'duel' ? 'Cần lá Sát' : 'Cần lá Né';
+        uyChan(s, n, pd, need);
         const used = ids.map(id => takeCard(s, n, id)), main = pd.kind === 'duel' ? 'sat' : 'ne';
         used.forEach(c => toDisc(s, c, { by: n, how: pd.kind === 'duel' ? 'sat' : 'dodge' }));
         pd.ans = (pd.ans || []).concat(used.map(c => ({ id: c.id, t: c.t, by: n })));
@@ -328,6 +337,7 @@
         ev(s, { type: 'dodge', who: n, card: used[0].t, id: used[0].id, ids: used.map(c => c.id), cards: used.map(c => c.t), kind: pd.kind, by: pd.from });
         pd.wait = pd.wait.filter(x => x !== n);
       } else {
+        uyChan(s, n, pd, need);
         if (pd.kind === 'duel') {
           const foe = n === pd.a ? pd.b : pd.a;
           log(s, '⚔️ ' + n + ' thua Quyết Đấu');
@@ -339,6 +349,7 @@
         }
         pd.wait = pd.wait.filter(x => x !== n); pd.res = pd.res || {}; pd.res[n] = 'hit';
         const k = pd.kind === 'sat' ? pd.dmg || 1 : 1;
+        pd.lost = pd.lost || {}; pd.lost[n] = { n: Math.max(0, k - (g.p[n].eq.giap ? 1 : 0)), armor: !!g.p[n].eq.giap }; // what the blow cost (the result line)
         if (pd.kind === 'sat' && pd.huchu) { g.p[pd.from].skills++; skill(s, pd.from, { to: n }); }
         hurt(s, n, k, pd.from, pd.kind === 'sat' ? (pd.wine ? 'ruou' : 'sat') : 'muaten');
       }
@@ -406,7 +417,7 @@
         g.sat++; heat(s, n, to);
         const wine = g.wine, hc = has(s, n, 'huchu'), dmg = 1 + (wine ? 1 : 0) + (hc ? 1 : 0); g.wine = false;
         log(s, '⚔️ ' + n + ' Sát ' + to);
-        if (has(s, n, 'quanvu') || (has(s, n, 'truongphi') && g.sat > 1) || (has(s, n, 'tonthuong') && dist(s, n, to) > baseRange(s, n))) { p.skills++; skill(s, n, { to }); }
+        if ((has(s, n, 'truongphi') && g.sat > 1) || (has(s, n, 'tonthuong') && dist(s, n, to) > baseRange(s, n))) { p.skills++; skill(s, n, { to }); }
         openPend(s, { kind: 'sat', from: n, wait: [to], all: [to], card: t, cardId: c.id, ans: [], dmg, wine, huchu: hc, need: has(s, n, 'quanvu') ? 2 : 1 }, now);
       } else if (t === 'dao') {
         const who = to && to !== n ? to : n;
@@ -622,7 +633,7 @@
         hand: mp ? mp.hand.map(c => ({ id: c.id, t: c.t })) : [], myAlive, canSat: !!(myAlive && g.turn === me && canSat(s, me)), myRange: myAlive ? range(s, me) : null,
         myTurn: !!(myAlive && g.turn === me && !pd && g.stage === 'play'), wine: !!g.wine, drank: !!g.drank,
         mustDrop: mp && g.sub === 'discard' && g.turn === me ? Math.max(0, mp.hand.length - Math.max(0, mp.hp)) : 0,
-        pend: pd ? { id: pd.id, kind: pd.kind, from: pd.from, wait: pd.wait.slice(), all: (pd.all || []).slice(), a: pd.a || null, b: pd.b || null, cur: pd.cur || null, rounds: pd.rounds || 0, card: pd.card, res: Object.assign({}, pd.res || {}), done: !!pd.doneAt, loser: pd.loser || null, cardId: pd.cardId || null, ans: (pd.ans || []).map(x => Object.assign({}, x)),
+        pend: pd ? { id: pd.id, kind: pd.kind, from: pd.from, wait: pd.wait.slice(), all: (pd.all || []).slice(), a: pd.a || null, b: pd.b || null, cur: pd.cur || null, rounds: pd.rounds || 0, card: pd.card, res: Object.assign({}, pd.res || {}), lost: Object.assign({}, pd.lost || {}), done: !!pd.doneAt, loser: pd.loser || null, cardId: pd.cardId || null, ans: (pd.ans || []).map(x => Object.assign({}, x)),
           need: pd.need || 1, dmg: pd.dmg || 1, wine: !!pd.wine, huchu: !!pd.huchu } : null, myGuess: Object.assign({}, g2 || {}),
         myResp, ms, msTotal: pd ? REACT_MS : g.total, deck: g.deck.length, discTop: g.disc.length ? g.disc[g.disc.length - 1].t : null, discTail: g.disc.slice(-16).map(c => ({ id: c.id, t: c.t })), pile: g.disc.length && g.pile && g.pile.id === g.disc[g.disc.length - 1].id ? Object.assign({}, g.pile) : null, last: g.last,
         win: g.win, why: g.why || null, winners: g.winners.slice(), kills: g.kills.slice(), hits: over ? g.hits.slice() : [], strikes: g.strikes.slice(),

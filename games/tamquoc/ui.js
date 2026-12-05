@@ -14,7 +14,8 @@
   const CT = () => window.CardTable;
   const G = () => window.TamQuoc;
   const ART = 'art/tamquoc/', AV = '?v=1';
-  const tq = { inc: {}, incD: {}, incIds: [], incT: 0, sel: null, tgt: null, what: null, look: null, drop: [], guide: false, peek: false, seen: 0, pre: 0, born: {}, hold: {}, render: null, rerender: null, from: null, held: {}, brk: {}, cap: {}, endFit: {}, blind: {}, blindN: {} };
+  const SWIRL = ['quanvu', 'trieuvan', 'luubi', 'huchu'];
+  const tq = { swq: {}, inc: {}, incD: {}, incIds: [], incT: 0, sel: null, tgt: null, what: null, look: null, drop: [], guide: false, peek: false, seen: 0, pre: 0, born: {}, hold: {}, render: null, rerender: null, from: null, held: {}, brk: {}, cap: {}, endFit: {}, blind: {}, blindN: {} };
   // one redraw for either screen (the TV's own re-render comes from app.js through tvEvents)
   const redraw = tv => { if (tv) { if (tq.rerender) tq.rerender(); } else if (tq.render) tq.render(); };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
@@ -44,7 +45,8 @@
     return '<span class="tq-pic ' + (cls || '') + '"><i class="tq-emo" aria-hidden="true">' + emo + '</i>' +
       (!src || (miss()[src] || 0) >= 2 ? '' : '<img src="' + src + '" alt="" draggable="false" onerror="TamQuocUI._miss(this)">') + '</span>';
   }
-  const bicon = t => '<span class="tq-bi">' + pic(cardFile(t), CARD_EMO[t], 'face' + (t === 'nguacong' ? ' flipx' : '')) + '</span>'; // a painted card face as a button icon
+  const fcls = t => (t === 'lienno' ? ' lnn' : ''); // Liên Nỏ: the weapon art mirrored and tinted (its own crossbow look)
+  const bicon = t => '<span class="tq-bi">' + pic(cardFile(t), CARD_EMO[t], 'face' + fcls(t)) + '</span>'; // a painted card face as a button icon
   const back = cls => pic('card-back', '', 'back ' + (cls || '')); // the fallback is the painted red back itself
   const HERO_FILE = { quanvu: 'quan', trieuvan: 'trieu', giacat: 'quansu', taothao: 'baochua', truongphi: 'ho', tonthuong: 'cung', luubi: 'songkiem', huchu: 'chuy' };
   const nb = t => String(t).replace(/ (\S+)$/, ' $1'); // the last two words stay together
@@ -52,9 +54,9 @@
   const ROLE_FILE = { mc: 'lord', hp: 'loyal', pd: 'rebel', md: 'spy' };
   const ROLE_GOAL = { mc: 'Sống sót, diệt hết Phản Tặc và Nội Gián.', hp: 'Bảo vệ Chúa Công, diệt hết Phản Tặc và Nội Gián.', pd: 'Hạ Chúa Công.', md: 'Đứng cuối cùng: hạ mọi người, Chúa Công sau chót.' };
   const CARD_EMO = { sat: '⚔️', ne: '💨', dao: '🍑', ruou: '🍶', muaten: '🏹', samset: '⚡', trom: '🤏', pha: '💥', quyetdau: '🤺',
-    lienno: '🏹', kiem: '🗡️', daidao: '🪓', cung: '🏹', nguathu: '🐎', nguacong: '🐎', giap: '🦺' };
+    lienno: '🎯', cung: '🏹', giap: '🦺' };
   const CARD_FILE = { sat: 'card-sat', ne: 'card-ne', dao: 'card-dao', ruou: 'card-ruou', muaten: 'card-barbarians', samset: 'card-lightning', quyetdau: 'card-duel',
-    lienno: 'card-weapon', kiem: 'card-weapon', daidao: 'card-weapon', cung: 'card-weapon', nguathu: 'card-horse', nguacong: 'card-horse', giap: 'card-armor' };
+    lienno: 'card-weapon', cung: 'card-weapon', giap: 'card-armor' };
   const KIND = t => (['sat', 'muaten', 'quyetdau', 'samset'].indexOf(t) >= 0 ? 'atk' : ['ne', 'dao', 'ruou'].indexOf(t) >= 0 ? 'def' : ['trom', 'pha'].indexOf(t) >= 0 ? 'trick' : 'gear');
   const SLOTS = ['w', 'giap'];
   const cardFile = t => CARD_FILE[t] || null;
@@ -75,18 +77,17 @@
   function card(t, o) {
     o = o || {};
     const c = G().CARDS[t], tag = o.act ? 'button' : 'span';
-    const pill = t === 'nguathu' ? '<b class="tq-rng hz">+1</b>' : t === 'nguacong' ? '<b class="tq-rng hz">−1</b>' : c.range ? '<b class="tq-rng">' + c.range + '</b>' : '';
+    const pill = t === 'lienno' ? '<b class="tq-rng inf" title="Sát không giới hạn">∞</b>' : c.range ? '<b class="tq-rng">' + c.range + '</b>' : '';
     return '<' + tag + ' class="tq-card k-' + KIND(t) + ' t-' + t + (o.cls ? ' ' + o.cls : '') + '"' + (o.act ? ' data-act="' + o.act + '" data-id="' + o.id + '"' : '') + (o.key ? ' data-key="' + o.key + '"' : '') + (o.style ? ' style="' + o.style + '"' : '') + '>' +
-      pic(cardFile(t), CARD_EMO[t], 'face' + (t === 'nguacong' ? ' flipx' : '')) + pill + '<b class="tq-cn">' + esc(c.name) + '</b>' + (o.mark || '') + '</' + tag + '>';
+      pic(cardFile(t), CARD_EMO[t], 'face' + fcls(t)) + pill + '<b class="tq-cn">' + esc(c.name) + '</b>' + (o.mark || '') + '</' + tag + '>';
   }
-  // gear in front of a seat: mini card faces; the weapon carries its range big, the horses their ±1, Giáp a shield;
+  // gear in front of a seat: mini card faces; the weapon carries its range big (Liên Nỏ: ∞, Sát without limit), Giáp a shield;
   // a Sấm Sét waiting in front of its player sits last, crackling
-  const MOUNT = { nguathu: '+1', nguacong: '−1', giap: '' };
   const eqIcons = (eq, name, tv, judge) => {
     const b = name && tq.brk[side(tv) + ':' + name], ghost = b && b.until > Date.now() ? b : null;
     return SLOTS.filter(k => eq[k] || (ghost && ghost.slot === k)).map(k => { const t = eq[k] || ghost.t, gone = !eq[k];
-      return '<span class="tq-eq k-' + k + (gone ? ' tq-brk' : '') + '" data-k="' + k + '" data-key="e' + k + t + (gone ? 'x' : '') + '" title="' + esc(cname(t)) + '">' + pic(cardFile(t), CARD_EMO[t], 'eqi' + (t === 'nguacong' ? ' flipx' : '')) +
-        (k === 'giap' ? '' : '<b>' + (k === 'w' ? G().CARDS[t].range : MOUNT[k]) + '</b>') + (gone ? '<i class="tq-crack" aria-hidden="true"></i>' : '') + '</span>'; }).join('') +
+      return '<span class="tq-eq k-' + k + (gone ? ' tq-brk' : '') + '" data-k="' + k + '" data-key="e' + k + t + (gone ? 'x' : '') + '" title="' + esc(cname(t)) + '">' + pic(cardFile(t), CARD_EMO[t], 'eqi' + fcls(t)) +
+        (k === 'giap' ? '' : t === 'lienno' ? '<b class="inf">∞</b>' : '<b>' + G().CARDS[t].range + '</b>') + (gone ? '<i class="tq-crack" aria-hidden="true"></i>' : '') + '</span>'; }).join('') +
       (judge ? '<span class="tq-eq k-judge" data-k="judge" data-key="j' + judge + '" title="Sấm Sét">' + pic('card-lightning', '⚡', 'eqi') + '</span>' : '');
   };
   const handCount = n => '<span class="tq-cnt" title="Lá trên tay"><i class="tq-cb"></i><b>' + n + '</b></span>';
@@ -122,9 +123,14 @@
   const canGuess = (v, x) => v.inGame && !v.myAlive && v.stage === 'play' && v.phase === 'play' && x.alive && x.name !== v.me && x.name !== v.mc;
 
   /* ---------- the ring ---------- */
+  const shortScr = () => (typeof window !== 'undefined' ? window.innerHeight || 800 : 800) < 700;
+  const guessing = v => !!(v.inGame && !v.myAlive && v.phase === 'play' && v.stage === 'play');
+  // short seats (portrait, name, one row of hearts and gear; the count on the portrait) when the full ones would not fit
+  function cmpOf(v, tv) { const n = v.order.length; return !tv && v.stage === 'play' && (n >= 7 || (n >= 5 && shortScr()) || (n >= 6 && guessing(v))); }
+  const TV5 = [90, 15, -62, -118, 165]; // the big screen at 5: the top pair closer together, clear of the side seats
   function seatPos(v, i, tv, pick) {
     const n = v.order.length, mi = Math.max(0, v.order.indexOf(v.me)), k = (i - (tv ? 0 : mi) + n) % n;
-    const a = (90 + (tv && n === 4 ? 45 : 0) - k * 360 / n) * Math.PI / 180, rx = tv ? (n >= 7 ? 40 : n === 4 ? 46 : 41) : 36, ry = tv ? (n === 4 ? 40 : 35) : pick ? 32 : v.inGame && !v.myAlive && v.phase === 'play' ? 31 : n === 4 ? 33.5 : n >= 7 ? 37 : 35; // guessing seats are a line taller
+    const a = (tv && n === 5 ? TV5[k] : 90 + (tv && n === 4 ? 45 : 0) - k * 360 / n) * Math.PI / 180, rx = tv ? (n >= 7 ? 40 : n === 4 ? 46 : 41) : n >= 7 ? 35 : 36, ry = tv ? (n === 4 ? 40 : n === 5 ? 34 : 35) : pick ? 32 : n === 4 ? 33.5 : 35;
     return { x: 50 + rx * Math.cos(a), y: 50 + ry * Math.sin(a) };
   }
   function seatHTML(v, x, i, tv, aim, pick) {
@@ -138,11 +144,11 @@
     const dist = !tv && x.dist != null && (aim.length || tq.look === x.name) ? '<b class="tq-dist' + (x.inRange ? ' in' : '') + '" title="Cách ' + x.dist + '">' + x.dist + '</b>' : '';
     // the role tag (square, never round): Chúa Công always; the rest once they fall (or on the big screen at the end)
     const role = x.role && x.alive && (tv || !me) && v.stage === 'play' ? '<i class="tq-srole r-' + x.role + '" title="' + G().ROLE[x.role] + '">' + ROLE_EMO[x.role] + '</i>' : '';
-    const res = pd && pd.res && pd.res[x.name] ? '<i class="tq-ans ' + pd.res[x.name] + '">' + (pd.res[x.name] === 'ok' ? '💨' : '−' + (pd.kind === 'sat' ? pd.dmg || 1 : 1)) + '</i>' : '';
+    const res = pd && pd.res && pd.res[x.name] ? '<i class="tq-ans ' + pd.res[x.name] + '">' + (pd.res[x.name] === 'ok' ? '💨' : '💔') + '</i>' : ''; // the number itself plays once, on the seat
     const wine = x.wine && x.alive ? '<i class="tq-wine" title="Đã uống Rượu">' + pic('card-ruou', '🍶', 'wn') + '</i>' : '';
-    const gs = !tv && v.myGuess && v.myGuess[x.name] && x.alive ? '<em class="tq-gtag r-' + v.myGuess[x.name] + '">' + G().ROLE[v.myGuess[x.name]] + '?</em>' : guess ? '<em class="tq-gtag none">Đoán?</em>' : '';
+    const gs = !tv && v.myGuess && v.myGuess[x.name] && x.alive ? '<em class="tq-gtag tq-gin r-' + v.myGuess[x.name] + '">' + G().ROLE[v.myGuess[x.name]] + '?</em>' : guess ? '<em class="tq-gtag tq-gin none">Đoán?</em>' : ''; // on the portrait (inside the seat)
     const pk = tv && v.stage === 'pick' && x.picked ? '<i class="tq-pk">✓ đã chọn</i>' : '';
-    const name = me ? 'Bạn' : esc(x.name), compact = !tv && v.order.length >= 7;
+    const name = me ? 'Bạn' : esc(x.name), compact = cmpOf(v, tv), hts = !tv && me ? '' : hearts(x.hp, x.max); // my máu is in my strip on top
     // small tables: the general's name under the player's (the big screen has the full line)
     const gen = !tv && !me && x.alive && v.stage === 'play' && v.order.length <= 6 ? '<span class="tq-sgen">' + esc(heroOf(x.hero).name) + '</span>' : '';
     const cnt = Math.max(0, x.cards - incN(tv, x.name));
@@ -150,12 +156,12 @@
     if (v.stage === 'pick') body = '<span class="tq-sname">' + name + '</span>' + pk;
     else if (!x.alive) body = '<span class="tq-sname">' + name + '</span><span class="tq-smeta gone">' + roleChip(x.role) + '</span><span class="tq-sdied">💀 lượt ' + (x.diedAt || '?') + '</span>';
     // 7–8 on the phone: the card count rides on the portrait, the hearts and the gear share one row (the seats stay short)
-    else if (compact) body = '<span class="tq-sname">' + name + '</span><span class="tq-srow">' + hearts(x.hp, x.max) + eqIcons(x.eq, x.name, tv, x.judge) + '</span>' + (gs ? '<span class="tq-gline">' + gs + '</span>' : '');
-    else body = '<span class="tq-sname">' + name + '</span>' + gen + hearts(x.hp, x.max) + ('<span class="tq-smeta">' + handCount(cnt) + eqIcons(x.eq, x.name, tv, x.judge) + '</span>' + (gs ? '<span class="tq-gline">' + gs + '</span>' : '')) +
-      (tv ? '<span class="tq-shero"><b>' + esc(heroOf(x.hero).name) + '</b> ' + esc(nb(heroOf(x.hero).short)) + '</span>' : '');
+    else if (compact) { const row = hts + eqIcons(x.eq, x.name, tv, x.judge); body = '<span class="tq-sname">' + name + '</span>' + gen + (row ? '<span class="tq-srow">' + row + '</span>' : ''); }
+    else body = '<span class="tq-sname">' + name + '</span>' + gen + hts + ('<span class="tq-smeta">' + handCount(cnt) + eqIcons(x.eq, x.name, tv, x.judge) + '</span>') +
+      (tv ? '<span class="tq-shero"><b>' + esc(heroOf(x.hero).name) + '</b><span class="tq-ssk">' + esc(nb(heroOf(x.hero).short)) + '</span></span>' : ''); // the skill on its own line
     const port = v.stage === 'pick' && (!tv || !x.picked) ? '<span class="tq-pic hero none' + (x.picked ? ' ok' : '') + '"><i class="tq-emo">' + (x.picked ? '✓' : '?') + '</i></span>' : face(v, x.name);
     return '<div class="' + cls + '" data-n="' + esc(x.name) + '" style="left:' + p.x.toFixed(2) + '%;top:' + p.y.toFixed(2) + '%"' + (tap || guess ? ' data-act="tq-seat" data-name="' + esc(x.name) + '" role="button"' : '') + '>' +
-      '<span class="tq-sport">' + port + role + dist + res + wine + (compact && x.alive && v.stage === 'play' ? '<b class="tq-ccnt" title="Lá trên tay">' + cnt + '</b>' : '') + (x.alive ? '' : '<i class="tq-x" aria-hidden="true"></i>') + '</span>' +
+      '<span class="tq-sport">' + port + role + dist + res + wine + (compact && x.alive && v.stage === 'play' ? '<b class="tq-ccnt" title="Lá trên tay">' + cnt + '</b>' : '') + (x.alive ? '' : '<i class="tq-x" aria-hidden="true"></i>') + gs + '</span>' +
       body + '</div>';
   }
   // the attack lines of the move being answered: drawn once (keyed by the move), stopping at the portraits' edges
@@ -184,16 +190,19 @@
   }
   // a card for everyone sits just above the deck and the discard, leaning toward its player (the gap between the top seats)
   const areaPt = (from, tv, g) => (tv ? toward(MID, from, true, g.W * 0.13) : { x: 50 + (from.x - 50) * 0.3, y: 50 - 62 * scaleOf(g) * 100 / g.H }); // TV: beside the piles (its caption rides above them)
+  // the discard pile's centre, in ring percent (where a card for everyone waits)
+  function discPt(tv) { const ring_ = q(tv, '.tq-ring'), d = q(tv, '.tq-disc'), r = R(ring_), b = R(d); return r && b && r.width > 50 ? { x: (b.left + b.width / 2 - r.left) * 100 / r.width, y: (b.top + b.height / 2 - r.top) * 100 / r.height } : null; }
   const pendCards = pd => (pd && pd.cardId ? [{ id: pd.cardId, t: pd.card, by: pd.from, atk: true }].concat(pd.ans || []) : []);
   // where each card of a move sits: the attack on its line (a card for everyone beside the middle, on its player's side)
   function spots(p, cards, v, tv) {
     const S = n => seatPt(v, n, tv), seen = {}, g = GEO(tv);
     const out = cards.map(c => {
       let pt;
-      if (c.atk) pt = p.kind === 'sat' ? toward(S(p.from), S(p.all[0]), tv) : p.kind === 'duel' ? toward(S(p.a || p.from), S(p.b || p.all[0]), tv) : areaPt(S(p.from), tv, g);
-      else pt = p.kind === 'sat' ? toward(S(c.by), S(p.from), tv) : p.kind === 'duel' ? toward(S(c.by), S(c.by === (p.a || p.from) ? (p.b || p.all[0]) : (p.a || p.from)), tv) : toward(S(c.by), MID, tv);
+      let fixed = false;
+      if (c.atk) { pt = p.kind === 'sat' ? toward(S(p.from), S(p.all[0]), tv) : p.kind === 'duel' ? toward(S(p.a || p.from), S(p.b || p.all[0]), tv) : discPt(tv); fixed = !!pt && p.kind === 'muaten'; if (!pt) pt = areaPt(S(p.from), tv, g); }
+      else pt = p.kind === 'duel' ? toward(S(c.by), S(c.by === (p.a || p.from) ? (p.b || p.all[0]) : (p.a || p.from)), tv) : toward(S(c.by), S(p.from), tv); // a dodge lies on the line back to the attacker
       const k = seen[c.by + (c.atk ? 'a' : '')] = (seen[c.by + (c.atk ? 'a' : '')] || 0) + 1, o = Math.min(k - 1, 5); // a duel's Sát stack up a little
-      return { id: c.id, t: c.t, by: c.by, atk: !!c.atk, x: pt.x + o * (tv ? 0.7 : 2.2), y: pt.y - o * (tv ? 0.9 : 1.6) };
+      return { id: c.id, t: c.t, by: c.by, atk: !!c.atk, fixed, x: pt.x + (fixed ? 0 : o * (tv ? 0.7 : 2.2)), y: pt.y - (fixed ? 0 : o * (tv ? 0.9 : 1.6)) };
     });
     // two players close together: the answer is laid onto the attack, a little toward its own player (both stay readable)
     const atk = out[0];
@@ -233,6 +242,7 @@
     const cw = p.cw || (tv ? (window.innerHeight || 900) * 0.13 : 40 * scaleOf(g, tv)), ch = cw * 1.45, placed = [], area = p.kind === 'muaten';
     out.forEach(c => {
       let x = c.x * R0.width / 100, y = c.y * R0.height / 100;
+      if (c.fixed) { placed.push({ l: x - cw / 2, r: x + cw / 2, t: y - ch / 2, b: y + ch / 2 }); return; } // the card for everyone stays on the pile
       const x0 = x, y0 = y, all = obs.concat(placed), inR = (X, Y) => X - cw / 2 - m >= 0 && X + cw / 2 + m <= R0.width && Y - ch / 2 - m >= 0 && Y + ch / 2 + m <= R0.height;
       const hitAt = (X, Y) => all.find(o => X - cw / 2 - m < o.r && X + cw / 2 + m > o.l && Y - ch / 2 - m < o.b && Y + ch / 2 + m > o.t);
       for (let it = 0; it < 18; it++) {
@@ -292,7 +302,7 @@
     if (v.stage === 'pick') cap = '<b class="tq-ccap">' + (v.pickDone ? 'Vào trận!' : 'Chọn tướng') + '</b><span class="tq-csub">👑 Chúa Công: ' + who(v, v.mc) + '</span>';
     else if (pd) {
       const tgt = pd.kind === 'duel' ? pd.b : pd.kind === 'sat' ? pd.all[0] : null;
-      cap = '<b class="tq-ccap' + (pd.done ? '' : ' hot') + '">' + who(v, pd.from) + ' ' + PEND_TXT[pd.kind] + (tgt ? ' ' + whoL(v, tgt) : '') + (pd.kind === 'sat' && pd.dmg > 1 ? ' <i class="tq-dmg">−' + pd.dmg + '</i>' : '') + (!tv && pd.kind === 'duel' && !pd.done ? ' · lượt ' + ((pd.rounds || 0) + 1) : '') + '</b>' +
+      cap = '<b class="tq-ccap' + (pd.done ? '' : ' hot') + '">' + who(v, pd.from) + ' ' + PEND_TXT[pd.kind] + (tgt ? ' ' + whoL(v, tgt) : '') + (pd.kind === 'sat' && pd.dmg > 1 && !pd.done ? ' <i class="tq-dmg">−' + pd.dmg + '</i>' : '') + (!tv && pd.kind === 'duel' && !pd.done ? ' · lượt ' + ((pd.rounds || 0) + 1) : '') + '</b>' +
         (!tv ? '' : pd.kind === 'duel' ? '<span class="tq-csub">' + (pd.done && pd.loser ? who(v, pd.loser) + ' thua sau ' + pd.rounds + ' lượt Sát' : who(v, pd.cur) + ' phải ra Sát' + (pd.rounds ? ' · đã ' + pd.rounds + ' lượt' : '')) + '</span>'
           : pd.kind !== 'sat' ? '<span class="tq-csub">' + answered(pd) + '</span>' : pd.need > 1 && !pd.done ? '<span class="tq-csub">phải ra 2 Né</span>' : '');
     } else if (tq.cap[side(tv)] && tq.cap[side(tv)].until > Date.now()) cap = '<b class="tq-ccap hot">' + tq.cap[side(tv)].html + '</b>';
@@ -310,7 +320,7 @@
     const sel = selCard(v);
     let aim = [];
     if (!tv && v.myTurn && v.sub === 'play' && sel) aim = targets(v, sel.t);
-    return '<div class="tq-ring' + (tv ? ' tv' : '') + (pick ? ' pick' : '') + ' n' + v.order.length + '"' + (tv ? '' : ' style="--s:' + scaleOf(GEO(false)).toFixed(2) + '"') + '>' + '<div class="tq-felt"></div>' + lines(v, tv) + tableHTML(v, tv) + centerHTML(v, tv) +
+    return '<div class="tq-ring' + (tv ? ' tv' : '') + (pick ? ' pick' : '') + (cmpOf(v, tv) ? ' cmp' : '') + (!tv && guessing(v) ? ' gm' : '') + ' n' + v.order.length + '"' + (tv ? '' : ' style="--s:' + scaleOf(GEO(false)).toFixed(2) + '"') + '>' + '<div class="tq-felt"></div>' + lines(v, tv) + tableHTML(v, tv) + centerHTML(v, tv) +
       v.seatsV.map((x, i) => seatHTML(v, x, i, tv, aim, pick)).join('') + '</div>';
   }
 
@@ -332,7 +342,7 @@
     const meSeat = seatOf(v, v.me);
     if (meSeat && !meSeat.alive) {
       const live = v.seatsV.filter(x => canGuess(v, x)), n = live.filter(x => v.myGuess && v.myGuess[x.name]).length;
-      return '<div class="tq-hand none">' + (v.phase === 'play' && live.length ? '<p><b>Đoán vai</b> người còn sống: chạm một ghế để đổi.</p><p class="tq-gscore">Đã đoán ' + n + '/' + live.length + ' · chấm điểm cuối ván</p>' : '<p>Bạn đã tử trận. Xem tiếp ván đấu.</p>') + '</div>';
+      return '<div class="tq-hand none gsm">' + (v.phase === 'play' && live.length ? '<p><b>Đoán vai</b> người còn sống: chạm một ghế để đổi.</p><p class="tq-gscore">Đã đoán ' + n + '/' + live.length + ' · chấm điểm cuối ván</p>' : '<p>Bạn đã tử trận. Xem tiếp ván đấu.</p>') + '</div>';
     }
     const sel = selCard(v);
     // Trộm / Phá on a seat with gear: the hand row turns into what can be taken
@@ -364,10 +374,10 @@
     const sel = selCard(v);
     const lk = !sel && tq.look && tq.look !== v.me ? seatOf(v, tq.look) : null;
     // a tapped seat: its general and skill, in every state (no card picked)
-    if (lk) { const h = heroOf(lk.hero); t = '<b>' + esc(lk.name) + '</b> · ' + esc(h.name) + (h.sk ? ' · <em class="tq-skn">' + esc(h.sk) + '</em> ' + esc(h.short) : '') + (lk.dist != null && v.myAlive ? ' · cách ' + lk.dist : ''); }
+    if (lk) { const h = heroOf(lk.hero); t = '<b>' + esc(lk.name) + '</b> · ' + esc(h.name) + (h.sk ? ' · <em class="tq-skn">' + esc(h.sk) + '</em> ' + esc(h.short) : ''); } // the distance is the badge on the seat
     else if (!v.myAlive) t = '';
     else if (v.myResp) { const r = v.myResp, why = respWhy(v); t = (!r.ids ? '<span class="bad">Không có lá để đáp trả</span>' : '') + (why ? (r.ids ? '' : ' · ') + why : ''); }
-    else if (v.mustDrop) t = 'Bỏ <b>' + v.mustDrop + ' lá</b> cho bằng số máu · đã chọn <b>' + tq.drop.length + '/' + v.mustDrop + '</b>';
+    else if (v.mustDrop) t = 'Bài nhiều hơn máu · đã chọn <b>' + tq.drop.length + '/' + v.mustDrop + '</b>'; // the button says how many
     else if (sel && tq.tgt && (sel.t === 'trom' || sel.t === 'pha') && !tq.what) t = '<b>' + (sel.t === 'trom' ? 'Trộm' : 'Phá') + ' lá nào của ' + esc(tq.tgt) + '?</b>';
     else if (sel && tq.tgt && sel.t === 'dao') t = '<b>Cho ' + esc(tq.tgt) + ' Đào</b> · ' + esc(tq.tgt) + ' hồi 1 máu, bạn rút 1 lá';
     else if (sel && tq.tgt && sel.t === 'sat' && v.wine) t = '<b>' + esc(tq.tgt) + '</b> · ' + heroLine(v, tq.tgt) + ' · <span class="hot">🍶 Sát +1 máu: −' + (v.myHero === 'huchu' ? 3 : 2) + '</span>';
@@ -380,9 +390,9 @@
       if (v.myTurn && sel.t === 'ruou' && v.drank) t = '<b>Rượu</b> · <span class="bad">lượt này đã uống rồi</span>';
       if (v.myTurn && sel.t === 'samset' && !playable(v, sel)) t = '<b>Sấm Sét</b> · <span class="bad">trước mặt bạn đã có một lá</span>';
     } else if (v.myTurn) t = v.wine ? '<span class="hot">🍶 Sát kế tiếp +1 máu</span> · tầm <b>' + v.myRange + '</b>' : 'Chạm một lá để chọn · tầm Sát <b>' + v.myRange + '</b>' + (v.canSat ? '' : ' · đã Sát');
-    else t = 'Chạm một ghế để xem tướng · tầm Sát <b>' + (v.myRange || 1) + '</b>';
+    else t = 'Chạm một ghế để xem tướng';
     const x = v.myAlive && v.myTurn && v.sub === 'play' && !v.mustDrop && !v.myResp && sel ? '<button class="tq-selx" data-act="tq-cancel" aria-label="Bỏ chọn">✕</button>' : '';
-    return '<p class="tq-sel' + (x ? ' x' : '') + '"><span>' + t + '</span>' + x + '</p>';
+    return '<p class="tq-sel' + (x ? ' x' : '') + (!t && !x ? ' empty' : '') + '"><span>' + t + '</span>' + x + '</p>';
   }
   // why this answer costs what it costs (the hint line while I am hit)
   function respWhy(v) {
@@ -396,8 +406,17 @@
       return (why.join(' · ') || 'Né, hoặc mất 1 máu') + swap;
     }
     if (pd.kind === 'muaten') return '<b>Mưa Tên</b>: Né, hoặc mất 1 máu' + swap;
-    if (pd.kind === 'duel') return '<b>Quyết Đấu</b> · lượt ' + ((pd.rounds || 0) + 1) + ': ra Sát, hoặc mất 1 máu' + swap;
+    if (pd.kind === 'duel') return '<b>Quyết Đấu</b>: ra Sát, hoặc mất 1 máu' + swap; // the caption counts the rounds
     return '';
+  }
+  // what a one-on-one Sát came to (the bar, while its cards rest on the table)
+  function satResult(v, pd) {
+    const n = pd.all[0], r = pd.res && pd.res[n], l = pd.lost && pd.lost[n], wn = n === v.me ? 'Bạn' : esc(n);
+    if (r === 'ok') return '<span class="tq-ok">💨</span>' + wn + ' né được';
+    const x = seatOf(v, n); if (x && !x.alive) return '<span class="tq-bad">💀</span>' + wn + ' tử trận';
+    if (!l) return wn + ' trúng đòn';
+    if (!l.n) return '<span class="tq-ok">🛡️</span>Giáp đỡ trọn cho ' + (n === v.me ? 'bạn' : esc(n));
+    return '<span class="tq-bad">−' + l.n + '</span>' + wn + ' mất ' + l.n + ' máu' + (l.armor ? ' · Giáp đỡ 1' : '');
   }
   // whose clock it is while someone else answers
   function clockWho(pd) {
@@ -419,7 +438,7 @@
     if (v.stage === 'pick') {
       const left = v.seatsV.filter(x => !x.picked && x.name !== v.me).map(x => esc(x.name));
       if (v.pickDone) return wrap('', say('<span class="tq-ok">✓</span>' + pickCount(v) + ' đã chọn'));
-      return v.myPicked ? wrap('Hết giờ: chọn hộ người còn lại', say(left.length ? 'Chờ ' + left.join(', ') : 'Bắt đầu…')) : wrap('Hết giờ: tự chọn', say('Chạm một tướng để chọn'));
+      return v.myPicked ? wrap('Hết giờ: chọn hộ người còn lại', say(left.length ? 'Chờ ' + left.join(', ') + ' chọn tướng' : 'Bắt đầu…')) : wrap('Hết giờ: tự chọn', say('Chạm một tướng để chọn'));
     }
     const pd = v.pend;
     if (v.myResp) {
@@ -431,7 +450,7 @@
       const yes = r.ids ? '<button class="btn" data-act="tq-resp">' + ic + (dodge ? (r.k > 1 ? 'Ra ' + r.k + ' Né' : 'Né') : 'Ra Sát') + '</button>' : '';
       return wrap(k === 'duel' ? 'Hết giờ: chịu thua' : 'Hết giờ: chịu đòn', row(yes ? [no, yes] : [no]));
     }
-    if (pd && pd.done) return wrap('', say('<span class="tq-ok">✓</span>' + (pd.kind === 'duel' ? (pd.loser ? (pd.loser === v.me ? 'Bạn' : esc(pd.loser)) + ' thua Quyết Đấu' : 'Quyết Đấu xong') : answered(pd))));
+    if (pd && pd.done) return wrap('', say(pd.kind === 'sat' ? satResult(v, pd) : '<span class="tq-ok">✓</span>' + (pd.kind === 'duel' ? (pd.loser ? (pd.loser === v.me ? 'Bạn' : esc(pd.loser)) + ' thua Quyết Đấu' : 'Quyết Đấu xong') : answered(pd))));
     if (pd) return wrap(clockWho(pd), say(pd.wait.length === 1 ? mini(pd.wait[0]) + nm(pd.wait[0]) + (pd.kind === 'duel' ? ' đang ra Sát…' : ' đang né…') : 'Mọi người đang đáp trả · ' + answered(pd)));
     if (!v.myAlive || v.turn !== v.me) return wrap(v.sub === 'discard' ? 'Hết giờ: tự bỏ lá' : 'Hết giờ: qua lượt', say(v.turn ? mini(v.turn) + nm(v.turn) + (v.sub === 'discard' ? ' đang bỏ bớt bài' : ' đang ra chiêu') : 'Đang xem'));
     if (v.mustDrop) return wrap('Hết giờ: tự bỏ lá', row(['<button class="btn tq-red' + T() + '" data-act="tq-drop"' + (tq.drop.length === v.mustDrop ? '' : ' disabled') + '>Bỏ ' + v.mustDrop + ' lá' + ring() + '</button>']));
@@ -448,15 +467,18 @@
     return wrap('Hết giờ: tự hết lượt', '<div class="pk-btns cols2 tq-row">' + endB + (right || '<div class="pk-slot tq-slot"></div>') + '</div>');
   }
   function pickHTML(v) {
-    const offer = v.offer || [], mc = v.myRole === 'mc', show = mc || tq.peek;
-    const tile = id => { const h = G().HEROES[id], on = v.myHero === id, hp = h.hp + G().bonus(v.order.length, v.myRole);
-      return '<button class="tq-hero' + (on ? ' on' : v.myHero ? ' off' : '') + '" data-act="tq-pick" data-hero="' + id + '">' + heroPic(id, 'big') +
-        '<b>' + esc(h.name) + '</b>' + hearts(hp, hp) + '<small><em class="tq-skn">' + esc(h.sk) + '</em> ' + esc(h.txt) + '</small>' + (on ? '<i class="tq-tick">✓</i>' : '') + '</button>'; };
-    return '<div class="tq-pickh"><h3>Chọn tướng</h3><button class="tq-help" data-act="tq-guide">Luật</button></div>' +
+    const offer = v.offer || [], mc = v.myRole === 'mc', show = mc || tq.peek, one = offer.length === 1;
+    const tile = id => { const h = G().HEROES[id], on = v.myHero === id, hp = h.hp + G().bonus(v.order.length, v.myRole), tag = one ? 'div' : 'button';
+      return '<' + tag + ' class="tq-hero' + (on && !one ? ' on' : v.myHero && !on ? ' off' : '') + (one ? ' given' : '') + '"' + (one ? '' : ' data-act="tq-pick" data-hero="' + id + '"') + '>' + heroPic(id, 'big') +
+        '<b>' + esc(h.name) + '</b>' + hearts(hp, hp) + '<small><em class="tq-skn">' + esc(h.sk) + '</em> ' + esc(h.txt) + '</small>' + (on && !one ? '<i class="tq-tick">✓</i>' : '') + '</' + tag + '>'; };
+    // who has picked: one row of faces (the react button keeps its corner)
+    const row = '<div class="tq-pickrow"><p>' + (v.pickDone ? 'Vào trận!' : 'Đã chọn ' + pickCount(v)) + ' · 👑 Chúa Công: <b>' + who(v, v.mc) + '</b></p><div class="tq-pkfaces">' +
+      v.seatsV.map(x => '<span class="tq-pkf' + (x.picked ? ' ok' : '') + (x.name === v.me ? ' me' : '') + '">' + K().av(x.name) + (x.picked ? '<i>✓</i>' : '') + '<b>' + who(v, x.name) + '</b></span>').join('') + '</div></div>';
+    return '<div class="tq-pickh"><h3>' + (one ? 'Tướng của bạn' : 'Chọn tướng') + '</h3><button class="tq-help" data-act="tq-guide">Luật</button></div>' +
       '<div class="tq-heroes' + (offer.length === 1 ? ' one' : '') + '">' + offer.map(tile).join('') + '</div>' +
       '<div class="tq-myrole' + (show ? ' r-' + v.myRole : '') + '"' + (mc ? '' : ' data-tqpeek="1"') + '>' + (show ? rolePic(v.myRole, 'mid') : back('role mid')) +
       '<div><small>Vai của bạn</small>' + (show ? '<b>' + G().ROLE[v.myRole] + '</b><p>' + ROLE_GOAL[v.myRole] + (mc ? ' Ai cũng biết bạn là Chúa Công.' : '') + '</p>' : '<b>Giữ lá bài để xem</b><p>Thả tay là úp lại. Đừng cho ai thấy.</p>') + '</div></div>' +
-      '<div class="tq-pickring">' + ring(v, false, true) + '</div>';
+      row;
   }
   // after the end is drawn (before the screen paints): while it is taller than its panel, fold one more step and draw again
   function fitEnd(v) {
@@ -504,7 +526,7 @@
       '<h4>Bị đánh</h4><p>Điện thoại người bị đánh hiện <b>Né</b> / <b>Chịu đòn</b>, 10 giây. Hết máu mà còn Đào (hoặc Rượu) thì tự ăn để sống.</p>' +
       '<h4>Tử trận</h4><p>Lộ vai. Ai hạ một Phản Tặc được rút 3 lá. Chúa Công giết nhầm Trung Thần thì mất hết bài và trang bị. Người đã tử trận đoán vai người còn sống; cuối ván chấm điểm.</p>' +
       '<h4>Thắng</h4><p>Chúa Công và Trung Thần: khi mọi Phản Tặc và Nội Gián tử trận. Phản Tặc: khi Chúa Công tử trận. Nội Gián: chỉ khi là người cuối cùng còn đứng.</p>' +
-      '<h4>Tướng</h4><p>Mỗi người chọn 1 trong 2 tướng được chia; không ai trùng ai (bàn đông thì vài người chỉ được 1). Chạm một ghế để xem tướng và kỹ năng của người đó.</p>' +
+      '<h4>Tướng</h4><p>Mỗi người chọn 1 trong 2 tướng được chia; không ai trùng ai. Ai chỉ được chia 1 tướng (bàn 7–8) thì nhận luôn tướng đó. Chạm một ghế để xem tướng và kỹ năng của người đó.</p>' +
       Object.keys(H).map(id => '<div class="tq-rrow">' + heroPic(id, 'sm') + '<p><b>' + esc(H[id].name) + '</b> <small>' + H[id].hp + ' máu</small><br><em class="tq-skn">' + esc(H[id].sk) + '</em> ' + esc(H[id].txt) + '</p></div>').join('') +
       '<h4>Các lá bài · ' + G().DECK_N + ' lá</h4>' + ['sat', 'ne', 'dao', 'ruou', 'muaten', 'quyetdau', 'samset', 'trom', 'pha'].map(row).join('') +
       '<h4>Trang bị · để ngửa trước mặt</h4><p>Một vũ khí một lúc (lá mới thay lá cũ) và một bộ Giáp.</p>' + ['lienno', 'cung', 'giap'].map(row).join('') + '</div>';
@@ -586,7 +608,7 @@
     const w = v.win, st = story(v), mine = v.winners.indexOf(v.me) >= 0, lost = !tv && v.inGame && w && !mine;
     const title = w === 'md' ? 'Nội Gián một mình đứng cuối!' : w ? G().TEAM[w] + ' thắng!' : 'Ván kết thúc';
     const mcKill = (v.kills || []).find(k => k.role === 'mc');
-    const sub = v.why === 'host' ? 'Chủ phòng kết thúc sớm' : v.why === 'empty' ? 'Không đủ người' : w === 'mc' ? 'Phản Tặc và Nội Gián đã tử trận hết' : w === 'md' ? 'Hạ cả thiên hạ, Chúa Công sau chót' : mcKill ? 'Chúa Công ' + esc(mcKill.who) + ' tử trận ở lượt ' + mcKill.turn + (mcKill.by ? ' dưới tay ' + esc(mcKill.by) : '') : '';
+    const sub = v.why === 'host' ? 'Chủ phòng kết thúc sớm' : v.why === 'empty' ? 'Không đủ người' : w === 'mc' ? 'Phản Tặc và Nội Gián đã tử trận hết' : w === 'md' ? 'Hạ cả thiên hạ, Chúa Công sau chót' : mcKill ? 'Thiên hạ đổi chủ sau ' + (v.turnNo || mcKill.turn) + ' lượt' : ''; // who and when: the "Ai hạ ai" list
     const el = endEl(v, tv), t0 = endT0(v);
     // losing has a mood: grey rain on the title strip only (never over the text below), once the roles are out
     const rain = lost && el < t0 + 6000 ? '<div class="tq-rain" aria-hidden="true">' + Array.from({ length: 22 }, (_, i) => '<i style="left:' + ((i * 37) % 100) + '%;animation-delay:calc(' + (t0 + ((i * 53) % 17) * 100) + 'ms - var(--el))"></i>').join('') + '</div>' : '';
@@ -773,7 +795,7 @@
         const heavy = e.card === 'sat' && v.pend && v.pend.cardId === e.id && v.pend.dmg > 1;
         if (e.card === 'sat') then(() => { fxAt(e.to, tv, 'slash' + (heavy ? ' heavy' : '') + sm(e), '<i class="tq-slash"></i>', 900); if (big(e)) A.sfx(heavy ? 'claw' : 'attack', 0.55); if (!tv && e.to === me) { buzz([80, 40, 80]); A.sfx('targeted', 0.7); } });
         else if (e.card === 'muaten') then(() => { fxAt(e.by, tv, 'ripple muaten' + sm(e), '<i></i><i></i><i></i>', 1400); if (big(e)) { bigMoment(tv, pic('card-barbarians', '🏹', 'aoeart') + '<b>Mưa Tên!</b><small>' + who(v, e.by) + ' bắn cả bàn</small>', 'aoe', 1500); A.sfx('crackers', 0.6); shake(2, false); } if (!tv && e.by !== me) buzz([120, 50, 120]); });
-        else if (e.card === 'ruou') then(() => { fxAt(e.by, tv, 'wine' + sm(e), pic('card-ruou', '🍶', 'wn') + '<em>Rượu!</em>', 1300); if (big(e)) A.sfx('lift', 0.6); });
+        else if (e.card === 'ruou') then(() => { fxAt(e.by, tv, 'wine pill' + sm(e), pic('card-ruou', '🍶', 'wn') + '<em>Rượu!</em>', 1300); if (big(e)) A.sfx('lift', 0.6); });
         else if (e.card === 'quyetdau') then(() => { fxAt(e.by, tv, 'duel' + sm(e), bicon('quyetdau'), 1300); fxAt(e.to, tv, 'duel' + sm(e), bicon('quyetdau'), 1300); if (big(e)) { bigMoment(tv, '<div class="tq-vs">' + face(v, e.by, 'mom') + '<i>' + card('quyetdau', { cls: 'sm' }) + '</i>' + face(v, e.to, 'mom') + '</div><b>Quyết Đấu!</b><small>' + who(v, e.by) + ' thách ' + whoL(v, e.to) + '</small>', 'duel', 1800); A.sfx('claw', 0.6); shake(2, false); } if (!tv && e.to === me) buzz([60, 30, 60]); });
         else if (e.card === 'dao') { if (big(e)) then(() => A.sfx('lift', 0.5)); }
       } else if (e.type === 'hit') {
@@ -785,17 +807,20 @@
         }); t += 250;
       } else if (e.type === 'dodge') {
         later(() => { (e.ids || [e.id]).forEach((id, i) => { const sp = spotOf(v, tv, id); flyR(i ? R(portEl(e.who, tv)) : fromRect(e.who), sp ? spotRect(tv, sp) : R(q(tv, '.tq-disc')), tv, card((e.cards || [e.card])[i], { cls: 'sm' }), { dur: 420, delay: i * 140 }); });
-          fxAt(e.who, tv, 'dodge' + sm(e) + (!tv && e.who === me ? ' me' : ''), '<b>💨</b><em>Né!</em>', 1200); if (big(e)) A.sfx('knock', 0.6); }); t += 160;
-      } else if (e.type === 'duelhit') { later(() => { (e.cards || ['sat']).forEach((c, i) => { const sp = spotOf(v, tv, (e.ids || [])[i]); flyR(i ? R(portEl(e.who, tv)) : fromRect(e.who), sp ? spotRect(tv, sp) : R(q(tv, '.tq-disc')), tv, card(c, { cls: 'sm' }), { dur: 420, delay: i * 140 }); }); fxAt(e.who, tv, 'dodge duelhit' + sm(e), '<b>⚔️</b><em>Sát!</em>', 1000); if (big(e)) A.sfx('snap', 0.7); }); t += 160; }
+          fxAt(e.who, tv, 'dodge pill' + sm(e), '<em>💨 Né!</em>', 1200); if (big(e)) A.sfx('knock', 0.6); }); t += 160;
+      } else if (e.type === 'duelhit') { later(() => { (e.cards || ['sat']).forEach((c, i) => { const sp = spotOf(v, tv, (e.ids || [])[i]); flyR(i ? R(portEl(e.who, tv)) : fromRect(e.who), sp ? spotRect(tv, sp) : R(q(tv, '.tq-disc')), tv, card(c, { cls: 'sm' }), { dur: 420, delay: i * 140 }); }); fxAt(e.who, tv, 'dodge duelhit pill' + sm(e), '<em>⚔️ Sát!</em>', 1000); if (big(e)) A.sfx('snap', 0.7); }); t += 160; }
       else if (e.type === 'sweep') {
         const sp = spots(e.pend, e.cards || [], v, tv), ids = sp.map(c => c.id), disc = R(q(tv, '.tq-disc'));
         if (!disc || !sp.length) release(tv, ids);
         else sp.forEach((c, i) => flyR(spotRect(tv, c), disc, tv, card(c.t, { cls: 'sm' }), { dur: 380, delay: i * 70, s0: 1, s1: 1, onland: i === sp.length - 1 ? () => release(tv, ids) : null }));
         if (big(e)) A.sfx('fold', 0.35);
       }
-      else if (e.type === 'duelend') { later(() => { fxAt(e.winner, tv, 'win' + sm(e), '<em>Thắng!</em>', 1300); }); }
+      else if (e.type === 'duelend') { later(() => { fxAt(e.winner, tv, 'win pill' + sm(e), '<em>Thắng!</em>', 1300); }); }
       else if (e.type === 'heal') { later(() => { fxAt(e.who, tv, 'heal' + sm(e), '<b>+' + e.n + '</b>', 1300); if (big(e)) A.sfx('coin', 0.5); }); }
-      else if (e.type === 'save') { later(() => { fxAt(e.who, tv, 'save' + (!tv && e.who === me ? ' me' : ''), '<b>' + card(e.how === 'ruou' ? 'ruou' : 'dao', { cls: 'sm' }) + '</b><em>Thoát chết!</em>', 1800); if (big(e)) A.sfx('saved', 0.7); if (!tv && e.who === me) buzz([40, 30, 40]); }); t += 500; }
+      else if (e.type === 'save') {
+        // level 2: a golden splash behind the portrait, the heart pops back in, shake 2 (the card itself went to the pile)
+        later(() => { fxAt(e.who, tv, 'save lvl2 pill', '<i class="tq-ssplash"></i><i class="tq-heartpop"></i><em>' + (e.how === 'ruou' ? '🍶' : '🍑') + ' Thoát chết!</em>', 1900);
+          if (big(e)) { A.sfx('saved', 0.8); shake(2, !tv && e.who === me); } if (!tv && e.who === me) buzz([40, 30, 40, 30, 120]); }); t += 700; }
       else if (e.type === 'death') {
         later(() => {
           fxAt(e.who, tv, 'death' + sm(e), pic('fx-death', '💀', 'deathfx'), 2200);
@@ -830,7 +855,7 @@
           const dest = !tv && e.by === me ? R(q(false, '.tq-hand')) : R(portEl(e.by, tv));
           const src = !tv && e.from === me ? R(q(false, '.tq-hand')) : R(portEl(e.from, tv));
           flyR(src, dest, tv, e.card ? card(e.card, { cls: 'sm' }) : back('flyback'), { dur: 560, onland: () => incLand(tv, e.by, false, me) });
-          fxAt(e.from, tv, 'nudge' + sm(e), '<em>' + (e.card && !tv && e.from === me ? '−' + esc(cname(e.card)) : '−1 lá') + '</em>', 1400);
+          fxAt(e.from, tv, 'nudge pill' + sm(e), '<em>' + (e.card && !tv && e.from === me ? '−' + esc(cname(e.card)) : '−1 lá') + '</em>', 1400);
           if (big(e)) A.sfx('steal', 0.6); if (!tv && e.from === me) { buzz([60]); shake(1, true); }
         }); t += 300;
       } else if (e.type === 'break') {
@@ -850,9 +875,14 @@
       }
       else if (e.type === 'skill') {
         // a skill fires: the golden swirl and its name on the general (a nudge; the big screen also names the general)
-        const H = heroOf(e.sk), heavy = e.sk === 'huchu' || e.sk === 'truongphi';
-        later(() => { fxAt(e.who, tv, 'skill' + sm(e), pic('fx-skill', '✨', 'skfx') + '<em>' + esc(H.sk) + '</em>' + (tv ? '<small>' + esc(H.name) + '</small>' : ''), 1500);
-          if (big(e)) A.sfx(heavy ? 'roar' : 'ding', heavy ? 0.45 : 0.5); });
+        // the swirl only for a skill that changed the outcome (Uy Chấn forcing 2 Né, Long Thương, Nhân Tâm, Cuồng Lực's −2);
+        // the steady ones (Thần Toán's draw, Mưu Bá, Gầm Thét, Thần Tiễn) get a small float. Never two swirls at once: queued.
+        const H = heroOf(e.sk), heavy = e.sk === 'huchu', swirl = SWIRL.indexOf(e.sk) >= 0;
+        if (swirl) {
+          const k = side(tv), start = Date.now() + at, wait = Math.max(0, (tq.swq[k] || 0) - start); tq.swq[k] = start + wait + 1450;
+          later(() => { fxAt(e.who, tv, 'skill' + sm(e), pic('fx-skill', '✨', 'skfx') + '<em>' + esc(H.sk) + '</em>' + (tv ? '<small>' + esc(H.name) + '</small>' : ''), 1500);
+            if (big(e)) A.sfx(heavy ? 'roar' : 'ding', heavy ? 0.45 : 0.5); }, wait);
+        } else later(() => { fxAt(e.who, tv, 'skf pill' + sm(e), '<em>✨ ' + esc(H.sk) + '</em>', 1300); if (big(e)) A.sfx('blip', 0.35); });
       } else if (e.type === 'judgeset') {
         later(() => { const s_ = seatEl(e.who, tv), dest = s_ && (s_.querySelector('.tq-eq[data-k="judge"]') || s_.querySelector('.tq-sport'));
           if (dest && dest.classList.contains('tq-eq')) dest.animate([{ opacity: 0 }, { opacity: 0, offset: 0.99 }, { opacity: 1 }], { duration: 480 });
@@ -864,15 +894,20 @@
             A.sfx('megaBoom', 0.7); shake(3, !tv && e.who === me); if (!tv && e.who === me) buzz([300, 100, 300]); });
           t += 1700;
         } else {
-          later(() => { const a = R(portEl(e.who, tv)), b = R(portEl(e.to, tv)); fxAt(e.who, tv, 'nudge' + sm(e), '<em>Thoát sét</em>', 1200); flyR(a, b, tv, card('samset', { cls: 'sm' }), { dur: 620, s0: 0.6, s1: 0.5 }); if (big(e)) A.sfx('fuse', 0.4); });
-          t += 700;
+          // the bolt itself moves on (the lightning face, not a card back); its chip shows on the next seat only when it lands
+          later(() => { const a = R(portEl(e.who, tv)), s_ = seatEl(e.to, tv), chip = s_ && s_.querySelector('.tq-eq[data-k="judge"]'), b = R(chip || portEl(e.to, tv));
+            fxAt(e.who, tv, 'nudge pill' + sm(e), '<em>⚡ Thoát sét</em>', 1300);
+            if (chip) chip.animate([{ opacity: 0 }, { opacity: 0, offset: 0.98 }, { opacity: 1 }], { duration: 260 + 640 });
+            flyR(a, b, tv, '<i class="tq-boltfly">' + pic('card-lightning', '⚡', 'eqi') + '</i>', { dur: 640, delay: 260, s0: 0.7, s1: 0.5, onland: () => { if (chip) chip.animate([{ transform: 'scale(1.7)' }, { transform: 'scale(1)' }], { duration: 300, easing: 'cubic-bezier(.3,1.6,.5,1)' }); } });
+            if (big(e)) A.sfx('fuse', 0.4); });
+          t += 900;
         }
       } else if (e.type === 'armor') {
         tq.brk[side(tv) + ':' + e.who] = { slot: 'giap', t: 'giap', until: Date.now() + at + 1300 }; setTimeout(() => redraw(tv), at + 1330);
-        later(() => { fxAt(e.who, tv, 'armorfx' + sm(e), pic('card-armor', '🦺', 'arm') + '<em>Giáp đỡ!</em>', 1300); if (big(e)) A.sfx('blocked', 0.6); if (!tv && e.who === me) buzz([60, 30, 60]); }); t += 300;
+        later(() => { fxAt(e.who, tv, 'armorfx pill' + sm(e), pic('card-armor', '🦺', 'arm') + '<em>Giáp đỡ!</em>', 1300); if (big(e)) A.sfx('blocked', 0.6); if (!tv && e.who === me) buzz([60, 30, 60]); }); t += 300;
       }
-      else if (e.type === 'reward') { later(() => { fxAt(e.who, tv, 'reward' + sm(e), '<em>+' + e.n + ' lá</em>', 1400); if (big(e)) A.sfx('give', 0.6); }); dealTo(v, e.who, e.n, tv, at + 200); t += 160 * e.n + 400; }
-      else if (e.type === 'penalty') { later(() => { fxAt(e.who, tv, 'penalty', '<em>Mất hết bài</em>', 1800); bigMoment(tv, rolePic('mc', 'mom') + '<div><b>Giết nhầm Trung&nbsp;Thần!</b><small>Chúa Công ' + who(v, e.who) + ' mất hết bài và trang bị</small></div>', 'death penalty r-mc', 2600); A.sfx('miss', 0.8); rainFx(tv, 3000); shake(2, !tv && e.who === me); }); t += 2400; }
+      else if (e.type === 'reward') { later(() => { fxAt(e.who, tv, 'reward pill' + sm(e), '<em>+' + e.n + ' lá</em>', 1400); if (big(e)) A.sfx('give', 0.6); }); dealTo(v, e.who, e.n, tv, at + 200); t += 160 * e.n + 400; }
+      else if (e.type === 'penalty') { later(() => { fxAt(e.who, tv, 'penalty pill', '<em>Mất hết bài</em>', 1800); bigMoment(tv, rolePic('mc', 'mom') + '<div><b>Giết nhầm Trung&nbsp;Thần!</b><small>Chúa Công ' + who(v, e.who) + ' mất hết bài và trang bị</small></div>', 'death penalty r-mc', 2600); A.sfx('miss', 0.8); rainFx(tv, 3000); shake(2, !tv && e.who === me); }); t += 2400; }
       else if (e.type === 'gameover') {
         const won = (e.winners || []).indexOf(me) >= 0, lost = !tv && v.inGame && !won && e.win, loud = tv || !quiet;
         const lead = t + 400, hid = hiddenCast(v), t0 = endT0(v);
@@ -981,11 +1016,11 @@
       case 'draw': return 160 * (e.n || 1) + 200;
       case 'reward': return 160 * (e.n || 1) + 400;
       case 'death': return 300 + 2900; // the banner has to go before anything else moves
-      case 'judge': return e.hit ? 1700 : 700;
+      case 'judge': return e.hit ? 1700 : 900;
       case 'judgeset': return 480;
       case 'armor': return 300;
       case 'penalty': return 2400;
-      case 'save': return 500;
+      case 'save': return 700;
       case 'steal': case 'equip': return 460;
       case 'sweep': return 120 + 70 * ((e.cards || []).length || 1);
       case 'play': return e.card === 'quyetdau' ? 1800 : 250; // the duel moment reads before the first answer

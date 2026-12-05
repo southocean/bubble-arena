@@ -36,7 +36,9 @@ for (let n = 4; n <= 8; n++) {
   const v = G.view(s, g.order[1]); assert.strictEqual(v.seatsV.find(x => x.name === g.mc).role, 'mc');
   g.order.filter(x => x !== g.order[1] && x !== g.mc).forEach(x => assert.strictEqual(v.seatsV.find(y => y.name === x).role, null));
   assert(G.act(s, g.order[0], { type: 'pick', hero: 'nope' }));
-  g.order.forEach(x => act(s, x, { type: 'pick', hero: g.p[x].offer[g.p[x].offer.length - 1] }));
+  g.order.forEach(x => assert.strictEqual(!!g.p[x].hero, g.p[x].offer.length === 1)); // one offer: handed over at once
+  assert.strictEqual(!!g.pickDone, n === 8);
+  g.order.filter(x => g.p[x].offer.length > 1).forEach(x => act(s, x, { type: 'pick', hero: g.p[x].offer[g.p[x].offer.length - 1] })); settle(s);
   assert.strictEqual(g.stage, 'play'); assert.strictEqual(g.turn, g.mc);
   g.order.forEach(x => { const p = g.p[x]; assert.strictEqual(p.max, G.HEROES[p.hero].hp + G.bonus(g.order.length, p.role)); });
   assert.strictEqual(g.p[g.mc].hand.length, g.p[g.mc].max + (g.p[g.mc].hero === 'giacat' ? 3 : 2));
@@ -50,7 +52,7 @@ for (let n = 4; n <= 8; n++) {
   assert(!G.tick(s, Date.now())); assert(G.tick(s, g.deadline + 1)); assert.strictEqual(g.stage, 'play'); }
 { const s = room(4); s.tq.deadline = Date.now() - 1; G.tick(s, Date.now()); assert.strictEqual(s.tq.stage, 'play'); assert(s.tq.order.every(x => s.tq.p[x].hero)); }
 { const s = room(4); assert.strictEqual(s.tq.deck.length, 80); assert.strictEqual(G.DECK_N, 80); }
-ok('roles 4–8 as specified; Chúa Công seen by all, others hidden; pick 1 of 2 generals, never twice at a table (clock picks the first); extra máu by table size (BONUS); 4 cards dealt; 80 cards');
+ok('roles 4–8 as specified; Chúa Công seen by all, others hidden; pick 1 of 2 generals, never twice at a table (one offer: handed over; clock picks the first); extra máu by table size (BONUS); 4 cards dealt; 80 cards');
 
 // distance and range
 { const s = rig(6), D = (a, b) => G.dist(s, a, b);

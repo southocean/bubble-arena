@@ -23,7 +23,7 @@ const rows = [
   ['tq04-pick-mc', GP, 'Chúa Công picks', 'Chúa Công is open from the start (+1 máu on the hearts).', 'tqpickmc', P, ME, []],
   ['tq05-picked', GP, 'Picked, waiting for the table', '', 'tqpicked', P, ME, []],
   ['tq05b-pick-done', GP, 'Everyone has picked: the beat', 'Every seat ✓ for 0.9 s; then the deal.', 'tqpickdone', P, ME, []],
-  ['tq05c-pick8', GP, '8 players pick (one general each)', '8 generals, 8 players: everyone is offered one.', 'tqpick8', P, ME, []],
+  ['tq05c-pick8', GP, '8 players: the general is handed over', '8 generals, 8 players: one each, given at once (no fake choice); a beat, then the deal.', 'tqpick8', P, ME, []],
   ['tq06-turn', GP, 'My turn (Quan Vũ)', 'Jade hearts, card count, one weapon chip with its range big, Giáp; the general under each name; no distance badges until aiming.', 'tqturn', P, ME, []],
   ['tq07-aim-sat', GP, 'Sát picked: the seats in range light up', '', 'tqturn', P, ME, [click(cardT('sat'))]],
   ['tq07b-aim-linh', GP, 'Sát aimed at Mít', 'The hint names the general; the button just says Sát.', 'tqturn', P, ME, [click(cardT('sat')), click(seat('Mít'))]],

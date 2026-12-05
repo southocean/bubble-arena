@@ -21,6 +21,9 @@ window.MORE_SCENES.push(rig => {
     const used = names.map(x => heroes[x]), spare = Object.keys(TQ().HEROES).filter(h => used.indexOf(h) < 0);
     names.forEach(x => { g.p[x].role = roles[x]; g.p[x].offer = [heroes[x]].concat(spare.length ? [spare.shift()] : []); });
     g.mc = names.find(x => g.p[x].role === 'mc');
+    // one offer: handed over at once (as the engine does); everyone handed: the beat before the deal
+    names.forEach(x => { g.p[x].hero = g.p[x].offer.length === 1 ? g.p[x].offer[0] : null; });
+    g.pickDone = names.every(x => g.p[x].hero); if (g.pickDone) { g.deadline = Date.now() + 3500; g.total = 0; } else { g.deadline = Date.now() + TQ().PICK_MS; g.total = TQ().PICK_MS; }
     S.log = ['⚔️ Tam Quốc · ' + names.length + ' người · Chúa Công: ' + g.mc];
     return names;
   }
@@ -29,7 +32,7 @@ window.MORE_SCENES.push(rig => {
     o = o || {};
     const names = setup(n, o), g = S.tq;
     if (o.pickOnly) { S.events = []; return names; }
-    if (g.stage === 'pick') { names.forEach(x => A(x, { type: 'pick', hero: g.p[x].offer[0] })); if (g.pickDone) Gm.tick(S, g.deadline + 1); } // the last-pick beat runs out: the deal
+    if (g.stage === 'pick') { names.filter(x => !g.p[x].hero).forEach(x => A(x, { type: 'pick', hero: g.p[x].offer[0] })); if (g.pickDone) Gm.tick(S, g.deadline + 1); } // the last-pick beat runs out: the deal
     names.forEach(x => { const p = g.p[x]; p.hand.forEach(c => g.deck.push(c)); p.hand = []; if (p.judge) { g.deck.push(p.judge); p.judge = null; } });
     let made = 0;
     const hands = Object.assign({ Nam: ['sat', 'ne', 'ruou', 'trom', 'cung', 'dao'], 'Mít': ['sat', 'ne', 'sat', 'pha'], Erik: ['sat', 'sat', 'quyetdau', 'ne'], Linh: ['ne', 'dao', 'sat'],
@@ -64,7 +67,7 @@ window.MORE_SCENES.push(rig => {
     tqpickmc: () => { play(5, { pickOnly: true, roles: { Nam: 'mc', 'Mít': 'pd' } }); },
     tqpicked: () => { play(5, { pickOnly: true }); ['Nam', 'Erik', 'Huy'].forEach(x => A(x, { type: 'pick', hero: S.tq.p[x].offer[0] })); S.events = []; },
     tqpickdone: () => { play(5, { pickOnly: true }); S.tq.order.forEach(x => A(x, { type: 'pick', hero: S.tq.p[x].offer[0] })); S.events = []; },
-    tqpick8: () => { play(8, { pickOnly: true }); ['Erik', 'Huy', 'Út'].forEach(x => A(x, { type: 'pick', hero: S.tq.p[x].offer[0] })); S.events = []; },
+    tqpick8: () => { play(8, { pickOnly: true }); S.tq.deadline = Date.now() + 60000; }, // 8 at the table: every general handed over, the beat before the deal
     tqturn: () => { play(5); },
     tqturn4: () => { play(4); },
     tqturn7: () => { play(7, { dead: ['Thu'], hp: { Erik: 2, Linh: 2 } }); },
@@ -117,19 +120,19 @@ window.MORE_SCENES.push(rig => {
       g.p.Linh.hp = 1; g.p.Linh.eq.w = C('cung'); g.p.Linh.hand.push(C('sat'));
       A('Linh', { type: 'play', id: g.p.Linh.hand.find(c => c.t === 'sat').id, to: 'Mít' }); A('Mít', { type: 'resp', ids: [g.p['Mít'].hand.find(c => c.t === 'ne').id] }); beat();
       g.turn = 'Linh'; g.sat = 0; g.p.Linh.hand.push(C('sat')); g.p['Mít'].hand = [];
-      g.turnNo = 23; A('Linh', { type: 'play', id: g.p.Linh.hand.find(c => c.t === 'sat').id, to: 'Mít' }); A('Mít', { type: 'resp', ids: [] }); F.lobbyIn = 21000;
+      g.turnNo = 23; A('Linh', { type: 'play', id: g.p.Linh.hand.find(c => c.t === 'sat').id, to: 'Mít' }); A('Mít', { type: 'resp', ids: [] }); F.lobbyIn = 30000;
     },
     tqendmc: () => {
       play(5, { turn: 'Mít', hp: { Nam: 1 }, hands: { Nam: ['sat', 'ne'] } }); const g = S.tq;
       kill('Linh', 'Mít', 6); kill('Erik', 'Huy', 11);
       Object.assign(g.p['Mít'], { dealt: 7, kills: 1, dodges: 2, duels: 1, skills: 5 }); Object.assign(g.p.Huy, { dealt: 5, kills: 1, dodges: 4, minHp: 1 }); Object.assign(g.p.Nam, { taken: 4, saves: 1 });
-      g.turnNo = 19; A('Mít', { type: 'play', id: id('Mít', 'sat'), to: 'Nam' }); A('Nam', { type: 'resp', ids: [] }); F.lobbyIn = 21000;
+      g.turnNo = 19; A('Mít', { type: 'play', id: id('Mít', 'sat'), to: 'Nam' }); A('Nam', { type: 'resp', ids: [] }); F.lobbyIn = 30000;
     },
     tqendmd: () => {
       play(5, { turn: 'Erik', hp: { 'Mít': 1, Erik: 2 }, hands: { 'Mít': ['sat'], Erik: ['sat', 'ne'] }, eq: { Erik: { w: 'lienno' } } }); const g = S.tq;
       kill('Linh', 'Erik', 8); kill('Huy', 'Mít', 12); kill('Nam', 'Erik', 17);
       Object.assign(g.p.Erik, { dealt: 9, kills: 2, dodges: 3, minHp: 1, skills: 6 }); Object.assign(g.p['Mít'], { dealt: 5, kills: 1 }); g.p.Nam.guess = { Erik: 'md', Huy: 'hp' };
-      g.turnNo = 26; A('Erik', { type: 'play', id: id('Erik', 'sat'), to: 'Mít' }); A('Mít', { type: 'resp', ids: [] }); F.lobbyIn = 21000;
+      g.turnNo = 26; A('Erik', { type: 'play', id: id('Erik', 'sat'), to: 'Mít' }); A('Mít', { type: 'resp', ids: [] }); F.lobbyIn = 30000;
     },
     // 8 players, Huy's Mưa Tên: Erik already dodged (the crowded table at 390×650)
     tqam8: () => { play(8, { turn: 'Huy', hands: { Huy: ['muaten', 'ne'] } }); A('Huy', { type: 'play', id: id('Huy', 'muaten') }); A('Erik', { type: 'resp', ids: [id('Erik', 'ne')] }); S.events = []; },
@@ -139,7 +142,7 @@ window.MORE_SCENES.push(rig => {
       kill('Linh', 'Erik', 5); kill('Thu', 'Mít', 8); kill('Huy', 'Erik', 11); kill('Út', 'Erik', 15); kill('Bảo', 'Mít', 17); kill('Nam', 'Erik', 19);
       Object.assign(g.p.Erik, { dealt: 12, kills: 4, dodges: 3, minHp: 1, saves: 1, skills: 7 }); Object.assign(g.p['Mít'], { dealt: 6, kills: 2, duels: 1, taken: 5 }); Object.assign(g.p.Nam, { taken: 3, saves: 1 }); g.p.Nam.guess = { Erik: 'md' };
       g.strikes.push({ who: 'Thu', turn: 7 });
-      g.turnNo = 23; A('Erik', { type: 'play', id: id('Erik', 'sat'), to: 'Mít' }); A('Mít', { type: 'resp', ids: [] }); F.lobbyIn = 21000;
+      g.turnNo = 23; A('Erik', { type: 'play', id: id('Erik', 'sat'), to: 'Mít' }); A('Mít', { type: 'resp', ids: [] }); F.lobbyIn = 30000;
     },
     // the recording: a fresh 4-player game (Nam on c0 + 3 bots), everyone driven by botMove
     tqrec: () => { Math.random = seeded(11); claimAll(N8.slice(0, 4)); S.gameId = 'tamquoc'; S.tqOpts = { turnSec: 30 }; Gm.start(S); S.events = []; }

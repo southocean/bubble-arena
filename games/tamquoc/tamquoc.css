@@ -749,3 +749,74 @@ body.tq-momp .pk-ph.tq .tq-cline, body.tq-momt .tq-tv .tq-cline { opacity: 0; tr
 .tq-ring.tv.n8 .tq-shero { font-size: 2.1vh; max-height: 2.5em; }
 .tq-ring.tv.n7 .tq-cnt, .tq-ring.tv.n8 .tq-cnt { height: 3.4vh; font-size: 2.4vh; }
 .tq-ring.tv.n7 .tq-eq, .tq-ring.tv.n8 .tq-eq { width: 5vh; height: 3.4vh; } .tq-ring.tv.n7 .tq-eq .tq-pic, .tq-ring.tv.n8 .tq-eq .tq-pic { width: 3vh; height: 3vh; } .tq-ring.tv.n7 .tq-eq b, .tq-ring.tv.n8 .tq-eq b { font-size: 2.4vh; }
+
+/* ===================== persona pass 2 ===================== */
+/* compact seats: 7-8, 5-6 on a short screen, the fallen's guessing table from 6 */
+.tq-ring:not(.tv).cmp .tq-seat { width: 76px; gap: 0; }
+.tq-ring:not(.tv).cmp .tq-seat .tq-pic.hero { width: 32px; height: 32px; border-radius: 8px; }
+.tq-ring:not(.tv).cmp .tq-sname { font-size: 10.5px; max-width: 74px; }
+.tq-ring:not(.tv).cmp .tq-sgen { font-size: 8.5px; max-width: 74px; }
+.tq-ring:not(.tv).cmp .tq-srole { width: 16px; height: 16px; font-size: 10px; left: -10px; top: -2px; }
+.tq-ring:not(.tv).cmp .tq-dist { min-width: 16px; height: 16px; font-size: 10px; top: -4px; left: calc(100% + 1px); }
+/* 7-8: the seats grow into the middle (the ring pulled in), hearts readable */
+.tq-ring:not(.tv).n7 .tq-seat .tq-pic.hero, .tq-ring:not(.tv).n8 .tq-seat .tq-pic.hero { width: 36px; height: 36px; }
+.tq-ring:not(.tv).n7 .tq-sname, .tq-ring:not(.tv).n8 .tq-sname { font-size: 11px; }
+.tq-ring:not(.tv).cmp .tq-srow .tq-hearts i { font-size: 11px !important; }
+/* the rings go round the portrait only; the name, the general and the hearts row stay on top of any glow */
+.tq-ring:not(.tv) .tq-sname, .tq-ring:not(.tv) .tq-sgen, .tq-ring:not(.tv) .tq-srow, .tq-ring:not(.tv) .tq-seat > .tq-hearts, .tq-ring:not(.tv) .tq-smeta { position: relative; z-index: 2; }
+.tq-ring:not(.tv).cmp .tq-seat.aim, .tq-ring:not(.tv).cmp .tq-seat.tgt, .tq-ring:not(.tv).cmp .tq-seat.look { background: none; box-shadow: none; }
+.tq-ring:not(.tv).cmp .tq-seat.aim .tq-pic.hero { box-shadow: 0 0 0 2px var(--tq-gold), 0 0 6px rgba(255, 200, 60, .7); }
+.tq-ring:not(.tv).cmp .tq-seat.tgt .tq-pic.hero { box-shadow: 0 0 0 2.5px #ff6a4a, 0 0 7px rgba(255, 90, 60, .9); }
+.tq-ring:not(.tv).cmp .tq-seat.look .tq-pic.hero { box-shadow: 0 0 0 2px rgba(255, 255, 255, .7); }
+.tq-ring:not(.tv).cmp .tq-seat.wait .tq-pic.hero { box-shadow: inset 0 0 0 2px #c9a24a, 0 0 0 2px var(--tq-red), 0 0 7px rgba(255, 60, 40, .9); }
+.tq-ring:not(.tv).cmp .tq-seat.turn .tq-pic.hero { box-shadow: inset 0 0 0 2px #c9a24a, 0 0 0 2px var(--tq-gold), 0 0 7px rgba(255, 200, 60, .9); }
+/* the guess sits on the portrait, inside the seat */
+.tq-gin { position: absolute; left: 50%; top: -9px; translate: -50% 0; font-size: 9.5px; padding: 2px 4px; z-index: 3; }
+/* the fallen: the hand area goes to the table */
+.pk-ph.tq .tq-hand.gsm { height: auto; padding: 6px 54px 6px 8px; gap: 2px; }
+.tq-sel.empty { display: none; }
+/* short screens: the table is a rounded rectangle, so its corners hold seats too */
+@media (max-height: 699px) { .tq-ring:not(.tv):not(.pick) .tq-felt { border-radius: 32% / 24%; } }
+/* the general's name wraps rather than cut (two lines at most) */
+.tq-ring:not(.tv) .tq-sgen { white-space: normal; text-wrap: balance; max-width: 74px; overflow: visible; }
+/* the pick: one row of faces with a tick */
+.tq-pickrow { margin-top: auto; padding: 4px 54px 2px 6px; }
+.tq-pickrow p { margin: 0 0 6px; font-size: 12.5px; text-align: center; color: #e8d3b5; } .tq-pickrow p b { color: var(--tq-gold); }
+.tq-pkfaces { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 4px; }
+.tq-pkf { position: relative; display: flex; flex-direction: column; align-items: center; width: 42px; }
+.tq-pkf .av { width: 32px; height: 32px; border-radius: 50%; opacity: .5; filter: grayscale(.6); }
+.tq-pkf.ok .av { opacity: 1; filter: none; box-shadow: 0 0 0 2px var(--tq-green); }
+.tq-pkf > i { position: absolute; right: 0; top: -3px; width: 15px; height: 15px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-style: normal; font-weight: 900; color: #10240f; background: var(--tq-green); }
+.tq-pkf b { max-width: 42px; margin-top: 2px; font-size: 10px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #e8d3b5; } .tq-pkf.me b { color: var(--tq-gold); }
+.tq-hero.given { cursor: default; box-shadow: inset 0 0 0 3px var(--tq-gold), 0 0 18px rgba(255, 200, 60, .55); }
+/* Liên Nỏ: its own look (the weapon mirrored, tinted steel-blue) and ∞ */
+.tq-pic.lnn img { transform: scaleX(-1); filter: hue-rotate(185deg) saturate(1.4) brightness(1.05); }
+.tq-rng.inf, .tq-eq b.inf { color: #8fe6ff; font-size: 1.15em; }
+/* labels sit above the portrait, never on it */
+.tq-fx.pill { width: var(--s); height: var(--s); }
+.tq-fx.pill > em { position: absolute; left: 50%; bottom: calc(100% + 3px); translate: -50% 0; }
+.tq-fx.pill > .tq-pic, .tq-fx.pill > b { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
+.tq-fx.pill.me { margin: 0; scale: 1; }
+.tq-fx.skf em { font-size: 12px; color: var(--tq-gold); box-shadow: inset 0 0 0 1px rgba(242, 193, 90, .6); } .tq-fx.tv.skf em { font-size: 3vh; }
+/* the rescue, level 2: a golden splash, the heart pops back in */
+.tq-fx.save.lvl2 .tq-ssplash { position: absolute; left: 50%; top: 50%; width: calc(var(--s) * 2.8); height: calc(var(--s) * 2.8); translate: -50% -50%; z-index: -1; border-radius: 50%; background: radial-gradient(circle, rgba(255, 244, 180, .95), rgba(255, 196, 60, .6) 34%, transparent 68%); animation: tqSaveSplash 1.3s ease-out both; }
+.tq-fx.save.lvl2 .tq-heartpop { position: absolute; left: 50%; top: 50%; width: calc(var(--s) * .8); height: calc(var(--s) * .8); translate: -50% -50%; background: url("../../art/tamquoc/hp.webp?v=1") center / contain no-repeat; filter: drop-shadow(0 0 8px #7be495); animation: tqHeartPop 1.6s cubic-bezier(.2, 1.6, .4, 1) both; }
+.tq-fx.save.lvl2 em { font-size: 15px; box-shadow: inset 0 0 0 1.5px #7be495; } .tq-fx.tv.save.lvl2 em { font-size: 4vh; }
+@keyframes tqSaveSplash { 0% { scale: .2; opacity: 0; } 25% { opacity: 1; } 100% { scale: 1.25; opacity: 0; } }
+@keyframes tqHeartPop { 0% { scale: 0; opacity: 0; } 30% { scale: 1.6; opacity: 1; } 50% { scale: 1; } 85% { opacity: 1; translate: -50% -50%; } 100% { opacity: 0; translate: -50% -110%; } }
+/* the Sấm Sét moving on: the bolt face, glowing */
+.tq-boltfly { display: block; filter: drop-shadow(0 0 6px #ffe066) drop-shadow(0 0 14px rgba(255, 220, 80, .85)); }
+.tq-boltfly .tq-pic.eqi { width: 34px; height: 34px; border-radius: 8px; overflow: hidden; } .tq-fly.tv .tq-boltfly .tq-pic.eqi { width: 9vh; height: 9vh; border-radius: 1.6vh; }
+/* the bar: a result with its sign */
+.tq-wait .tq-bad { display: inline-grid; place-items: center; min-width: 26px; height: 22px; margin-right: 6px; padding: 0 4px; border-radius: 6px; font-weight: 900; color: #fff; background: #b8261c; }
+/* the big screen: the role tag stays inside the seat; the general on one line, the skill on the next */
+.tq-ring.tv .tq-srole { left: -.4vh; top: -.4vh; }
+.tq-ring.tv .tq-shero, .tq-ring.tv.n8 .tq-shero { max-height: none; }
+.tq-ring.tv .tq-shero b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tq-ring.tv .tq-ssk { display: block; }
+@media (prefers-reduced-motion: reduce) { .tq-fx.save.lvl2 .tq-ssplash, .tq-fx.save.lvl2 .tq-heartpop { animation: none !important; } }
+/* the big screen at 8: shorter seats (an 8px gap between neighbours) */
+.tq-ring.tv.n8 .tq-sname { font-size: 2.7vh; } .tq-ring.tv.n8 .tq-hearts i { font-size: 2.3vh; } .tq-ring.tv.n8 .tq-shero { font-size: 1.9vh; line-height: 1.15; }
+.tq-ring.tv.n8 .tq-seat { row-gap: 0; padding: .7vh .6vw; } .tq-ring.tv.n8 .tq-seat .tq-pic.hero { width: 11vh; height: 11vh; }
+/* short screens: the caption sits lower and smaller, clear of the top seats' rows */
+@media (max-height: 699px) { .tq-ring:not(.tv):not(.pick) .tq-center .tq-cline { bottom: calc(100% + 2px); padding-top: 1px; padding-bottom: 1px; } .tq-ring:not(.tv) .tq-ccap, .tq-ring:not(.tv) .tq-ccap.hot { font-size: 12px; } }
