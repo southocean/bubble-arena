@@ -78,17 +78,16 @@
     const turn = v.turn === p.name && v.phase === 'play', ghost = p.traitor;
     const mo = v.mo, hit = mo && (mo.type === 'attack' || mo.type === 'duel') && mo.duels.some(d => d.who === p.name);
     const nums = '<span class="nh-sst"><b class="s' + (p.str <= 1 ? ' low' : '') + '">💪' + p.str + '</b><b class="t">🙏' + p.tam + '</b></span>';
-    const stats = ghost ? '<span class="nh-sst g">Ma</span>' : tv
-      ? nums + '<span class="nh-strks">' + track(p.str, 'str', true, p.str <= 1) + track(p.tam, 'tam', true) + '<small>💪</small><small>🙏</small></span>' : nums;
+    const stats = ghost ? '<span class="nh-sst g">Ma</span>' : nums;
     // the possessed one: the hero's face cracks into the mask while the haunt plays
     const hm = ghost && v.mo && v.mo.type === 'haunt' && v.mo.who === p.name, hel = hm ? born('hs' + v.game + '-' + v.mo.id + (tv ? 't' : ''), v, v.moAgo) : 0;
     const face = hm ? '<span class="nh-sb nh-unmask" style="--hel:' + Math.round(-hel) + 'ms">' + img('hero-' + p.hero, 'nh-sbi nh-uh') + img('mask', 'nh-sbi nh-um') + '</span>' : '<span class="nh-sb">' + heroImg(p, 'nh-sbi') + '</span>';
-    if (ghost && !hm) {
-      const g = v.ghost || {}, room = g.pos != null && v.tiles[g.pos] ? ROOM[v.tiles[g.pos]] : '';
-      return '<div class="nh-seat ghost gs' + (turn ? ' turn' : '') + (g.stun ? ' stun' : '') + (tv ? ' tvg' : '') + '" data-zone="' + esc(p.name) + '" data-key="st-' + esc(p.name) + '-g">' +
-        '<span class="nh-sb">' + img('ghost-lurk', 'nh-sbi') + (g.stun ? '<em class="nh-gstun">💫</em>' : '') + '</span>' +
-        '<span class="nh-sn"><b>' + esc(p.name) + (tv ? ' <small>bị nhập</small>' : '') + '</b>' + (room ? '<i class="nh-groom">📍' + room + '</i>' : '') + '</span>' +
-        '<span class="nh-gsw">' + wisps(v.souls, v.needS, 'gs') + (tv ? '<b>' + v.souls + '<em>/' + v.needS + '</em></b>' : '') + '</span>' +
+    if (ghost) {
+      const g = v.ghost || {}, room = tv && g.pos != null && v.tiles[g.pos] ? ROOM[v.tiles[g.pos]] : '';
+      const pic = hm ? '<span class="nh-sb nh-unmask" style="--hel:' + Math.round(-hel) + 'ms">' + img('hero-' + p.hero, 'nh-sbi nh-uh') + img('ghost-lurk', 'nh-sbi nh-um') + '</span>'
+        : '<span class="nh-sb">' + img('ghost-lurk', 'nh-sbi') + (g.stun ? '<em class="nh-gstun">💫</em>' : '') + '</span>';
+      return '<div class="nh-seat ghost gs' + (turn ? ' turn' : '') + (g.stun ? ' stun' : '') + (tv ? ' tvg' : '') + '" data-zone="' + esc(p.name) + '" data-key="st-' + esc(p.name) + '-g">' + pic +
+        '<span class="nh-sn"><b>' + esc(p.name) + (tv ? ' <small>bị nhập</small>' : '') + '</b>' + (!tv && g.stun ? '<i class="nh-groom">💫 choáng</i>' : '') + (room ? '<i class="nh-groom">📍' + room + '</i>' : '') + '</span>' +
         (tv ? '<span class="nh-gdice">🎲 ' + (N().GHOST_DICE || 4) + ' xúc xắc · bay 2 phòng</span>' : '') + '</div>';
     }
     return '<div class="nh-seat' + (turn ? ' turn' : '') + (ghost ? ' ghost' : '') + (hit ? ' hit' : '') + (p.name === v.me ? ' me' : '') + '" data-zone="' + esc(p.name) + '" data-key="st-' + esc(p.name) + (ghost ? '-g' : '') + '">' +

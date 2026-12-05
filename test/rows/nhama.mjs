@@ -36,7 +36,7 @@ export default [
   ['nh21c-three', G, '3 players at the haunt', '', 'nh3', P, ME, []],
   ['nh22-end', G, 'The end: the heroes win', 'The race fills in, then the story.', 'nhend', P, ME, ['WAIT:4500']],
   ['nh22b-end-mid', G, 'The end, rolling in', '', 'nhend', P, ME, go(1200)],
-  ['nh23-end-ghost', G, 'The end: the ghost wins', '', 'nhendghost', P, ME, ['WAIT:4500']],
+  ['nh23-end-ghost', G, 'The end: the ghost wins (a spectator)', 'Khách is in the room, not in the game: a neutral head.', 'nhendghost', P, '&room=DEMO&cid=c5', ['WAIT:4500']],
   ['nh23b-end-meghost', G, 'The end: you were the ghost and won', '', 'nhendmeghost', P, ME, ['WAIT:4500']],
   ['nh23c-end-ghost-hero', G, 'The end: the ghost wins, you were a hero', 'Red/grey for the losers.', 'nhendghosthero', P, ME, ['WAIT:4500']],
   ['nh24b-end-3', G, 'The end at 3 players', '', 'nhend3', P, ME, ['WAIT:4500']],

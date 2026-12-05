@@ -110,7 +110,8 @@ window.MORE_SCENES.push(rig => {
       place({ Nam: 7, 'Mít': 2, Erik: 8, Linh: 0, Huy: 7, Thu: 3 }); give({ 'Mít': ['key'], Erik: ['doll'], Linh: ['flashlight'], Huy: ['talisman'], Thu: [] }); g().omens = ['doll']; turn('Huy'); done(); },
     nh3: () => { hunt({ names: ['Nam', 'Mít', 'Erik'], traitor: 'Erik', gc: 0, pos: { Nam: 7, 'Mít': 4, Erik: 0 }, items: { Nam: ['talisman'], 'Mít': ['key'], Erik: [] } }); turn('Mít'); done(); },
     nhend: () => end(3, 'heroes', { why: 'incense' }),
-    nhendghost: () => end(3, 'ghost'),
+    // a ghost win seen by a spectator (c5 'Khách' is in the room, not in the game)
+    nhendghost: () => { end(3, 'ghost'); claimAll(['Nam', 'Mít', 'Erik', 'Linh', 'Huy', 'Khách']); done(); },
     nhendmeghost: () => end(3, 'ghost', { traitor: 'Nam' }),
     // a ghost win seen by a hero who lost (Nam is not the ghost)
     nhendghosthero: () => end(3, 'ghost', { hero: 'Nam' }),
