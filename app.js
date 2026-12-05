@@ -264,6 +264,8 @@
       neigh: () => { tone(620, 0, 0.5, { type: 'sawtooth', to: 900, vol: 0.06 }); for (let i = 0; i < 6; i++) tone(900 - i * 60, 0.12 + i * 0.06, 0.08, { type: 'sawtooth', vol: 0.07 }); tone(500, 0.5, 0.3, { type: 'sawtooth', to: 300, vol: 0.05 }); }, // a cartoon whinny (Cờ Cá Ngựa)
       splat: () => { noise(0, 0.18, { filter: 'lowpass', f: 900, fTo: 120, q: 0.7, vol: 0.8 }); tone(160, 0, 0.12, { type: 'sine', to: 60, vol: 0.18 }); for (let i = 0; i < 4; i++) noise(0.05 + i * 0.03, 0.04, { f: 1800 + i * 500, q: 2, vol: 0.12 }); }, // a wet tomato (Chém Gió)
       laugh: () => { for (let k = 0; k < 3; k++) for (let i = 0; i < 5; i++) { const f = 300 + k * 90 + Math.random() * 40; tone(f, k * 0.04 + i * 0.13, 0.08, { type: 'sawtooth', to: f * 0.8, vol: 0.035 }); } noise(0, 0.8, { f: 1200, q: 0.6, vol: 0.12, attack: 0.1 }); }, // a small crowd laugh (Chém Gió)
+      plop: () => { tone(900, 0, 0.09, { type: 'sine', to: 300, vol: 0.16 }); noise(0, 0.05, { f: 1400, q: 4, vol: 0.12 }); }, // a water drop (Đồng Tâm card laid)
+      templeBell: () => { bell(523, 0, 0.12); tone(1046, 0.01, 1.4, { type: 'sine', vol: 0.05 }); tone(784, 0.02, 1.8, { type: 'sine', vol: 0.04 }); }, // a soft temple bell (Đồng Tâm chuông)
       flick: () => { noise(0, 0.07, { f: 3500, q: 1.5, vol: 0.35 }); tone(880, 0, 0.12, { type: 'triangle', vol: 0.08 }); },
       draw: () => noise(0, 0.22, { f: 1200, fTo: 3500, q: 1.2, vol: 0.25, attack: 0.05 }),
       turn: () => { tone(784, 0, 0.35, { type: 'triangle', vol: 0.12 }); tone(1047, 0.12, 0.5, { type: 'triangle', vol: 0.12 }); },

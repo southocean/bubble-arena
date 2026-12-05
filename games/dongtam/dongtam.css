@@ -2,7 +2,7 @@
    number. Phone: one screen, the lake in the middle, your lowest card big at the bottom. Big screen: sizes in vh. */
 .pk-ph.dt { --dt-gold: var(--gold, #ffc94a); --dt-ink: #1d2766; --dt-plate: rgba(6, 14, 34, .78); --dt-line: rgba(255, 201, 74, .28); --dt-pink: #ff8fb3; --dt-red: #ff6b6b; --dt-jade: #7fe0bb;
   position: relative; box-sizing: border-box; height: calc(100dvh - 86px - var(--pk-act-h, 92px)); min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 8px;
-  border-radius: 18px; overflow: hidden; color: var(--ink, #fff8e7);
+  border-radius: 18px; overflow: hidden; overflow: clip; color: var(--ink, #fff8e7);
   background: linear-gradient(180deg, rgba(4, 10, 28, .35), rgba(4, 10, 28, 0) 30%, rgba(4, 10, 28, .25)), url(../../art/dongtam/bg-ph.webp?v=1) center / cover no-repeat, #0c1a3a; }
 .pk-ph.dt > * { flex: none; }
 body.pk-on .pk-ph.dt .pk-act, body.pk-on.myturn .pk-ph.dt .pk-act { padding: 12px 22px calc(16px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, #0a1430 18%); }
@@ -23,17 +23,17 @@ body.pk-on .pk-ph.dt .pk-act, body.pk-on.myturn .pk-ph.dt .pk-act { padding: 12p
 
 /* ---------- top ---------- */
 .dt-top { display: flex; align-items: center; gap: 8px; height: 40px; }
-.dt-lvl { display: inline-flex; align-items: baseline; gap: 5px; padding: 3px 12px; border-radius: 12px; background: var(--dt-plate); box-shadow: inset 0 0 0 1px var(--dt-line); line-height: 1; height: 34px; box-sizing: border-box; align-items: center; }
+.dt-lvl { display: inline-flex; align-items: baseline; gap: 5px; padding: 3px 12px; border-radius: 12px; background: var(--dt-plate); box-shadow: inset 0 0 0 1px var(--dt-line); line-height: 1; height: 34px; box-sizing: border-box; align-items: center; flex: none; }
 .dt-lvl small { font-size: 12px; color: var(--muted, #e8c9b5); font-weight: 700; }
 .dt-lvl b { font-size: 22px; font-weight: 800; color: var(--dt-gold); }
 .dt-lvl em { font-style: normal; font-size: 14px; color: var(--muted, #e8c9b5); }
 .dt-res { display: inline-flex; align-items: center; gap: 1px; padding: 3px 6px; border-radius: 12px; background: var(--dt-plate); height: 34px; box-sizing: border-box; }
-.dt-res i { display: block; width: 26px; height: 26px; }
-.dt-res img { width: 100%; height: 100%; display: block; object-fit: contain; }
+.dt-res { flex: 0 1 auto; min-width: 0; --ri: 26px; } .dt-res i { position: relative; display: block; width: var(--ri); flex: 0 1 var(--ri); min-width: calc(var(--ri) * .55); height: var(--ri); } .dt-res i:last-child { flex-shrink: 0; }
+.dt-res img { position: absolute; left: 0; top: 0; width: var(--ri); height: var(--ri); display: block; object-fit: contain; }
 .dt-life.lost img, .dt-gong.none img { filter: grayscale(1) brightness(.6); opacity: .35; }
 .dt-life.breaking img { animation: dtBreak .7s ease-out forwards; }
 @keyframes dtBreak { 30% { transform: scale(1.4) rotate(-12deg); filter: brightness(1.6); } to { transform: scale(.9); filter: grayscale(1) brightness(.6); opacity: .35; } }
-.pk-ph.dt .dt-guide { margin-left: auto; background: var(--dt-plate); box-shadow: inset 0 0 0 1px rgba(255, 201, 74, .45); border-radius: 99px; padding: 6px 14px; }
+.pk-ph.dt .dt-guide { margin-left: auto; flex: none; background: var(--dt-plate); box-shadow: inset 0 0 0 1px rgba(255, 201, 74, .45); border-radius: 99px; padding: 6px 14px; }
 
 /* ---------- seats ---------- */
 .dt-seats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
@@ -230,7 +230,7 @@ body.pk-on .phone:has(.pk-ph.dt.over) { padding-bottom: 8px; }
 .tv-wrap:has(> .dt-tv) > .tv-head, .tv-wrap:has(.dt-tv) .tv-head { position: relative; z-index: 5; text-shadow: 0 .1em .3em rgba(0, 0, 0, .8); }
 .dt-top.tv { grid-column: 1 / -1; justify-content: center; height: 7vh; gap: 1.6vw; }
 .dt-top.tv .dt-lvl { height: 6.4vh; padding: 0 2vh; border-radius: 2vh; } .dt-top.tv .dt-lvl small { font-size: 2.2vh; } .dt-top.tv .dt-lvl b { font-size: 4.6vh; } .dt-top.tv .dt-lvl em { font-size: 2.8vh; }
-.dt-top.tv .dt-res { height: 6.4vh; padding: 0 1.2vh; border-radius: 2vh; } .dt-top.tv .dt-res i { width: 5vh; height: 5vh; }
+.dt-top.tv .dt-res { height: 6.4vh; padding: 0 1.2vh; border-radius: 2vh; } .dt-top.tv .dt-res { --ri: 5vh; }
 .dt-col { display: flex; flex-direction: column; justify-content: center; gap: 3vh; }
 .dt-tv .dt-seat { height: auto; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'a i' 'f f'; row-gap: 1.4vh; column-gap: 1.4vh; padding: 1.6vh 1.8vh; border-radius: 2.4vh; }
 .dt-tv .dt-sav { grid-area: a; } .dt-tv .dt-sinfo { grid-area: i; }
