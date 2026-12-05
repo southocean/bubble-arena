@@ -398,3 +398,52 @@ ul.cq-hls li { background: rgba(20, 6, 32, .9); }
 .cq-crow { grid-template-rows: 100%; } .cq-cell .cq-gem { max-height: 88%; }
 .cq-side.tv .cq-mid:has(.close) .cq-sub { display: none; } .cq-side.tv .cq-high b { font-size: 7vh; } .cq-side.tv .cq-high small { font-size: 2.8vh; } .cq-tstage { overflow: hidden; }
 .cq-tstage .cq-cardwrap { height: 42vh; } .cq-tstage { gap: 1.2vh; }
+
+/* ---------- persona pass 3 ---------- */
+/* the closing lay: a red "chốt" tag on the tile, a red confirm, the ghost pulses red in the chốt cell */
+.cq-pickg { position: relative; }
+.cq-pickg.hot { box-shadow: inset 0 0 0 2px rgba(255, 130, 110, .75); }
+.cq-chot { position: absolute; top: -7px; right: -4px; padding: 0 5px; border-radius: 6px; background: #e0473a; color: #fff; font-style: normal; font-size: 10px; font-weight: 800; line-height: 1.5; box-shadow: 0 1px 3px rgba(0, 0, 0, .5); }
+.pk-ph.cq .btn.cq-lay.close { background: linear-gradient(180deg, #ff7a66, #d93a2b); color: #fff; }
+.cq-cell.ghost.close { outline-color: rgba(255, 110, 90, .95); box-shadow: inset 0 0 0 2px rgba(255, 110, 90, .8); animation: cqHot 1s ease-in-out infinite; }
+.cq-cell.ghost.close .cq-gem { animation-duration: 1s; }
+/* the close on the phone weighs at least as much as Bán! */
+.cq-stamp.close b { font-size: 28px; }
+/* the close on the big screen: a red stamp over the card */
+.cq-bigstamp.close { background: rgba(60, 12, 10, .94); box-shadow: inset 0 0 0 .5vh #ff6e5a, 0 1vh 3vh rgba(0, 0, 0, .6); }
+.cq-bigstamp.close b { color: #ffb3a6; font-size: 9vh; }
+.cq-bigstamp.close > span .cq-gem { width: 5vh; height: 5vh; }
+/* the market stage: the mascot steps aside so the laid line reads */
+.cq-stage:has(.cq-laid) .cq-mascot { display: none; }
+/* sealed opening: each chip is a closed envelope until its moment, then the number flips in; chips keep seat order */
+.cq-op { animation: none; }
+.cq-opv { display: inline-grid; align-items: center; justify-items: start; }
+.cq-opv > * { grid-area: 1 / 1; }
+.cq-opv i { font-style: normal; font-size: 17px; line-height: 1; color: #c9b6ff; animation: cqOpeOut .2s ease-in both; animation-fill-mode: forwards; }
+.cq-opv b { animation: cqFlipIn .35s cubic-bezier(.2, 1.4, .5, 1) both; }
+@keyframes cqOpeOut { to { opacity: 0; transform: rotateX(90deg); } }
+.cq-side.tv .cq-opv i { font-size: 4vh; }
+/* the envelope row sits at the same height from the bid to the hammer */
+.cq-mid.st-sold:has(.cq-envs, .cq-opened) { justify-content: flex-start; padding-top: 8px; gap: 10px; }
+@media (max-height: 720px) { .cq-mid.st-sold:has(.cq-envs, .cq-opened) { padding-top: 2px; gap: 6px; } }
+/* the reveal: an empty slot where Bỏ was */
+.pk-ph.cq .cq-slot { min-height: 0; }
+/* the end: no orphan wrap; rows and highlights grow into the space (no empty band above the buttons) */
+.cq-nw { white-space: nowrap; }
+.cq-end:not(.tv) { justify-content: flex-start; }
+.cq-end:not(.tv) .cq-sell { flex: 1 1 0; min-height: auto; }
+.cq-end:not(.tv) .cq-srow:not(.head) { height: auto; flex: 1 1 0; min-height: var(--rh); max-height: 72px; animation-name: cqRankP; }
+@keyframes cqRankP { to { transform: translateY(calc(var(--d) * (100% + var(--sg)))); } }
+.cq-end:not(.tv) ul.cq-hls { flex: 0 1 auto; gap: 6px; } .cq-end:not(.tv) ul.cq-hls li { padding: 6px 12px; }
+@media (max-height: 720px) { .cq-end:not(.tv) ul.cq-hls { gap: 4px; } .cq-end:not(.tv) ul.cq-hls li { padding: 4px 10px; } }
+ul.cq-hls li.close em { color: #ffb3a6; } ul.cq-hls li.close .cq-hk { color: #ffb3a6; }
+/* TV end: the "bày" tag reads from the sofa */
+.cq-end.tv .cq-hlaid { opacity: .5; } .cq-end.tv .cq-hlaid i { font-size: 1.9vh; bottom: -2.2vh; }
+.cq-end.tv .cq-hlaid::after { content: ''; position: absolute; left: -10%; right: -10%; top: 50%; height: .4vh; background: #ffcf6b; transform: rotate(-20deg); }
+.cq-crow.closing { background: rgba(255, 110, 90, .12); }
+.cq-crow.closing .cq-hl { box-shadow: inset 0 0 0 2px #ff6e5a, inset 0 0 0 4px #2b0a0f, 0 0 10px rgba(255, 110, 90, .6); animation: cqHlRed 1s ease-in-out infinite; }
+@keyframes cqHlRed { 50% { box-shadow: inset 0 0 0 2px #ffb3a6, inset 0 0 0 4px #2b0a0f, 0 0 16px rgba(255, 110, 90, .9); } }
+.cq-crow.closing .cq-cv { color: #ffb3a6; }
+.cq-bigstamp.close b { font-size: 7vh; } .cq-bigstamp.close > span { font-size: 2.8vh; } .cq-bigstamp.close > span .cq-gem { width: 4vh; height: 4vh; }
+.cq-bigstamp.close em { display: inline-flex; align-items: center; gap: 1vh; font-size: 2.6vh; }
+.cq-end:not(.tv) .cq-endback { padding-top: 8px; }

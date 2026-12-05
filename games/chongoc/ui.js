@@ -76,13 +76,13 @@
         if (i <= n) { const nw = fresh && i === last.to; const key = 'mg' + c + i;
           const el = nw ? born('mk' + v.game + '-' + last.no + c + (tv ? 't' : ''), v, v.stageAgo) : 9e9;
           return '<span class="cq-cell on">' + gem(c, nw ? 'drop' : '', ' data-key="' + key + '"' + (nw && el < 1400 ? ' style="' + dl(250 - el) + '"' : '')) + '</span>'; }
-        if (ghost && i === n + 1) return '<span class="cq-cell ghost">' + gem(c, 'gh') + '</span>';
+        if (ghost && i === n + 1) return '<span class="cq-cell ghost' + (i === v.top ? ' close' : '') + '">' + gem(c, 'gh') + '</span>';
         if (hot && i === v.top) return '<span class="cq-cell hot"><small>chốt</small></span>';
         return '<span class="cq-cell"></span>';
       }).join('');
       const val = v.chart[k], pop = fresh ? ' pop' : '', valTxt = ghost ? '<small>' + v.chart[n] + '→</small>' + val : val;
       const vel = fresh ? born('vp' + v.game + '-' + last.no + (tv ? 't' : ''), v, v.stageAgo) : 9e9;
-      return '<div class="cq-crow' + (lot.indexOf(c) >= 0 ? ' lot' : '') + (fresh ? ' fresh' : '') + (ghost ? ' ghosting' : '') + (hot ? ' hot' : '') + '" data-row="' + c + '">' + gem(c, 'cq-cic') +
+      return '<div class="cq-crow' + (lot.indexOf(c) >= 0 ? ' lot' : '') + (fresh ? ' fresh' : '') + (ghost ? ' ghosting' + (n + 1 === v.top ? ' closing' : '') : '') + (hot ? ' hot' : '') + '" data-row="' + c + '">' + gem(c, 'cq-cic') +
         '<span class="cq-cells">' + cells + '<i class="cq-hl' + (fresh ? ' slow' : '') + '" style="--k:' + k + '"></i></span>' +
         '<b class="cq-cv' + pop + '" data-key="cv' + c + val + '"' + (fresh && vel < 1600 ? ' style="' + dl(700 - vel) + '"' : '') + '>' + valTxt + '</b>' +
         (mine ? '<span class="cq-cm' + (mine[c] ? '' : ' none') + '">' + (mine[c] ? '×' + mine[c] : '·') + '</span>' : '') + '</div>';
@@ -128,7 +128,7 @@
     if (st === 'show') mid = '<p class="cq-say big">' + (L.gems.length > 1 ? 'Hai viên!' : 'Một viên') + '</p><p class="cq-sub">' + (L.t === 'sealed' ? 'Ai cũng trả kín một lần' : 'Mỗi người trả một lần, ' + (A === v.me ? 'bạn' : esc(A)) + ' nói cuối') + '</p>';
     else if (st === 'turn') {
       const mine = !tv && v.turn === v.me;
-      mid = '<p class="cq-high">' + (v.high ? '<small>Cao nhất</small><b>' + v.high.amt + '</b>' + coin() + '<span>' + who(v, v.high.who) + '</span>' : '<small>Chưa ai trả</small>') + '</p>' + (mine ? chips(v) : ladder(v, v.moves, true));
+      mid = '<p class="cq-high">' + (v.high ? '<small>Cao nhất</small><b>' + v.high.amt + '</b>' + coin() + '<span>' + who(v, v.high.who) + '</span>' : '<small>Chưa ai trả</small>') + '</p>' + (mine ? chips(v) : '') + ladder(v, v.moves, true);
     } else if (st === 'bid') {
       const mine = !tv && me && v.myBid === null;
       const firstSealed = !v.sales.some(x => x.t === 'sealed');
@@ -139,22 +139,23 @@
       if (s.bids && el < v.doneMs) mid = '<div class="cq-envs">' + v.players.map(p => '<span class="cq-env in">' + K().av(p.name, 'xs') + '<i>✉</i></span>').join('') + '</div><p class="cq-sub">' + v.players.length + '/' + v.players.length + ' đã trả</p>';
       else {
         const k = 'stp' + s.no, sel = el - soldAt(v);
-        const hit = el >= soldAt(v), tie = s.bids && s.price > 0 && Object.keys(s.bids).filter(n => s.bids[n] === s.price).length > 1;
-        const opened = s.bids ? '<div class="cq-opened">' + openOrder(v).map((n, i) => { const t = v.doneMs + i * openStep(v) - el, w = n === s.who && hit;
-          return '<span class="cq-op' + (w ? ' win' : '') + '" style="' + (t < -500 ? 'animation:none' : dl(t)) + '">' + K().av(n, 'xs') + '<b>' + (s.bids[n] || 0) + '</b>' + (w && tie ? '<i class="cq-tie">' + (n === s.by ? 'hoà · rao' : 'hoà · gần rao') + '</i>' : '') + '</span>'; }).join('') + '</div>' : ladder(v, s.moves, false);
-        mid = opened + (tv ? '' : '<p class="cq-stamp" data-key="' + k + '" data-keep="' + k + '" style="' + (sel > 1200 ? 'animation:none' : dl(-sel)) + '"><b>' + (s.free ? 'Lấy không!' : 'Bán!') + '</b><span>' + K().av(s.who, 'xs') + who(v, s.who) + (s.price ? ' · ' + s.price + ' xu' : '') + '</span>' +
+        const hit = el >= soldAt(v), tie = tieOf(s);
+        const oo = s.bids ? openOrder(v) : [];
+        const opened = s.bids ? '<div class="cq-opened">' + v.players.map(p => { const n = p.name, t = v.doneMs + oo.indexOf(n) * openStep(v) - el, w = n === s.who && hit, done = t < -500;
+          return '<span class="cq-op' + (w ? ' win' : '') + '">' + K().av(n, 'xs') + '<span class="cq-opv"><i style="' + (done ? 'animation:none;opacity:0' : dl(t)) + '">✉</i><b style="' + (done ? 'animation:none' : dl(t)) + '">' + (s.bids[n] || 0) + '</b></span></span>'; }).join('') + '</div>' : ladder(v, s.moves, false);
+        mid = opened + (tv ? '' : '<p class="cq-stamp" data-key="' + k + '" data-keep="' + k + '" style="' + (sel > 1200 ? 'animation:none' : dl(-sel)) + '"><b>' + (s.free ? 'Lấy không!' : 'Bán!') + '</b><span>' + K().av(s.who, 'xs') + who(v, s.who) + (s.price ? ' · ' + s.price + ' xu' : '') + (tie ? ' · hoà, ' + (s.who === s.by ? 'rao' : 'gần rao') : '') + '</span>' +
           (s.price ? '<small>' + (s.to ? '→ ' + who(v, s.to) : '→ chợ') + '</small>' : '') + '</p>');
       }
     } else if (st === 'reveal' && v.sale) {
       if (!tv && v.sale.who === v.me) {
         const h = v.myHand || {};
         mid = '<p class="cq-sub">Chọn một viên bày lên chợ</p><div class="cq-picks">' + v.gemKeys.filter(c => h[c]).map(c =>
-          '<button class="cq-pickg' + (cq.pick === c ? ' on' : '') + '" data-act="cq-pick" data-c="' + c + '"' + (v.market[c] >= v.top ? ' disabled' : '') + '>' + gem(c) + gainTag(v, h, c) + '</button>').join('') + '</div>';
+          '<button class="cq-pickg' + (cq.pick === c ? ' on' : '') + (v.market[c] === v.top - 1 ? ' hot' : '') + '" data-act="cq-pick" data-c="' + c + '"' + (v.market[c] >= v.top ? ' disabled' : '') + '>' + gem(c) + gainTag(v, h, c) + (v.market[c] === v.top - 1 ? '<i class="cq-chot">chốt</i>' : '') + '</button>').join('') + '</div>';
       } else mid = '<p class="cq-say">' + K().av(v.sale.who, 'xs') + '<b>' + who(v, v.sale.who) + '</b></p><p class="cq-sub">chọn một viên bày lên chợ</p>';
     } else if (st === 'market' && v.last) {
       const l = v.last, el = born('mt' + v.game + '-' + l.no + (tv ? 't' : ''), v, v.stageAgo);
       const shut = v.market[l.c] >= v.top;
-      mid = (shut ? '<p class="cq-stamp close" style="' + (el > 1200 ? 'animation:none' : dl(700 - el)) + '"><b>Chốt chợ!</b><span>' + v.gemNames[l.c] + ' đủ ' + v.top + ' viên</span></p>' : '') + '<p class="cq-laid" style="' + (el > 1200 ? 'animation:none' : dl(-el)) + '">' + gem(l.c) + '<span><b>' + v.gemNames[l.c] + '</b><em>' + v.chart[l.from] + ' → ' + v.chart[l.to] + ' xu</em></span></p><p class="cq-sub">' + who(v, l.who) + ' bày lên chợ</p>';
+      mid = (shut && !tv ? '<p class="cq-stamp close" style="' + (el > 1200 ? 'animation:none' : dl(700 - el)) + '"><b>Chốt chợ!</b><span>đủ ' + v.top + ' viên</span></p>' : '') + '<p class="cq-laid" style="' + (el > 1200 ? 'animation:none' : dl(-el)) + '">' + gem(l.c) + '<span><b>' + v.gemNames[l.c] + '</b><em>' + v.chart[l.from] + ' → ' + v.chart[l.to] + ' xu</em></span></p><p class="cq-sub">' + who(v, l.who) + ' bày lên chợ</p>';
     }
     return '<div class="cq-side' + (tv ? ' tv' : '') + '">' + title + '<div class="cq-mid st-' + st + '">' + mid + '</div></div>';
   }
@@ -173,13 +174,18 @@
     if (w.myHand) w.myWorth = v.gemKeys.reduce((a, c) => a + (w.myHand[c] || 0) * v.chart[v.market[c]], 0);
     return w;
   }
+  const tieOf = s => s.bids && s.price > 0 && Object.keys(s.bids).filter(n => s.bids[n] === s.price).length > 1;
   // the big screen: the sale stamp lands over the card when the hammer falls
   function bigStamp(v) {
+    if (v.stage === 'market' && v.last && v.market[v.last.c] >= v.top) {
+      const l = v.last, el = born('mt' + v.game + '-' + l.no + 't', v, v.stageAgo);
+      return '<span class="cq-bigstamp close" data-key="bsc' + l.no + '" style="' + (el > 1900 ? 'animation:none' : dl(700 - el)) + '"><b>Chốt chợ!</b><span>' + gem(l.c) + v.gemNames[l.c] + ' đủ ' + v.top + ' viên</span><em>' + K().av(l.who, 'xs') + esc(l.who) + ' · ' + v.chart[l.from] + ' → ' + v.chart[l.to] + ' xu</em></span>';
+    }
     if (v.stage !== 'sold' || !v.sale) return '';
     const s = v.sale, sel = since(v, v.stageAgo) - soldAt(v); if (sel < 0) return '';
     const k = 'bst' + s.no;
     return '<span class="cq-bigstamp" data-key="' + k + '" data-keep="' + k + '" style="' + (sel > 1200 ? 'animation:none' : dl(-sel)) + '"><b>' + (s.free ? 'Lấy không!' : 'Bán!') + '</b><span>' + K().av(s.who, 'xs') + esc(s.who) + '</span>' +
-      (s.price ? '<em>' + s.price + ' xu ' + (s.to ? '→ ' + esc(s.to) : '→ chợ') + '</em>' : '') + '</span>';
+      (s.price ? '<em>' + s.price + ' xu ' + (s.to ? '→ ' + esc(s.to) : '→ chợ') + (tieOf(s) ? ' · hoà, ' + (s.who === s.by ? 'rao' : 'gần rao') : '') + '</em>' : '') + '</span>';
   }
 
   /* ---------- the row ---------- */
@@ -190,6 +196,7 @@
     const clock = lab => timed ? A.tbar(end, v.msTotal, lab) : '';
     const wait = t => '<p class="pk-status pk-wait-row cq-wait"><i></i><span>' + t + '</span></p>';
     const pass = (on, ring, lab) => '<button class="btn ghost cq-pass' + (ring ? ' timed' : '') + '" data-act="cq-pass"' + (on ? '' : ' disabled') + '>' + (ring ? A.ring(end, v.msTotal) : '') + '<span>' + (lab || 'Bỏ') + '</span></button>';
+    const slot = '<div class="pk-slot cq-slot"></div>';
     const row = (l, r, top) => '<div class="pk-turn">' + (top || '') + '<div class="pk-btns cols2 cq-row">' + l + r + '</div></div>';
     const bidBtn = ic => { const d = draftFor(v); return '<button class="btn cq-bid" data-act="cq-bid"' + (d.can ? '' : ' disabled') + '><span class="cq-bl"><span class="cq-bic">' + ic + '</span>Trả <b>' + d.amt + '</b></span></button>'; };
     // the wait slot only says what nothing else on the screen says
@@ -197,8 +204,8 @@
     if (st === 'turn') {
       if (v.turn === v.me) {
         // the người rao answers last: passing sells the lot at the high bid
-        const sellIt = v.me === v.auctioneer && v.high;
-        return row(pass(true, timed, sellIt ? 'Bán <b>' + v.high.amt + '</b>' : ''), bidBtn('🔨'));
+        const sellIt = v.me === v.auctioneer && v.high, d = draftFor(v);
+        return row(pass(true, timed, sellIt ? 'Bán <b>' + v.high.amt + '</b>' : ''), d.can ? bidBtn('🔨') : wait(v.high ? 'Cao nhất <b>' + v.high.amt + '</b>' : 'Hết xu'));
       }
       const mine = v.moves.filter(m => m.who === v.me).pop(), ahead = v.order.indexOf(v.me) - v.order.indexOf(v.turn);
       const left = v.order.length - v.order.indexOf(v.turn);
@@ -206,7 +213,7 @@
       return row(pass(false), wait(t), clock('Hết giờ: ' + esc(v.turn) + ' bỏ'));
     }
     if (st === 'bid') {
-      if (v.myBid === null) return row(pass(true, timed), bidBtn('✉'));
+      if (v.myBid === null) return row(pass(true, timed), draftFor(v).can ? bidBtn('✉') : wait('Hết xu'));
       return row(pass(false), wait('Bạn đã trả kín <b>' + v.myBid + '</b>'), clock('Hết giờ: mở phong bì'));
     }
     if (st === 'sold' && v.sale) {
@@ -217,15 +224,17 @@
     if (st === 'reveal' && v.sale) {
       if (v.sale.who === v.me) {
         // the gem the clock would lay is picked already; the button wears the clock
-        return row(pass(false), '<button class="btn cq-lay' + (timed ? ' timed' : '') + '" data-act="cq-lay"' + (cq.pick ? '' : ' disabled') + '>' + (timed ? A.ring(end, v.msTotal) : '') + '<span class="cq-bl">' + (cq.pick ? gem(cq.pick, 'cq-bgem') : '💎') + 'Bày lên chợ</span></button>');
+        const closes = cq.pick && v.market[cq.pick] === v.top - 1;
+        return row(slot, '<button class="btn cq-lay' + (timed ? ' timed' : '') + (closes ? ' close' : '') + '" data-act="cq-lay"' + (cq.pick ? '' : ' disabled') + '>' + (timed ? A.ring(end, v.msTotal) : '') + '<span class="cq-bl">' + (closes ? '🔔 Chốt chợ' : (cq.pick ? gem(cq.pick, 'cq-bgem') : '💎') + 'Bày lên chợ') + '</span></button>');
       }
-      return row(pass(false), wait('Màu nào sẽ lên giá?'), clock('Hết giờ: tự bày'));
+      return row(slot, wait('Màu nào sẽ lên giá?'), clock('Hết giờ: tự bày'));
     }
     if (st === 'market' && v.last) {
       const l = v.last, h = v.myHand || {}, up = (h[l.c] || 0) * (v.chart[l.to] - v.chart[l.from]);
       const closing = v.cardNo >= v.cards || v.gemKeys.some(c => v.market[c] >= v.top);
       const shut = v.gemKeys.some(c => v.market[c] >= v.top), near = v.gemKeys.some(c => v.market[c] === v.top - 1);
-      return row(pass(false), wait(up && l.who !== v.me ? 'Ngọc của bạn <b>+' + up + '</b> xu' : shut ? 'Chốt chợ!' : closing ? 'Phiên cuối xong · chợ tan' : near ? 'Chợ sắp tan: một màu còn 1 viên' : 'Phiên ' + (v.cardNo + 1) + ' sắp mở'));
+      const g = up && l.who !== v.me ? '<b>+' + up + '</b> xu · ' : '';
+      return row(pass(false), wait(shut ? g + 'Bán hết ngọc…' : closing ? (g ? g + 'chợ tan' : 'Phiên cuối xong · chợ tan') : near ? (g ? g + 'còn 1 viên là chốt' : 'Chợ sắp tan: một màu còn 1 viên') : g ? 'Ngọc của bạn ' + g.replace(/ · $/, '') : 'Phiên ' + (v.cardNo + 1) + ' sắp mở'));
     }
     return '';
   }
@@ -290,7 +299,8 @@
     const val = c => v.chart[v.market[c]];
     const names = W.map(n => who(v, n));
     const title = (names.length > 1 ? names.slice(0, -1).join(', ') + ' và ' + names[names.length - 1] : names[0] || 'Chợ') + (v.why === 'host' ? '' : ' giàu nhất chợ!');
-    const sub = { top: 'Chốt chợ: một màu đủ ' + v.top + ' viên', deck: 'Hết phiên, chợ tan', bag: 'Hết ngọc trong túi', host: 'Chủ phòng đóng chợ sớm', empty: 'Chợ vắng người' }[v.why] || '';
+    const topC = v.gemKeys.find(c => v.market[c] >= v.top);
+    const sub = { top: 'Chốt chợ: ' + (topC ? v.gemNames[topC] : 'một màu') + ' <span class="cq-nw">đủ ' + v.top + ' viên</span>', deck: 'Hết phiên, chợ tan', bag: 'Hết ngọc trong túi', host: 'Chủ phòng đóng chợ sớm', empty: 'Chợ vắng người' }[v.why] || '';
     // the head says only that the market closed; the winner's title and the rays land after the last colour (§5c)
     const host = v.why === 'host';
     const head = '<div class="cq-endhead"><span class="cq-endart"><i class="cq-rays" style="' + dl(RANK - el) + '" aria-hidden="true"></i>' + '<span class="cq-art0" style="' + dl(RANK - el) + '">' + img('merchant-scheme') + '</span><span class="cq-art1" style="' + dl(RANK - el) + '">' + img('merchant-sold') + '</span></span>' +
@@ -315,7 +325,9 @@
     const gemsOf = s => { let used = false; return s.gems.map(c => { const l = !used && c === s.laid; if (l) used = true; return l ? '<span class="cq-hlaid">' + gem(c, 'cq-hg') + '<i>bày</i></span>' : gem(c, 'cq-hg'); }).join(''); };
     if (st.best) hl.push('<li class="good"><span class="cq-hk">Món hời nhất</span>' + K().av(st.best.who, 'xs') + '<span class="cq-hx"><b>' + esc(st.best.who) + '</b> mua ' + gemsOf(st.best) + ' giá ' + st.best.price + '</span><em>đáng ' + st.best.worth + '</em></li>');
     if (st.over) hl.push('<li class="bad"><span class="cq-hk">Hớ nặng nhất</span>' + K().av(st.over.who, 'xs') + '<span class="cq-hx"><b>' + esc(st.over.who) + '</b> mua ' + gemsOf(st.over) + ' giá ' + st.over.price + '</span><em>chỉ đáng ' + st.over.worth + '</em></li>');
-    if (st.soar) hl.push('<li class="soar"><span class="cq-hk">Ngọc lên giá</span>' + gem(st.soar, 'cq-hg big') + '<span class="cq-hx"><b>' + v.gemNames[st.soar] + '</b> ' + v.market[st.soar] + ' viên trên chợ</span><em>' + st.soarFrom + ' → ' + st.soarTo + '</em></li>');
+    const closer = v.why === 'top' && topC ? v.reveals.filter(r => r.c === topC).pop() : null;
+    if (closer) hl.push('<li class="soar close"><span class="cq-hk">Chốt chợ</span>' + K().av(closer.who, 'xs') + '<span class="cq-hx"><b>' + esc(closer.who) + '</b> chốt chợ · ' + gem(topC, 'cq-hg') + '</span><em>' + v.chart[v.top - 1] + ' → ' + v.chart[v.top] + '</em></li>');
+    else if (st.soar) hl.push('<li class="soar"><span class="cq-hk">Ngọc lên giá</span>' + gem(st.soar, 'cq-hg big') + '<span class="cq-hx"><b>' + v.gemNames[st.soar] + '</b> ' + v.market[st.soar] + ' viên trên chợ</span><em>' + st.soarFrom + ' → ' + st.soarTo + '</em></li>');
     const hlHTML = hl.length ? '<ul class="cq-hls" style="' + dl(HL - el) + '">' + hl.join('') + '</ul>' : '';
     const wrap = '<div class="cq-end' + (tv ? ' tv' : '') + '">';
     if (tv) return wrap + '<div class="cq-endl">' + head + '</div><div class="cq-endr">' + sell + hlHTML + '</div></div>';

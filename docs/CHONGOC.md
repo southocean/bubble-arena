@@ -60,8 +60,8 @@ reviews and play reports, and from the brief.
 - **✉ Giá kín (sealed):**
   - Everyone, the người rao too, bids once in secret. Who has bid shows as ✓, never how much.
   - The envelopes open together, lowest first.
-  - The highest bid wins and pays the market. A tie goes to the người rao, then round the table from them; the winning
-    chip says so ("hoà · rao" / "hoà · gần rao").
+  - The highest bid wins and pays the market. A tie goes to the người rao, then round the table from them; the sale
+    stamp line says so ("Mít · 4 xu · hoà, gần rao").
 - **Nobody bids:** the người rao takes the lot for nothing.
 - **Sold:** the winner takes the gems.
 - **Lay a gem:** the winner then lays one gem of their choice from their stash face up. That colour climbs a column.
@@ -123,18 +123,22 @@ reviews and play reports, and from the brief.
 - **The stage:**
   - The auction card with the lot gems, its type medallion and the mascot (welcoming, scheming, shouting "Bán!").
   - Beside it, by stage:
-    - the bid chips −1 / +1 / +5 / +10;
+    - the bid chips −1 / +1 / +5 / +10, with the ladder of once-around bids under them on your own turn;
     - the ladder of once-around bids;
-    - the envelopes, then opened lowest first;
+    - the envelopes; from the 4/4 beat to the hammer the chips stay in seat order at the same height, each a closed ✉
+      until its moment, then flipping to the number (lowest first);
     - the "Bán!" stamp (who · how much → to whom), only when the hammer falls;
-    - the reveal tiles (your gain on each);
+    - the reveal tiles (your gain on each; a colour at 3 face up wears a red "chốt" tag);
     - the laid gem with its price jump.
   - After the sale the card turns face down (card-back), so no ghost gems linger into the next stages.
 - **The chart:** the lot's colours glow; the gold frame slides on each reveal. When a colour is one gem from the
-  close, its last cell pulses red with "chốt", and the market wait line says "Chợ sắp tan: một màu còn 1 viên".
+  close, its last cell pulses red with "chốt", and the market wait line says "Chợ sắp tan: một màu còn 1 viên" (or
+  "+5 xu · còn 1 viên là chốt" when your gems rose too). Picking the closing lay turns the ghost and the frame red in the
+  chốt cell and the confirm reads "🔔 Chốt chợ".
 - **Actions (two-step, §5a):** Bỏ on the left (it wears the clock ring when it is your move; "Bán N" when you rao and
-  answer last; a dimmed Bỏ when there is nothing to do, never an empty box). On the right, "🔨 Trả N" on one line, with
-  the amount set by the chips, or "💎 Bày lên chợ".
+  answer last; a dimmed Bỏ when there is nothing to do; an empty slot in the reveal). On the right, "🔨 Trả N" on one
+  line, with the amount set by the chips, or "💎 Bày lên chợ". When you can't outbid, there is no Trả button: the right
+  slot says "Cao nhất 19" (or "Hết xu").
 - **The wait slot only says new things:** where you stand ("Còn 2 người tới bạn", "Bạn nói cuối", "Đang dẫn · còn 2
   người" when you hold the high bid, "Bạn đã trả 5"),
   "Mở phong bì…" while the envelopes open (no buyer yet: the stamp says it), "Bạn nhận 7 xu", "Màu nào sẽ lên giá?",
@@ -145,6 +149,7 @@ reviews and play reports, and from the brief.
 - **💎 chip:** "giá" caption; it pulses green when the value changes.
 - **Fits 390×760 and 390×650:** at short heights the chart rows shrink, the end table puts names beside the avatars,
   the reveal tiles flatten, and one rule hides the mascot whenever the side holds chips, envelopes, a stamp or picks.
+  In the market stage the mascot steps aside at every height so the laid line reads.
 
 ## Juice
 - **A lot:** the card deals in, the gems pop into the window, then flip and ding.
@@ -155,24 +160,28 @@ reviews and play reports, and from the brief.
     The lot gems fade only when the hammer falls.
   - Coins fly from the buyer to the người rao (or to the card when the market is paid), and the gems fly to the buyer.
 - **The market:** the gem flies into its cell; the gold frame slides (a beat later); the price slams and a "+jump" pops.
-- **Chốt chợ:** a red "Chốt chợ! Lam ngọc đủ 4 viên" stamp, a gong, crackers, a shake and confetti; the wait slot says
-  "Chốt chợ!" and the end head says "Chốt chợ: một màu đủ 4 viên".
+- **Chốt chợ:** a red "Chốt chợ! đủ 4 viên" stamp (bigger than Bán!; the laid line under it names the colour), a gong,
+  crackers, a shake and confetti; the wait slot says what's next ("Bán hết ngọc…") and the end head says
+  "Chốt chợ: Lam ngọc đủ 4 viên".
 - **The end (§5c suspense order):**
   - The stashes turn over and are sold colour by colour, the cheapest colour first and the dearest last. Each step
     pings a coin and the running totals tick up.
   - Until the last colour the head says only "Chợ tan". Then the winner's title, the rays and the medals land, and the
     rows slide into rank order. The win sound and confetti follow.
   - Highlights: Món hời nhất (the best buy: what the buyer kept, at the chart, vs the price), Hớ nặng nhất (the worst
-    overpay), Ngọc lên giá (the colour that climbed most). A lot gem the buyer then laid face up is not theirs to sell:
+    overpay), Ngọc lên giá (the colour that climbed most; on a chốt end the decisive moment instead: "Linh chốt chợ ·
+    💧 · 10 → 16"). The table rows and highlights grow into the screen, with no empty band. A lot gem the buyer then laid face up is not theirs to sell:
     it is dimmed and tagged "bày" and not counted.
   - Về phòng (30 s) + Ván nữa pinned, with the react button's end-ok spot in the header.
 
 ## TV
 - **Left:** a big stage (Phiên, the card with the mascot, the type, who rao, the ladder and envelopes at sofa size with
-  a big ✉, a clock bar). A big "Bán!" stamp lands over the card when the hammer falls; the close stamp on chốt chợ.
+  a big ✉, a clock bar). A big "Bán!" stamp lands over the card when the hammer falls; on chốt chợ a big red
+  "Chốt chợ!" stamp lands there too (colour, who, 10 → 16).
 - **Middle:** the big chart; the gems fill about 80% of a cell.
 - **Right:** "Thương lái", the merchants with their gem count.
-- **End:** the winner's art on the left; the sell-off table and the highlights on the right.
+- **End:** the winner's art on the left; the sell-off table and the highlights on the right ("bày" in vh, the gem
+  struck through).
 
 ## Bots
 - **Estimating value:** a bot estimates each colour's end value from the face-up count plus its expected share of the
@@ -215,7 +224,7 @@ reviews and play reports, and from the brief.
   | 4 | 22–27% |
   | 5 | 14–25% (single seats dip to 14–17% in some runs, a different seat each time: noise at 400 games, worth watching) |
 
-- **Chốt chợ** now ends about a quarter to a third of games (above). The scenes `cqendtop` and `cqclose` force it by
+- **Chốt chợ** now ends about a quarter to a third of games (above). The scenes `cqendtop`, `cqclose` and `cqrevealhot` (the closing lay, row cq15b) force it by
   having every buyer lay their hottest colour.
 
 ## Open questions / ideas

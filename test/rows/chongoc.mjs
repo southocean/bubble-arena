@@ -21,6 +21,7 @@ export default [
   ['cq13c-long', G, 'Long names', 'Seat chips and the ladder with long names.', 'cqlong', P, ME, []],
   ['cq14-reveal', G, 'You bought: lay one gem face up', 'Your gems as tiles with what laying each earns you; the clock choice is pre-picked and the button wears the ring.', 'cqreveal', P, ME, []],
   ['cq15-reveal-pick', G, 'You picked another: the ghost on the chart', 'The ghost gem waits in the next cell and the glow moves to its price; the button confirms.', 'cqreveal', P, ME, [click('[data-act=cq-pick]:not(.on)'), 'WAIT:200']],
+  ['cq15b-reveal-hot', G, 'The closing lay', 'A colour one gem from the close: its tile wears a red chốt; picked, the button reads 🔔 Chốt chợ and the ghost pulses red in the chốt cell.', 'cqrevealhot', P, ME, [click('[data-act=cq-pick].hot'), 'WAIT:200']],
   ['cq16-reveal-wait', G, 'Someone else lays a gem', '', 'cqrevealwait', P, ME, []],
   ['cq17-market', G, 'The gem goes face up: the column shifts', '', 'cqmarket', P, ME, ['WAIT:600']],
   ['cq18-market-after', G, 'After the shift', '', 'cqmarketend', P, ME, []],

@@ -59,6 +59,12 @@ window.MORE_SCENES.push(rig => {
     cqlong: () => { find({ seed: 19, names: ['Nam', 'Nguyễn Thị Minh Khai', 'Bartholomew', 'Thanh Hương'] }, () => st() === 'turn' && g().order[g().turnIx] !== 'Nam' && g().moves.length >= 2); anchor(3000, 16000); done(); },
     // Nam bought: pick a gem to lay face up
     cqreveal: () => { find({ seed: 10 }, () => st() === 'reveal' && g().sale.who === 'Nam' && Object.values(g().hands.Nam).filter(x => x).length >= 3, namBuys); anchor(2000, 16000); done(); },
+    // Nam bought and holds a colour that is one gem from the close: the tile says chốt
+    cqrevealhot: () => { const holds3 = () => Object.keys(g().hands.Nam).some(c => g().hands.Nam[c] > 0 && g().market[c] === 3);
+      // buyers push colours up to 3 (never 4); Nam buys once he holds a colour sitting at 3
+      const f = n => { const G = g(); if (G.stage === 'reveal' && G.sale.who === n && n !== 'Nam') { const h = G.hands[n]; const cs = Object.keys(h).filter(c => h[c] > 0 && G.market[c] < 3).sort((a, b) => G.market[b] - G.market[a]); return cs.length ? { type: 'lay', c: cs[0] } : null; }
+        return n === 'Nam' && holds3() ? namBuys(n) : null; };
+      find({ seed: 64 }, () => st() === 'reveal' && g().sale.who === 'Nam' && holds3(), f); anchor(2000, 16000); done(); },
     cqrevealwait: () => { find({ seed: 11 }, () => st() === 'reveal' && g().sale.who !== 'Nam'); anchor(2000, 15000); done(); },
     // the gem goes face up; the column shifts
     cqmarket: () => { find({ seed: 12 }, () => st() === 'market' && g().last && g().last.to >= 2 && g().cardNo >= 4); anchor(450); done(); },
