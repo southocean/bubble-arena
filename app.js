@@ -445,7 +445,7 @@
   const ringAngle = (i, f) => { const a = ((180 + (f.ccw ? -1 : 1) * 360 * i / f.n) % 360 + 540) % 360 - 180; return a === -180 ? 180 : a; };
   const RING_ARROWS = '<svg viewBox="0 0 100 100" class="ring-arrow" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round">' +
     '<path d="M19.4 24.3 A40 40 0 0 1 75.7 19.4"/><path d="M80.6 75.7 A40 40 0 0 1 24.3 80.6"/></g>' +
-    '<path d="M80.5 23.2 L79.3 14.9 L71.9 21.6 Z M19.5 76.8 L20.7 85.1 L28.1 78.4 Z" fill="currentColor"/></svg>';
+    '<path d="M82.6 25.2 L78.7 12.7 L69.7 23.5 Z M17.4 74.8 L21.3 87.3 L30.3 76.5 Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
   function ringHTML(order, ccw, me, act) {
     const n = order.length, f = ringFrame = { order, ccw: !!ccw, n };
     const byName = order.slice().sort((a, b) => a.localeCompare(b));
