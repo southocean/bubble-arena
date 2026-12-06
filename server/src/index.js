@@ -109,7 +109,7 @@ export class Room extends DurableObject {
     for (const ws of this.sockets(skip)) {
       const m = this.meta(ws);
       const name = m.role === 'player' && m.cid ? E.nameOf(this.S, m.cid) : null;
-      const v = G.view(this.S, name, t); v.online = on; v.room = this.code; v.serverTime = t;
+      const v = G.view(this.S, name, t); v.online = on; v.room = this.code; v.serverTime = t; v.seatRev = !!this.S.seatRev;
       v.away = Object.keys(this.S.away || {}); v.tvs = tvs; v.bots = Object.keys(this.S.claims).filter(n => isBot(this.S, n)); v.online = on.concat(v.bots); // a bot is always at the table
       if (this.S.phase !== 'lobby' && !on.includes(v.host)) v.host = this.hostName(on);
       v.turnIdle = this.idleFor(t, on);
@@ -297,8 +297,9 @@ export class Room extends DurableObject {
         case 'abort': if (S.phase === 'play') { S.phase = 'over'; G.again(S); } break;
         case 'exp': err = E.setExpansion(S, !(S.expansion !== false)); break;
         case 'pack': err = E.setPack(S, arg && arg.pack, !!(arg && arg.on)); break;
-        case 'seat': err = E.seat(S, arg && arg.name, arg && arg.d, arg && arg.to); break;
+        case 'seat': err = E.seat(S, arg && arg.name, arg && arg.d, arg && arg.to, arg && arg.order); break;
         case 'seats-shuffle': err = E.shuffleSeats(S); break;
+        case 'seats-flip': err = E.flipSeats(S); break;
         default: return;
       }
     } else if (m.role === 'player' && m.cid) {

@@ -418,9 +418,10 @@
     // no turns round the table: Mật Mã plays in teams, Bầu Cua bets all at once, so where you sit does not matter
     if (seats.length < 2 || v.gameId === 'matma' || v.gameId === 'baucua') return '';
     // bare (the phone popup, opened from "Đổi chỗ ngồi"): a round table; drag a face to another chair and the others move round
-    if (bare) return '<div class="seats-box bare"><p class="hint">Kéo để đổi chỗ · ' + (v.gameId === 'giangho' ? 'Minh Chủ đi trước' : 'ai đi trước: ngẫu nhiên') + '</p>' +
-      ringHTML(ringLocal && ringLocal.code === v.game + '|' + seats.join() ? ringLocal.order : seats) +
-      '<button class="btn ghost sm" ' + act + '="seats-shuffle">🔀 Xếp ngẫu nhiên</button></div>';
+    if (bare) {
+      const key = ringKey(v), loc = ringLocal && ringLocal.key === key ? ringLocal : null;
+      return '<div class="seats-box bare">' + ringHTML(loc ? loc.order : ringFront(seats, v.me), loc ? loc.ccw : ringCcw(v), v.me, act) + '</div>';
+    }
     return '<div class="seats-box' + (bare ? ' bare' : '') + '">' + (bare ? '' : '<h3>🪑 Seating order</h3>') +
       '<p class="hint">' + (bare ? 'Xếp theo chỗ ngồi thật. ' + (v.gameId === 'giangho' ? 'Minh Chủ đi trước.' : 'Ai đi trước: ngẫu nhiên.') : 'Match how you sit. ' + (v.gameId === 'giangho' ? 'The Minh Chủ starts.' : 'Who starts is random.')) + '</p>' +
       '<ol class="seat-list">' + seats.map((n, i) =>
@@ -429,15 +430,30 @@
         '<button class="mini-btn" ' + act + '="seat" data-arg="' + n + '|1"' + (i < seats.length - 1 ? '' : ' disabled') + ' title="Move down">▼</button></li>').join('') +
       '</ol><button class="btn ghost sm" ' + act + '="seats-shuffle">🔀 ' + (bare ? 'Xếp ngẫu nhiên' : 'Random seats') + '</button></div>';
   }
-  // The round table: chair i sits at angle i/n of the circle, clockwise from the top: turns go round clockwise.
-  let ringLocal = null; // the order just dropped, shown until the server's seats catch up (keyed by the order it came from)
-  const ringAngle = (i, n) => (360 * i / n);
-  function ringHTML(order) {
-    const n = order.length;
-    return '<div class="seat-ring" style="--n:' + n + ';--k:' + Math.min(1, 8 / Math.max(n, 1)).toFixed(3) + '"><div class="ring-table"><svg viewBox="0 0 100 100" class="ring-arrow" aria-hidden="true">' +
-      '<path d="M57 14.7 A36 36 0 1 1 30 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 7"/>' +
-      '<path d="M36.5 9.5 L44 15 L35.5 19.5 Z" fill="currentColor"/></svg></div>' +
-      order.map((nm, i) => '<div class="ring-seat" data-ring="' + esc(nm) + '" style="--a:' + ringAngle(i, n) + 'deg">' + av(nm, 'lg') + '<b>' + esc(nm) + '</b></div>').join('') + '</div>';
+  /* The round table. You sit at the bottom and the others go round in turn order, the way each game draws its own table:
+     counter-clockwise (the next player on your right, Vietnamese tables and every card game here), Ma Sói clockwise.
+     A tap on the felt flips the way turns go (seatRev); everyone keeps their chair, the arrows turn. The order is worked
+     on with you in front (turns are a circle, so a rotation is the same table) and goes to the server whole.
+     The faces are in a fixed DOM order (by name): a new order only changes each chair's angle, so everyone glides round. */
+  let ringLocal = null; // what this phone just did, shown until the server answers (keyed by the view it was done on)
+  let ringFrame = null; // the table as drawn: { order (you first), ccw, n }
+  const ringCcw = v => (v.gameId !== 'masoi') !== !!v.seatRev;
+  const ringKey = v => (v.game || 0) + '|' + (v.seats || []).join() + '|' + !!v.seatRev;
+  const ringFront = (seats, me) => { const m = seats.indexOf(me); return m > 0 ? seats.slice(m).concat(seats.slice(0, m)) : seats.slice(); };
+  // degrees clockwise from the top, chair 0 (you) at the bottom; kept in (-180, 180] so a face never spins round the table
+  // when its angle wraps (the wrap is at your own chair, which faces rarely cross)
+  const ringAngle = (i, f) => { const a = ((180 + (f.ccw ? -1 : 1) * 360 * i / f.n) % 360 + 540) % 360 - 180; return a === -180 ? 180 : a; };
+  const RING_ARROWS = '<svg viewBox="0 0 100 100" class="ring-arrow" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round">' +
+    '<path d="M19.4 24.3 A40 40 0 0 1 75.7 19.4"/><path d="M80.6 75.7 A40 40 0 0 1 24.3 80.6"/></g>' +
+    '<path d="M80.5 23.2 L79.3 14.9 L71.9 21.6 Z M19.5 76.8 L20.7 85.1 L28.1 78.4 Z" fill="currentColor"/></svg>';
+  function ringHTML(order, ccw, me, act) {
+    const n = order.length, f = ringFrame = { order, ccw: !!ccw, n };
+    const byName = order.slice().sort((a, b) => a.localeCompare(b));
+    return '<div class="seat-ring' + (ccw ? ' ccw' : '') + '" style="--n:' + n + ';--k:' + Math.min(1, 9 / Math.max(n, 1)).toFixed(3) + '">' +
+      '<button type="button" class="ring-table" data-ringflip aria-label="Đổi chiều">' + RING_ARROWS + '<span class="ring-dir">Đổi chiều</span></button>' +
+      '<i class="ring-ghost" hidden></i>' +
+      byName.map(nm => '<div class="ring-seat' + (nm === me ? ' me' : '') + '" data-ring="' + esc(nm) + '" style="--a:' + ringAngle(order.indexOf(nm), f) + 'deg">' + av(nm, 'lg') + '<b>' + esc(nm) + '</b></div>').join('') +
+      '<button type="button" class="ring-shuf" ' + (act || 'data-act') + '="seats-shuffle" aria-label="Xếp ngẫu nhiên" title="Xếp ngẫu nhiên">🔀</button></div>';
   }
   // Classic is always in; each pack is an opt-in extra.
   function packsHTML(v, act) {
@@ -1794,15 +1810,27 @@
     document.addEventListener('pointercancel', alterDrop);
 
     // the round table (Đổi chỗ ngồi): the face follows the finger; the nearest chair round the circle is where it goes,
-    // and the others slide round to make room. Dropped: it snaps in and the server gets { name, to }.
+    // a dashed chair shows it, and the others slide round to make room. Dropped: it snaps in and the whole order goes up.
     let ringDrag = null;
+    const ringMove = (order, from, to) => { const o = order.slice(), x = o.splice(from, 1)[0]; o.splice(to, 0, x); return o; };
+    function ringPlace(ring, order, f) { ring.querySelectorAll('.ring-seat').forEach(c => c.style.setProperty('--a', ringAngle(order.indexOf(c.dataset.ring), f) + 'deg')); }
+    document.addEventListener('click', e => {
+      const t = e.target.closest('[data-ringflip]');
+      if (!t || !view || view.phase === 'play' || !ringFrame) return;
+      const f = ringFrame, order = f.order.slice(0, 1).concat(f.order.slice(1).reverse()); // you stay first; the rest turn round
+      ringLocal = { key: ringKey(view), order, ccw: !f.ccw };
+      ringFrame = { order, ccw: !f.ccw, n: f.n };
+      t.parentElement.classList.toggle('ccw', !f.ccw); ringPlace(t.parentElement, order, ringFrame); // nobody moves: same chairs, arrows flip
+      sfx('flick', 0.5); buzz(10);
+      send({ type: 'admin', kind: 'seats-flip' });
+    });
     document.addEventListener('pointerdown', e => {
       const el = e.target.closest('.ring-seat');
-      if (!el || !view || view.phase === 'play') return;
-      const ring = el.parentElement, seatsEl = Array.from(ring.querySelectorAll('.ring-seat')), names = seatsEl.map(x => x.dataset.ring);
-      const r = ring.getBoundingClientRect(), from = names.indexOf(el.dataset.ring), er = el.getBoundingClientRect();
-      ringDrag = { el, ring, seatsEl, names, from, to: from, id: e.pointerId, cx: r.left + r.width / 2, cy: r.top + r.height / 2,
-        ox: e.clientX - (er.left + er.width / 2), oy: e.clientY - (er.top + er.height / 2), moved: false, x0: e.clientX, y0: e.clientY };
+      if (!el || !view || view.phase === 'play' || !ringFrame) return;
+      const ring = el.parentElement, r = ring.getBoundingClientRect(), er = el.getBoundingClientRect(), f = ringFrame;
+      const from = f.order.indexOf(el.dataset.ring); if (from < 0) return;
+      ringDrag = { el, ring, f, from, to: from, order: f.order, id: e.pointerId, cx: r.left + r.width / 2, cy: r.top + r.height / 2, lim: r.width / 2 + 6,
+        ox: e.clientX - (er.left + er.width / 2), oy: e.clientY - (er.top + er.height / 2), ghost: ring.querySelector('.ring-ghost') };
       try { el.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
       el.classList.add('lifted'); ring.classList.add('dragging');
       e.preventDefault();
@@ -1810,30 +1838,31 @@
     document.addEventListener('pointermove', e => {
       const d = ringDrag;
       if (!d || e.pointerId !== d.id) return;
-      if (Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 4) d.moved = true;
-      const x = e.clientX - d.ox - d.cx, y = e.clientY - d.oy - d.cy, n = d.names.length;
-      d.el.style.transform = 'translate(-50%, -50%) translate(' + x.toFixed(1) + 'px, ' + y.toFixed(1) + 'px) scale(1.12)';
-      let deg = Math.atan2(x, -y) * 180 / Math.PI; if (deg < 0) deg += 360; // 0 at the top, clockwise
-      const to = Math.round(deg / (360 / n)) % n;
+      let x = e.clientX - d.ox - d.cx, y = e.clientY - d.oy - d.cy;
+      const len = Math.hypot(x, y); if (len > d.lim) { x *= d.lim / len; y *= d.lim / len; } // stays over the table, off the buttons
+      d.el.style.transform = 'translate(-50%, -50%) translate(' + x.toFixed(1) + 'px, ' + y.toFixed(1) + 'px) scale(1.15)';
+      let deg = Math.atan2(x, -y) * 180 / Math.PI; if (deg < 0) deg += 360; // the finger: degrees clockwise from the top
+      const n = d.f.n, to = ((Math.round((d.f.ccw ? -1 : 1) * (deg - 180) * n / 360) % n) + n) % n;
+      if (d.ghost) { d.ghost.hidden = false; d.ghost.style.setProperty('--a', ringAngle(to, d.f) + 'deg'); }
       if (to === d.to) return;
       d.to = to; sfx('blip', 0.4); buzz(8);
-      const order = d.names.slice(); order.splice(d.from, 1); order.splice(to, 0, d.names[d.from]);
-      d.seatsEl.forEach((c, i) => { if (i !== d.from) c.style.setProperty('--a', ringAngle(order.indexOf(d.names[i]), n) + 'deg'); });
+      const order = ringMove(d.f.order, d.from, to);
+      d.ring.querySelectorAll('.ring-seat').forEach(c => { if (c !== d.el) c.style.setProperty('--a', ringAngle(order.indexOf(c.dataset.ring), d.f) + 'deg'); });
     });
     function ringDrop(e) {
       const d = ringDrag;
       if (!d || e.pointerId !== d.id) return;
       ringDrag = null;
-      const n = d.names.length, name = d.names[d.from];
+      if (d.ghost) d.ghost.hidden = true;
       d.el.classList.remove('lifted'); d.ring.classList.remove('dragging');
-      d.el.style.setProperty('--a', ringAngle(d.to, n) + 'deg'); d.el.style.transform = ''; // glides from the finger into its chair
+      d.el.style.setProperty('--a', ringAngle(d.to, d.f) + 'deg'); d.el.style.transform = ''; // glides from the finger into its chair
       if (d.to !== d.from) {
-        const order = d.names.slice(); order.splice(d.from, 1); order.splice(d.to, 0, name);
-        ringLocal = { code: view.game + '|' + d.names.join(), order };
+        const order = ringMove(d.f.order, d.from, d.to), front = ringFront(order, view.me);
+        ringLocal = { key: ringKey(view), order: front, ccw: d.f.ccw };
         sfx('flick', 0.6);
-        send({ type: 'admin', kind: 'seat', arg: { name, to: d.to } });
-      }
-      if (d.stale) setTimeout(render, 320);
+        send({ type: 'admin', kind: 'seat', arg: { order } });
+        setTimeout(render, 300); // you back at the bottom if you moved yourself: the table turns round, everyone glides
+      } else if (d.stale) setTimeout(render, 300);
     }
     document.addEventListener('pointerup', ringDrop);
     document.addEventListener('pointercancel', ringDrop);
@@ -1852,7 +1881,7 @@
     function renderNow() {
       if (alterDrag) { alterDrag.stale = true; return; }
       if (ringDrag) { ringDrag.stale = true; return; }
-      if (ringLocal && view && (view.seats || []).join() === ringLocal.order.join()) ringLocal = null; // the server caught up
+      if (ringLocal && view && ringLocal.key !== ringKey(view)) ringLocal = null; // the server answered
       if ((zoomDrag && zoomDrag.axis) || zoomAnim) { if (zoomDrag) zoomDrag.stale = true; return; } // never rebuild the cards under a moving finger
       if (!view) {
         $app.innerHTML = '<div class="phone"><header class="ph-head"><span class="brand">🫧 Bubble Arena</span><span class="pill">' + code + '</span></header>' +

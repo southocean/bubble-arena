@@ -141,6 +141,11 @@ console.log('OK first draw is fair for 2–6 players, base and expansion');
   E.seat(s, 'Huy', 0, 2); if (E.seatOrder(s).join() !== 'Thu,Nam,Huy,Mit') throw 'seat drop ' + E.seatOrder(s).join();
   E.seat(s, 'Mit', 0, 0); if (E.seatOrder(s).join() !== 'Mit,Thu,Nam,Huy') throw 'seat drop top ' + E.seatOrder(s).join();
   E.seat(s, 'Mit', 0, 3); E.seat(s, 'Huy', 0, 0); // back to Huy, Thu, Nam, Mit
+  E.seat(s, null, 0, null, ['Nam', 'Mit', 'Huy', 'Thu']); if (E.seatOrder(s).join() !== 'Nam,Mit,Huy,Thu') throw 'seat order ' + E.seatOrder(s).join();
+  E.seat(s, null, 0, null, ['Nam', 'Mit', 'Huy']); if (E.seatOrder(s).join() !== 'Nam,Mit,Huy,Thu') throw 'stale order ignored';
+  E.seat(s, null, 0, null, ['Huy', 'Thu', 'Nam', 'Mit']);
+  E.flipSeats(s); if (E.seatOrder(s).join() !== 'Huy,Mit,Nam,Thu' || !s.seatRev) throw 'seat flip ' + E.seatOrder(s).join();
+  E.flipSeats(s); if (E.seatOrder(s).join() !== 'Huy,Thu,Nam,Mit' || s.seatRev) throw 'seat flip back';
   E.claim(s, 'c9', 'Ut');
   if (E.seatOrder(s).join() !== 'Huy,Thu,Nam,Mit,Ut') throw 'newcomer sits last';
   E.release(s, 'c2');

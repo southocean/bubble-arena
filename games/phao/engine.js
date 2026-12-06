@@ -114,9 +114,13 @@
     claimed.forEach(n => { if (seats.indexOf(n) < 0) seats.push(n); });
     return seats;
   }
-  function seat(s, name, d, to) {
+  function seat(s, name, d, to, order) {
     if (s.phase === 'play') return 'Change seats between games';
     const seats = seatOrder(s), i = seats.indexOf(name);
+    if (Array.isArray(order)) { // the round table sends the whole new order; ignored if someone came or left meanwhile
+      if (order.length === seats.length && seats.every(n => order.indexOf(n) >= 0)) s.seats = order.slice();
+      return null;
+    }
     if (to != null && isFinite(+to)) { // the round table on the phone: drop a player on a chair, the others move round
       if (i < 0) return null;
       seats.splice(i, 1); seats.splice(Math.max(0, Math.min(seats.length, Math.round(+to))), 0, name);
@@ -127,6 +131,15 @@
     if (i < 0 || j < 0 || j >= seats.length) return null;
     seats[i] = seats[j]; seats[j] = name;
     s.seats = seats;
+    return null;
+  }
+  // Flip the way turns go round the table: the first chair stays, the rest reverse. Everyone keeps their chair on the
+  // round table; only the arrow turns (seatRev is how the table is drawn: false clockwise, true counter-clockwise).
+  function flipSeats(s) {
+    if (s.phase === 'play') return 'Change seats between games';
+    const seats = seatOrder(s);
+    s.seats = seats.slice(0, 1).concat(seats.slice(1).reverse());
+    s.seatRev = !s.seatRev;
     return null;
   }
   function shuffleSeats(s) {
@@ -1055,6 +1068,6 @@
     };
   }
 
-  const api = { needed, botMove, dig, ARRANGE_MS, PICK_MS, PROMPT_MS, nopeBlocked, comboType, NAMES, CATS, WILD, EXP, BUA, PACKS, TARGETED, GHOST_POWERS, ACTIONS, ALL, LABEL, NOPE_MS, newRoom, nameOf, claim, release, takeHost, setExpansion, setPack, cleanName, seatOrder, seat, shuffleSeats, start, again, act, tick, kick, view };
+  const api = { flipSeats, needed, botMove, dig, ARRANGE_MS, PICK_MS, PROMPT_MS, nopeBlocked, comboType, NAMES, CATS, WILD, EXP, BUA, PACKS, TARGETED, GHOST_POWERS, ACTIONS, ALL, LABEL, NOPE_MS, newRoom, nameOf, claim, release, takeHost, setExpansion, setPack, cleanName, seatOrder, seat, shuffleSeats, start, again, act, tick, kick, view };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Engine = api;
 })(this);

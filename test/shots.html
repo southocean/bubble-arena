@@ -591,7 +591,7 @@
     F.socks.forEach(ws => {
       const name = ws.role === 'player' ? E.nameOf(S, ws.cid) : null;
       const v = Gm.view(S, name, t);
-      v.online = on; v.room = 'DEMO'; v.serverTime = t; v.away = Object.keys(F.away);
+      v.online = on; v.room = 'DEMO'; v.serverTime = t; v.seatRev = !!S.seatRev; v.away = Object.keys(F.away);
       if (!on.includes(v.host)) v.host = hostName(on);
       v.lobbyIn = S.phase === 'over' ? F.lobbyIn : null;
       v.startIn = S.phase === 'over' && F.startIn != null ? F.startIn : null; if (v.startIn != null) v.lobbyIn = null;
@@ -617,7 +617,7 @@
       let err = null;
       if (m.type === 'claim') err = E.claim(S, this.cid, m.name, true);
       else if (m.type === 'takehost') err = E.takeHost(S, this.cid);
-      else if (m.type === 'admin') { if (m.kind === 'pack') E.setPack(S, m.arg.pack, m.arg.on); if (m.kind === 'game') Gm.setGame(S, m.arg); if (m.kind === 'pkopts') Gm.setPokerOpts(S, m.arg); if (m.kind === 'gopts') Gm.setOpts(S, m.arg); }
+      else if (m.type === 'admin') { if (m.kind === 'pack') E.setPack(S, m.arg.pack, m.arg.on); if (m.kind === 'game') Gm.setGame(S, m.arg); if (m.kind === 'pkopts') Gm.setPokerOpts(S, m.arg); if (m.kind === 'gopts') Gm.setOpts(S, m.arg); if (m.kind === 'seat') E.seat(S, m.arg.name, m.arg.d, m.arg.to, m.arg.order); if (m.kind === 'seats-flip') E.flipSeats(S); if (m.kind === 'seats-shuffle') E.shuffleSeats(S); }
       else if (m.type === 'back') delete F.away[name];
       else if (m.type === 'react') { F.react(name, m.e); return; }
       else if (m.type === 'chat') { if (name && this.role === 'player' && String(m.text || '').trim()) F.chat(name, m.text, m.mic); return; }
