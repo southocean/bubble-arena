@@ -572,9 +572,19 @@
   try { sessionStorage.removeItem('ba-chat-mic'); } catch (e) { /* a refused mic is remembered per tab; every shot starts fresh */ }
   // ?chat=1: a short conversation already in the room's history (?chat=2: plus one unread from Mít)
   if (q.get('chat')) F.chatSeed([['Mít', 'Ê ai lấy lá Đéo của tui vậy 😤'], ['Erik', 'không phải tui nha'], ['Erik', 'thề luôn'], ['Nam', 'Haha để xem ai nổ trước 🧨'], ['Linh', 'Nam ơi mua trà sữa không, tui đặt luôn', 1], ['Nam', 'Có! Trân châu đen nha', 1], ['Mít', 'Ván này tui thắng chắc rồi']]);
-  // a stand-in for the Web Speech API (headless Edge has no mic): F.fakeSR() / F.fakeSR('deny' | 'silent' | 'stuck' | an error code), then F.say('…') while it listens
-  F.fakeSR = mode => { window.SpeechRecognition = window.webkitSpeechRecognition = class { start() { F.sr = this; if (mode !== 'stuck') setTimeout(() => this.onstart && this.onstart(), 20); if (mode === 'stuck') return; if (mode === 'silent') setTimeout(() => this.onend && this.onend(), 200); else if (mode) setTimeout(() => { this.onerror && this.onerror({ error: mode === 'deny' ? 'not-allowed' : mode }); this.onend && this.onend(); }, 60); } stop() { setTimeout(() => this.onend && this.onend(), 40); } abort() { this.stop(); } }; };
-  F.say = (text, fin) => F.sr && F.sr.onresult && F.sr.onresult({ results: [Object.assign([{ transcript: text }], { isFinal: !!fin })] });
+  // a stand-in for the voice clip + server transcription (headless Edge has no mic): F.fakeRec(mode) with mode
+  // undefined | 'deny' | 'silent' | 'net' | 'slow'; F.say('…') is what the server will hear
+  F.fakeRec = mode => {
+    if (!navigator.mediaDevices) { try { Object.defineProperty(navigator, 'mediaDevices', { value: {}, configurable: true }); } catch (e) { /* */ } }
+    navigator.mediaDevices.getUserMedia = () => mode === 'deny' ? Promise.reject(Object.assign(new Error('no'), { name: 'NotAllowedError' })) : Promise.resolve({ getTracks: () => [{ stop() {} }] });
+    window.MediaRecorder = class { constructor() { this.state = 'inactive'; this.mimeType = 'audio/mp4'; } static isTypeSupported(t) { return t === 'audio/mp4'; }
+      start() { this.state = 'recording'; setTimeout(() => this.ondataavailable && this.ondataavailable({ data: new Blob(['x'.repeat(4000)], { type: 'audio/mp4' }) }), 100); }
+      stop() { this.state = 'inactive'; setTimeout(() => { this.ondataavailable && this.ondataavailable({ data: new Blob(['y'.repeat(2000)], { type: 'audio/mp4' }) }); this.onstop && this.onstop(); }, 30); } };
+    const of = F.origFetch || (F.origFetch = window.fetch.bind(window));
+    window.fetch = (u, o) => String(u).indexOf('/stt') < 0 ? of(u, o) : mode === 'net' ? Promise.reject(new Error('net')) :
+      new Promise(r => setTimeout(() => r(new Response(JSON.stringify({ text: mode === 'silent' ? '' : (F.heard || '') }), { status: 200 })), mode === 'slow' ? 60000 : 150));
+  };
+  F.say = text => { F.heard = text; };
   F.react = (name, e) => F.socks.forEach(ws => ws.onmessage && ws.onmessage({ data: JSON.stringify({ type: 'react', name, e }) }));
   F.broadcast = function () {
     const t = Date.now(), on = Object.keys(S.claims).filter(n => F.offline.indexOf(n) < 0);

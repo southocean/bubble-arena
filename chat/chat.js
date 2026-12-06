@@ -10,7 +10,7 @@
   const A = () => window.Arena || {};
   const esc = s => (A().esc ? A().esc(s) : String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
   const av = (n, c) => (A().av ? A().av(n, c) : '<span class="av ' + (c || '') + '">' + esc(String(n || '?').charAt(0)) + '</span>');
-  const MAX = 300, DICT_MAX_MS = 30000;
+  const MAX = 300, DICT_MAX_MS = 60000;
   const XSVG = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 2.5l5 5M7.5 2.5l-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
   const BUBBLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2c-5 0-9 3.5-9 7.9 0 2.5 1.3 4.7 3.3 6.1l-.7 3.4 3.8-2.1c.8.2 1.7.3 2.6.3 5 0 9-3.5 9-7.8S17 3.2 12 3.2z" fill="currentColor"/><circle cx="8" cy="11.2" r="1.3" fill="var(--ch-fab-dot,#2b0a0f)"/><circle cx="12" cy="11.2" r="1.3" fill="var(--ch-fab-dot,#2b0a0f)"/><circle cx="16" cy="11.2" r="1.3" fill="var(--ch-fab-dot,#2b0a0f)"/></svg>';
   const MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
@@ -34,7 +34,7 @@
   /* ---- state ---- */
   let role = null, code = '', send = () => {}, view = null, list = [], open = false, root = null, fab = null, scr = null, tvBox = null;
   let seen = 0, shown = false, themeKey = '', notice = '', noticeTimer = null, draft = '';
-  const SR = () => window.SpeechRecognition || window.webkitSpeechRecognition;
+
   let micBlocked = false; try { micBlocked = sessionStorage.getItem('ba-chat-mic') === 'no'; } catch (e) { /* private mode */ }
   const me = () => (view && view.me) || null;
   const seenKey = () => 'ba-chat-seen-' + code;
@@ -56,7 +56,7 @@
     scr.innerHTML = '<div class="chat-bg"></div><header class="chat-top"><b class="chat-title">' + BUBBLE + '</b><span class="chat-who"></span><button class="chat-x" type="button" aria-label="Đóng">' + XSVG + '</button></header>' +
       '<button class="chat-turn" type="button" hidden>👉 Tới lượt bạn<b class="chat-turn-s"></b></button>' +
       '<div class="chat-list" aria-live="polite"></div><div class="chat-note" hidden></div>' +
-      '<div class="chat-rec" hidden><i class="chat-dot"></i><b class="chat-sec">0:00</b><span class="chat-hint"></span><button class="chat-edit" type="button" hidden>Sửa</button></div>' +
+      '<div class="chat-rec" hidden><i class="chat-dot"></i><b class="chat-sec">0:00</b><span class="chat-hint"></span><button class="chat-drop" type="button">Hủy</button><button class="chat-edit" type="button" hidden>Sửa</button></div>' +
       // Messenger: the mic sits in the send slot while the box is empty, and turns into Send once there is text
       '<form class="chat-bar" autocomplete="off"><input class="chat-in" type="text" maxlength="' + MAX + '" enterkeyhint="send" placeholder="Nhắn gì đó…" aria-label="Tin nhắn">' +
       '<button class="chat-mic" type="button" aria-label="Nói">' + MIC + '</button>' +
@@ -187,8 +187,8 @@
     const can = !!me(), inp = scr.querySelector('.chat-in'), mic = scr.querySelector('.chat-mic'), sendB = scr.querySelector('.chat-send');
     scr.classList.toggle('read-only', !can);
     inp.disabled = !can; inp.placeholder = can ? 'Nhắn gì đó…' : 'Chọn tên để chat';
-    const hasText = !!inp.value.trim(), micOK = can && !!SR() && !micBlocked;
-    mic.hidden = !(micOK && (rec || !hasText)); // while dictating the box fills up, but the finger is still on the mic
+    const hasText = !!inp.value.trim(), micOK = can && canRec() && !micBlocked;
+    mic.hidden = !(micOK && (rec || !hasText)); mic.disabled = !!(rec && rec.phase === 'stt'); // while dictating the box fills up, but the finger is still on the mic
     sendB.hidden = !can || !mic.hidden || !hasText; // no dead, dimmed Send: it appears with the text
     const who = scr.querySelector('.chat-who'), on = (view && view.online || []).filter(n => (view.bots || []).indexOf(n) < 0);
     who.innerHTML = on.slice(0, 6).map(n => av(n, 'sm')).join('') + (on.length > 6 ? '<em>+' + (on.length - 6) + '</em>' : '');
@@ -208,102 +208,114 @@
     inp.value = ''; draft = ''; syncBar();
   }
 
-  /* ---- dictation: tap the mic and speak; it stops by itself after a pause and leaves the words in the box, where the
-     mic has turned into Send (tap the mic again to stop and send at once; "Sửa" stops and keeps the words).
-     iPhone rules (WebKit, also Chrome on iOS): start only from a click (not pointerdown); one fresh recognizer per try,
-     the old one aborted; no continuous mode; and the page stays silent while listening (Arena.hush), because sound around
-     a session breaks every later one. A watchdog ends a try that never starts. ?micdebug shows what the browser did. ---- */
-  let rec = null, recStart = 0, recTimer = null, base = '', said = '', lastR = null;
-  const MIC_ERR = { 'no-speech': 'Không nghe thấy gì', network: 'Mạng yếu, thử lại nhé', 'language-not-supported': 'Máy này chưa nghe được tiếng Việt. Bấm 🎤 trên bàn phím nhé.' };
+  /* ---- dictation: tap the mic and talk as long as you like (a pause does not stop it); tap the mic again to send,
+     "Sửa" to get the words in the box first, "Hủy" to drop it. The phone records a voice clip (getUserMedia +
+     MediaRecorder) and the room server turns it into text with Whisper (server /stt); only the text is kept.
+     The browsers' own speech recognition worked once per page on iPhones and then never listened again.
+     The page stays silent while recording (Arena.hush) and the mic is let go after each clip.
+     ?micdebug lists the steps in the note, for testing on a real phone. ---- */
+  let rec = null, recStart = 0, recTimer = null;
   const DBG = /[?&]micdebug/.test(location.search);
   let dbg = [];
   const log = ev => { if (!DBG) return; dbg.push(ev + '@' + ((Date.now() - recStart) / 1000).toFixed(1)); note('🎤 ' + dbg.slice(-8).join(' · '), 60000); };
   const hush = h => { try { A().hush && A().hush(h); } catch (e) { /* */ } };
+  const canRec = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+  const MIME = () => ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'].find(t => { try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; } }) || '';
   function wireMic(mic, inp) {
     mic.addEventListener('contextmenu', e => e.preventDefault());
     mic.addEventListener('click', e => {
       e.preventDefault(); if (!me()) return;
-      if (rec) stopDict(true); else startDict(inp);
+      if (!rec) startRec(inp); else if (rec.phase === 'rec') stopRec('send');
     });
-    scr.querySelector('.chat-edit').addEventListener('click', () => stopDict(false));
+    scr.querySelector('.chat-edit').addEventListener('click', () => stopRec('edit'));
+    scr.querySelector('.chat-drop').addEventListener('click', () => stopRec('drop'));
   }
-  function startDict(inp) {
-    const S = SR(); if (!S) return;
-    if (lastR) { try { lastR.onend = lastR.onerror = lastR.onresult = null; lastR.abort(); } catch (e) { /* */ } lastR = null; }
-    let r;
-    try { r = new S(); } catch (e) { note('Mic lỗi, bấm 🎤 trên bàn phím nhé', 5000); return; }
-    lastR = r; dbg = []; recStart = Date.now();
-    r.lang = 'vi-VN'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
-    rec = { r, inp, send: false, done: false, stopped: false, err: '', started: false }; said = '';
-    base = inp.value.trim() ? inp.value.trim() + ' ' : '';
+  async function startRec(inp) {
+    if (!canRec()) return;
+    dbg = []; recStart = Date.now();
+    const my = rec = { phase: 'ask', inp, chunks: [], stream: null, mr: null, intent: '' };
+    try { inp.blur(); } catch (e) { /* */ }
     if (!DBG) note('');
-    hush(true);
-    r.onstart = () => { if (rec && rec.r === r) rec.started = true; log('start'); };
-    r.onaudiostart = () => log('audio');
-    r.onspeechstart = () => log('speech');
-    r.onresult = ev => {
-      // Safari can repeat the whole sentence in each final result: a final that starts with what we have replaces it
-      let fin = '', mid = '';
-      for (let i = 0; i < ev.results.length; i++) {
-        const t = String(ev.results[i][0].transcript || '').trim(); if (!t) continue;
-        if (ev.results[i].isFinal) fin = fin && t.toLowerCase().indexOf(fin.toLowerCase()) === 0 ? t : (fin + ' ' + t).trim();
-        else mid = (mid + ' ' + t).trim();
-      }
-      said = (fin + ' ' + mid).replace(/\s+/g, ' ').trim();
-      log('result');
-      if (!rec || rec.r !== r) return;
-      inp.value = (base + said).slice(0, MAX); draft = inp.value; syncBar(); recUI();
-    };
-    r.onerror = ev => {
-      const err = (ev && ev.error) || 'error';
-      log('error:' + err);
-      if (!rec || rec.r !== r || err === 'aborted') return;
-      rec.err = err; rec.send = false;
-      if (err === 'not-allowed' || err === 'service-not-allowed' || err === 'audio-capture' || err === 'language-not-supported') {
-        micBlocked = true; try { sessionStorage.setItem('ba-chat-mic', 'no'); } catch (e) { /* */ }
-      }
-      if (!DBG) note(MIC_ERR[err] || (micBlocked ? 'Không dùng được mic. Bấm 🎤 trên bàn phím nhé.' : 'Mic lỗi (' + err + ')'), 6000);
-    };
-    r.onend = () => { log('end'); finishDict(r); };
-    clearInterval(recTimer); recTimer = setInterval(() => {
-      recUI();
-      if (!rec || rec.r !== r) return;
-      if (!rec.started && Date.now() - recStart > 3000) { // never started: the browser is stuck; let go of it so the next tap is clean
-        log('stuck'); rec.err = 'stuck'; try { r.abort(); } catch (e) { /* */ }
-        if (!DBG) note('Mic chưa sẵn sàng, bấm lại nhé', 3000);
-        finishDict(r);
-      } else if (Date.now() - recStart > DICT_MAX_MS) stopDict(true);
-    }, 250);
-    scr.classList.add('recording'); recUI(); syncBar();
-    try { r.start(); log('call'); } catch (e) { log('throw:' + (e && e.name)); rec.err = 'start'; if (!DBG) note('Mic lỗi, bấm lại nhé', 4000); finishDict(r); return; }
+    hush(true); scr.classList.add('recording'); recUI(); syncBar();
+    log('ask');
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+    catch (e) {
+      const n = (e && e.name) || 'error'; log('deny:' + n);
+      if (n === 'NotAllowedError' || n === 'SecurityError') { micBlocked = true; try { sessionStorage.setItem('ba-chat-mic', 'no'); } catch (x) { /* */ } }
+      if (!DBG) note(micBlocked ? 'Không dùng được mic. Bấm 🎤 trên bàn phím nhé.' : 'Mic lỗi (' + n + ')', 6000);
+      return endRec(my);
+    }
+    if (rec !== my) { stream.getTracks().forEach(t => t.stop()); return; }
+    my.stream = stream;
+    let mr;
+    try { const t = MIME(); mr = t ? new MediaRecorder(stream, { mimeType: t }) : new MediaRecorder(stream); }
+    catch (e) { log('mr:' + (e && e.name)); if (!DBG) note('Mic lỗi, bấm 🎤 trên bàn phím nhé', 5000); return endRec(my); }
+    my.mr = mr;
+    mr.ondataavailable = ev => { if (ev.data && ev.data.size) my.chunks.push(ev.data); };
+    mr.onstop = () => { log('stop'); afterRec(my); };
+    mr.onerror = () => { log('mrerr'); if (!DBG) note('Mic lỗi, thử lại nhé', 4000); endRec(my); };
+    mr.start(1000);
+    my.phase = 'rec'; recStart = Date.now(); log('rec');
+    clearInterval(recTimer); recTimer = setInterval(() => { recUI(); if (rec === my && my.phase === 'rec' && Date.now() - recStart > DICT_MAX_MS) stopRec('send'); }, 250);
+    recUI(); syncBar();
     if (soundOn()) buzz(20);
+  }
+  function stopRec(intent) {
+    const my = rec; if (!my) return;
+    if (intent === 'drop' || my.phase === 'ask') { my.intent = 'drop'; return endRec(my); }
+    if (my.phase !== 'rec') return;
+    my.intent = intent; my.phase = 'stt'; my.ms = Date.now() - recStart;
+    clearInterval(recTimer); recTimer = null;
+    try { my.mr.stop(); } catch (e) { afterRec(my); }
+    // let go of the mic once the recorder has its last piece (the orange dot goes, sound comes back)
+    setTimeout(() => { my.stream && my.stream.getTracks().forEach(t => t.stop()); }, 300);
+    setTimeout(() => { if (rec === my && !my.sent) { log('nostop'); afterRec(my); } }, 2500);
+    recUI(); syncBar();
+  }
+  async function afterRec(my) {
+    if (rec !== my || my.done || my.sent) return;
+    my.sent = true;
+    if (my.ms < 700) { if (!DBG) note('Nói xong rồi bấm 🎤 để gửi', 2500); return endRec(my); }
+    const type = (my.mr && my.mr.mimeType) || (my.chunks[0] && my.chunks[0].type) || 'audio/mp4';
+    const blob = new Blob(my.chunks, { type });
+    log('up:' + Math.round(blob.size / 1000) + 'k');
+    let text = '', err = '';
+    try {
+      const res = await fetch((A().API || 'https://phao-party.hainam2511.workers.dev') + '/stt?room=' + encodeURIComponent(code), { method: 'POST', body: blob, headers: { 'content-type': type } });
+      const d = await res.json().catch(() => ({}));
+      if (res.status === 429) err = 'slow'; else if (!res.ok) err = 'server'; else text = String(d.text || '').trim();
+    } catch (e) { err = 'net'; }
+    log(err ? 'err:' + err : 'text:' + text.length);
+    if (rec !== my) return;
+    const inp = my.inp, intent = my.intent;
+    endRec(my);
+    if (err) { if (!DBG) note(err === 'slow' ? 'Chậm thôi 😅' : 'Mạng yếu, thử lại nhé', 4000); return; }
+    if (!text) { if (!DBG) note('Không nghe thấy gì', 3000); return; }
+    const was = inp.value.trim();
+    inp.value = ((was ? was + ' ' : '') + text).slice(0, MAX); draft = inp.value; syncBar();
+    if (intent === 'send') sendText(true);
+    else { try { inp.focus(); } catch (e) { /* */ } }
+  }
+  function endRec(my) {
+    if (!my || my.done) return;
+    my.done = true;
+    try { if (my.mr && my.mr.state !== 'inactive') { my.mr.onstop = null; my.mr.stop(); } } catch (e) { /* */ }
+    if (my.stream) my.stream.getTracks().forEach(t => t.stop());
+    if (rec === my) { rec = null; clearInterval(recTimer); recTimer = null; }
+    scr.classList.remove('recording'); recUI(); syncBar();
+    setTimeout(() => { if (!rec) hush(false); }, 300);
   }
   function recUI() {
     const box = scr && scr.querySelector('.chat-rec'); if (!box) return;
     box.hidden = !rec;
     if (!rec) return;
-    const s = Math.floor((Date.now() - recStart) / 1000);
-    box.querySelector('.chat-sec').textContent = '0:' + String(Math.min(30, s)).padStart(2, '0');
-    box.querySelector('.chat-hint').textContent = said ? 'Bấm 🎤 để gửi' : 'Đang nghe…';
-    box.querySelector('.chat-edit').hidden = !said;
-  }
-  function stopDict(andSend) {
-    if (!rec || rec.stopped) return;
-    rec.send = !!andSend; rec.stopped = true;
-    const r = rec.r;
-    try { r.stop(); } catch (e) { finishDict(r); }
-    // Safari can take a moment for the last words; if it never ends, abort it so it lets go of the mic
-    setTimeout(() => { if (rec && rec.r === r && !rec.done) { log('force'); try { r.abort(); } catch (e) { /* */ } finishDict(r); } }, 2000);
-  }
-  function finishDict(r) {
-    if (!rec || rec.r !== r || rec.done) return;
-    rec.done = true;
-    const go = rec.send && said && !micBlocked, byItself = !rec.stopped && !rec.err;
-    clearInterval(recTimer); recTimer = null;
-    rec = null; scr.classList.remove('recording'); recUI(); syncBar();
-    setTimeout(() => { if (!rec) hush(false); }, 400);
-    if (go) sendText(true);
-    else if (byItself && !said && !DBG) note(MIC_ERR['no-speech'], 3000); // the browser stopped listening with no words
+    const s = rec.phase === 'rec' ? Math.floor((Date.now() - recStart) / 1000) : 0;
+    box.querySelector('.chat-sec').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    box.querySelector('.chat-hint').textContent = rec.phase === 'stt' ? 'Đang chép…' : rec.phase === 'ask' ? '…' : 'Bấm 🎤 để gửi';
+    box.classList.toggle('busy', rec.phase === 'stt');
+    box.querySelector('.chat-edit').hidden = rec.phase !== 'rec';
+    box.querySelector('.chat-drop').hidden = rec.phase === 'stt';
   }
 
   /* ---- your turn while the chat is open: a gold strip under the header (tap: back to the game), with the game's own

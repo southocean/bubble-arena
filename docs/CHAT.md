@@ -1,6 +1,6 @@
 # Chat
 
-Table talk for every game: text, and dictation (tap the mic and speak, the words become text). Friends only, so no moderation.
+Table talk for every game: text, and dictation (tap the mic and talk; the room server turns the clip into text). Friends only, so no moderation.
 
 ## Files
 - `chat/chat.js`: the whole client: the button, the chat screen, dictation, the TV toasts. Loaded once in `index.html` (and `test/shots.html`) before `app.js`.
@@ -26,20 +26,19 @@ Table talk for every game: text, and dictation (tap the mic and speak, the words
 - **The chat screen** takes over the whole phone, Messenger style: the chat icon, the room's faces and ✕ on top (no title word); bubbles with avatar and name on the left for others (the name in a small dark pill so it reads over the painted backgrounds), mine on the right, grouped while one person keeps talking; the newest message always sits right above the box, even when there are only a few. The keyboard is followed with `visualViewport` (iOS does not shrink fixed boxes for it). Someone who has not picked a name can read; the box says "Chọn tên để chat".
 - **The send slot:** the mic sits where Send goes while the box is empty; once there is text it turns into Send. No dimmed, dead Send.
 - **Your turn while chatting:** when it becomes your turn (the view's `turn` is you, or an enabled timed button appears in the row) a gold "👉 Tới lượt bạn" strip slides in under the top bar with the game's own clock (seconds, red at 5 s), and one buzz. Tapping it closes the chat; your draft stays in the box. The chat closes by itself only when the box is empty, you are not dictating, and under 5 s are left.
-- **Dictation:** tap the mic and speak. The words appear in the box as you talk (`interimResults`); after a pause the browser stops by itself and leaves them in the box, where the mic has turned into Send. Tapping the mic again while it listens stops and sends at once; **Sửa** on the strip stops and keeps the words. A clock shows it is listening (cap 0:30). A dictated message carries a tiny 🎤.
-  - **iPhone rules** (WebKit, which Chrome on iOS also runs on), learnt on real phones: hold-to-talk never started (iOS only starts recognition from a click/touchend, not pointerdown); then it worked once per page and never again. So: one fresh recognizer per try with the previous one aborted, `continuous = false`, the page silent while listening (`Arena.hush(true)` suspends the WebAudio context and drops sounds until `hush(false)`; sound around a session reportedly breaks every later one on iOS), and a 3 s watchdog that aborts a try that never fires `start` ("Mic chưa sẵn sàng, bấm lại nhé").
-  - **`?micdebug`** in the page URL: the note lists the speech events with seconds (call, start, audio, speech, result, error:x, end, stuck, force), for testing on a real phone.
-  - Every error says one short line: `no-speech` (or the browser stopping by itself with nothing heard) "Không nghe thấy gì", `network` "Mạng yếu, thử lại nhé", anything else "Mic lỗi (code)". Safari can repeat the whole sentence in each final result: a final that starts with the text so far replaces it.
-  - API: `SpeechRecognition || webkitSpeechRecognition`, `lang = 'vi-VN'`, `interimResults = true`, `continuous = false`. Nothing is recorded or sent but the text.
-  - The first tap asks for the mic (and on iOS, speech recognition). Refused (`not-allowed`, `service-not-allowed` — on iPhone also when Siri & Dictation is off — `audio-capture`, `language-not-supported`): one line, "Không dùng được mic. Bấm 🎤 trên bàn phím nhé.", and the mic button goes away for this visit (`sessionStorage`).
-  - No API in this browser: no mic button at all; the keyboard's own mic still works.
+- **Dictation:** tap the mic and talk as long as you like: a pause does not stop it (cap 1:00). Tap the mic again to send; **Sửa** puts the words in the box to fix first; **Hủy** drops it. While it turns the clip into text (about a second) the strip says "Đang chép…" and the mic is dimmed. A dictated message carries a tiny 🎤.
+  - **How:** the phone records a voice clip (`getUserMedia` + `MediaRecorder`: `audio/mp4` on iPhone, `audio/webm` on Android/desktop) and posts it to the room server's `/stt?room=CODE`, which runs Whisper on Workers AI (`@cf/openai/whisper-large-v3-turbo`, `language: 'vi'`, `vad_filter`). Only the text comes back; the clip is not stored. Whisper's well-known inventions on silence ("subscribe", "Ghiền Mì Gõ", …) are dropped. Limits: 2 MB a clip, 40 clips per 10 min per IP. Cost: about $0.0005 a minute; the free 10,000 neurons a day cover about 200 minutes.
+  - **Why not the browser's speech recognition:** on iPhones (WebKit, which Chrome on iOS runs on too) hold-to-talk never started (iOS only starts it from a click), and after that fix it worked once per page and never listened again, whatever we tried (fresh recognizer, no continuous mode, page silent). Its pause cut-off also cut people off mid-sentence. Recording is plain and works every time.
+  - The page stays silent while recording (`Arena.hush(true)` suspends the WebAudio context and drops sounds until `hush(false)`), and the mic is let go after each clip (the orange dot goes away).
+  - Errors, one short line each: refused mic "Không dùng được mic. Bấm 🎤 trên bàn phím nhé." (and the mic goes away for this visit, `sessionStorage`); nothing heard "Không nghe thấy gì"; upload failed "Mạng yếu, thử lại nhé"; a tap-tap under 0.7 s "Nói xong rồi bấm 🎤 để gửi".
+  - **`?micdebug`** in the page URL: the note lists the steps with seconds (ask, rec, stop, up:size, text:length or err:x), for testing on a real phone.
+  - No `MediaRecorder` in the browser: no mic button; the keyboard's own mic still works.
 
 | Browser | Dictation |
 |---|---|
-| Chrome on Android | yes (Google's speech service, needs the network) |
-| Safari on iOS 14.5+ (the friends run iOS 17) | yes (`webkitSpeechRecognition`, Siri dictation; needs Dictation on in Settings, and can stop on a long pause) |
-| Chrome / Edge on a laptop | yes |
-| Firefox, and some in-app browsers (Messenger, Zalo) | no: the mic button is hidden, use the keyboard's mic |
+| Safari / Chrome on iPhone (iOS 14.3+) | yes (`audio/mp4` clip) |
+| Chrome on Android, Chrome / Edge / Firefox on a laptop | yes (`audio/webm` clip) |
+| In-app browsers without mic access (some Messenger / Zalo versions) | the mic is refused once, then hidden: use the keyboard's mic |
 
 ## The big screen
 New messages show as small one-line toasts (avatar, name, text, then 🎤 when dictated; a long line ends in …) for 7 s, three at most. The TV never talks. Where they sit, from the game's `chatTheme`:

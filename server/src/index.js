@@ -394,9 +394,34 @@ const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods
 const json = (o, status) => new Response(JSON.stringify(o), { status: status || 200, headers: Object.assign({ 'content-type': 'application/json; charset=utf-8' }, CORS) });
 const KEY_RE = /^[a-z0-9]{12,40}$/;
 
+// Chat dictation: the phone records a voice clip (MediaRecorder) and posts it here; Whisper on Workers AI turns it into
+// Vietnamese text. iOS's own speech recognition only worked once per page. Only the text goes back; nothing is stored.
+const STT_MAX = 2000000, sttHits = new Map();
+// Whisper's well-known inventions on silence or noise (YouTube outros it was trained on)
+const STT_JUNK = /subscribe|đăng ký kênh|ghiền mì gõ|like và share|cảm ơn các bạn đã (theo dõi|xem)|hẹn gặp lại các bạn|thanks for watching|amara\.org/i;
+async function stt(request, env, url) {
+  if (request.method === 'OPTIONS') return new Response(null, { headers: CORS });
+  if (request.method !== 'POST') return json({ error: 'POST only' }, 405);
+  if (!CODE_RE.test(String(url.searchParams.get('room') || '').toUpperCase())) return json({ error: 'Bad room' }, 400);
+  const ip = request.headers.get('cf-connecting-ip') || '?', now = Date.now();
+  const hits = (sttHits.get(ip) || []).filter(t => now - t < 600000);
+  if (hits.length >= 40) return json({ error: 'Slow down' }, 429);
+  hits.push(now); sttHits.set(ip, hits); if (sttHits.size > 5000) sttHits.clear();
+  const buf = new Uint8Array(await request.arrayBuffer());
+  if (buf.length < 500 || buf.length > STT_MAX) return json({ error: 'Bad size' }, 400);
+  let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+  try {
+    const r = await env.AI.run('@cf/openai/whisper-large-v3-turbo', { audio: btoa(bin), language: url.searchParams.get('lang') === 'en' ? 'en' : 'vi', vad_filter: true });
+    let text = String((r && r.text) || '').replace(/\s+/g, ' ').trim();
+    if (STT_JUNK.test(text)) text = '';
+    return json({ text: text.slice(0, 300) });
+  } catch (e) { return json({ error: 'stt', detail: String(e && e.message || e).slice(0, 200) }, 502); }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === '/stt') return stt(request, env, url);
     if (url.pathname.startsWith('/api/')) {
       if (request.method === 'OPTIONS') return new Response(null, { headers: CORS });
       const club = env.CLUB.getByName('club');

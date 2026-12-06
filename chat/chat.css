@@ -77,9 +77,13 @@ body.chat-open .chat-scr { display: flex; animation: chatIn .2s ease-out; }
 .chat-dot { width: 12px; height: 12px; border-radius: 50%; background: #ff3b3b; animation: chatBlink 1s infinite; }
 @keyframes chatBlink { 50% { opacity: .25; } }
 .chat-sec { font-variant-numeric: tabular-nums; }
-.chat-hint { margin-left: auto; color: rgba(255, 248, 231, .75); font-weight: 600; }
-.chat-edit { flex: none; border: 0; border-radius: 12px; padding: 4px 12px; background: rgba(255, 255, 255, .16); color: #fff8e7; font: 700 1em 'Baloo 2', system-ui, sans-serif; cursor: pointer; }
-.chat-edit[hidden] { display: none; }
+.chat-hint { margin-right: auto; color: rgba(255, 248, 231, .75); font-weight: 600; }
+.chat-edit, .chat-drop { flex: none; border: 0; border-radius: 12px; padding: 4px 12px; background: rgba(255, 255, 255, .16); color: #fff8e7; font: 700 1em 'Baloo 2', system-ui, sans-serif; cursor: pointer; }
+.chat-edit[hidden], .chat-drop[hidden] { display: none; }
+.chat-drop { background: transparent; color: rgba(255, 248, 231, .75); }
+.chat-rec.busy .chat-dot { background: var(--ch-accent); animation: chatBlink .5s infinite; }
+.chat-rec.busy .chat-sec { display: none; }
+.chat-scr.recording .chat-mic:disabled { opacity: .45; animation: none; }
 
 /* your turn while chatting: one gold strip, the game's clock on it; a tap goes back to the game */
 .chat-turn { flex: none; display: flex; align-items: center; justify-content: center; gap: 10px; margin: 8px 12px 0; min-height: 46px; padding: 0 16px; border: 0; border-radius: 16px;

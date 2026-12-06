@@ -1,6 +1,6 @@
 // Chat shots (chat/chat.js, docs/CHAT.md): [file, group, title, note, scene, 'phone'|'tv', extra, steps]
 // ?chat=1 seeds a short conversation in the fake room's history; F.chat(name, text, mic) sends a live one;
-// F.fakeSR() / F.fakeSR('deny') stand in for the Web Speech API and F.say(text) is what it hears.
+// F.fakeRec() / F.fakeRec('deny' | 'silent' | 'net' | 'slow') stand in for the mic and the server's Whisper; F.say(text) is what it hears.
 const P = 'phone', T = 'tv', ME = '&room=DEMO&cid=c0&chat=1', G = 'Chat';
 const OPEN = `document.querySelector('.chat-fab').click()`;
 const TAP = `document.querySelector('.chat-mic').click()`;
@@ -12,10 +12,11 @@ export default [
   ['ch04-open-tamquoc', G, 'Tam Quốc: chat theme', 'The sunset camp under a dark veil; war-red bubbles.', 'tqturn', P, ME, [OPEN, 'WAIT:300']],
   ['ch05-open-nothan', G, 'Nỏ Thần: chat theme', 'Cổ Loa from above; bronze bubbles.', 'ntteamme', P, ME, [OPEN, 'WAIT:300']],
   ['ch06-open-baucua', G, 'Bầu Cua: chat theme', 'The Tết courtyard; red and gold.', 'bcbet', P, '&room=DEMO&cid=c0&chat=1', [OPEN, 'WAIT:300']],
-  ['ch07-dictate', G, 'Tap the mic: dictation', 'The mic sits in the send slot while the box is empty. Tap it and speak: the words appear in the box as you talk; tap the mic again to send; it stops at 0:30.', 'other', P, ME, [`window.__fake.fakeSR()`, OPEN, TAP, `window.__fake.say('Ai đang giữ lá Xô Nước vậy')`, 'WAIT:1300']],
-  ['ch07b-dictate-keep', G, 'Dictation: Sửa keeps the words', 'Sửa stops listening and leaves the words in the box to fix, then Send.', 'other', P, ME, [`window.__fake.fakeSR()`, OPEN, TAP, `window.__fake.say('Ai đang giữ lá Xô Nước vậy')`, EDIT, 'WAIT:600']],
-  ['ch07c-dictate-sent', G, 'Dictation: tapped again, sent', 'The message lands with a small 🎤.', 'other', P, ME, [`window.__fake.fakeSR()`, OPEN, TAP, `window.__fake.say('Ai đang giữ lá Xô Nước vậy', true)`, TAP, 'WAIT:600']],
-  ['ch08-mic-denied', G, 'Mic refused', 'One short line, and the mic button goes away for this visit: the keyboard has its own mic.', 'other', P, ME, [`window.__fake.fakeSR('deny')`, OPEN, TAP, 'WAIT:500']],
+  ['ch07-dictate', G, 'Tap the mic: recording', 'The mic sits in the send slot while the box is empty. Tap it and talk as long as you like (a pause does not stop it, cap 1:00); tap the mic again to send. Hủy drops it, Sửa puts the words in the box first.', 'other', P, ME, [`window.__fake.fakeRec()`, OPEN, TAP, 'WAIT:1300']],
+  ['ch07b-dictate-keep', G, 'Dictation: Sửa puts the words in the box', 'The server turns the clip into text; it lands in the box to fix, then Send.', 'other', P, ME, [`window.__fake.fakeRec()`, `window.__fake.say('Ai đang giữ lá Xô Nước vậy')`, OPEN, TAP, 'WAIT:900', EDIT, 'WAIT:600']],
+  ['ch07d-dictate-busy', G, 'Dictation: turning it into text', 'About a second: Đang chép…, the mic dimmed.', 'other', P, ME, [`window.__fake.fakeRec('slow')`, OPEN, TAP, 'WAIT:900', TAP, 'WAIT:300']],
+  ['ch07c-dictate-sent', G, 'Dictation: tapped again, sent', 'The message lands with a small 🎤.', 'other', P, ME, [`window.__fake.fakeRec()`, `window.__fake.say('Ai đang giữ lá Xô Nước vậy')`, OPEN, TAP, 'WAIT:900', TAP, 'WAIT:700']],
+  ['ch08-mic-denied', G, 'Mic refused', 'One short line, and the mic button goes away for this visit: the keyboard has its own mic.', 'other', P, ME, [`window.__fake.fakeRec('deny')`, OPEN, TAP, 'WAIT:500']],
   ['ch09-lobby-badge', G, 'Waiting room: the chat chip', 'No button row in the waiting room: the chip sits in the "In this room" row, left of the emoji button; its count opens to the left, clear of ☰.', 'lobby', P, ME, []],
   ['ch09b-lobby-open', G, 'Waiting room: chat open', 'The waiting room uses the Bubble Arena look.', 'lobby', P, ME, [OPEN, 'WAIT:300']],
   ['ch09c-lobby-spectator', G, 'Not joined yet: read only', 'Someone who has not picked a name can read; the box asks for a name.', 'lobbynew', P, '&room=DEMO&cid=c9&chat=1', [OPEN, 'WAIT:300']],
@@ -28,10 +29,9 @@ export default [
   ['ch13-yourturn', G, 'Your turn while chatting', 'A gold strip slides in under the header with the game’s own clock; one buzz. Tap it to go back to the game; the draft stays in the box. The chat never closes by itself (only with an empty box and under 5 s left).', 'other', P, ME, [OPEN, `document.querySelector('.chat-in').value = 'để tui xem'; document.querySelector('.chat-in').dispatchEvent(new Event('input'))`, `(() => { const F = window.__fake; F.S.turn = 0; F.turnIdle = { name: 'Nam', ms: 31000, total: 45000 }; F.broadcast(); })()`, 'WAIT:600']],
   ['ch13b-yourturn-back', G, 'Tapped the strip: back to the game', 'The 💬 sits beside the row again; the draft waits in the box.', 'other', P, ME, [OPEN, `document.querySelector('.chat-in').value = 'để tui xem'; document.querySelector('.chat-in').dispatchEvent(new Event('input'))`, `(() => { const F = window.__fake; F.S.turn = 0; F.turnIdle = { name: 'Nam', ms: 31000, total: 45000 }; F.broadcast(); })()`, 'WAIT:500', `document.querySelector('.chat-turn').click()`, 'WAIT:400']],
   ['ch14-typed', G, 'Typing: the mic turns into Send', '', 'other', P, ME, [OPEN, `document.querySelector('.chat-in').value = 'Ai đang giữ Xô Nước?'; document.querySelector('.chat-in').dispatchEvent(new Event('input'))`, 'WAIT:200']],
-  ['ch15-mic-silent', G, 'Nothing heard', 'The browser stopped listening by itself with no words: one short line.', 'other', P, ME, [`window.__fake.fakeSR('silent')`, OPEN, TAP, 'WAIT:500']],
-  ['ch15b-mic-network', G, 'A speech error', 'Every error says one short line (here: network); the mic stays for the next try.', 'other', P, ME, [`window.__fake.fakeSR('network')`, OPEN, TAP, 'WAIT:400']],
-  ['ch15c-mic-stuck', G, 'The browser never starts listening', 'After 3 s the try is let go (aborted) so the next tap starts clean.', 'other', P, ME, [`window.__fake.fakeSR('stuck')`, OPEN, TAP, 'WAIT:3600']],
-  ['ch15d-mic-debug', G, '?micdebug: what the browser did', 'For testing on a real phone: the note lists the speech events with seconds.', 'other', P, ME + '&micdebug', [`window.__fake.fakeSR()`, OPEN, TAP, `window.__fake.say('Alo', true)`, 'WAIT:300']],
+  ['ch15-mic-silent', G, 'Nothing heard', 'The clip had no words: one short line.', 'other', P, ME, [`window.__fake.fakeRec('silent')`, OPEN, TAP, 'WAIT:900', TAP, 'WAIT:600']],
+  ['ch15b-mic-network', G, 'No network', 'The upload failed: one short line; the mic stays for the next try.', 'other', P, ME, [`window.__fake.fakeRec('net')`, OPEN, TAP, 'WAIT:900', TAP, 'WAIT:400']],
+  ['ch15d-mic-debug', G, '?micdebug: what the phone did', 'For testing on a real phone: the note lists the steps with seconds (ask, rec, stop, up:size, text:length or err).', 'other', P, ME + '&micdebug', [`window.__fake.fakeRec()`, `window.__fake.say('Alo')`, OPEN, TAP, 'WAIT:900', EDIT, 'WAIT:600']],
   ['ch16-nhanhmat-frozen', G, 'Nhanh Mắt: no row, the chip across from your score', 'Top right of your area, outside the card circle: clear of the Khựng! pill.', 'nmfrozen', P, ME, [`window.__nmFz()`]],
   ['ch17-poker-end', G, 'Poker end: docked beside Lobby', 'Re-placed after the entrance animation settles.', 'pkover', P, '&room=DEMO&cid=c0&chat=1', ['WAIT:1500']],
   ['ch18-baucua-end', G, 'Bầu Cua end: inside the panel', 'The button is part of the row: the three sit centred in the panel, clear of its frame.', 'bcend', P, '&room=DEMO&cid=c0&chat=1', ['WAIT:800']],
