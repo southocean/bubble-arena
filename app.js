@@ -934,7 +934,7 @@
     const link = roomLink(code, 'tv', 'tv', m => {
       if (m.type === 'error') { toast('⚠️ ' + esc(m.msg)); return; }
       if (m.type === 'react') { flyReact(m, true); return; }
-      if (window.Chat && Chat.onTV(m)) return; // chat: a small toast, bottom left
+      if (window.Chat && Chat.onTV(m, lastV && lastV.phase !== 'lobby' ? modOf(lastV) : null)) return; // chat: a small toast under the header (or where the game says)
       if (m.type === 'hold') { tbl.holds = { name: m.name, idx: m.idx || [] }; rerender(); return; }
       if (m.type !== 'state') return;
       const prevV = lastV;

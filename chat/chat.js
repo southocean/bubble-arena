@@ -21,7 +21,7 @@
        bg: a picture behind the messages (url, drawn under the overlay); accent: the fab, the send button, names;
        mine / theirs: bubble fill; *Ink: their text colour; overlay: a CSS colour or gradient laid over bg so text reads.
      Without one, a game with portrait art (art/<id>/bg-ph.webp) gets it under the dark overlay. */
-  const BASE = { bg: '', accent: '#ffc94a', mine: '#e63946', mineInk: '#fff', theirs: '#fff8e7', theirsInk: '#2b0a0f', overlay: 'linear-gradient(rgba(25,6,9,.66), rgba(25,6,9,.9))', page: '#2b0a0f' };
+  const BASE = { bg: '', accent: '#ffc94a', mine: '#e63946', mineInk: '#fff', theirs: '#fff8e7', theirsInk: '#2b0a0f', overlay: 'linear-gradient(rgba(25,6,9,.74), rgba(25,6,9,.9))', page: '#2b0a0f' };
   const BG_PH = ['bangmau', 'baucua', 'bayla', 'cangua', 'chemgio', 'chongoc', 'daovang', 'dongtam', 'duatrau', 'lathinh', 'nhama', 'nhanhmat', 'nothan', 'oanquan', 'tamquoc', 'thoikhoi', 'typhu'];
   // Pháo Nổ's UI lives in app.js, so its look lives here
   const OWN = { phao: { bg: 'art/phao/cover.webp?v=1', bgPos: '30% center', accent: '#ffd166', mine: '#e63946', mineInk: '#fff', theirs: '#fff3d6', theirsInk: '#3a0d10', overlay: 'linear-gradient(rgba(43,8,12,.72), rgba(30,5,8,.9))' } };
@@ -53,15 +53,18 @@
     fab.addEventListener('click', () => setOpen(true));
     scr = el('section', 'chat-scr');
     scr.setAttribute('role', 'dialog'); scr.setAttribute('aria-label', 'Chat');
-    scr.innerHTML = '<div class="chat-bg"></div><header class="chat-top"><b class="chat-title">' + BUBBLE + ' Chat</b><span class="chat-who"></span><button class="chat-x" type="button" aria-label="Đóng">' + XSVG + '</button></header>' +
+    scr.innerHTML = '<div class="chat-bg"></div><header class="chat-top"><b class="chat-title">' + BUBBLE + '</b><span class="chat-who"></span><button class="chat-x" type="button" aria-label="Đóng">' + XSVG + '</button></header>' +
+      '<button class="chat-turn" type="button" hidden>👉 Tới lượt bạn<b class="chat-turn-s"></b></button>' +
       '<div class="chat-list" aria-live="polite"></div><div class="chat-note" hidden></div>' +
       '<div class="chat-rec" hidden><i class="chat-dot"></i><b class="chat-sec">0:00</b><span class="chat-hint"></span></div>' +
-      '<form class="chat-bar" autocomplete="off"><button class="chat-mic" type="button" aria-label="Giữ để nói">' + MIC + '</button>' +
-      '<input class="chat-in" type="text" maxlength="' + MAX + '" enterkeyhint="send" placeholder="Nhắn gì đó…" aria-label="Tin nhắn">' +
+      // Messenger: the mic sits in the send slot while the box is empty, and turns into Send once there is text
+      '<form class="chat-bar" autocomplete="off"><input class="chat-in" type="text" maxlength="' + MAX + '" enterkeyhint="send" placeholder="Nhắn gì đó…" aria-label="Tin nhắn">' +
+      '<button class="chat-mic" type="button" aria-label="Giữ để nói">' + MIC + '</button>' +
       '<button class="chat-send" type="submit" aria-label="Gửi">' + SEND + '</button></form>';
     root.appendChild(fab); root.appendChild(scr);
     document.body.appendChild(root);
     scr.querySelector('.chat-x').addEventListener('click', () => setOpen(false));
+    scr.querySelector('.chat-turn').addEventListener('click', () => setOpen(false)); // back to the game; the draft stays in the box
     const form = scr.querySelector('.chat-bar'), inp = scr.querySelector('.chat-in');
     form.addEventListener('submit', e => { e.preventDefault(); sendText(false); });
     inp.addEventListener('input', () => { draft = inp.value; syncBar(); });
@@ -79,31 +82,78 @@
     if (open === on) return;
     open = on;
     document.body.classList.toggle('chat-open', on);
-    if (on) { markSeen(); renderList(true); const vv = window.visualViewport; if (vv) { scr.style.height = Math.round(vv.height) + 'px'; scr.style.top = Math.round(vv.offsetTop) + 'px'; } }
-    else { stopDict(false); scr.style.height = ''; scr.style.top = ''; const i = scr.querySelector('.chat-in'); if (i) i.blur(); }
+    if (on) { markSeen(); renderList(true); turnWas = !!turnNow(); setTimeout(syncTurn, 0); const vv = window.visualViewport; if (vv) { scr.style.height = Math.round(vv.height) + 'px'; scr.style.top = Math.round(vv.offsetTop) + 'px'; } }
+    else { stopDict(false); turnWas = false; scr.querySelector('.chat-turn').hidden = true; scr.style.height = ''; scr.style.top = ''; const i = scr.querySelector('.chat-in'); if (i) i.blur(); }
     syncFab(); syncBar();
   }
 
-  /* ---- the button: docked at the left end of the bottom row, or a corner chip ---- */
+  /* ---- the button ----
+     Docked: the bottom-most button row on screen (a game's fixed .pk-act, Pháo's .actionbar, an end screen's .again-row,
+     fixed or in flow) gets its button LINE padded on the left (only that line: a hint above it stays centred), and the
+     slim button sits in that padding, at the line's own left edge (so it follows a centred, max-width row on a wide
+     phone and stays inside an end-screen panel). FAB_W + GAP is the room it takes: GAP keeps a clock ring (6 px outside
+     its button) 8 px clear. No row: a spot the screen offers (.chat-spot: the waiting room, Nhanh Mắt), else the corner. */
+  const FAB_W = 44, GAP = 14, PAD = FAB_W + GAP;
+  let padded = null;
+  const flowKids = e => Array.from(e.children).filter(c => { const s = getComputedStyle(c); if (s.position === 'absolute' || s.position === 'fixed' || s.display === 'none') return false; const r = c.getBoundingClientRect(); return r.height > 4 && r.width > 4; });
+  const leaf = e => e.matches('button, .btn, .pk-wait-row, .pk-slot, p') || !e.children.length;
+  function lineOf(scope) {
+    // descend to the bottom line: while the last in-flow child is a container stacked under its siblings, go into it
+    let el = scope;
+    for (let k = 0; k < 6; k++) {
+      const kids = flowKids(el); if (!kids.length) break;
+      const last = kids[kids.length - 1], prev = kids[kids.length - 2];
+      if (leaf(last)) break;
+      if (prev && last.getBoundingClientRect().top < prev.getBoundingClientRect().bottom - 4) break; // a row of items: this is the line
+      el = last;
+    }
+    return el;
+  }
+  function unpad() { if (padded) { padded.style.removeProperty('padding-left'); padded.classList.remove('chat-pad'); padded = null; } }
+  function scopeNow() {
+    let best = null, bestB = -1;
+    document.querySelectorAll('.pk-act, .actionbar, .again-row').forEach(e => {
+      if (e.classList.contains('again-row') && e.closest('.pk-act, .actionbar')) return;
+      if (e.closest('#modal, .chat-root')) return;
+      const r = e.getBoundingClientRect();
+      if (r.height < 30 || r.width < 120 || r.bottom < 40 || r.top > innerHeight - 30) return;
+      if (r.bottom > bestB) { best = e; bestB = r.bottom; }
+    });
+    return best;
+  }
   function place() {
     if (!fab || !shown) return;
-    // the waiting room offers a spot in its "In this room" row (beside the emoji button), clear of Start
     const spot = document.querySelector('.ph-lobby .chat-spot'), sb = spot && spot.getBoundingClientRect();
-    if (sb && sb.width) {
-      fab.classList.remove('docked'); fab.classList.add('spotted'); fab.style.height = '';
-      fab.style.left = Math.round(sb.left + sb.width / 2 - 25) + 'px'; fab.style.top = Math.round(sb.top + sb.height / 2 - 25) + 'px';
+    const scope = sb && sb.width ? null : scopeNow();
+    if (!scope) {
+      unpad();
+      const gs = sb && sb.width ? spot : document.querySelector('.pk-on .chat-spot'), gb = gs && gs.getBoundingClientRect();
+      fab.classList.remove('docked'); fab.style.height = '';
+      if (gb && gb.width) { // the waiting room's "In this room" row, or a free spot a game offers
+        fab.classList.add('spotted'); fab.classList.toggle('in-lobby', gs === spot);
+        fab.style.left = Math.round(gb.left + gb.width / 2 - 25) + 'px'; fab.style.top = Math.round(gb.top + gb.height / 2 - 25) + 'px';
+      } else { fab.classList.remove('spotted', 'in-lobby'); fab.style.left = ''; fab.style.top = ''; }
       return;
     }
-    if (fab.classList.contains('spotted')) { fab.classList.remove('spotted'); fab.style.left = ''; }
-    const rows = document.querySelectorAll('.pk-act .btn, .pk-act .pk-wait-row, .pk-act .pk-slot, .actionbar .ab-row > .btn, .again-row > .btn');
-    let maxB = 0; const rs = [];
-    rows.forEach(e => { const r = e.getBoundingClientRect(); if (r.height > 24 && r.width > 24) { rs.push(r); if (r.bottom > maxB) maxB = r.bottom; } });
-    const line = rs.filter(r => r.bottom >= maxB - 6), top = line.length ? Math.min.apply(null, line.map(r => r.top)) : 0;
-    if (line.length && maxB > innerHeight * 0.55) {
-      const h = Math.max(44, Math.min(72, Math.round(maxB - top)));
-      fab.classList.add('docked'); fab.style.top = Math.round(maxB - h) + 'px'; fab.style.height = h + 'px';
-    } else { fab.classList.remove('docked'); fab.style.top = ''; fab.style.height = ''; }
+    fab.classList.remove('spotted', 'in-lobby');
+    const el = lineOf(scope);
+    if (padded && padded !== el) unpad();
+    // the line's own left padding, read before ours goes on (a re-render wipes ours and we put it back)
+    if (!el.classList.contains('chat-pad') || !el.style.paddingLeft) { el.style.removeProperty('padding-left'); el.__chatPad0 = parseFloat(getComputedStyle(el).paddingLeft) || 0; }
+    const want = (el.__chatPad0 + PAD) + 'px';
+    if (el.style.getPropertyValue('padding-left') !== want) el.style.setProperty('padding-left', want, 'important');
+    el.classList.add('chat-pad'); padded = el;
+    const r = el.getBoundingClientRect(), kids = flowKids(el);
+    let top = r.top + (parseFloat(getComputedStyle(el).paddingTop) || 0), bot = r.bottom - (parseFloat(getComputedStyle(el).paddingBottom) || 0);
+    if (kids.length) { bot = Math.max.apply(null, kids.map(c => c.getBoundingClientRect().bottom)); top = Math.min.apply(null, kids.filter(c => c.getBoundingClientRect().bottom >= bot - 6).map(c => c.getBoundingClientRect().top)); }
+    const h = Math.max(44, Math.min(72, Math.round(bot - top)));
+    fab.classList.add('docked');
+    fab.style.left = Math.max(6, Math.round(r.left + el.__chatPad0)) + 'px';
+    fab.style.top = Math.round(bot - h) + 'px'; fab.style.height = h + 'px';
   }
+  // re-place once things settle: an entrance animation or a slide moves the row after the render that drew it
+  let settleRaf = 0; const settle = () => { if (!settleRaf) settleRaf = requestAnimationFrame(() => { settleRaf = 0; place(); }); };
+  document.addEventListener('animationend', settle, true); document.addEventListener('transitionend', settle, true);
 
   function syncFab() {
     if (!fab) return;
@@ -137,8 +187,9 @@
     const can = !!me(), inp = scr.querySelector('.chat-in'), mic = scr.querySelector('.chat-mic'), sendB = scr.querySelector('.chat-send');
     scr.classList.toggle('read-only', !can);
     inp.disabled = !can; inp.placeholder = can ? 'Nhắn gì đó…' : 'Chọn tên để chat';
-    mic.hidden = !can || !SR() || micBlocked;
-    sendB.disabled = !can || !inp.value.trim();
+    const hasText = !!inp.value.trim(), micOK = can && !!SR() && !micBlocked;
+    mic.hidden = !(micOK && (rec || !hasText)); // while dictating the box fills up, but the finger is still on the mic
+    sendB.hidden = !can || !mic.hidden || !hasText; // no dead, dimmed Send: it appears with the text
     const who = scr.querySelector('.chat-who'), on = (view && view.online || []).filter(n => (view.bots || []).indexOf(n) < 0);
     who.innerHTML = on.slice(0, 6).map(n => av(n, 'sm')).join('') + (on.length > 6 ? '<em>+' + (on.length - 6) + '</em>' : '');
   }
@@ -171,7 +222,11 @@
       const away = Math.hypot(e.clientX - startX, e.clientY - startY) > 56;
       if (away !== keep) { keep = away; recUI(); }
     });
-    const up = () => { if (rec) stopDict(!keep); };
+    const up = () => {
+      if (!rec) return;
+      if (Date.now() - recStart < 400 && !said) { stopDict(false); note('Giữ để nói', 1500); return; } // a plain tap: say how it works
+      stopDict(!keep);
+    };
     mic.addEventListener('pointerup', up); mic.addEventListener('pointercancel', () => { if (rec) { keep = true; stopDict(false); } });
   }
   function startDict(inp) {
@@ -229,6 +284,32 @@
     else { const i = scr.querySelector('.chat-in'); if (i && i.value && open) { try { i.focus(); } catch (e) { /* */ } } }
   }
 
+  /* ---- your turn while the chat is open: a gold strip under the header (tap: back to the game), with the game's own
+     clock seconds (one clock), one buzz when it arrives. The chat never closes by itself, except with an empty box and
+     under 5 s left. "Your turn": view.turn is me, or the row holds an enabled button the clock will press. */
+  let turnWas = false;
+  function turnNow() {
+    if (!view || !me() || view.phase === 'lobby') return null;
+    const act = document.querySelector('.pk-act, .actionbar'), timed = act && act.querySelector('.btn.timed:not([disabled])');
+    if (!(view.phase === 'play' && view.turn === me()) && !timed) return null;
+    const c = act && ((timed && timed.querySelector('[data-end]')) || act.querySelector('[data-end]'));
+    return { left: c ? Math.max(0, Math.ceil((+c.dataset.end - Date.now()) / 1000)) : null };
+  }
+  function syncTurn() {
+    if (!scr) return;
+    const t = open ? turnNow() : null, strip = scr.querySelector('.chat-turn');
+    strip.hidden = !t;
+    if (t) {
+      strip.querySelector('.chat-turn-s').textContent = t.left != null ? t.left + 's' : '';
+      strip.classList.toggle('urgent', t.left != null && t.left <= 5);
+      if (!turnWas) { buzz([60, 40, 60]); strip.classList.remove('in'); void strip.offsetWidth; strip.classList.add('in'); }
+      const inp = scr.querySelector('.chat-in');
+      if (t.left != null && t.left < 5 && !inp.value.trim() && !rec) { turnWas = false; setOpen(false); return; }
+    }
+    turnWas = !!t;
+  }
+  setInterval(() => { if (open) syncTurn(); }, 250);
+
   /* ---- app.js hooks ---- */
   function add(m) {
     if (!m || !m.id || list.some(x => x.id === m.id)) return false;
@@ -243,7 +324,11 @@
       else if (add(m.m)) {
         const mine = m.m.name === me();
         if (open) markSeen();
-        else if (!mine) { if (A().sfx) A().sfx('chat', 0.6); if (soundOn()) buzz(25); const b = fab && fab.querySelector('.chat-badge'); if (b) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); } }
+        else if (!mine) {
+          // with a TV in the room the room is loud already: only the badge moves, unless the message names you
+          const named = me() && m.m.text.toLowerCase().indexOf(me().toLowerCase()) >= 0, quiet = view && view.tvs > 0 && !named;
+          if (!quiet) { if (A().sfx) A().sfx('chat', 0.6); if (soundOn()) buzz(25); }
+          const b = fab && fab.querySelector('.chat-badge'); if (b) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); } }
       }
       renderList(); syncFab();
       return true;
@@ -265,13 +350,32 @@
       }
       if (open) markSeen();
       syncFab(); syncBar(); renderList(); place();
+      clearTimeout(this._t1); clearTimeout(this._t2); this._t1 = setTimeout(place, 400); this._t2 = setTimeout(place, 1100); // a new row that slides in settles later
+      if (open) syncTurn();
     },
-    // the big screen: small toasts, bottom left
-    onTV(m) {
+    // the big screen: small one-line toasts. Where they go, from the game's chatTheme:
+    //   tvDock: a CSS selector for a panel with free space at its bottom (a log, a scoreboard): the toasts sit inside it,
+    //           newest at the bottom, as wide as the panel at most. Pháo (not a mod) docks on its play-by-play log.
+    //   tvAnchor: a CSS selector; the toasts stack just under that box, from its left edge.
+    //   Neither (or not on screen): just under the TV header, on the left.
+    onTV(m, mod) {
       if (!m || (m.type !== 'chat' && m.type !== 'chatlog')) return false;
       if (m.type !== 'chat' || !m.m) return true;
-      if (!tvBox) { tvBox = el('div', 'chat-tv'); document.body.appendChild(tvBox); }
-      const t = el('div', 'chat-toast', av(m.m.name, 'sm') + '<span class="chat-tt"><b>' + esc(m.m.name) + '</b>' + (m.m.mic ? ' 🎤' : '') + ' ' + esc(m.m.text) + '</span>');
+      if (!tvBox) tvBox = el('div', 'chat-tv');
+      document.body.appendChild(tvBox); // last in the body: above whatever the game stacked
+      const th = mod ? (mod.chatTheme || {}) : { tvDock: '.tv-log' }, q = s => s && document.querySelector(s);
+      const dock = q(th.tvDock), anc = !dock && q(th.tvAnchor), head = document.querySelector('.tv-head');
+      const dr = dock && dock.getBoundingClientRect(), ar = anc ? anc.getBoundingClientRect() : head && head.getBoundingClientRect();
+      const gap = Math.round(innerHeight * 0.008), st = tvBox.style;
+      tvBox.classList.toggle('docked', !!dr);
+      if (dr) {
+        st.left = Math.round(dr.left + gap) + 'px'; st.top = 'auto'; st.bottom = Math.round(innerHeight - dr.bottom + gap) + 'px';
+        st.maxWidth = Math.round(dr.width - 2 * gap) + 'px';
+      } else {
+        st.left = (anc ? Math.round(ar.left) : Math.round(innerWidth * 0.016)) + 'px'; st.bottom = 'auto'; st.maxWidth = '';
+        st.top = (ar ? Math.round(ar.bottom + gap) : Math.round(innerHeight * 0.1)) + 'px';
+      }
+      const t = el('div', 'chat-toast', av(m.m.name, 'sm') + '<span class="chat-tt"><b>' + esc(m.m.name) + '</b> ' + esc(m.m.text) + (m.m.mic ? ' 🎤' : '') + '</span>');
       tvBox.appendChild(t);
       while (tvBox.children.length > 3) tvBox.firstChild.remove();
       setTimeout(() => t.classList.add('out'), 7000); setTimeout(() => t.remove(), 7500);

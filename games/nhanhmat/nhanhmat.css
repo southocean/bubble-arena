@@ -132,6 +132,7 @@
 .nm-me span:last-child { display: flex; flex-direction: column; }
 .nm-me small { font-size: 12px; color: var(--muted, #e8c9b5); } .nm-me b { font-size: 22px; font-weight: 800; color: var(--nm-gold); }
 .pk-ph.nm .fab-spot { position: absolute; right: 0; bottom: 0; width: 56px; height: 56px; }
+.pk-ph.nm .chat-spot { position: absolute; right: 0; top: 0; width: 48px; height: 48px; pointer-events: none; } /* the chat button: top-right of your area, across from your score, outside the card circle (clear of Khựng!) */
 .pk-ph.nm.watch .pk-watch { margin: auto; }
 
 /* ---------- moments ---------- */

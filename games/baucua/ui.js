@@ -332,6 +332,6 @@
     lobbyOptsHTML: (v, attr) => { const o = v.bcOpts || {}, R = (k, l, list) => C().optsRow(v, attr, k, l, list, o); return '<div class="pk-opts">' + R('rounds', 'Số ván', [[10, '10'], [15, '15'], [20, '20'], [0, 'Không giới hạn']]) + R('betSec', 'Giờ đặt', [[15, '15s'], [20, '20s'], [30, '30s']]) + '</div>'; },
     rulesHTML: rules,
     // chat/chat.js: the Tết courtyard; gold-coin mine, red-paper theirs
-    chatTheme: { bgPos: 'center top', accent: '#ffcf40', mine: '#ffcf40', mineInk: '#4a0a0a', theirs: '#fff3d6', theirsInk: '#5a0b0b', overlay: 'linear-gradient(rgba(70,6,6,.5), rgba(40,3,3,.9))', page: '#2a0505' }
+    chatTheme: { bgPos: 'center top', accent: '#ffcf40', mine: '#ffcf40', mineInk: '#4a0a0a', theirs: '#fff3d6', theirsInk: '#5a0b0b', overlay: 'linear-gradient(rgba(70,6,6,.5), rgba(40,3,3,.9))', page: '#2a0505', tvDock: '.bc-tside' } // big-screen chat toasts sit at the foot of the Túi xu panel
   };
 })();

@@ -180,7 +180,7 @@
         if (fr) { const k2 = 'fz' + Math.round(((v.receivedAt || 0) + v.myFrozen) / 50); body += '<div class="nm-freeze" data-key="' + k2 + '" data-keep="' + k2 + '" style="--fz:' + v.freezeMs + 'ms;animation-delay:-' + (v.freezeMs - v.myFrozen) + 'ms"><b>Khựng!</b><i></i></div>'; }
       }
       mine = '<div class="nm-mine"><div class="nm-me"><span class="nm-meav">' + K().av(v.me, 'sm') + '</span><span><small>Bạn</small><b>' + cnt(v, me.score) + '</b></span></div>' +
-        '<div class="nm-mycard">' + body + '</div><i class="fab-spot" aria-hidden="true"></i></div>';
+        '<div class="nm-mycard">' + body + '</div><i class="fab-spot" aria-hidden="true"></i><i class="chat-spot" aria-hidden="true"></i></div>'; // chat/chat.js parks its button on .chat-spot (no button row here)
     } else mine = '<p class="pk-watch">👀 Bạn đang xem ván này</p>';
     // the redraw a freeze running out needs (nothing else would send one)
     clearTimeout(nm.frT);
