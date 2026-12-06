@@ -139,6 +139,15 @@
     combowild: () => { game({ }); S.expansion = true; P('Nam').hand = ['defuse', 'skip', 'trasua', 'nuocmam', 'pho', 'pho', 'favor', 'attack'].map(C); },
     other: () => { game(); S.turn = 1; F.away = { Erik: true }; F.offline = ['Erik']; },
     nope: () => { game(); S.turn = 1; S.pending = { by: 'Mít', kind: 'attack', card: 'attack', count: 1, target: null, named: null, nopes: 0, nopers: [], deadline: later(2600), instant: true, before: null, after: null }; },
+    // the turn strip with 2–8 players (Erik is out in the 8-player one)
+    strip2: () => { game({ names: ['Nam', 'Mít'] }); S.turn = 1; },
+    strip6: () => { game({ names: ['Nam', 'Mít', 'Erik', 'Linh', 'Huy', 'Thu'] }); S.turn = 3; },
+    strip8: () => { game({ names: ['Nam', 'Mít', 'Erik', 'Linh', 'Huy', 'Thu', 'Bảo', 'Trang'] }); S.turn = 5; const e = P('Erik'); e.alive = false; e.place = 8; e.hand = []; },
+    strip8me: () => { game({ names: ['Nam', 'Mít', 'Erik', 'Linh', 'Huy', 'Thu', 'Bảo', 'Trang'] }); F.turnIdle = { name: 'Nam', ms: 31000, total: 45000 }; },
+    strip8rev: () => { game({ names: ['Nam', 'Mít', 'Erik', 'Linh', 'Huy', 'Thu', 'Bảo', 'Trang'] }); S.dir = -1; S.turn = 3; },
+    // a targeted Đéo! window: Nam is the target (loud) vs a bystander (calm)
+    nopeme: () => { game(); S.turn = 1; S.pending = { by: 'Mít', kind: 'pair', card: 'pho', count: 2, target: 'Nam', named: null, nopes: 0, nopers: [], deadline: later(3200) }; },
+    nopeby: () => { game(); S.turn = 1; S.pending = { by: 'Mít', kind: 'pair', card: 'pho', count: 2, target: 'Linh', named: null, nopes: 0, nopers: [], deadline: later(3200) }; },
     pairpend: () => { game(); S.turn = 1; S.pending = { by: 'Mít', kind: 'pair', card: 'pho', count: 2, target: 'Nam', named: null, nopes: 1, nopers: ['Linh'], deadline: later(3000) }; },
     arrange: () => { game(); S.turn = 1; P('Nam').hand = ['defuse', 'nope', 'skip', 'trasua', 'favor'].map(C); S.prompt = { kind: 'arrange', from: 'Nam', to: 'Mít', deadline: later(14000) }; },
     pick: () => { game(); P('Mít').hand = ['skip', 'pho', 'defuse', 'nope', 'attack'].map(C); S.prompt = { kind: 'pick', from: 'Mít', to: 'Nam', lifted: 2, deadline: later(11000) }; },
@@ -586,6 +595,7 @@
       const name = E.nameOf(S, this.cid);
       let err = null;
       if (m.type === 'claim') err = E.claim(S, this.cid, m.name, true);
+      else if (m.type === 'takehost') err = E.takeHost(S, this.cid);
       else if (m.type === 'admin') { if (m.kind === 'pack') E.setPack(S, m.arg.pack, m.arg.on); if (m.kind === 'game') Gm.setGame(S, m.arg); if (m.kind === 'pkopts') Gm.setPokerOpts(S, m.arg); if (m.kind === 'gopts') Gm.setOpts(S, m.arg); }
       else if (m.type === 'back') delete F.away[name];
       else if (m.type === 'react') { F.react(name, m.e); return; }

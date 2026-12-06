@@ -395,6 +395,13 @@ Colour has meaning, and the meaning stays fixed. Gold means you or a win; red me
   - no end = **"Không giới hạn"**;
   - seconds as **"45s"**, minutes as **"2 phút"**.
 
+**Waiting room (phone, Dec 2026)**
+- Top to bottom: the join row with **Share** beside it (until you have picked), the people here (four across), the game (six tiles, 3 × 2), its options ("Table settings", the game's `lobbyOptsHTML`), Start (host) or "Waiting for …", the small **🪑 Đổi chỗ ngồi**, then how to play.
+- Nobody is remembered from another room: a new room always asks. Only the same room (a reload) keeps your seat.
+- "Join as…" opens every known name (photos first); typing turns it into "Join" with matching names under the row.
+- Share is the one way to invite: a popup with the QR, the code and the link; tapping the code or the link copies it ("✓ Đã copy"). The code chip in the header copies the code too.
+- The seating order is a popup (Đổi chỗ ngồi). Anyone can take the host role from the menu (**Làm chủ phòng**, message `takehost`); every screen gets a toast.
+
 **End screen**
 - `Arena.backBtn(v, rcv, true, label)` gives Về phòng (timed ring, 30s) + Ván nữa, where avatars pile on and the next game starts by itself when everyone is in.
 - Above it, the story of the game (D4c).

@@ -20,6 +20,7 @@
         const g = id(s);
         const v = (g !== 'phao' && s.phase !== 'lobby' && s[STATE[g]]) ? G(s).view(s, name, now) : E.view(s, name, now);
         v.gameId = g;
+        v.hostTook = s.hostTook || null; // Làm chủ phòng: who took the host role last (every screen says so)
         v.pkOpts = Object.assign({}, P.DEFAULTS, s.pkOpts || {});
         if (T) v.tlOpts = Object.assign({}, T.DEFAULTS, s.tlOpts || {});
         if (S) v.smOpts = Object.assign({}, S.DEFAULTS, s.smOpts || {});

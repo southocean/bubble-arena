@@ -196,6 +196,7 @@
           break;
         }
         case 'release': err = E.release(S, sock.cid); break;
+        case 'takehost': err = E.takeHost(S, sock.cid); break;
         case 'bot': err = cheat(r, name, sock.cid, msg.op === 'add' ? 'addbot' : 'rmbot', msg.name); break;
         case 'start': err = G.start(S); break; // anyone may start the demo
         case 'back': break;

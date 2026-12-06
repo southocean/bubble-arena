@@ -409,11 +409,11 @@
     return '<div class="guide">' + (list || C.ORDER).map(t => C.card(t)).join('') + '</div>';
   }
   // Seating order: turns go round the table in this order (top → bottom → back to top).
-  function seatsHTML(v, act) {
+  function seatsHTML(v, act, bare) { // bare: inside the phone's Đổi chỗ ngồi popup, which has its own title
     const seats = v.seats || [];
     // no turns round the table: Mật Mã plays in teams, Bầu Cua bets all at once, so where you sit does not matter
     if (seats.length < 2 || v.gameId === 'matma' || v.gameId === 'baucua') return '';
-    return '<div class="seats-box"><h3>🪑 Seating order</h3><p class="hint">Match how you sit. ' + (v.gameId === 'giangho' ? 'The Minh Chủ starts.' : 'Who starts is random.') + '</p>' +
+    return '<div class="seats-box' + (bare ? ' bare' : '') + '">' + (bare ? '' : '<h3>🪑 Seating order</h3>') + '<p class="hint">Match how you sit. ' + (v.gameId === 'giangho' ? 'The Minh Chủ starts.' : 'Who starts is random.') + '</p>' +
       '<ol class="seat-list">' + seats.map((n, i) =>
         '<li>' + av(n, 'sm') + '<b>' + esc(n) + '</b>' +
         '<button class="mini-btn" ' + act + '="seat" data-arg="' + n + '|-1"' + (i ? '' : ' disabled') + ' title="Move up">▲</button>' +
@@ -468,7 +468,17 @@
   function deckLine(v) {
     return '🂠 <b>' + v.deckCount + '</b> in deck · 🧨 <b>' + v.bombs + '</b> Pháo' + (v.megaIn ? ' + 🎆 Mega' : '') + ' · <b>' + danger(v) + '%</b> boom risk';
   }
-  function describePending(pd) {
+  function describePending(pd, me) {
+    // on a phone that is the target, the banner leads with "Mít → BẠN" so nobody has to read the sentence to know
+    if (me && pd.target === me) {
+      const what = pd.kind === 'pair' ? 'A pair of ' + L[pd.card] + ' → picks a card <b>face-down</b> from you'
+        : pd.kind === 'triple' ? '3× ' + L[pd.card] + ' → asks you for ' + (pd.named ? L[pd.named] : 'a secret card 🤐')
+        : pd.kind === 'favor' ? 'Lì Xì → you <b>choose</b> a card to give'
+        : pd.kind === 'targeted' ? 'Úp Sọt → you take 2 turns'
+        : pd.kind === 'mark' ? 'Chỉ Điểm → one of your cards gets shown to everyone'
+        : pd.kind === 'blind' ? 'Bịt Mắt → you play blindfolded next turn 🙈' : L[pd.card];
+      return '<div class="pd-aim">' + av(pd.by, 'sm') + '<b>' + esc(pd.by) + '</b><i class="pd-ar">→</i><b class="pd-you">BẠN</b></div><div class="pd-what">' + what + '</div>';
+    }
     if (pd.kind === 'five') return '<b>' + esc(pd.by) + '</b> plays 5 different cards → takes one from the discard pile';
     if (pd.kind === 'pair') return '<b>' + esc(pd.by) + '</b> plays a pair of ' + L[pd.card] + ' → picks a card <b>face-down</b> from <b>' + esc(pd.target) + '</b>';
     if (pd.kind === 'triple') return '<b>' + esc(pd.by) + '</b> plays 3× ' + L[pd.card] + ' → asks <b>' + esc(pd.target) + '</b> for ' + (pd.named ? L[pd.named] : 'a secret card 🤐');
@@ -644,28 +654,16 @@
       '<button class="gp-more-btn" data-gp-more="' + label + '">' + (gp.open ? '▴ Fewer games' : label) + '</button>' +
       '<div class="gp-more">' + searchBar(all) + '<div class="game-pick all" data-gp-list>' + byName().map(k => tile(k, true)).join('') + '</div><p class="gp-none"' + (byName().some(gpMatch) ? ' hidden' : '') + '>No game matches. Try another word.</p></div></div>';
   }
-  /* Desktop notifications: waiting in a room with the tab in the background, you hear about it when someone joins.
-     The browser only asks for permission after a tap, so the waiting room has a button for it. */
-  const canNotify = () => typeof Notification !== 'undefined' && window.isSecureContext !== false;
-  const notifyOn = () => canNotify() && Notification.permission === 'granted' && load('notify-joins') !== false;
-  function notifyBtn(attr) {
-    if (!canNotify() || Notification.permission === 'denied') return '';
-    const on = notifyOn();
-    return '<button class="btn sm ' + (on ? '' : 'ghost') + ' notify-btn" ' + attr + '="notify">' + (on ? '🔔 Joins: on' : '🔕 Notify me when someone joins') + '</button>';
+  /* Copy a room's link or code: the tapped thing says "✓ Đã copy" for a moment, and a toast confirms what was copied. */
+  function copyText(text, what, el) {
+    const done = () => { toast('✓ Đã copy ' + what); if (el) { el.classList.add('copied'); clearTimeout(el._cp); el._cp = setTimeout(() => el.classList.remove('copied'), 1600); } };
+    const old = () => { const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (x) { /* */ } ta.remove(); if (ok) done(); else toast(esc(text)); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, old); else old();
   }
-  function toggleNotify(then) {
-    if (!canNotify()) return;
-    if (Notification.permission === 'granted') { store('notify-joins', !notifyOn()); then(); return; }
-    Notification.requestPermission().then(p => { if (p === 'granted') { store('notify-joins', true); try { new Notification('Bubble Arena', { body: 'You will hear when someone joins your room.', tag: 'ba-join' }); } catch (e) { /* ignore */ } } then(); });
-  }
-  function notifyJoins(prev, v, room) {
-    if (!prev || !v || v.phase !== 'lobby' || prev.room !== v.room || !notifyOn() || !document.hidden) return;
-    const was = (prev.claims || []).map(n => n.toLowerCase()), fresh = (v.claims || []).filter(n => was.indexOf(n.toLowerCase()) < 0 && n !== v.me);
-    if (!fresh.length) return;
-    try {
-      const nt = new Notification(fresh.join(', ') + ' joined room ' + room, { body: (v.claims || []).length + ' in the room now', tag: 'ba-join-' + room, icon: 'art/emoji/laugh.webp' });
-      nt.onclick = () => { window.focus(); nt.close(); };
-    } catch (e) { /* some browsers only allow notifications from a service worker */ }
+  // Làm chủ phòng: when someone takes the host role, every screen says who runs the room now
+  function hostToast(prev, v) {
+    const a = prev && prev.hostTook, b = v && v.hostTook;
+    if (prev && b && (!a || a.n !== b.n)) toast(icon('crown') + ' <b>' + esc(b.name) + '</b> làm chủ phòng', 3200);
   }
   // After a game: tapping takes this phone back to the waiting room; everyone else follows when the clock runs out.
   // The react button floats in a corner; on a result screen it must never sit on Về phòng / Ván nữa: if it would, it rises above them.
@@ -935,7 +933,7 @@
       if (m.type !== 'state') return;
       const prevV = lastV;
       lastV = m.view; lastV.receivedAt = now();
-      notifyJoins(prevV, lastV, code);
+      hostToast(prevV, lastV);
       if (lastV.phase === 'play' && lastV.gameId && (!prevV || prevV.phase !== 'play' || prevV.gameId !== lastV.gameId)) markPlayed(lastV.gameId);
       noteRoom(code, lastV.gameId, true);
       renderTV(lastV);
@@ -976,7 +974,6 @@
         if (arg === 'unlock') { Sound.unlock(); toast('🔊 Sound enabled'); }
         else toast(Sound.toggle() ? '🔊 Sound on' : '🔇 Sound off');
       }
-      else if (kind === 'notify') { toggleNotify(rerender); return; }
       else if (kind === 'fs') { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); else document.exitFullscreen(); return; }
       rerender();
     }
@@ -1044,7 +1041,7 @@
       return '<main class="tv-lobby"><div class="tvl-left">' +
         '<div class="join"><div id="qr" class="qr"></div><div class="join-txt"><h2>Scan to join</h2>' +
         '<p><b>' + esc(joinUrl.replace(/^https?:\/\//, '')) + '</b></p>' +
-        '<p class="hint">' + (GAMES[gameOf(v)] ? GAMES[gameOf(v)].players : '2–8') + ' players</p><div class="join-btns">' + notifyBtn('data-admin') + (modOf(v) ? '' : '<button class="btn sm" data-admin="tutorial">' + icon('tutorial') + ' Tutorial</button>') + '</div></div></div>' +
+        '<p class="hint">' + (GAMES[gameOf(v)] ? GAMES[gameOf(v)].players : '2–8') + ' players</p><div class="join-btns">' + (modOf(v) ? '' : '<button class="btn sm" data-admin="tutorial">' + icon('tutorial') + ' Tutorial</button>') + '</div></div></div>' +
         '<div class="names">' + v.claims.map(n => {
           const live = on.indexOf(n) >= 0;
           return '<div class="name-tile taken">' + av(n, 'xl') + '<b>' + esc(n) + '</b><span>' + (n === v.host ? '' + icon('crown') + ' host · ' : '') + (live ? '✅ ready' : '📵 offline') + '</span>' +
@@ -1324,6 +1321,7 @@
 
     let link = null, view = null, status = 'Connecting…', wantGame = params.get('game');
     let autoClaimed = false;
+    const SHELL_UI = { room: 1, share: 1, names: 1, seats: 1 }; // the room's own popups (menu, Share, Join as…, Đổi chỗ ngồi): a state update never closes them
     let sel = new Set(), ui = null, receivedAt = 0, lastNotice = null, lastEvent = null, lastTurnKey = '', guide = false, lastPromptKey = '', alterOrder = [], arrangeOrder = [], lastLiftSeen = null;
     let reactOpen = false, reactTimer = null, blindMin = null, blindKey = '', clubNames = [];
     let lastDir = 1, dirAt = 0, lastHold = '', phHold = null, phSeenPlay = null, ghostKey = '', ghostIntroEnd = 0;
@@ -1335,22 +1333,27 @@
       if (m.type === 'hold') { phHold = { name: m.name, idx: m.idx || [] }; if (view && !view.tvs) render(); return; }
       if (m.type === 'cheat-peek') { ui = { kind: 'peek', cards: m.cards, cheat: m.count }; render(); return; }
       if (m.type === 'error') {
+        if (/^Chậm tay!/.test(m.msg)) { nudgeNope(m.msg); return; } // someone else's Đéo! landed first
         if (Date.now() - nopeSentAt < 3000 && /block|Đéo/.test(m.msg)) { nudgeNope(); return; }
         toast('⚠️ ' + esc(m.msg)); return;
       }
       if (m.type !== 'state') return;
       const prev = view;
       view = m.view; receivedAt = Date.now(); view.receivedAt = receivedAt;
-      notifyJoins(prev, view, code);
+      hostToast(prev, view);
       if (view.phase === 'play' && view.gameId && (!prev || prev.phase !== 'play' || prev.gameId !== view.gameId)) markPlayed(view.gameId);
       noteRoom(code, view.gameId, false);
       const prof = profile();
-      if (view.me && prof.name !== view.me) { prof.name = view.me; saveProfile(prof); }
-      if (!view.me && !autoClaimed && prof.name) {
-        autoClaimed = true; // once per visit: rejoin as yourself (also takes your seat back after a reconnect)
-        const lower = prof.name.toLowerCase(), on = (view.online || []).map(n => n.toLowerCase());
+      if (view.me && prof.name !== view.me) { prof.name = view.me; saveProfile(prof); } // the profile page and club history use it; a new room never does
+      if (view.me) { const st = load('ba-seat'); if (!st || st.code !== code || st.name !== view.me) store('ba-seat', { code, name: view.me }); }
+      if (view.me && ui && ui.kind === 'names') ui = null; // picked: the name list closes
+      // Only the SAME room remembers you (a reload keeps your seat); a new room always asks who you are.
+      const seat = load('ba-seat');
+      if (!view.me && !autoClaimed && seat && seat.code === code && seat.name) {
+        autoClaimed = true; // once per visit
+        const lower = String(seat.name).toLowerCase(), on = (view.online || []).map(n => n.toLowerCase());
         const inGame = view.players.some(p => p.name.toLowerCase() === lower);
-        if ((view.phase === 'lobby' || inGame) && on.indexOf(lower) < 0) send({ type: 'claim', name: prof.name, key: prof.key });
+        if ((view.phase === 'lobby' || inGame) && on.indexOf(lower) < 0) send({ type: 'claim', name: seat.name, key: prof.key });
       }
       // a link that picked the game (?room=CODE&game=poker): switch the fresh room to it once
       if (wantGame && view.phase === 'lobby' && GAMES[wantGame]) { if (gameOf(view) !== wantGame) send({ type: 'admin', kind: 'game', arg: wantGame }); wantGame = null; history.replaceState(null, '', baseUrl() + '?room=' + code); }
@@ -1360,13 +1363,13 @@
         modOf(view).onEvents(evs.filter(e => e.seq > lastEvent), view, pkCtx(), first);
         if (evs.length) lastEvent = Math.max(lastEvent, evs[evs.length - 1].seq);
         if (view.turn === view.me && view.options && (!prev || prev.turn !== view.me || prev.handNo !== view.handNo || prev.street !== view.street)) { buzz(200); sfx('yourturn', 0.6); }
-        if (view.phase !== 'play' && ui && ui.kind !== 'room') ui = null;
+        if (view.phase !== 'play' && ui && !SHELL_UI[ui.kind]) ui = null;
         render(); return;
       }
       // drop selections no longer in hand
       const ids = new Set(view.hand.map(c => c.id));
       sel.forEach(id => { if (!ids.has(id)) sel.delete(id); });
-      if (view.phase !== 'play') { sel.clear(); if (ui && ui.kind !== 'peek' && ui.kind !== 'room') ui = null; }
+      if (view.phase !== 'play') { sel.clear(); if (ui && ui.kind !== 'peek' && !SHELL_UI[ui.kind]) ui = null; }
       // private notices
       const ns = view.notices || [];
       if (lastNotice === null || (prev && prev.game !== view.game)) lastNotice = ns.length ? ns[ns.length - 1].seq : 0;
@@ -1415,13 +1418,15 @@
       lastTurnKey = tk;
       render();
     }
-    // A Đéo! that arrived after the window closed: the card shakes "no" and stays in your hand.
+    // A Đéo! that arrived after the window closed, or after someone else's (slow = "Chậm tay! Mít Đéo! trước rồi"):
+    // the card shakes "no" and stays in your hand; the button comes back for the new state (Đéo! lại?).
     let nopeSentAt = 0;
-    function nudgeNope() {
+    function nudgeNope(slow) {
       sfx('miss', 0.5); buzz([40, 40, 40]);
+      nopeSentAt = 0; if (view) render();
       const cards = Array.from(document.querySelectorAll('.in-fan')).filter(e => e.textContent.indexOf('Đéo!') >= 0);
       cards.forEach(e => { e.classList.remove('nudge'); void e.offsetWidth; e.classList.add('nudge'); });
-      toast('✋ Too late — your Đéo! stays in your hand', 1800);
+      toast(slow ? '<span class="nope-slow">✋ <b>' + esc(slow) + '</b> · your Đéo! stays in your hand</span>' : '✋ Too late — your Đéo! stays in your hand', slow ? 2600 : 1800);
     }
     function buzz(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { /* ignore */ } }
 
@@ -1485,12 +1490,20 @@
       if (a === 'claim') {
         const n = el.dataset.name;
         if (el.dataset.takeover && !confirm(n + ' looks offline. Take over this seat?')) return;
-        const prof = profile();
-        if (el.dataset.takeover && !el.classList.contains('bubble')) { /* asked above */ }
-        send({ type: 'claim', name: n, key: prof.key });
+        if (ui && ui.kind === 'names') { ui = null; render(); }
+        send({ type: 'claim', name: n, key: profile().key });
       } else if (a === 'botadd') send({ type: 'bot', op: 'add' });
       else if (a === 'botrm') { e.stopPropagation(); send({ type: 'bot', op: 'rm', name: el.dataset.name }); }
-      else if (a === 'release') { const prof = profile(); delete prof.name; saveProfile(prof); send({ type: 'release' }); }
+      else if (a === 'release' || a === 'notme') {
+        if (a === 'notme' && !confirm('Not ' + view.me + '? Pick your name again.')) return;
+        store('ba-seat', null); if (ui) { ui = null; render(); } send({ type: 'release' });
+      }
+      else if (a === 'joinas') { ui = { kind: 'names' }; render(); }
+      else if (a === 'sharebox') { ui = { kind: 'share' }; render(); }
+      else if (a === 'seatsbox') { ui = { kind: 'seats' }; render(); }
+      else if (a === 'takehost') { ui = null; render(); send({ type: 'takehost' }); }
+      else if (a === 'copylink') copyText(baseUrl() + '?room=' + code, 'link', el);
+      else if (a === 'copycode') copyText(code, 'mã phòng <b>' + code + '</b>', el);
       else if (a === 'tutorial') Tutorial.open(view && view.packs);
       else if (a === 'ghost') {
         const pw = el.dataset.arg;
@@ -1551,7 +1564,7 @@
       } else if (a === 'named') {
         send({ type: 'play', ids: Array.from(sel), target: ui.target, named: el.dataset.t }); sel.clear(); ui = null; render();
       } else if (a === 'draw') { send({ type: 'draw' }); sel.clear(); }
-      else if (a === 'nope') { el.disabled = true; el.textContent = 'Sending…'; nopeSentAt = Date.now(); send({ type: 'nope' }); }
+      else if (a === 'nope') { el.disabled = true; el.textContent = 'Sending…'; nopeSentAt = Date.now(); send({ type: 'nope', at: view.pending ? view.pending.nopes : undefined }); } // at: the count I saw, so a near-tie can't flip it
       else if (a === 'give') send({ type: 'give', id: +el.dataset.id });
       else if (a === 'defuse') send({ type: 'defuse', pos: el.dataset.pos });
       else if (a === 'close') { if (ui && ui.kind === 'zoom') zoomClose(); else { ui = null; render(); } }
@@ -1586,19 +1599,6 @@
       else if (a === 'seats-shuffle') send({ type: 'admin', kind: 'seats-shuffle' });
       else if (a === 'abort') { if (confirm('End this game for everyone and go back to the lobby?')) { send({ type: 'admin', kind: 'abort' }); ui = null; render(); } }
       else if (a === 'kick') { if (confirm('Remove ' + el.dataset.name + ' from this game?')) { send({ type: 'admin', kind: 'kick', arg: el.dataset.name }); ui = null; render(); } }
-      else if (a === 'notify') { toggleNotify(render); }
-      else if (a === 'copylink') {
-        const url = baseUrl() + '?room=' + code;
-        const done = () => { toast('🔗 Link copied: ' + esc(url.replace(/^https?:\/\//, ''))); el.classList.add('copied'); setTimeout(() => el.classList.remove('copied'), 1500); };
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, () => toast(esc(url)));
-        else { const ta = document.createElement('textarea'); ta.value = url; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (x) { toast(esc(url)); } ta.remove(); }
-      }
-      else if (a === 'share') {
-        const url = baseUrl() + '?room=' + code;
-        if (navigator.share) navigator.share({ title: 'Bubble Arena', text: 'Join my Bubble Arena room ' + code, url }).catch(() => {});
-        else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast('🔗 Link copied'), () => toast(esc(url)));
-        else toast(esc(url));
-      }
       else if (a === 'sound') { const on = Sound.toggle(); toast(on ? '🔊 Sound on' : '🔇 Sound off'); render(); }
       else if (a === 'home') { location.href = baseUrl(); }
     });
@@ -1607,6 +1607,7 @@
       e.preventDefault();
       const n = E.cleanName(document.getElementById('newname').value);
       if (n) send({ type: 'claim', name: n, key: profile().key });
+      else { ui = { kind: 'names' }; render(); } // nothing typed: "Join as…" opens every known name
     });
 
     // ---------- Đổi Vận: drag a card to a slot; the cards in between slide over to make way ----------
@@ -1791,7 +1792,7 @@
         '<header class="ph-head"><span class="brand">' + brandHTML(view) + '</span>' +
         '<span class="ph-right">' + (alone() ? '<button class="icon-btn ph-leave" data-act="home" title="Leave room" aria-label="Leave room">' + icon('leave') + '</button>' : '') +
         '<button class="icon-btn" data-act="room" title="Room: share code, controls">' + icon('menu') + '</button><button class="icon-btn" data-act="sound" title="Sound">' + icon(Sound.isOn() ? 'soundOn' : 'soundOff') + '</button>' +
-        '<span class="pill ' + (view.stale ? 'bad' : 'ok') + '" title="' + (me ? esc(me) + ' · ' : '') + 'room ' + code + '">' + (me ? av(me, 'sm') : 'Spectator · ') + code + (view.stale ? ' · offline' : '') + '</span></span></header>' +
+        '<button class="pill code-chip ' + (view.stale ? 'bad' : 'ok') + '" data-act="copycode" title="' + (me ? esc(me) + ' · ' : '') + 'room ' + code + ' · tap to copy the code">' + (me ? av(me, 'sm') : 'Spectator · ') + code + (view.stale ? ' · offline' : '') + '</button></span></header>' +
         '';
       h += view.phase === 'lobby' ? phLobby() : modOf(view) ? modOf(view).phone(view, pkCtx()) : phGame();
       if (me) h += '<button class="react-fab' + (reactOpen ? ' on' : '') + '" data-act="react-open" title="React"><img src="art/emoji/laugh.webp?v=5" alt=""></button>' +
@@ -1802,12 +1803,12 @@
       morph($app, h); placeFab(); // only what changed is touched: running animations run on
       const inp2 = document.getElementById('newname');
       if (inp2 && typed != null) { inp2.value = typed; if (focused) { inp2.focus(); try { inp2.setSelectionRange(typed.length, typed.length); } catch (e) { /* ignore */ } } }
-      if (inp2) { inp2.oninput = () => { const g = document.getElementById('sugg'); if (g) g.innerHTML = suggHTML(inp2.value); }; }
+      if (inp2) { inp2.oninput = () => { const g = document.getElementById('sugg'), b = document.getElementById('joinbtn'); if (g) g.innerHTML = paint(suggHTML(inp2.value)); if (b) b.textContent = joinLabel(inp2.value); }; } // typing turns "Join as…" into "Join", with matching names under it
       morph($modal, paint((view.phase === 'play' && me && (view.away || []).indexOf(me) >= 0)
         ? '<div class="away-ov" data-act="back"><div class="away-in"><div class="away-bot">' + icon('bot') + '</div><h2>You’re away</h2><p>A bot is playing for you.</p><button class="btn big away-back" data-act="back">' + icon('play') + ' I’m back</button></div></div>'
-        : (ui && ui.kind === 'room') || !modOf(view) || view.phase === 'lobby' ? modalHTML() : modOf(view).phoneModal(view, pkCtx())));
+        : (ui && SHELL_UI[ui.kind]) || !modOf(view) || view.phase === 'lobby' ? modalHTML() : modOf(view).phoneModal(view, pkCtx())));
       const q = document.getElementById('pqr');
-      if (q && window.QRCode) new QRCode(q, { text: baseUrl() + '?room=' + code, width: 120, height: 120, colorDark: '#2b0a0f', colorLight: '#fff8e7' });
+      if (q && window.QRCode && !q.firstChild) new QRCode(q, { text: baseUrl() + '?room=' + code, width: 168, height: 168, colorDark: '#2b0a0f', colorLight: '#fff8e7' });
       document.body.classList.toggle('myturn', view.phase === 'play' && view.turn === me && !!me);
       document.body.classList.toggle('pk-on', !!modOf(view) && view.phase !== 'lobby');
       document.body.classList.toggle('modal-open', !!$modal.firstElementChild); // the emoji button never floats over a dialog
@@ -1822,49 +1823,62 @@
       } else lastHold = '';
     }
 
-    // Profiles we know (club regulars with photos, everyone with a club history, this phone's own name), filtered as you type.
     const pkCtx = () => ({ view, send, render, receivedAt, buzz });
-    function suggHTML(q) {
-      const prof = profile(), here = view.claims.map(x => x.toLowerCase()), bots = (view.bots || []).map(x => x.toLowerCase()), on = (view.online || []).map(x => x.toLowerCase()).filter(x => bots.indexOf(x) < 0);
-      const seen = {}, list = [];
-      [prof.name].concat(PEOPLE, clubNames).forEach(n => { if (!n) return; const k = n.toLowerCase(); if (seen[k] || (here.indexOf(k) >= 0 && on.indexOf(k) >= 0)) return; seen[k] = 1; list.push(n); });
-      const f = fold(q).trim();
-      const hits = f ? list.filter(n => fold(n).indexOf(f) === 0).concat(list.filter(n => fold(n).indexOf(f) > 0)) : list;
-      if (!hits.length) return f ? '<p class="hint">New name — tap Join to start a profile.</p>' : '';
-      return hits.slice(0, 12).map(n => '<button class="bubble' + (prof.name && prof.name.toLowerCase() === n.toLowerCase() ? ' mine' : '') + '" data-act="claim" data-name="' + esc(n) + '"' +
-        (prof.name && prof.name.toLowerCase() === n.toLowerCase() ? ' data-mine="1"' : '') + (here.indexOf(n.toLowerCase()) >= 0 && bots.indexOf(n.toLowerCase()) < 0 ? ' data-takeover="1"' : '') + '>' + av(n, 'sm') + esc(n) + '</button>').join('');
+    /* Joining. Nobody is remembered from an earlier room: everyone picks a name. Empty box → "Join as…" opens every
+       known profile (the regulars with photos, then everyone with a club history); typing → "Join", matching names under it. */
+    const joinLabel = q => String(q || '').trim() ? 'Join' : 'Join as…';
+    function quickNames() {
+      const lc = x => String(x).toLowerCase(), here = view.claims.map(lc), bots = (view.bots || []).map(lc), on = (view.online || []).map(lc).filter(x => bots.indexOf(x) < 0);
+      const seen = {}, photo = [], rest = [];
+      PEOPLE.concat(clubNames).forEach(n => {
+        if (!n) return; const k = fold(RENAMED[fold(n)] || n);
+        if (seen[k] || (here.indexOf(lc(n)) >= 0 && on.indexOf(lc(n)) >= 0)) return; // someone here already is that person
+        seen[k] = 1; (photoOf(n) ? photo : rest).push(n);
+      });
+      const az = (x, y) => fold(x).localeCompare(fold(y));
+      return photo.sort(az).concat(rest.sort(az));
     }
+    function nameBtn(n, cls, size) {
+      const lc = String(n).toLowerCase(), takeover = view.claims.some(x => x.toLowerCase() === lc) && (view.bots || []).every(x => x.toLowerCase() !== lc);
+      return '<button class="' + cls + '" data-act="claim" data-name="' + esc(n) + '"' + (takeover ? ' data-takeover="1"' : '') + '>' + av(n, size) + '<b>' + esc(n) + '</b></button>';
+    }
+    function suggHTML(q) {
+      const f = fold(q).trim(); if (!f) return '';
+      const list = quickNames(), hits = list.filter(n => fold(n).indexOf(f) === 0).concat(list.filter(n => fold(n).indexOf(f) > 0));
+      return hits.length ? hits.slice(0, 8).map(n => nameBtn(n, 'bubble', 'sm')).join('') : '<p class="hint">New name — tap Join to start a profile.</p>';
+    }
+    // a small "Đổi chỗ ngồi" by Start opens the seating order (games without turns round the table have none)
+    const seatsMatter = v => (v.seats || []).length >= 2 && v.gameId !== 'matma' && v.gameId !== 'baucua';
+    /* The waiting room, top to bottom: join (until you have picked) with Share beside it, the people here, the game,
+       its options, Start (so everyone has been past the options first), then how to play. */
     function phLobby() {
       const me = view.me, on = view.online || [], bots = view.bots || [];
       const canBot = !!me && (view.host === me || !!view.demo); // the host seats bots (anyone in the demo room)
-      const prof = profile();
+      const shareBtn = '<button class="btn ghost lb-share" data-act="sharebox">' + icon('share') + ' Share</button>';
       let h = '<section class="ph-lobby">';
       if (!me) {
-        h += '<h2>Who are you?</h2><form id="namef" class="namef"><input id="newname" maxlength="14" placeholder="Your name" autocomplete="off" autocapitalize="words"><button class="btn">Join</button></form>' +
-          '<div class="sugg" id="sugg">' + suggHTML('') + '</div>';
-      } else h += '<h2>You are <span style="color:' + colorOf(me) + '">' + esc(me) + '</span> 🎉</h2>';
-      h += '<h3 class="sec">Game</h3>' + gamePickHTML(view, 'data-act');
-      h += '<h3 class="sec">In this room <small>' + view.claims.length + ' / 8</small></h3>' +
+        const typed = (document.getElementById('newname') || {}).value || '';
+        h += '<div class="lb-top"><form id="namef" class="namef lb-join"><input id="newname" maxlength="14" placeholder="Your name" autocomplete="off" autocapitalize="words">' +
+          '<button class="btn" id="joinbtn">' + joinLabel(typed) + '</button></form>' + shareBtn + '</div>' +
+          '<div class="sugg" id="sugg">' + suggHTML(typed) + '</div>';
+      }
+      h += '<div class="lb-top lb-head"><h3 class="sec">In this room <small>' + view.claims.length + ' / ' + (view.seatCap || 8) + '</small></h3>' + (me ? shareBtn : '') + '</div>' +
         (view.claims.length ? '<div class="ph-names">' + view.claims.map(n => {
           const mine = n === me, bot = bots.indexOf(n) >= 0, live = !bot && on.indexOf(n) >= 0, takeover = !mine && !live && !bot;
-          return '<button class="ph-name ' + (mine ? 'mine ' : '') + (!mine ? 'taken' : '') + (bot ? ' bot' : '') + '" data-act="claim" data-name="' + esc(n) + '"' + (takeover ? ' data-takeover="1"' : '') + (!mine && live ? ' disabled' : '') + '>' +
+          return '<button class="ph-name ' + (mine ? 'mine ' : '') + (!mine ? 'taken' : '') + (bot ? ' bot' : '') + '" data-act="' + (mine ? 'notme' : 'claim') + '" data-name="' + esc(n) + '"' + (takeover ? ' data-takeover="1"' : '') + (!mine && live ? ' disabled' : '') + '>' +
             av(n, 'lg') + '<b>' + esc(n) + '</b><small>' + (n === view.host ? icon('crown') + ' ' : '') + (mine ? 'you' : bot ? '🤖 bot' : live ? 'here' : 'offline · tap to take over') + '</small>' +
             (bot && canBot ? '<span class="bot-x" data-act="botrm" data-name="' + esc(n) + '" title="Remove">✕</span>' : '') + '</button>';
-        }).join('') + '</div>' : '<p class="hint">Nobody yet. Check the code: <b>' + code + '</b></p>') +
+        }).join('') + '</div>' : '<p class="hint">Nobody yet. Share the code: <b>' + code + '</b></p>') +
         (canBot && view.phase !== 'play' && view.claims.length < (view.seatCap || 8) ? '<button class="btn ghost add-bot" data-act="botadd">🤖 Add a bot</button>' : '');
-      h += shareHTML();
+      h += '<h3 class="sec">Game</h3>' + gamePickHTML(view, 'data-act');
+      h += '<h3 class="sec">Table settings</h3>' + (modOf(view) ? modOf(view).lobbyOptsHTML(view, 'data-act') : packsHTML(view, 'data-act'));
       if (me) {
         h += (view.host === me
           ? '<button class="btn big" data-act="start"' + (view.claims.length < 2 ? ' disabled' : '') + '>' + icon('play') + ' Start game</button>'
-          : '<p class="waiting-host">' + icon('timer') + ' Waiting for ' + icon('crown') + ' <b>' + esc(view.host || '?') + '</b> to start…</p>') +
-          '<button class="btn ghost" data-act="release">Not me — pick again</button>';
+          : '<p class="waiting-host">' + icon('timer') + ' Waiting for ' + icon('crown') + ' <b>' + esc(view.host || '?') + '</b> to start…</p>');
       }
-      if (modOf(view)) {
-        h += '<h3 class="sec">Table settings</h3>' + modOf(view).lobbyOptsHTML(view, 'data-act') + seatsHTML(view, 'data-act');
-        h += '<h3 class="sec">How to play</h3>' + modOf(view).rulesHTML();
-        return h + '</section>';
-      }
-      h += packsHTML(view, 'data-act') + seatsHTML(view, 'data-act');
+      if (seatsMatter(view)) h += '<button class="lb-seats" data-act="seatsbox">🪑 Đổi chỗ ngồi</button>';
+      if (modOf(view)) return h + '<h3 class="sec">How to play</h3>' + modOf(view).rulesHTML() + '</section>';
       h += '<div class="learn"><button class="btn" data-act="tutorial">' + icon('tutorial') + ' Tutorial</button></div>';
       h += '<h3 class="sec">How to play</h3>' + rulesTilesHTML() + libraryHTML(view.packs, true);
       return h + '</section>';
@@ -1879,11 +1893,20 @@
       let until = null;
       if (v.phase === 'play' && mine && mine.alive && v.turn !== me) for (let k = 1, c = 0; k <= np; k++) { const q = v.players[((ti + d * k) % np + np) % np]; if (!q.alive) continue; c++; if (q.name === me) { until = c; break; } }
       const playing = v.phase === 'play';
-      let h = '<section class="ph-status"><div class="chips order' + (d < 0 ? ' rev' : '') + '">' + v.players.map(p =>
-        '<span class="chip ' + (v.turn === p.name && playing ? 'turn ' : '') + (playing && v.next === p.name && v.turn !== p.name ? 'next ' : '') + (p.alive ? '' : 'dead ') + (p.name === me ? 'me' : '') + '">' +
-        av(p.name, 'sm') + esc(p.name) + ' <b>' + (p.alive ? p.count : '👻') + '</b>' + (p.blind ? ' 🙈' : '') + ((v.away || []).indexOf(p.name) >= 0 && p.alive ? ' ' + icon('bot') + '' : '') +
-        (p.marked && p.marked.length ? ' <i class="mk">👁️ ' + p.marked.map(t => L[t]).join(', ') + '</i>' : '') +
-        (p.name === me && until > 1 ? '<i class="until">in ' + until + '</i>' : '') + '</span>').join(playing ? '<i class="dir-ar sm' + (d < 0 ? ' rev' : '') + '"></i>' : '') + '</div>';
+      // The turn strip always fits one row at 390 px (2–8 players): up to 4 players every chip has a name; with more,
+      // only who is on turn and who is next keep theirs (7–8: only next — the turn box already names who is on turn).
+      // Hand counts sit on the avatar. The arrow from the player on turn towards the next one is lit.
+      const named = p => np <= 4 || (playing && (p.name === v.next || (p.name === v.turn && np <= 6)));
+      const litAr = playing && ti >= 0 ? (d > 0 ? ti : ti - 1) : -1;
+      let h = '<section class="ph-status"><div class="chips order ph-strip' + (np > 4 ? ' compact' : '') + (d < 0 ? ' rev' : '') + '">' + v.players.map((p, i) => {
+        const away = (v.away || []).indexOf(p.name) >= 0 && p.alive, nm = named(p);
+        return (i ? (playing ? '<i class="dir-ar sm' + (d < 0 ? ' rev' : '') + (i - 1 === litAr ? ' lit' : '') + '"></i>' : '<i class="ps-gap"></i>') : '') +
+          '<span class="chip ' + (v.turn === p.name && playing ? 'turn ' : '') + (playing && v.next === p.name && v.turn !== p.name ? 'next ' : '') + (p.alive ? '' : 'dead ') + (p.name === me ? 'me ' : '') + (nm ? 'ps-named' : 'ps-bare') + '" title="' + esc(p.name) + '">' +
+          '<span class="cav">' + av(p.name, 'sm') + '<b class="cnt">' + (p.alive ? p.count : '👻') + '</b>' + (p.blind || away ? '<i class="cst">' + (p.blind ? '🙈' : '') + (away ? icon('bot') : '') + '</i>' : '') + '</span>' +
+          (nm ? '<span class="cn">' + esc(p.name) + '</span>' : '') +
+          (p.marked && p.marked.length ? '<i class="mk">👁️ ' + p.marked.map(t => L[t]).join(', ') + '</i>' : '') +
+          (p.name === me && until > 1 && np <= 6 ? '<i class="until">in ' + until + '</i>' : '') + '</span>';
+      }).join('') + '</div>';
 
       if (v.phase === 'over') {
         h += '<div class="ph-over"><h2>' + icon('trophy') + ' ' + esc(v.winner) + ' wins!</h2>' + rankingHTML(v, me) + highlightHTML(v.highlight) +
@@ -1902,10 +1925,13 @@
         const r = ms(v.pending.ms);
         const haveNope = v.hand.some(c => c.t === 'nope') && mine && mine.alive;
         const nopeErr = haveNope ? E.nopeBlocked(v.pending, me) : null;
-        h += '<div class="ph-pending">' + describePending(v.pending) +
+        // Loud (flashing red) only when it hurts me right now: I am the target and it is going through, or it is my card
+        // being blocked. Everyone else who could Đéo! gets a calm button: same slot, no flashing.
+        const pd = v.pending, onMe = pd.target === me, odd = pd.nopes % 2 === 1, loud = onMe ? !odd : pd.by === me && odd;
+        h += '<div class="ph-pending' + (onMe ? ' on-me' + (odd ? '' : ' hot') : '') + '">' + describePending(pd, me) +
           (v.pending.nopes ? '<div class="nopes">✋×' + v.pending.nopes + ' — ' + (v.pending.nopes % 2 ? 'blocked' : 'going through') + '</div>' : '') +
           instantLine(v.pending) + tbar(receivedAt + v.pending.ms, E.NOPE_MS) +
-          (haveNope ? (nopeErr ? '<div class="nope-ok">' + (v.pending.nopes ? '✓ ' : '') + esc(nopeErr) + '</div>' : '<button class="btn nope-btn timed" data-act="nope">' + ring(receivedAt + v.pending.ms, E.NOPE_MS) + '✋ ĐÉO! (' + (v.pending.nopes ? (v.pending.instant ? 'bring it back' : 'block the block') : (v.pending.instant ? 'undo it' : 'block')) + ')</button>') : '') + '</div>';
+          (haveNope ? (nopeErr ? '<div class="nope-ok">' + (v.pending.nopes ? '✓ ' : '') + esc(nopeErr) + '</div>' : '<button class="btn nope-btn timed' + (loud ? '' : ' calm') + '" data-act="nope">' + ring(receivedAt + v.pending.ms, E.NOPE_MS) + '✋ ' + (pd.nopes ? 'ĐÉO! LẠI?' : 'ĐÉO!') + ' <small>' + (v.pending.nopes ? (v.pending.instant ? 'bring it back' : 'block the block') : (v.pending.instant ? 'undo it' : 'block')) + '</small></button>') : '') + '</div>';
       } else if (v.prompt) h += '<div class="ph-pending">' + describePrompt(v.prompt) + tbar(receivedAt + v.prompt.ms, v.prompt.total || 30000) + '</div>';
       h += '</section>';
 
@@ -2072,15 +2098,29 @@
         '<div class="zoom-btns">' + btns + '</div></div></div>';
     }
 
+    // a popup that is only a menu or a list: nothing to cancel, a tap outside closes it
+    const sheet = (title, body, cls, closeLabel) => wrapModal(title, body, true, null, closeLabel || 'Close').replace('<div class="modal-bg">', '<div class="modal-bg" data-act="bgclose">').replace('<div class="modal">', '<div class="modal ' + cls + '">');
+    // Share: the one way to invite. Tap the code to copy the code, tap the link to copy the link; or scan the QR.
     function shareHTML() {
-      return '<div class="share-box"><div id="pqr" class="pqr"></div><div class="share-txt"><div class="share-code">' + code + '</div>' +
-        '<p class="share-url">' + esc((baseUrl() + '?room=' + code).replace(/^https?:\/\//, '')) + '</p>' +
-        '<div class="share-btns"><button class="btn sm" data-act="copylink">' + icon('share') + ' Copy link</button>' +
-        (navigator.share ? '<button class="btn sm ghost" data-act="share">Share…</button>' : '') + '</div>' + notifyBtn('data-act') + '</div></div>';
+      const url = baseUrl() + '?room=' + code;
+      return sheet('Share room', '<div class="sh-box"><div id="pqr" class="pqr"></div>' +
+        '<button class="sh-copy sh-code" data-act="copycode"><small>Room code</small><b>' + code + '</b><em>Tap to copy</em></button>' +
+        '<button class="sh-copy sh-link" data-act="copylink"><small>Link</small><b>' + esc(url.replace(/^https?:\/\//, '')) + '</b><em>Tap to copy</em></button></div>', 'share-modal');
+    }
+    // Join as…: every known name at once, photos first
+    function namesHTML() {
+      const list = quickNames();
+      return sheet('Who are you?', list.length ? '<div class="nm-grid">' + list.map(n => nameBtn(n, 'nm-tile', 'md')).join('') + '</div>' : '<p class="hint">Type your name in the box.</p>', 'names-modal');
+    }
+    // Đổi chỗ ngồi: the seating order, out of the waiting room's way
+    function seatsBoxHTML() {
+      return sheet('🪑 Đổi chỗ ngồi', seatsHTML(view, 'data-act', true), 'seats-modal', 'Xong');
     }
     function roomMenuHTML() {
-      const v = view, alive = v.players.filter(p => p.alive);
-      let b = shareHTML();
+      const v = view, alive = v.players.filter(p => p.alive), me = v.me;
+      let b = '<button class="btn" data-act="sharebox">' + icon('share') + ' Share</button>';
+      if (me && v.host !== me) b += '<button class="btn ghost" data-act="takehost">' + icon('crown') + ' Làm chủ phòng</button>'; // anyone can take over running the room
+      if (me && v.phase === 'lobby') b += '<button class="btn ghost" data-act="release">Not me — pick again</button>';
       if (v.phase === 'play') {
         b += '<h4>Game controls</h4>' +
           '<div class="rm-kick"><span>Remove</span>' + alive.map(p => '<button class="chip-btn" data-act="kick" data-name="' + esc(p.name) + '">' + av(p.name, 'sm') + esc(p.name) + '</button>').join('') + '</div>' +
@@ -2088,7 +2128,7 @@
       }
       if (v.demo) b += cheatsHTML();
       b += '<button class="btn ghost" data-act="home">' + icon('leave') + ' Leave room</button>';
-      return wrapModal('Room ' + code, b, true, null, 'Close').replace('<div class="modal-bg">', '<div class="modal-bg" data-act="bgclose">').replace('<div class="modal">', '<div class="modal room-modal">'); // a menu: nothing to cancel; a tap outside closes it
+      return sheet('Room ' + code, b, 'room-modal');
     }
     // DEMO room only (demo.js): hand yourself cards, rig the deck, jump the turn, sit in another seat
     function cheatsHTML() {
@@ -2184,6 +2224,9 @@
           v.players.filter(p => p.alive).map(p => '<button class="btn target" data-act="glixi" data-name="' + esc(p.name) + '">' + av(p.name, 'md') + '<span class="tg-name">' + esc(p.name) + '</span>' + miniStack(p.count) + '</button>').join('') + '</div>', true);
       }
       if (ui.kind === 'room') return roomMenuHTML();
+      if (ui.kind === 'share') return shareHTML();
+      if (ui.kind === 'names') return view.me ? '' : namesHTML();
+      if (ui.kind === 'seats') return seatsMatter(v) ? seatsBoxHTML() : '';
       if (ui.kind === 'peek') {
         return wrapModal('🔮 The future…', '<p><b>#1 is drawn next.</b></p><div class="modal-hand peek">' +
           (ui.cards.length ? ui.cards.map((t, i) => '<div class="peek-slot"><span>#' + (i + 1) + '</span>' + C.card(t) + '</div>').join('') : '<p>The deck is empty.</p>') +

@@ -34,6 +34,11 @@ ps[1].send({ type: 'claim', name: 'Huy' });
 await wait(300);
 assert(ps[1].errors.some(e => /taken/.test(e)), 'cannot steal a name someone online holds');
 
+const hostWas = tv.view.host;
+ps[2].send({ type: 'takehost' });
+await wait(300);
+assert(hostWas === 'Huy' && tv.view.host === 'Mit' && tv.view.hostTook && tv.view.hostTook.name === 'Mit' && ps[0].view.host === 'Mit', 'Làm chủ phòng: Mit took the host role from ' + hostWas + ', every screen sees it');
+
 ps[0].send('{"type":"ping"}');
 await wait(300);
 assert(ps[0].pongs >= 1, 'keep-alive ping answered');

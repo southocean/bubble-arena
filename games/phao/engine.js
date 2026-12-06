@@ -98,6 +98,15 @@
     return null;
   }
 
+  /* Làm chủ phòng: anyone seated may take the host role (only the host starts games). hostTook counts the takeovers,
+     so every screen can say who runs the room now. */
+  function takeHost(s, clientId) {
+    const n = nameOf(s, clientId);
+    if (!n) return 'Pick your name first';
+    if (s.host !== n) { s.host = n; s.hostTook = { name: n, n: ((s.hostTook && s.hostTook.n) || 0) + 1 }; }
+    return null;
+  }
+
   /* Seating: the order turns go round the table. Everyone claimed is in it; newcomers sit at the end. */
   function seatOrder(s) {
     const claimed = Object.keys(s.claims);
@@ -385,6 +394,10 @@
     const err = nopeBlocked(s.pending, p.name); if (err) return err;
     const c = p.hand.find(x => x.id === msg.id && x.t === 'nope') || p.hand.find(x => x.t === 'nope');
     if (!c) return 'You have no Đéo! card';
+    // Two Đéo! at almost the same moment: the phone says which count it saw (msg.at). If someone got in first, this one
+    // would only block their block — the opposite of what was meant — so it is refused and the card stays in hand.
+    // Bots and old phones send no `at`: they always act on the current count.
+    if (typeof msg.at === 'number' && msg.at !== s.pending.nopes) return slowNope(s.pending, p.name, msg.at);
     p.hand = p.hand.filter(x => x !== c);
     s.discard.push(c);
     s.pending.nopes++;
@@ -413,6 +426,13 @@
       ev(s, { type: 'turn', who: cur(s).name, turns: s.turnsLeft, again: !!s.again });
     }
     return null;
+  }
+
+  /* The refusal for a Đéo! that lost the race names who got in first (the first Đéo! after the count that phone saw).
+     Phones match the "Chậm tay!" prefix and shake the card instead of showing an error. */
+  function slowNope(pd, name, at) {
+    const first = pd.nopers.slice(Math.max(0, at)).filter(n => n !== name)[0] || pd.nopers.filter(n => n !== name).pop();
+    return 'Chậm tay!' + (first ? ' ' + first + ' Đéo! trước rồi' : '');
   }
 
   /* You can't block your own card, and you can't block your own Đéo! (it's already working for you). */
@@ -1026,6 +1046,6 @@
     };
   }
 
-  const api = { needed, botMove, dig, ARRANGE_MS, PICK_MS, PROMPT_MS, nopeBlocked, comboType, NAMES, CATS, WILD, EXP, BUA, PACKS, TARGETED, GHOST_POWERS, ACTIONS, ALL, LABEL, NOPE_MS, newRoom, nameOf, claim, release, setExpansion, setPack, cleanName, seatOrder, seat, shuffleSeats, start, again, act, tick, kick, view };
+  const api = { needed, botMove, dig, ARRANGE_MS, PICK_MS, PROMPT_MS, nopeBlocked, comboType, NAMES, CATS, WILD, EXP, BUA, PACKS, TARGETED, GHOST_POWERS, ACTIONS, ALL, LABEL, NOPE_MS, newRoom, nameOf, claim, release, takeHost, setExpansion, setPack, cleanName, seatOrder, seat, shuffleSeats, start, again, act, tick, kick, view };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Engine = api;
 })(this);

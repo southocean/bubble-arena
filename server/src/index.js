@@ -299,6 +299,7 @@ export class Room extends DurableObject {
           break;
         }
         case 'release': err = E.release(S, m.cid); break;
+        case 'takehost': err = E.takeHost(S, m.cid); break; // Làm chủ phòng: anyone seated may take over running the room
         case 'bot': { // the host adds or removes a bot seat between games
           if (!name || name !== this.hostName()) { err = 'Only the host can add bots'; break; }
           if (S.phase === 'play') { err = 'Between games'; break; }

@@ -330,7 +330,6 @@ body.phone-body { overflow-x: hidden; }
 .pqr { background: #fff8e7; padding: 6px; border-radius: 10px; line-height: 0; flex: none; }
 .pqr img, .pqr canvas { width: 108px; height: 108px; }
 .share-txt p { margin: 4px 0 8px; font-size: .9em; }
-.share-code { font: 800 2.2em/1 'Baloo 2', sans-serif; letter-spacing: .15em; color: var(--gold); }
 .modal h4 { margin: 14px 0 0; color: var(--gold); }
 .btn.sm { font-size: .9em; padding: .35em .9em; }
 
@@ -1375,12 +1374,47 @@ h4 small { color: var(--muted); font-weight: 600; font-size: .75em; margin-left:
 .stack.few .card.mega-up { translate: -46% 0; rotate: -8deg; box-shadow: 0 0 0 3px #ffc94a, 0 0 22px rgba(255, 120, 40, .9); }
 .stack.few .card.mega-up.on-top { translate: 0 0; rotate: 0deg; }
 
-/* the room link with its code, and a one-tap copy */
-.share-url { margin: 2px 0 6px; font-weight: 800; word-break: break-all; color: var(--ink); font-size: .9em; }
-.share-btns { display: flex; gap: 6px; flex-wrap: wrap; }
-.btn.copied { background: #7be495; color: #2b0a0f; }
-
-.notify-btn { margin-top: 6px; }
+/* Share popup: the QR, then the code and the link; tapping either copies it and it says "✓ Đã copy" */
+.share-modal .sh-box { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.share-modal .pqr img, .share-modal .pqr canvas { width: 168px; height: 168px; }
+.sh-copy { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 10px; text-align: left; padding: 8px 14px; border-radius: 16px; border: 2px solid var(--line); background: var(--panel); position: relative; }
+.sh-copy small { grid-column: 1 / -1; color: var(--muted); font-weight: 700; font-size: .8em; }
+.sh-copy b { min-width: 0; overflow-wrap: anywhere; color: var(--ink); }
+.sh-copy em { font-style: normal; font-size: .8em; font-weight: 800; color: var(--gold); white-space: nowrap; }
+.sh-code b { font: 800 2.1em/1.05 'Baloo 2', sans-serif; letter-spacing: .15em; color: var(--gold); }
+.sh-link b { font-size: .95em; line-height: 1.25; }
+.sh-copy:active { transform: scale(.98); }
+.sh-copy.copied { border-color: #7be495; background: rgba(123, 228, 149, .14); }
+.sh-copy.copied em { font-size: 0; } .sh-copy.copied em::after { content: '✓ Đã copy'; font-size: .8rem; color: #7be495; }
+.ph-head button.pill { font-family: inherit; color: var(--ink); cursor: pointer; background: var(--panel); }
+.ph-head button.pill.bad { color: #ffb3b3; }
+.ph-head button.pill.copied { border-color: #7be495; box-shadow: 0 0 0 2px rgba(123, 228, 149, .35); }
+/* the waiting room's top rows: join + Share, then "In this room" + Share (Share keeps its corner) */
+.lb-top { display: flex; align-items: center; gap: 8px; }
+.lb-top .lb-join { flex: 1; min-width: 0; margin: 0; }
+.lb-join input { flex: 1; width: auto; min-width: 0; }
+.lb-join .btn, .lb-top .lb-share { margin: 0; flex: none; white-space: nowrap; padding-left: .8em; padding-right: .8em; }
+.lb-head { justify-content: space-between; }
+.lb-head h3.sec { margin: 0; }
+.ph-lobby .sugg:empty { display: none; }
+.ph-lobby .sugg { min-height: 0; margin: -4px 0 0; }
+.lb-seats { all: unset; cursor: pointer; align-self: center; padding: 6px 14px; border-radius: 99px; border: 1.5px dashed var(--line); color: var(--gold); font-weight: 800; font-size: .95em; margin-top: -4px; }
+/* the people here, compact: four across, so a full table is two rows on top */
+.ph-lobby .ph-names { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.ph-lobby .ph-name { padding: 8px 2px 6px; border-radius: 14px; min-width: 0; }
+.ph-lobby .ph-name .av.lg { font-size: 1em; }
+.ph-lobby .ph-name b { font-size: 1em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ph-lobby .ph-name small { font-size: .75em; line-height: 1.15; }
+.ph-lobby .ph-name .bot-x { top: 2px; right: 2px; width: 24px; height: 24px; line-height: 24px; }
+/* Join as…: every known name in one grid */
+.nm-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.nm-tile { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px; border-radius: 14px; border: 2px solid var(--line); background: var(--panel); min-width: 0; }
+.nm-tile b { font-size: .9em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nm-tile:active { transform: scale(.95); border-color: var(--gold); }
+.seats-box.bare { margin: 0; padding-right: 14px !important; }
+/* the phone waiting room: six games in a compact 3 × 2 grid (like More games), so the room fits */
+.ph-lobby .game-pick:not(.all) { grid-template-columns: repeat(3, 1fr); }
+.ph-lobby .game-pick:not(.all) .gp-tile { padding: 8px 4px; font-size: .9em; }
 /* profile lists: the number sits right next to its line */
 .hist, .board { list-style: none; padding: 0; counter-reset: li; }
 .hist li, .board li { counter-increment: li; display: flex; align-items: center; justify-content: center; gap: .4em; flex-wrap: wrap; }
@@ -1671,15 +1705,9 @@ body.pk-on .pk-act:has(.btn.timed .tring) .tbar { display: none; }
 .chip-btn:hover, .chip-btn:focus-visible { border-color: #ff8a8a; color: #ffb3b3; }
 .chip-btn .av.sm { width: 26px; height: 26px; margin: 0; font-size: .8em; }
 .room-modal .rm-kick + .btn { width: 100%; }
-/* the room menu fits a short phone (650): a smaller QR, the share buttons in one row, tighter buttons */
+/* the room menu and the Share popup fit a short phone (650): tighter buttons, a smaller QR */
 @media (max-height: 700px) {
-  .room-modal .share-box { padding: 8px; margin: 6px 0 4px; gap: 10px; }
-  .room-modal .pqr img, .room-modal .pqr canvas { width: 84px; height: 84px; }
-  .room-modal .share-code { font-size: 1.5em; }
-  .room-modal .share-url { margin: 2px 0 4px; font-size: .8em; line-height: 1.25; }
-  .room-modal .share-btns { display: flex; flex-wrap: wrap; gap: 6px; }
-  .room-modal .share-btns .btn { margin: 0; }
-  .room-modal .share-txt > .btn, .room-modal .share-txt > button:not(.btn) { margin-top: 6px; font-size: .85em; padding: 4px 10px; }
+  .share-modal .pqr img, .share-modal .pqr canvas { width: 132px; height: 132px; }
   .room-modal h4 { margin: 8px 0 0; }
   .room-modal .rm-kick { margin: 4px 0 6px; }
   .room-modal .btn.ghost, .room-modal .btn { min-height: 0; padding-top: .45em; padding-bottom: .45em; }
@@ -1703,3 +1731,45 @@ body:has(.over-bar) .ph-over { padding-bottom: 0; }
 .tv-wrap.phase-over .dl-end.tv { top: 6vh; bottom: var(--endbar); padding-top: 2.4vh; padding-bottom: 2.4vh; }
 .tv-wrap.phase-over .dl-end.tv .dl-endr { gap: 1.4vh; } .tv-wrap.phase-over .dl-end.tv .dl-hl li { min-height: 11vh; padding: 1.2vh 2vh; }
 .tv-wrap.phase-over .tk-tv.over .tk-end { bottom: var(--endbar); scrollbar-width: none; }
+
+/* ---------- Pháo Nổ: the turn strip fits one row at 390 px for 2–8 players (no scrolling, nothing cut) ---------- */
+.chips.ph-strip { flex-wrap: nowrap; overflow: visible; justify-content: center; gap: 0; padding: 4px 4px 2px; font-size: 13px; min-width: 0; }
+.ph-strip .chip { flex: 0 1 auto; min-width: 0; font-size: 13px; font-weight: 700; padding: 1px 9px 1px 1px; gap: 6px; position: relative; transform: none; }
+.ph-strip .chip.ps-bare { flex: none; padding: 1px 8px 1px 1px; background: transparent; }
+.ph-strip .cav { position: relative; flex: none; display: inline-grid; }
+.ph-strip .cav .av { width: 24px; height: 24px; margin: 0; font-size: 12px; }
+.ph-strip .cnt { position: absolute; right: -7px; bottom: -4px; min-width: 15px; height: 15px; padding: 0 3px; box-sizing: border-box; border-radius: 99px; margin: 0;
+  background: #2b0a0f; color: var(--gold); border: 1px solid rgba(255, 201, 74, .7); font: 800 10px/13px 'Baloo 2', sans-serif; text-align: center; }
+.ph-strip .cst { position: absolute; left: -5px; top: -6px; font-style: normal; font-size: 10px; line-height: 1; }
+.ph-strip .cst img.ico { width: 12px; height: 12px; }
+.ph-strip .cn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ph-strip .mk { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; }
+.ph-strip .until { flex: none; margin-left: 0; }
+.ph-strip .chip.me:not(.turn) .cav .av { box-shadow: 0 0 0 2px #fff8e7; }
+/* who is on turn: gold, lifted; who is next: dashed gold */
+.ph-strip .chip.turn { background: var(--gold); color: #2b0a0f; border-color: #fff8e7; box-shadow: 0 0 12px rgba(255, 201, 74, .85); }
+.ph-strip .chip.turn.ps-bare { padding: 1px 9px 1px 1px; }
+.ph-strip .chip.turn .cav .av { box-shadow: 0 0 0 2px #2b0a0f; }
+.ph-strip .chip.turn .cnt { background: #7a1020; color: #fff8e7; border-color: #fff8e7; }
+.ph-strip .chip.next { border: 2px dashed var(--gold); background: rgba(255, 201, 74, .12); padding-top: 0; padding-bottom: 0; }
+.ph-strip .chip.dead { text-decoration: none; opacity: .38; }
+.ph-strip .chip.dead .cn { text-decoration: line-through; }
+.ph-strip .ps-gap { flex: none; width: 4px; }
+.ph-strip .dir-ar.sm { flex: none; width: 9px; height: 9px; margin: 0 1px; opacity: .45; }
+.ph-strip .dir-ar.sm.lit { width: 12px; height: 12px; opacity: 1; }
+.ph-strip.compact .dir-ar.sm { width: 7px; margin: 0; }
+.ph-strip.compact .dir-ar.sm.lit { width: 11px; }
+
+/* ---------- Pháo Nổ: a targeted Đéo! — loud for the target, calm for everyone else ---------- */
+.ph-pending.on-me { border: 2px solid var(--red); background: rgba(120, 16, 32, .45); }
+.ph-pending.on-me.hot { animation: pdHot .7s ease-in-out infinite alternate; }
+@keyframes pdHot { to { box-shadow: 0 0 18px rgba(231, 76, 60, .75); } }
+.pd-aim { display: flex; align-items: center; gap: 6px; font: 800 1.35em/1.15 'Baloo 2', sans-serif; }
+.pd-aim .av { width: 28px; height: 28px; margin: 0; font-size: .6em; }
+.pd-aim .pd-ar { font-style: normal; color: var(--gold); }
+.pd-you { background: var(--red); color: #fff; border-radius: 8px; padding: 0 .35em; border: 2px solid #fff8e7; letter-spacing: .03em; }
+.pd-what { margin-top: 2px; }
+.nope-btn.calm { animation: none; background: #4a1119; color: #ffd0d0; border: 2px solid rgba(231, 76, 60, .9); box-shadow: 0 3px 0 #2b0a0f; font-size: 1.1em; flex-direction: row; padding: .5em 1em; }
+.nope-btn.calm small { font-size: .7em; }
+.nope-slow b { color: var(--gold); }
+@media (prefers-reduced-motion: reduce) { .ph-pending.on-me.hot { animation: none; } }

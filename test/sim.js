@@ -33,7 +33,8 @@ for (let g = 0; g < 6000; g++) {
     if (s.pending || s.prompt) {
       if (s.pending && Math.random() < 0.3) {
         const ps = s.players.filter(p => p.alive && p.hand.some(c => c.t === 'nope'));
-        if (ps.length) E.act(s, ps[0].name, { type: 'nope' }, now);
+        // half the phones send the count they saw (sometimes a stale one, as in a race); the rest are bots / old phones
+        if (ps.length) E.act(s, ps[0].name, Math.random() < 0.5 ? { type: 'nope' } : { type: 'nope', at: s.pending.nopes - (Math.random() < 0.3 ? 1 : 0) }, now);
       }
       if (s.prompt && Math.random() < 0.5) {
         const pr = s.prompt;
@@ -167,6 +168,54 @@ console.log('OK first draw is fair for 2–6 players, base and expansion');
   if (s.pending) throw 'window should close';
   if (E.act(s, 'Nam', { type: 'draw' }, 9000) !== null) throw 'Nam can play once the window closes';
   console.log('OK instant cards: pass at once, Đéo! rewinds, double Đéo! re-applies');
+})();
+
+// Two Đéo! at the same moment: the second one saw the old count (at), so it is refused instead of blocking the block.
+(function () {
+  const mk = () => {
+    const s = E.newRoom(); ['Huy', 'Nam', 'Mit', 'Thu'].forEach((n, i) => E.claim(s, 'c' + i, n)); E.start(s); s.turn = 0;
+    s.players.forEach(p => { p.hand = p.hand.filter(c => c.t !== 'nope'); });
+    return s;
+  };
+  const pl = (s, n) => s.players.find(p => p.name === n);
+  const nopes = (s, n) => pl(s, n).hand.filter(c => c.t === 'nope').length;
+  // a targeted steal: Mit and the target (Nam) both hit Đéo! having seen 0
+  let s = mk();
+  pl(s, 'Huy').hand.push({ id: 701, t: 'pho' }, { id: 702, t: 'pho' }, { id: 708, t: 'nope' });
+  pl(s, 'Nam').hand.push({ id: 703, t: 'nope' }, { id: 704, t: 'nope' }); pl(s, 'Mit').hand.push({ id: 705, t: 'nope' }); pl(s, 'Thu').hand.push({ id: 706, t: 'nope' });
+  E.act(s, 'Huy', { type: 'play', ids: [701, 702], target: 'Nam' }, 0);
+  if (E.act(s, 'Mit', { type: 'nope', at: 0 }, 1000) !== null) throw 'first Đéo! counts';
+  const dl = s.pending.deadline;
+  const slow = E.act(s, 'Nam', { type: 'nope', at: 0 }, 1010);
+  if (slow !== 'Chậm tay! Mit Đéo! trước rồi') throw 'the slower Đéo! is refused with who was first: ' + slow;
+  if (s.pending.nopes !== 1 || nopes(s, 'Nam') !== 2) throw 'refused Đéo! changes nothing and the card stays in hand';
+  if (s.pending.deadline !== dl) throw 'a refused Đéo! does not restart the timer';
+  if (E.act(s, 'Mit', { type: 'nope', at: 0 }, 1020) !== 'Your Đéo! is already blocking it') throw 'nopeBlocked still comes first';
+  if (E.act(s, 'Huy', { type: 'nope', at: 0 }, 1030) === null) throw 'the actor cannot use a stale count either';
+  if (s.pending.nopes !== 1) throw 'still one Đéo!';
+  // the prompt resets: with the new count the actor can block the block, and a bystander's stale tap is refused
+  if (E.act(s, 'Huy', { type: 'nope', at: 1 }, 1500) !== null) throw 'Đéo! lại with the fresh count works';
+  if (E.act(s, 'Thu', { type: 'nope', at: 1 }, 1510) !== 'Chậm tay! Huy Đéo! trước rồi') throw 'stale bystander refused';
+  if (nopes(s, 'Thu') !== 1) throw 'Thu keeps the card';
+  // bots and old phones send no `at`: they act on whatever the count is now
+  if (E.act(s, 'Nam', { type: 'nope' }, 1600) !== null || s.pending.nopes !== 3) throw 'no at = current count';
+  E.tick(s, 1600 + E.NOPE_MS - 1); if (!s.pending) throw 'timer restarts only on accepted Đéo!';
+  E.tick(s, 1600 + E.NOPE_MS + 1);
+  if (s.pending) throw 'window closes';
+  if (s.prompt && s.prompt.kind === 'arrange') throw 'three Đéo! = blocked: no steal'; // odd → blocked
+  console.log('OK simultaneous Đéo!: the slower one is refused (card kept, timer untouched), no-at still works');
+})();
+(function () {
+  // an instant Trốn Tiết: two bystanders undo it at once; the second must not re-apply it
+  const s = E.newRoom(); ['Huy', 'Nam', 'Mit'].forEach((n, i) => E.claim(s, 'c' + i, n)); E.start(s); s.turn = 0;
+  s.players.forEach(p => { p.hand = p.hand.filter(c => c.t !== 'nope'); });
+  s.players[0].hand.push({ id: 721, t: 'skip' }); s.players[1].hand.push({ id: 722, t: 'nope' }); s.players[2].hand.push({ id: 723, t: 'nope' });
+  E.act(s, 'Huy', { type: 'play', ids: [721] }, 0);
+  E.act(s, 'Nam', { type: 'nope', at: 0 }, 500);
+  if (s.players[s.turn].name !== 'Huy') throw 'undone';
+  if (E.act(s, 'Mit', { type: 'nope', at: 0 }, 510) !== 'Chậm tay! Nam Đéo! trước rồi') throw 'second undo refused';
+  if (s.players[s.turn].name !== 'Huy' || !s.players[2].hand.some(c => c.id === 723)) throw 'skip stays undone, Mit keeps the card';
+  console.log('OK simultaneous Đéo! on an instant card: stays undone');
 })();
 
 // Physical steal: the victim arranges, the thief lifts then takes exactly that card.
