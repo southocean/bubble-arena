@@ -1433,7 +1433,7 @@
       nopeSentAt = 0; if (view) render();
       const cards = Array.from(document.querySelectorAll('.in-fan')).filter(e => e.textContent.indexOf('Đéo!') >= 0);
       cards.forEach(e => { e.classList.remove('nudge'); void e.offsetWidth; e.classList.add('nudge'); });
-      toast(slow ? '<span class="nope-slow">✋ ' + esc(slow) + '</span>' : '✋ Too late! Your Đéo! stays in your hand', slow ? 2400 : 1800);
+      toast(slow ? '<span class="nope-slow">✋ ' + esc(slow) + '</span>' : '✋ Muộn rồi!', slow ? 2400 : 1800);
     }
     function buzz(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { /* ignore */ } }
 
