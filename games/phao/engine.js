@@ -114,9 +114,16 @@
     claimed.forEach(n => { if (seats.indexOf(n) < 0) seats.push(n); });
     return seats;
   }
-  function seat(s, name, d) {
+  function seat(s, name, d, to) {
     if (s.phase === 'play') return 'Change seats between games';
-    const seats = seatOrder(s), i = seats.indexOf(name), j = i + (d < 0 ? -1 : 1);
+    const seats = seatOrder(s), i = seats.indexOf(name);
+    if (to != null && isFinite(+to)) { // the round table on the phone: drop a player on a chair, the others move round
+      if (i < 0) return null;
+      seats.splice(i, 1); seats.splice(Math.max(0, Math.min(seats.length, Math.round(+to))), 0, name);
+      s.seats = seats;
+      return null;
+    }
+    const j = i + (d < 0 ? -1 : 1);
     if (i < 0 || j < 0 || j >= seats.length) return null;
     seats[i] = seats[j]; seats[j] = name;
     s.seats = seats;

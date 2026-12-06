@@ -1442,6 +1442,20 @@ body.tv #toasts { top: 11vh; }
 .seats-box.bare { margin: 0; padding: 0 !important; background: none; border: 0; }
 .seats-box.bare .seat-list { padding-left: 0; margin: 8px 0 10px; }
 .seats-box.bare > .btn { width: 100%; flex-direction: row; margin: 0; }
+/* the round table in Đổi chỗ ngồi: chairs round a felt circle, clockwise from the top (the dotted arrow) */
+.seat-ring { --w: min(80vw, 320px); --r: calc(var(--w) / 2 - 34px); position: relative; width: var(--w); height: var(--w); margin: 4px auto 14px; touch-action: none; }
+.ring-table { position: absolute; inset: 22%; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #2f6b4f, #1d4634 70%); box-shadow: inset 0 0 0 5px #6b3f1f, inset 0 0 0 7px #8a5a2e, 0 6px 18px rgba(0, 0, 0, .45); display: grid; place-items: center; }
+.ring-arrow { width: 74%; height: 74%; color: rgba(255, 248, 231, .45); }
+.ring-seat { position: absolute; left: 50%; top: 50%; width: 76px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none;
+  transform: translate(-50%, -50%) rotate(var(--a)) translateY(calc(-1 * var(--r))) rotate(calc(-1 * var(--a)));
+  transition: transform .28s cubic-bezier(.3, 1.3, .5, 1); }
+.ring-seat .av { pointer-events: none; box-shadow: 0 3px 8px rgba(0, 0, 0, .45); }
+.ring-seat b { pointer-events: none; max-width: 76px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .82em; padding: 0 6px; border-radius: 8px; background: rgba(0, 0, 0, .45); }
+.ring-seat.lifted { z-index: 5; transition: none; cursor: grabbing; }
+.ring-seat.lifted .av { box-shadow: 0 0 0 3px var(--gold), 0 10px 22px rgba(0, 0, 0, .55); }
+.seat-ring { --k: 1; }
+.ring-seat { width: calc(76px * var(--k)); font-size: calc(1em * (0.45 + 0.55 * var(--k))); }
+.ring-seat b { max-width: calc(76px * var(--k) + 8px); }
 /* the phone waiting room: six games in a compact 3 × 2 grid (like More games), so the room fits */
 .ph-lobby .game-pick:not(.all) { grid-template-columns: repeat(3, 1fr); }
 .ph-lobby .game-pick:not(.all) .gp-tile { padding: 6px 4px; font-size: .85em; }

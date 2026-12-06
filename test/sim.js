@@ -138,6 +138,9 @@ console.log('OK first draw is fair for 2–6 players, base and expansion');
   ['Huy', 'Nam', 'Mit', 'Thu'].forEach((n, i) => E.claim(s, 'c' + i, n));
   E.seat(s, 'Thu', -1); E.seat(s, 'Thu', -1); // Huy, Thu, Nam, Mit
   if (E.seatOrder(s).join() !== 'Huy,Thu,Nam,Mit') throw 'seat move ' + E.seatOrder(s).join();
+  E.seat(s, 'Huy', 0, 2); if (E.seatOrder(s).join() !== 'Thu,Nam,Huy,Mit') throw 'seat drop ' + E.seatOrder(s).join();
+  E.seat(s, 'Mit', 0, 0); if (E.seatOrder(s).join() !== 'Mit,Thu,Nam,Huy') throw 'seat drop top ' + E.seatOrder(s).join();
+  E.seat(s, 'Mit', 0, 3); E.seat(s, 'Huy', 0, 0); // back to Huy, Thu, Nam, Mit
   E.claim(s, 'c9', 'Ut');
   if (E.seatOrder(s).join() !== 'Huy,Thu,Nam,Mit,Ut') throw 'newcomer sits last';
   E.release(s, 'c2');

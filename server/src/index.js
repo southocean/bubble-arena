@@ -297,7 +297,7 @@ export class Room extends DurableObject {
         case 'abort': if (S.phase === 'play') { S.phase = 'over'; G.again(S); } break;
         case 'exp': err = E.setExpansion(S, !(S.expansion !== false)); break;
         case 'pack': err = E.setPack(S, arg && arg.pack, !!(arg && arg.on)); break;
-        case 'seat': err = E.seat(S, arg && arg.name, arg && arg.d); break;
+        case 'seat': err = E.seat(S, arg && arg.name, arg && arg.d, arg && arg.to); break;
         case 'seats-shuffle': err = E.shuffleSeats(S); break;
         default: return;
       }
