@@ -572,8 +572,8 @@
   try { sessionStorage.removeItem('ba-chat-mic'); } catch (e) { /* a refused mic is remembered per tab; every shot starts fresh */ }
   // ?chat=1: a short conversation already in the room's history (?chat=2: plus one unread from Mít)
   if (q.get('chat')) F.chatSeed([['Mít', 'Ê ai lấy lá Đéo của tui vậy 😤'], ['Erik', 'không phải tui nha'], ['Erik', 'thề luôn'], ['Nam', 'Haha để xem ai nổ trước 🧨'], ['Linh', 'Nam ơi mua trà sữa không, tui đặt luôn', 1], ['Nam', 'Có! Trân châu đen nha', 1], ['Mít', 'Ván này tui thắng chắc rồi']]);
-  // a stand-in for the Web Speech API (headless Edge has no mic): F.fakeSR() or F.fakeSR('deny'), then F.say('…') while the mic is held
-  F.fakeSR = mode => { window.SpeechRecognition = window.webkitSpeechRecognition = class { start() { F.sr = this; if (mode === 'deny') setTimeout(() => { this.onerror && this.onerror({ error: 'not-allowed' }); this.onend && this.onend(); }, 60); } stop() { setTimeout(() => this.onend && this.onend(), 40); } abort() { this.stop(); } }; };
+  // a stand-in for the Web Speech API (headless Edge has no mic): F.fakeSR() / F.fakeSR('deny' | 'silent' | an error code), then F.say('…') while it listens
+  F.fakeSR = mode => { window.SpeechRecognition = window.webkitSpeechRecognition = class { start() { F.sr = this; if (mode === 'silent') setTimeout(() => this.onend && this.onend(), 200); else if (mode) setTimeout(() => { this.onerror && this.onerror({ error: mode === 'deny' ? 'not-allowed' : mode }); this.onend && this.onend(); }, 60); } stop() { setTimeout(() => this.onend && this.onend(), 40); } abort() { this.stop(); } }; };
   F.say = (text, fin) => F.sr && F.sr.onresult && F.sr.onresult({ results: [Object.assign([{ transcript: text }], { isFinal: !!fin })] });
   F.react = (name, e) => F.socks.forEach(ws => ws.onmessage && ws.onmessage({ data: JSON.stringify({ type: 'react', name, e }) }));
   F.broadcast = function () {

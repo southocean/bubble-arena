@@ -1,6 +1,6 @@
 # Chat
 
-Table talk for every game: text, and dictation (hold the mic and speak, the words become text). Friends only, so no moderation.
+Table talk for every game: text, and dictation (tap the mic and speak, the words become text). Friends only, so no moderation.
 
 ## Files
 - `chat/chat.js`: the whole client: the button, the chat screen, dictation, the TV toasts. Loaded once in `index.html` (and `test/shots.html`) before `app.js`.
@@ -26,9 +26,10 @@ Table talk for every game: text, and dictation (hold the mic and speak, the word
 - **The chat screen** takes over the whole phone, Messenger style: the chat icon, the room's faces and ✕ on top (no title word); bubbles with avatar and name on the left for others (the name in a small dark pill so it reads over the painted backgrounds), mine on the right, grouped while one person keeps talking; the newest message always sits right above the box, even when there are only a few. The keyboard is followed with `visualViewport` (iOS does not shrink fixed boxes for it). Someone who has not picked a name can read; the box says "Chọn tên để chat".
 - **The send slot:** the mic sits where Send goes while the box is empty; once there is text it turns into Send. No dimmed, dead Send.
 - **Your turn while chatting:** when it becomes your turn (the view's `turn` is you, or an enabled timed button appears in the row) a gold "👉 Tới lượt bạn" strip slides in under the top bar with the game's own clock (seconds, red at 5 s), and one buzz. Tapping it closes the chat; your draft stays in the box. The chat closes by itself only when the box is empty, you are not dictating, and under 5 s are left.
-- **Dictation:** hold the mic, speak, release to send. Slide off the mic before letting go and the words stay in the box to fix, then Send. The words appear in the box while you speak (`interimResults`), a pulsing ring inside the mic and a clock show it is listening (nothing grows past the bar), and it stops itself at 0:30. A dictated message carries a tiny 🎤. A plain tap (under 0.4 s, nothing heard) says "Giữ để nói" for a moment.
+- **Dictation:** tap the mic, speak, tap it again to send. The words appear in the box while you speak (`interimResults`); a pulsing ring inside the mic and a clock show it is listening, and it stops itself at 0:30 (and sends). Once words are heard, a small **Sửa** on the strip stops and leaves them in the box to fix. A dictated message carries a tiny 🎤. It started as hold-to-talk, but iOS Safari only lets speech recognition start from a click/touchend (pointerdown is not a user activation there), so on iPhones it never started.
+  - Every error says one short line: `no-speech` (or the browser stopping by itself with nothing heard) "Không nghe thấy gì", `network` "Mạng yếu, thử lại nhé", anything else "Mic lỗi (code)". Safari can repeat the whole sentence in each final result: a final that starts with the text so far replaces it.
   - API: `SpeechRecognition || webkitSpeechRecognition`, `lang = 'vi-VN'`, `interimResults = true`, `continuous = true`. Nothing is recorded or sent but the text.
-  - The first hold asks for the mic (and on iOS, speech recognition). Refused (`not-allowed`, `service-not-allowed`, `audio-capture`): one line, "Không dùng được mic. Bấm 🎤 trên bàn phím nhé.", and the mic button goes away for this visit (`sessionStorage`).
+  - The first tap asks for the mic (and on iOS, speech recognition). Refused (`not-allowed`, `service-not-allowed` — on iPhone also when Siri & Dictation is off — `audio-capture`, `language-not-supported`): one line, "Không dùng được mic. Bấm 🎤 trên bàn phím nhé.", and the mic button goes away for this visit (`sessionStorage`).
   - No API in this browser: no mic button at all; the keyboard's own mic still works.
 
 | Browser | Dictation |

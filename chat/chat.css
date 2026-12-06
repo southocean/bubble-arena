@@ -78,7 +78,8 @@ body.chat-open .chat-scr { display: flex; animation: chatIn .2s ease-out; }
 @keyframes chatBlink { 50% { opacity: .25; } }
 .chat-sec { font-variant-numeric: tabular-nums; }
 .chat-hint { margin-left: auto; color: rgba(255, 248, 231, .75); font-weight: 600; }
-.chat-rec.keep .chat-hint { color: var(--ch-accent); }
+.chat-edit { flex: none; border: 0; border-radius: 12px; padding: 4px 12px; background: rgba(255, 255, 255, .16); color: #fff8e7; font: 700 1em 'Baloo 2', system-ui, sans-serif; cursor: pointer; }
+.chat-edit[hidden] { display: none; }
 
 /* your turn while chatting: one gold strip, the game's clock on it; a tap goes back to the game */
 .chat-turn { flex: none; display: flex; align-items: center; justify-content: center; gap: 10px; margin: 8px 12px 0; min-height: 46px; padding: 0 16px; border: 0; border-radius: 16px;
@@ -105,7 +106,6 @@ body.chat-open .chat-scr { display: flex; animation: chatIn .2s ease-out; }
 /* listening: red, with a ring that pulses INSIDE the button (nothing runs off the edge or over the box) */
 .chat-scr.recording .chat-mic { background: #ff3b3b; color: #fff; animation: chatListen 1.1s ease-in-out infinite; }
 @keyframes chatListen { 0%, 100% { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .35); } 50% { box-shadow: inset 0 0 0 6px rgba(255, 255, 255, .45); } }
-.chat-scr.recording .chat-rec.keep ~ .chat-bar .chat-mic { background: rgba(255, 255, 255, .25); animation: none; box-shadow: none; }
 .chat-scr.read-only .chat-send { display: none; }
 
 /* ---- the big screen: small one-line toasts, just under the header on the left (chat.js sets top/left; a game can

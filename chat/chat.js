@@ -56,10 +56,10 @@
     scr.innerHTML = '<div class="chat-bg"></div><header class="chat-top"><b class="chat-title">' + BUBBLE + '</b><span class="chat-who"></span><button class="chat-x" type="button" aria-label="Đóng">' + XSVG + '</button></header>' +
       '<button class="chat-turn" type="button" hidden>👉 Tới lượt bạn<b class="chat-turn-s"></b></button>' +
       '<div class="chat-list" aria-live="polite"></div><div class="chat-note" hidden></div>' +
-      '<div class="chat-rec" hidden><i class="chat-dot"></i><b class="chat-sec">0:00</b><span class="chat-hint"></span></div>' +
+      '<div class="chat-rec" hidden><i class="chat-dot"></i><b class="chat-sec">0:00</b><span class="chat-hint"></span><button class="chat-edit" type="button" hidden>Sửa</button></div>' +
       // Messenger: the mic sits in the send slot while the box is empty, and turns into Send once there is text
       '<form class="chat-bar" autocomplete="off"><input class="chat-in" type="text" maxlength="' + MAX + '" enterkeyhint="send" placeholder="Nhắn gì đó…" aria-label="Tin nhắn">' +
-      '<button class="chat-mic" type="button" aria-label="Giữ để nói">' + MIC + '</button>' +
+      '<button class="chat-mic" type="button" aria-label="Nói">' + MIC + '</button>' +
       '<button class="chat-send" type="submit" aria-label="Gửi">' + SEND + '</button></form>';
     root.appendChild(fab); root.appendChild(scr);
     document.body.appendChild(root);
@@ -208,53 +208,51 @@
     inp.value = ''; draft = ''; syncBar();
   }
 
-  /* ---- dictation: hold the mic, speak, release to send; slide off the mic to keep the words in the box ---- */
-  let rec = null, recStart = 0, recTimer = null, keep = false, base = '', startX = 0, startY = 0, said = '';
+  /* ---- dictation: tap the mic, speak, tap again to send; "Sửa" keeps the words in the box to fix.
+     Started from a click: iOS Safari only lets speech recognition start from a click/touchend, not from pointerdown. ---- */
+  let rec = null, recStart = 0, recTimer = null, base = '', said = '';
+  const MIC_ERR = { 'no-speech': 'Không nghe thấy gì', network: 'Mạng yếu, thử lại nhé', 'language-not-supported': 'Máy này chưa nghe được tiếng Việt. Bấm 🎤 trên bàn phím nhé.' };
   function wireMic(mic, inp) {
     mic.addEventListener('contextmenu', e => e.preventDefault());
-    mic.addEventListener('pointerdown', e => {
-      e.preventDefault(); if (rec || !me()) return;
-      try { mic.setPointerCapture(e.pointerId); } catch (x) { /* */ }
-      startX = e.clientX; startY = e.clientY; startDict(inp);
+    mic.addEventListener('click', e => {
+      e.preventDefault(); if (!me()) return;
+      if (rec) stopDict(true); else startDict(inp);
     });
-    mic.addEventListener('pointermove', e => {
-      if (!rec) return;
-      const away = Math.hypot(e.clientX - startX, e.clientY - startY) > 56;
-      if (away !== keep) { keep = away; recUI(); }
-    });
-    const up = () => {
-      if (!rec) return;
-      if (Date.now() - recStart < 400 && !said) { stopDict(false); note('Giữ để nói', 1500); return; } // a plain tap: say how it works
-      stopDict(!keep);
-    };
-    mic.addEventListener('pointerup', up); mic.addEventListener('pointercancel', () => { if (rec) { keep = true; stopDict(false); } });
+    scr.querySelector('.chat-edit').addEventListener('click', () => stopDict(false));
   }
   function startDict(inp) {
     const S = SR(); if (!S) return;
     let r;
-    try { r = new S(); } catch (e) { return; }
+    try { r = new S(); } catch (e) { note('Mic lỗi, bấm 🎤 trên bàn phím nhé', 5000); return; }
     r.lang = 'vi-VN'; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1;
-    rec = { r, inp, send: false, done: false }; keep = false; said = '';
+    rec = { r, inp, send: false, done: false, stopped: false, err: '' }; said = '';
     base = inp.value.trim() ? inp.value.trim() + ' ' : '';
+    note('');
     r.onresult = ev => {
+      // Safari can repeat the whole sentence in each final result: a final that starts with what we have replaces it
       let fin = '', mid = '';
-      for (let i = 0; i < ev.results.length; i++) { const t = ev.results[i][0].transcript; if (ev.results[i].isFinal) fin += t; else mid += t; }
-      said = (fin + mid).replace(/\s+/g, ' ').trim();
-      inp.value = (base + said).slice(0, MAX); draft = inp.value; syncBar();
+      for (let i = 0; i < ev.results.length; i++) {
+        const t = String(ev.results[i][0].transcript || '').trim(); if (!t) continue;
+        if (ev.results[i].isFinal) fin = fin && t.toLowerCase().indexOf(fin.toLowerCase()) === 0 ? t : (fin + ' ' + t).trim();
+        else mid = (mid + ' ' + t).trim();
+      }
+      said = (fin + ' ' + mid).replace(/\s+/g, ' ').trim();
+      inp.value = (base + said).slice(0, MAX); draft = inp.value; syncBar(); recUI();
     };
     r.onerror = ev => {
-      const err = ev && ev.error;
-      if (err === 'not-allowed' || err === 'service-not-allowed' || err === 'audio-capture') {
+      const err = (ev && ev.error) || 'error';
+      if (!rec || rec.r !== r || err === 'aborted') return;
+      rec.err = err; rec.send = false;
+      if (err === 'not-allowed' || err === 'service-not-allowed' || err === 'audio-capture' || err === 'language-not-supported') {
         micBlocked = true; try { sessionStorage.setItem('ba-chat-mic', 'no'); } catch (e) { /* */ }
-        if (rec) rec.send = false;
-        note('Không dùng được mic. Bấm 🎤 trên bàn phím nhé.', 6000);
       }
+      note(MIC_ERR[err] || (micBlocked ? 'Không dùng được mic. Bấm 🎤 trên bàn phím nhé.' : 'Mic lỗi (' + err + ')'), 6000);
     };
     r.onend = () => finishDict(r);
     recStart = Date.now();
     clearInterval(recTimer); recTimer = setInterval(() => { recUI(); if (Date.now() - recStart > DICT_MAX_MS) stopDict(true); }, 250);
-    scr.classList.add('recording'); recUI();
-    try { r.start(); } catch (e) { finishDict(r); }
+    scr.classList.add('recording'); recUI(); syncBar();
+    try { r.start(); } catch (e) { rec.err = 'start'; note('Mic lỗi, bấm 🎤 trên bàn phím nhé', 5000); finishDict(r); return; }
     if (soundOn()) buzz(20);
   }
   function recUI() {
@@ -263,25 +261,26 @@
     if (!rec) return;
     const s = Math.floor((Date.now() - recStart) / 1000);
     box.querySelector('.chat-sec').textContent = '0:' + String(Math.min(30, s)).padStart(2, '0');
-    box.querySelector('.chat-hint').textContent = keep ? 'Thả ra để sửa' : 'Thả ra để gửi';
-    box.classList.toggle('keep', keep);
+    box.querySelector('.chat-hint').textContent = said ? 'Bấm 🎤 để gửi' : 'Đang nghe…';
+    box.querySelector('.chat-edit').hidden = !said;
   }
   function stopDict(andSend) {
-    if (!rec) return;
-    rec.send = !!andSend;
+    if (!rec || rec.stopped) return;
+    rec.send = !!andSend; rec.stopped = true;
     clearInterval(recTimer); recTimer = null;
-    try { rec.r.stop(); } catch (e) { finishDict(rec.r); }
-    // some browsers never fire onend after a refused start: settle it ourselves
-    const r = rec.r; setTimeout(() => finishDict(r), 1500);
+    const r = rec.r;
+    try { r.stop(); } catch (e) { finishDict(r); }
+    // Safari can take a moment for the last words; some browsers never fire onend after a refused start
+    setTimeout(() => finishDict(r), 2500);
   }
   function finishDict(r) {
     if (!rec || rec.r !== r || rec.done) return;
     rec.done = true;
-    const go = rec.send && said && !micBlocked;
+    const go = rec.send && said && !micBlocked, byItself = !rec.stopped && !rec.err;
     clearInterval(recTimer); recTimer = null;
     rec = null; scr.classList.remove('recording'); recUI(); syncBar();
     if (go) sendText(true);
-    else { const i = scr.querySelector('.chat-in'); if (i && i.value && open) { try { i.focus(); } catch (e) { /* */ } } }
+    else if (byItself && !said) note(MIC_ERR['no-speech'], 3000); // the browser stopped listening on its own
   }
 
   /* ---- your turn while the chat is open: a gold strip under the header (tap: back to the game), with the game's own
