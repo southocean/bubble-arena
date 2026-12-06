@@ -396,11 +396,13 @@ Colour has meaning, and the meaning stays fixed. Gold means you or a win; red me
   - seconds as **"45s"**, minutes as **"2 phút"**.
 
 **Waiting room (phone, Dec 2026)**
-- Top to bottom: the join row with **Share** beside it (until you have picked), the people here (four across), the game (six tiles, 3 × 2), its options ("Table settings", the game's `lobbyOptsHTML`), Start (host) or "Waiting for …", the small **🪑 Đổi chỗ ngồi**, then how to play.
+- Top to bottom: the join row with **Share** beside it (until you have picked), the people here (four across, **+ Bot** as the last tile), the game (six tiles, 3 × 2), its options ("Table settings", the game's `lobbyOptsHTML`), Start (host) or "Waiting for …", the small **🪑 Đổi chỗ ngồi**, then how to play. Start is the only gold button; at 390×760 it sits above the fold with four people.
+- Headings are left-aligned, 8 px from their neighbours. The emoji button sits in the "In this room" row (a `.fab-spot`), never over the lobby.
 - Nobody is remembered from another room: a new room always asks. Only the same room (a reload) keeps your seat.
-- "Join as…" opens every known name (photos first); typing turns it into "Join" with matching names under the row.
-- Share is the one way to invite: a popup with the QR, the code and the link; tapping the code or the link copies it ("✓ Đã copy"). The code chip in the header copies the code too.
-- The seating order is a popup (Đổi chỗ ngồi). Anyone can take the host role from the menu (**Làm chủ phòng**, message `takehost`); every screen gets a toast.
+- "Join as…" opens every known name (photos first) with a "Not listed? Type your name" box at the bottom; typing in the row turns the button into "Join" with matching names under it.
+- Share is the one way to invite (not in the room menu): a popup with the QR, the code and the link; tapping the code or the link copies it and the tile says "✓ Đã copy" (no toast). The header code chip copies the code with a toast.
+- The game and its settings are the host's call, like Start: guests see "👑 X picks" and a tap says so; the server refuses a guest phone too (the TV may always). Anyone can take the host role from the menu (**Làm chủ phòng**, message `takehost`); every screen gets a toast.
+- The seating order is a popup (Đổi chỗ ngồi, in Vietnamese like its button); the TV keeps its panel.
 
 **End screen**
 - `Arena.backBtn(v, rcv, true, label)` gives Về phòng (timed ring, 30s) + Ván nữa, where avatars pile on and the next game starts by itself when everyone is in.
@@ -449,7 +451,6 @@ Colour has meaning, and the meaning stays fixed. Gold means you or a win; red me
 - Gián Điệp and Mật Mã use a plain `.pk-status` instead of the wait slot.
 - Ma Sói's phone screen can scroll (`.pk-ph.ms { overflow-y:auto }`).
 - Hard-coded phone heights: spy/baucua/matma (`-200/207/212px`) and tranhke (`-56px`).
-- Pháo Nổ's turn list is one scrolling row; with 6+ players the last chips go off-screen.
 - Poker's TV sizes use `vw`.
 
 **Rules button**

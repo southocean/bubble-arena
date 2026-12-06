@@ -165,9 +165,9 @@
   });
 
   const DEFS = {
-    bomb:     { sub: 'Firecracker', color: '#d90429', desc: "Draw this and you EXPLODE — you're out! Unless you have a Xô Nước (water bucket)." },
+    bomb:     { sub: 'Firecracker', color: '#d90429', desc: "Draw this and you EXPLODE, you're out! Unless you have a Xô Nước (water bucket)." },
     defuse:   { sub: 'Water Bucket · Defuse', color: '#3a86ff', desc: 'Saves you from a Pháo you drew. Then secretly hide it back in the deck.' },
-    nope:     { sub: 'Nope · Block', color: '#e63946', desc: 'Block any action (not Pháo or Xô Nước). Play it anytime — even on another Đéo!' },
+    nope:     { sub: 'Nope · Block', color: '#e63946', desc: 'Block any action (not Pháo or Xô Nước). Play it anytime, even on another Đéo!' },
     attack:   { sub: 'Attack', color: '#fb8500', desc: 'End your turn without drawing. The next player must take 2 turns.' },
     skip:     { sub: 'Skip Class · Skip', color: '#8338ec', desc: 'End your turn without drawing a card.' },
     favor:    { sub: 'Lucky Money · Favor', color: '#c1121f', desc: 'Pick a player. They must give you a card of their choice.' },
@@ -183,9 +183,9 @@
     bottom:   { sub: 'Scrape the Bottom · Draw from the Bottom', color: '#2a9d8f', exp: true, desc: 'End your turn by drawing from the BOTTOM of the deck.' },
     nuocmam:  { sub: 'Fish Sauce · Wild Combo', color: '#b5651d', exp: true, desc: 'Counts as ANY food card in a pair or three-of-a-kind. No power alone.' },
     alter:    { sub: 'Change Fate · Alter the Future', color: '#9d4edd', exp: true, desc: 'Look at the top 3 cards and put them back in any order you like.' },
-    targeted: { sub: 'Ambush · Targeted Attack', color: '#e63946', exp: true, desc: 'End your turn without drawing. Pick ANY player — they take 2 turns.' },
+    targeted: { sub: 'Ambush · Targeted Attack', color: '#e63946', exp: true, desc: 'End your turn without drawing. Pick ANY player, they take 2 turns.' },
     charm:    { sub: 'Lucky Charm · Hold a Pháo', color: '#f4a261', bua: true, desc: 'Keep it in your hand. Draw a Pháo and it stays safely in your hand instead of exploding. But if you lose the charm, the Pháo goes off!' },
-    superskip:{ sub: 'Skip the Whole Week · Super Skip', color: '#6a4c93', bua: true, desc: 'End your turn without drawing — and cancel EVERY turn you still owe from Tấn Công / Úp Sọt.' },
+    superskip:{ sub: 'Skip the Whole Week · Super Skip', color: '#6a4c93', bua: true, desc: 'End your turn without drawing, and cancel EVERY turn you still owe from Tấn Công / Úp Sọt.' },
     future5:  { sub: 'Big Fortune · See the Future ×5', color: '#7b2cbf', bua: true, desc: 'Secretly peek at the top 5 cards of the deck.' },
     alter5:   { sub: 'Big Change of Fate · Alter ×5', color: '#7b2cbf', bua: true, desc: 'Look at the top 5 cards and put them back in any order you like.' },
     swap:     { sub: 'Heads or Tails · Swap Top & Bottom', color: '#0077b6', bua: true, desc: 'Swap the top card of the deck with the bottom card. Doesn’t end your turn.' },
@@ -193,7 +193,7 @@
     catomic:  { sub: 'Firecrackers on the Roof · All Pháo to the Top', color: '#9d0208', bua: true, desc: 'Put every Pháo on TOP of the deck (everyone knows how many). Shuffle the rest. Your turn ends without drawing.' },
     mark:     { sub: 'Snitch · Mark', color: '#e76f51', bua: true, desc: 'Pick a player: one random card in their hand is shown to everyone until it leaves their hand.' },
     blind:    { sub: 'Blindfold · Play Blind', color: '#343a40', bua: true, desc: 'Pick a player: on their next turn they can’t see their own cards (shuffled, face-down).' },
-    hidden:   { sub: 'You can’t see it', color: '#555', desc: 'You are blindfolded — tap a card to try playing it.' }
+    hidden:   { sub: 'You can’t see it', color: '#555', desc: 'You are blindfolded, tap a card to try playing it.' }
   };
   const COMBO_DESC = 'No power alone. Pair: steal a card. Three: name one. 5 different: take one from the discard.';
   Object.keys(DEFS).forEach(k => { DEFS[k].name = L[k] || '???'; if (DEFS[k].combo) DEFS[k].desc = COMBO_DESC; });

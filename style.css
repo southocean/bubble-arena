@@ -1395,7 +1395,35 @@ h4 small { color: var(--muted); font-weight: 600; font-size: .75em; margin-left:
 .lb-join input { flex: 1; width: auto; min-width: 0; }
 .lb-join .btn, .lb-top .lb-share { margin: 0; flex: none; white-space: nowrap; padding-left: .8em; padding-right: .8em; }
 .lb-head { justify-content: space-between; }
+.lb-head .lb-fab { width: 50px; height: 44px; flex: none; margin-left: auto; } /* the emoji button sits here, clear of the lobby */
+body.phone-body:has(.ph-lobby .lb-fab) .react-tray { top: 112px; bottom: auto; } /* …and its tray opens under it */
+/* section headings: all left-aligned, 8 px from what is above and below (the section gap is 12) */
+.ph-lobby h3.sec { margin: -4px 0; text-align: left; }
 .lb-head h3.sec { margin: 0; }
+.ph-lobby h3.sec small .ico { width: 1.1em; height: 1.1em; vertical-align: -.15em; }
+.ph-lobby .gp-wrap, .ph-lobby .exp-pick, .ph-lobby .waiting-host, .ph-lobby .learn { margin-top: 0; margin-bottom: 0; }
+.ph-lobby .exp-pick { justify-content: flex-start; flex-wrap: nowrap; font-size: .88em; }
+.ph-lobby .exp-pick .seg { padding: .3em .7em; white-space: nowrap; }
+/* + Bot: a tile at the end of the player grid */
+.ph-lobby .ph-name.add-bot { border-style: dashed; background: transparent; }
+.ph-lobby .ph-name.add-bot .bot-ico { background: rgba(255, 255, 255, .08); box-shadow: none; font-size: 1.1em; }
+.ph-lobby .ph-name.add-bot b { color: var(--gold); }
+/* …and when the grid is full (it would start a new row), a slim chip instead of a whole row of tile */
+.ph-lobby .ph-name.add-bot:nth-child(4n+1) { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 8px; padding: 4px 10px; border-radius: 99px; }
+.ph-lobby .ph-name.add-bot:nth-child(4n+1) .bot-ico { width: 30px; height: 30px; font-size: .8em; }
+.ph-lobby .ph-name.add-bot:nth-child(4n+1) small { display: none; }
+/* the names popup: a first-timer types a new name under the list */
+.nm-new { flex-direction: column; align-items: stretch; gap: 6px; margin: 2px 0 0; text-align: left; }
+.nm-new label { color: var(--muted); font-weight: 700; font-size: .9em; }
+.nm-new .nm-row { display: flex; gap: 8px; }
+.nm-new input { flex: 1; width: auto; min-width: 0; }
+.nm-new .btn { margin: 0; flex: none; }
+/* toasts clear the header: under the phone's header buttons, under the TV head */
+body.phone-body #toasts { top: 62px; }
+body.tv #toasts { top: 11vh; }
+/* the TV seating panel: Random seats sits up by its title, never cut off by the panel's scroll */
+.tv .seats-box { position: relative; }
+.tv .seats-box > .btn { position: absolute; top: 8px; right: 12px; margin: 0; flex-direction: row; }
 .ph-lobby .sugg:empty { display: none; }
 .ph-lobby .sugg { min-height: 0; margin: -4px 0 0; }
 .lb-seats { all: unset; cursor: pointer; align-self: center; padding: 6px 14px; border-radius: 99px; border: 1.5px dashed var(--line); color: var(--gold); font-weight: 800; font-size: .95em; margin-top: -4px; }
@@ -1411,10 +1439,12 @@ h4 small { color: var(--muted); font-weight: 600; font-size: .75em; margin-left:
 .nm-tile { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px; border-radius: 14px; border: 2px solid var(--line); background: var(--panel); min-width: 0; }
 .nm-tile b { font-size: .9em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nm-tile:active { transform: scale(.95); border-color: var(--gold); }
-.seats-box.bare { margin: 0; padding-right: 14px !important; }
+.seats-box.bare { margin: 0; padding: 0 !important; background: none; border: 0; }
+.seats-box.bare .seat-list { padding-left: 0; margin: 8px 0 10px; }
+.seats-box.bare > .btn { width: 100%; flex-direction: row; margin: 0; }
 /* the phone waiting room: six games in a compact 3 × 2 grid (like More games), so the room fits */
 .ph-lobby .game-pick:not(.all) { grid-template-columns: repeat(3, 1fr); }
-.ph-lobby .game-pick:not(.all) .gp-tile { padding: 8px 4px; font-size: .9em; }
+.ph-lobby .game-pick:not(.all) .gp-tile { padding: 6px 4px; font-size: .85em; }
 /* profile lists: the number sits right next to its line */
 .hist, .board { list-style: none; padding: 0; counter-reset: li; }
 .hist li, .board li { counter-increment: li; display: flex; align-items: center; justify-content: center; gap: .4em; flex-wrap: wrap; }
@@ -1439,9 +1469,7 @@ h4 small { color: var(--muted); font-weight: 600; font-size: .75em; margin-left:
 /* bot seats in the waiting room: the host can remove them, or add more */
 .ph-name { position: relative; }
 .ph-name.bot { opacity: .9; border-style: dashed; }
-.ph-name .bot-x { position: absolute; top: 6px; right: 8px; width: 28px; height: 28px; line-height: 28px; border-radius: 50%; background: rgba(0,0,0,.35); color: var(--ink); font-size: .9em; text-align: center; }
-.add-bot { width: 100%; margin-top: 10px; }
-.pile-lbl .all-boom { color: #ff6b6b; animation: tagPulseSide 1s ease-in-out infinite; display: inline-block; }
+.ph-name .bot-x { position: absolute; top: 6px; right: 8px; width: 28px; height: 28px; line-height: 28px; border-radius: 50%; background: rgba(0,0,0,.35); color: var(--ink); font-size: .9em; text-align: center; }.pile-lbl .all-boom { color: #ff6b6b; animation: tagPulseSide 1s ease-in-out infinite; display: inline-block; }
 .ab-row .slot-idle { visibility: hidden; } /* the ✕ slot stays reserved */
 
 /* a picked card rises but keeps its layer: it never covers the neighbours you still want to tap (picking 5 different) */
@@ -1461,8 +1489,6 @@ h4 small { color: var(--muted); font-weight: 600; font-size: .75em; margin-left:
 .tvl-left .qr img, .tvl-left .qr canvas { width: min(11vw, 22vh) !important; height: auto !important; }
 .join-txt h2 { font-size: 1.9em; margin: 0; }
 .join-txt p { word-break: break-all; }
-.join-btns { display: flex; flex-wrap: wrap; gap: .5em; margin-top: .4em; }
-.join-btns .btn { margin: 0; }
 .tvl-left .names { grid-template-columns: repeat(auto-fill, minmax(10.5em, 1fr)); overflow: auto; min-height: 0; align-content: start; }
 .tvl-left .name-tile { padding: .7em .5em; }
 .tvl-left .name-tile b { font-size: 1.3em; }
@@ -1746,19 +1772,25 @@ body:has(.over-bar) .ph-over { padding-bottom: 0; }
 .ph-strip .mk { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; }
 .ph-strip .until { flex: none; margin-left: 0; }
 .ph-strip .chip.me:not(.turn) .cav .av { box-shadow: 0 0 0 2px #fff8e7; }
-/* who is on turn: gold, lifted; who is next: dashed gold */
+/* who is on turn: a strong gold ring and glow on the avatar (plus a gold pill when named) pulls the eye first;
+   who is next: a quieter dashed outline */
 .ph-strip .chip.turn { background: var(--gold); color: #2b0a0f; border-color: #fff8e7; box-shadow: 0 0 12px rgba(255, 201, 74, .85); }
-.ph-strip .chip.turn.ps-bare { padding: 1px 9px 1px 1px; }
-.ph-strip .chip.turn .cav .av { box-shadow: 0 0 0 2px #2b0a0f; }
+.ph-strip .chip.turn.ps-bare { background: none; border-color: transparent; box-shadow: none; padding: 1px 9px 1px 1px; }
+.ph-strip .chip.turn .cav { transform: scale(1.14); z-index: 1; }
+.ph-strip .chip.turn .cav .av { box-shadow: 0 0 0 3px var(--gold), 0 0 12px 4px rgba(255, 201, 74, .9); }
+.ph-strip .chip.turn.ps-named .cav .av { box-shadow: 0 0 0 2px #2b0a0f; }
 .ph-strip .chip.turn .cnt { background: #7a1020; color: #fff8e7; border-color: #fff8e7; }
-.ph-strip .chip.next { border: 2px dashed var(--gold); background: rgba(255, 201, 74, .12); padding-top: 0; padding-bottom: 0; }
+.ph-strip .chip.next { border: 1.5px dashed rgba(255, 201, 74, .85); background: rgba(255, 201, 74, .08); padding-top: 0; padding-bottom: 0; }
+.ph-strip .cin { position: absolute; right: -13px; top: -8px; z-index: 2; font: 800 9px/12px 'Baloo 2', sans-serif; font-style: normal; white-space: nowrap;
+  background: #fff8e7; color: #2b0a0f; border-radius: 99px; padding: 0 4px; box-shadow: 0 1px 3px rgba(0, 0, 0, .5); }
 .ph-strip .chip.dead { text-decoration: none; opacity: .38; }
 .ph-strip .chip.dead .cn { text-decoration: line-through; }
 .ph-strip .ps-gap { flex: none; width: 4px; }
-.ph-strip .dir-ar.sm { flex: none; width: 9px; height: 9px; margin: 0 1px; opacity: .45; }
-.ph-strip .dir-ar.sm.lit { width: 12px; height: 12px; opacity: 1; }
+.ph-strip .dir-ar.sm { flex: none; width: 9px; height: 9px; margin: 0 1px; opacity: .4; }
+/* the arrow from who is on turn to who is next: big, solid and glowing, so the direction (and Quay Xe) reads at a glance */
+.ph-strip .dir-ar.sm.lit { width: 17px; height: 17px; margin: 0 1px; opacity: 1; filter: drop-shadow(0 0 3px rgba(255, 201, 74, .9)); }
 .ph-strip.compact .dir-ar.sm { width: 7px; margin: 0; }
-.ph-strip.compact .dir-ar.sm.lit { width: 11px; }
+.ph-strip.compact .dir-ar.sm.lit { width: 15px; height: 15px; margin: 0 1px; }
 
 /* ---------- Pháo Nổ: a targeted Đéo! — loud for the target, calm for everyone else ---------- */
 .ph-pending.on-me { border: 2px solid var(--red); background: rgba(120, 16, 32, .45); }
@@ -1769,7 +1801,18 @@ body:has(.over-bar) .ph-over { padding-bottom: 0; }
 .pd-aim .pd-ar { font-style: normal; color: var(--gold); }
 .pd-you { background: var(--red); color: #fff; border-radius: 8px; padding: 0 .35em; border: 2px solid #fff8e7; letter-spacing: .03em; }
 .pd-what { margin-top: 2px; }
-.nope-btn.calm { animation: none; background: #4a1119; color: #ffd0d0; border: 2px solid rgba(231, 76, 60, .9); box-shadow: 0 3px 0 #2b0a0f; font-size: 1.1em; flex-direction: row; padding: .5em 1em; }
-.nope-btn.calm small { font-size: .7em; }
-.nope-slow b { color: var(--gold); }
+/* both Đéo! buttons are one line, the same height: the loud one is loud by its flash, not by its size */
+.ph-pending .nope-btn { flex-direction: row; padding: .5em 1em; font-size: 1.2em; }
+.ph-pending .nope-btn small { font-size: .65em; }
+.nope-btn.calm { animation: none; background: #4a1119; color: #ffd0d0; border: 2px solid rgba(231, 76, 60, .9); box-shadow: 0 3px 0 #2b0a0f; }
+.nope-btn:not(.calm) { border: 2px solid #fff8e7; }
+/* the Đéo! window floats over the top of the hand instead of pushing it down: nothing below it moves */
+.ph-status { position: sticky; }
+.ph-pending.pd-win { position: absolute; left: 0; right: 0; top: calc(100% - 8px); z-index: 6; margin-top: 0; background: #1c060a; box-shadow: 0 8px 24px rgba(0, 0, 0, .6); }
+.ph-pending.pd-win.on-me { background: #46101a; }
+.ph-pending .pd-secs { position: absolute; top: 6px; right: 10px; min-width: 0; font-weight: 800; }
+.ph-pending.pd-win:has(.pd-secs) { padding-right: 3em; }
+/* the emoji button never sits on the Đéo! window */
+body:has(.pd-win) .react-fab, body:has(.pd-win) .react-tray { display: none; }
+.nope-slow { white-space: nowrap; font-weight: 800; }
 @media (prefers-reduced-motion: reduce) { .ph-pending.on-me.hot { animation: none; } }

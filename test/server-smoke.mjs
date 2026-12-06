@@ -38,6 +38,9 @@ const hostWas = tv.view.host;
 ps[2].send({ type: 'takehost' });
 await wait(300);
 assert(hostWas === 'Huy' && tv.view.host === 'Mit' && tv.view.hostTook && tv.view.hostTook.name === 'Mit' && ps[0].view.host === 'Mit', 'Làm chủ phòng: Mit took the host role from ' + hostWas + ', every screen sees it');
+ps[0].send({ type: 'admin', kind: 'game', arg: 'uno' });
+await wait(300);
+assert(ps[0].errors.some(e => /host/.test(e)) && tv.view.gameId === 'phao', 'a guest phone cannot switch the game (host only, like Start)');
 
 ps[0].send('{"type":"ping"}');
 await wait(300);

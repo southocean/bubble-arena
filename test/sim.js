@@ -217,6 +217,17 @@ console.log('OK first draw is fair for 2–6 players, base and expansion');
   if (s.players[s.turn].name !== 'Huy' || !s.players[2].hand.some(c => c.id === 723)) throw 'skip stays undone, Mit keeps the card';
   console.log('OK simultaneous Đéo! on an instant card: stays undone');
 })();
+(function () {
+  // Tấn Công has no chosen target, but the window says who it hits (the next living player, either direction)
+  const s = E.newRoom(); ['Huy', 'Nam', 'Mit', 'Thu'].forEach((n, i) => E.claim(s, 'c' + i, n)); E.start(s); s.turn = 0;
+  s.players[1].alive = false; s.players[1].hand = [];
+  s.players[0].hand.push({ id: 731, t: 'attack' }, { id: 732, t: 'attack' });
+  E.act(s, 'Huy', { type: 'play', ids: [731] }, 0);
+  if (E.view(s, 'Mit', 0).pending.hits !== 'Mit') throw 'Tấn Công hits the next living player: ' + E.view(s, 'Mit', 0).pending.hits;
+  if (E.view(s, 'Mit', 0).pending.target !== null) throw 'target stays null (no chosen target)';
+  E.tick(s, E.NOPE_MS + 1);
+  console.log('OK Tấn Công: the window names who it hits');
+})();
 
 // Physical steal: the victim arranges, the thief lifts then takes exactly that card.
 (function () {

@@ -48,6 +48,8 @@ const START_MS = 3000;          // a new game started while others are still on 
 // Emoji reactions (sent as keys, so the art can be reskinned without touching the server).
 const REACTIONS = ['laugh', 'shock', 'sweat', 'rage', 'pray', 'clap', 'fire', 'skull', 'cry', 'love', 'cool', 'ghost'];
 const REACT_GAP_MS = 700;
+// Admin kinds a phone may only send as the host (the TV may always): the game and its settings
+const HOST_ONLY = ['game', 'pkopts', 'gopts', 'pack', 'exp'];
 // Bots the host can sit at the table (robot names, so they never land in a real person's club history)
 const BOT_NAMES = ['Bíp', 'Bốp', 'Robo', 'Chíp', 'Tèo', 'Mèo', 'Cún', 'Bơ', 'Nấm', 'Kẹo', 'Bông', 'Su'];
 const isBot = (S, n) => /^bot:/.test((S.claims || {})[n] || '');
@@ -268,6 +270,12 @@ export class Room extends DurableObject {
     if (msg.type === 'admin') {
       // TV controls (any connected screen in the room may use them — it's a friends' game)
       const arg = msg.arg;
+      // …but on a phone the game and its settings are the host's call, like Start (anyone can take the host role: takehost).
+      // An empty room lets the phone that made it pick the game from its link before it has a name.
+      if (m.role === 'player' && HOST_ONLY.indexOf(msg.kind) >= 0 && Object.keys(S.claims).length) {
+        const name = m.cid ? E.nameOf(S, m.cid) : null, host = this.hostName();
+        if (name !== host) { this.send(ws, { type: 'error', msg: 'Only ' + host + ' (the host) can change the game and its settings' }); return; }
+      }
       switch (msg.kind) {
         case 'start': err = this.startGame(now); break;
         case 'again': err = G.again(S); break;

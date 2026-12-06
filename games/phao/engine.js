@@ -80,7 +80,7 @@
     if (owner && owner !== clientId && !force) return name + ' is already taken';
     const mine = nameOf(s, clientId);
     if (s.phase !== 'lobby') {
-      if (!byName(s, name)) return 'A game is running — you can watch until the next round';
+      if (!byName(s, name)) return 'A game is running, you can watch until the next round';
       if (mine && mine !== name) return 'You are already playing as ' + mine;
     } else if (mine && mine !== name) {
       delete s.claims[mine];
@@ -249,7 +249,7 @@
 
   function explode(s, p, bomb) {
     s.discard.push(bomb);
-    if (bomb.t === 'mega') log(s, '🎆 MEGA BOOM! ' + p.name + ' drew the face-up Pháo Cụ — no Xô Nước can help. Out!');
+    if (bomb.t === 'mega') log(s, '🎆 MEGA BOOM! ' + p.name + ' drew the face-up Pháo Cụ, no Xô Nước can help. Out!');
     else log(s, '💥 ' + p.name + ' EXPLODED and is out!');
     ev(s, { type: 'explode', by: p.name, mega: bomb.t === 'mega' });
     const left = s.deck.length, last = alive(s).length === 2;
@@ -264,7 +264,7 @@
     const p = byName(s, name);
     if (!p) return 'You are not in this game';
     if (msg.type === 'ghost') return ghost(s, p, msg, now);
-    if (!p.alive) return 'You have exploded 💥 — enjoy the show';
+    if (!p.alive) return 'You have exploded 💥, enjoy the show';
     switch (msg.type) {
       case 'junk': return junk(s, p, msg, now);
       case 'play': return play(s, p, msg, now);
@@ -282,7 +282,7 @@
   }
 
   function busy(s) {
-    if (s.pending) return s.pending.instant ? 'Wait a moment — players can still Đéo! that' : 'Wait — an action is resolving';
+    if (s.pending) return s.pending.instant ? 'Wait a moment, players can still Đéo! that' : 'Wait, an action is resolving';
     const pr = s.prompt;
     if (pr) {
       if (pr.kind === 'favor') return 'Waiting for ' + pr.from + ' to choose a card to give';
@@ -315,20 +315,20 @@
     const ids = Array.from(new Set((msg.ids || []).map(id => p.blind && id < 0 && p.hand[-id - 1] ? p.hand[-id - 1].id : id)));
     const cards = ids.map(id => p.hand.find(c => c.id === id));
     if (!cards.length || cards.some(c => !c)) return 'Pick cards from your hand';
-    if (p.blind && cards.length > 1) return 'You are blindfolded — play one card at a time';
+    if (p.blind && cards.length > 1) return 'You are blindfolded, play one card at a time';
     let kind, t;
     if (cards.length === 1) {
       t = cards[0].t;
       if (ACTIONS.indexOf(t) < 0) {
         if (p.blind) { // Bịt Mắt: you find out what it was, and your hand gets mixed again
           shuffle(p.hand);
-          return '🙈 That was ' + LABEL[t] + ' — it can’t be played alone. Back in your hand, shuffled.';
+          return '🙈 That was ' + LABEL[t] + ', it can’t be played alone. Back in your hand, shuffled.';
         }
         if (t === 'nope') return 'Đéo! is played when someone else acts';
         if (t === 'defuse') return 'The Xô Nước is used automatically when you draw a Pháo';
-        if (t === 'bomb') return 'You’re holding a Pháo with your Bùa Hộ Mệnh — it can’t be played';
+        if (t === 'bomb') return 'You’re holding a Pháo with your Bùa Hộ Mệnh, it can’t be played';
         if (t === 'charm') return 'Bùa Hộ Mệnh works by itself: keep it, and a Pháo you draw stays safe in your hand';
-        return LABEL[t] + ' has no power alone — play 2 or 3 matching';
+        return LABEL[t] + ' has no power alone, play 2 or 3 matching';
       }
       kind = t;
     } else if (cards.length <= 3) {
@@ -365,6 +365,8 @@
     s.discard.push.apply(s.discard, cards);
     stat(s, p.name, 'played', cards.length);
     s.pending = { by: p.name, kind, card: t, count: cards.length, target, named, nopes: 0, nopers: [], ids, deadline: now + NOPE_MS };
+    // Tấn Công has no chosen target, but it lands on the next player: phones use `hits` to tell that player it's on them
+    if (kind === 'attack') s.pending.hits = s.players[nextAlive(s, s.turn)].name;
     let line;
     const what = t === WILD ? 'Nước Mắm' : LABEL[t];
     if (kind === 'five') line = p.name + ' plays 5 different cards to take one from the discard pile';
@@ -418,10 +420,10 @@
       const blocked = pd.nopes % 2 === 1;
       restore(s, blocked ? pd.before : pd.after);
       if (blocked) {
-        log(s, '🚫 ' + pd.by + "'s " + LABEL[pd.card] + ' is undone — back to ' + cur(s).name);
+        log(s, '🚫 ' + pd.by + "'s " + LABEL[pd.card] + ' is undone, back to ' + cur(s).name);
         ev(s, { type: 'blocked', by: pd.by, card: pd.card });
       } else {
-        log(s, '↩️ The block was blocked — ' + LABEL[pd.card] + ' works again');
+        log(s, '↩️ The block was blocked, ' + LABEL[pd.card] + ' works again');
       }
       ev(s, { type: 'turn', who: cur(s).name, turns: s.turnsLeft, again: !!s.again });
     }
@@ -451,7 +453,7 @@
       if (!h) return 'The deck is empty';
       const b = h.hand.find(x => x.t === 'bomb');
       h.hand = h.hand.filter(x => x !== b);
-      log(s, '🧿 The deck is empty — ' + h.name + '’s Bùa Hộ Mệnh gives out and the Pháo goes off!');
+      log(s, '🧿 The deck is empty, ' + h.name + '’s Bùa Hộ Mệnh gives out and the Pháo goes off!');
       defuseOrExplode(s, h, b, now, true);
       return null;
     }
@@ -465,7 +467,7 @@
     if (c.t === 'mega') {
       if (c.up) { ev(s, { type: 'bomb', by: p.name, saved: false, mega: true }); explode(s, p, c); return; }
       s.prompt = { kind: 'mega', player: p.name, bomb: c, deadline: now + PROMPT_MS };
-      log(s, '🎆 ' + p.name + ' drew the Pháo Cụ' + where + '! It goes back in FACE-UP — everyone will see where.');
+      log(s, '🎆 ' + p.name + ' drew the Pháo Cụ' + where + '! It goes back in FACE-UP, everyone will see where.');
       ev(s, { type: 'mega', by: p.name });
       return;
     }
@@ -476,7 +478,7 @@
       moment(s, 40, 'held', p.name, p.name + ' quietly pockets a live Pháo with the Bùa Hộ Mệnh', ['bomb', 'charm'], null, null, shot(p, ['bomb']));
       log(s, p.name + ' draws a card' + where);
       ev(s, { type: 'draw', by: p.name });
-      notify(s, p, { kind: 'got', text: 'You drew a Pháo — your Bùa Hộ Mệnh keeps it safe in your hand. Lose the charm and it goes off!', cards: ['bomb'] });
+      notify(s, p, { kind: 'got', text: 'You drew a Pháo, your Bùa Hộ Mệnh keeps it safe in your hand. Lose the charm and it goes off!', cards: ['bomb'] });
       endTurn(s);
       return;
     }
@@ -488,7 +490,7 @@
     p.hand.push(c);
     log(s, p.name + ' draws a card' + where);
     ev(s, { type: 'draw', by: p.name });
-    notify(s, p, { kind: 'draw', text: p.blind ? 'You drew a card (you can’t see it — blindfolded!)' : 'You drew', cards: [p.blind ? 'hidden' : c.t] });
+    notify(s, p, { kind: 'draw', text: p.blind ? 'You drew a card (you can’t see it, blindfolded!)' : 'You drew', cards: [p.blind ? 'hidden' : c.t] });
     endTurn(s);
   }
 
@@ -523,7 +525,7 @@
     if (c.t === 'charm' && holdsBomb(from)) { // the charm left: the Pháo it was holding goes off
       const b = from.hand.find(x => x.t === 'bomb');
       from.hand = from.hand.filter(x => x !== b);
-      log(s, '🧿 ' + from.name + ' lost the Bùa Hộ Mệnh — the Pháo in their hand goes off!');
+      log(s, '🧿 ' + from.name + ' lost the Bùa Hộ Mệnh, the Pháo in their hand goes off!');
       to.hand.push(c);
       defuseOrExplode(s, from, b, now, true);
       return;
@@ -552,7 +554,7 @@
     if (pr.kind === 'mega') {
       pr.bomb.up = true;
       const at = pos === s.deck.length - 1 ? 'at the bottom' : ord(pos + 1) + ' from the top';
-      log(s, '🎆 ' + p.name + ' put the Pháo Cụ back FACE-UP — ' + at + '. Draw it and you’re out!');
+      log(s, '🎆 ' + p.name + ' put the Pháo Cụ back FACE-UP, ' + at + '. Draw it and you’re out!');
       ev(s, { type: 'megaPlaced', by: p.name, pos });
     } else {
       log(s, '🤫 ' + p.name + ' secretly hid the Pháo back in the deck');
@@ -585,7 +587,7 @@
     if (order.length !== p.hand.length || order.some(c => !c) || new Set(order).size !== order.length) return 'Put all your cards in order';
     p.hand = order;
     s.prompt = { kind: 'pick', from: p.name, to: pr.to, lifted: null, deadline: (now || Date.now()) + PICK_MS };
-    log(s, '🃏 ' + p.name + ' holds out ' + order.length + ' cards — ' + pr.to + ', pick one!');
+    log(s, '🃏 ' + p.name + ' holds out ' + order.length + ' cards: ' + pr.to + ', pick one!');
     ev(s, { type: 'present', from: p.name, to: pr.to, n: order.length });
     return null;
   }
@@ -676,7 +678,7 @@
       ev(s, { type: 'blocked', by: pd.by, card: pd.card });
       return;
     }
-    if (pd.nopes > 0) log(s, '↩️ The block was blocked — it goes through!');
+    if (pd.nopes > 0) log(s, '↩️ The block was blocked, it goes through!');
     effect(s, pd, now);
   }
 
@@ -699,12 +701,12 @@
         break;
       }
       case 'skip':
-        log(s, '🎒 ' + pd.by + ' skips class — turn ends without drawing');
+        log(s, '🎒 ' + pd.by + ' skips class, turn ends without drawing');
         endTurn(s);
         break;
       case 'reverse':
         s.dir = -(s.dir || 1);
-        log(s, '🔄 Quay Xe! Turn order is reversed — ' + pd.by + '’s turn ends');
+        log(s, '🔄 Quay Xe! Turn order is reversed, ' + pd.by + '’s turn ends');
         ev(s, { type: 'reverse', by: pd.by, dir: s.dir });
         endTurn(s);
         break;
@@ -739,7 +741,7 @@
           // Like at a real table: the victim arranges their hand face-down, then the thief picks one.
           if (tp.hand.length > 1) {
             s.prompt = { kind: 'arrange', from: tp.name, to: pd.by, deadline: now + ARRANGE_MS };
-            log(s, '🫳 ' + tp.name + ' arranges their hand face-down — then ' + pd.by + ' picks one');
+            log(s, '🫳 ' + tp.name + ' arranges their hand face-down, then ' + pd.by + ' picks one');
             ev(s, { type: 'arrange', from: tp.name, to: pd.by });
           } else {
             s.prompt = { kind: 'pick', from: tp.name, to: pd.by, lifted: null, deadline: now + PICK_MS };
@@ -751,14 +753,14 @@
         if (tp && tp.alive) {
           const c = tp.hand.find(x => x.t === pd.named);
           if (c) {
-            log(s, '🎯 ' + tp.name + ' had it — ' + pd.by + ' takes the card!');
+            log(s, '🎯 ' + tp.name + ' had it, ' + pd.by + ' takes the card!');
             notify(s, p, { kind: 'got', text: 'You took from ' + tp.name, cards: [c.t] });
             notify(s, tp, { kind: 'lost', text: pd.by + ' took your', cards: [c.t] });
             stat(s, p.name, 'sniped');
             moment(s, c.t === 'defuse' ? 70 : 42, 'snipe', p.name, p.name + ' names ' + LABEL[c.t] + ' and ' + tp.name + ' had it', [pd.card, pd.card, pd.card], tp.name, [c.t], shot(tp, [c.t]));
             handOver(s, tp, p, c, now);
           } else {
-            log(s, '🙅 ' + tp.name + " didn't have it — " + pd.by + ' gets nothing');
+            log(s, '🙅 ' + tp.name + " didn't have it, " + pd.by + ' gets nothing');
             notify(s, p, { kind: 'miss', text: tp.name + " doesn't have a", cards: [pd.named] });
           }
           ev(s, { type: 'steal', by: pd.by, from: tp.name, hit: !!c, triple: true });
@@ -772,7 +774,7 @@
         break;
       /* ---- Gói Bùa Chú ---- */
       case 'superskip':
-        log(s, '🏖️ ' + pd.by + ' skips the whole week — every turn they owe is gone');
+        log(s, '🏖️ ' + pd.by + ' skips the whole week, every turn they owe is gone');
         s.turnsLeft = 1;
         endTurn(s);
         break;
@@ -797,7 +799,7 @@
         const hot = s.deck.filter(c => c.t === 'bomb' || c.t === 'mega');
         const rest = shuffle(s.deck.filter(c => c.t !== 'bomb' && c.t !== 'mega'));
         s.deck = hot.concat(rest);
-        log(s, '🏠 Pháo Lên Nóc! All ' + hot.length + ' Pháo are now on TOP of the deck — ' + pd.by + '’s turn ends');
+        log(s, '🏠 Pháo Lên Nóc! All ' + hot.length + ' Pháo are now on TOP of the deck, ' + pd.by + '’s turn ends');
         moment(s, 30 + 10 * hot.length, 'catomic', pd.by, pd.by + ' sends all ' + hot.length + ' Pháo to the top of the deck', ['catomic'], null, null, shot(s.players.find(x => x.name === pd.by), ['catomic'], ['catomic']));
         ev(s, { type: 'catomic', by: pd.by, n: hot.length });
         endTurn(s);
@@ -808,7 +810,7 @@
           const pool = tp.hand.filter(c => c.mk !== tp.name);
           const c = (pool.length ? pool : tp.hand)[rnd((pool.length ? pool : tp.hand).length)];
           c.mk = tp.name;
-          log(s, '👁️ ' + pd.by + ' snitches: ' + tp.name + ' is holding a ' + LABEL[c.t] + ' — everyone can see it now');
+          log(s, '👁️ ' + pd.by + ' snitches: ' + tp.name + ' is holding a ' + LABEL[c.t] + ', everyone can see it now');
           ev(s, { type: 'mark', by: pd.by, target: tp.name, card: c.t });
         }
         break;
@@ -816,7 +818,7 @@
         if (tp && tp.alive) {
           tp.blind = true;
           shuffle(tp.hand);
-          log(s, '🙈 ' + tp.name + ' is blindfolded — they play their next turn without seeing their cards');
+          log(s, '🙈 ' + tp.name + ' is blindfolded, they play their next turn without seeing their cards');
           ev(s, { type: 'blind', by: pd.by, target: tp.name });
         }
         break;
@@ -852,7 +854,7 @@
         const h = byName(s, n), b = h && h.hand.find(x => x.t === 'bomb');
         if (!b || s.prompt) return;
         h.hand = h.hand.filter(x => x !== b);
-        log(s, '🧿 ' + n + ' threw away the Bùa Hộ Mệnh — the Pháo in their hand goes off!');
+        log(s, '🧿 ' + n + ' threw away the Bùa Hộ Mệnh, the Pháo in their hand goes off!');
         defuseOrExplode(s, h, b, now, true);
       });
     }
@@ -869,7 +871,7 @@
     if (!g || GHOST_POWERS.indexOf(power) < 0) return 'Unknown power';
     if (power === 'bomb' && g.noBomb) return 'Gài Pháo was claimed by the first ghost' + (s.firstGhost ? ' (' + s.firstGhost + ')' : '');
     if (!g[power]) return 'You already used that power';
-    if (g.turn === s.turnNo) return 'One ghost power per turn — wait for the next turn';
+    if (g.turn === s.turnNo) return 'One ghost power per turn, wait for the next turn';
     if (s.pending || s.prompt) return 'Wait until the table is calm';
     if (power === 'peek') {
       if (!s.deck.length) return 'The deck is empty';
@@ -912,28 +914,28 @@
       const pr = s.prompt;
       if (pr.kind === 'favor') {
         const from = byName(s, pr.from);
-        if (from.hand.length) { log(s, '⏰ ' + from.name + ' took too long — a random card is given'); transferFavor(s, from, from.hand[rnd(from.hand.length)], now); }
+        if (from.hand.length) { log(s, '⏰ ' + from.name + ' took too long, a random card is given'); transferFavor(s, from, from.hand[rnd(from.hand.length)], now); }
         else s.prompt = null;
       } else if (pr.kind === 'arrange') {
-        log(s, '⏰ ' + pr.from + ' took too long — their hand is held out as it is');
+        log(s, '⏰ ' + pr.from + ' took too long, their hand is held out as it is');
         present(s, byName(s, pr.from), { order: byName(s, pr.from).hand.map(c => c.id) }, now);
       } else if (pr.kind === 'pick') {
         const n = byName(s, pr.from).hand.length;
         if (pr.lifted == null) pr.lifted = rnd(n);
-        log(s, '⏰ ' + pr.to + ' took too long — the card they reached for is taken');
+        log(s, '⏰ ' + pr.to + ' took too long, the card they reached for is taken');
         take(s, byName(s, pr.to), { i: pr.lifted }, now);
       } else if (pr.kind === 'garbage') {
-        log(s, '⏰ Time is up — a random card is thrown in for whoever didn’t choose');
+        log(s, '⏰ Time is up, a random card is thrown in for whoever didn’t choose');
         pr.waiting.slice().forEach(n => { const q = byName(s, n); if (s.prompt === pr) junk(s, q, { id: q.hand[rnd(q.hand.length)].id }, now); });
       } else if (pr.kind === 'dig') {
         const pool = digPool(s, pr.exclude);
-        log(s, '⏰ ' + pr.player + ' took too long — a random card is taken');
+        log(s, '⏰ ' + pr.player + ' took too long, a random card is taken');
         if (pool.length) dig(s, byName(s, pr.player), { t: pool[rnd(pool.length)].t }); else s.prompt = null;
       } else if (pr.kind === 'alter') {
-        log(s, '⏰ ' + pr.player + ' took too long — the future stays as it is');
+        log(s, '⏰ ' + pr.player + ' took too long, the future stays as it is');
         s.prompt = null;
       } else {
-        log(s, '⏰ Time is up — it goes back at random');
+        log(s, '⏰ Time is up, it goes back at random');
         hide(s, byName(s, pr.player), { pos: 'random' });
       }
       changed = true;
@@ -1026,7 +1028,7 @@
       bombs, lethal: bombs + (megaIn || (back && back.t === 'mega') ? 1 : 0),
       megaPos, megaIn,
       discard: s.discard.slice(-40).map(c => c.t), // enough for the big screen to show the pile as it was before this turn's cards
-      pending: pd && { by: pd.by, kind: pd.kind, card: pd.card, count: pd.count, target: pd.target, named: (name === pd.by || name === pd.target) ? pd.named : null, nopes: pd.nopes, nopers: pd.nopers, instant: !!pd.instant, ms: Math.max(0, pd.deadline - now) },
+      pending: pd && { by: pd.by, kind: pd.kind, card: pd.card, count: pd.count, target: pd.target, hits: pd.hits || null, named: (name === pd.by || name === pd.target) ? pd.named : null, nopes: pd.nopes, nopers: pd.nopers, instant: !!pd.instant, ms: Math.max(0, pd.deadline - now) },
       prompt: pr && { kind: pr.kind, from: pr.from, to: pr.to, player: pr.player, lifted: pr.lifted == null ? null : pr.lifted,
         n: pr.kind === 'pick' || pr.kind === 'arrange' ? byName(s, pr.from).hand.length : pr.kind === 'alter' ? Math.min(pr.n || 3, s.deck.length) : null,
         waiting: pr.waiting || null, ms: Math.max(0, pr.deadline - now), total: PROMPT_TOTAL[pr.kind] || PROMPT_MS },
