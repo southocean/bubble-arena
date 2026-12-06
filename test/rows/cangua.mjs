@@ -1,8 +1,8 @@
 // Cờ Cá Ngựa shots: [file, group, title, note, scene, 'phone'|'tv', extra, steps]
 const P = 'phone', T = 'tv', ME = '&room=DEMO&cid=c0', TV = '&host&code=DEMO';
 const G = 'Cờ Cá Ngựa — phone', GT = 'Cờ Cá Ngựa — big screen';
-// an old phone (iOS Safari 15, Chrome before 105): the stylesheets reloaded without container units (cqw/cqh/@container)
-const OLD = "(async () => { for (const l of [...document.querySelectorAll('link[rel=stylesheet]')]) { const t = await (await fetch(l.href)).text(); const s = document.createElement('style');\n  s.textContent = t.replace(/@supports not \\(width: 1cqw\\) \\{(.*)\\}/g, (m, x) => x).replace(/[^;{}]*(cq[wh]|cqmin|container-type)[^;{}]*;?/g, '').replace(/@container[^{]*\\{([^{}]*\\{[^{}]*\\})*[^{}]*\\}/g, ''); l.replaceWith(s); } window.dispatchEvent(new Event('resize')); })()";
+// an old phone (Chrome / WebView before 105): the stylesheets reloaded without container units (cqw/cqh/@container) or :has()
+const OLD = "(async () => { for (const l of [...document.querySelectorAll('link[rel=stylesheet]')]) { const t = await (await fetch(l.href)).text(); const s = document.createElement('style');\n  s.textContent = t.replace(/\\/\\*[\\s\\S]*?\\*\\//g, '').replace(/@supports not (?:\\(width: 1cqw\\)|selector\\(:has\\(a\\)\\)) \\{(.*)\\}/g, (m, x) => x).replace(/[^{}]*:has\\([^{}]*\\{[^{}]*\\}/g, '')\n    .replace(/[^;{}]*(cq[wh]|cqmin|container-type)[^;{}]*;?/g, '').replace(/@container[^{]*\\{([^{}]*\\{[^{}]*\\})*[^{}]*\\}/g, ''); l.replaceWith(s); } window.dispatchEvent(new Event('resize')); })()";
 const click = sel => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) throw new Error('missing ${sel}'); e.click(); })()`;
 export default [
   ['cn01-lobby', G, 'Waiting room set to Cờ Cá Ngựa', 'Số ngựa (4, 3, or 2 for a quick game), Ra quân (1 hoặc 6 / chỉ 6), Mỗi lượt.', 'cnlobby', P, ME, [`document.querySelector('.pk-opts') && document.querySelector('.pk-opts').scrollIntoView({ block: 'center' })`]],

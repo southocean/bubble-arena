@@ -15,6 +15,11 @@ body.pk-on .pk-ph.cn { height: calc(100vh - 62px - var(--pk-act-h, 96px) - 8px);
 .pk-ph.cn > * { flex: none; }
 .pk-ph.cn.over, body.pk-on .pk-ph.cn.over { height: calc(100vh - 62px - 8px); height: calc(100dvh - 62px - 8px); min-height: 0; overflow: hidden; padding-bottom: 8px; }
 body.pk-on .phone:has(.pk-ph.cn.over) { padding-bottom: 8px; }
+/* no :has() (Chrome / WebView before 105, iOS before 15.4): the page keeps the shared padding under the panel (the bar + 24px,
+   poker.css), so the panel gives up those 16px more (on the end screen the bar's height too) and the page never scrolls */
+/* (140px is poker.css's own fallback; the end has no bar, so its panel runs to the bottom and swallows that padding.
+   Each @supports block stays on one line: the old-phone rows in test/rows/cangua.mjs unwrap them line by line) */
+@supports not selector(:has(a)) { body.pk-on .pk-ph.cn { height: calc(100vh - 62px - var(--pk-act-h, 140px) - 24px); } body.pk-on .pk-ph.cn.over { height: calc(100vh - 62px - 8px); margin-bottom: calc(8px - var(--pk-act-h, 140px) - 24px); } }
 .pk-ph.cn.over > .cn-end { flex: 1 1 auto; min-height: 0; }
 body.pk-on .pk-ph.cn .pk-act { padding: 12px 22px calc(16px + env(safe-area-inset-bottom)); }
 .pk-ph.cn .pk-btns .btn { min-height: 64px; white-space: nowrap; display: inline-flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px; font-size: 1.25em; }
@@ -218,7 +223,9 @@ body.pk-on .pk-ph.cn .pk-act { padding: 12px 22px calc(16px + env(safe-area-inse
 /* the final board fills whatever room is left on the phone (hidden when it would be too small to read) */
 .cn-endboard { flex: 1 1 0; min-height: 0; container-type: size; display: grid; place-items: center; }
 .cn-endboard .cn-board { width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); }
-@supports not (width: 1cqw) { .cn-endboard { display: none; } } /* an old phone cannot size it to the room left: the end without the final board */
+/* an old phone cannot size the final board to the room left: the end goes without it, and the ranking and the highlights
+   share that room instead (no empty band above the buttons) */
+@supports not (width: 1cqw) { .cn-endboard { display: none; } .cn-end:not(.tv) > .cn-final, .cn-end:not(.tv) > .cn-hl { flex: 1 1 auto !important; } .cn-end:not(.tv) .cn-final li { flex: 1 1 auto; max-height: 96px; } .cn-end:not(.tv) .cn-hl { grid-auto-rows: 1fr; } .cn-end:not(.tv) .cn-hl li { justify-content: center; } }
 @container (max-height: 110px) { .cn-endboard .cn-board { display: none; } }
 .cn-hdice { display: flex; gap: 4px; } .cn-hdice img { width: 24px; height: 24px; object-fit: contain; }
 .cn-end.tv .cn-hdice img { width: 4.4vh; height: 4.4vh; }
