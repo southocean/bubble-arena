@@ -208,10 +208,17 @@
     inp.value = ''; draft = ''; syncBar();
   }
 
-  /* ---- dictation: tap the mic, speak, tap again to send; "Sửa" keeps the words in the box to fix.
-     Started from a click: iOS Safari only lets speech recognition start from a click/touchend, not from pointerdown. ---- */
-  let rec = null, recStart = 0, recTimer = null, base = '', said = '';
+  /* ---- dictation: tap the mic and speak; it stops by itself after a pause and leaves the words in the box, where the
+     mic has turned into Send (tap the mic again to stop and send at once; "Sửa" stops and keeps the words).
+     iPhone rules (WebKit, also Chrome on iOS): start only from a click (not pointerdown); one fresh recognizer per try,
+     the old one aborted; no continuous mode; and the page stays silent while listening (Arena.hush), because sound around
+     a session breaks every later one. A watchdog ends a try that never starts. ?micdebug shows what the browser did. ---- */
+  let rec = null, recStart = 0, recTimer = null, base = '', said = '', lastR = null;
   const MIC_ERR = { 'no-speech': 'Không nghe thấy gì', network: 'Mạng yếu, thử lại nhé', 'language-not-supported': 'Máy này chưa nghe được tiếng Việt. Bấm 🎤 trên bàn phím nhé.' };
+  const DBG = /[?&]micdebug/.test(location.search);
+  let dbg = [];
+  const log = ev => { if (!DBG) return; dbg.push(ev + '@' + ((Date.now() - recStart) / 1000).toFixed(1)); note('🎤 ' + dbg.slice(-8).join(' · '), 60000); };
+  const hush = h => { try { A().hush && A().hush(h); } catch (e) { /* */ } };
   function wireMic(mic, inp) {
     mic.addEventListener('contextmenu', e => e.preventDefault());
     mic.addEventListener('click', e => {
@@ -222,12 +229,18 @@
   }
   function startDict(inp) {
     const S = SR(); if (!S) return;
+    if (lastR) { try { lastR.onend = lastR.onerror = lastR.onresult = null; lastR.abort(); } catch (e) { /* */ } lastR = null; }
     let r;
     try { r = new S(); } catch (e) { note('Mic lỗi, bấm 🎤 trên bàn phím nhé', 5000); return; }
-    r.lang = 'vi-VN'; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1;
-    rec = { r, inp, send: false, done: false, stopped: false, err: '' }; said = '';
+    lastR = r; dbg = []; recStart = Date.now();
+    r.lang = 'vi-VN'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+    rec = { r, inp, send: false, done: false, stopped: false, err: '', started: false }; said = '';
     base = inp.value.trim() ? inp.value.trim() + ' ' : '';
-    note('');
+    if (!DBG) note('');
+    hush(true);
+    r.onstart = () => { if (rec && rec.r === r) rec.started = true; log('start'); };
+    r.onaudiostart = () => log('audio');
+    r.onspeechstart = () => log('speech');
     r.onresult = ev => {
       // Safari can repeat the whole sentence in each final result: a final that starts with what we have replaces it
       let fin = '', mid = '';
@@ -237,22 +250,32 @@
         else mid = (mid + ' ' + t).trim();
       }
       said = (fin + ' ' + mid).replace(/\s+/g, ' ').trim();
+      log('result');
+      if (!rec || rec.r !== r) return;
       inp.value = (base + said).slice(0, MAX); draft = inp.value; syncBar(); recUI();
     };
     r.onerror = ev => {
       const err = (ev && ev.error) || 'error';
+      log('error:' + err);
       if (!rec || rec.r !== r || err === 'aborted') return;
       rec.err = err; rec.send = false;
       if (err === 'not-allowed' || err === 'service-not-allowed' || err === 'audio-capture' || err === 'language-not-supported') {
         micBlocked = true; try { sessionStorage.setItem('ba-chat-mic', 'no'); } catch (e) { /* */ }
       }
-      note(MIC_ERR[err] || (micBlocked ? 'Không dùng được mic. Bấm 🎤 trên bàn phím nhé.' : 'Mic lỗi (' + err + ')'), 6000);
+      if (!DBG) note(MIC_ERR[err] || (micBlocked ? 'Không dùng được mic. Bấm 🎤 trên bàn phím nhé.' : 'Mic lỗi (' + err + ')'), 6000);
     };
-    r.onend = () => finishDict(r);
-    recStart = Date.now();
-    clearInterval(recTimer); recTimer = setInterval(() => { recUI(); if (Date.now() - recStart > DICT_MAX_MS) stopDict(true); }, 250);
+    r.onend = () => { log('end'); finishDict(r); };
+    clearInterval(recTimer); recTimer = setInterval(() => {
+      recUI();
+      if (!rec || rec.r !== r) return;
+      if (!rec.started && Date.now() - recStart > 3000) { // never started: the browser is stuck; let go of it so the next tap is clean
+        log('stuck'); rec.err = 'stuck'; try { r.abort(); } catch (e) { /* */ }
+        if (!DBG) note('Mic chưa sẵn sàng, bấm lại nhé', 3000);
+        finishDict(r);
+      } else if (Date.now() - recStart > DICT_MAX_MS) stopDict(true);
+    }, 250);
     scr.classList.add('recording'); recUI(); syncBar();
-    try { r.start(); } catch (e) { rec.err = 'start'; note('Mic lỗi, bấm 🎤 trên bàn phím nhé', 5000); finishDict(r); return; }
+    try { r.start(); log('call'); } catch (e) { log('throw:' + (e && e.name)); rec.err = 'start'; if (!DBG) note('Mic lỗi, bấm lại nhé', 4000); finishDict(r); return; }
     if (soundOn()) buzz(20);
   }
   function recUI() {
@@ -267,11 +290,10 @@
   function stopDict(andSend) {
     if (!rec || rec.stopped) return;
     rec.send = !!andSend; rec.stopped = true;
-    clearInterval(recTimer); recTimer = null;
     const r = rec.r;
     try { r.stop(); } catch (e) { finishDict(r); }
-    // Safari can take a moment for the last words; some browsers never fire onend after a refused start
-    setTimeout(() => finishDict(r), 2500);
+    // Safari can take a moment for the last words; if it never ends, abort it so it lets go of the mic
+    setTimeout(() => { if (rec && rec.r === r && !rec.done) { log('force'); try { r.abort(); } catch (e) { /* */ } finishDict(r); } }, 2000);
   }
   function finishDict(r) {
     if (!rec || rec.r !== r || rec.done) return;
@@ -279,8 +301,9 @@
     const go = rec.send && said && !micBlocked, byItself = !rec.stopped && !rec.err;
     clearInterval(recTimer); recTimer = null;
     rec = null; scr.classList.remove('recording'); recUI(); syncBar();
+    setTimeout(() => { if (!rec) hush(false); }, 400);
     if (go) sendText(true);
-    else if (byItself && !said) note(MIC_ERR['no-speech'], 3000); // the browser stopped listening on its own
+    else if (byItself && !said && !DBG) note(MIC_ERR['no-speech'], 3000); // the browser stopped listening with no words
   }
 
   /* ---- your turn while the chat is open: a gold strip under the header (tap: back to the game), with the game's own

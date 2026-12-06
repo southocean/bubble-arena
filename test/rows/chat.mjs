@@ -30,6 +30,8 @@ export default [
   ['ch14-typed', G, 'Typing: the mic turns into Send', '', 'other', P, ME, [OPEN, `document.querySelector('.chat-in').value = 'Ai đang giữ Xô Nước?'; document.querySelector('.chat-in').dispatchEvent(new Event('input'))`, 'WAIT:200']],
   ['ch15-mic-silent', G, 'Nothing heard', 'The browser stopped listening by itself with no words: one short line.', 'other', P, ME, [`window.__fake.fakeSR('silent')`, OPEN, TAP, 'WAIT:500']],
   ['ch15b-mic-network', G, 'A speech error', 'Every error says one short line (here: network); the mic stays for the next try.', 'other', P, ME, [`window.__fake.fakeSR('network')`, OPEN, TAP, 'WAIT:400']],
+  ['ch15c-mic-stuck', G, 'The browser never starts listening', 'After 3 s the try is let go (aborted) so the next tap starts clean.', 'other', P, ME, [`window.__fake.fakeSR('stuck')`, OPEN, TAP, 'WAIT:3600']],
+  ['ch15d-mic-debug', G, '?micdebug: what the browser did', 'For testing on a real phone: the note lists the speech events with seconds.', 'other', P, ME + '&micdebug', [`window.__fake.fakeSR()`, OPEN, TAP, `window.__fake.say('Alo', true)`, 'WAIT:300']],
   ['ch16-nhanhmat-frozen', G, 'Nhanh Mắt: no row, the chip across from your score', 'Top right of your area, outside the card circle: clear of the Khựng! pill.', 'nmfrozen', P, ME, [`window.__nmFz()`]],
   ['ch17-poker-end', G, 'Poker end: docked beside Lobby', 'Re-placed after the entrance animation settles.', 'pkover', P, '&room=DEMO&cid=c0&chat=1', ['WAIT:1500']],
   ['ch18-baucua-end', G, 'Bầu Cua end: inside the panel', 'The button is part of the row: the three sit centred in the panel, clear of its frame.', 'bcend', P, '&room=DEMO&cid=c0&chat=1', ['WAIT:800']],

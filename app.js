@@ -216,13 +216,13 @@
 
   /* ---------------- sound kit: everything synthesized with WebAudio (no files) ---------------- */
   const Sound = (function () {
-    let ctx = null, master = null, on = load('phao-sound') !== false, vol = 1;
+    let ctx = null, master = null, on = load('phao-sound') !== false, vol = 1, held = false;
     function ac() {
       if (!ctx) {
         const A = window.AudioContext || window.webkitAudioContext; if (!A) return null;
         ctx = new A(); master = ctx.createGain(); master.gain.value = 0.9 * vol; master.connect(ctx.destination);
       }
-      if (ctx.state === 'suspended') ctx.resume();
+      if (ctx.state === 'suspended' && !held) ctx.resume();
       return ctx;
     }
     const unlocked = () => !!ctx && ctx.state === 'running';
@@ -360,7 +360,7 @@
       } catch (e) { return () => {}; }
     }
     function play(name, v) {
-      if (!on || !LIB[name]) return;
+      if (!on || held || !LIB[name]) return;
       try { if (!ac()) return; const old = vol; vol = v || 1; master.gain.value = 0.9 * vol; LIB[name](); vol = old; } catch (e) { /* no audio */ }
     }
     function toggle() { on = !on; store('phao-sound', on); if (on) { ac(); LIB.blip(); } return on; }
@@ -370,7 +370,7 @@
     // recorded clips (voice lines): fetched once, decoded, played through the same unlocked context as the synth sounds
     const clips = {};
     function clip(url, v) {
-      if (!on) return;
+      if (!on || held) return;
       try {
         const c = ac(); if (!c) return;
         const go = buf => { const src = c.createBufferSource(), g = c.createGain(); src.buffer = buf; g.gain.value = v == null ? 1 : v; src.connect(g); g.connect(c.destination); src.start(); };
@@ -380,7 +380,10 @@
       } catch (e) { /* no audio */ }
     }
     const preload = url => { try { const c = ac(); if (!c || clips[url]) return; clips[url] = fetch(url).then(r => r.arrayBuffer()).then(b => new Promise((res, rej) => c.decodeAudioData(b, res, rej))).then(buf => (clips[url] = buf)).catch(() => { delete clips[url]; }); } catch (e) { /* none */ } };
-    return { play, score, toggle, unlock, clip, preload, isOn: () => on, unlocked };
+    // dictation: iOS shares one audio session between the speaker and the mic, and speech recognition stops working
+    // after the first time if the page plays sound around it. hush(true) silences and suspends the context until hush(false).
+    function hush(h) { held = !!h; try { if (ctx) { if (held) ctx.suspend(); else if (on) ctx.resume(); } } catch (e) { /* */ } }
+    return { play, score, toggle, unlock, clip, preload, hush, isOn: () => on, unlocked };
   })();
   const sfx = Sound.play;
   const clip = Sound.clip, preloadClip = Sound.preload, score = Sound.score;
@@ -706,7 +709,7 @@
   }
   // the 3 s countdown to a new game, over whatever screen this device shows
   const startCountdown = (v, rcv) => v && v.startIn != null ? '<div class="start-cd"><span>' + (v.gameId === 'tala' || v.gameId === 'sam' || v.gameId === 'tienlen' || v.gameId === 'tranhke' || v.gameId === 'baucua' || v.gameId === 'spy' || v.gameId === 'matma' || ['giangho', 'noigian', 'khanhoang', 'xuyenviet', 'lathinh', 'bayla', 'thoikhoi', 'daovang', 'chemgio', 'bangmau', 'nhanhmat', 'cangua', 'dongtam', 'oanquan', 'duatrau', 'chongoc', 'typhu', 'nhama', 'tamquoc', 'nothan'].indexOf(v.gameId) >= 0 ? 'Ván mới' : 'New game') + '</span><b class="secs" data-end="' + (rcv + v.startIn) + '">' + Math.max(1, Math.ceil(v.startIn / 1000)) + 's</b></div>' : '';
-  window.Arena = { api, profile, backBtn, icon, av, esc, sfx, score, clip, preloadClip, toast, tbar, ring, paint, colorOf, XSVG, soundOn: () => Sound.isOn() };
+  window.Arena = { api, profile, backBtn, icon, av, esc, sfx, score, clip, preloadClip, toast, tbar, ring, paint, colorOf, XSVG, soundOn: () => Sound.isOn(), hush: h => Sound.hush(h) };
 
   /* =====================================================================
      LANDING
