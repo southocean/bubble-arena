@@ -160,6 +160,18 @@
     const name = sock.role === 'player' && sock.cid ? E.nameOf(S, sock.cid) : null;
     if (msg.type === 'react') { if (name) sendAll(r, { type: 'react', name, e: msg.e, id: now + '' + rnd(1000) }); return; }
     if (msg.type === 'hold') { if (name) sendAll(r, { type: 'hold', name, idx: msg.idx || [] }, sock.cid); return; }
+    if (msg.type === 'chat') { // like the Worker: its own message, a short history, never in the state (docs/CHAT.md)
+      const text = typeof msg.text === 'string' ? msg.text.replace(/\s+/g, ' ').trim() : '';
+      if (!name) { sock.deliver({ type: 'error', msg: 'Chọn tên để chat' }); return; }
+      if (!text || Array.from(text).length > 300) { if (text) sock.deliver({ type: 'error', msg: 'Tin nhắn dài quá (tối đa 300 ký tự)' }); return; }
+      r.chat = r.chat || []; r.chatAt = r.chatAt || {};
+      if (now - (r.chatAt[sock.cid] || 0) < 500) return;
+      r.chatAt[sock.cid] = now;
+      const last = r.chat.length ? r.chat[r.chat.length - 1].id : 0, line = { id: Math.max(now, last + 1), name, text, mic: msg.mic ? 1 : 0 };
+      r.chat.push(line); if (r.chat.length > 60) r.chat.shift();
+      sendAll(r, { type: 'chat', m: line });
+      return;
+    }
     let err = null;
     if (msg.type === 'cheat') {
       err = cheat(r, name, sock.cid, msg.kind, msg.arg);
@@ -217,6 +229,7 @@
     else if (m.kind === 'here' && m.to === tab) leaderSeen = true;
     else if (m.kind === 'open' && room) { // another tab's socket joins the room
       room.socks.set(m.id, { role: m.role, cid: m.cid, deliver: msg => ch.postMessage({ kind: 'deliver', id: m.id, msg }) });
+      if (room.chat && room.chat.length) room.socks.get(m.id).deliver({ type: 'chatlog', list: room.chat });
       broadcast(room);
     } else if (m.kind === 'close' && room) { room.socks.delete(m.id); broadcast(room); }
     else if (m.kind === 'send' && room) { const s = room.socks.get(m.id); if (s) handle(room, s, m.msg); }
@@ -237,7 +250,7 @@
     onStatus('Connecting…');
     const go = () => {
       if (!leaderSeen && !room) room = makeRoom();
-      if (room) { room.socks.set(id, sock); broadcast(room); }
+      if (room) { room.socks.set(id, sock); if (room.chat && room.chat.length) sock.deliver({ type: 'chatlog', list: room.chat }); broadcast(room); }
       else ch.postMessage({ kind: 'open', id, role, cid });
       onStatus('online');
     };

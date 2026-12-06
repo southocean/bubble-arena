@@ -35,6 +35,7 @@
 <link rel="stylesheet" href="games/nhama/nhama.css">
 <link rel="stylesheet" href="games/tamquoc/tamquoc.css">
 <link rel="stylesheet" href="games/nothan/nothan.css">
+<link rel="stylesheet" href="chat/chat.css">
 </head>
 <body>
 <div id="app"></div>
@@ -564,6 +565,16 @@
   // lift cards by name in the player's sorted hand (what their phone would send)
   F.holdT = (name, t, n) => { const O = window.Cards.ORDER, h = P(name).hand.slice().sort((a, b) => O.indexOf(a.t) - O.indexOf(b.t) || a.id - b.id); F.hold(name, h.map((c, i) => c.t === t ? i : -1).filter(i => i >= 0).slice(0, n || 1)); };
   F.ids = (name, t, n) => P(name).hand.filter(c => c.t === t).slice(0, n || 1).map(c => c.id);
+  // chat: relayed like the Worker does (its own messages, a short history for new sockets, never in the state)
+  F.chatLog = []; F.chatId = Date.now() - 600000;
+  F.chat = (name, text, mic) => { const m = { id: ++F.chatId, name, text: String(text).trim().slice(0, 300), mic: mic ? 1 : 0 }; F.chatLog.push(m); if (F.chatLog.length > 60) F.chatLog.shift(); F.socks.forEach(ws => ws.onmessage && ws.onmessage({ data: JSON.stringify({ type: 'chat', m }) })); return m; };
+  F.chatSeed = rows => rows.forEach(r => { F.chatLog.push({ id: ++F.chatId, name: r[0], text: r[1], mic: r[2] ? 1 : 0 }); });
+  try { sessionStorage.removeItem('ba-chat-mic'); } catch (e) { /* a refused mic is remembered per tab; every shot starts fresh */ }
+  // ?chat=1: a short conversation already in the room's history (?chat=2: plus one unread from Mít)
+  if (q.get('chat')) F.chatSeed([['Mít', 'Ê ai lấy lá Đéo của tui vậy 😤'], ['Erik', 'không phải tui nha'], ['Erik', 'thề luôn'], ['Nam', 'Haha để xem ai nổ trước 🧨'], ['Linh', 'Nam ơi mua trà sữa không, tui đặt luôn', 1], ['Nam', 'Có! Trân châu đen nha', 1], ['Mít', 'Ván này tui thắng chắc rồi']]);
+  // a stand-in for the Web Speech API (headless Edge has no mic): F.fakeSR() or F.fakeSR('deny'), then F.say('…') while the mic is held
+  F.fakeSR = mode => { window.SpeechRecognition = window.webkitSpeechRecognition = class { start() { F.sr = this; if (mode === 'deny') setTimeout(() => { this.onerror && this.onerror({ error: 'not-allowed' }); this.onend && this.onend(); }, 60); } stop() { setTimeout(() => this.onend && this.onend(), 40); } abort() { this.stop(); } }; };
+  F.say = (text, fin) => F.sr && F.sr.onresult && F.sr.onresult({ results: [Object.assign([{ transcript: text }], { isFinal: !!fin })] });
   F.react = (name, e) => F.socks.forEach(ws => ws.onmessage && ws.onmessage({ data: JSON.stringify({ type: 'react', name, e }) }));
   F.broadcast = function () {
     const t = Date.now(), on = Object.keys(S.claims).filter(n => F.offline.indexOf(n) < 0);
@@ -588,7 +599,7 @@
       const u = new URL(url.replace(/^ws/, 'http'));
       this.role = u.searchParams.get('role'); this.cid = u.searchParams.get('cid'); this.readyState = 0;
       F.socks.push(this);
-      setTimeout(() => { this.readyState = 1; this.onopen && this.onopen(); F.broadcast(); }, 20);
+      setTimeout(() => { this.readyState = 1; this.onopen && this.onopen(); this.onmessage && this.onmessage({ data: JSON.stringify({ type: 'chatlog', list: F.chatLog }) }); F.broadcast(); }, 20);
     }
     send(raw) {
       const m = JSON.parse(raw); if (m.type === 'ping') return;
@@ -599,6 +610,7 @@
       else if (m.type === 'admin') { if (m.kind === 'pack') E.setPack(S, m.arg.pack, m.arg.on); if (m.kind === 'game') Gm.setGame(S, m.arg); if (m.kind === 'pkopts') Gm.setPokerOpts(S, m.arg); if (m.kind === 'gopts') Gm.setOpts(S, m.arg); }
       else if (m.type === 'back') delete F.away[name];
       else if (m.type === 'react') { F.react(name, m.e); return; }
+      else if (m.type === 'chat') { if (name && this.role === 'player' && String(m.text || '').trim()) F.chat(name, m.text, m.mic); return; }
       else if (m.type === 'hold') { F.hold(name, m.idx); return; }
       else if (m.type === 'more' && name && S.phase === 'over') { S.more = S.more || []; const i = S.more.indexOf(name); if (i >= 0) S.more.splice(i, 1); else S.more.push(name); }
       else if (m.type === 'start' || m.type === 'again' || m.type === 'release') { /* frozen */ }
@@ -647,6 +659,7 @@
 <script src="games/nhama/ui.js"></script>
 <script src="games/tamquoc/ui.js"></script>
 <script src="games/nothan/ui.js"></script>
+<script src="chat/chat.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -48,6 +48,13 @@ const START_MS = 3000;          // a new game started while others are still on 
 // Emoji reactions (sent as keys, so the art can be reskinned without touching the server).
 const REACTIONS = ['laugh', 'shock', 'sweat', 'rage', 'pray', 'clap', 'fire', 'skull', 'cry', 'love', 'cool', 'ghost'];
 const REACT_GAP_MS = 700;
+/* Chat (docs/CHAT.md): text only (dictation happens on the phone and arrives as text). Relayed to every screen and kept
+   in memory only: a short history for a reload or a late join, never written to storage, never in the game state S,
+   never in a view. Gone when the room hibernates or is evicted, which is fine for table talk. */
+const CHAT_MAX = 300;        // characters, after trimming
+const CHAT_KEEP = 60;        // messages kept for new sockets
+const CHAT_GAP_MS = 500;     // one message per half second per phone
+const CHAT_RAW_MAX = 4096;   // a frame bigger than this is not a chat message (the platform allows 1 MiB per frame)
 // Admin kinds a phone may only send as the host (the TV may always): the game and its settings
 const HOST_ONLY = ['game', 'pkopts', 'gopts', 'pack', 'exp'];
 // Bots the host can sit at the table (robot names, so they never land in a real person's club history)
@@ -77,6 +84,7 @@ export class Room extends DurableObject {
     const pair = new WebSocketPair();
     this.ctx.acceptWebSocket(pair[1], [role]);
     pair[1].serializeAttachment({ role, cid });
+    if (this.chat && this.chat.length) this.send(pair[1], { type: 'chatlog', list: this.chat }); // recent chat (in memory only)
     await this.ctx.storage.deleteAlarm(); // someone's here: cancel any pending clean-up
     await this.schedule();
     this.broadcast();
@@ -247,6 +255,7 @@ export class Room extends DurableObject {
     if (!msg || typeof msg !== 'object') return;
     if (msg.type === 'ping') { this.send(ws, { type: 'pong' }); return; }
     const m = this.meta(ws), S = this.S, now = Date.now();
+    if (msg.type === 'chat') { this.onChat(ws, m, msg, raw, now); return; } // never a game move, never stored
     if (msg.type === 'react') { // passes straight through to every screen; nothing is stored
       const name = m.role === 'player' && m.cid ? E.nameOf(S, m.cid) : null;
       this.lastReact = this.lastReact || {};
@@ -336,6 +345,25 @@ export class Room extends DurableObject {
     await this.schedule();
     this.broadcast();
     await this.report();
+  }
+
+  // A chat line: only a seated or claimed phone may talk (the TV and spectators read); trimmed, capped, rate-limited.
+  onChat(ws, m, msg, raw, now) {
+    const name = m.role === 'player' && m.cid ? E.nameOf(this.S, m.cid) : null;
+    if (!name) { this.send(ws, { type: 'error', msg: 'Chọn tên để chat' }); return; }
+    if (typeof raw !== 'string' || raw.length > CHAT_RAW_MAX || typeof msg.text !== 'string') { this.send(ws, { type: 'error', msg: 'Tin nhắn dài quá' }); return; }
+    const text = msg.text.replace(/[ --]/g, '').replace(/\s+/g, ' ').trim();
+    if (!text) return;
+    if (Array.from(text).length > CHAT_MAX) { this.send(ws, { type: 'error', msg: 'Tin nhắn dài quá (tối đa ' + CHAT_MAX + ' ký tự)' }); return; }
+    this.lastChat = this.lastChat || {};
+    if (now - (this.lastChat[m.cid] || 0) < CHAT_GAP_MS) { this.send(ws, { type: 'error', msg: 'Chậm thôi 😅' }); return; }
+    this.lastChat[m.cid] = now;
+    this.chat = this.chat || [];
+    const last = this.chat.length ? this.chat[this.chat.length - 1].id : 0;
+    const line = { id: Math.max(now, last + 1), name, text, mic: msg.mic ? 1 : 0 }; // ids grow even across an eviction (they are times)
+    this.chat.push(line); if (this.chat.length > CHAT_KEEP) this.chat.splice(0, this.chat.length - CHAT_KEEP);
+    const out = JSON.stringify({ type: 'chat', m: line });
+    for (const w of this.sockets()) { try { w.send(out); } catch (e) { /* closed */ } }
   }
 
   // When a game ends, send the result to the club (history, stats, achievements) once.

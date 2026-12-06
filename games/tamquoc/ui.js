@@ -1085,6 +1085,8 @@
     tvEvents: (evs, v, first, rerender) => { if (rerender) tq.rerender = rerender; const L0 = tq.seen || 0, news = evs.filter(e => e.seq > L0); tq.seen = evs.length ? evs[evs.length - 1].seq : L0; if (first) tq.pre = tq.seen; events(news, v, null, first, true); if (news.length && !first) Promise.resolve().then(() => redraw(true)); else Promise.resolve().then(() => reMeasure(true)); },
     lobbyOptsHTML: (v, attr) => { const o = v.tqOpts || {}, Rw = (k, l, list) => CT().optsRow(v, attr, k, l, list, o); return '<div class="pk-opts">' + Rw('turnSec', 'Mỗi lượt', [[0, 'Tắt'], [30, '30s'], [45, '45s'], [60, '60s']]) + '</div>'; },
     rulesHTML: rules,
+    // chat/chat.js: the sunset camp; war-banner red mine, silk theirs
+    chatTheme: { accent: '#f4a259', mine: '#8c1c13', mineInk: '#ffe9c7', theirs: '#fdf0d5', theirsInk: '#3a1a0c', overlay: 'linear-gradient(rgba(38,14,22,.5), rgba(20,8,12,.9))' },
     // a picture that fails is retried once (a hiccup must not hide the art for the whole session); the second failure keeps the fallback
     _miss: img => { const m = miss(), k = img.getAttribute('src').replace(/&r=1$/, ''); m[k] = (m[k] || 0) + 1; if (m[k] < 2) setTimeout(() => { if (img.isConnected) img.src = k + '&r=1'; }, 700); else img.remove(); },
     _peek: on => { tq.peek = !!on; if (tq.render) tq.render(); }, // test harness: hold the role card

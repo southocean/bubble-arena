@@ -47,7 +47,8 @@ Bubble Arena is a phones + TV party-game library for Nam's Vietnamese friend gro
   - `art/<id>/` (cut by a script, with a WISHLIST.md).
 - **Original games only:** our own names, rules text and art in the genre, never the source game's.
 - **Language:** game UI in Vietnamese; shell chrome (host controls, Start game, Back to waiting room) in English.
-- **Reserved message types can't be game moves:** claim, release, takehost, start, again, back, more, bot, admin, react, hold, ping.
+- **Reserved message types can't be game moves:** claim, release, takehost, start, again, back, more, bot, admin, react, hold, ping, chat (and chatlog, server to phone).
+- **Chat** is shared by every game (`chat/chat.js` + `chat/chat.css`, `docs/CHAT.md`): never copy it into a game. A game may export `chatTheme` from its UI module.
 - **CSS:** prefix every class with the game (`.xx-…`). style.css has globals that bite, e.g. `.mini` (opacity .35).
 - **Art:** made in ChatGPT, only in the existing "Art prompts" chat. Ask for sheets on flat magenta #FF00FF with WIDE gutters and no text; covers are separate 16:9 images. Eyeball every image for hands, hair, dice and anatomy before wiring it in. More detail in `docs/HANDOVER-WORKPC.md`.
 

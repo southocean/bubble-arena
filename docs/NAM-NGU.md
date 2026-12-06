@@ -212,6 +212,7 @@ Things that don't matter during play, like cross-game scores, go to the end of t
 - **Labels sit on the thing they name** (on the piece, the tile, the player), inside the screen, never under the header or cut off.
 - **A shake never moves the fixed button bar.** `CardTable.shake` animates the siblings of whatever holds `.pk-act`, never an ancestor of it (a transform on an ancestor carries a fixed bar off the screen for the shake).
 - **The react button goes where there is free space.** A game can offer an empty corner (`<i class="fab-spot">`, e.g. beside a round table) and `placeFab()` parks the button there, out of the button row.
+- **The chat button is the row's first slot, in every game** (Dec 2026, `docs/CHAT.md`). A slim 💬 docks at the left end of the fixed bottom row and the row moves 56 px right to make room (`body.chat-on`); a game's fixed left slot (Vai, Unô!) stays the first game button after it. Don't put anything in the row's left padding, and don't hard-code a row's left inset. No row on screen (the waiting room, a screen without one): it sits in the waiting room's "In this room" row, else in the bottom-left corner.
 - Videos and screenshots in the gallery are re-made whenever the screens change, so QA never happens on outdated footage.
 - **Every action serves the game.** No interaction just for fun: pins go in a fixed place on the card, not where you tapped.
 - **The whole game view fits one screen.** No scrolling during play on a 390×760 phone; the shooter prints `OVERFLOW` when a view is taller.

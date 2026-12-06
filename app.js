@@ -314,6 +314,7 @@
       gong: () => { tone(110, 0, 2.4, { vol: 0.4 }); tone(220.5, 0, 1.8, { vol: 0.18 }); tone(331, 0, 1.2, { vol: 0.1 }); tone(497, 0, 0.8, { vol: 0.06 }); noise(0, 0.08, { filter: 'lowpass', f: 400, vol: 0.5 }); },
       tick: () => tone(1800, 0, 0.04, { type: 'square', vol: 0.03 }),
       blip: () => tone(1200, 0, 0.08, { type: 'triangle', vol: 0.08 }),
+      chat: () => { tone(740, 0, 0.09, { type: 'sine', vol: 0.09 }); tone(1110, 0.075, 0.14, { type: 'sine', vol: 0.08 }); }, // a soft two-note pop: a chat message while the chat is closed
       ghost: () => { tone(440, 0, 1.6, { to: 330, vol: 0.08, attack: 0.4, detune: 12 }); tone(660, 0.2, 1.4, { to: 495, vol: 0.05, attack: 0.4 }); noise(0, 1.4, { f: 900, fTo: 300, q: 6, vol: 0.05, attack: 0.5 }); },
       // the brawl panel (Ma Sói): cartoon fight sounds, one per action bubble
       pow: () => { noise(0, 0.09, { f: 1800, q: 0.6, vol: 0.9 }); tone(160, 0, 0.18, { to: 60, vol: 0.8 }); noise(0.02, 0.2, { filter: 'lowpass', f: 700, fTo: 120, vol: 0.6 }); },
@@ -705,7 +706,7 @@
   }
   // the 3 s countdown to a new game, over whatever screen this device shows
   const startCountdown = (v, rcv) => v && v.startIn != null ? '<div class="start-cd"><span>' + (v.gameId === 'tala' || v.gameId === 'sam' || v.gameId === 'tienlen' || v.gameId === 'tranhke' || v.gameId === 'baucua' || v.gameId === 'spy' || v.gameId === 'matma' || ['giangho', 'noigian', 'khanhoang', 'xuyenviet', 'lathinh', 'bayla', 'thoikhoi', 'daovang', 'chemgio', 'bangmau', 'nhanhmat', 'cangua', 'dongtam', 'oanquan', 'duatrau', 'chongoc', 'typhu', 'nhama', 'tamquoc', 'nothan'].indexOf(v.gameId) >= 0 ? 'Ván mới' : 'New game') + '</span><b class="secs" data-end="' + (rcv + v.startIn) + '">' + Math.max(1, Math.ceil(v.startIn / 1000)) + 's</b></div>' : '';
-  window.Arena = { api, profile, backBtn, icon, av, esc, sfx, score, clip, preloadClip, toast, tbar, ring, paint, colorOf, XSVG };
+  window.Arena = { api, profile, backBtn, icon, av, esc, sfx, score, clip, preloadClip, toast, tbar, ring, paint, colorOf, XSVG, soundOn: () => Sound.isOn() };
 
   /* =====================================================================
      LANDING
@@ -933,6 +934,7 @@
     const link = roomLink(code, 'tv', 'tv', m => {
       if (m.type === 'error') { toast('⚠️ ' + esc(m.msg)); return; }
       if (m.type === 'react') { flyReact(m, true); return; }
+      if (window.Chat && Chat.onTV(m)) return; // chat: a small toast, bottom left
       if (m.type === 'hold') { tbl.holds = { name: m.name, idx: m.idx || [] }; rerender(); return; }
       if (m.type !== 'state') return;
       const prevV = lastV;
@@ -1336,6 +1338,7 @@
     function send(m) { if (!link || !link.send(m)) toast('Not connected — reconnecting…'); }
 
     function onMsg(m) {
+      if (window.Chat && Chat.onMsg(m)) return; // chat / chatlog: their own channel, never the game state
       if (m.type === 'react') { flyReact(m, false); if (m.name !== (view && view.me)) buzz(15); return; }
       if (m.type === 'hold') { phHold = { name: m.name, idx: m.idx || [] }; if (view && !view.tvs) render(); return; }
       if (m.type === 'cheat-peek') { ui = { kind: 'peek', cards: m.cards, cheat: m.count }; render(); return; }
@@ -1810,6 +1813,7 @@
       h = paint(h);
       const inp = document.getElementById('newname'), typed = inp ? inp.value : null, focused = inp && document.activeElement === inp;
       morph($app, h); placeFab(); // only what changed is touched: running animations run on
+      if (window.Chat) Chat.update(view, view.phase === 'lobby' ? null : modOf(view), gameOf(view));
       const inp2 = document.getElementById('newname');
       if (inp2 && typed != null) { inp2.value = typed; if (focused) { inp2.focus(); try { inp2.setSelectionRange(typed.length, typed.length); } catch (e) { /* ignore */ } } }
       if (inp2) { inp2.oninput = () => { const g = document.getElementById('sugg'), b = document.getElementById('joinbtn'); if (g) g.innerHTML = paint(suggHTML(inp2.value)); if (b) b.textContent = joinLabel(inp2.value); }; } // typing turns "Join as…" into "Join", with matching names under it
@@ -1874,7 +1878,7 @@
       const botTile = canBot && view.phase !== 'play' && view.claims.length < (view.seatCap || 8) ? '<button class="ph-name add-bot" data-act="botadd"><span class="av lg bot-ico">🤖</span><b>+ Bot</b><small>add one</small></button>' : '';
       const picker = amHost() ? '' : ' <small>' + icon('crown') + ' ' + esc(view.host || '?') + ' picks</small>'; // guests see the host's choices; a tap says who picks
       // the emoji button sits in this row (.fab-spot), clear of the lobby below it
-      h += '<div class="lb-top lb-head"><h3 class="sec">In this room <small>' + view.claims.length + ' / ' + (view.seatCap || 8) + '</small></h3>' + (me ? '<span class="fab-spot lb-fab"></span>' + shareBtn : '') + '</div>' +
+      h += '<div class="lb-top lb-head"><h3 class="sec">In this room <small>' + view.claims.length + ' / ' + (view.seatCap || 8) + '</small></h3><span class="chat-spot lb-chat"></span>' + (me ? '<span class="fab-spot lb-fab"></span>' + shareBtn : '') + '</div>' +
         (view.claims.length ? '<div class="ph-names">' + view.claims.map(n => {
           const mine = n === me, bot = bots.indexOf(n) >= 0, live = !bot && on.indexOf(n) >= 0, takeover = !mine && !live && !bot;
           return '<button class="ph-name ' + (mine ? 'mine ' : '') + (!mine ? 'taken' : '') + (bot ? ' bot' : '') + '" data-act="' + (mine ? 'notme' : 'claim') + '" data-name="' + esc(n) + '"' + (takeover ? ' data-takeover="1"' : '') + (!mine && live ? ' disabled' : '') + '>' +
@@ -2287,6 +2291,7 @@
     }
 
     render();
+    if (window.Chat) Chat.player({ code, send: m => send(m) }); // chat/chat.js: the 💬 button and the chat screen
     link = roomLink(code, 'player', clientId, onMsg, st => {
       status = st;
       if (st !== 'online' && view) view.stale = true;

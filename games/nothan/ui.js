@@ -607,6 +607,8 @@
     onEvents: (evs, v, ctx, first) => events(evs, v, ctx, first, false),
     tvEvents: (evs, v, first, rerender) => { nt.rerender = rerender; const L0 = nt.seen || 0; events(evs.filter(e => e.seq > L0), v, null, first, true); nt.seen = evs.length ? evs[evs.length - 1].seq : L0; },
     lobbyOptsHTML, rulesHTML: rules,
+    // chat/chat.js: Cổ Loa from above; jade mine, rice-paper theirs
+    chatTheme: { accent: '#e9c46a', mine: '#2d6a4f', mineInk: '#f1faee', theirs: '#f4ecd8', theirsInk: '#22311f', overlay: 'linear-gradient(rgba(10,26,18,.55), rgba(6,18,12,.9))', page: '#0d1f16' },
     // recordings (test/record.mjs GEN_AUTO): a human pace per move, and Nam's moves as real taps on the phone
     recGapFor: (S, m) => ({ ready: 900, pick: 750, propose: 1700, vote: 700, play: S.nt && S.nt.stage === 'flip' ? 500 : 1400, aim: 4200, stab: 600 })[m.type] || 1600,
     recTap: (m) => {

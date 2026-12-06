@@ -479,6 +479,8 @@
     phone, tvHTML, onAct, phoneModal,
     onEvents: (evs, v, ctx, first) => events(evs, v, ctx, first, false),
     tvEvents: (evs, v, first, rerender) => { ng.rerender = rerender; const L0 = ng.seen || 0; events(evs.filter(e => e.seq > L0), v, null, first, true); ng.seen = evs.length ? evs[evs.length - 1].seq : L0; },
-    lobbyOptsHTML, rulesHTML: rules
+    lobbyOptsHTML, rulesHTML: rules,
+    // chat/chat.js: the rebels' map under lamplight; lacquer-red mine, parchment theirs
+    chatTheme: { bg: 'art/noigian/map-bg.webp', accent: '#f0c060', mine: '#9b2226', mineInk: '#fff3dc', theirs: '#f3e3c3', theirsInk: '#3b1d0e', overlay: 'linear-gradient(rgba(42,20,8,.62), rgba(26,11,4,.92))', page: '#2a1408' }
   };
 })();
