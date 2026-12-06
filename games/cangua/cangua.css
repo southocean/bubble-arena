@@ -4,12 +4,16 @@
 .c-red { --c: #d8352c; --cl: #ffb1a6; } .c-green { --c: #2c9a55; --cl: #9ce8b6; } .c-yellow { --c: #efb31d; --cl: #ffe08a; } .c-blue { --c: #2f6bd0; --cl: #a9c6ff; }
 
 /* ---------- the phone: fixed zones, the board takes what is left ---------- */
+/* Old phones (iOS Safari 15 and older, Chrome / Android WebView before 105) know no container units (cqw / cqh) and
+   iOS before 15.4 no dvh: every size below that uses them has a plain vw / vh / px value right before it, so those
+   browsers drop only the second line and still get a board (without it the board sized to 0 and the cup filled the
+   screen: the phone "showed nothing" while the sounds played). Newer browsers take the second line, as before. */
 body.pk-on .phone:has(.pk-ph.cn) { padding-bottom: calc(var(--pk-act-h, 96px) + 8px); }
-body.pk-on .pk-ph.cn { height: calc(100dvh - 62px - var(--pk-act-h, 96px) - 8px); min-height: 0; overflow: hidden; box-sizing: border-box; }
+body.pk-on .pk-ph.cn { height: calc(100vh - 62px - var(--pk-act-h, 96px) - 8px); height: calc(100dvh - 62px - var(--pk-act-h, 96px) - 8px); min-height: 0; overflow: hidden; box-sizing: border-box; }
 .pk-ph.cn { container-type: inline-size; position: relative; display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: 18px; color: var(--cn-ink);
   background: linear-gradient(rgba(20, 9, 3, .35), rgba(20, 9, 3, .55)), url('../../art/cangua/bg-ph.webp') 50% 50% / cover no-repeat, #3a2010; }
 .pk-ph.cn > * { flex: none; }
-.pk-ph.cn.over, body.pk-on .pk-ph.cn.over { height: calc(100dvh - 62px - 8px); min-height: 0; overflow: hidden; padding-bottom: 8px; }
+.pk-ph.cn.over, body.pk-on .pk-ph.cn.over { height: calc(100vh - 62px - 8px); height: calc(100dvh - 62px - 8px); min-height: 0; overflow: hidden; padding-bottom: 8px; }
 body.pk-on .phone:has(.pk-ph.cn.over) { padding-bottom: 8px; }
 .pk-ph.cn.over > .cn-end { flex: 1 1 auto; min-height: 0; }
 body.pk-on .pk-ph.cn .pk-act { padding: 12px 22px calc(16px + env(safe-area-inset-bottom)); }
@@ -43,7 +47,7 @@ body.pk-on .pk-ph.cn .pk-act { padding: 12px 22px calc(16px + env(safe-area-inse
 
 /* the dice bar: the cup to tap, two dice, the line */
 .cn-bar { flex: 1 0 58px !important; max-height: 116px; container-type: size; display: flex; align-items: center; gap: 8px; padding: 0 10px 0 4px; border-radius: 16px; background: rgba(20, 10, 4, .72); box-shadow: inset 0 0 0 1px rgba(255, 211, 107, .25); }
-.cn-cup { flex: none; width: min(72px, calc(100cqh - 4px)); height: min(72px, calc(100cqh - 4px)); padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; display: grid; place-items: center; }
+.cn-cup { flex: none; width: 56px; height: 56px; width: min(72px, calc(100cqh - 4px)); height: min(72px, calc(100cqh - 4px)); padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; display: grid; place-items: center; }
 .cn-cup:disabled { cursor: default; }
 .cn-cup img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .5)); }
 .cn-cup:disabled:not(.shake) img { filter: saturate(.55) brightness(.75) drop-shadow(0 3px 3px rgba(0, 0, 0, .5)); }
@@ -53,7 +57,7 @@ body.pk-on .pk-ph.cn .pk-act { padding: 12px 22px calc(16px + env(safe-area-inse
 @keyframes cnCupCall { 0%, 70%, 100% { transform: none; } 78% { transform: rotate(-12deg) scale(1.06); } 86% { transform: rotate(10deg) scale(1.06); } 94% { transform: rotate(-5deg); } }
 @keyframes cnCupShake { 0% { transform: none; } 10% { transform: translateY(-6px) rotate(-18deg); } 22% { transform: translateY(-2px) rotate(16deg); } 34% { transform: translateY(-6px) rotate(-14deg); } 46% { transform: rotate(12deg); } 60% { transform: rotate(-40deg) translateX(4px); } 80%, 100% { transform: none; } }
 .cn-dice { flex: none; display: flex; gap: 6px; }
-.cn-die { position: relative; width: min(52px, calc(80cqh - 4px)); height: min(52px, calc(80cqh - 4px)); padding: 0; border: 0; background: none; border-radius: 10px; display: grid; place-items: center; }
+.cn-die { position: relative; width: 44px; height: 44px; width: min(52px, calc(80cqh - 4px)); height: min(52px, calc(80cqh - 4px)); padding: 0; border: 0; background: none; border-radius: 10px; display: grid; place-items: center; }
 .cn-die img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .45)); }
 .cn-dice.prev .cn-die { opacity: .45; filter: grayscale(.4); }
 .cn-die.none { border: 2px dashed rgba(255, 246, 226, .25); box-sizing: border-box; }
@@ -73,8 +77,9 @@ body.pk-on .pk-ph.cn .pk-act { padding: 12px 22px calc(16px + env(safe-area-inse
 .cn-say b { color: var(--cn-gold); font-weight: 800; }
 
 /* the board zone: as big as the phone allows (square, centred) */
-.cn-wrap { flex: 0 1 100cqw !important; min-height: 0; overflow: clip; container-type: size; display: grid; place-items: center; }
-.cn-board { position: relative; width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); }
+.cn-wrap { flex: 1 1 auto !important; flex: 0 1 100cqw !important; min-height: 0; overflow: hidden; overflow: clip; container-type: size; display: grid; place-items: center; }
+.cn-board { --cn-fb: max(150px, min(calc(min(100vw, 560px) - 40px), calc(100vh - var(--pk-act-h, 96px) - 240px)));
+  position: relative; width: var(--cn-fb); height: var(--cn-fb); width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); }
 .cn-board.tv { width: 100%; height: 100%; }
 .cn-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .55)); }
 .cn-svg text { font-family: 'Baloo 2', sans-serif; text-anchor: middle; }
@@ -145,7 +150,7 @@ body.pk-on .pk-ph.cn .pk-act { padding: 12px 22px calc(16px + env(safe-area-inse
 @media (prefers-reduced-motion: reduce) { .cn-fx, .cn-h.can .cn-hi, .cn-cup.live { animation: none !important; } }
 
 /* ---------- rules ---------- */
-.cn-modal .cn-mscroll { max-height: 70dvh; overflow-y: auto; } .cn-rules { padding-right: 12px; }
+.cn-modal .cn-mscroll { max-height: 70vh; max-height: 70dvh; overflow-y: auto; } .cn-rules { padding-right: 12px; }
 .cn-rex { display: flex; justify-content: center; gap: 8px; margin: 6px 0; }
 .cn-rex img { width: 52px; height: 52px; object-fit: contain; }
 .cn-rex.dice img { width: 40px; height: 40px; }
@@ -213,6 +218,7 @@ body.pk-on .pk-ph.cn .pk-act { padding: 12px 22px calc(16px + env(safe-area-inse
 /* the final board fills whatever room is left on the phone (hidden when it would be too small to read) */
 .cn-endboard { flex: 1 1 0; min-height: 0; container-type: size; display: grid; place-items: center; }
 .cn-endboard .cn-board { width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); }
+@supports not (width: 1cqw) { .cn-endboard { display: none; } } /* an old phone cannot size it to the room left: the end without the final board */
 @container (max-height: 110px) { .cn-endboard .cn-board { display: none; } }
 .cn-hdice { display: flex; gap: 4px; } .cn-hdice img { width: 24px; height: 24px; object-fit: contain; }
 .cn-end.tv .cn-hdice img { width: 4.4vh; height: 4.4vh; }

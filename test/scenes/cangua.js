@@ -60,6 +60,13 @@ window.MORE_SCENES.push(rig => {
     cn3p: () => { start({ names: ['Nam', 'Linh', 'Huy'], opts: { horses: 0 }, pos: { Nam: [12, 30, -1], Linh: [20, 44, -1], Huy: [5, -1, -1] }, turn: 'Huy' }); done(); },
     cn3pick: () => { start({ names: ['Nam', 'Linh', 'Huy'], opts: { horses: 0 }, pos: { Nam: [12, 30, -1], Linh: [16, 44, -1], Huy: [5, 51, -1] } }); roll(6, 2); land(); done(); },
     cnend2p: () => { start({ names: ['Nam', 'Linh'], opts: { horses: 2 }, pos: { Nam: [56, 50], Linh: [40, 12] } }); S.cn.turnNo = 38; S.cn.t0 = Date.now() - 5 * 60000; roll(5, 2); A('Nam', { type: 'move', h: 1, di: 0 }); endBeat(); F.lobbyIn = 26000; done(); },
+    // phones that are not the one whose turn it is: a 5th person watching (cid c9 holds no seat), a player who left,
+    // a phone that loads mid-game with the event history still in the view (a reload / a rejoin), and every seat
+    cnspec: () => { start({ pos: MID, turn: 'Huy' }); roll(5, 1); land(); done(); },
+    cnspecroll: () => { start({ pos: MID, turn: 'Linh' }); done(); },
+    cngone: () => { start({ pos: MID, turn: 'Linh' }); Gm.kick(S, 'Thu'); done(); },
+    cnrejoin: () => { start({ pos: MID, turn: 'Linh' }); roll(6, 3); land(); },
+    cnseat: () => { start({ pos: MID, turn: 'Huy' }); roll(5, 1); land(); done(); },
     // the recording: a fresh game, Nam plus three bots, 2 horses each so a whole game fits the clip
     cnrec: () => { Math.random = seeded(5); S.gameId = 'cangua'; claimAll(N4); S.cnOpts = { horses: 2, start: 16, turnSec: 20 }; Gm.start(S); Math.random = real; done(); }
   };

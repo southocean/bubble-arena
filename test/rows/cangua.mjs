@@ -1,6 +1,8 @@
 // Cờ Cá Ngựa shots: [file, group, title, note, scene, 'phone'|'tv', extra, steps]
 const P = 'phone', T = 'tv', ME = '&room=DEMO&cid=c0', TV = '&host&code=DEMO';
 const G = 'Cờ Cá Ngựa — phone', GT = 'Cờ Cá Ngựa — big screen';
+// an old phone (iOS Safari 15, Chrome before 105): the stylesheets reloaded without container units (cqw/cqh/@container)
+const OLD = "(async () => { for (const l of [...document.querySelectorAll('link[rel=stylesheet]')]) { const t = await (await fetch(l.href)).text(); const s = document.createElement('style');\n  s.textContent = t.replace(/@supports not \\(width: 1cqw\\) \\{(.*)\\}/g, (m, x) => x).replace(/[^;{}]*(cq[wh]|cqmin|container-type)[^;{}]*;?/g, '').replace(/@container[^{]*\\{([^{}]*\\{[^{}]*\\})*[^{}]*\\}/g, ''); l.replaceWith(s); } window.dispatchEvent(new Event('resize')); })()";
 const click = sel => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) throw new Error('missing ${sel}'); e.click(); })()`;
 export default [
   ['cn01-lobby', G, 'Waiting room set to Cờ Cá Ngựa', 'Số ngựa (4, 3, or 2 for a quick game), Ra quân (1 hoặc 6 / chỉ 6), Mỗi lượt.', 'cnlobby', P, ME, [`document.querySelector('.pk-opts') && document.querySelector('.pk-opts').scrollIntoView({ block: 'center' })`]],
@@ -33,6 +35,17 @@ export default [
   ['cn27-3h', G, 'Four players, Tự động: three horses each', 'Three horses, the steps 4–6 to fill; the strip shows three pips.', 'cn3h', P, ME, []],
   ['cn28-3h-end', G, 'The end of a three-horse game', 'Even with few kicks the story has the winning roll, the chaser and the length; the final board fills the room left.', 'cn3hend', P, ME, ['WAIT:3000']],
   ['cn29-rules-3h', G, 'Rules at a three-horse table', 'The rules follow the table: ba chú ngựa, bậc 4, 5, 6.', 'cn3h', P, ME, [click('[data-act=cn-guide]'), 'WAIT:300']],
+  ['cn31-spectator', G, 'A 5th phone watching', 'Someone who joined after the start (no seat): the board unturned, the strip, and the wait slot saying Đang xem.', 'cnspec', P, '&room=DEMO&cid=c9', []],
+  ['cn32-spectator-roll', G, 'Watching: someone is about to roll', '', 'cnspecroll', P, '&room=DEMO&cid=c9', []],
+  ['cn33-gone', G, 'A player who left, still on the page', 'Thu left (her horses went home): her phone watches the rest.', 'cngone', P, '&room=DEMO&cid=c3', []],
+  ['cn34-rejoin', G, 'Reload mid-game', 'The page loads with the event history in the view: nothing replays, the board is there.', 'cnrejoin', P, '&room=DEMO&cid=c1', []],
+  ['cn35-seat0', G, 'Seat 0 (red) while Huy picks', '', 'cnseat', P, '&room=DEMO&cid=c0', []],
+  ['cn36-seat1', G, 'Seat 1 (green) while Huy picks', '', 'cnseat', P, '&room=DEMO&cid=c1', []],
+  ['cn37-seat2', G, 'Seat 2 (yellow): Huy picks', '', 'cnseat', P, '&room=DEMO&cid=c2', []],
+  ['cn38-seat3', G, 'Seat 3 (blue) while Huy picks', '', 'cnseat', P, '&room=DEMO&cid=c3', []],
+  ['cn39-old-phone', G, 'An old phone (no container units): your pick', 'iOS 15 / old Android WebView drop every cqw/cqh size; the plain vw/vh/px values before them keep the board, the cup and the dice sized (before: the cup filled the screen, no board).', 'cnpick', P, ME, [OLD, 'WAIT:1200']],
+  ['cn40-old-spectator', G, 'An old phone watching', '', 'cnspec', P, '&room=DEMO&cid=c9', [OLD, 'WAIT:1200']],
+  ['cn41-old-end', G, 'An old phone: the end', '', 'cnend2p', P, ME, [OLD, 'WAIT:3000']],
   ['cn50-tv-first', GT, 'Big screen: the start', '', 'cnfirst', T, TV, []],
   ['cn51-tv-roll', GT, 'Big screen: mid-game', '', 'cnroll', T, TV, []],
   ['cn52-tv-rolling', GT, 'Big screen: the dice tumble', '', 'cnrolling', T, TV, ['WAIT:1500']],

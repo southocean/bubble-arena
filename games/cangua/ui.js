@@ -215,18 +215,26 @@
   }
   function phone(v, ctx) {
     cn.render = ctx.render;
-    if (v.phase === 'over') return '<section class="pk-ph cn over">' + endHTML(v, false) + '</section>';
-    sync(v);
-    return '<section class="pk-ph cn st-' + (v.beat || v.stage) + (v.myTurn ? ' mine' : '') + '">' + strip(v, false) + diceBar(v) +
-      '<div class="cn-wrap">' + board(v, false) + '</div>' +
-      '<div class="pk-act">' + actions(v) + '</div></section>';
+    try {
+      if (v.phase === 'over') return '<section class="pk-ph cn over">' + endHTML(v, false) + '</section>';
+      sync(v);
+      return '<section class="pk-ph cn st-' + (v.beat || v.stage) + (v.myTurn ? ' mine' : '') + '">' + strip(v, false) + diceBar(v) +
+        '<div class="cn-wrap">' + board(v, false) + '</div>' +
+        '<div class="pk-act">' + actions(v) + '</div></section>';
+    } catch (e) {
+      // a view this screen did not expect must never leave the phone blank (the sounds come from the events and would
+      // play on): show the board unturned and the watch line
+      if (window.console) console.error('cangua phone', e);
+      let bd = ''; try { bd = '<div class="cn-wrap">' + board(Object.assign({}, v, { me: null, myTurn: false, moves: [] }), false) + '</div>'; } catch (e2) { /* the line alone */ }
+      return '<section class="pk-ph cn">' + bd + '<div class="pk-act"><div class="pk-turn"><div class="pk-btns cols1"><div class="pk-wait-row cn-wait"><span>Đang xem</span></div></div></div></div></section>';
+    }
   }
   // one slot: the moment's action wearing the clock, or the wait slot (NAM-NGU §5, §D4a)
   function actions(v) {
     const A = K(), me = meOf(v);
     const end = (v.receivedAt || Date.now()) + (v.ms || 0);
     const wait = (n, t) => '<div class="pk-turn">' + (v.ms != null && v.msTotal ? A.tbar(end, v.msTotal, clockWord(v)) : '') + '<div class="pk-btns cols1"><div class="pk-wait-row cn-wait">' + (n ? '<span class="cn-wh c-' + (pOf(v, n) || {}).color + '">' + img('horse-' + (pOf(v, n) || {}).color) + '</span>' : '') + '<span>' + t + '</span></div></div></div>';
-    if (!me || me.gone) return v.cur ? wait(v.cur, 'Bạn đang xem · lượt của <b>' + esc(v.cur) + '</b>') : '';
+    if (!me || me.gone) return v.cur ? wait(v.cur, 'Bạn đang xem · lượt của <b>' + esc(v.cur) + '</b>') : wait(null, 'Bạn đang xem');
     const ring = () => (v.ms != null && v.msTotal ? A.ring(end, v.msTotal) : '');
     const btn = (act, label, cls, dis) => '<div class="pk-turn"><div class="pk-btns cols1"><button class="btn' + (v.ms != null && !dis ? ' timed' : '') + (cls ? ' ' + cls : '') + '" data-act="' + act + '"' + (dis ? ' disabled' : '') + '>' + (dis ? '' : ring()) + label + '</button></div></div>';
     if (v.beat === 'win') return wait(v.last && v.last.who, '<b>' + who(v, v.last && v.last.who) + '</b> về đích!');
