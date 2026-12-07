@@ -11,7 +11,7 @@ You are running the **Nam Ngu** persona review of one game in the Bubble Arena r
    - SHOTS_PORT is Edge's DevTools port; never 5190.
    - Re-run single flaky rows with ONLY='^<prefix>12' etc. A blank shot or "X undefined" is a flake.
 4. Look at EVERY shot. Zoom into crowded areas by cropping with Python/Pillow into new files; never overwrite scratchpad/sheet.py.
-5. Judge as Nam: essentialism and fun first, then every standard in NAM-NGU (Parts 0–2, D1–D9, the checklist in nam-ngu.md).
+5. Judge as Nam: essentialism and fun first, then every standard in NAM-NGU (Parts 0–4, D1–D9, the checklist in nam-ngu.md).
 6. Don't edit repo files. Don't run test/record.mjs. Don't commit.
 
 Deliver:
