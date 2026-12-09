@@ -204,7 +204,8 @@
     mic.hidden = !(micOK && (rec || !hasText)); mic.disabled = !!(rec && rec.phase === 'stt'); // while dictating the box fills up, but the finger is still on the mic
     sendB.hidden = !can || !mic.hidden || !hasText; // no dead, dimmed Send: it appears with the text
     const who = scr.querySelector('.chat-who'), on = (view && view.online || []).filter(n => (view.bots || []).indexOf(n) < 0);
-    who.innerHTML = on.slice(0, 6).map(n => av(n, 'sm')).join('') + (on.length > 6 ? '<em>+' + (on.length - 6) + '</em>' : '');
+    const whoH = on.slice(0, 6).map(n => av(n, 'sm')).join('') + (on.length > 6 ? '<em>+' + (on.length - 6) + '</em>' : '');
+    if (who.__h !== whoH) { who.__h = whoH; who.innerHTML = whoH; } // every game update lands here: touch the avatars only when the people change
   }
   function note(text, ms) {
     const n = scr && scr.querySelector('.chat-note'); if (!n) return;
