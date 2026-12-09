@@ -123,3 +123,32 @@ body.chat-open .chat-scr { display: flex; animation: chatIn .2s ease-out; }
 .chat-toast.out { opacity: 0; transform: translateX(-2vw); }
 .chat-tv.docked .chat-toast { max-width: 100%; }
 @keyframes chatToast { from { opacity: 0; transform: translateY(2vh) scale(.9); } to { opacity: 1; transform: none; } }
+
+/* ---- the list's scrollbar: thin, in the chat's accent, no grey track ---- */
+.chat-list { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ch-accent) 45%, transparent) transparent; }
+.chat-list::-webkit-scrollbar { width: 6px; }
+.chat-list::-webkit-scrollbar-track { background: transparent; }
+.chat-list::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--ch-accent) 45%, transparent); border-radius: 3px; }
+.chat-list::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--ch-accent) 75%, transparent); }
+
+/* ---- your own chat colours (🎨 in the header; this phone only). !important beats the game's inline theme ---- */
+.chat-paint { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; background: transparent; color: var(--ch-accent); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.chat-paint svg { width: 24px; height: 24px; }
+.chat-skins { flex: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding: 10px 12px; background: rgba(0, 0, 0, .45); border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.chat-skins[hidden] { display: none; }
+.chat-sw { width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .25); overflow: hidden; display: flex; transform: rotate(-45deg); cursor: pointer; background: none; }
+.chat-sw i { flex: 1; }
+.chat-sw.on { border-color: var(--ch-accent); box-shadow: 0 0 0 2px rgba(0, 0, 0, .6), 0 0 0 4px var(--ch-accent); }
+.chat-scr[data-skin] .chat-bg { background: var(--chs-bg) !important; }
+.chat-scr[data-skin='blue'] { --ch-accent: #4ea8ff !important; --ch-mine: #0084ff !important; --ch-mine-ink: #fff !important; --ch-theirs: #3a3b3c !important; --ch-theirs-ink: #e4e6eb !important; --chs-bg: #18191a; }
+.chat-scr[data-skin='pink'] { --ch-accent: #ff8fc0 !important; --ch-mine: #ff4f9a !important; --ch-mine-ink: #fff !important; --ch-theirs: #ffe3ef !important; --ch-theirs-ink: #4a0f2a !important; --chs-bg: #2a0d1c; }
+.chat-scr[data-skin='green'] { --ch-accent: #5be38d !important; --ch-mine: #1db954 !important; --ch-mine-ink: #fff !important; --ch-theirs: #e8f7ee !important; --ch-theirs-ink: #0f2a1a !important; --chs-bg: #0f1f17; }
+.chat-scr[data-skin='purple'] { --ch-accent: #b79cff !important; --ch-mine: #8a5cf6 !important; --ch-mine-ink: #fff !important; --ch-theirs: #efe9ff !important; --ch-theirs-ink: #2a1650 !important; --chs-bg: #1a1030; }
+.chat-scr[data-skin='night'] { --ch-accent: #ffc94a !important; --ch-mine: #ffc94a !important; --ch-mine-ink: #2b0a0f !important; --ch-theirs: #2c2c34 !important; --ch-theirs-ink: #f2f2f2 !important; --chs-bg: #111116; }
+.chat-scr[data-skin='light'] { --ch-accent: #c1121f !important; --ch-mine: #e63946 !important; --ch-mine-ink: #fff !important; --ch-theirs: #ffffff !important; --ch-theirs-ink: #222 !important; --chs-bg: #efe9df; }
+.chat-scr[data-skin='light'] .chat-top { background: rgba(0, 0, 0, .06); border-bottom-color: rgba(0, 0, 0, .08); }
+.chat-scr[data-skin='light'] .chat-x { background: rgba(0, 0, 0, .08); color: #2b0a0f; }
+.chat-scr[data-skin='light'] .chat-bar { background: rgba(0, 0, 0, .06); }
+.chat-scr[data-skin='light'] .chat-in { border-color: rgba(0, 0, 0, .15); background: #fff; }
+.chat-scr[data-skin='light'] .chat-mic { background: rgba(0, 0, 0, .08); color: #2b0a0f; }
+.chat-scr[data-skin='light'] .chat-empty { color: rgba(43, 10, 15, .55); }

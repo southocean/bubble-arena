@@ -1107,9 +1107,9 @@ body.quake-s .table { animation: quakeS .36s ease; }
   background: linear-gradient(transparent, rgba(30, 6, 10, .92) 30%); }
 .over-bar .btn { width: min(100%, 520px); }
 body.phone-body .react-fab { z-index: 45; }
-/* on a wide screen the phone view is a centred column: keep the emoji button at the column's right edge, not the window's
+/* on a wide screen the phone view is a centred column: keep the emoji button inside the column, 12 px from its right edge like on a phone, not at the window edge
    (games that offer a .fab-spot place it themselves; this is the default for the rest) */
-body.phone-body .react-fab:not(.spotted) { right: max(12px, calc((100vw - 536px) / 2 - 62px)); } /* just outside the column when there is room */
+body.phone-body .react-fab:not(.spotted) { right: max(12px, calc((100vw - 560px) / 2 + 12px)); } /* inside the column, where a phone would have it (mobile first) */
 
 /* ---------- Round 10: Đổi Vận by drag and drop ---------- */
 .alter-slots { display: flex; gap: 8px; justify-content: center; margin-bottom: 4px; }

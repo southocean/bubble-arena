@@ -11,6 +11,7 @@
   const esc = s => (A().esc ? A().esc(s) : String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
   const av = (n, c) => (A().av ? A().av(n, c) : '<span class="av ' + (c || '') + '">' + esc(String(n || '?').charAt(0)) + '</span>');
   const MAX = 300, DICT_MAX_MS = 60000;
+  const PAINT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="7.5" cy="11" r="1.4" fill="currentColor"/><circle cx="10.5" cy="7" r="1.4" fill="currentColor"/><circle cx="15" cy="7.5" r="1.4" fill="currentColor"/></svg>';
   const XSVG = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 2.5l5 5M7.5 2.5l-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
   const BUBBLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2c-5 0-9 3.5-9 7.9 0 2.5 1.3 4.7 3.3 6.1l-.7 3.4 3.8-2.1c.8.2 1.7.3 2.6.3 5 0 9-3.5 9-7.8S17 3.2 12 3.2z" fill="currentColor"/><circle cx="8" cy="11.2" r="1.3" fill="var(--ch-fab-dot,#2b0a0f)"/><circle cx="12" cy="11.2" r="1.3" fill="var(--ch-fab-dot,#2b0a0f)"/><circle cx="16" cy="11.2" r="1.3" fill="var(--ch-fab-dot,#2b0a0f)"/></svg>';
   const MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
@@ -53,7 +54,8 @@
     fab.addEventListener('click', () => setOpen(true));
     scr = el('section', 'chat-scr');
     scr.setAttribute('role', 'dialog'); scr.setAttribute('aria-label', 'Chat');
-    scr.innerHTML = '<div class="chat-bg"></div><header class="chat-top"><b class="chat-title">' + BUBBLE + '</b><span class="chat-who"></span><button class="chat-x" type="button" aria-label="Đóng">' + XSVG + '</button></header>' +
+    scr.innerHTML = '<div class="chat-bg"></div><header class="chat-top"><b class="chat-title">' + BUBBLE + '</b><span class="chat-who"></span><button class="chat-paint" type="button" aria-label="Màu chat" title="Màu chat">' + PAINT + '</button><button class="chat-x" type="button" aria-label="Đóng">' + XSVG + '</button></header>' +
+      '<div class="chat-skins" hidden>' + SKINS.map(k => '<button type="button" class="chat-sw" data-skin="' + k.id + '" aria-label="' + k.name + '" title="' + k.name + '"><i style="background:' + k.a + '"></i><i style="background:' + k.b + '"></i></button>').join('') + '</div>' +
       '<button class="chat-turn" type="button" hidden>👉 Tới lượt bạn<b class="chat-turn-s"></b></button>' +
       '<div class="chat-list" aria-live="polite"></div><div class="chat-note" hidden></div>' +
       '<div class="chat-rec" hidden><i class="chat-dot"></i><b class="chat-sec">0:00</b><span class="chat-hint"></span><button class="chat-drop" type="button">Hủy</button><button class="chat-edit" type="button" hidden>Sửa</button></div>' +
@@ -64,6 +66,11 @@
     root.appendChild(fab); root.appendChild(scr);
     document.body.appendChild(root);
     scr.querySelector('.chat-x').addEventListener('click', () => setOpen(false));
+    // your own chat colours: this phone only (localStorage), on top of whatever the game paints
+    const skins = scr.querySelector('.chat-skins');
+    scr.querySelector('.chat-paint').addEventListener('click', () => { skins.hidden = !skins.hidden; });
+    skins.addEventListener('click', e => { const b = e.target.closest('.chat-sw'); if (!b) return; setSkin(b.dataset.skin); skins.hidden = true; });
+    setSkin(loadSkin());
     scr.querySelector('.chat-turn').addEventListener('click', () => setOpen(false)); // back to the game; the draft stays in the box
     const form = scr.querySelector('.chat-bar'), inp = scr.querySelector('.chat-in');
     form.addEventListener('submit', e => { e.preventDefault(); sendText(false); });
@@ -169,6 +176,23 @@
       (mine ? '' : '<span class="chat-av">' + (last ? av(m.name, 'sm') : '') + '</span>') +
       '<div class="chat-col">' + (first && !mine ? '<span class="chat-name">' + esc(m.name) + '</span>' : '') +
       '<p class="chat-bub">' + esc(m.text) + (m.mic ? '<i class="chat-micmark" title="Đọc bằng giọng nói">🎤</i>' : '') + '</p></div></div>';
+  }
+  // Chat colours, chosen per phone. 'game' follows the game's own chat theme.
+  const SKINS = [
+    { id: 'game', name: 'Theo game', a: '#e63946', b: '#fff8e7' },
+    { id: 'blue', name: 'Xanh dương', a: '#0084ff', b: '#3a3b3c' },
+    { id: 'pink', name: 'Hồng', a: '#ff4f9a', b: '#ffe3ef' },
+    { id: 'green', name: 'Xanh lá', a: '#1db954', b: '#e8f7ee' },
+    { id: 'purple', name: 'Tím', a: '#8a5cf6', b: '#efe9ff' },
+    { id: 'night', name: 'Đêm', a: '#ffc94a', b: '#2c2c34' },
+    { id: 'light', name: 'Sáng', a: '#e63946', b: '#ffffff' }
+  ];
+  const loadSkin = () => { try { return localStorage.getItem('ba-chat-skin') || 'game'; } catch (e) { return 'game'; } };
+  function setSkin(id) {
+    if (!SKINS.some(k => k.id === id)) id = 'game';
+    try { localStorage.setItem('ba-chat-skin', id); } catch (e) { /* private mode */ }
+    if (id === 'game') delete scr.dataset.skin; else scr.dataset.skin = id;
+    scr.querySelectorAll('.chat-sw').forEach(b => b.classList.toggle('on', b.dataset.skin === id));
   }
   let drawnIds = '';
   function renderList(force) {
