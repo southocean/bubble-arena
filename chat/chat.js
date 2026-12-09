@@ -177,9 +177,22 @@
     if (!force && ids === drawnIds) return;
     const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 60, old = drawnIds;
     drawnIds = ids;
-    box.innerHTML = list.length ? list.map((m, i) => bubbleHTML(m, list[i - 1], list[i + 1])).join('') :
-      '<p class="chat-empty">' + BUBBLE + '<span>Chưa ai nhắn gì</span></p>';
-    if (old && list.length) { const lastRow = box.lastElementChild; if (lastRow && old.indexOf(String(list[list.length - 1].id)) < 0) lastRow.classList.add('pop'); }
+    // New lines at the end (the usual case): drop rows trimmed off the top, redraw only the rows whose grouping
+    // changed (the old last row, the new first row) and append the new ones. Anything else redraws the whole list.
+    const rows = Array.from(box.querySelectorAll('.chat-row')), have = rows.map(r => +r.dataset.id), keep = list.findIndex(m => m.id === have[have.length - 1]);
+    const tail = !force && old && old.split('|')[1] === me() && have.length && keep >= 0 && list.length > keep + 1 &&
+      list.slice(0, keep + 1).every(m => have.indexOf(m.id) >= 0) && have.indexOf(list[0].id) >= 0;
+    if (tail) {
+      const row = (i, cls) => { const d = document.createElement('div'); d.innerHTML = bubbleHTML(list[i], list[i - 1], list[i + 1]); const r = d.firstElementChild; if (cls) r.classList.add(cls); return r; };
+      let cut = false; rows.forEach(r => { if (!list.some(m => m.id === +r.dataset.id)) { r.remove(); cut = true; } });
+      const first = box.querySelector('.chat-row'); if (cut && first) first.replaceWith(row(0));
+      const lastOld = box.querySelector('.chat-row[data-id="' + list[keep].id + '"]'); if (lastOld && keep > 0) lastOld.replaceWith(row(keep));
+      for (let i = keep + 1; i < list.length; i++) box.appendChild(row(i, i === list.length - 1 ? 'pop' : ''));
+    } else {
+      box.innerHTML = list.length ? list.map((m, i) => bubbleHTML(m, list[i - 1], list[i + 1])).join('') :
+        '<p class="chat-empty">' + BUBBLE + '<span>Chưa ai nhắn gì</span></p>';
+      if (old && list.length) { const lastRow = box.lastElementChild; if (lastRow && old.indexOf(String(list[list.length - 1].id)) < 0) lastRow.classList.add('pop'); }
+    }
     if (atEnd || force) box.scrollTop = box.scrollHeight;
   }
   function syncBar() {
