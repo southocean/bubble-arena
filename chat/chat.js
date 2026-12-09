@@ -347,7 +347,7 @@
   /* ---- app.js hooks ---- */
   function add(m) {
     if (!m || !m.id || list.some(x => x.id === m.id)) return false;
-    list.push(m); list.sort((a, b) => a.id - b.id); if (list.length > 80) list = list.slice(-80);
+    list.push(m); list.sort((a, b) => a.id - b.id); if (list.length > 30) list = list.slice(-30); // live chat: a short tail keeps each redraw cheap
     return true;
   }
   const Chat = {

@@ -1537,6 +1537,7 @@
         send({ type: 'claim', name: n, key: profile().key });
       } else if (a === 'botadd') send({ type: 'bot', op: 'add' });
       else if (a === 'botrm') { e.stopPropagation(); send({ type: 'bot', op: 'rm', name: el.dataset.name }); }
+      else if (a === 'lbkick') { e.stopPropagation(); if (confirm('Remove ' + el.dataset.name + ' from the room?')) send({ type: 'admin', kind: 'free', arg: el.dataset.name }); }
       else if (a === 'release' || a === 'notme') {
         if (a === 'notme' && !confirm('Not ' + view.me + '? Pick your name again.')) return;
         store('ba-seat', null); if (ui) { ui = null; render(); } send({ type: 'release' });
@@ -1908,7 +1909,10 @@
       if (window.Chat) Chat.update(view, view.phase === 'lobby' ? null : modOf(view), gameOf(view));
       const inp2 = document.getElementById('newname');
       if (inp2 && typed != null) { inp2.value = typed; if (focused) { inp2.focus(); try { inp2.setSelectionRange(typed.length, typed.length); } catch (e) { /* ignore */ } } }
-      if (inp2) { inp2.oninput = () => { const g = document.getElementById('sugg'), b = document.getElementById('joinbtn'); if (g) g.innerHTML = paint(suggHTML(inp2.value)); if (b) b.textContent = joinLabel(inp2.value); }; } // typing turns "Join as…" into "Join", with matching names under it
+      if (inp2) { inp2.oninput = () => { const g = document.getElementById('sugg'), b = document.getElementById('joinbtn'); if (g) g.innerHTML = paint(suggHTML(inp2.value)); if (b) b.textContent = joinLabel(inp2.value); };
+        // tapping the name box opens Join as… (every known name + its own box), like the button next to it
+        const openNames = e => { if (inp2.value.trim()) return; if (e) e.preventDefault(); inp2.blur(); ui = { kind: 'names' }; render(); };
+        inp2.onpointerdown = openNames; inp2.onfocus = () => openNames(); } // typing turns "Join as…" into "Join", with matching names under it
       morph($modal, paint((view.phase === 'play' && me && (view.away || []).indexOf(me) >= 0)
         ? '<div class="away-ov" data-act="back"><div class="away-in"><div class="away-bot">' + icon('bot') + '</div><h2>You’re away</h2><p>A bot is playing for you.</p><button class="btn big away-back" data-act="back">' + icon('play') + ' I’m back</button></div></div>'
         : (ui && SHELL_UI[ui.kind]) || !modOf(view) || view.phase === 'lobby' ? modalHTML() : modOf(view).phoneModal(view, pkCtx())));
@@ -1975,7 +1979,8 @@
           const mine = n === me, bot = bots.indexOf(n) >= 0, live = !bot && on.indexOf(n) >= 0, takeover = !mine && !live && !bot;
           return '<button class="ph-name ' + (mine ? 'mine ' : '') + (!mine ? 'taken' : '') + (bot ? ' bot' : '') + '" data-act="' + (mine ? 'notme' : 'claim') + '" data-name="' + esc(n) + '"' + (takeover ? ' data-takeover="1"' : '') + (!mine && live ? ' disabled' : '') + '>' +
             av(n, 'lg') + '<b>' + esc(n) + '</b><small>' + (n === view.host ? icon('crown') + ' ' : '') + (mine ? 'you' : bot ? '🤖 bot' : live ? 'here' : 'offline · tap to take over') + '</small>' +
-            (bot && canBot ? '<span class="bot-x" data-act="botrm" data-name="' + esc(n) + '" title="Remove">✕</span>' : '') + '</button>';
+            (bot && canBot ? '<span class="bot-x" data-act="botrm" data-name="' + esc(n) + '" title="Remove">✕</span>' : '') +
+            (!bot && !mine && canBot && view.phase !== 'play' ? '<span class="bot-x" data-act="lbkick" data-name="' + esc(n) + '" title="Remove from the room">✕</span>' : '') + '</button>'; // the host frees a seat (someone who went offline)
         }).join('') + botTile + '</div>' : '<p class="hint">Nobody yet. Share the code: <b>' + code + '</b></p>');
       h += '<h3 class="sec">Game' + picker + '</h3>' + gamePickHTML(view, 'data-act');
       h += '<h3 class="sec">Table settings' + picker + '</h3>' + (modOf(view) ? modOf(view).lobbyOptsHTML(view, 'data-act') : packsHTML(view, 'data-act'));

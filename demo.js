@@ -77,6 +77,9 @@
   }
   function step(r) {
     const S = r.S, now = Date.now();
+    // the bots stand in like the server's away-bot, so engines that play their bots on their own clock (Đồng Tâm,
+    // Nhanh Mắt: s.away) move them at the planned moment instead of waiting for this loop's polling
+    if (S.phase === 'play' && G.id(S) !== 'masoi') { S.away = {}; botNames(r).forEach(n => { S.away[n] = true; }); } else S.away = {};
     let changed = G.tick(S, now);
     if (S.phase === 'play' && !r.paused) {
       const bots = botNames(r);
@@ -168,7 +171,7 @@
       if (now - (r.chatAt[sock.cid] || 0) < 500) return;
       r.chatAt[sock.cid] = now;
       const last = r.chat.length ? r.chat[r.chat.length - 1].id : 0, line = { id: Math.max(now, last + 1), name, text, mic: msg.mic ? 1 : 0 };
-      r.chat.push(line); if (r.chat.length > 60) r.chat.shift();
+      r.chat.push(line); if (r.chat.length > 20) r.chat.shift();
       sendAll(r, { type: 'chat', m: line });
       return;
     }
@@ -186,7 +189,7 @@
         case 'pkopts': err = G.setPokerOpts(S, a); break;
         case 'gopts': err = G.setOpts(S, a); break;
         case 'host': if (S.claims[a]) S.host = a; break;
-        case 'free': if (S.phase === 'lobby') delete S.claims[a]; break;
+        case 'free': if (S.phase !== 'play' && S.claims[a]) { delete S.claims[a]; S.seats = (S.seats || []).filter(n => n !== a); } break;
         case 'kick': err = G.kick(S, a); break;
         case 'abort': if (S.phase === 'play') { S.phase = 'over'; G.again(S); } break;
         case 'exp': err = E.setExpansion(S, !(S.expansion !== false)); break;
@@ -232,6 +235,7 @@
       if (room.chat && room.chat.length) room.socks.get(m.id).deliver({ type: 'chatlog', list: room.chat });
       broadcast(room);
     } else if (m.kind === 'close' && room) { room.socks.delete(m.id); broadcast(room); }
+    else if (m.kind === 'poke' && room) step(room);
     else if (m.kind === 'send' && room) { const s = room.socks.get(m.id); if (s) handle(room, s, m.msg); }
     else if (m.kind === 'deliver') { const s = local.get(m.id); if (s) s.deliver(m.msg); }
     else if (m.kind === 'gone' && !room) { // the room's tab closed: carry on in a fresh room here
@@ -265,5 +269,8 @@
       close() { local.delete(id); if (room) room.socks.delete(id); else if (ch) ch.postMessage({ kind: 'close', id }); }
     };
   }
+  // The room lives in the first tab that opened it. If that tab is in the background its timers barely run, and the
+  // bots seemed to wait for a clock to run out. A visible tab without the room keeps it stepping over the channel.
+  setInterval(() => { if (ch && !room && local.size && document.visibilityState === 'visible') ch.postMessage({ kind: 'poke' }); }, 200);
   root.PhaoDemo = { link, BOTS };
 })(this);

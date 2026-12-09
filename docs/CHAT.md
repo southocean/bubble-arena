@@ -48,7 +48,7 @@ New messages show as small one-line toasts (avatar, name, text, then 🎤 when d
 
 ## The server (`server/src/index.js`)
 - Message types: phone → server `{ type: 'chat', text, mic }`; server → everyone `{ type: 'chat', m: { id, name, text, mic } }`; server → a new socket `{ type: 'chatlog', list }`. `chat` is on the reserved list in CLAUDE.md and is handled before any game code, so no engine ever sees it as a move.
-- Kept **in memory only** on the Room object: the last 60 lines, sent to every socket that connects (a reload or a late join sees recent chat). Never written to storage, never in the game state `S`, never in a view. A room that hibernates or is evicted forgets its chat; that is fine for table talk.
+- Kept **in memory only** on the Room object: the last 20 lines (the phone keeps 30), sent to every socket that connects (a reload or a late join sees recent chat). Never written to storage, never in the game state `S`, never in a view. A room that hibernates or is evicted forgets its chat; that is fine for table talk.
 - `id` is the server time (and always grows), so a phone's "seen up to" survives a room that forgot its history.
 - Validation:
   - only a phone with a name (seated or claimed) may talk; the TV and nameless phones get "Chọn tên để chat";

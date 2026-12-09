@@ -52,11 +52,11 @@ const REACT_GAP_MS = 700;
    in memory only: a short history for a reload or a late join, never written to storage, never in the game state S,
    never in a view. Gone when the room hibernates or is evicted, which is fine for table talk. */
 const CHAT_MAX = 300;        // characters, after trimming
-const CHAT_KEEP = 60;        // messages kept for new sockets
+const CHAT_KEEP = 20;        // messages kept for new sockets (live chat: a short tail, sent on every (re)connect)
 const CHAT_GAP_MS = 500;     // one message per half second per phone
 const CHAT_RAW_MAX = 4096;   // a frame bigger than this is not a chat message (the platform allows 1 MiB per frame)
 // Admin kinds a phone may only send as the host (the TV may always): the game and its settings
-const HOST_ONLY = ['game', 'pkopts', 'gopts', 'pack', 'exp'];
+const HOST_ONLY = ['game', 'pkopts', 'gopts', 'pack', 'exp', 'free'];
 // Bots the host can sit at the table (robot names, so they never land in a real person's club history)
 const BOT_NAMES = ['Bíp', 'Bốp', 'Robo', 'Chíp', 'Tèo', 'Mèo', 'Cún', 'Bơ', 'Nấm', 'Kẹo', 'Bông', 'Su'];
 const isBot = (S, n) => /^bot:/.test((S.claims || {})[n] || '');
@@ -292,7 +292,7 @@ export class Room extends DurableObject {
         case 'pkopts': err = G.setPokerOpts(S, arg); break;
         case 'gopts': err = G.setOpts(S, arg); break;
         case 'host': if (S.claims[arg]) S.host = arg; break;
-        case 'free': if (S.phase === 'lobby') delete S.claims[arg]; break;
+        case 'free': if (S.phase !== 'play' && S.claims[arg]) { delete S.claims[arg]; S.seats = (S.seats || []).filter(n => n !== arg); if (S.keys) delete S.keys[arg]; if (S.more) S.more = S.more.filter(n => n !== arg); } else err = 'Remove players between games'; break; // the host frees a seat in the waiting room
         case 'kick': err = G.kick(S, arg); break;
         case 'abort': if (S.phase === 'play') { S.phase = 'over'; G.again(S); } break;
         case 'exp': err = E.setExpansion(S, !(S.expansion !== false)); break;

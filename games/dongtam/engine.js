@@ -38,7 +38,7 @@
     const CLEAR_MS = 3200;     // the màn clears (lanterns), the reward lands
     const LAST_MS = 3600;      // the last màn clears before the end screen
     const IDLE_SHOW = 25000, IDLE_MS = 55000; // the AFK net: badge after 25 s of silence, the lowest card plays itself at 55 s
-    const PACE_MIN = 900, PACE = 230, NOISE = 0.2; // bots: 0.9 s + 0.23 s per number of gap, × lognormal noise
+    const PACE_MIN = 700, PACE = 90, NOISE = 0.2, PACE_MAX = 6500; // bots: 0.7 s + 0.09 s per number of gap, × lognormal noise, at most 6.5 s (slower felt like the bots weren't playing)
     const rnd = n => Math.floor(Math.random() * n);
     const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
     const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) * 2; // ≈ N(0, 1)
@@ -102,7 +102,7 @@
         const c = g.hands[n][0];
         let d;
         if (holders.length === 1) d = 500 + rnd(500); // alone with cards: no reason to wait
-        else d = PACE_MIN + (c - g.top) * PACE * Math.exp(NOISE * gauss());
+        else d = Math.min(PACE_MAX, PACE_MIN + (c - g.top) * PACE * Math.exp(NOISE * gauss()));
         g.plan[n] = { at: now + Math.round(d), type: 'play', c };
       });
       // the chuông: a bot strikes it at the start of a big màn when sen are short (the first bot seat, once a màn)
@@ -305,7 +305,7 @@
       const g = s.dt; if (!g || s.phase !== 'play' || !byName(s, name)) return null;
       let pl = g.plan[name];
       if (!pl) {
-        if (g.stage === 'sync' && g.sync.indexOf(name) < 0) pl = g.plan[name] = { at: g.stageAt + 600, type: 'ready' };
+        if (g.stage === 'sync' && g.sync.indexOf(name) < 0) pl = g.plan[name] = { at: g.stageAt + 300 + rnd(500), type: 'ready' };
         else if (g.stage === 'vote' && g.votes[name] !== true) pl = g.plan[name] = { at: g.stageAt + 1200, type: 'vote', yes: true };
         else if (g.stage === 'play' && g.hands[name].length) { const keep = Object.assign({}, g.plan); replan(s, g.lastAt || now, false); pl = g.plan[name]; Object.keys(keep).forEach(k => { g.plan[k] = keep[k]; }); g.plan[name] = pl; }
       }

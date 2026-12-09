@@ -85,7 +85,7 @@
     const show = P.slice(-3), base = n - show.length;
     return '<div class="dt-pile">' + show.map((p, i) => {
       const idx = base + i, topCard = idx === n - 1, cracked = !p.ok && topCard && v.stage === 'fail';
-      return card(p.c, 'pc d' + (show.length - 1 - i) + (topCard ? ' top' : '') + (cracked ? ' cracked' : ''), ' data-key="pc' + v.level + '-' + idx + '" data-pk="' + idx + '"');
+      return card(p.c, 'd' + (show.length - 1 - i) + (topCard ? ' top' : '') + (cracked ? ' cracked' : ''), ' data-key="pc' + v.level + '-' + idx + '" data-pk="' + idx + '"');
     }).join('') + (v.stage === 'fail' && v.fail ? '<i class="dt-crackon" data-key="ck' + v.level + '-' + n + '" style="--el:' + Math.round(-born('fl' + v.game + '-' + v.level + '-' + n + (tv ? 't' : ''), v, v.stageAgo)) + 'ms">' + img('fx-fail', 'dt-crack') + '</i>' : '') +
       '<span class="dt-by' + (v.stage === 'fail' ? ' bad' : '') + '">' + K().av(P[P.length - 1].by, 'xs') + '</span></div>';
   }

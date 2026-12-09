@@ -1,7 +1,7 @@
 /* Bầu Cua Tôm Cá: the phone and the big screen. Vietnamese only (a Tết table game, see NAM-NGU §1b).
    Phone: the purse on top, the porcelain bowl on its plate (it shakes, then lifts on the three dice), the lacquer mat of six
    animals to tap your coins onto, the coin tray, and the action row (🏮 Bảng left, Xong right, the clock above).
-   Big screen: the Tết courtyard; the bowl and the mat on the red tablecloth with everyone's bets as little avatars; the
+   Big screen: the Tết courtyard; the bowl and the mat on the red tablecloth with everyone's bets as little chips; the
    purses down the side; the last rolls along the bottom. The luck spirits (Ông Địa, Thần Tài, the child with lì xì, the
    sad cat, the carp turning dragon, the lion head) come out for the moments. The shell routes data-act="bc-…" here. */
 (function () {
@@ -33,12 +33,19 @@
     return '<div class="bc-bowlbox st-' + (lifted ? 'show' : st) + (tv ? ' tv' : '') + '" style="--ago:-' + ago + 'ms">' + img('plate', 'bc-plate') + dice +
       img('bowl', 'bc-bowl') + (st === 'roll' ? '<i class="bc-dust"></i>' : '') + '</div>';
   }
-  // who has what on an animal: avatars with their amount (yours first, as a coin stack)
+  // Keep the table's placement order as stakes grow. The phone has a separate gold stack for your own bet.
   function stakes(v, k, tv) {
-    const list = (v.table[k] || []).slice().sort((a, b) => (b.name === v.me) - (a.name === v.me) || b.amt - a.amt);
-    const others = tv ? list : list.filter(x => x.name !== v.me), max = tv ? 6 : 4;
-    return '<span class="bc-who">' + others.slice(0, max).map(x => '<span class="bc-st">' + K().av(x.name, 'xs') + (tv ? '<b>' + x.amt + '</b>' : '') + '</span>').join('') +
-      (others.length > max ? '<span class="bc-more">+' + (others.length - max) + '</span>' : '') + '</span>';
+    const list = (v.table[k] || []).filter(x => tv || x.name !== v.me);
+    const max = tv ? 6 : 2, extra = list.slice(max);
+    const label = x => x.name + ': ' + xu(x.amt);
+    const chips = list.slice(0, max).map(x => {
+      const initial = Array.from(x.name)[0].toUpperCase();
+      return '<span class="bc-st" data-bc-bettor="' + esc(x.name) + '" data-key="bc-st:' + esc(x.name) + '" role="img" aria-label="' + esc(label(x)) + '">' +
+        '<span class="bc-st-initial" style="background-color:' + K().colorOf(x.name) + '">' + esc(initial) + '</span><b>' + x.amt + '</b></span>';
+    }).join('');
+    const more = extra.length ? '<span class="bc-more" data-key="bc-more" role="img" aria-label="' + esc(extra.map(label).join(', ')) + '">+' +
+      extra.length + ' · ' + xu(extra.reduce((sum, x) => sum + x.amt, 0)) + '</span>' : '';
+    return '<span class="bc-who">' + chips + more + '</span>';
   }
   function mat(v, tv) {
     const lifted = !!v.dice, hits = k => lifted ? v.dice.filter(d => d === k).length : 0;
@@ -143,7 +150,7 @@
   }
   function rules() {
     return '<div class="pk-rules bc-rules"><img class="rules-cover" src="' + ART + 'cover.webp' + AV + '" alt="" onerror="this.remove()">' +
-      '<p><b>Bầu Cua Tôm Cá</b>, trò lắc bát ngày Tết. 2–12 người. Nhà cái là trò chơi, nên ai cũng được chơi. Mỗi người bắt đầu với <b>100 xu</b>.</p>' +
+      '<p><b>Bầu Cua Tôm Cá</b>, trò lắc bát ngày Tết. Từ 2 đến 12 người. Nhà cái là trò chơi, nên ai cũng được chơi. Mỗi người bắt đầu với <b>100 xu</b>.</p>' +
       '<div class="bc-rex">' + ['nai', 'bau', 'ga', 'ca', 'cua', 'tom'].map(k => img(k)).join('') + '</div>' +
       '<p><b>Đặt:</b> chọn đồng xu (1, 5, 10, 25) rồi chạm vào con vật. Đặt bao nhiêu con cũng được. Chạm vào xu trên con vật để lấy lại. Xong thì bấm <b>Xong</b>; ai cũng xong (hoặc hết giờ) thì mở bát.</p>' +
       '<p><b>Mở bát:</b> ba con xúc xắc. Mỗi con ra trùng con bạn đặt thì được trả bằng số xu đã đặt, và giữ lại tiền đặt. Ra 2 con: gấp đôi; ra 3 con: gấp ba. Không ra con nào: mất tiền đặt.</p>' +
@@ -254,6 +261,22 @@
     const d = document.createElement('div'); d.className = 'bc-pop'; d.innerHTML = html; document.body.appendChild(d);
     setTimeout(() => { d.classList.add('out'); setTimeout(() => d.remove(), 500); }, ms || 2600);
   }
+  function landBet(e, me, tv) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // The phone handles events before its DOM update; both views have the current mat by the next frame.
+    requestAnimationFrame(() => {
+      const root = tv ? '.bc-tv.st-bet .bc-mat' : '.pk-ph.bc.st-bet .bc-mat';
+      const tile = document.querySelector(root + ' .bc-tile[data-sym="' + CSS.escape(e.sym) + '"]');
+      if (!tile) return;
+      const chip = !tv && e.who === me ? tile.querySelector('.bc-mine .bc-coin') :
+        tile.querySelector('[data-bc-bettor="' + CSS.escape(e.who) + '"]') || tile.querySelector('.bc-more');
+      if (chip) chip.animate([
+        { transform: 'translateY(-7px) scale(1.08)' },
+        { transform: 'translateY(1px) scale(.96)', offset: .65 },
+        { transform: 'none' }
+      ], { duration: 230, easing: 'cubic-bezier(.25,.9,.35,1)' });
+    });
+  }
   function events(evs, v, ctx, first, tvMode) {
     if (first) return;
     const A = K(), CT = C(), me = v.me, quiet = !tvMode && v.tvs;
@@ -264,8 +287,10 @@
           setTimeout(() => { A.sfx('give', 0.8); pop(img('ongdia', 'bc-pop-og') + img('lixi', 'bc-pop-lx') + '<b>Ông Địa lì xì ' + v.lixiAmt + ' xu</b><small>Lộc đầu năm, chơi tiếp nào!</small>', 2800); }, 300);
           ctx && ctx.buzz && ctx.buzz([40, 30, 40]);
         } else if (tvMode && e.lixi && e.lixi.length) A.toast('🧧 Ông Địa lì xì ' + e.lixi.map(esc).join(', '));
-      } else if (e.type === 'bet') { if (tvMode) A.sfx('chip', 0.35); else if (e.who === me) A.sfx('coin', 0.6); }
-      else if (e.type === 'unbet') { if (!tvMode && e.who === me) A.sfx('chips', 0.4); }
+      } else if (e.type === 'bet') {
+        if (tvMode) A.sfx('chip', 0.35); else if (e.who === me) A.sfx('coin', 0.6);
+        if (v.stage === 'bet' && v.table[e.sym].some(x => x.name === e.who)) landBet(e, me, tvMode);
+      } else if (e.type === 'unbet') { if (!tvMode && e.who === me) A.sfx('chips', 0.4); }
       else if (e.type === 'roll') {
         if (!quiet) { A.sfx('rattle', 0.8); setTimeout(() => A.sfx('rattle', 0.75), 950); setTimeout(() => A.sfx('rattle', 0.7), 1800); }
         if (!tvMode && ctx && ctx.buzz) ctx.buzz([30, 60, 30, 60, 30, 60, 30]);

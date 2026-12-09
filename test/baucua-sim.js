@@ -30,6 +30,25 @@ ok('2–12 players (the 13th is turned away)');
 }
 ok('bets leave the purse; take back one animal or everything; no over-betting, no unknown animal');
 
+// Phones and the TV see the same public stakes before the bowl opens.
+{ const s = room(3);
+  act(s, 'A', { type: 'bet', sym: 'cua', amt: 25 });
+  act(s, 'B', { type: 'bet', sym: 'cua', amt: 5 });
+  act(s, 'B', { type: 'bet', sym: 'cua', amt: 10 });
+  act(s, 'C', { type: 'bet', sym: 'tom', amt: 1 });
+  const phone = B.view(s, 'A'), tv = B.view(s, null);
+  assert.strictEqual(phone.stage, 'bet');
+  assert.deepStrictEqual(phone.myBets, { cua: 25 });
+  assert.deepStrictEqual(tv.myBets, {});
+  assert.deepStrictEqual(phone.table, tv.table);
+  assert.deepStrictEqual(phone.table.cua, [{ name: 'A', amt: 25 }, { name: 'B', amt: 15 }]);
+  assert.deepStrictEqual(phone.table.tom, [{ name: 'C', amt: 1 }]);
+  assert.deepStrictEqual(phone.table.nai, []);
+  act(s, 'B', { type: 'unbet', sym: 'cua' });
+  assert.deepStrictEqual(B.view(s, 'A').table.cua, [{ name: 'A', amt: 25 }]);
+}
+ok('per-animal stakes update live for phones and the TV');
+
 // the pay-out: each matching die pays the stake once, the stake comes back; no match loses it
 { const s = room(3);
   act(s, 'A', { type: 'bet', sym: 'cua', amt: 10 });                 // 2 crabs: +20, back 30

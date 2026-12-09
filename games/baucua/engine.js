@@ -174,6 +174,7 @@
       now = now || Date.now();
       const t = s.bc || {}, me = name ? byName(s, name) : null, o = opts(s), st = t.stage;
       const lifted = st === 'show' || st === 'end';
+      // Stakes are public on the mat from the moment they are placed; only dice and results wait for the reveal.
       const table = {}; SYMS.forEach(k => { table[k] = []; });
       Object.keys(t.bets || {}).forEach(n => SYMS.forEach(k => { const a = t.bets[n][k]; if (a) table[k].push({ name: n, amt: a }); }));
       return {

@@ -1658,7 +1658,7 @@ body:has(.again-row):not(:has(.pk-act)) .phone { padding-bottom: 80px; }
 
 .lib-head { align-items: center; flex-wrap: nowrap; }
 .lib-ttl { display: flex; flex-direction: column; gap: 0; min-width: 0; } .lib-ttl .ar-sec { margin: 0; }
-.cont-row { align-items: start; }
+.cont-row { align-items: stretch; } /* every card in the row is as tall as the tallest (Back to room was shorter) */
 .lib-bar .gp-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px; }
 .lib-bar .gp-chips::-webkit-scrollbar { display: none; }
 .lib-bar .gp-chip { flex: none; white-space: nowrap; }
