@@ -6,8 +6,8 @@
     const MOD = { phao: E, poker: P, tala: T, sam: S, tienlen: N, uno: U, masoi: M, tranhke: K, baucua: B, spy: Y, matma: D, giangho: GH, noigian: NG, khanhoang: KH, xuyenviet: XV , lathinh: LatHinh , bayla: BayLa , thoikhoi: ThoiKhoi , daovang: DaoVang , chemgio: ChemGio , bangmau: BangMau , nhanhmat: NhanhMat , cangua: CaNgua , dongtam: DongTam , oanquan: OAnQuan , duatrau: DuaTrau , chongoc: ChoNgoc , typhu: TyPhu , nhama: NhaMa , tamquoc: TamQuoc , nothan: NoThan };
     const STATE = { poker: 'pk', tala: 'tl', sam: 'sm', tienlen: 'tn', uno: 'un', masoi: 'ms', tranhke: 'tk', baucua: 'bc', spy: 'sp', matma: 'mm', giangho: 'gh', noigian: 'ng', khanhoang: 'kh', xuyenviet: 'xv' , lathinh: 'lh' , bayla: 'bl' , thoikhoi: 'tx' , daovang: 'dv' , chemgio: 'cg' , bangmau: 'bm' , nhanhmat: 'nm' , cangua: 'cn' , dongtam: 'dt' , oanquan: 'oq' , duatrau: 'dl' , chongoc: 'cq' , typhu: 'tp' , nhama: 'nh' , tamquoc: 'tq' , nothan: 'nt' };      // where each game keeps its state on the room
     const OPTS = { poker: 'pkOpts', tala: 'tlOpts', sam: 'smOpts', tienlen: 'tnOpts', uno: 'unOpts', masoi: 'msOpts', tranhke: 'tkOpts', baucua: 'bcOpts', spy: 'spOpts', matma: 'mmOpts', giangho: 'ghOpts', noigian: 'ngOpts', khanhoang: 'khOpts', xuyenviet: 'xvOpts' , lathinh: 'lhOpts' , bayla: 'blOpts' , thoikhoi: 'txOpts' , daovang: 'dvOpts' , chemgio: 'cgOpts' , bangmau: 'bmOpts' , nhanhmat: 'nmOpts' , cangua: 'cnOpts' , dongtam: 'dtOpts' , oanquan: 'oqOpts' , duatrau: 'dlOpts' , chongoc: 'cqOpts' , typhu: 'tpOpts' , nhama: 'nhOpts' , tamquoc: 'tqOpts' , nothan: 'ntOpts' };
-    // seats per game (the lobby holds up to the biggest; the rest of the games are for 8)
-    const CAP = { masoi: 19, baucua: 12, spy: 12, matma: 12, giangho: 7, noigian: 10, khanhoang: 4, xuyenviet: 5 , lathinh: 10 , bayla: 12 , thoikhoi: 7 , chemgio: 10 , bangmau: 10 , cangua: 4 , dongtam: 4 , oanquan: 2 , chongoc: 5 , typhu: 6 , nhama: 6 , nothan: 10 };
+    // seats per game (the lobby holds any number of humans; Start refuses when seated > cap)
+    const CAP = { tala: 4, sam: 5, tienlen: 4, uno: 5, masoi: 19, baucua: 12, spy: 12, matma: 12, giangho: 7, noigian: 10, khanhoang: 4, xuyenviet: 5 , lathinh: 10 , bayla: 12 , thoikhoi: 7 , chemgio: 10 , bangmau: 10 , cangua: 4 , dongtam: 4 , oanquan: 2 , chongoc: 5 , typhu: 6 , nhama: 6 , nothan: 10 };
     const cap = g => CAP[g] || 8;
     const LIST = Object.keys(MOD).filter(k => MOD[k]);
     const id = s => (MOD[s.gameId] && s.gameId) || 'phao';
@@ -18,8 +18,16 @@
       CAP, cap,
       view(s, name, now) {
         const g = id(s);
-        const v = (g !== 'phao' && s.phase !== 'lobby' && s[STATE[g]]) ? G(s).view(s, name, now) : E.view(s, name, now);
+        const isWatcher = !!(name && s.watch && s.watch[name]);
+        const vName = isWatcher ? null : name; // spectators always receive the public game view (never leak hidden cards)
+        const v = (g !== 'phao' && s.phase !== 'lobby' && s[STATE[g]]) ? G(s).view(s, vName, now) : E.view(s, vName, now);
         v.gameId = g;
+        v.me = name || null;
+        v.host = E.pickHost(s);
+        v.watchers = E.watchers(s);
+        v.sitNext = (s.sitNext || []).filter(n => s.watch && s.watch[n]);
+        v.watching = isWatcher;
+        if (isWatcher) v.inGame = false;
         v.hostTook = s.hostTook || null; // Làm chủ phòng: who took the host role last (every screen says so)
         v.pkOpts = Object.assign({}, P.DEFAULTS, s.pkOpts || {});
         if (T) v.tlOpts = Object.assign({}, T.DEFAULTS, s.tlOpts || {});
@@ -35,20 +43,35 @@
         v.seatCap = cap(g);
         return v;
       },
-      start: s => G(s).start(s),
-      again: s => G(s).again(s),
+      start(s, online) {
+        if (s.phase === 'play') return 'Game already running';
+        E.flushSitNext(s, online);
+        const mx = cap(id(s)), n = E.seatOrder(s).length;
+        if (n > mx) { s.more = []; return 'Max ' + mx + ' at this table (' + (n - mx) + ' must watch)'; }
+        const err = G(s).start(s);
+        if (!err) { s.away = {}; s.more = []; }
+        return err;
+      },
+      again(s, online) {
+        const err = G(s).again(s);
+        if (!err) { E.flushSitNext(s, online); s.away = {}; s.more = []; }
+        return err;
+      },
       act: (s, n, m, t) => G(s).act(s, n, m, t),
       tick: (s, t) => G(s).tick(s, t),
       needed: s => G(s).needed(s),
       botMove: (s, n) => G(s).botMove(s, n),
       kick: (s, n) => G(s).kick(s, n),
+      watch: (s, n, online) => E.watch(s, n, (st, nm) => G(st).kick(st, nm), online),
+      sit: (s, n, online) => E.sit(s, n, online),
+      boot: (s, n, online) => E.boot(s, n, (st, nm) => G(st).kick(st, nm), online),
+      canReact: (s, cid) => E.nameOf(s, cid) || E.watchNameOf(s, cid) || null,
       due: s => (G(s).due ? G(s).due(s) : []),
-      // the host switches the room to another game between games
+      // the host switches the room to another game between games (Start enforces the cap, so switching with extra seated players is allowed)
       setGame(s, g) {
         if (LIST.indexOf(g) < 0) return 'Unknown game';
         if (s.phase === 'play') return 'Finish this game first';
-        if (Object.keys(s.claims || {}).length > cap(g)) return 'Too many at the table for this game (' + cap(g) + ' at most)';
-        if (s.phase === 'over') G(s).again(s);
+        if (s.phase === 'over') this.again(s);
         s.gameId = g;
         return null;
       },

@@ -134,3 +134,9 @@ Each cell is used whole, stretched over a table (never tiled), so it must be eve
 > 4. Dark red lacquer wood tabletop (#4a1016 average), soft satin sheen evenly everywhere, faint long wood grain.
 > 5. Teal felt (#0e5257 average) with a faint scattering of tiny gold flecks, irregular.
 > 6. Dark woven bamboo mat (#3d2a14 average), tight even weave, low contrast.
+
+---
+
+## Spectator icons (2026-12-11, ChatGPT "Art prompts" chat)
+
+One 3 × 2 sheet on solid magenta, saved as `art/icons-rooms.png`, cut by `python art/cut_rooms.py` into `art/icons/` watch, sit, remove, seats, tick, more. Prompt asked for the same style as `icons.png` (gold/red Tết, bold dark-brown outline, apricot blossom accent, no text): binoculars, red lacquer stool, person bust with a red minus badge, two busts, gold tick in a red badge, three gold dots on a cream pill.

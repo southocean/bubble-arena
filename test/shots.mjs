@@ -459,7 +459,7 @@ const SHOTS = [
 ];
 
 // the newer games keep their rows in test/rows/<game>.mjs (export default [[file, group, title, note, scene, 'phone'|'tv', extra, steps], …])
-for (const g of ['giangho', 'noigian', 'khanhoang', 'xuyenviet', 'lathinh', 'bayla', 'thoikhoi', 'daovang', 'chemgio', 'bangmau', 'nhanhmat', 'cangua', 'dongtam', 'oanquan', 'duatrau', 'chongoc', 'typhu', 'nhama', 'tamquoc', 'nothan', 'chat']) { try { SHOTS.push(...(await import('./rows/' + g + '.mjs')).default); } catch (e) { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; } }
+for (const g of ['giangho', 'noigian', 'khanhoang', 'xuyenviet', 'lathinh', 'bayla', 'thoikhoi', 'daovang', 'chemgio', 'bangmau', 'nhanhmat', 'cangua', 'dongtam', 'oanquan', 'duatrau', 'chongoc', 'typhu', 'nhama', 'tamquoc', 'nothan', 'chat', 'rooms']) { try { SHOTS.push(...(await import('./rows/' + g + '.mjs')).default); } catch (e) { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; } }
 
 const port = +(process.env.SHOTS_PORT || 9333); // SHOTS_PORT lets several shot runs go at once
 const edge = spawn(EDGE, ['--headless=new', '--remote-debugging-port=' + port, '--disable-gpu', '--no-first-run', '--user-data-dir=' + join(process.env.TEMP || '.', 'phao-shots-edge' + (process.env.SHOTS_PORT || '')), 'about:blank'], { stdio: 'ignore' });

@@ -27,8 +27,8 @@
     r.timer = setInterval(() => step(r), 150);
     return r;
   }
-  const online = r => { const s = new Set(); r.socks.forEach(k => { const n = k.cid && E.nameOf(r.S, k.cid); if (n) s.add(n); }); return Array.from(s); };
-  const humans = r => online(r);
+  const online = r => { const s = new Set(); r.socks.forEach(k => { const w = k.cid && E.whoOf(r.S, k.cid); if (w) s.add(w.name); }); return Array.from(s); };
+  const humans = r => { const s = new Set(); r.socks.forEach(k => { const n = k.cid && E.nameOf(r.S, k.cid); if (n) s.add(n); }); return Array.from(s); };
   const botNames = r => {
     if (r.S.phase !== 'play') return [];
     const b = r.S.players.filter(p => (p.alive || G.id(r.S) === 'masoi') && humans(r).indexOf(p.name) < 0).map(p => p.name);
@@ -43,12 +43,13 @@
     const tvs = Array.from(r.socks.values()).filter(k => k.role === 'tv').length;
     const away = botNames(r);
     r.socks.forEach(k => {
-      const name = k.role === 'player' && k.cid ? E.nameOf(S, k.cid) : null;
-      if (name) S.host = name; // the demo has no fixed host: each phone is the host of its own view (end game, start)
+      const who = k.role === 'player' && k.cid ? E.whoOf(S, k.cid) : null;
+      const name = who ? who.name : null;
+      if (who && who.role === 'player') S.host = name; // the demo has no fixed host: each seated phone is the host of its own view (end game, start)
       const v = G.view(S, name, t);
-      // the bots count as online (they are sitting right there); the host is the first human
-      v.online = Object.keys(S.claims); v.bots = Object.keys(S.claims).filter(n => isBot(S, n)); v.room = 'DEMO'; v.serverTime = t; v.away = away; v.tvs = tvs; v.turnIdle = null; v.lobbyIn = null; v.demo = { speed: r.speed, paused: r.paused };
-      v.host = name || on[0] || v.host; // anyone may start the demo: every phone sees itself as host
+      // the bots count as online (they are sitting right there); spectators online too
+      v.online = Object.keys(S.claims).concat(on.filter(n => !S.claims[n])); v.bots = Object.keys(S.claims).filter(n => isBot(S, n)); v.room = 'DEMO'; v.serverTime = t; v.away = away; v.tvs = tvs; v.turnIdle = null; v.lobbyIn = null; v.demo = { speed: r.speed, paused: r.paused };
+      v.host = (who && who.role === 'player' ? name : null) || humans(r)[0] || v.host; // anyone seated may start the demo
       k.deliver({ type: 'state', view: v });
     });
   }
@@ -116,7 +117,8 @@
       }
       case 'addbot': {
         if (S.phase === 'play') return 'Add bots between games';
-        if (Object.keys(S.claims).length >= 8) return 'The room is full (8)';
+        const cap = G.cap(G.id(S));
+        if (Object.keys(S.claims).length >= cap) return 'The room is full (' + cap + ')';
         const nm = freeBotName(S); if (!nm) return 'No more bot names';
         const host = S.host; let k = 0; while (Object.values(S.claims).indexOf('bot' + k) >= 0) k++;
         const err = E.claim(S, 'bot' + k, nm); S.host = host; return err;
@@ -161,7 +163,8 @@
     const S = r.S, now = Date.now();
     if (msg.type === 'ping') { sock.deliver({ type: 'pong' }); return; }
     const name = sock.role === 'player' && sock.cid ? E.nameOf(S, sock.cid) : null;
-    if (msg.type === 'react') { if (name) sendAll(r, { type: 'react', name, e: msg.e, id: now + '' + rnd(1000) }); return; }
+    const reactName = sock.role === 'player' && sock.cid ? G.canReact(S, sock.cid) : null;
+    if (msg.type === 'react') { if (reactName) sendAll(r, { type: 'react', name: reactName, e: msg.e, id: now + '' + rnd(1000) }); return; }
     if (msg.type === 'hold') { if (name) sendAll(r, { type: 'hold', name, idx: msg.idx || [] }, sock.cid); return; }
     if (msg.type === 'chat') { // like the Worker: its own message, a short history, never in the state (docs/CHAT.md)
       const text = typeof msg.text === 'string' ? msg.text.replace(/\s+/g, ' ').trim() : '';
@@ -189,7 +192,10 @@
         case 'pkopts': err = G.setPokerOpts(S, a); break;
         case 'gopts': err = G.setOpts(S, a); break;
         case 'host': if (S.claims[a]) S.host = a; break;
-        case 'free': if (S.phase !== 'play' && S.claims[a]) { delete S.claims[a]; S.seats = (S.seats || []).filter(n => n !== a); } break;
+        case 'free':
+        case 'boot': { const res = G.boot(S, a, online(r)); err = res.err; if (!err && res.cid) r.socks.forEach(k => { if (k.cid === res.cid) k.deliver({ type: 'kicked' }); }); break; }
+        case 'spectate': err = G.watch(S, a, online(r)); break;
+        case 'sit': err = G.sit(S, a, online(r)); break;
         case 'kick': err = G.kick(S, a); break;
         case 'abort': if (S.phase === 'play') { S.phase = 'over'; G.again(S); } break;
         case 'exp': err = E.setExpansion(S, !(S.expansion !== false)); break;
@@ -211,6 +217,8 @@
           break;
         }
         case 'release': err = E.release(S, sock.cid); break;
+        case 'watch': err = G.watch(S, name, online(r)); break;
+        case 'sit': err = G.sit(S, E.watchNameOf(S, sock.cid), online(r)); break;
         case 'takehost': err = E.takeHost(S, sock.cid); break;
         case 'bot': err = cheat(r, name, sock.cid, msg.op === 'add' ? 'addbot' : 'rmbot', msg.name); break;
         case 'start': err = G.start(S); break; // anyone may start the demo

@@ -24,9 +24,9 @@ const total = s => s.oq.d.reduce((a, x) => a + x, 0) + s.oq.cap[0].d + s.oq.cap[
 { const s = room(); assert.deepStrictEqual(s.oq.d, [5, 5, 5, 5, 5, 0, 5, 5, 5, 5, 5, 0]); assert.deepStrictEqual(s.oq.q, [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1]);
   assert.strictEqual(total(s), 70); assert.strictEqual(s.oq.stage, 'move'); assert.deepStrictEqual(G.needed(s), [cur(s)]);
   assert.strictEqual(typeof room({}, ['A']), 'string');
-  const s3 = E.newRoom(); s3.gameId = 'oanquan'; ['A', 'B'].forEach((nm, i) => E.claim(s3, 'c' + i, nm)); assert(E.claim(s3, 'c2', 'C'), 'the lobby seats 2');
-  s3.claims.C = 'c2'; assert.strictEqual(typeof G.start(s3), 'string'); }
-ok('10 squares of 5 dân, one quan alone in each half-moon (70 points); exactly 2 players (the lobby refuses a third seat)');
+  const s3 = E.newRoom(); s3.gameId = 'oanquan'; ['A', 'B'].forEach((nm, i) => E.claim(s3, 'c' + i, nm)); assert.ifError(E.claim(s3, 'c2', 'C'), 'the lobby lets a 3rd human sit');
+  assert.strictEqual(typeof G.start(s3), 'string'); }
+ok('10 squares of 5 dân, one quan alone in each half-moon (70 points); exactly 2 players (start refuses > 2)');
 
 // plain sow: 5 stones from pit 2 rightwards → 3,4,5(quan),6,7; next pit 8 has stones → pick up and sow on
 { const r = sow(B([5, 5, 5, 5, 5, 0, 5, 5, 5, 5, 5, 0]), 2, 1);

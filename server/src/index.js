@@ -56,7 +56,7 @@ const CHAT_KEEP = 20;        // messages kept for new sockets (live chat: a shor
 const CHAT_GAP_MS = 500;     // one message per half second per phone
 const CHAT_RAW_MAX = 4096;   // a frame bigger than this is not a chat message (the platform allows 1 MiB per frame)
 // Admin kinds a phone may only send as the host (the TV may always): the game and its settings
-const HOST_ONLY = ['game', 'pkopts', 'gopts', 'pack', 'exp', 'free'];
+const HOST_ONLY = ['game', 'pkopts', 'gopts', 'pack', 'exp', 'free', 'boot', 'spectate', 'sit'];
 // Bots the host can sit at the table (robot names, so they never land in a real person's club history)
 const BOT_NAMES = ['Bíp', 'Bốp', 'Robo', 'Chíp', 'Tèo', 'Mèo', 'Cún', 'Bơ', 'Nấm', 'Kẹo', 'Bông', 'Su'];
 const isBot = (S, n) => /^bot:/.test((S.claims || {})[n] || '');
@@ -98,7 +98,7 @@ export class Room extends DurableObject {
   sockets(skip) { return this.ctx.getWebSockets().filter(ws => ws !== skip && ws.readyState === 1); }
   online(skip) {
     const set = new Set();
-    for (const ws of this.sockets(skip)) { const m = this.meta(ws); const n = m.cid && E.nameOf(this.S, m.cid); if (n) set.add(n); }
+    for (const ws of this.sockets(skip)) { const m = this.meta(ws); const n = m.cid && (E.nameOf(this.S, m.cid) || E.watchNameOf(this.S, m.cid)); if (n) set.add(n); } // spectators count as online too
     return Array.from(set);
   }
   send(ws, msg) { try { ws.send(JSON.stringify(msg)); } catch (e) { /* closed */ } }
@@ -108,7 +108,7 @@ export class Room extends DurableObject {
     const tvs = this.sockets(skip).filter(w => this.meta(w).role === 'tv').length; // phones show the table themselves when no big screen watches
     for (const ws of this.sockets(skip)) {
       const m = this.meta(ws);
-      const name = m.role === 'player' && m.cid ? E.nameOf(this.S, m.cid) : null;
+      const name = m.role === 'player' && m.cid ? (E.nameOf(this.S, m.cid) || E.watchNameOf(this.S, m.cid)) : null; // a spectator gets the public view (G.view)
       const v = G.view(this.S, name, t); v.online = on; v.room = this.code; v.serverTime = t; v.seatRev = !!this.S.seatRev;
       v.away = Object.keys(this.S.away || {}); v.tvs = tvs; v.bots = Object.keys(this.S.claims).filter(n => isBot(this.S, n)); v.online = on.concat(v.bots); // a bot is always at the table
       if (this.S.phase !== 'lobby' && !on.includes(v.host)) v.host = this.hostName(on);
@@ -127,7 +127,7 @@ export class Room extends DurableObject {
   // From the waiting room a game starts at once; while the room is still on the result screen it starts after a countdown
   startGame(now) {
     const S = this.S;
-    if (S.phase !== 'over') return G.start(S);
+    if (S.phase !== 'over') return G.start(S, this.online());
     if (!S.startAt) S.startAt = now + START_MS;
     return null;
   }
@@ -240,8 +240,8 @@ export class Room extends DurableObject {
     if (!S.pending && !S.prompt && !this.sockets().length) { await this.ctx.storage.deleteAll(); this.S = E.newRoom(); return; }
     const now = Date.now();
     let changed = G.tick(S, now);
-    if (S.startAt && now >= S.startAt) { S.startAt = null; G.start(S); changed = true; }
-    else if (S.phase === 'over' && S.overAt && !this.pauses() && now >= S.overAt + LOBBY_MS) { G.again(S); changed = true; }
+    if (S.startAt && now >= S.startAt) { S.startAt = null; G.start(S, this.online()); changed = true; }
+    else if (S.phase === 'over' && S.overAt && !this.pauses() && now >= S.overAt + LOBBY_MS) { G.again(S, this.online()); changed = true; }
     this.track(now);
     if (this.botStep(now)) changed = true;
     if (changed) { await this.save(); this.broadcast(); }
@@ -257,7 +257,7 @@ export class Room extends DurableObject {
     const m = this.meta(ws), S = this.S, now = Date.now();
     if (msg.type === 'chat') { this.onChat(ws, m, msg, raw, now); return; } // never a game move, never stored
     if (msg.type === 'react') { // passes straight through to every screen; nothing is stored
-      const name = m.role === 'player' && m.cid ? E.nameOf(S, m.cid) : null;
+      const name = m.role === 'player' && m.cid ? G.canReact(S, m.cid) : null; // players and spectators react
       this.lastReact = this.lastReact || {};
       if (!name || REACTIONS.indexOf(msg.e) < 0 || now - (this.lastReact[m.cid] || 0) < REACT_GAP_MS) return;
       this.lastReact[m.cid] = now;
@@ -287,14 +287,21 @@ export class Room extends DurableObject {
       }
       switch (msg.kind) {
         case 'start': err = this.startGame(now); break;
-        case 'again': err = G.again(S); break;
+        case 'again': err = G.again(S, this.online()); break;
         case 'game': err = G.setGame(S, arg); break;
         case 'pkopts': err = G.setPokerOpts(S, arg); break;
         case 'gopts': err = G.setOpts(S, arg); break;
         case 'host': if (S.claims[arg]) S.host = arg; break;
-        case 'free': if (S.phase !== 'play' && S.claims[arg]) { delete S.claims[arg]; S.seats = (S.seats || []).filter(n => n !== arg); if (S.keys) delete S.keys[arg]; if (S.more) S.more = S.more.filter(n => n !== arg); } else err = 'Remove players between games'; break; // the host frees a seat in the waiting room
+        case 'free': case 'boot': { // the host removes someone (player or spectator) from the room; their phone goes back to the name picker
+          const r = G.boot(S, arg, this.online()); err = r.err;
+          if (!err && S.keys) delete S.keys[arg];
+          if (!err && r.cid) for (const w of this.sockets()) if (this.meta(w).cid === r.cid) this.send(w, { type: 'kicked' });
+          break;
+        }
+        case 'spectate': err = G.watch(S, arg, this.online()); break; // the host makes a player a spectator
+        case 'sit': err = G.sit(S, arg, this.online()); break;          // the host seats a spectator (lobby) or queues them for the next game
         case 'kick': err = G.kick(S, arg); break;
-        case 'abort': if (S.phase === 'play') { S.phase = 'over'; G.again(S); } break;
+        case 'abort': if (S.phase === 'play') { S.phase = 'over'; G.again(S, this.online()); } break;
         case 'exp': err = E.setExpansion(S, !(S.expansion !== false)); break;
         case 'pack': err = E.setPack(S, arg && arg.pack, !!(arg && arg.on)); break;
         case 'seat': err = E.seat(S, arg && arg.name, arg && arg.d, arg && arg.to, arg && arg.order); break;
@@ -307,8 +314,8 @@ export class Room extends DurableObject {
       switch (msg.type) {
         case 'claim': {
           const want = E.cleanName(msg.name).toLowerCase();
-          const nm = Object.keys(S.claims).find(x => x.toLowerCase() === want) || msg.name;
-          const owner = S.claims[nm];
+          const nm = Object.keys(S.claims).concat(Object.keys(S.watch || {})).find(x => x.toLowerCase() === want) || msg.name;
+          const owner = S.claims[nm] || (S.watch && S.watch[nm]);
           if (owner && owner !== m.cid && this.online().indexOf(nm) >= 0) err = nm + ' is already taken';
           else err = E.claim(S, m.cid, msg.name, !!owner);
           // remember which device profile sits in this seat, so the result lands in their history
@@ -317,6 +324,8 @@ export class Room extends DurableObject {
           break;
         }
         case 'release': err = E.release(S, m.cid); break;
+        case 'watch': err = name ? G.watch(S, name, this.online()) : 'Pick your name first'; break; // a player leaves the seat to watch
+        case 'sit': { const w = E.watchNameOf(S, m.cid); err = w ? G.sit(S, w, this.online()) : 'You are not watching'; break; } // a spectator takes a seat (or the next game's)
         case 'takehost': err = E.takeHost(S, m.cid); break; // Làm chủ phòng: anyone seated may take over running the room
         case 'bot': { // the host adds or removes a bot seat between games
           if (!name || name !== this.hostName()) { err = 'Only the host can add bots'; break; }
@@ -331,7 +340,7 @@ export class Room extends DurableObject {
         }
         case 'start': err = !name ? 'Pick your name first' : name !== this.hostName() ? 'Only ' + this.hostName() + ' (the host) can start the game' : this.startGame(now); break;
         case 'back': if (S.away) { delete S.away[name]; if (S.wait && S.wait[name]) S.wait[name] = now; } break;
-        case 'again': if (S.phase !== 'over') err = G.again(S); else this.oneMore(name, now, 'left'); break; // after a game each phone goes back to the waiting room by itself (see lobbyView)
+        case 'again': if (S.phase !== 'over') err = G.again(S, this.online()); else this.oneMore(name, now, 'left'); break; // after a game each phone goes back to the waiting room by itself (see lobbyView)
         case 'more': err = this.oneMore(name, now, 'more'); break; // Một ván nữa: everyone who stays on the result screen taps it → the next game starts by itself
         default:
           if (name && S.away && S.away[name]) err = 'A bot is playing for you — tap “I’m back” first';

@@ -30,7 +30,7 @@ const act = (s, m) => G.act(s, cur(s), m, Date.now());
 { const s = room(4); assert(s.players.every(p => p.cash === 1500 && p.pos === 0 && !p.jail)); assert.strictEqual(s.tp.stage, 'roll'); assert.strictEqual(s.tp.rounds, 15);
   assert.strictEqual(B.length, 32); assert.strictEqual(G.STREETS.length, 22);
   const s1 = E.newRoom(); s1.gameId = 'typhu'; E.claim(s1, 'c0', 'A'); assert(G.start(s1));
-  const s7 = E.newRoom(); s7.gameId = 'typhu'; ['a', 'b', 'c', 'd', 'e', 'f', 'g'].forEach((n, i) => E.claim(s7, 'c' + i, n)); assert.strictEqual(Object.keys(s7.claims).length, 6);
+  const s7 = E.newRoom(); s7.gameId = 'typhu'; ['a', 'b', 'c', 'd', 'e', 'f', 'g'].forEach((n, i) => E.claim(s7, 'c' + i, n)); assert.strictEqual(Object.keys(s7.claims).length, 7); assert.strictEqual(typeof G.start(s7), 'string'); delete s7.claims.g;
   assert.strictEqual(room(5).tp.rounds, 10); assert.strictEqual(room(6).tp.rounds, 10); assert.strictEqual(room(3).tp.rounds, 15); assert.strictEqual(room(6, { rounds: 20 }).tp.rounds, 20);
   const k = room(4, { keepCash: true }); k.players.forEach((p, i) => assert.strictEqual(p.cash, 1500 + ((i - k.tp.first + 4) % 4) * G.LATE)); }
 ok('2–6 players start with 1.500 on Xuất phát (+100 for each turn they wait for their first roll); 1 or 7 cannot start; 32 spaces, 22 streets; Số vòng by default 15 at 2–4 players, 10 at 5–6');

@@ -46,7 +46,7 @@
 
   function newRoom() {
     return {
-      phase: 'lobby', claims: {}, players: [], deck: [], discard: [], turn: 0, turnsLeft: 1, dir: 1, expansion: false, packs: {}, seats: [],
+      phase: 'lobby', claims: {}, watch: {}, sitNext: [], away: {}, players: [], deck: [], discard: [], turn: 0, turnsLeft: 1, dir: 1, expansion: false, packs: {}, seats: [],
       pending: null, prompt: null, log: [], events: [], seq: 0, winner: null, nid: 1, game: 0, turnNo: 0, stats: {}
     };
   }
@@ -69,40 +69,173 @@
     for (const n in s.claims) if (s.claims[n] === clientId) return n;
     return null;
   }
+  function watchNameOf(s, clientId) {
+    const w = s.watch || {};
+    for (const n in w) if (w[n] === clientId) return n;
+    return null;
+  }
+  function whoOf(s, clientId) {
+    const n = nameOf(s, clientId);
+    if (n) return { name: n, role: 'player' };
+    const w = watchNameOf(s, clientId);
+    if (w) return { name: w, role: 'watch' };
+    return null;
+  }
+  const watchers = s => Object.keys(s.watch || {});
+  const isBotId = cid => /^bot(:|\d)/.test(cid || '');
+  function pickHost(s, online) {
+    const humans = seatOrder(s).filter(n => !isBotId(s.claims[n]));
+    if (s.host && s.claims[s.host] && !isBotId(s.claims[s.host]) && (!online || online.indexOf(s.host) >= 0)) return s.host;
+    if (online) { const live = humans.find(n => online.indexOf(n) >= 0); if (live) return live; }
+    if (humans.length) return humans[0];
+    // Never pick a bot: when no human is seated, keep the host on the human who left the seat (or another watcher).
+    if (s.host && s.watch && s.watch[s.host]) return s.host;
+    const ws = watchers(s);
+    if (online) { const liveW = ws.find(n => online.indexOf(n) >= 0); if (liveW) return liveW; }
+    return ws[0] || null;
+  }
 
   /* ---------- lobby ---------- */
   function claim(s, clientId, name, force) {
-    name = findName(s, name) || (s.phase === 'play' && s.players.find(p => p.name.toLowerCase() === cleanName(name).toLowerCase()) || {}).name || cleanName(name);
-    if (!name) return 'Type a name';
-    const cap = { masoi: 19, baucua: 12, spy: 12, matma: 12, giangho: 7, noigian: 10, khanhoang: 4, xuyenviet: 5, lathinh: 10, bayla: 12, thoikhoi: 7 , chemgio: 10 , bangmau: 10 , cangua: 4 , dongtam: 4 , oanquan: 2 , chongoc: 5 , typhu: 6 , nhama: 6 , nothan: 10 }[s.gameId] || 8; // Ma Sói seats a whole village: 18 players and the narrator; the party games 12 (same table as Games.CAP)
-    if (s.phase === 'lobby' && !s.claims[name] && Object.keys(s.claims).length >= cap) return 'The table is full (' + cap + ' players)';
-    const owner = s.claims[name];
+    s.watch = s.watch || {}; s.sitNext = s.sitNext || [];
+    const clean = cleanName(name);
+    if (!clean) return 'Type a name';
+    const lc = clean.toLowerCase();
+    const inClaims = Object.keys(s.claims).find(x => x.toLowerCase() === lc) || null;
+    const inWatch = Object.keys(s.watch).find(x => x.toLowerCase() === lc) || null;
+    const inPlay = s.phase !== 'lobby' ? s.players.find(p => p.name.toLowerCase() === lc) : null;
+    const inNarr = s.phase !== 'lobby' && s.gameId === 'masoi' && s.ms && s.ms.narrator && s.ms.narrator.toLowerCase() === lc ? s.ms.narrator : null;
+    name = inClaims || inWatch || (inPlay && inPlay.name) || inNarr || clean;
+    const owner = s.claims[name] || s.watch[name];
     if (owner && owner !== clientId && !force) return name + ' is already taken';
-    const mine = nameOf(s, clientId);
+    const mine = nameOf(s, clientId), myWatch = watchNameOf(s, clientId);
     if (s.phase !== 'lobby') {
-      if (!byName(s, name)) return 'A game is running, you can watch until the next round';
-      if (mine && mine !== name) return 'You are already playing as ' + mine;
-    } else if (mine && mine !== name) {
-      delete s.claims[mine];
+      const seatTarget = (inPlay || inNarr) && !s.watch[name];
+      if (seatTarget) {
+        if (mine && mine !== name) return 'You are already playing as ' + mine;
+        if (myWatch) { delete s.watch[myWatch]; s.sitNext = s.sitNext.filter(x => x !== myWatch); }
+        s.claims[name] = clientId;
+        if (!isBotId(clientId) && (!s.host || !s.claims[s.host] || isBotId(s.claims[s.host]))) s.host = name;
+        return null;
+      }
+      // mid-game / over: any name not in this game (or already watching) joins as a spectator
+      if (mine) return 'You are already playing as ' + mine;
+      if (myWatch && myWatch !== name) { delete s.watch[myWatch]; s.sitNext = s.sitNext.filter(x => x !== myWatch); }
+      s.watch[name] = clientId;
+      return null;
     }
+    // lobby: humans may take a seat even beyond the game's cap; Start refuses when over the cap
+    if (mine && mine !== name) {
+      delete s.claims[mine];
+      s.seats = (s.seats || []).filter(x => x !== mine);
+    }
+    if (myWatch) { delete s.watch[myWatch]; s.sitNext = s.sitNext.filter(x => x !== myWatch); }
+    if (s.watch[name]) { delete s.watch[name]; s.sitNext = s.sitNext.filter(x => x !== name); }
     s.claims[name] = clientId;
-    if (!s.host || !s.claims[s.host]) s.host = name; // the first one in runs the room
+    if (!isBotId(clientId) && (!s.host || !s.claims[s.host] || isBotId(s.claims[s.host]))) s.host = name; // the first human in runs the room
     return null;
   }
 
   function release(s, clientId) {
+    s.watch = s.watch || {}; s.sitNext = s.sitNext || [];
+    const w = watchNameOf(s, clientId);
+    if (w) {
+      delete s.watch[w]; s.sitNext = s.sitNext.filter(x => x !== w);
+      if (s.host === w) { s.host = null; s.host = pickHost(s); }
+      return null;
+    }
     if (s.phase !== 'lobby') return 'Game in progress';
     const n = nameOf(s, clientId);
-    if (n) delete s.claims[n];
-    if (s.host === n) s.host = seatOrder(s)[0] || null;
+    if (n) { delete s.claims[n]; s.seats = (s.seats || []).filter(x => x !== n); }
+    if (s.host === n) s.host = null;
+    if (!s.host || !s.claims[s.host] || isBotId(s.claims[s.host])) s.host = pickHost(s);
     return null;
+  }
+
+  /* Move a seated player to spectator. Lobby/over: claim → watch at once. During play: try kickFn; if the game can't
+     drop a player, an away-bot finishes their seat until the game ends while their phone switches to spectator view now. */
+  function watch(s, name, kickFn, online) {
+    s.watch = s.watch || {}; s.sitNext = s.sitNext || [];
+    if (!name || !s.claims[name]) return 'Not seated';
+    const cid = s.claims[name];
+    if (isBotId(cid)) return 'Bots cannot watch';
+    if (s.phase === 'play' && s.gameId === 'masoi' && s.ms && s.ms.narrator === name) return 'The narrator runs this game: end it first (no bot can narrate)'; // nobody (not even the away-bot) can narrate Ma Sói
+    if (s.phase === 'play' && kickFn) {
+      const kerr = kickFn(s, name);
+      if (kerr) {
+        const p = byName(s, name);
+        if (!p || p.alive !== false) { s.away = s.away || {}; s.away[name] = true; }
+      }
+    }
+    delete s.claims[name];
+    s.seats = (s.seats || []).filter(x => x !== name);
+    if (Array.isArray(s.more)) s.more = s.more.filter(x => x !== name);
+    s.watch[name] = cid;
+    s.sitNext = s.sitNext.filter(x => x !== name);
+    if (s.host === name || !s.host || !s.claims[s.host] || isBotId(s.claims[s.host])) s.host = pickHost(s, online);
+    return null;
+  }
+
+  /* Move a spectator to a seat (lobby: immediately; play/over: toggle sitNext for the next waiting room or game). */
+  function sit(s, name, online) {
+    s.watch = s.watch || {}; s.sitNext = s.sitNext || [];
+    if (!name || !s.watch[name]) return 'Not watching';
+    if (s.phase === 'lobby') {
+      const cid = s.watch[name];
+      delete s.watch[name];
+      s.sitNext = s.sitNext.filter(x => x !== name);
+      s.claims[name] = cid;
+      if (!s.host || !s.claims[s.host] || isBotId(s.claims[s.host])) s.host = pickHost(s, online);
+      return null;
+    }
+    const i = s.sitNext.indexOf(name);
+    if (i >= 0) s.sitNext.splice(i, 1);
+    else s.sitNext.push(name);
+    return null;
+  }
+
+  /* Seat everyone queued in sitNext (called before Start's cap check and when returning to the waiting room). */
+  function flushSitNext(s, online) {
+    s.watch = s.watch || {};
+    const q = (s.sitNext || []).slice();
+    s.sitNext = [];
+    q.forEach(name => {
+      if (!s.watch[name]) return;
+      const cid = s.watch[name];
+      delete s.watch[name];
+      s.claims[name] = cid;
+    });
+    if (!s.host || !s.claims[s.host] || isBotId(s.claims[s.host])) s.host = pickHost(s, online);
+  }
+
+  /* Host removes someone from the room (player or spectator). Returns { err, cid } so the server can send {type:'kicked'}. */
+  function boot(s, name, kickFn, online) {
+    s.watch = s.watch || {}; s.sitNext = s.sitNext || [];
+    const cid = s.claims[name] || s.watch[name] || null;
+    if (!name || !cid) return { err: 'Not in this room', cid: null };
+    if (s.claims[name] && s.phase === 'play' && s.gameId === 'masoi' && s.ms && s.ms.narrator === name) return { err: 'The narrator runs this game: end it first (no bot can narrate)', cid: null };
+    if (s.claims[name] && s.phase === 'play' && kickFn) {
+      const kerr = kickFn(s, name);
+      if (kerr) {
+        const p = byName(s, name);
+        if (!p || p.alive !== false) { s.away = s.away || {}; s.away[name] = true; }
+      }
+    }
+    delete s.claims[name];
+    delete s.watch[name];
+    s.seats = (s.seats || []).filter(x => x !== name);
+    if (Array.isArray(s.more)) s.more = s.more.filter(x => x !== name);
+    s.sitNext = s.sitNext.filter(x => x !== name);
+    if (s.host === name) s.host = null;
+    if (!s.host || !s.claims[s.host] || isBotId(s.claims[s.host])) s.host = pickHost(s, online);
+    return { err: null, cid };
   }
 
   /* Làm chủ phòng: anyone seated may take the host role (only the host starts games). hostTook counts the takeovers,
      so every screen can say who runs the room now. */
   function takeHost(s, clientId) {
     const n = nameOf(s, clientId);
-    if (!n) return 'Pick your name first';
+    if (!n) return watchNameOf(s, clientId) ? 'Sit down first' : 'Pick your name first';
     if (s.host !== n) { s.host = n; s.hostTook = { name: n, n: ((s.hostTook && s.hostTook.n) || 0) + 1 }; }
     return null;
   }
@@ -166,6 +299,7 @@
     const names = seatOrder(s); // turns follow the seating order set in the lobby
     const n = names.length;
     if (n < 2) return 'Need at least 2 players';
+    if (n > 8) return 'Max 8 at this table (' + (n - 8) + ' must watch)';
     const big = n >= 5, exp = s.expansion !== false, bua = packOn(s, 'bua');
     const deck = [];
     const add = (t, c) => { for (let i = 0; i < c; i++) deck.push({ id: s.nid++, t }); };
@@ -1026,7 +1160,8 @@
 
   /* What one person (or the public screen when name is null) is allowed to see. */
   function view(s, name, now) {
-    const me = name ? byName(s, name) : null;
+    const isWatcher = !!(name && s.watch && s.watch[name]);
+    const me = name && !isWatcher ? byName(s, name) : null;
     const pd = s.pending, pr = s.prompt;
     const megaPos = s.deck.findIndex(c => c.t === 'mega' && c.up);
     const megaIn = s.deck.some(c => c.t === 'mega');
@@ -1034,9 +1169,11 @@
     // "0 cards / Empty" for those seconds made the end of a game look broken
     const back = pr && pr.bomb && (pr.kind === 'defuse' || pr.kind === 'mega') ? pr.bomb : null;
     const bombs = s.deck.filter(c => c.t === 'bomb').length + (back && back.t === 'bomb' ? 1 : 0);
+    const viewName = isWatcher ? null : name;
     return {
-      phase: s.phase, game: s.game, me: name || null, host: s.host && s.claims[s.host] ? s.host : (seatOrder(s)[0] || null), expansion: s.expansion !== false,
+      phase: s.phase, game: s.game, me: name || null, host: pickHost(s), expansion: s.expansion !== false,
       claims: Object.keys(s.claims), seats: seatOrder(s),
+      watchers: watchers(s), sitNext: (s.sitNext || []).filter(n => s.watch && s.watch[n]), watching: isWatcher,
       packs: { mega: s.expansion !== false, bua: packOn(s, 'bua') },
       players: s.players.map(p => ({ name: p.name, alive: p.alive, count: p.hand.length, place: p.place || null, blind: !!p.blind,
         marked: p.hand.filter(c => c.mk === p.name).map(c => c.t), ghostUsed: p.ghost ? p.ghost.used : 0,
@@ -1048,12 +1185,12 @@
       bombs, lethal: bombs + (megaIn || (back && back.t === 'mega') ? 1 : 0),
       megaPos, megaIn,
       discard: s.discard.slice(-40).map(c => c.t), // enough for the big screen to show the pile as it was before this turn's cards
-      pending: pd && { by: pd.by, kind: pd.kind, card: pd.card, count: pd.count, target: pd.target, hits: pd.hits || null, named: (name === pd.by || name === pd.target) ? pd.named : null, nopes: pd.nopes, nopers: pd.nopers, instant: !!pd.instant, ms: Math.max(0, pd.deadline - now) },
+      pending: pd && { by: pd.by, kind: pd.kind, card: pd.card, count: pd.count, target: pd.target, hits: pd.hits || null, named: (viewName === pd.by || viewName === pd.target) ? pd.named : null, nopes: pd.nopes, nopers: pd.nopers, instant: !!pd.instant, ms: Math.max(0, pd.deadline - now) },
       prompt: pr && { kind: pr.kind, from: pr.from, to: pr.to, player: pr.player, lifted: pr.lifted == null ? null : pr.lifted,
         n: pr.kind === 'pick' || pr.kind === 'arrange' ? byName(s, pr.from).hand.length : pr.kind === 'alter' ? Math.min(pr.n || 3, s.deck.length) : null,
         waiting: pr.waiting || null, ms: Math.max(0, pr.deadline - now), total: PROMPT_TOTAL[pr.kind] || PROMPT_MS },
-      alterCards: pr && pr.kind === 'alter' && pr.player === name ? s.deck.slice(0, pr.n || 3).map(c => ({ id: c.id, t: c.t })) : null,
-      digCards: pr && pr.kind === 'dig' && pr.player === name ? digPool(s, pr.exclude).reduce((o, c) => (o[c.t] = (o[c.t] || 0) + 1, o), {}) : null,
+      alterCards: pr && pr.kind === 'alter' && pr.player === viewName ? s.deck.slice(0, pr.n || 3).map(c => ({ id: c.id, t: c.t })) : null,
+      digCards: pr && pr.kind === 'dig' && pr.player === viewName ? digPool(s, pr.exclude).reduce((o, c) => (o[c.t] = (o[c.t] || 0) + 1, o), {}) : null,
       discardCount: s.discard.length,
       highlight: s.phase === 'over' ? s.highlight || null : null,
       ghost: me && !me.alive && me.ghost && s.phase === 'play' ? { peek: me.ghost.peek, bomb: me.ghost.bomb, shuffle: me.ghost.shuffle, lixi: me.ghost.lixi, waitTurn: me.ghost.turn === s.turnNo,
@@ -1068,6 +1205,6 @@
     };
   }
 
-  const api = { flipSeats, needed, botMove, dig, ARRANGE_MS, PICK_MS, PROMPT_MS, nopeBlocked, comboType, NAMES, CATS, WILD, EXP, BUA, PACKS, TARGETED, GHOST_POWERS, ACTIONS, ALL, LABEL, NOPE_MS, newRoom, nameOf, claim, release, takeHost, setExpansion, setPack, cleanName, seatOrder, seat, shuffleSeats, start, again, act, tick, kick, view };
+  const api = { flipSeats, needed, botMove, dig, ARRANGE_MS, PICK_MS, PROMPT_MS, nopeBlocked, comboType, NAMES, CATS, WILD, EXP, BUA, PACKS, TARGETED, GHOST_POWERS, ACTIONS, ALL, LABEL, NOPE_MS, newRoom, nameOf, watchNameOf, whoOf, watchers, isBotId, pickHost, claim, release, watch, sit, flushSitNext, boot, takeHost, setExpansion, setPack, cleanName, seatOrder, seat, shuffleSeats, start, again, act, tick, kick, view };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Engine = api;
 })(this);

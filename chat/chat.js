@@ -129,7 +129,7 @@
     return best;
   }
   function place() {
-    if (!fab || !shown) return;
+    if (!fab || !shown) { unpad(); return; }
     const spot = document.querySelector('.ph-lobby .chat-spot'), sb = spot && spot.getBoundingClientRect();
     const scope = sb && sb.width ? null : scopeNow();
     if (!scope) {
@@ -221,9 +221,10 @@
   }
   function syncBar() {
     if (!scr) return;
-    const can = !!me(), inp = scr.querySelector('.chat-in'), mic = scr.querySelector('.chat-mic'), sendB = scr.querySelector('.chat-send');
+    const watching = !!(view && view.watching);
+    const can = !!me() && !watching, inp = scr.querySelector('.chat-in'), mic = scr.querySelector('.chat-mic'), sendB = scr.querySelector('.chat-send');
     scr.classList.toggle('read-only', !can);
-    inp.disabled = !can; inp.placeholder = can ? 'Nhắn gì đó…' : 'Chọn tên để chat';
+    inp.disabled = !can; inp.placeholder = can ? 'Nhắn gì đó…' : (watching ? 'Ngồi xuống để chat' : 'Chọn tên để chat');
     const hasText = !!inp.value.trim(), micOK = can && canRec() && !micBlocked;
     mic.hidden = !(micOK && (rec || !hasText)); mic.disabled = !!(rec && rec.phase === 'stt'); // while dictating the box fills up, but the finger is still on the mic
     sendB.hidden = !can || !mic.hidden || !hasText; // no dead, dimmed Send: it appears with the text
@@ -398,7 +399,7 @@
         if (open) markSeen();
         else if (!mine) {
           // with a TV in the room the room is loud already: only the badge moves, unless the message names you
-          const named = me() && m.m.text.toLowerCase().indexOf(me().toLowerCase()) >= 0, quiet = view && view.tvs > 0 && !named;
+          const named = me() && m.m.text.toLowerCase().indexOf(me().toLowerCase()) >= 0, quiet = (view && view.watching) || (view && view.tvs > 0 && !named);
           if (!quiet) { if (A().sfx) A().sfx('chat', 0.6); if (soundOn()) buzz(25); }
           const b = fab && fab.querySelector('.chat-badge'); if (b) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); } }
       }
@@ -407,9 +408,10 @@
     },
     update(v, mod, gid) {
       view = v; build();
-      shown = !!v; // spectators can read (the box asks for a name)
+      shown = !!v && !v.watching; // chat stays seated-only: hide 💬 for spectators
       document.body.classList.toggle('chat-on', shown);
       fab.hidden = !shown;
+      if (!shown) { unpad(); if (open) setOpen(false); return; }
       const lobby = !v || v.phase === 'lobby', t = themeOf(gid, mod, lobby), key = JSON.stringify(t);
       if (key !== themeKey) {
         themeKey = key;

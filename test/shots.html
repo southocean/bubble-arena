@@ -98,6 +98,7 @@
 <script src="test/scenes/nhama.js"></script>
 <script src="test/scenes/tamquoc.js"></script>
 <script src="test/scenes/nothan.js"></script>
+<script src="test/scenes/rooms.js"></script>
 <script>
 /* Dev-only: runs the real engine in the page behind a fake WebSocket, so the UI can be put into any state
    (test/shots.mjs drives it with headless Edge). ?scene=<name>&room=DEMO&cid=c0 (phone) or ?host&code=DEMO&scene=… (TV). */
@@ -587,11 +588,11 @@
   F.say = text => { F.heard = text; };
   F.react = (name, e) => F.socks.forEach(ws => ws.onmessage && ws.onmessage({ data: JSON.stringify({ type: 'react', name, e }) }));
   F.broadcast = function () {
-    const t = Date.now(), on = Object.keys(S.claims).filter(n => F.offline.indexOf(n) < 0);
+    const t = Date.now(), on = Object.keys(S.claims).concat(E.watchers(S)).filter(n => F.offline.indexOf(n) < 0);
     F.socks.forEach(ws => {
-      const name = ws.role === 'player' ? E.nameOf(S, ws.cid) : null;
+      const name = ws.role === 'player' ? ((E.whoOf(S, ws.cid) || {}).name || null) : null;
       const v = Gm.view(S, name, t);
-      v.online = on; v.room = 'DEMO'; v.serverTime = t; v.seatRev = !!S.seatRev; v.away = Object.keys(F.away);
+      v.online = on; v.room = 'DEMO'; v.serverTime = t; v.seatRev = !!S.seatRev; v.away = Object.keys(Object.assign({}, S.away || {}, F.away));
       if (!on.includes(v.host)) v.host = hostName(on);
       v.lobbyIn = S.phase === 'over' ? F.lobbyIn : null;
       v.startIn = S.phase === 'over' && F.startIn != null ? F.startIn : null; if (v.startIn != null) v.lobbyIn = null;
@@ -613,13 +614,29 @@
     }
     send(raw) {
       const m = JSON.parse(raw); if (m.type === 'ping') return;
-      const name = E.nameOf(S, this.cid);
+      const name = E.nameOf(S, this.cid), on = Object.keys(S.claims).concat(E.watchers(S)).filter(n => F.offline.indexOf(n) < 0);
       let err = null;
-      if (m.type === 'claim') err = E.claim(S, this.cid, m.name, true);
+      if (m.type === 'claim') err = E.claim(S, this.cid, m.name, on);
+      else if (m.type === 'watch') err = Gm.watch(S, name, on);
+      else if (m.type === 'sit') err = Gm.sit(S, E.watchNameOf(S, this.cid), on);
       else if (m.type === 'takehost') err = E.takeHost(S, this.cid);
-      else if (m.type === 'admin') { if (m.kind === 'pack') E.setPack(S, m.arg.pack, m.arg.on); if (m.kind === 'game') Gm.setGame(S, m.arg); if (m.kind === 'pkopts') Gm.setPokerOpts(S, m.arg); if (m.kind === 'gopts') Gm.setOpts(S, m.arg); if (m.kind === 'seat') E.seat(S, m.arg.name, m.arg.d, m.arg.to, m.arg.order); if (m.kind === 'seats-flip') E.flipSeats(S); if (m.kind === 'seats-shuffle') E.shuffleSeats(S); }
+      else if (m.type === 'admin') {
+        if (m.kind === 'pack') E.setPack(S, m.arg.pack, m.arg.on);
+        if (m.kind === 'game') Gm.setGame(S, m.arg);
+        if (m.kind === 'pkopts') Gm.setPokerOpts(S, m.arg);
+        if (m.kind === 'gopts') Gm.setOpts(S, m.arg);
+        if (m.kind === 'seat') E.seat(S, m.arg.name, m.arg.d, m.arg.to, m.arg.order);
+        if (m.kind === 'seats-flip') E.flipSeats(S);
+        if (m.kind === 'seats-shuffle') E.shuffleSeats(S);
+        if (m.kind === 'spectate') err = Gm.watch(S, m.arg, on);
+        if (m.kind === 'sit') err = Gm.sit(S, m.arg, on);
+        if (m.kind === 'boot' || m.kind === 'free') {
+          const r = Gm.boot(S, m.arg, on); err = r.err;
+          if (!err && r.cid) F.socks.filter(w => w.cid === r.cid).forEach(w => w.onmessage && w.onmessage({ data: JSON.stringify({ type: 'kicked' }) }));
+        }
+      }
       else if (m.type === 'back') delete F.away[name];
-      else if (m.type === 'react') { F.react(name, m.e); return; }
+      else if (m.type === 'react') { const rn = Gm.canReact(S, this.cid); if (rn) F.react(rn, m.e); return; }
       else if (m.type === 'chat') { if (name && this.role === 'player' && String(m.text || '').trim()) F.chat(name, m.text, m.mic); return; }
       else if (m.type === 'hold') { F.hold(name, m.idx); return; }
       else if (m.type === 'more' && name && S.phase === 'over') { S.more = S.more || []; const i = S.more.indexOf(name); if (i >= 0) S.more.splice(i, 1); else S.more.push(name); }

@@ -16,7 +16,7 @@ const act = (s, n, m, t) => assert.ifError(B.act(s, n, m, t));
 const rollTo = (s, dice, now) => { now = now || Date.now(); s.players.forEach(p => { if (s.bc.done.indexOf(p.name) < 0) act(s, p.name, { type: 'done' }, now); }); assert.strictEqual(s.bc.stage, 'roll'); s.bc.dice = dice; B.tick(s, now + B.ROLL_MS); assert.strictEqual(s.bc.stage, 'show'); return now + B.ROLL_MS; };
 
 // seats: 2–12; 13 refused at the door
-{ const s = E.newRoom(); s.gameId = 'baucua'; NAMES.forEach((nm, i) => E.claim(s, 'c' + i, nm)); assert.strictEqual(Object.keys(s.claims).length, 12); assert.ifError(B.start(s)); assert.strictEqual(s.players.length, 12); }
+{ const s = E.newRoom(); s.gameId = 'baucua'; NAMES.forEach((nm, i) => E.claim(s, 'c' + i, nm)); assert.strictEqual(Object.keys(s.claims).length, 13); s.claims = Object.fromEntries(Object.entries(s.claims).slice(0, 12)); assert.ifError(B.start(s)); assert.strictEqual(s.players.length, 12); }
 { const s = E.newRoom(); s.gameId = 'baucua'; E.claim(s, 'c0', 'A'); assert(B.start(s)); }
 ok('2–12 players (the 13th is turned away)');
 
@@ -112,7 +112,7 @@ ok('kick refunds and moves on');
 ok('bots bet and finish a 5-round game');
 
 // the router: setGame respects the per-game cap; options allow-list
-{ const s = E.newRoom(); NAMES.slice(0, 10).forEach((nm, i) => { s.gameId = 'baucua'; E.claim(s, 'c' + i, nm); }); assert.ifError(G.setGame(s, 'baucua')); assert(G.setGame(s, 'poker'));
+{ const s = E.newRoom(); NAMES.slice(0, 10).forEach((nm, i) => { s.gameId = 'baucua'; E.claim(s, 'c' + i, nm); }); assert.ifError(G.setGame(s, 'baucua')); assert.ifError(G.setGame(s, 'poker')); assert(G.start(s), 'Start refuses 10 at an 8-seat table');
   G.setOpts(s, { rounds: 15, betSec: 99 }, 'baucua'); assert.strictEqual(s.bcOpts.rounds, 15); assert.strictEqual(s.bcOpts.betSec, 20); }
 ok('router: 12 seats for Bầu Cua, poker refuses 10; options allow-list');
 // no Ván sau: the result holds as long as its animation, then the next round starts by itself

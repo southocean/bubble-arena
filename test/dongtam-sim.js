@@ -19,8 +19,8 @@ const set = (s, hands) => { Object.keys(hands).forEach(n => { s.dt.hands[n] = ha
 // ---- seats ----
 { const s = E.newRoom(); s.gameId = 'dongtam'; E.claim(s, 'c0', 'A'); assert(G.start(s)); }
 { const s = E.newRoom(); s.gameId = 'x'; NAMES.forEach((n, i) => E.claim(s, 'c' + i, n)); s.gameId = 'dongtam'; assert(G.start(s)); }
-{ const s = E.newRoom(); s.gameId = 'dongtam'; NAMES.forEach((n, i) => E.claim(s, 'c' + i, n)); assert.strictEqual(Object.keys(s.claims).length, 4); }
-ok('2–4 players (1 and 5 refused; the lobby seats at most 4)');
+{ const s = E.newRoom(); s.gameId = 'dongtam'; NAMES.forEach((n, i) => assert.ifError(E.claim(s, 'c' + i, n))); assert.strictEqual(Object.keys(s.claims).length, 5); assert(G.start(s)); }
+ok('2–4 players (1 and 5 refused at start; lobby allows sitting beyond cap)');
 
 // ---- levels, lives, chuông by table and run ----
 { [[2, 12, 8], [3, 10, 6], [4, 8, 6]].forEach(([n, full, short]) => {

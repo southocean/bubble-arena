@@ -410,6 +410,7 @@ The copy rules are §6. The language rules are §1b.
 - Share is the one way to invite (not in the room menu): a popup with the QR, the code and the link; tapping the code or the link copies it and the tile says "✓ Đã copy" (no toast). The header code chip copies the code with a toast.
 - The game and its settings are the host's call, like Start: guests see "👑 X picks" and a tap says so; the server refuses a guest phone too (the TV may always). Anyone can take the host role from the menu (**Làm chủ phòng**, message `takehost`); every screen gets a toast.
 - The seating order is a popup (Đổi chỗ ngồi, in Vietnamese like its button); the TV keeps its panel.
+- Seats, spectators, switching (`watch`/`sit`), over-cap Start refusal, and host `spectate`/`boot` controls: see `docs/ROOMS.md`.
 
 **End screen**
 - `Arena.backBtn(v, rcv, true, label)` gives Về phòng (timed ring, 30s) + Ván nữa, where avatars pile on and the next game starts by itself when everyone is in.
