@@ -3,7 +3,7 @@
 // the host boots the spectator, whose phone gets {type:'kicked'}. Rules as built: docs/ROOMS.md.
 const BASE = process.argv[2] || 'ws://127.0.0.1:8787';
 const code = Array.from({ length: 4 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random() * 23)]).join('');
-const wait = ms => new Promise(r => setTimeout(r, ms));
+const wait = ms => new Promise(r => setTimeout(r, ms * (+process.env.WAIT_X || 1))); // WAIT_X=4 against the live Worker
 function client(role, cid) {
   const ws = new WebSocket(`${BASE}/room/${code}?role=${role}&cid=${cid}`);
   const c = { ws, view: null, errors: [], reacts: [], kicked: false };
