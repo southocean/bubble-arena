@@ -1106,6 +1106,7 @@ body.quake-s .table { animation: quakeS .36s ease; }
 .over-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; justify-content: center; padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px));
   background: linear-gradient(transparent, rgba(30, 6, 10, .92) 30%); }
 .over-bar .btn { width: min(100%, 520px); }
+.over-bar > * { width: min(100%, 536px); max-width: 536px; } /* wide screens: the bar stays inside the 560 px phone column (12 px gutters), never spread across the window */
 body.phone-body .react-fab { z-index: 45; }
 /* on a wide screen the phone view is a centred column: keep the emoji button inside the column, 12 px from its right edge like on a phone, not at the window edge
    (games that offer a .fab-spot place it themselves; this is the default for the rest) */
@@ -1975,3 +1976,11 @@ body:has(.over-bar .sp-over-col) .phone { padding-bottom: calc(116px + env(safe-
 .tv-seat-row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); font-size: 1.05em; }
 .tv-seat-row b { flex: 1; }
 .tv-seat-row .btn { flex-direction: row; white-space: nowrap; }
+
+/* Wide screens: a phone view is the centred 560 px column (.phone). Every bar fixed to the bottom stays inside it,
+   never spread across the window; the chat button docks into the row, so it follows. % of a fixed box = the viewport. */
+@media (min-width: 561px) {
+  body.phone-body :is(.actionbar, .over-bar, .sp-bar, .cf-back, .kh-endback, .lh-endback, .ng-endback, .nt-endback, .pk-act) {
+    left: calc(50% - 280px) !important; right: calc(50% - 280px) !important; }
+  body.phone-body .chat-fab:not(.spotted):not(.docked) { left: calc(50% - 268px); }
+}
