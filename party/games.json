@@ -1,0 +1,4231 @@
+[
+ {
+  "id": "cup-grab",
+  "name": "Head, Shoulders, Cup!",
+  "also": [
+   "Cup Grab",
+   "Head Shoulders Knees Cup"
+  ],
+  "line": "Follow the caller's moves, then snatch the cup first.",
+  "players": [
+   3,
+   20
+  ],
+  "best": "6–12",
+  "minutes": 10,
+  "setup": 1,
+  "age": 5,
+  "crowd": [
+   "kids",
+   "family",
+   "adults"
+  ],
+  "energy": "moving",
+  "noise": "loud",
+  "kind": "skill",
+  "where": [
+   "inside",
+   "outside"
+  ],
+  "space": "room",
+  "props": [
+   {
+    "item": "Plastic cups",
+    "qty": "1 per pair",
+    "need": true
+   },
+   {
+    "item": "Table",
+    "qty": "1",
+    "need": true
+   }
+  ],
+  "goal": "Grab the cup faster than your partner the instant the caller shouts cup.",
+  "steps": [
+   "Pick one caller. Pair up across a table with one cup between each pair.",
+   "The caller names body parts. Touch each spot with both hands.",
+   "When the caller shouts cup, snatch it before your partner does.",
+   "Losers step out and winners pair up again for the next round."
+  ],
+  "win": "The player who grabs the cup in the final duel wins.",
+  "whatif": [
+   {
+    "q": "Grab too early?",
+    "a": "Touching the cup before the caller shouts cup puts you out."
+   },
+   {
+    "q": "Odd number?",
+    "a": "One player sits out the round and gets a free pass."
+   },
+   {
+    "q": "A tie?",
+    "a": "Put the cup back in the middle and replay that round."
+   }
+  ],
+  "tip": "Speed up your calls and slip in surprise spots like elbows or ears to catch players off guard.",
+  "kidsVersion": null,
+  "safety": null,
+  "from": null,
+  "xmas": false,
+  "banner": "Two hands lunging toward a lone coral plastic cup on a table.",
+  "art": [
+   "Four coral plastic cups lined down the middle of a long plain light-wood table, empty room, no people.",
+   "Teal player and mustard player stand facing across the plain light-wood table with one coral cup centred between them.",
+   "Teal player and mustard player touch their own shoulders across the plain light-wood table with the coral cup untouched between them.",
+   "Teal player's right hand shoots forward along a sharp arrow, grabbing the coral cup before mustard player's reaching hand.",
+   "Mustard player steps back clapping while teal player turns across the plain light-wood table to face a new challenger.",
+   "Teal player stands alone at the plain light-wood table, raising the final coral cup overhead with both hands."
+  ]
+ },
+ {
+  "id": "flip-cup",
+  "name": "Flip Cup",
+  "also": [
+   "Tip Cup",
+   "Canoe"
+  ],
+  "line": "Drink, flip your cup, pass it on: first team done wins.",
+  "players": [
+   4,
+   20
+  ],
+  "best": "6–12",
+  "minutes": 10,
+  "setup": 2,
+  "age": 8,
+  "crowd": [
+   "kids",
+   "family",
+   "adults"
+  ],
+  "energy": "moving",
+  "noise": "loud",
+  "kind": "race",
+  "where": [
+   "inside",
+   "outside"
+  ],
+  "space": "table",
+  "props": [
+   {
+    "item": "Paper or plastic cups",
+    "qty": "1 per player",
+    "need": true
+   },
+   {
+    "item": "Water or juice",
+    "qty": "small splash per cup",
+    "need": true
+   },
+   {
+    "item": "Long table",
+    "qty": "1",
+    "need": true
+   }
+  ],
+  "goal": "Be the first team to drink and flip every cup upside down in relay order.",
+  "steps": [
+   "Make two teams across a long table, one cup with a splash each.",
+   "On go, the first player on each team drinks their cup empty.",
+   "Set it on the edge and flick it upside down with one hand.",
+   "Once your cup lands upside down, the next teammate starts drinking."
+  ],
+  "win": "The first team whose last player flips their cup upside down wins.",
+  "whatif": [
+   {
+    "q": "Odd teams?",
+    "a": "One player on the shorter team goes twice so turns stay even."
+   },
+   {
+    "q": "Cup falls off?",
+    "a": "Pick it up, set it back upright on the edge, and try again."
+   },
+   {
+    "q": "Two hands used?",
+    "a": "No sliding or two hands. Reset the cup upright and flip again."
+   },
+   {
+    "q": "A tie?",
+    "a": "Both last players drink and flip one more cup to break the tie."
+   }
+  ],
+  "tip": "Pour only two small sips per cup so flipping stays the real challenge and spills stay small.",
+  "kidsVersion": null,
+  "safety": null,
+  "from": null,
+  "xmas": false,
+  "banner": "A coral cup mid-flip off a table edge with a curved arrow.",
+  "art": [
+   "A row of six coral cups standing upright on a plain light-wood table, wide open mouth on top, narrow base at the bottom, a water jug beside them, no people.",
+   "Teal team of three and mustard team of three face each other across a plain table, one upright coral cup (wide mouth up) in front of each player.",
+   "Teal player drinks from a coral cup; mustard player opposite does the same.",
+   "Close-up of one cup flip shown as two cups. LEFT cup: stands UPRIGHT like a normal drinking cup, wide open mouth at the TOP showing the empty inside, narrow closed base at the BOTTOM, the base poking halfway over the table edge with one fingertip pushing up from below. A big curved arrow goes from the left cup to the RIGHT cup. RIGHT cup: fully upside down, narrow closed base at the TOP, wide mouth flat on the table.",
+   "First teal player's coral cup stands upside down, wide mouth flat on the table; an arrow points to the second teal player, who now lifts their own cup to drink.",
+   "Three coral cups all upside down in front of the cheering teal team; opposite, the mustard team still has one cup standing upright, wide mouth up."
+  ]
+ },
+ {
+  "id": "cookie-face",
+  "name": "Cookie Face",
+  "also": [
+   "Face the Cookie",
+   "Forehead Cookie"
+  ],
+  "line": "Move a cookie from your forehead to your mouth without hands.",
+  "players": [
+   2,
+   16
+  ],
+  "best": "4–10",
+  "minutes": 10,
+  "setup": 2,
+  "age": 5,
+  "crowd": [
+   "kids",
+   "family",
+   "adults"
+  ],
+  "energy": "seated",
+  "noise": "chatty",
+  "kind": "skill",
+  "where": [
+   "inside",
+   "outside"
+  ],
+  "space": "room",
+  "props": [
+   {
+    "item": "Round flat cookies",
+    "qty": "3 per player",
+    "need": true
+   },
+   {
+    "item": "Chairs",
+    "qty": "1 per player",
+    "need": true
+   },
+   {
+    "item": "Timer",
+    "qty": "1",
+    "need": true
+   }
+  ],
+  "goal": "Wiggle a cookie down your face into your mouth using only your face, never hands.",
+  "steps": [
+   "Sit in chairs, put a cookie on each forehead, and start one minute.",
+   "Keep hands behind your back and wiggle your face to slide it down.",
+   "If your cookie drops, put a fresh one on your forehead and restart.",
+   "Keep moving your face to catch the cookie in your mouth before time ends."
+  ],
+  "win": "The first player to catch the cookie in their mouth wins.",
+  "whatif": [
+   {
+    "q": "Someone uses hands?",
+    "a": "Touching the cookie with a hand means you restart on your forehead."
+   },
+   {
+    "q": "Nobody finishes?",
+    "a": "Start the timer for one more minute with fresh cookies."
+   },
+   {
+    "q": "A tie?",
+    "a": "Tied players play one extra minute to find the winner."
+   }
+  ],
+  "tip": "Use medium round biscuits; tiny ones slip straight off your cheek and thick ones get stuck on your nose.",
+  "kidsVersion": null,
+  "safety": null,
+  "from": null,
+  "xmas": true,
+  "banner": "A coral round cookie sliding down a tilted face toward an open mouth.",
+  "art": [
+   "A stack of coral round cookies, four coral chairs in a row, and a coral timer laid out neatly.",
+   "Teal player and mustard player sit in coral chairs with heads tilted back, coral cookies on foreheads, coral timer beside them.",
+   "Teal player locks both hands behind the coral chair and scrunches eyebrows, sliding the coral cookie downward along an arrow.",
+   "A coral cookie lies on the floor in front of mustard player's feet, small fall arrow; mustard player's face is EMPTY, and one hand puts a FRESH coral cookie from a stack onto her own forehead.",
+   "Teal player opens their jaw wide as the coral cookie slides over one cheek toward their mouth before the timer ends.",
+   "Teal player bites the coral cookie cleanly in their mouth while mustard player laughs and points."
+  ]
+ },
+ {
+  "id": "shake-it-out",
+  "name": "Shake It Out",
+  "also": [
+   "Junk in the Trunk",
+   "Box Shake"
+  ],
+  "line": "Bounce every ping-pong ball from a box tied to your back.",
+  "players": [
+   2,
+   16
+  ],
+  "best": "4–8",
+  "minutes": 10,
+  "setup": 5,
+  "age": 6,
+  "crowd": [
+   "kids",
+   "family",
+   "adults"
+  ],
+  "energy": "active",
+  "noise": "loud",
+  "kind": "race",
+  "where": [
+   "inside",
+   "outside"
+  ],
+  "space": "room",
+  "props": [
+   {
+    "item": "Empty tissue boxes",
+    "qty": "2 to 4 (1 per racer in a heat)",
+    "need": true
+   },
+   {
+    "item": "Belts or ribbons",
+    "qty": "2 to 4 (1 per racer in a heat)",
+    "need": true
+   },
+   {
+    "item": "Ping-pong balls",
+    "qty": "8 per box",
+    "need": true
+   },
+   {
+    "item": "Scissors or strong tape",
+    "qty": "1",
+    "need": true
+   }
+  ],
+  "goal": "Empty all eight ping-pong balls from the tissue box strapped to your lower back first.",
+  "steps": [
+   "Strap an empty tissue box to each lower back and add eight balls.",
+   "On go, jump, twist, and shake your hips to bounce balls out.",
+   "Keep both hands high off the box and stay on your feet.",
+   "Big groups run heats of two to four, reload, then play a final."
+  ],
+  "win": "The first racer in the final to empty every ball from their box wins.",
+  "whatif": [
+   {
+    "q": "How to attach?",
+    "a": "Cut two slits in each box or tape it tightly onto a belt."
+   },
+   {
+    "q": "Hands touch box?",
+    "a": "No touching the box, belt, or balls, and no lying down. Add one ball back."
+   },
+   {
+    "q": "A tie?",
+    "a": "Tied racers reload eight balls and replay one quick round right away."
+   }
+  ],
+  "tip": "Play bouncy upbeat music during each heat and widen the tissue-box slit slightly for younger children.",
+  "kidsVersion": null,
+  "safety": null,
+  "from": null,
+  "xmas": false,
+  "banner": "A coral tissue box on a belt bouncing coral ping-pong balls upward.",
+  "art": [
+   "Two empty coral tissue boxes, two coral belts, and sixteen coral ping-pong balls arranged neatly on the floor.",
+   "Teal player and mustard player both seen FROM BEHIND (back of their heads, no faces), each with an open coral tissue box strapped on the lower back, just above the bottom, by a coral belt.",
+   "Teal player seen from the side facing right, bending forward and shaking hips; the coral box is on the BACK, behind the body, and coral balls fly up out of it.",
+   "Mustard player seen FROM BEHIND, both hands raised high, coral box on the lower back, coral balls falling to the floor.",
+   "Mustard player puts coral balls into the coral box on the lower back of the teal player, who stands with their back turned to the mustard player.",
+   "Teal player seen FROM BEHIND looking over one shoulder with a smile, both arms raised, an empty coral box on the lower back, coral balls all over the floor."
+  ]
+ },
+ {
+  "id": "wrap-ball",
+  "name": "Plastic Wrap Ball",
+  "also": [
+   "Saran Wrap Ball",
+   "Cling-Film Ball"
+  ],
+  "line": "Unwrap prizes from a wrap ball before your neighbour rolls doubles.",
+  "players": [
+   4,
+   16
+  ],
+  "best": "6–12",
+  "minutes": 15,
+  "setup": 15,
+  "age": 6,
+  "crowd": [
+   "kids",
+   "family",
+   "adults"
+  ],
+  "energy": "seated",
+  "noise": "loud",
+  "kind": "luck",
+  "where": [
+   "inside",
+   "outside"
+  ],
+  "space": "room",
+  "props": [
+   {
+    "item": "Rolls of cling film",
+    "qty": "2 to 3 rolls",
+    "need": true
+   },
+   {
+    "item": "Small wrapped prizes and sweets",
+    "qty": "15 to 30",
+    "need": true
+   },
+   {
+    "item": "Dice",
+    "qty": "2",
+    "need": true
+   },
+   {
+    "item": "Oven mitts",
+    "qty": "1 pair",
+    "need": false
+   }
+  ],
+  "goal": "Unwind as many hidden sweets and small prizes as you can before your turn ends.",
+  "steps": [
+   "Wrap treats in cling film beforehand. Sit in a circle with two dice.",
+   "One player peels the ball while the neighbour on their left rolls dice.",
+   "Keep every treat that falls free. Peel with fingers only.",
+   "On doubles, shout stop. Pass the ball left and pass the dice left."
+  ],
+  "win": "The game ends when the centre prize drops. Everyone keeps their pile, and that prize is the jackpot.",
+  "whatif": [
+   {
+    "q": "Who starts?",
+    "a": "Pick any starter to hold the ball. Their left neighbour rolls first."
+   },
+   {
+    "q": "Teeth or nails?",
+    "a": "No tearing with teeth or nails. Breaking that rule ends your turn right away."
+   }
+  ],
+  "tip": "Make older players wear thick oven mitts while unwrapping so every turn becomes hilarious chaos.",
+  "kidsVersion": null,
+  "safety": null,
+  "from": null,
+  "xmas": true,
+  "banner": "A giant layered coral cling-film ball stuffed with treats beside two coral dice.",
+  "art": [
+   "A giant coral cling-film ball packed with tiny coral prizes beside two coral dice on a clear floor.",
+   "Teal player, mustard player, and two others sit in a circle; teal player holds the coral ball, mustard player holds dice.",
+   "Teal player frantically peels layers from the coral ball with both hands while mustard player rolls the two coral dice.",
+   "Two coral sweets tumble from the unwinding coral ball into teal player's lap while fingers keep peeling.",
+   "Both coral dice show matching dot patterns; mustard player points and teal player passes the coral ball left along an arrow.",
+   "Teal player holds up the final coral centre prize beside a pile of coral treats while the circle cheers."
+  ]
+ },
+ {
+  "id": "colour-call",
+  "name": "Don't Touch That Colour",
+  "also": [
+   "Colour Call",
+   "Forbidden Colour"
+  ],
+  "line": "Keep one hand on a safe colour square each call.",
+  "players": [
+   3,
+   12
+  ],
+  "best": "5–10",
+  "minutes": 10,
+  "setup": 2,
+  "age": 4,
+  "crowd": [
+   "kids",
+   "family"
+  ],
+  "energy": "moving",
+  "noise": "loud",
+  "kind": "luck",
+  "where": [
+   "inside",
+   "outside"
+  ],
+  "space": "room",
+  "props": [
+   {
+    "item": "Coloured paper squares",
+    "qty": "4 to 6 big squares",
+    "need": true
+   },
+   {
+    "item": "Masking tape",
+    "qty": "1 roll",
+    "need": true
+   }
+  ],
+  "goal": "Stay in the game by avoiding the colour square the caller bans each round.",
+  "steps": [
+   "Tape four to six big coloured squares down and pick one caller.",
+   "The caller turns away and counts to five. Put one hand flat.",
+   "The caller shouts one colour without looking back.",
+   "Anyone touching that colour steps out. The rest play the next call."
+  ],
+  "win": "The last player still in the game wins.",
+  "whatif": [
+   {
+    "q": "Move after five?",
+    "a": "Freeze palms down on five. Switching squares or hovering puts you out."
+   },
+   {
+    "q": "Everyone caught?",
+    "a": "If every player picked the called colour, nobody is out and you replay."
+   }
+  ],
+  "tip": "For bigger rooms, space coloured sheets wide apart so players dash and stand on their chosen colour with both feet.",
+  "kidsVersion": null,
+  "safety": null,
+  "from": null,
+  "xmas": false,
+  "banner": "Four taped coral paper squares on a floor with hands reaching down.",
+  "art": [
+   "Four big paper squares on the floor in four clearly different colours, coral red, teal, mustard yellow and navy, a tape roll beside them, no people.",
+   "A caller in a white shirt stands turned away covering the eyes; three players kneel around the four differently coloured squares, each with one hand flat on a square.",
+   "Close-up of three hands lying flat on three different squares: red, yellow and navy; nobody lifts a hand.",
+   "The caller, still turned away, raises an arm and calls; a speech bubble holds only a plain red square.",
+   "The player whose hand is on the red square steps away looking sorry; the two players on yellow and navy stay.",
+   "One last player kneels with a hand on the yellow square and the other fist raised, the others clap."
+  ]
+ },
+ {
+  "id": "bottle-fishing",
+  "name": "Bottle Fishing",
+  "also": [
+   "Stand the Bottle",
+   "Ring the Bottle"
+  ],
+  "line": "Hook a fallen bottle with a ring and stand it upright.",
+  "players": [
+   2,
+   12
+  ],
+  "best": "4–8",
+  "minutes": 10,
+  "setup": 3,
+  "age": 7,
+  "crowd": [
+   "kids",
+   "family",
+   "adults"
+  ],
+  "energy": "moving",
+  "noise": "chatty",
+  "kind": "skill",
+  "where": [
+   "inside",
+   "outside"
+  ],
+  "space": "room",
+  "props": [
+   {
+    "item": "Empty plastic bottles",
+    "qty": "2 to 4 (1 per racer in a heat)",
+    "need": true
+   },
+   {
+    "item": "Wooden sticks or dowels",
+    "qty": "2 to 4 (1 per racer in a heat)",
+    "need": true
+   },
+   {
+    "item": "String",
+    "qty": "1 metre per stick",
+    "need": true
+   },
+   {
+    "item": "Stiff rings (curtain rings or key rings)",
+    "qty": "1 per stick",
+    "need": true
+   }
+  ],
+  "goal": "Stand a lying plastic bottle completely upright using only a ring tied to a stick.",
+  "steps": [
+   "Tie a ring to each stick with string and lay bottles flat.",
+   "Stand behind your bottle holding only the stick, free hand behind you.",
+   "On go, loop the ring over the neck and lift it upright.",
+   "Slide the ring clear once it stands. If it tips, hook it again."
+  ],
+  "win": "The first racer whose bottle stands alone without the ring touching it wins.",
+  "whatif": [
+   {
+    "q": "Touch the bottle?",
+    "a": "Touching the string, ring, or bottle with hands lays your bottle flat again."
+   },
+   {
+    "q": "Big group?",
+    "a": "Run heats of two to four racers, then put heat winners in a final."
+   },
+   {
+    "q": "A tie?",
+    "a": "Tied racers lay their bottles down and replay one quick round."
+   }
+  ],
+  "tip": "Put a spoonful of uncooked rice or water inside each bottle so it settles upright instead of bouncing over.",
+  "kidsVersion": null,
+  "safety": "Use plastic bottles rather than glass, and keep players an arm's length apart so sticks stay away from faces.",
+  "from": null,
+  "xmas": false,
+  "banner": "A coral stick dangling a coral ring over a lying coral plastic bottle.",
+  "art": [
+   "Two coral sticks tied with coral string to coral rings beside two empty coral plastic bottles lying flat.",
+   "Teal player and mustard player stand holding coral sticks with dangling coral rings above two lying coral bottles.",
+   "Teal player stands behind the lying coral bottle gripping only the coral stick, free hand tucked behind back.",
+   "Teal player loops the coral ring over the lying coral bottle neck and lifts along an upward curved arrow.",
+   "Teal player lifts the coral ring straight off the balanced coral bottle while mustard player's coral bottle tips sideways.",
+   "Teal player's coral bottle stands upright alone on the floor while teal player raises the coral stick in triumph."
+  ]
+ },
+ {
+  "id": "candle-words",
+  "name": "Candle Words",
+  "also": [
+   "Breath Challenge",
+   "Merry Christmas Candles"
+  ],
+  "line": "Blow out a row of candles using one spoken holiday phrase.",
+  "players": [
+   2,
+   12
+  ],
+  "best": "4–8",
+  "minutes": 10,
+  "setup": 3,
+  "age": 8,
+  "crowd": [
+   "family",
+   "adults"
+  ],
+  "energy": "seated",
+  "noise": "chatty",
+  "kind": "skill",
+  "where": [
+   "inside"
+  ],
+  "space": "table",
+  "props": [
+   {
+    "item": "Tealight candles",
+    "qty": "8 to 10",
+    "need": true
+   },
+   {
+    "item": "Lighter or matches",
+    "qty": "1",
+    "need": true
+   },
+   {
+    "item": "Metal baking tray",
+    "qty": "1",
+    "need": true
+   },
+   {
+    "item": "Table",
+    "qty": "1",
+    "need": true
+   }
+  ],
+  "goal": "Put out the most lit tealights using only the air from speaking one chosen phrase.",
+  "steps": [
+   "Line up eight tealights touching on a metal tray and light them.",
+   "Pick one phrase and lean a hand's length behind the first candle.",
+   "Say the phrase in one breath with no extra puffs.",
+   "Count the flames out, relight them, and pass the turn clockwise."
+  ],
+  "win": "After everyone gets one turn, the player who put out the most candles wins.",
+  "whatif": [
+   {
+    "q": "Lean too close?",
+    "a": "Leaning closer or taking a second breath ends your turn right away."
+   },
+   {
+    "q": "A tie?",
+    "a": "Tied leaders each get one extra breath with the same phrase."
+   }
+  ],
+  "tip": "Try phrases packed with P, T, and F sounds like Happy Festive Party for hilarious surprise results.",
+  "kidsVersion": null,
+  "safety": "Tie back long hair, roll up loose sleeves, keep candles on a metal tray, and have an adult handle the lighter.",
+  "from": null,
+  "xmas": true,
+  "banner": "A row of lit coral tealights on a tray with blowing air lines.",
+  "art": [
+   "Eight coral tealights lined on a coral metal tray beside a coral lighter on a plain light-wood table.",
+   "Teal player lights the coral tealights on the coral tray on the plain light-wood table with the coral lighter.",
+   "Seen from the side: a row of eight lit coral tealights on a coral tray runs left to right on the table. Teal player stands at the LEFT END of the row, beside the first candle, leaning down and looking RIGHT along the row of flames.",
+   "Teal player speaks with wavy air lines sweeping across the coral tealights, blowing five flames into thin smoke wisps.",
+   "Mustard player relights the coral tealights with the coral lighter and steps behind the coral tray for the next turn.",
+   "Teal player stands cheering beside eight smoking coral tealights on the coral tray while mustard player claps."
+  ]
+ },
+ {
+  "id": "hand-foot-hop",
+  "name": "Hand-and-Foot Hopscotch",
+  "also": [
+   "Hand-Foot Race",
+   "Floor Crawl Challenge"
+  ],
+  "line": "Match every hand and foot row across the floor without stopping.",
+  "players": [
+   2,
+   16
+  ],
+  "best": "4–10",
+  "minutes": 15,
+  "setup": 10,
+  "age": 5,
+  "crowd": [
+   "kids",
+   "family",
+   "adults"
+  ],
+  "energy": "active",
+  "noise": "loud",
+  "kind": "skill",
+  "where": [
+   "inside",
+   "outside"
+  ],
+  "space": "big room",
+  "props": [
+   {
+    "item": "Paper sheets",
+    "qty": "24 to 36",
+    "need": true
+   },
+   {
+    "item": "Marker",
+    "qty": "1",
+    "need": true
+   },
+   {
+    "item": "Masking tape",
+    "qty": "1 roll",
+    "need": true
+   },
+   {
+    "item": "Timer",
+    "qty": "1",
+    "need": true
+   }
+  ],
+  "goal": "Cross the whole grid of hand and foot prints cleanly in the fastest time.",
+  "steps": [
+   "Draw left and right hands and feet. Tape ten mixed rows of three.",
+   "Start the timer as a player jumps onto row one matching prints.",
+   "Cross every row cleanly. One wrong hand or foot sends you back.",
+   "Stop the timer when both feet clear row ten, then swap players."
+  ],
+  "win": "After everyone runs the course, the player with the fastest time wins.",
+  "whatif": [
+   {
+    "q": "Mistake on track?",
+    "a": "Jog back to row one and restart while the timer keeps running."
+   },
+   {
+    "q": "Impossible row?",
+    "a": "Mix hands and feet in every row so every step can be reached."
+   },
+   {
+    "q": "A tie?",
+    "a": "Tied players run the whole course one more time for the win."
+   }
+  ],
+  "tip": "Tape two identical tracks side by side for loud head-to-head races instead of timed solo runs.",
+  "kidsVersion": null,
+  "safety": "Tape all four corners of each sheet flat, and play barefoot or in grippy shoes so the paper does not slip.",
+  "from": null,
+  "xmas": false,
+  "banner": "Taped coral paper sheets showing hand and foot prints in floor rows.",
+  "art": [
+   "Three coral paper sheets side by side, each with ONE white print: a left hand, a left foot, a right hand. Below them a coral marker, a coral tape roll and a coral stopwatch.",
+   "Teal player kneels and tapes down a course on the floor: a track three sheets wide and several rows long; every coral sheet has ONE white print, hands and feet mixed within each row.",
+   "Seen from the side: teal player crouches on the first row of the three-wide track with one hand and both feet on the matching prints; mustard player starts a coral stopwatch.",
+   "Mustard player puts a foot on a hand print, surprised face; a big curved arrow leads back to the first row.",
+   "Teal player jumps off the last row of the three-wide track; mustard player stops the coral stopwatch.",
+   "Teal player stands beside the three-wide track, both arms raised, mustard player claps."
+  ]
+ },
+ {
+  "id": "paper-pass",
+  "name": "Paper Pass",
+  "also": [
+   "Suck and Blow",
+   "Card Pass"
+  ],
+  "line": "Pass a card mouth to mouth down your line using suction.",
+  "players": [
+   6,
+   20
+  ],
+  "best": "8–14",
+  "minutes": 10,
+  "setup": 1,
+  "age": 10,
+  "crowd": [
+   "family",
+   "adults"
+  ],
+  "energy": "moving",
+  "noise": "loud",
+  "kind": "team",
+  "where": [
+   "inside",
+   "outside"
+  ],
+  "space": "room",
+  "props": [
+   {
+    "item": "Playing cards or stiff paper squares",
+    "qty": "1 per team plus spares",
+    "need": true
+   }
+  ],
+  "goal": "Carry one playing card down your entire team line using only suction, never hands.",
+  "steps": [
+   "Form two straight lines and hand each front player a playing card.",
+   "On go, press the card to your lips and breathe in gently.",
+   "Keep hands down and pass the card straight onto your teammate's lips.",
+   "If the card drops, pick it up and restart from the passer."
+  ],
+  "win": "The first team whose last player catches the card on their lips wins.",
+  "whatif": [
+   {
+    "q": "Odd teams?",
+    "a": "One player on the shorter team takes two turns so passes match."
+   },
+   {
+    "q": "Hand touches card?",
+    "a": "No hands during a pass. Pick it up and restart from the passer."
+   },
+   {
+    "q": "A tie?",
+    "a": "Keep the card on lips and pass it all the way back."
+   }
+  ],
+  "tip": "Give shy players or younger kids clean drinking straws to pass light tissue squares instead of going lip to lip.",
+  "kidsVersion": null,
+  "safety": "Play only with people happy getting close; use clean straws and paper squares for kids or shy groups.",
+  "from": null,
+  "xmas": false,
+  "banner": "Two players leaning together holding a single coral playing card between them.",
+  "art": [
+   "Four coral playing cards laid flat in a neat row on a clear surface, no people.",
+   "Teal team and mustard team stand in two straight lines, each front player holding one coral playing card.",
+   "First teal player inhales along tiny inward arrows, holding the coral card against their lips with hands tucked down.",
+   "First teal player leans right to press the coral card onto the second teal player's lips with hands behind backs.",
+   "Mustard team's coral card flutters downward along a falling arrow as the dropper bends to restart.",
+   "The final teal player catches the coral card and raises both arms while teal team cheers behind them."
+  ]
+ },
+ {
+  "id": "back-drawing",
+  "name": "Back-to-Back Telephone",
+  "also": [
+   "Back Drawing",
+   "Draw on My Back"
+  ],
+  "line": "Trace a shape down a line of backs and draw it.",
+  "players": [
+   4,
+   16
+  ],
+  "best": "6–10",
+  "minutes": 15,
+  "setup": 2,
+  "age": 6,
+  "crowd": [
+   "kids",
+   "family",
+   "adults"
+  ],
+  "energy": "seated",
+  "noise": "quiet",
+  "kind": "draw",
+  "where": [
+   "inside",
+   "outside"
+  ],
+  "space": "room",
+  "props": [
+   {
+    "item": "Paper sheets",
+    "qty": "2 per team each round",
+    "need": true
+   },
+   {
+    "item": "Markers or pencils",
+    "qty": "1 per team plus 1 for host",
+    "need": true
+   }
+  ],
+  "goal": "Pass a simple drawing down a line by touch so the front player sketches the same shape.",
+  "steps": [
+   "Sit in lines facing forward with one host. Front players hold paper.",
+   "The host shows each back player the same simple shape. No talking.",
+   "Trace the shape down the line onto each back with one finger.",
+   "Front players draw what they felt. Compare sketches, then rotate seats."
+  ],
+  "win": "With two teams, the closer sketch scores a point and first to three wins.",
+  "whatif": [
+   {
+    "q": "Small group?",
+    "a": "Sit in one line with a host and play purely for laughs."
+   },
+   {
+    "q": "Someone peeks?",
+    "a": "No peeking or talking. If a team cheats, the other team scores."
+   },
+   {
+    "q": "A tie?",
+    "a": "Play one extra round with a new shape to break the tie."
+   }
+  ],
+  "tip": "Stick to three bold lines like a sailboat, snowman, or smiley face so fingers can trace them clearly.",
+  "kidsVersion": null,
+  "safety": null,
+  "from": null,
+  "xmas": false,
+  "banner": "One finger tracing a simple house outline onto a seated player's back.",
+  "art": [
+   "A stack of blank coral paper sheets and two coral markers resting side by side, no people.",
+   "Teal team sits in a single-file line facing right; the front teal player holds coral paper and a coral marker.",
+   "Mustard player shows a coral paper with a simple sun sketch to the back teal player, hiding it from others.",
+   "The back teal player traces a circle with one finger on the middle teal player's back along curved arrows.",
+   "The front teal player sketches a matching sun onto the coral paper with the coral marker.",
+   "Front and back teal players hold up both coral sheets side by side showing matching suns while everyone cheers."
+  ]
+ },
+ {
+  "id": "item-dash",
+  "name": "Bring Me…",
+  "also": [
+   "Item Dash",
+   "Scavenger Chairs"
+  ],
+  "line": "Fetch the called item and grab an open chair first.",
+  "players": [
+   4,
+   16
+  ],
+  "best": "6–12",
+  "minutes": 15,
+  "setup": 2,
+  "age": 6,
+  "crowd": [
+   "kids",
+   "family",
+   "adults"
+  ],
+  "energy": "active",
+  "noise": "loud",
+  "kind": "chase",
+  "where": [
+   "inside",
+   "outside"
+  ],
+  "space": "big room",
+  "props": [
+   {
+    "item": "Chairs",
+    "qty": "1 fewer than runners",
+    "need": true
+   },
+   {
+    "item": "Everyday household items around the space",
+    "qty": "plenty nearby",
+    "need": true
+   }
+  ],
+  "goal": "Bring back each called object and claim an open chair before anyone else.",
+  "steps": [
+   "Pick one host. Set chairs outward in a ring, one short of runners.",
+   "The host shouts Bring me and an everyday item nearby.",
+   "Fetch a matching item, dash back, and sit on an open chair.",
+   "The runner left standing is out. Remove one chair and call again."
+  ],
+  "win": "The last runner to bring the final item and sit in the last chair wins.",
+  "whatif": [
+   {
+    "q": "Wrong item?",
+    "a": "Wrong items do not count. Leave the chair and fetch a real match."
+   },
+   {
+    "q": "Someone pushes?",
+    "a": "No pushing or grabbing items from others. A foul puts you out."
+   },
+   {
+    "q": "Tie on chair?",
+    "a": "If two sit on the last chair together, replay with a new item."
+   }
+  ],
+  "tip": "Keep a basket of funny household odds and ends in an open hallway so players stay out of bedrooms.",
+  "kidsVersion": null,
+  "safety": "Clear the floor of tripping hazards, stay off stairs, skip breakable items, and use sturdy chairs that will not tip.",
+  "from": null,
+  "xmas": false,
+  "banner": "A ring of coral chairs beside a sprinter holding a coral shoe.",
+  "art": [
+   "Four coral chairs set outward in a tight ring surrounded by scattered coral objects like a shoe and spoon.",
+   "Teal player, mustard player, and three others stand beside the coral chair ring while a host stands outside.",
+   "The host gestures outward and players sprint away along arrows toward a coral shoe and coral spoon.",
+   "Teal player dashes back clutching a coral shoe and sits onto a coral chair before mustard player arrives.",
+   "Mustard player stands chairless and steps aside while the host pulls one coral chair out of the ring.",
+   "Teal player sits triumphantly in the final coral chair holding up a coral spoon while everyone claps."
+  ]
+ },
+ {
+  "id": "snowball-scoop",
+  "name": "Snowball Scoop",
+  "also": [
+   "Cup Paws",
+   "Marshmallow Scoop"
+  ],
+  "line": "Wear cups as paws and scoop marshmallows into your bowl.",
+  "players": [
+   2,
+   12
+  ],
+  "best": "4–8",
+  "minutes": 10,
+  "setup": 3,
+  "age": 4,
+  "crowd": [
+   "kids",
+   "family",
+   "adults"
+  ],
+  "energy": "moving",
+  "noise": "loud",
+  "kind": "race",
+  "where": [
+   "inside",
+   "outside"
+  ],
+  "space": "table",
+  "props": [
+   {
+    "item": "Paper cups",
+    "qty": "2 per racer (up to 4 racers per heat)",
+    "need": true
+   },
+   {
+    "item": "Marshmallows or cotton balls",
+    "qty": "30 to 50",
+    "need": true
+   },
+   {
+    "item": "Large bowls",
+    "qty": "1 per racer (up to 4 per heat)",
+    "need": true
+   },
+   {
+    "item": "Table",
+    "qty": "1",
+    "need": true
+   },
+   {
+    "item": "Timer",
+    "qty": "1",
+    "need": true
+   }
+  ],
+  "goal": "Move the most marshmallows from the centre pile into your bowl in one minute.",
+  "steps": [
+   "Pile marshmallows on a table, set bowls, and wear cups over hands.",
+   "Start one minute. Scoop marshmallows with your cup paws into your bowl.",
+   "Tip them in cleanly without bare fingers or sweeping off the edge.",
+   "When the timer rings, raise both cups up and count each bowl."
+  ],
+  "win": "The player with the most marshmallows in their bowl when time ends wins.",
+  "whatif": [
+   {
+    "q": "Fingers touch?",
+    "a": "No thumbs on rims, bare fingers, or edge sweeping. Return those to the pile."
+   },
+   {
+    "q": "Big group?",
+    "a": "Run heats of two to four racers, then put heat winners in a final."
+   },
+   {
+    "q": "A tie?",
+    "a": "Tied leaders empty their bowls and play a thirty-second rematch."
+   }
+  ],
+  "tip": "Blindfold older players or swap in fluffy cotton balls so they cannot feel whether they scooped anything.",
+  "kidsVersion": null,
+  "safety": null,
+  "from": null,
+  "xmas": true,
+  "banner": "Two coral cups worn like paws scooping coral marshmallows into a coral bowl.",
+  "art": [
+   "Four coral paper cups, two coral bowls, a pile of coral marshmallows, and a coral timer on a plain light-wood table.",
+   "Teal player and mustard player stand at the plain light-wood table wearing coral cups over both hands beside their coral bowls.",
+   "Teal player presses both coral cup paws around coral marshmallows and lifts them toward their coral bowl along an arrow.",
+   "Mustard player tips coral marshmallows from coral cup paws into their coral bowl while the coral timer runs.",
+   "Both players raise their coral cup paws straight up as the coral timer rings.",
+   "Teal player grins beside a brimming coral bowl of coral marshmallows while mustard player counts a smaller pile."
+  ]
+ },
+ {
+  "id": "cup-catch",
+  "name": "Cup Catch",
+  "also": [
+   "Head Cup Catch",
+   "Ping-Pong Toss"
+  ],
+  "line": "Toss ping-pong balls into a cup held on your partner's head.",
+  "players": [
+   4,
+   16
+  ],
+  "best": "4–10",
+  "minutes": 10,
+  "setup": 2,
+  "age": 6,
+  "crowd": [
+   "kids",
+   "family",
+   "adults"
+  ],
+  "energy": "moving",
+  "noise": "loud",
+  "kind": "skill",
+  "where": [
+   "inside",
+   "outside"
+  ],
+  "space": "room",
+  "props": [
+   {
+    "item": "Large plastic cups",
+    "qty": "1 per pair",
+    "need": true
+   },
+   {
+    "item": "Ping-pong balls",
+    "qty": "10 per pair",
+    "need": true
+   },
+   {
+    "item": "Timer",
+    "qty": "1",
+    "need": true
+   }
+  ],
+  "goal": "Catch the most tossed ping-pong balls inside a cup held flat on your head.",
+  "steps": [
+   "Pair up three paces apart. The catcher holds one cup on their head.",
+   "Start one minute. The thrower tosses balls underarm one by one.",
+   "Bend and lean to catch balls while keeping the cup flat on your head.",
+   "Count catches, then swap roles for a second minute and add both scores."
+  ],
+  "win": "After both minutes, the pair with the highest combined catch score wins.",
+  "whatif": [
+   {
+    "q": "Odd number?",
+    "a": "The extra player runs the timer and helps count catches."
+   },
+   {
+    "q": "Ball misses?",
+    "a": "The thrower chases missed balls and returns behind the line to toss again."
+   },
+   {
+    "q": "Cup lifts up?",
+    "a": "Lifting the cup off your head cancels that catch."
+   },
+   {
+    "q": "A tie?",
+    "a": "Tied pairs take one toss each until one pair scores alone."
+   }
+  ],
+  "tip": "Place a laundry basket of extra balls beside each thrower so nobody wastes precious seconds chasing bounces.",
+  "kidsVersion": null,
+  "safety": null,
+  "from": null,
+  "xmas": false,
+  "banner": "A coral ping-pong ball arcing into a coral cup held on a head.",
+  "art": [
+   "Two large coral plastic cups, a cluster of coral ping-pong balls, and a coral timer on the floor.",
+   "Teal player holds a coral cup flat on their head while mustard player stands three paces away holding coral balls.",
+   "Mustard player tosses a coral ping-pong ball underarm along a high curved arrow while the coral timer ticks.",
+   "Teal player bends both knees, steering the coral cup on their head so the coral ball drops cleanly inside.",
+   "Teal player and mustard player trade spots, handing over the coral cup and coral balls along crossing arrows.",
+   "Teal player lowers a coral cup packed with coral balls as mustard player high-fives them."
+  ]
+ },
+ {
+  "id": "musical-chairs",
+  "name": "Musical Chairs",
+  "also": [
+   "Trip to Jerusalem"
+  ],
+  "line": "Walk to the music and grab a chair when it stops.",
+  "players": [
+   4,
+   20
+  ],
+  "best": "6–12",
+  "minutes": 10,
+  "setup": 2,
+  "age": 4,
+  "crowd": [
+   "kids",
+   "family"
+  ],
+  "energy": "active",
+  "noise": "loud",
+  "kind": "music",
+  "where": [
+   "inside",
+   "outside"
+  ],
+  "space": "big room",
+  "props": [
+   {
+    "item": "Chairs",
+    "qty": "1 fewer than walkers",
+    "need": true
+   },
+   {
+    "item": "Music player",
+    "qty": "1",
+    "need": true
+   }
+  ],
+  "goal": "Claim an open chair every time the music cuts out until you win the last seat.",
+  "steps": [
+   "Pick a music host. Set chairs back to back, one short of walkers.",
+   "Play music while everyone walks steadily around the chairs in one direction.",
+   "When the music stops, grab any open chair with no pushing.",
+   "The walker left standing is out. Remove one chair and play again."
+  ],
+  "win": "The player who claims the last chair when the music stops wins.",
+  "whatif": [
+   {
+    "q": "Hovering by seats?",
+    "a": "Keep moving steadily and never touch chairs until the music stops."
+   },
+   {
+    "q": "Two grab one?",
+    "a": "If two walkers land on the same chair together, replay that round."
+   }
+  ],
+  "tip": "Ask the host to turn away while pausing the music so nobody suspects them of picking favourites.",
+  "kidsVersion": null,
+  "safety": "Use sturdy chairs on a flat, non-slip floor so they do not tip when players sit down fast.",
+  "from": null,
+  "xmas": false,
+  "banner": "A tight row of coral chairs beside a coral music player.",
+  "art": [
+   "Two coral chairs standing BACK TO BACK seen from the side: backrests touch in the middle, the left seat points left, the right seat points right; a second identical back-to-back pair just behind; a coral music player beside them. No people.",
+   "Seen from the side: two coral chairs BACK TO BACK (backrests touching in the middle, seats pointing outward left and right); four players stand around, a host in a white shirt holds a coral music player.",
+   "Players walk clockwise in a ring around the two BACK-TO-BACK coral chairs, curved arrows, wavy sound lines from a coral music player above.",
+   "The coral music player is silent. Teal player sits on the left one of two BACK-TO-BACK coral chairs, facing left; mustard player runs to the front of the free seat on the right, facing it.",
+   "Mustard player steps out clapping while the host lifts one coral chair away from the row.",
+   "Teal player sits smiling on the final lone coral chair with both arms raised while everyone cheers."
+  ]
+ },
+ {
+  "id": "freeze-dance",
+  "name": "Freeze Dance",
+  "also": [
+   "Musical Statues"
+  ],
+  "line": "Dance wildly while music plays, then freeze solid when it stops.",
+  "players": [
+   3,
+   25
+  ],
+  "best": "6–15",
+  "minutes": 10,
+  "setup": 1,
+  "age": 3,
+  "crowd": [
+   "kids",
+   "family"
+  ],
+  "energy": "active",
+  "noise": "loud",
+  "kind": "music",
+  "where": [
+   "inside",
+   "outside"
+  ],
+  "space": "big room",
+  "props": [
+   {
+    "item": "Music player",
+    "qty": "1",
+    "need": true
+   }
+  ],
+  "goal": "Hold completely still like a statue whenever the music pauses until you are last standing.",
+  "steps": [
+   "Clear the floor, pick a music host, and spread all dancers out.",
+   "Play lively music and dance with big moves around the room.",
+   "When the music pauses, freeze like a statue without wobbling or shifting.",
+   "Anyone who moves steps out to help spot wiggles in the next round."
+  ],
+  "win": "The last dancer still in the game wins.",
+  "whatif": [
+   {
+    "q": "Not dancing?",
+    "a": "Standing still while the music plays puts you out too."
+   },
+   {
+    "q": "Everyone moves?",
+    "a": "If all remaining dancers move at once, nobody is out and you replay."
+   }
+  ],
+  "tip": "Call out silly dance prompts before each song burst, like robots, kangaroos, or underwater swimmers.",
+  "kidsVersion": null,
+  "safety": null,
+  "from": null,
+  "xmas": false,
+  "banner": "A dancer frozen mid-kick on one foot beside a silent coral music player.",
+  "art": [
+   "A coral music player resting on the edge of an open empty dance floor, no people.",
+   "Teal player, mustard player, and two others spread across the floor while a host stands by the coral music player.",
+   "Wavy sound lines come from the coral music player as teal player and mustard player dance with waving arms.",
+   "The coral music player goes silent; teal player freezes mid-kick while mustard player wobbles with a shake arrow.",
+   "Mustard player steps to the edge to watch as the host starts the coral music player again.",
+   "Teal player holds a crisp one-legged statue pose alone in the centre while everyone cheers around them."
+  ]
+ },
+ {
+  "id": "limbo",
+  "name": "Limbo",
+  "also": [
+   "Limbo Rock"
+  ],
+  "line": "Lean back and glide under a lowering pole without touching it.",
+  "players": [
+   4,
+   20
+  ],
+  "best": "6–14",
+  "minutes": 15,
+  "setup": 2,
+  "age": 5,
+  "crowd": [
+   "kids",
+   "family",
+   "adults"
+  ],
+  "energy": "active",
+  "noise": "loud",
+  "kind": "skill",
+  "where": [
+   "inside",
+   "outside"
+  ],
+  "space": "big room",
+  "props": [
+   {
+    "item": "Broomstick or long pole",
+    "qty": "1",
+    "need": true
+   },
+   {
+    "item": "Music player",
+    "qty": "1",
+    "need": false
+   }
+  ],
+  "goal": "Pass cleanly underneath the pole leaning backward as it drops lower each round.",
+  "steps": [
+   "Two helpers hold a pole at chest height while players line up.",
+   "Step under one by one, bending knees and leaning backward facing up.",
+   "Touching the pole or floor with hands or knees puts you out.",
+   "After everyone passes, lower the pole one hand's width for the next round."
+  ],
+  "win": "The last player to clear the lowest height without a touch wins.",
+  "whatif": [
+   {
+    "q": "Crawling forward?",
+    "a": "You must face upward and lean back. Crawling under puts you out."
+   },
+   {
+    "q": "Everyone misses?",
+    "a": "If all remaining players fail the same height, everyone retries that bar."
+   }
+  ],
+  "tip": "Play lively rhythm music and let players who are out cheer and take turns holding the pole.",
+  "kidsVersion": null,
+  "safety": "Play on flat grass or a non-slip floor with open space behind the pole, and never force backs past comfort.",
+  "from": {
+   "place": "Trinidad",
+   "local": "Limbo",
+   "note": "Limbo grew out of Trinidadian wake traditions in the nineteenth century and became an international party dance in the 1950s."
+  },
+  "xmas": false,
+  "banner": "A player leaning far backward to glide beneath a horizontal coral pole.",
+  "art": [
+   "One long coral broomstick resting horizontally across an open floor, no people.",
+   "Two helpers hold the coral pole at chest height while teal player and mustard player line up facing it.",
+   "Teal player bends knees deeply and leans backward, gliding smoothly under the coral pole along a forward arrow.",
+   "Mustard player's chest bumps the coral pole, knocking it off balance while a downward arrow shows elimination.",
+   "The two helpers lower the coral pole downward along short arrows as teal player lines up again.",
+   "Teal player stands tall past the low coral pole with both arms raised while the group cheers."
+  ]
+ },
+ {
+  "id": "balloon-stomp",
+  "name": "Balloon Stomp",
+  "also": [
+   "Stomp the Balloon",
+   "Pop the Balloon"
+  ],
+  "line": "Pop everyone else's ankle balloon while keeping your own balloon safe.",
+  "players": [
+   4,
+   20
+  ],
+  "best": "6–12",
+  "minutes": 10,
+  "setup": 5,
+  "age": 6,
+  "crowd": [
+   "kids",
+   "family",
+   "adults"
+  ],
+  "energy": "active",
+  "noise": "loud",
+  "kind": "chase",
+  "where": [
+   "inside",
+   "outside"
+  ],
+  "space": "big room",
+  "props": [
+   {
+    "item": "Inflated balloons",
+    "qty": "1 per player plus spares",
+    "need": true
+   },
+   {
+    "item": "String",
+    "qty": "50 cm per player",
+    "need": true
+   }
+  ],
+  "goal": "Be the last player in the zone whose ankle balloon stays unpopped.",
+  "steps": [
+   "Tie one inflated balloon to each ankle with string and mark a zone.",
+   "On go, chase rivals inside the zone and stomp their balloons.",
+   "Use feet only, never hands, and dodge to keep your own balloon safe.",
+   "If your balloon pops for any reason, step out and cheer."
+  ],
+  "win": "The last player in the zone with an unpopped balloon wins.",
+  "whatif": [
+   {
+    "q": "Someone fouls?",
+    "a": "Grabbing, shoving, kicking shins, or stepping outside the zone puts you out."
+   },
+   {
+    "q": "Self pop?",
+    "a": "Any burst counts, even if you step on your own balloon."
+   },
+   {
+    "q": "Last two pop?",
+    "a": "Tie both finalists with fresh balloons and play one quick rematch."
+   }
+  ],
+  "tip": "Tie two balloons (one on each ankle) for longer rounds, and sweep up popped latex scraps right away.",
+  "kidsVersion": null,
+  "safety": "Wear closed-toe shoes, keep hands off other players, and pick up every burst piece so toddlers cannot choke.",
+  "from": null,
+  "xmas": false,
+  "banner": "A shoe lunging toward a coral balloon tied to an ankle.",
+  "art": [
+   "Six inflated coral balloons each tied to a short coral string arranged neatly across an empty floor.",
+   "Teal player and mustard player stand in an open space, each with a coral balloon tied to one ankle by coral string.",
+   "Teal player dashes forward along an arrow, aiming one foot toward mustard player's trailing coral balloon.",
+   "Teal player's shoe stomps mustard player's coral balloon into a spiky burst while both keep hands wide.",
+   "Mustard player walks to the side edge trailing a loose coral string while teal player dodges another player.",
+   "Teal player stands alone in the centre with one intact coral balloon at their ankle, pumping both fists."
+  ]
+ },
+ {
+  "id": "egg-spoon",
+  "name": "Egg-and-Spoon Race",
+  "also": [
+   "Spoon Race"
+  ],
+  "line": "Sprint to the finish line balancing an egg on a spoon.",
+  "players": [
+   2,
+   20
+  ],
+  "best": "4–12",
+  "minutes": 10,
+  "setup": 3,
+  "age": 4,
+  "crowd": [
+   "kids",
+   "family",
+   "adults"
+  ],
+  "energy": "active",
+  "noise": "loud",
+  "kind": "race",
+  "where": [
+   "inside",
+   "outside"
+  ],
+  "space": "garden",
+  "props": [
+   {
+    "item": "Hard-boiled or plastic eggs",
+    "qty": "1 per racer (4 to 6 for heats)",
+    "need": true
+   },
+   {
+    "item": "Spoons",
+    "qty": "1 per racer (4 to 6 for heats)",
+    "need": true
+   },
+   {
+    "item": "Cones or rope",
+    "qty": "2 for start and finish lines",
+    "need": true
+   }
+  ],
+  "goal": "Cross the finish line first without dropping your egg or touching it.",
+  "steps": [
+   "Set start and finish cones ten paces apart. Hand out spoons and eggs.",
+   "Line up holding your spoon in one hand, free hand behind you.",
+   "On go, hurry to the finish without touching or tucking the egg.",
+   "If your egg drops, stop on the spot, scoop it up, and continue."
+  ],
+  "win": "The first racer to cross the finish cone with the egg on their spoon wins.",
+  "whatif": [
+   {
+    "q": "Touch the egg?",
+    "a": "Touching or steadying the egg with hands sends you back to start."
+   },
+   {
+    "q": "Big crowd?",
+    "a": "Run heats of four to six racers, then put winners in a final."
+   },
+   {
+    "q": "A tie?",
+    "a": "Tied racers run the course one more time right away."
+   }
+  ],
+  "tip": "Use plastic or wooden eggs indoors, or run team relays where runners pass the egg spoon to spoon.",
+  "kidsVersion": null,
+  "safety": null,
+  "from": null,
+  "xmas": false,
+  "banner": "One hand holding a coral spoon balanced with a coral egg mid-stride.",
+  "art": [
+   "Four coral spoons, four coral eggs, and two coral cones spaced apart on flat grass, no people.",
+   "Teal player and mustard player stand by the start coral cone holding their coral spoons and coral eggs.",
+   "Both racers balance coral eggs on outstretched coral spoons at the start coral cone, free hands behind backs.",
+   "Both racers hurry forward along arrows toward the far coral cone without touching the balanced coral eggs.",
+   "Mustard player's coral egg drops onto grass along a falling arrow as mustard player stops to scoop it.",
+   "Teal player crosses the finish coral cone first with the coral egg still balanced, grinning with one arm raised."
+  ]
+ },
+ {
+  "id": "sack-race",
+  "name": "Sack Race",
+  "also": [
+   "Potato Sack Race",
+   "Nhảy bao bố"
+  ],
+  "line": "Step into a sack and hop fastest to the finish line.",
+  "players": [
+   2,
+   20
+  ],
+  "best": "4–12",
+  "minutes": 15,
+  "setup": 3,
+  "age": 5,
+  "crowd": [
+   "kids",
+   "family",
+   "adults"
+  ],
+  "energy": "active",
+  "noise": "loud",
+  "kind": "race",
+  "where": [
+   "outside"
+  ],
+  "space": "garden",
+  "props": [
+   {
+    "item": "Potato or burlap sacks, or strong pillowcases",
+    "qty": "1 per racer",
+    "need": true
+   },
+   {
+    "item": "Cones or rope",
+    "qty": "2 for start and finish lines",
+    "need": true
+   }
+  ],
+  "goal": "Hop inside your sack from the start cone across the finish cone first.",
+  "steps": [
+   "Set cones fifteen paces apart on flat grass and hand out sacks.",
+   "Step both feet inside your sack and hold the rim at your waist.",
+   "On go, hop forward with both feet together toward the finish cone.",
+   "If you fall, stay inside your sack, get back up, and keep hopping."
+  ],
+  "win": "The first racer whose whole sack crosses the finish cone wins.",
+  "whatif": [
+   {
+    "q": "Running or bumping?",
+    "a": "Taking running steps or bumping rivals means you freeze for three seconds."
+   },
+   {
+    "q": "Big crowd?",
+    "a": "Run heats with the sacks you have, then race heat winners in a final."
+   },
+   {
+    "q": "A tie?",
+    "a": "Tied racers hop a short rematch to decide the winner."
+   }
+  ],
+  "tip": "Hand out sturdy pillowcases for younger children and run out-and-back relay teams so teammates cheer wildly.",
+  "kidsVersion": null,
+  "safety": "Race only on flat, dry grass clear of sticks and stones so tumbles land softly.",
+  "from": {
+   "place": "Vietnam",
+   "local": "Nhảy bao bố",
+   "note": "Sack racing is played across many countries and is a beloved festival tradition across Vietnam known as Nhảy bao bố."
+  },
+  "xmas": false,
+  "banner": "A racer mid-hop inside a coral burlap sack heading toward a cone.",
+  "art": [
+   "Four coral sacks and two coral cones marking start and finish lines on flat grass, no people.",
+   "Teal player and mustard player stand at the start coral cone holding open coral sacks ready.",
+   "Both racers stand inside waist-high coral sacks at the start coral cone, gripping top rims with both hands.",
+   "Teal player hops forward along a bouncing arrow toward the far coral cone inside the coral sack.",
+   "Mustard player tumbles sideways onto grass inside the coral sack, pushing back upright to keep hopping.",
+   "Teal player hops cleanly past the finish coral cone inside the coral sack, raising both arms in celebration."
+  ]
+ },
+ {
+  "id": "tug-of-war",
+  "name": "Tug of War",
+  "also": [
+   "Kéo co",
+   "Rope Pull"
+  ],
+  "line": "Pull together to drag the centre ribbon across your team's line.",
+  "players": [
+   4,
+   24
+  ],
+  "best": "8–16",
+  "minutes": 10,
+  "setup": 3,
+  "age": 6,
+  "crowd": [
+   "kids",
+   "family",
+   "adults"
+  ],
+  "energy": "active",
+  "noise": "loud",
+  "kind": "team",
+  "where": [
+   "outside"
+  ],
+  "space": "garden",
+  "props": [
+   {
+    "item": "Thick soft rope",
+    "qty": "1 (10 to 15 metres)",
+    "need": true
+   },
+   {
+    "item": "Ribbon or cloth",
+    "qty": "1 for centre marker",
+    "need": true
+   },
+   {
+    "item": "Cones or chalk",
+    "qty": "2 for pull lines",
+    "need": true
+   }
+  ],
+  "goal": "Work as one team to pull the rope's centre ribbon past your marker cone.",
+  "steps": [
+   "Tie a centre ribbon, set cones two paces out, and split two teams.",
+   "Grip the rope firmly without wrapping wrists. On go, lean back and pull.",
+   "Pull together in rhythm to drag the centre ribbon past your cone.",
+   "Swap ends after each round so neither side keeps better ground."
+  ],
+  "win": "Drag the centre ribbon past your cone to win a round. First team to two wins.",
+  "whatif": [
+   {
+    "q": "Someone sits down?",
+    "a": "Sitting down, wrapping rope around wrists, or dropping it early loses that round."
+   },
+   {
+    "q": "Odd number?",
+    "a": "Make the extra player referee, or balance teams by weight rather than count."
+   }
+  ],
+  "tip": "Put your sturdiest player at the back and chant a steady pull beat so everyone pulls together.",
+  "kidsVersion": null,
+  "safety": "Use thick cotton rope on grass, never wrap rope around hands, wrists, or waists, and wear grippy shoes.",
+  "from": {
+   "place": "Vietnam & Korea",
+   "local": "Kéo co",
+   "note": "Tugging rituals from Vietnam, Korea, Cambodia, and the Philippines got UNESCO heritage status in 2015, though rope-pulling is ancient worldwide."
+  },
+  "xmas": false,
+  "banner": "Two teams leaning back gripping a taut coral rope with a centre ribbon.",
+  "art": [
+   "A long thick coral rope with a coral centre ribbon stretched between two coral cones on flat grass.",
+   "Teal team on the left and mustard team on the right stand gripping the coral rope with both hands.",
+   "Both teams lean far back, pulling opposite directions along arrows as the coral centre ribbon pulls taut.",
+   "Teal team heaves together in rhythm, dragging the coral centre ribbon leftward past their coral cone.",
+   "Teal team and mustard team walk past each other along crossing arrows to swap ends of the coral rope.",
+   "Teal team celebrates with raised fists beside their coral cone as the coral ribbon crosses it again."
+  ]
+ },
+ {
+  "id": "blind-mans-buff",
+  "name": "Blind Man's Buff",
+  "also": [
+   "Bịt mắt bắt dê",
+   "Blindfold Tag"
+  ],
+  "line": "Listen closely while blindfolded and tag another player to swap roles.",
+  "players": [
+   4,
+   16
+  ],
+  "best": "6–12",
+  "minutes": 15,
+  "setup": 2,
+  "age": 5,
+  "crowd": [
+   "kids",
+   "family"
+  ],
+  "energy": "moving",
+  "noise": "chatty",
+  "kind": "chase",
+  "where": [
+   "inside",
+   "outside"
+  ],
+  "space": "big room",
+  "props": [
+   {
+    "item": "Blindfold or scarf",
+    "qty": "1",
+    "need": true
+   }
+  ],
+  "goal": "Tag and name another player while blindfolded, or dodge quietly without getting caught.",
+  "steps": [
+   "Clear the space, blindfold one seeker, and spin them gently three times.",
+   "Everyone else spreads out, walks inside the zone, and claps for clues.",
+   "The seeker reaches out slowly to catch a player while others dodge.",
+   "Tag someone and guess their name. Guess right to pass the blindfold."
+  ],
+  "win": "Stop after ten minutes or when all have sought. Anyone never caught, or caught last, wins.",
+  "whatif": [
+   {
+    "q": "Wrong name?",
+    "a": "Let them go and keep seeking until you tag and name someone right."
+   },
+   {
+    "q": "Someone runs?",
+    "a": "Walking only inside the zone. Running or stepping out makes you the seeker."
+   }
+  ],
+  "tip": "If players go dead silent, let the seeker clap once so everyone must clap back right where they stand.",
+  "kidsVersion": null,
+  "safety": "Clear sharp furniture and tripping hazards, allow walking only, and assign a sighted host to guide the seeker off walls.",
+  "from": {
+   "place": "Vietnam",
+   "local": "Bịt mắt bắt dê",
+   "note": "Versions date back to ancient Greece, and it is a classic Vietnamese folk game meaning blindfolded goat-catching."
+  },
+  "xmas": false,
+  "banner": "A blindfolded player reaching both arms out carefully in an open room.",
+  "art": [
+   "One folded coral blindfold scarf resting neatly in the centre of a clear empty room, no people.",
+   "Teal player wears the coral blindfold in the centre with a curved spin arrow while mustard player steps back.",
+   "Mustard player walks quietly near the edge clapping hands while blindfolded teal player turns toward the sound.",
+   "Blindfolded teal player steps slowly with arms outstretched along an arrow as mustard player ducks silently past.",
+   "Blindfolded teal player gently touches mustard player's shoulder and removes the coral blindfold to pass it over.",
+   "Mustard player wears the coral blindfold while teal player smiles safely at the room's edge with arms raised."
+  ]
+ },
+ {
+  "id": "flag-steal",
+  "name": "Flag Steal",
+  "also": [
+   "Cướp cờ",
+   "Steal the Bacon"
+  ],
+  "line": "Sprint on your number, snatch the centre flag, and dash home.",
+  "players": [
+   6,
+   24
+  ],
+  "best": "8–16",
+  "minutes": 15,
+  "setup": 3,
+  "age": 6,
+  "crowd": [
+   "kids",
+   "family",
+   "adults"
+  ],
+  "energy": "active",
+  "noise": "loud",
+  "kind": "chase",
+  "where": [
+   "outside"
+  ],
+  "space": "garden",
+  "props": [
+   {
+    "item": "Cloth flag or scarf",
+    "qty": "1",
+    "need": true
+   },
+   {
+    "item": "Cones or chalk",
+    "qty": "4 for team lines",
+    "need": true
+   }
+  ],
+  "goal": "Grab the centre flag and carry it back past your home line without being tagged.",
+  "steps": [
+   "Mark lines twenty paces apart, place the flag between, and number two teams.",
+   "A caller shouts a number. Both matching players sprint for the flag.",
+   "Grab the flag and run home while your rival chases to tag you.",
+   "Reach home or tag the carrier for one point, then reset the flag."
+  ],
+  "win": "The first team to score five points wins.",
+  "whatif": [
+   {
+    "q": "Odd teams?",
+    "a": "Give one player on the shorter team two numbers so every call matches."
+   },
+   {
+    "q": "Rough tag?",
+    "a": "Light shoulder tags only. Tackling or pulling clothes gives the runner the point."
+   },
+   {
+    "q": "Too close?",
+    "a": "If a tag and crossing look tied, reset and replay that call."
+   }
+  ],
+  "tip": "Call two or three numbers together for wild decoy runs and quick hand-offs.",
+  "kidsVersion": null,
+  "safety": "Play on flat grass with open run-off room behind both lines, and allow only light shoulder tags.",
+  "from": {
+   "place": "Vietnam",
+   "local": "Cướp cờ",
+   "note": "Cướp cờ is a traditional Vietnamese folk game played widely at village festivals and in schoolyards."
+  },
+  "xmas": false,
+  "banner": "Two sprinters racing from opposite lines toward one coral cloth flag.",
+  "art": [
+   "Four coral cones marking two wide lines with one coral cloth flag lying dead centre on grass.",
+   "Teal team and mustard team line up behind opposite coral cone lines while a caller stands beside the centre.",
+   "One teal player and one mustard player sprint inward along converging arrows toward the centre coral flag.",
+   "Teal player snatches the coral flag and dashes left along a return arrow while mustard player chases closely.",
+   "Mustard player tags teal player's shoulder short of the coral cone line as the caller resets the coral flag.",
+   "Teal player sprints safely past their coral cone line waving the coral flag overhead while teal team cheers."
+  ]
+ },
+ {
+  "id": "pinata",
+  "name": "Piñata",
+  "also": [
+   "Break the Piñata"
+  ],
+  "line": "Swing blindfolded to crack open a hanging piñata packed with sweets.",
+  "players": [
+   4,
+   25
+  ],
+  "best": "6–15",
+  "minutes": 15,
+  "setup": 5,
+  "age": 5,
+  "crowd": [
+   "kids",
+   "family"
+  ],
+  "energy": "active",
+  "noise": "loud",
+  "kind": "luck",
+  "where": [
+   "outside",
+   "inside"
+  ],
+  "space": "garden",
+  "props": [
+   {
+    "item": "Empty piñata",
+    "qty": "1",
+    "need": true
+   },
+   {
+    "item": "Strong rope",
+    "qty": "1 (4 to 6 metres)",
+    "need": true
+   },
+   {
+    "item": "Sturdy stick or bat",
+    "qty": "1",
+    "need": true
+   },
+   {
+    "item": "Blindfold",
+    "qty": "1",
+    "need": true
+   },
+   {
+    "item": "Wrapped sweets",
+    "qty": "1 big bag",
+    "need": true
+   }
+  ],
+  "goal": "Crack open the hanging piñata so every hidden sweet rains down for the group.",
+  "steps": [
+   "Stuff the piñata with sweets, hang it up, and stand well back.",
+   "Blindfold the first hitter, hand the stick, spin three times, and aim.",
+   "Take three swings while an adult bobs the rope. Stay clear.",
+   "Pass turns down the line until it bursts. Lower the stick before grabbing."
+  ],
+  "win": "Play ends when the piñata breaks open. Everyone shares the sweets, and the breaker gets cheers.",
+  "whatif": [
+   {
+    "q": "Will not break?",
+    "a": "Hold the rope still or let an older player take one steady swing."
+   },
+   {
+    "q": "Kids rush in?",
+    "a": "Nobody moves until the adult takes the stick away and shouts all clear."
+   }
+  ],
+  "tip": "Let the youngest kids swing first without a blindfold, and hand out small paper bags so everyone collects fairly.",
+  "kidsVersion": null,
+  "safety": "Keep spectators at least three metres back, take the stick away before anyone rushes in, let an adult run the rope, and play indoors only with clear walls and high ceilings.",
+  "from": {
+   "place": "Mexico",
+   "local": "Piñata",
+   "note": "Breaking decorated treat-filled figures became a cherished Mexican celebration custom, blending Mesoamerican and European traditions."
+  },
+  "xmas": true,
+  "banner": "A hanging coral piñata bursting open in a shower of wrapped treats.",
+  "art": [
+   "A coral piñata, coral rope, coral stick, coral blindfold, and a pile of coral wrapped sweets on grass.",
+   "The stuffed coral piñata hangs overhead on the coral rope while teal player and friends wait well back.",
+   "Blindfolded teal player grips the coral stick with a spin arrow while mustard player holds the coral rope.",
+   "Blindfolded teal player swings the coral stick sideways along a curved arrow toward the bobbing coral piñata.",
+   "The coral piñata splits open, raining coral sweets downward as teal player lowers the coral stick safely.",
+   "Teal player, mustard player, and friends kneel happily scooping coral wrapped sweets off the grass."
+  ]
+ },
+ {
+  "id": "kubb",
+  "name": "Kubb",
+  "also": [
+   "Viking Chess"
+  ],
+  "line": "Toss wooden batons underarm to knock down rival blocks, then the king.",
+  "players": [
+   2,
+   12
+  ],
+  "best": "4–8",
+  "minutes": 25,
+  "setup": 5,
+  "age": 8,
+  "crowd": [
+   "family",
+   "adults"
+  ],
+  "energy": "moving",
+  "noise": "chatty",
+  "kind": "skill",
+  "where": [
+   "outside"
+  ],
+  "space": "garden",
+  "props": [
+   {
+    "item": "Kubb set (1 king, 10 kubbs, 6 batons, 4 corner stakes)",
+    "qty": "1 set",
+    "need": true
+   }
+  ],
+  "goal": "Knock down every rival wooden block and then knock down the tall centre king first.",
+  "steps": [
+   "Mark a five by eight metre pitch, five kubbs per end, king centred.",
+   "Throw six batons underarm from your baseline to knock down rival kubbs.",
+   "The next team tosses fallen kubbs across the halfway line and stands them.",
+   "Knock down all standing field kubbs first before aiming at baseline kubbs."
+  ],
+  "win": "Clear every rival kubb, then knock down the centre king from your baseline to win.",
+  "whatif": [
+   {
+    "q": "Field kubb left?",
+    "a": "Any standing field kubb lets the other team throw from that forward line."
+   },
+   {
+    "q": "Toss lands out?",
+    "a": "You get one retry. Miss twice and rivals place that kubb anywhere."
+   },
+   {
+    "q": "King falls early?",
+    "a": "Knocking down the king before clearing every kubb loses right away."
+   },
+   {
+    "q": "Spinning throw?",
+    "a": "Throw batons underarm end over end only. Helicopter throws do not count."
+   }
+  ],
+  "tip": "Shorten the pitch to four by six metres for beginners so games stay lively and finish in twenty minutes.",
+  "kidsVersion": null,
+  "safety": "Throw wooden batons strictly underarm, and keep every player well clear of the target zone.",
+  "from": {
+   "place": "Sweden",
+   "local": "Kubb",
+   "note": "Modern kubb spread from the Swedish island of Gotland in the 1990s; popular stories claiming Viking origins are disputed."
+  },
+  "xmas": false,
+  "banner": "A coral wooden baton flying underarm toward five standing coral kubb blocks.",
+  "art": [
+   "One tall coral king, ten coral kubbs, six coral batons, and four coral corner stakes laid on grass.",
+   "Four coral stakes mark a grass pitch with five coral kubbs on each end and the tall coral king centred.",
+   "Teal player tosses a coral baton underarm along an arrow from the baseline, toppling two mustard-side coral kubbs.",
+   "Mustard player stands behind a dashed line on the right and throws one coral block underarm to the LEFT, a long curved arrow shows its flight over a dashed halfway line; on the far left side one thrown coral block already stands upright on the grass.",
+   "Mustard player throws a coral baton underarm, toppling the closer coral field kubbs before aiming deeper.",
+   "Teal player's final coral baton topples the lone tall coral king as teal team throws both arms up."
+  ]
+ },
+ {
+  "id": "red-light",
+  "name": "Red Light, Green Light",
+  "also": [
+   "Statues",
+   "Mugunghwa kkochi pieosseumnida",
+   "Grandmother's Footsteps"
+  ],
+  "line": "Creep forward while the caller looks away, then freeze on turn.",
+  "players": [
+   3,
+   25
+  ],
+  "best": "6–15",
+  "minutes": 10,
+  "setup": 1,
+  "age": 4,
+  "crowd": [
+   "kids",
+   "family"
+  ],
+  "energy": "active",
+  "noise": "loud",
+  "kind": "chase",
+  "where": [
+   "outside",
+   "inside"
+  ],
+  "space": "garden",
+  "props": [],
+  "goal": "Reach and tap the caller's shoulder without ever getting caught moving.",
+  "steps": [
+   "Stand one caller at the far end and line players twenty paces back.",
+   "The caller faces away and shouts Green light. Everyone hurries forward.",
+   "The caller shouts Red light and spins round. Freeze completely still.",
+   "Anyone caught moving or wobbling walks all the way back to start."
+  ],
+  "win": "The first player to reach and tap the caller's shoulder wins and calls next.",
+  "whatif": [
+   {
+    "q": "A tie?",
+    "a": "If two players tap the caller together, reset and replay that round."
+   },
+   {
+    "q": "Small room?",
+    "a": "Shorten the distance and make players take tiny heel-to-toe steps."
+   }
+  ],
+  "tip": "Call Yellow light for slow-motion tiptoeing to keep everyone laughing and off balance.",
+  "kidsVersion": null,
+  "safety": null,
+  "from": {
+   "place": "Korea",
+   "local": "Mugunghwa kkochi pieosseumnida",
+   "note": "Played globally as Statues or Red Light, Green Light, the traditional Korean chant names the national flower, the rose of Sharon."
+  },
+  "xmas": false,
+  "banner": "A row of runners frozen mid-stride while one caller spins around facing them.",
+  "art": [
+   "An open flat grassy yard with six players spaced out: one standing far right, five standing far left.",
+   "Mustard player stands facing away on the right while teal player and four others line up far left.",
+   "Teal player and others dash rightward along arrows while mustard player faces away with hands over eyes.",
+   "Mustard player spins around facing left; teal player freezes mid-stride while another player wobbles with a shake arrow.",
+   "The wobbling player walks back to the far left line along a long return arrow while teal player stays frozen.",
+   "Teal player reaches the right end and gently taps mustard player's shoulder, raising one arm in victory."
+  ]
+ },
+ {
+  "id": "pass-the-parcel",
+  "name": "Pass the Parcel",
+  "also": [
+   "Musical Parcel"
+  ],
+  "line": "Pass a layered parcel and peel one layer when music stops.",
+  "players": [
+   4,
+   20
+  ],
+  "best": "6–14",
+  "minutes": 15,
+  "setup": 10,
+  "age": 4,
+  "crowd": [
+   "kids",
+   "family"
+  ],
+  "energy": "seated",
+  "noise": "chatty",
+  "kind": "music",
+  "where": [
+   "inside",
+   "outside"
+  ],
+  "space": "room",
+  "props": [
+   {
+    "item": "Main wrapped prize",
+    "qty": "1",
+    "need": true
+   },
+   {
+    "item": "Wrapping paper or newspaper",
+    "qty": "8 to 15 sheets",
+    "need": true
+   },
+   {
+    "item": "Tape",
+    "qty": "1 roll",
+    "need": true
+   },
+   {
+    "item": "Music player",
+    "qty": "1",
+    "need": true
+   },
+   {
+    "item": "Small sweets",
+    "qty": "1 per layer",
+    "need": false
+   }
+  ],
+  "goal": "Be holding the parcel when the final layer comes off to win the hidden prize.",
+  "steps": [
+   "Wrap one prize in eight to fifteen paper layers. Sit in a circle.",
+   "A host plays music while everyone passes the parcel hand to hand.",
+   "When the music pauses, whoever holds the parcel peels off one layer.",
+   "Restart the music and keep passing until the last layer comes off."
+  ],
+  "win": "The player who peels off the final layer reveals and wins the prize inside.",
+  "whatif": [
+   {
+    "q": "Stopped mid-pass?",
+    "a": "The player receiving the parcel gets to unwrap that layer."
+   },
+   {
+    "q": "Holding or tossing?",
+    "a": "Pass hand to hand at a steady pace. No throwing or holding back."
+   }
+  ],
+  "tip": "Tuck one tiny sweet or silly dare inside every layer so each child who unwraps gets a joyful moment.",
+  "kidsVersion": null,
+  "safety": null,
+  "from": {
+   "place": "Britain",
+   "local": "Pass the Parcel",
+   "note": "Pass the Parcel became a beloved staple of British children's birthdays and holiday parties in the twentieth century."
+  },
+  "xmas": true,
+  "banner": "A lumpy coral wrapped parcel with peeled corners beside a coral music player.",
+  "art": [
+   "A thick coral wrapped parcel, coral paper sheets, a coral tape roll, and a coral music player laid out.",
+   "Teal player, mustard player, and three others sit in a circle with the coral parcel while a host holds the coral music player.",
+   "Wavy sound lines leave the coral music player as teal player passes the coral parcel clockwise to mustard player along an arrow.",
+   "The coral music player stops; mustard player peels one outer coral paper layer off the parcel while others watch.",
+   "The smaller coral parcel passes onward around the seated circle along curved arrows as the coral music player resumes.",
+   "Teal player pulls off the final coral layer, holding up the hidden coral prize while the seated circle claps."
+  ]
+ },
+ {
+  "id": "mummy-wrap",
+  "name": "Mummy Wrap",
+  "also": [
+   "Toilet-Paper Mummy"
+  ],
+  "line": "Race to wrap one teammate in toilet paper before time ends.",
+  "players": [
+   4,
+   20
+  ],
+  "best": "6–12",
+  "minutes": 10,
+  "setup": 2,
+  "age": 5,
+  "crowd": [
+   "kids",
+   "family",
+   "adults"
+  ],
+  "energy": "moving",
+  "noise": "loud",
+  "kind": "team",
+  "where": [
+   "inside",
+   "outside"
+  ],
+  "space": "room",
+  "props": [
+   {
+    "item": "Rolls of toilet paper",
+    "qty": "2 per team",
+    "need": true
+   },
+   {
+    "item": "Timer",
+    "qty": "1",
+    "need": true
+   }
+  ],
+  "goal": "Wrap your team's standing mummy neatly from ankles to shoulders before time runs out.",
+  "steps": [
+   "Split into teams of two to four, pick one mummy, and grab rolls.",
+   "Start two minutes. Wind toilet paper from ankles up to shoulders.",
+   "Leave faces clear. If the paper rips, tuck the end and continue.",
+   "When time ends, drop rolls and hold a funny mummy runway walk."
+  ],
+  "win": "The best-covered mummy after the walk wins by judge or crowd vote.",
+  "whatif": [
+   {
+    "q": "Odd number?",
+    "a": "Any extra player becomes the judge and runs the two-minute timer."
+   },
+   {
+    "q": "A tie?",
+    "a": "Tied mummies strike their best stiff-arm pose for a crowd cheer-off."
+   }
+  ],
+  "tip": "Let the mummy spin slowly on the spot while teammates hold the roll steady so the paper snaps less often.",
+  "kidsVersion": null,
+  "safety": "Wrap loosely around legs so nobody trips, and never cover the face or wrap tightly around the neck.",
+  "from": null,
+  "xmas": false,
+  "banner": "A standing player wrapped in spiral coral toilet-paper ribbons.",
+  "art": [
+   "Four coral toilet-paper rolls and a coral timer lined neatly across an empty floor, no people.",
+   "Teal team and mustard team stand ready; one player on each team holds arms out while teammates hold coral rolls.",
+   "Teal teammates circle their mummy along a curved arrow, winding coral paper around legs and waist as the coral timer ticks.",
+   "Mustard team's coral paper rips mid-wrap as a teammate quickly tucks the loose coral end and keeps winding.",
+   "The coral timer rings; both coral-wrapped mummies step forward in a playful walk with faces left uncovered.",
+   "Teal team's neatly wrapped coral mummy strikes a stiff-arm pose while teammates cheer beside them."
+  ]
+ },
+ {
+  "id": "rps-train",
+  "name": "Rock-Paper-Scissors Train",
+  "also": [
+   "RPS Conga",
+   "Cheering Squad RPS"
+  ],
+  "line": "Duel in rock-paper-scissors; losers join behind winners in one train.",
+  "players": [
+   6,
+   100
+  ],
+  "best": "10–40",
+  "minutes": 10,
+  "setup": 0,
+  "age": 5,
+  "crowd": [
+   "kids",
+   "family",
+   "adults"
+  ],
+  "energy": "moving",
+  "noise": "loud",
+  "kind": "luck",
+  "where": [
+   "inside",
+   "outside"
+  ],
+  "space": "big room",
+  "props": [],
+  "goal": "Keep winning rock-paper-scissors duels until the whole room is chanting in one line behind you.",
+  "steps": [
+   "Scatter across the room. On go, pair up with any free player.",
+   "Throw rock, paper, or scissors on three for a one-throw duel.",
+   "The loser holds the winner's shoulders and cheers as they hunt rivals.",
+   "When two trains meet, only the front leaders duel. Losers link behind."
+  ],
+  "win": "Two giant trains meet in one final duel. The last unbeaten front leader wins.",
+  "whatif": [
+   {
+    "q": "A tie?",
+    "a": "Keep throwing right away until one leader wins the duel."
+   },
+   {
+    "q": "Odd number?",
+    "a": "Any spare player waits a second and duels the first winner they spot."
+   }
+  ],
+  "tip": "Get every trailing player chanting their leader's name. The roar during the final duel turns the room electric.",
+  "kidsVersion": null,
+  "safety": null,
+  "from": null,
+  "xmas": false,
+  "banner": "Two long conga lines of cheering players facing off in a hand duel.",
+  "art": [
+   "An open empty room with eight players standing scattered across the floor, ready to pair up.",
+   "Teal player faces mustard player in the centre while three other pairs face each other around the room.",
+   "Teal player throws a flat paper hand beating mustard player's closed rock fist between them.",
+   "Mustard player moves behind teal player along a curved arrow, placing both hands on teal player's shoulders.",
+   "Two four-player trains meet face to face while only the front teal leader and rival leader throw hands.",
+   "Teal player raises both arms at the head of one long cheering line of every player in the room."
+  ]
+ },
+ {
+  "id": "charades",
+  "name": "Charades",
+  "also": [
+   "Act It Out"
+  ],
+  "line": "Act out a secret word silently while your team guesses.",
+  "players": [
+   4,
+   20
+  ],
+  "best": "6–12",
+  "minutes": 20,
+  "setup": 5,
+  "age": 6,
+  "crowd": [
+   "kids",
+   "family",
+   "adults"
+  ],
+  "energy": "moving",
+  "noise": "loud",
+  "kind": "guess",
+  "where": [
+   "inside",
+   "outside"
+  ],
+  "space": "room",
+  "props": [
+   {
+    "item": "Paper slips",
+    "qty": "30 to 40 (about 3 per player)",
+    "need": true
+   },
+   {
+    "item": "Pens",
+    "qty": "2 to 4",
+    "need": true
+   },
+   {
+    "item": "Bowl",
+    "qty": "1",
+    "need": true
+   },
+   {
+    "item": "Timer",
+    "qty": "1",
+    "need": true
+   }
+  ],
+  "goal": "Get your teammates to guess as many silently acted clues as possible before time ends.",
+  "steps": [
+   "Split into two teams. Write clues on folded slips into one bowl.",
+   "Draw a slip, start one minute, and act it for your team.",
+   "Mime silently with no words, sounds, or pointing at real objects.",
+   "Score one point per guess, return unfinished slips, and pass the bowl."
+  ],
+  "win": "After equal turns for both teams, the team with the most points wins.",
+  "whatif": [
+   {
+    "q": "Actor makes sound?",
+    "a": "No speaking, humming, or mouthing words. A foul loses that slip."
+   },
+   {
+    "q": "Odd teams?",
+    "a": "Give both teams equal turns by letting one short-team player go twice."
+   },
+   {
+    "q": "A tie?",
+    "a": "Each team gets one extra minute with fresh slips to break the tie."
+   }
+  ],
+  "tip": "Keep clues to simple actions and animals like brushing teeth or penguin when young kids join in.",
+  "kidsVersion": null,
+  "safety": null,
+  "from": {
+   "place": "France",
+   "local": "Charade",
+   "note": "Charades began as a French word-riddle parlour game in the eighteenth century before evolving into silent acting."
+  },
+  "xmas": true,
+  "banner": "A player miming big swimming strokes beside a coral bowl of folded slips.",
+  "art": [
+   "A coral bowl full of folded coral paper slips, two coral pens, and a coral timer laid out neatly.",
+   "Teal team and mustard team write on coral slips with coral pens and drop them into the centre coral bowl.",
+   "One teal player draws a folded coral slip from the coral bowl while a mustard player starts the coral timer.",
+   "Teal player mimes wide swimming strokes with a closed mouth holding the coral slip while teammates guess.",
+   "The coral timer rings; teal player sets the guessed coral slip aside and passes the coral bowl to mustard team.",
+   "Teal team stands cheering beside a taller stack of guessed coral slips while mustard team applauds."
+  ],
+  "table": {
+   "title": "Signs everybody should know",
+   "rows": [
+    [
+     "Film",
+     "Crank an old camera"
+    ],
+    [
+     "Book",
+     "Open your hands like a book"
+    ],
+    [
+     "Song",
+     "Open your mouth, hand moving out"
+    ],
+    [
+     "Number of words",
+     "Hold up that many fingers"
+    ],
+    [
+     "Sounds like",
+     "Pull your ear"
+    ],
+    [
+     "Right answer",
+     "Point at the player, touch your nose"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "fishbowl",
+  "name": "Fishbowl",
+  "also": [
+   "Salad Bowl",
+   "Celebrity"
+  ],
+  "line": "Guess one bowl of words: describe, one word, then mime.",
+  "players": [
+   6,
+   20
+  ],
+  "best": "8–14",
+  "minutes": 30,
+  "setup": 5,
+  "age": 10,
+  "crowd": [
+   "family",
+   "adults"
+  ],
+  "energy": "seated",
+  "noise": "loud",
+  "kind": "guess",
+  "where": [
+   "inside",
+   "outside"
+  ],
+  "space": "room",
+  "props": [
+   {
+    "item": "Paper slips",
+    "qty": "3 per player",
+    "need": true
+   },
+   {
+    "item": "Pens",
+    "qty": "1 per player",
+    "need": true
+   },
+   {
+    "item": "Bowl",
+    "qty": "1",
+    "need": true
+   },
+   {
+    "item": "Timer",
+    "qty": "1",
+    "need": true
+   }
+  ],
+  "goal": "Score the most team points across all three rounds using the exact same bowl of clues.",
+  "steps": [
+   "Make two teams. Everyone writes three nouns on folded slips into a bowl.",
+   "Round one: trade one-minute turns describing clues without saying the word.",
+   "Count points, refill the bowl, and give just one word in round two.",
+   "Refill again for round three and mime every clue silently like charades."
+  ],
+  "win": "When round three empties the bowl, the team with the highest three-round total wins.",
+  "whatif": [
+   {
+    "q": "Said the word?",
+    "a": "Any rule break or extra word puts that slip back in the bowl."
+   },
+   {
+    "q": "Odd teams?",
+    "a": "Teams still trade turns. Rotate speakers so everyone gets a fair go."
+   },
+   {
+    "q": "A tie?",
+    "a": "Drop three slips back in and play a thirty-second mime round."
+   }
+  ],
+  "tip": "Allow one pass per turn by dropping a tough slip back in the bowl so players never stall.",
+  "kidsVersion": null,
+  "safety": null,
+  "from": null,
+  "xmas": true,
+  "banner": "A round coral bowl brimming with folded paper slips beside a coral timer.",
+  "art": [
+   "A round coral bowl, a stack of coral paper slips, four coral pens, and a coral timer laid out neatly.",
+   "Teal team and mustard team scribble on coral slips with coral pens and drop folded slips into the coral bowl.",
+   "Teal player holds a coral slip, speaking with wavy air lines as teal teammates point excitedly beside the coral timer.",
+   "Teal player pours all coral slips back into the coral bowl and holds up one finger for round two.",
+   "Mustard player mimes a coral slip silently with wide arms and a closed mouth while teammates guess.",
+   "Teal team raises arms around the empty coral bowl and their taller stack of guessed coral slips."
+  ]
+ },
+ {
+  "id": "who-am-i",
+  "name": "Who Am I?",
+  "also": [
+   "Forehead Detective",
+   "Sticky-Note Game"
+  ],
+  "line": "Ask yes or no questions to guess your forehead name.",
+  "players": [
+   2,
+   14
+  ],
+  "best": "5–10",
+  "minutes": 20,
+  "setup": 3,
+  "age": 7,
+  "crowd": [
+   "kids",
+   "family",
+   "adults"
+  ],
+  "energy": "seated",
+  "noise": "chatty",
+  "kind": "guess",
+  "where": [
+   "inside",
+   "outside"
+  ],
+  "space": "table",
+  "props": [
+   {
+    "item": "Sticky notes",
+    "qty": "1 per player",
+    "need": true
+   },
+   {
+    "item": "Pens",
+    "qty": "1 per player",
+    "need": true
+   },
+   {
+    "item": "Table",
+    "qty": "1",
+    "need": false
+   }
+  ],
+  "goal": "Figure out which famous person, animal, or character is stuck to your forehead first.",
+  "steps": [
+   "Write a famous name on a note and stick it on your neighbour.",
+   "Pick who starts and go clockwise. Never peek at your own note.",
+   "Ask yes or no questions. Keep asking after yes, pass on no.",
+   "Guess your name on your turn. A wrong guess ends your turn."
+  ],
+  "win": "The first player to guess their forehead name wins. Everyone else may play on.",
+  "whatif": [
+   {
+    "q": "Note falls off?",
+    "a": "Look away while a neighbour sticks it right back on your forehead."
+   },
+   {
+    "q": "Unsure of answer?",
+    "a": "The room may answer maybe or check quietly if nobody is sure."
+   }
+  ],
+  "tip": "Agree on a shared theme like cartoon characters, animals, or famous athletes so nobody gets an impossible name.",
+  "kidsVersion": null,
+  "safety": null,
+  "from": null,
+  "xmas": true,
+  "banner": "A thinking player wearing a blank coral sticky note on their forehead.",
+  "art": [
+   "A pad of blank coral sticky notes and four coral pens laid out neatly, no people.",
+   "Teal player writes on a coral sticky note with a coral pen and presses it onto mustard player's forehead.",
+   "Mustard player sits facing forward wearing the blank coral sticky note, raising one hand without peeking.",
+   "Teal player nods with a thumbs-up while mustard player wearing the blank coral sticky note asks again.",
+   "Mustard player wearing the coral sticky note points at themselves guessing; teal player shakes head, arrow shifts left.",
+   "Mustard player peels the coral sticky note off their forehead grinning while everyone around them applauds."
+  ]
+ },
+ {
+  "id": "wink-murder",
+  "name": "Wink Murder",
+  "also": [
+   "Killer Wink",
+   "Wink Detective"
+  ],
+  "line": "Spot the secret winker before they knock out the circle.",
+  "players": [
+   6,
+   20
+  ],
+  "best": "8–14",
+  "minutes": 15,
+  "setup": 1,
+  "age": 7,
+  "crowd": [
+   "kids",
+   "family",
+   "adults"
+  ],
+  "energy": "seated",
+  "noise": "quiet",
+  "kind": "bluff",
+  "where": [
+   "inside",
+   "outside"
+  ],
+  "space": "room",
+  "props": [],
+  "goal": "Catch the secret murderer before everyone is winked out, or knock out the circle unseen.",
+  "steps": [
+   "Sit in a circle with eyes shut. A host taps one secret murderer.",
+   "Open eyes and scan faces while the murderer secretly winks at players.",
+   "If winked at, wait three seconds, then flop out without giving hints.",
+   "Say I accuse. If someone seconds, both name the suspect on three."
+  ],
+  "win": "Name the murderer to win for the circle. If two players stay alive, the murderer wins.",
+  "whatif": [
+   {
+    "q": "Wrong accusation?",
+    "a": "The accuser is out, and the game keeps going."
+   },
+   {
+    "q": "Accusers disagree?",
+    "a": "If the two names do not match on three, the accuser is out."
+   },
+   {
+    "q": "No one seconds?",
+    "a": "The accusation does not count, and play continues right away."
+   }
+  ],
+  "tip": "Keep the circle wide with clear sightlines and tell players to scan faces constantly instead of staring down.",
+  "kidsVersion": null,
+  "safety": null,
+  "from": null,
+  "xmas": false,
+  "banner": "One player in a quiet circle sending a sly wink across the room.",
+  "art": [
+   "An empty room with eight players seated in a wide circle facing inward on the floor.",
+   "Everyone sits with eyes shut while a standing host gently taps mustard player's shoulder from behind.",
+   "With eyes open, mustard player sends a sly one-eyed wink straight across to teal player along a dotted line.",
+   "Teal player leans back dramatically with closed eyes and crossed arms, dropping out of the seated circle.",
+   "Another seated player points across at mustard player while a neighbour raises one hand to second.",
+   "Mustard player shrugs sheepishly with hands up as the cheering seated players celebrate catching the winker."
+  ]
+ },
+ {
+  "id": "two-truths",
+  "name": "Two Truths and a Lie",
+  "also": [
+   "Two Truths, One Lie"
+  ],
+  "line": "Share two true facts and one lie; dare everyone to guess.",
+  "players": [
+   3,
+   20
+  ],
+  "best": "5–12",
+  "minutes": 15,
+  "setup": 0,
+  "age": 7,
+  "crowd": [
+   "kids",
+   "family",
+   "adults"
+  ],
+  "energy": "seated",
+  "noise": "chatty",
+  "kind": "bluff",
+  "where": [
+   "inside",
+   "outside"
+  ],
+  "space": "room",
+  "props": [
+   {
+    "item": "Paper and pen (for scores)",
+    "qty": "1",
+    "need": false
+   }
+  ],
+  "goal": "Fool the room with a believable lie, and spot everyone else's fake story.",
+  "steps": [
+   "Sit in a circle and take one minute to plan three statements.",
+   "Go clockwise. Share two true facts and one lie in any order.",
+   "Ask one quick question each, then vote on three using your fingers.",
+   "Reveal the lie. Right guessers score one, and speakers score per fooled player."
+  ],
+  "win": "After everyone takes one turn speaking, the player with the most points wins.",
+  "whatif": [
+   {
+    "q": "Who starts?",
+    "a": "Pick any volunteer to go first, then move clockwise around the circle."
+   },
+   {
+    "q": "A tie?",
+    "a": "Tied leaders each share one extra set of three to break the tie."
+   },
+   {
+    "q": "Play casually?",
+    "a": "Skip scoring altogether and just enjoy guessing each other's wild stories."
+   }
+  ],
+  "tip": "Pair one wild-sounding truth with a plain everyday lie. Ordinary lies fool almost everyone.",
+  "kidsVersion": null,
+  "safety": null,
+  "from": null,
+  "xmas": false,
+  "banner": "A calm speaker holding up three fingers while seated listeners think hard.",
+  "art": [
+   "A cosy empty room with six players seated in a relaxed circle facing one another.",
+   "Teal player and mustard player sit thinking with fingers resting on their chins around the seated circle.",
+   "Teal player holds up three fingers while speaking to the circle with small wavy air lines.",
+   "Mustard player and three others raise hands to vote while studying teal player's calm face.",
+   "Teal player lowers two fingers and wiggles the third finger to reveal the lie while mustard player gasps.",
+   "Teal player beams with both arms raised in the circle as everyone laughs and applauds."
+  ]
+ },
+ {
+  "id": "spoons",
+  "name": "Spoons",
+  "also": [
+   "Pig",
+   "Tongue"
+  ],
+  "line": "Make four of a kind and snatch a centre spoon first.",
+  "players": [
+   3,
+   10
+  ],
+  "best": "5–8",
+  "minutes": 15,
+  "setup": 2,
+  "age": 7,
+  "crowd": [
+   "kids",
+   "family",
+   "adults"
+  ],
+  "energy": "seated",
+  "noise": "loud",
+  "kind": "skill",
+  "where": [
+   "inside",
+   "outside"
+  ],
+  "space": "table",
+  "props": [
+   {
+    "item": "Deck of playing cards",
+    "qty": "1",
+    "need": true
+   },
+   {
+    "item": "Spoons",
+    "qty": "1 fewer than players",
+    "need": true
+   },
+   {
+    "item": "Table",
+    "qty": "1",
+    "need": true
+   }
+  ],
+  "goal": "Collect four cards of the same rank and grab a spoon so you never end up empty-handed.",
+  "steps": [
+   "Place spoons in the centre, one short of players, and deal four cards.",
+   "The dealer draws a card and passes one face down to the left.",
+   "Keep passing unwanted cards left fast. The last player discards into a pile.",
+   "Get four of a kind and grab a spoon. Everyone else grabs too."
+  ],
+  "win": "The player left empty-handed is out. Remove one spoon each round until one winner holds the last.",
+  "whatif": [
+   {
+    "q": "Deck runs out?",
+    "a": "The dealer picks up the discard pile and keeps drawing from it."
+   },
+   {
+    "q": "Too many cards?",
+    "a": "Never hold more than five cards. Pass one before picking up another."
+   },
+   {
+    "q": "False grab?",
+    "a": "Grabbing without four of a kind, or before anyone else does, puts you out."
+   },
+   {
+    "q": "Tie on spoon?",
+    "a": "If two grab the last spoon at once, redeal that round."
+   }
+  ],
+  "tip": "Try sliding a spoon quietly after getting four of a kind. Watching others notice five seconds late is priceless.",
+  "kidsVersion": null,
+  "safety": null,
+  "from": null,
+  "xmas": false,
+  "banner": "Hands lunging from every side toward a tight star of coral spoons.",
+  "art": [
+   "A deck of coral playing cards and four coral spoons arranged in a star on a plain light-wood table.",
+   "Teal player, mustard player, and three others sit around the plain light-wood table holding four coral cards beside centre coral spoons.",
+   "Teal player draws one card from the coral deck and slides an unwanted face-down coral card left along an arrow.",
+   "Every player around the plain light-wood table slides one face-down coral card clockwise along curved arrows at once.",
+   "Holding four matching-shaped coral cards, teal player snatches a coral spoon while mustard player's hand misses empty tabletop.",
+   "Teal player sits smiling at the plain light-wood table holding up the final lone coral spoon in victory."
+  ]
+ },
+ {
+  "id": "exquisite-corpse",
+  "name": "Exquisite Corpse",
+  "also": [
+   "Picture Consequences",
+   "Folded Monster"
+  ],
+  "line": "Draw hidden body parts on folded paper, then unfold a creature.",
+  "players": [
+   3,
+   12
+  ],
+  "best": "4–8",
+  "minutes": 15,
+  "setup": 2,
+  "age": 5,
+  "crowd": [
+   "kids",
+   "family",
+   "adults"
+  ],
+  "energy": "seated",
+  "noise": "chatty",
+  "kind": "draw",
+  "where": [
+   "inside",
+   "outside"
+  ],
+  "space": "table",
+  "props": [
+   {
+    "item": "Paper sheets",
+    "qty": "1 per player",
+    "need": true
+   },
+   {
+    "item": "Pens or pencils",
+    "qty": "1 per player",
+    "need": true
+   },
+   {
+    "item": "Table",
+    "qty": "1",
+    "need": true
+   }
+  ],
+  "goal": "Work together blindly to invent the funniest mixed-up creature on folded paper.",
+  "steps": [
+   "Sit at a table. Give everyone a pen and paper folded in thirds.",
+   "Draw a head at the top with two tiny neck marks past the fold.",
+   "Fold the head back so it is hidden and pass your sheet left.",
+   "Draw a body with waist marks, fold, pass for legs, then unfold all."
+  ],
+  "win": "Play ends once all sheets unfold. Show every creature and vote by applause for the funniest.",
+  "whatif": [
+   {
+    "q": "Someone peeks?",
+    "a": "Keep folded flaps shut. Peeking ruins the surprise at the end."
+   },
+   {
+    "q": "Bad at drawing?",
+    "a": "Stick figures and wobbly shapes actually make the funniest creatures."
+   }
+  ],
+  "tip": "Add a fourth fold for hats or shoes with larger groups so more players help build each creature.",
+  "kidsVersion": null,
+  "safety": null,
+  "from": {
+   "place": "France",
+   "local": "Cadavre exquis",
+   "note": "French Surrealist artists and writers invented this folded-paper parlour game in Paris during the 1920s."
+  },
+  "xmas": false,
+  "banner": "An unfolded coral paper sheet showing a wild mismatched three-part cartoon creature.",
+  "art": [
+   "Four coral paper sheets folded in thirds beside four coral pens on a bare plain light-wood table, no people.",
+   "Teal player and mustard player sit at the plain light-wood table, each folding a coral sheet into three equal sections.",
+   "Teal player draws a funny monster head in the top coral section with two tiny neck lines crossing the fold.",
+   "Teal player folds the top flap back and passes the coral sheet left to mustard player along an arrow.",
+   "Mustard player sketches a quirky torso in the middle coral section without peeking under the folded top flap.",
+   "Teal player and mustard player unfold their coral sheets upright, laughing at silly mixed-up creatures."
+  ]
+ },
+ {
+  "id": "spaghetti-tower",
+  "name": "Spaghetti Tower",
+  "also": [
+   "Marshmallow Challenge"
+  ],
+  "line": "Build the tallest free-standing spaghetti tower holding one marshmallow on top.",
+  "players": [
+   2,
+   20
+  ],
+  "best": "4–12",
+  "minutes": 20,
+  "setup": 5,
+  "age": 8,
+  "crowd": [
+   "kids",
+   "family",
+   "adults"
+  ],
+  "energy": "seated",
+  "noise": "chatty",
+  "kind": "team",
+  "where": [
+   "inside"
+  ],
+  "space": "table",
+  "props": [
+   {
+    "item": "Uncooked spaghetti",
+    "qty": "20 sticks per team",
+    "need": true
+   },
+   {
+    "item": "Masking tape",
+    "qty": "1 metre per team",
+    "need": true
+   },
+   {
+    "item": "String",
+    "qty": "1 metre per team",
+    "need": true
+   },
+   {
+    "item": "Large marshmallows",
+    "qty": "1 per team",
+    "need": true
+   },
+   {
+    "item": "Table",
+    "qty": "1",
+    "need": true
+   },
+   {
+    "item": "Timer",
+    "qty": "1",
+    "need": true
+   },
+   {
+    "item": "Measuring tape or ruler",
+    "qty": "1",
+    "need": true
+   }
+  ],
+  "goal": "Build the tallest free-standing tower that holds one whole marshmallow at its peak.",
+  "steps": [
+   "Make teams. Give each twenty spaghetti sticks, tape, string, and one marshmallow.",
+   "Start eighteen minutes. Snap, tape, and tie materials to build upward.",
+   "Balance the whole marshmallow uncut on top without taping to the table.",
+   "When time ends, hands off. Measure towers that stand for five seconds."
+  ],
+  "win": "The standing tower lifting its marshmallow highest above the table wins.",
+  "whatif": [
+   {
+    "q": "Only two players?",
+    "a": "Play solo head to head with one kit each."
+   },
+   {
+    "q": "Taped to table?",
+    "a": "Towers must stand free. Taping down or cutting the marshmallow puts you out."
+   },
+   {
+    "q": "Tower falls?",
+    "a": "A fallen tower scores zero. If every tower falls, add five minutes."
+   },
+   {
+    "q": "A tie?",
+    "a": "Tied heights share the win, or compare how neat they stand."
+   }
+  ],
+  "tip": "Test the marshmallow's weight early. Saving it for the last minute often snaps the whole tower.",
+  "kidsVersion": null,
+  "safety": null,
+  "from": null,
+  "xmas": false,
+  "banner": "A spindly coral spaghetti pyramid topped proudly with one plump coral marshmallow.",
+  "art": [
+   "Coral spaghetti bundles, coral tape strips, coral string, coral marshmallows, a coral timer, and a coral ruler on a plain light-wood table.",
+   "Teal team and mustard team gather at opposite ends of the plain light-wood table with matching coral building supplies.",
+   "Teal team joins three coral spaghetti sticks into a triangle base with coral tape as the coral timer runs.",
+   "Mustard team ties coral string around slender coral spaghetti struts while carefully resting their coral marshmallow on top.",
+   "The coral timer rings; both teams step back hands raised as a host holds a coral ruler beside the towers.",
+   "Teal team cheers beside the taller standing coral spaghetti tower holding its coral marshmallow high."
+  ]
+ },
+ {
+  "id": "fukuwarai",
+  "name": "Fukuwarai",
+  "also": [
+   "Lucky Laugh",
+   "Pin the Face"
+  ],
+  "line": "Place paper eyes, nose, and mouth onto a blank face blindfolded.",
+  "players": [
+   2,
+   12
+  ],
+  "best": "4–8",
+  "minutes": 15,
+  "setup": 5,
+  "age": 4,
+  "crowd": [
+   "kids",
+   "family"
+  ],
+  "energy": "seated",
+  "noise": "chatty",
+  "kind": "skill",
+  "where": [
+   "inside"
+  ],
+  "space": "table",
+  "props": [
+   {
+    "item": "Blank face outline on paper",
+    "qty": "1",
+    "need": true
+   },
+   {
+    "item": "Cut-out paper eyes, eyebrows, nose, and mouth",
+    "qty": "1 set",
+    "need": true
+   },
+   {
+    "item": "Blindfold",
+    "qty": "1",
+    "need": true
+   },
+   {
+    "item": "Table",
+    "qty": "1",
+    "need": true
+   }
+  ],
+  "goal": "Arrange cut-out facial features onto a blank face while blindfolded and enjoy the silly result.",
+  "steps": [
+   "Lay the blank face on a table, spread pieces, and blindfold one player.",
+   "Hand the blindfolded player one paper piece at a time to feel.",
+   "They place each piece onto the face. Once set down, it stays.",
+   "Lift the blindfold to laugh at the face, then reset for the next."
+  ],
+  "win": "After everyone gets a turn, pick the funniest or neatest face together.",
+  "whatif": [
+   {
+    "q": "Crowd shouts hints?",
+    "a": "Laughing is welcome, but no shouting left or right directions."
+   },
+   {
+    "q": "Big group?",
+    "a": "Vote by applause for the funniest face once everyone has had a turn."
+   }
+  ],
+  "tip": "Make two sets of paper features and race two blindfolded players side by side for extra giggles.",
+  "kidsVersion": null,
+  "safety": "Stay seated at the table while blindfolded so nobody bumps into chairs or trips.",
+  "from": {
+   "place": "Japan",
+   "local": "Fukuwarai",
+   "note": "Japanese families traditionally play Fukuwarai, meaning lucky laugh, together during New Year celebrations."
+  },
+  "xmas": false,
+  "banner": "A blank coral paper face with wildly lopsided cut-out coral eyes and smile.",
+  "art": [
+   "A blank coral face sheet, cut-out coral eyes, eyebrows, nose, mouth, and a coral blindfold on a plain light-wood table.",
+   "Teal player sits at the plain light-wood table wearing the coral blindfold while mustard player lays out the coral paper pieces.",
+   "Mustard player hands a coral paper nose to blindfolded teal player, who feels it carefully with both hands.",
+   "Blindfolded teal player sets the coral mouth crookedly high on the coral face sheet along a downward arrow.",
+   "Teal player lifts the coral blindfold and bursts out laughing at the wild lopsided coral face on the table.",
+   "Teal player and mustard player grin over the funniest completed coral face while everyone around the table claps."
+  ]
+ },
+ {
+  "id": "kings-cup",
+  "name": "King's Cup",
+  "also": [
+   "Ring of Fire",
+   "Circle of Death"
+  ],
+  "line": "Draw cards from a ring and obey each rank's mini-rule.",
+  "players": [
+   4,
+   14
+  ],
+  "best": "6–10",
+  "minutes": 25,
+  "setup": 2,
+  "age": 18,
+  "crowd": [
+   "adults"
+  ],
+  "energy": "seated",
+  "noise": "loud",
+  "kind": "luck",
+  "where": [
+   "inside",
+   "outside"
+  ],
+  "space": "table",
+  "props": [
+   {
+    "item": "Deck of playing cards",
+    "qty": "1",
+    "need": true
+   },
+   {
+    "item": "Large centre cup",
+    "qty": "1",
+    "need": true
+   },
+   {
+    "item": "Personal drinks",
+    "qty": "1 per player",
+    "need": true
+   },
+   {
+    "item": "Table",
+    "qty": "1",
+    "need": true
+   }
+  ],
+  "goal": "Follow every card's group rule and avoid drawing the fourth king.",
+  "steps": [
+   "Put an empty cup on a table and ring it with face-down cards.",
+   "Go clockwise. Slide one card out without breaking the circle.",
+   "Flip your card face up and do its rule from the list below.",
+   "Each of the first three kings pours a tiny splash into the cup."
+  ],
+  "win": "The game ends on the fourth king. That player sips or skips the centre cup.",
+  "whatif": [
+   {
+    "q": "Ring breaks?",
+    "a": "Leaving a gap between cards costs one sip from your own drink."
+   },
+   {
+    "q": "Skip alcohol?",
+    "a": "Use water or soft drinks, and never pressure anyone to drink the centre cup."
+   },
+   {
+    "q": "House rules?",
+    "a": "Agree on any card rule swaps before the first player draws."
+   }
+  ],
+  "tip": "Write your group's rank rules on a napkin before starting so nobody argues mid-game.",
+  "kidsVersion": "Use juice or fizzy water, trade drinking penalties for silly dares or star jumps, and drop sweets into the centre cup instead.",
+  "safety": "For adults 18+ only; keep water and non-alcoholic drinks handy, take small sips, and let anyone skip the centre cup.",
+  "from": null,
+  "xmas": false,
+  "banner": "A tight ring of face-down coral cards circling one tall coral cup.",
+  "art": [
+   "One tall coral cup circled by a face-down ring of coral cards and four coral drinks on a plain light-wood table.",
+   "Teal player, mustard player, and two others sit around the plain light-wood table behind personal coral drinks facing the card ring.",
+   "Teal player slides one coral card out of the ring without opening a gap along a short arrow.",
+   "Teal player holds up one playing card showing a simple coral HEART (no crown anywhere) while everyone lifts their coral drinks together in a toast.",
+   "Mustard player draws a crown-shaped coral card and pours a tiny splash into the centre coral cup.",
+   "Teal player laughs and points as the fourth crown coral card lands beside the filled centre coral cup."
+  ],
+  "table": {
+   "title": "What each card means",
+   "rows": [
+    [
+     "Ace",
+     "Waterfall: everyone sips, and may stop only when the player before them stops"
+    ],
+    [
+     "2",
+     "You: pick someone to sip"
+    ],
+    [
+     "3",
+     "Me: you sip"
+    ],
+    [
+     "4",
+     "Floor: last to touch the floor sips"
+    ],
+    [
+     "5",
+     "Guys sip"
+    ],
+    [
+     "6",
+     "Girls sip"
+    ],
+    [
+     "7",
+     "Heaven: last to point up sips"
+    ],
+    [
+     "8",
+     "Mate: pick a partner who sips whenever you do"
+    ],
+    [
+     "9",
+     "Rhyme: say a word, go round rhyming; first to fail sips"
+    ],
+    [
+     "10",
+     "Categories: name a theme, go round; first to fail sips"
+    ],
+    [
+     "Jack",
+     "Make a rule that lasts until the next Jack"
+    ],
+    [
+     "Queen",
+     "Question master: whoever answers your questions sips"
+    ],
+    [
+     "King",
+     "Pour a splash into the centre cup; the fourth King ends the game"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "beer-pong",
+  "name": "Beer Pong",
+  "also": [
+   "Beirut",
+   "Table Pong"
+  ],
+  "line": "Bounce or arc ping-pong balls to clear your rival's cup triangle.",
+  "players": [
+   2,
+   8
+  ],
+  "best": "4",
+  "minutes": 20,
+  "setup": 3,
+  "age": 18,
+  "crowd": [
+   "adults"
+  ],
+  "energy": "moving",
+  "noise": "loud",
+  "kind": "skill",
+  "where": [
+   "inside",
+   "outside"
+  ],
+  "space": "table",
+  "props": [
+   {
+    "item": "Plastic cups",
+    "qty": "14 (6 per side plus 2 rinse cups)",
+    "need": true
+   },
+   {
+    "item": "Ping-pong balls",
+    "qty": "2",
+    "need": true
+   },
+   {
+    "item": "Water",
+    "qty": "enough to quarter-fill target and rinse cups",
+    "need": true
+   },
+   {
+    "item": "Personal drinks",
+    "qty": "1 per player",
+    "need": true
+   },
+   {
+    "item": "Long table",
+    "qty": "1",
+    "need": true
+   }
+  ],
+  "goal": "Sink ping-pong balls into every cup in the opposing triangle before they clear yours.",
+  "steps": [
+   "Set six quarter-filled water cups in a triangle at each table end.",
+   "Trade two-ball turns between teams, keeping elbows behind the table edge.",
+   "Remove each sunk cup while defenders sip from their own personal drinks.",
+   "Bounced shots count as two cups, but defenders may swat bounces away."
+  ],
+  "win": "Clear every rival cup and survive their one last-chance turn to win.",
+  "whatif": [
+   {
+    "q": "Elbow crosses edge?",
+    "a": "Crossing the table edge cancels that shot. Rinse balls between throws."
+   },
+   {
+    "q": "Both balls land?",
+    "a": "Sinking both balls on one turn earns both balls right back."
+   },
+   {
+    "q": "Defenders tie it?",
+    "a": "Reset three cups per side and play a quick overtime round."
+   }
+  ],
+  "tip": "Always fill target cups with clean water rather than beer. It stays clean and avoids sticky table spills.",
+  "kidsVersion": "Play Water Pong with zero drinks at all: simply race to sink balls and clear the rival six-cup water triangle.",
+  "safety": "For adults 18+ only; keep target cups filled with water for hygiene, drink responsibly, and provide alcohol-free drinks.",
+  "from": null,
+  "xmas": false,
+  "banner": "A coral ping-pong ball arcing toward a tight triangle of coral cups.",
+  "art": [
+   "On a plain light-wood table: two separate triangles of exactly SIX coral cups each (rows of 3, 2 and 1), two spare coral cups, two coral ping-pong balls. No people.",
+   "Teal pair and mustard pair stand at opposite ends of a long table; in front of each pair a triangle of exactly SIX coral cups (rows of 3, 2 and 1).",
+   "Teal player keeps elbow behind the plain light-wood table edge, tossing a coral ping-pong ball along a high curved arrow.",
+   "The coral ball splashes into a mustard-side coral cup; mustard player removes it and sips a personal coral drink.",
+   "Mustard player bounces a coral ball off the plain light-wood table while teal player swats it sideways along a quick arrow.",
+   "Teal player sinks the final mustard-side coral cup as teal team raises both arms cheering."
+  ]
+ },
+ {
+  "id": "heads-or-tails",
+  "name": "Heads or Tails",
+  "also": [
+   "Stand-up coin game"
+  ],
+  "line": "The whole room guesses a coin flip: wrong guess, sit down.",
+  "players": [
+   10,
+   200
+  ],
+  "best": "20–100",
+  "minutes": 5,
+  "setup": 0,
+  "age": 4,
+  "crowd": [
+   "kids",
+   "family",
+   "adults"
+  ],
+  "energy": "moving",
+  "noise": "loud",
+  "kind": "luck",
+  "where": [
+   "inside",
+   "outside"
+  ],
+  "space": "room",
+  "props": [
+   {
+    "item": "Coin",
+    "qty": "1",
+    "need": true
+   },
+   {
+    "item": "Small prize",
+    "qty": "1",
+    "need": false
+   }
+  ],
+  "goal": "Keep guessing right until you are the only one standing.",
+  "steps": [
+   "Everyone stands up. One host stands in front holding a coin.",
+   "Pick your side: hands on your head for heads, bum for tails.",
+   "Lock hands before the host flips the coin and calls the result.",
+   "Wrong guesses sit down. Survivors guess again on the next flip."
+  ],
+  "win": "The last person left standing wins, usually within ten flips even in huge crowds.",
+  "whatif": [
+   {
+    "q": "Everyone wrong?",
+    "a": "Ignore that flip. Everyone who was still in stands back up and guesses again."
+   },
+   {
+    "q": "Switches late?",
+    "a": "Lock hands before the flip. Changing sides mid-air puts you out."
+   },
+   {
+    "q": "Coin drops?",
+    "a": "If the coin hits the floor, flip it again."
+   },
+   {
+    "q": "Cannot stand?",
+    "a": "Play seated: raise both hands for heads, or rest them on your lap for tails."
+   }
+  ],
+  "tip": "At a wedding or company party, play it just before the food: nobody has to leave their table.",
+  "kidsVersion": null,
+  "safety": null,
+  "from": null,
+  "xmas": false,
+  "banner": "",
+  "art": [
+   "One big coral coin alone in the centre, no people.",
+   "A host in a white shirt holds a coral coin in front of a standing crowd of six people in teal and mustard shirts.",
+   "Two people side by side: the teal player has both hands on top of the head, the mustard player has both hands on their own bottom, seen from behind.",
+   "The host flicks a coral coin up into the air, a curved arrow above it.",
+   "Three players sit down on the floor looking sorry, two players still stand with hands on their heads.",
+   "One last teal player stands with both arms up, everyone else sits around clapping."
+  ]
+ },
+ {
+  "id": "people-bingo",
+  "name": "People Bingo",
+  "also": [
+   "Find Someone Who"
+  ],
+  "line": "Fill your bingo card with names of people who match each square.",
+  "players": [
+   10,
+   100
+  ],
+  "best": "15–50",
+  "minutes": 15,
+  "setup": 10,
+  "age": 8,
+  "crowd": [
+   "family",
+   "adults"
+  ],
+  "energy": "moving",
+  "noise": "chatty",
+  "kind": "guess",
+  "where": [
+   "inside",
+   "outside"
+  ],
+  "space": "room",
+  "props": [
+   {
+    "item": "Bingo cards with a fact in each square",
+    "qty": "1 per person",
+    "need": true
+   },
+   {
+    "item": "Pens",
+    "qty": "1 per person",
+    "need": true
+   }
+  ],
+  "goal": "Get four names in a row by talking to people you may not know.",
+  "steps": [
+   "Prepare 4x4 fact cards beforehand. Hand everyone a card and a pen.",
+   "On go, mingle and ask people if a square is true for them.",
+   "If true, they sign that square. Each person signs your card once.",
+   "Fill four squares in a line and shout Bingo to stop play."
+  ],
+  "win": "The first checked line across, down, or diagonal wins once every named guest confirms.",
+  "whatif": [
+   {
+    "q": "Sign own card?",
+    "a": "No. Every square must be signed by a different guest."
+   },
+   {
+    "q": "A wrong square?",
+    "a": "Cross out the false square and everyone keeps playing right away."
+   },
+   {
+    "q": "Two shout Bingo?",
+    "a": "Check both cards. If both are right, they share the win."
+   }
+  ],
+  "tip": "Put in facts about real guests. It is the fastest way to mix two groups of friends.",
+  "kidsVersion": "For children who cannot read yet, draw small pictures in the squares.",
+  "safety": null,
+  "from": null,
+  "xmas": false,
+  "banner": "",
+  "art": [
+   "A coral sheet of paper with an empty 4 by 4 grid of squares and a coral pen next to it, no people.",
+   "A host in a white shirt hands a coral grid card and a pen to a teal player and a mustard player.",
+   "The teal player points at a square on their coral card and asks the mustard player, who nods.",
+   "The mustard player writes with a coral pen on the teal player's coral card.",
+   "Close-up of a coral grid card where four squares in one row are filled with scribble lines, a navy arrow along the row.",
+   "The teal player holds the coral card high with one arm up, people around clap."
+  ]
+ },
+ {
+  "id": "birthday-line",
+  "name": "Silent Birthday Line",
+  "also": [
+   "Silent Line-up"
+  ],
+  "line": "Line up from January to December without saying one word.",
+  "players": [
+   6,
+   60
+  ],
+  "best": "10–30",
+  "minutes": 5,
+  "setup": 0,
+  "age": 7,
+  "crowd": [
+   "kids",
+   "family",
+   "adults"
+  ],
+  "energy": "moving",
+  "noise": "quiet",
+  "kind": "team",
+  "where": [
+   "inside",
+   "outside"
+  ],
+  "space": "room",
+  "props": [],
+  "goal": "Stand in birthday order, using only your hands to talk.",
+  "steps": [
+   "Point out which end of the room is January and which is December.",
+   "On go, stay completely silent. Show your month and day using fingers.",
+   "Move into birthday order and gently guide others to their right spot.",
+   "When everyone stands still, call out birthdays down the line to check."
+  ],
+  "win": "Everyone wins together if the whole line stands in exact month and day order.",
+  "whatif": [
+   {
+    "q": "Count birth year?",
+    "a": "No. Sort by month and day only, never by age."
+   },
+   {
+    "q": "Same birthday?",
+    "a": "Stand right next to each other. Either order counts as right."
+   },
+   {
+    "q": "Someone talks?",
+    "a": "No speaking, whispering, mouthing, writing, or phones. Caught players freeze five seconds."
+   },
+   {
+    "q": "Big group?",
+    "a": "With twenty or more, race two teams. Fewest mistakes wins, then faster time."
+   }
+  ],
+  "tip": "Play again by shoe size, by height with eyes shut, or by how far away you were born.",
+  "kidsVersion": null,
+  "safety": null,
+  "from": null,
+  "xmas": false,
+  "banner": "",
+  "art": [
+   "An empty floor with one long straight navy arrow from left to right, no people.",
+   "A host in a white shirt points to the left end of the long arrow; five people in teal and mustard shirts stand around mixed up.",
+   "A teal player with a closed mouth holds up three fingers; a mustard player with a closed mouth holds up five fingers.",
+   "A mustard player gently guides a teal player to a place further along a line of people, a curved arrow shows the move.",
+   "Six people stand in one straight line side by side, all with closed mouths, above the long arrow.",
+   "The same six people in line jump and cheer with arms up."
+  ]
+ },
+ {
+  "id": "sleeping-lions",
+  "name": "Sleeping Lions",
+  "also": [
+   "Sleeping Logs"
+  ],
+  "line": "Lie down and do not move: the quietest game at any children’s party.",
+  "players": [
+   3,
+   40
+  ],
+  "best": "6–25",
+  "minutes": 10,
+  "setup": 0,
+  "age": 3,
+  "crowd": [
+   "kids",
+   "family"
+  ],
+  "energy": "seated",
+  "noise": "quiet",
+  "kind": "skill",
+  "where": [
+   "inside"
+  ],
+  "space": "room",
+  "props": [],
+  "goal": "Lie completely still for longer than everyone else.",
+  "steps": [
+   "Pick one or two hunters. Everyone else lies flat on the floor.",
+   "The hunter calls Sleep. Lions close eyes and stop moving completely.",
+   "Hunters walk around making silly faces and jokes without touching anyone.",
+   "Any lion who moves or laughs gets up and becomes a hunter."
+  ],
+  "win": "The last lion lying still wins. At ten minutes, all sleeping lions share it.",
+  "whatif": [
+   {
+    "q": "Blinking or breathing?",
+    "a": "Breathing and blinking are always fine. Only twitching, smiling, or giggling counts."
+   },
+   {
+    "q": "Hunter touches?",
+    "a": "No touching, tickling, or blowing on lions. A foul does not put them out."
+   },
+   {
+    "q": "Big group?",
+    "a": "Start with two or three hunters so every lion gets tested."
+   }
+  ],
+  "tip": "Use it right after a wild game, or while you get the cake ready.",
+  "kidsVersion": null,
+  "safety": "Hunters walk, never run, between the lions.",
+  "from": {
+   "place": "Britain",
+   "local": "Sleeping Lions",
+   "note": "A classic for calming everyone down at British children’s parties."
+  },
+  "xmas": false,
+  "banner": "",
+  "art": [
+   "An empty floor with nothing on it except one soft coral rug, no people.",
+   "Four children in teal and mustard shirts lie on their backs on the floor, one hunter in a white shirt stands beside them.",
+   "Four children lie still on the floor with eyes closed.",
+   "The hunter in a white shirt leans over a lying teal child and pulls a silly face with hands at the ears, not touching.",
+   "A lying mustard child bursts out laughing and sits up; the hunter points at them.",
+   "One teal child still lies asleep on the floor, the others stand around clapping quietly."
+  ]
+ },
+ {
+  "id": "telephone",
+  "name": "Whisper Down the Line",
+  "also": [
+   "Telephone",
+   "Broken Telephone"
+  ],
+  "line": "Whisper a sentence around the group and hear what comes out at the end.",
+  "players": [
+   6,
+   30
+  ],
+  "best": "8–20",
+  "minutes": 10,
+  "setup": 0,
+  "age": 5,
+  "crowd": [
+   "kids",
+   "family",
+   "adults"
+  ],
+  "energy": "seated",
+  "noise": "quiet",
+  "kind": "guess",
+  "where": [
+   "inside",
+   "outside"
+  ],
+  "space": "room",
+  "props": [],
+  "goal": "Get the sentence to the last person without changing it.",
+  "steps": [
+   "Sit in a row or circle. The first player plans one short sentence.",
+   "Whisper it once behind your hand into the next player's ear.",
+   "Pass what you heard down the line or clockwise. Never repeat it.",
+   "The last player says it aloud, then the starter reveals the real line."
+  ],
+  "win": "Play one line purely for laughs. Race two rows to win with the closer sentence.",
+  "whatif": [
+   {
+    "q": "Did not hear?",
+    "a": "No asking again. Just whisper your best guess of what you heard."
+   },
+   {
+    "q": "Changed on purpose?",
+    "a": "Pass what you truly heard. Honest mistakes are much funnier."
+   },
+   {
+    "q": "Big group?",
+    "a": "With twelve or more, race two rows using the same starting sentence."
+   }
+  ],
+  "tip": "Say the sentence in a language only half the group speaks. It falls apart beautifully.",
+  "kidsVersion": null,
+  "safety": null,
+  "from": {
+   "place": "Vietnam",
+   "local": "Tam sao thất bản",
+   "note": "Played all over the world. The Vietnamese name means copied three times, the original is lost."
+  },
+  "xmas": false,
+  "banner": "",
+  "art": [
+   "Five empty coral stools in a straight row, no people.",
+   "Five people in teal and mustard shirts sit on coral stools in a row; the first teal player has a thought bubble with a simple coral cat in it.",
+   "Close-up: the teal player whispers behind a hand into the mustard player's ear.",
+   "The whisper goes along the row of seated people, curved arrows from ear to ear.",
+   "The last player in the row speaks out loud with an open mouth, a speech bubble with a simple coral fish in it.",
+   "The first player shows a coral cat in a speech bubble, the last player a coral fish, everyone in between laughs."
+  ]
+ },
+ {
+  "id": "dragon-snake",
+  "name": "Dragon Snake",
+  "also": [
+   "Rồng rắn lên mây",
+   "Catch the Dragon’s Tail"
+  ],
+  "line": "A long human dragon runs to save its tail from the doctor.",
+  "players": [
+   6,
+   24
+  ],
+  "best": "8–15",
+  "minutes": 15,
+  "setup": 0,
+  "age": 5,
+  "crowd": [
+   "kids",
+   "family"
+  ],
+  "energy": "active",
+  "noise": "loud",
+  "kind": "chase",
+  "where": [
+   "outside"
+  ],
+  "space": "garden",
+  "props": [],
+  "goal": "The doctor tries to touch the last person in the line. The head stops them.",
+  "steps": [
+   "Pick one doctor. Others form a dragon line, each holding the waist ahead.",
+   "The dragon winds past singing and asks, Is the doctor home?",
+   "When the doctor says yes, they sprint to tag the last player.",
+   "The head blocks with open arms while the dragon swings away unbroken."
+  ],
+  "win": "Tag the tail or break the chain for a doctor win. Stay safe two minutes for the dragon.",
+  "whatif": [
+   {
+    "q": "Who is doctor next?",
+    "a": "The tagged tail, or whoever let go and broke the chain, becomes doctor."
+   },
+   {
+    "q": "Doctor keeps refusing?",
+    "a": "Say no only once or twice, then say yes to start the chase."
+   },
+   {
+    "q": "Head grabs doctor?",
+    "a": "Block with spread arms only. No grabbing, pushing, or tripping."
+   },
+   {
+    "q": "Over 12 players?",
+    "a": "Make two dragons. Each head chases the other dragon's tail."
+   }
+  ],
+  "tip": "Put your quickest, boldest player at the head to block and your fastest dodger at the tail.",
+  "kidsVersion": null,
+  "safety": "Play on grass or a clear floor, and put the smallest children in the middle, not at the tail.",
+  "from": {
+   "place": "Vietnam",
+   "local": "Rồng rắn lên mây",
+   "note": "Every Vietnamese child knows the song. The doctor and the dragon bargain in a rhyme before the chase."
+  },
+  "xmas": false,
+  "banner": "",
+  "art": [
+   "A wide empty patch of ground with a few tufts of grass, no people.",
+   "Five people in teal shirts stand in a line, each holding the waist of the one in front; one mustard player stands facing them.",
+   "The line of five teal people walks in a winding curve past the mustard player, a wavy arrow under their feet.",
+   "The mustard player runs around the side towards the last teal person in the line, a curved arrow shows the way.",
+   "The first teal person of the line spreads both arms wide to block the mustard player; the other four teal people hold on in a line behind.",
+   "The line of five teal people all faces and walks RIGHT. The mustard player has run round BEHIND them and stands at the far LEFT end, one hand on the back of the LAST teal person, other fist raised in joy. The first teal person at the right end looks back surprised."
+  ]
+ },
+ {
+  "id": "thumb-war",
+  "name": "Thumb War",
+  "also": [
+   "Thumb wrestling"
+  ],
+  "line": "Lock hands and pin the other thumb down for three seconds.",
+  "players": [
+   2,
+   32
+  ],
+  "best": "2–8",
+  "minutes": 3,
+  "setup": 0,
+  "age": 5,
+  "crowd": [
+   "kids",
+   "family",
+   "adults"
+  ],
+  "energy": "seated",
+  "noise": "chatty",
+  "kind": "skill",
+  "where": [
+   "inside",
+   "outside"
+  ],
+  "space": "room",
+  "props": [],
+  "goal": "Hold the other player’s thumb down before they hold yours.",
+  "steps": [
+   "Sit face to face. Hook right fingers together with both thumbs up.",
+   "Chant one, two, three, four, I declare a thumb war, bowing thumbs.",
+   "Battle with thumbs only. Keep elbows still and other fingers hooked.",
+   "Pin the rival thumb flat and count steadily to three out loud."
+  ],
+  "win": "Hold the other thumb down for three seconds to win a round. First to two wins.",
+  "whatif": [
+   {
+    "q": "Thumb slips out?",
+    "a": "Keep fighting. If hooked fingers come apart, pause and restart the chant."
+   },
+   {
+    "q": "Someone fouls?",
+    "a": "No lifting elbows, pulling back, or using other fingers. A foul loses the round."
+   },
+   {
+    "q": "Left-handed?",
+    "a": "Both players must use the same hand, either both left or both right."
+   },
+   {
+    "q": "Odd number?",
+    "a": "In a group knockout, one player gets a free pass to round two."
+   }
+  ],
+  "tip": "More people? Make it a knockout: losers stand behind the winner and cheer.",
+  "kidsVersion": null,
+  "safety": null,
+  "from": null,
+  "xmas": false,
+  "banner": "",
+  "art": [
+   "Two fists with thumbs pointing up, one from the left with a teal sleeve and one from the right with a mustard sleeve, not touching, no faces.",
+   "Teal player and mustard player sit face to face at a plain table, right hands hooked together, thumbs up.",
+   "Close-up of two right hands with the four fingers hooked together, both thumbs pointing up, teal sleeve left, mustard sleeve right.",
+   "Close-up of the same hooked hands: the two thumbs bend over each other, small curved arrows.",
+   "Close-up: the thumb of the teal-sleeved hand presses the thumb of the mustard-sleeved hand down flat.",
+   "Teal player raises a fist with the thumb up, mustard player laughs and shakes their hand."
+  ]
+ },
+ {
+  "id": "dots-and-boxes",
+  "name": "Dots and Boxes",
+  "also": [
+   "Pigs in a Pen"
+  ],
+  "line": "Draw lines between dots and close more squares than the other player.",
+  "players": [
+   2,
+   4
+  ],
+  "best": "2",
+  "minutes": 10,
+  "setup": 1,
+  "age": 6,
+  "crowd": [
+   "kids",
+   "family",
+   "adults"
+  ],
+  "energy": "seated",
+  "noise": "quiet",
+  "kind": "skill",
+  "where": [
+   "inside",
+   "outside"
+  ],
+  "space": "table",
+  "props": [
+   {
+    "item": "Paper",
+    "qty": "1 sheet",
+    "need": true
+   },
+   {
+    "item": "Pens in different colours",
+    "qty": "1 per player",
+    "need": true
+   }
+  ],
+  "goal": "Close the most squares.",
+  "steps": [
+   "Draw five rows of five dots. Pick who starts and grab pens.",
+   "On your turn, draw one straight line across or down between neighbouring dots.",
+   "Close the fourth side of a square to claim it and go again.",
+   "Keep trading turns clockwise until every line is drawn and boxes fill."
+  ],
+  "win": "When every line is drawn, count claimed boxes. Most boxes wins, or equal counts draw.",
+  "whatif": [
+   {
+    "q": "Close two boxes?",
+    "a": "Claim both boxes with your mark, then draw just one extra line."
+   },
+   {
+    "q": "3 or 4 players?",
+    "a": "Draw a larger grid of seven by seven dots so everyone gets turns."
+   },
+   {
+    "q": "Want no ties?",
+    "a": "Draw six by six dots for twenty-five squares so two players cannot tie."
+   }
+  ],
+  "tip": "Waiting for food in a restaurant? A napkin and one pen are enough: write initials in your squares.",
+  "kidsVersion": null,
+  "safety": null,
+  "from": {
+   "place": "France",
+   "local": "La Pipopipette",
+   "note": "The mathematician Édouard Lucas first wrote it down in 1889."
+  },
+  "xmas": false,
+  "banner": "",
+  "art": [
+   "A cream sheet of paper with a grid of 5 by 5 coral dots, one teal pen and one mustard pen beside it, no people.",
+   "Teal player and mustard player sit across a plain table, a sheet with a grid of dots between them, each holding a pen.",
+   "Close-up of a hand drawing one short straight teal line between two neighbouring dots on a grid of dots.",
+   "Close-up of a dot grid: a hand draws the fourth side of one small square, and the square is filled with teal.",
+   "Close-up of a dot grid with several small squares filled in teal and fewer filled in mustard.",
+   "Teal player raises one arm beside the sheet full of mostly teal squares, mustard player smiles."
+  ]
+ },
+ {
+  "id": "table-quiz",
+  "name": "Table Quiz",
+  "also": [
+   "Pub Quiz",
+   "Trivia"
+  ],
+  "line": "Every table is a team: whisper, write, and see who knows most.",
+  "players": [
+   4,
+   200
+  ],
+  "best": "12–100",
+  "minutes": 30,
+  "setup": 20,
+  "age": 10,
+  "crowd": [
+   "family",
+   "adults"
+  ],
+  "energy": "seated",
+  "noise": "chatty",
+  "kind": "guess",
+  "where": [
+   "inside"
+  ],
+  "space": "table",
+  "props": [
+   {
+    "item": "Questions with answers",
+    "qty": "20",
+    "need": true
+   },
+   {
+    "item": "Answer sheet and pen",
+    "qty": "1 per table",
+    "need": true
+   }
+  ],
+  "goal": "Answer more questions right than the other tables.",
+  "steps": [
+   "Each table is a team. Give every team one answer sheet and a pen.",
+   "The host reads a question aloud twice. Whisper together and agree on one answer.",
+   "Write it down before the next question. Phones stay face down.",
+   "Play two rounds of ten. After each round, swap sheets and mark."
+  ],
+  "win": "The team with the most right answers after the last round wins.",
+  "tip": "Mix in questions about the birthday person or the couple. Those get the biggest laughs.",
+  "kidsVersion": null,
+  "safety": null,
+  "from": {
+   "place": "Britain",
+   "local": "Pub quiz",
+   "note": "British pubs made quiz nights popular in the 1970s."
+  },
+  "xmas": false,
+  "banner": "",
+  "art": [
+   "A coral answer sheet with empty lines, a coral pen and a small stack of coral question cards, no people.",
+   "Three teal players sit around one round table and three mustard players around another, each table with one coral sheet and a pen.",
+   "A host in a white shirt reads aloud from a coral card, sound lines from the mouth.",
+   "Three teal players lean close together, one writes with a coral pen on the sheet, one holds a finger to the lips.",
+   "A teal player and a mustard player hand each other their coral sheets across two tables, crossing arrows.",
+   "Three teal players at their table jump up cheering and hold up a coral sheet full of tick marks."
+  ],
+  "whatif": [
+   {
+    "q": "A tie?",
+    "a": "The host asks one number question, like how many steps to the door. Closest guess wins."
+   },
+   {
+    "q": "Someone disagrees?",
+    "a": "The host decides, and the host is always right."
+   },
+   {
+    "q": "Only four people?",
+    "a": "One person hosts and the other three play solo."
+   },
+   {
+    "q": "Big hall?",
+    "a": "Show the questions on a screen too."
+   },
+   {
+    "q": "Caught on a phone?",
+    "a": "That team scores zero for the round."
+   }
+  ]
+ },
+ {
+  "id": "twenty-questions",
+  "name": "Twenty Questions",
+  "also": [
+   "Animal, Vegetable, Mineral"
+  ],
+  "line": "One person thinks of something. The others get twenty yes-or-no questions.",
+  "players": [
+   2,
+   12
+  ],
+  "best": "2–6",
+  "minutes": 10,
+  "setup": 0,
+  "age": 6,
+  "crowd": [
+   "kids",
+   "family",
+   "adults"
+  ],
+  "energy": "seated",
+  "noise": "quiet",
+  "kind": "guess",
+  "where": [
+   "inside",
+   "outside"
+  ],
+  "space": "table",
+  "props": [],
+  "goal": "Guess the secret thing before the questions run out.",
+  "steps": [
+   "One player secretly thinks of a thing, an animal or a person.",
+   "Say which of the three it is. The others take turns to ask.",
+   "Ask only questions with a yes or no answer. Count them on your fingers.",
+   "Sure you know it? Say your guess. A guess counts as one question."
+  ],
+  "win": "Guess it within twenty questions and the guesser thinks next. If nobody does, the thinker wins.",
+  "tip": "Start with big questions: “Is it bigger than a shoe?” saves ten small ones.",
+  "kidsVersion": null,
+  "safety": null,
+  "from": null,
+  "xmas": false,
+  "banner": "",
+  "art": [
+   "One empty chair at a small plain table with two coral cups on it, no people.",
+   "A teal player sits with closed eyes and a thought bubble that holds a simple coral elephant.",
+   "Two mustard players sit across a table from the teal player, who holds up one hand to start.",
+   "A mustard player asks with a raised finger, the teal player shakes the head, small arrows left and right.",
+   "A mustard player points up with a bright face, a speech bubble with a coral elephant.",
+   "The teal player gives a thumbs up, the mustard player raises both arms."
+  ],
+  "whatif": [
+   {
+    "q": "Answer unclear?",
+    "a": "Say “sometimes”. That question is free."
+   },
+   {
+    "q": "Too hard?",
+    "a": "Give one hint after ten questions."
+   },
+   {
+    "q": "Two players?",
+    "a": "Swap roles each round. Fewest questions needed wins."
+   }
+  ]
+ },
+ {
+  "id": "simon-says",
+  "name": "Simon Says",
+  "also": [],
+  "line": "Do what Simon says, but only if Simon said it.",
+  "players": [
+   3,
+   60
+  ],
+  "best": "5–25",
+  "minutes": 10,
+  "setup": 0,
+  "age": 3,
+  "crowd": [
+   "kids",
+   "family"
+  ],
+  "energy": "moving",
+  "noise": "loud",
+  "kind": "skill",
+  "where": [
+   "inside",
+   "outside"
+  ],
+  "space": "room",
+  "props": [],
+  "goal": "Never move without hearing “Simon says”.",
+  "steps": [
+   "One player is Simon and stands in front. Everyone else stands facing them.",
+   "“Simon says touch your nose!” Everyone does it.",
+   "“Touch your knees!” Simon did not say “Simon says”, so stand still.",
+   "Moved without “Simon says”, or missed a real order? Sit down. Simon speeds up."
+  ],
+  "win": "The last player standing wins and becomes the next Simon.",
+  "tip": "With very small children, nobody goes out. They just laugh and try again.",
+  "kidsVersion": null,
+  "safety": null,
+  "from": null,
+  "xmas": false,
+  "banner": "",
+  "art": [
+   "An empty floor with one small coral mat at the front, no people.",
+   "A host in a white shirt stands on a coral mat facing four standing players in teal and mustard shirts.",
+   "The host in white touches their own nose with one finger, and the teal and mustard players touch their own noses too.",
+   "The host in white bends and touches their own knees, while the teal and mustard players stand straight and still with arms down.",
+   "One mustard player is bent down touching the knees by mistake while three others stand straight; a navy arrow points at the mustard player.",
+   "One teal player stands with both arms up, the others sit on the floor and clap."
+  ],
+  "whatif": [
+   {
+    "q": "Everyone moves?",
+    "a": "Nobody is out. Play that one again."
+   },
+   {
+    "q": "Big group?",
+    "a": "Pick two helpers to spot mistakes."
+   },
+   {
+    "q": "Too easy?",
+    "a": "Simon shows one move but says another."
+   },
+   {
+    "q": "Too slow or wrong move?",
+    "a": "That puts you out too. Standing still is only right when Simon did not say it."
+   }
+  ]
+ },
+ {
+  "id": "mafia",
+  "name": "Mafia",
+  "also": [
+   "Werewolf",
+   "Ma Sói"
+  ],
+  "line": "Two secret killers sit among you. Talk, doubt and vote them out.",
+  "players": [
+   7,
+   20
+  ],
+  "best": "8–14",
+  "minutes": 25,
+  "setup": 2,
+  "age": 12,
+  "crowd": [
+   "family",
+   "adults"
+  ],
+  "energy": "seated",
+  "noise": "chatty",
+  "kind": "bluff",
+  "where": [
+   "inside",
+   "outside"
+  ],
+  "space": "room",
+  "props": [
+   {
+    "item": "Playing cards",
+    "qty": "1 per player",
+    "need": true
+   }
+  ],
+  "goal": "The town must find the mafia. The mafia must stay hidden.",
+  "steps": [
+   "Pick a host who does not play. Deal one secret card each: Kings are mafia.",
+   "Night: all close their eyes. The mafia open theirs and silently agree on one player.",
+   "Day: the host says who is out. Everyone else talks: who looks guilty?",
+   "On three, everyone points at once. Most votes is out. Then night again."
+  ],
+  "win": "Town wins when all the mafia are out. Mafia win when they are as many as the town.",
+  "tip": "Want more roles and a phone that leads the night? Play Ma Sói in our online games.",
+  "kidsVersion": null,
+  "safety": null,
+  "from": {
+   "place": "Russia",
+   "local": "Мафия",
+   "note": "Dmitry Davidoff made it up in Moscow in 1986. The werewolf version came later."
+  },
+  "xmas": false,
+  "banner": "",
+  "art": [
+   "A fan of seven coral playing cards face down and one card face up with a simple crown on it, no people.",
+   "Six people in teal and mustard shirts sit in a circle, each looks secretly at one coral card; a host in a white shirt stands outside the circle.",
+   "Night: five seated people have closed eyes, two mustard players have open eyes and point at the same teal player.",
+   "Daytime: seated players talk with open mouths and raised hands, one teal player leans back out of the circle with arms crossed.",
+   "Four seated players all point at one surprised mustard player.",
+   "The teal players stand up cheering with arms raised, two mustard players show coral crown cards and shrug."
+  ],
+  "whatif": [
+   {
+    "q": "How many mafia?",
+    "a": "Two for up to ten players, three for eleven or more."
+   },
+   {
+    "q": "A tied vote?",
+    "a": "Nobody is out. Night falls again."
+   },
+   {
+    "q": "Out already?",
+    "a": "Stay silent, keep your eyes open and enjoy the show."
+   },
+   {
+    "q": "Who hosts?",
+    "a": "The host does not play. Swap after each game."
+   },
+   {
+    "q": "Show your card when out?",
+    "a": "Yes. Flip it, so everyone knows if a mafia is gone."
+   }
+  ]
+ }
+]

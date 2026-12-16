@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF3E4">
+<title>Party games · Bubble Arena</title>
+<meta name="description" content="Real games for a real room. No phones needed. Illustrated step-by-step guides to physical party games.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%23FBF3E4'/><circle cx='22' cy='38' r='14' fill='%23FF6B57'/><circle cx='42' cy='21' r='10' fill='%2314213D'/><circle cx='46' cy='45' r='7' fill='%2315635C'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="party.css?v=202612162330">
+</head>
+<body>
+<div id="page-shell" class="shell">
+  <header class="site-head">
+    <div class="head-row">
+      <a class="brand" href="../" aria-label="Bubble Arena home">
+        <span class="bubs" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Bubble Arena</span>
+      </a>
+      <nav class="tabs" aria-label="Game libraries">
+        <a class="tab" href="../">Online games</a>
+        <a class="tab on" href="./" aria-current="page">Party games</a>
+      </nav>
+    </div>
+    <p class="tagline">Real games for a real room. No phones needed.</p>
+  </header>
+
+  <section class="toolbar" id="toolbar" aria-label="Search and filter games">
+    <div class="toolbar-inner">
+      <div class="search-row">
+        <div class="search-wrap">
+          <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+          <input id="search-input" type="search" autocomplete="off" spellcheck="false" placeholder="Search games" aria-label="Search party games">
+        </div>
+        <button type="button" class="btn-filters" id="open-filters" aria-haspopup="dialog" aria-controls="filter-sheet">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>
+          <span>Filters</span>
+          <span class="filter-badge" id="filter-badge" hidden>0</span>
+        </button>
+        <div class="toolbar-actions">
+          <p class="result-count" id="result-count" role="status" aria-live="polite">Loading games…</p>
+          <button type="button" class="btn-clear-inline" id="clear-inline" hidden>Clear</button>
+          <button type="button" class="btn-pick" id="pick-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="15" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1.4" fill="currentColor" stroke="none"/></svg>
+            <span>Pick one for us</span>
+          </button>
+        </div>
+      </div>
+      <div class="desktop-filters" id="desktop-filters" aria-label="Filter chips"></div>
+    </div>
+  </section>
+
+  <main class="main" id="main">
+    <p class="lost-game" id="lost-game" role="status" hidden>We could not find that game. Here are all of them.</p>
+    <div class="grid" id="game-grid" aria-live="polite"></div>
+    <div class="empty-state" id="empty-state" hidden>
+      <p class="empty-msg">No party games match those filters.</p>
+      <button type="button" class="btn-primary" id="empty-clear">Clear filters</button>
+    </div>
+    <div class="load-error" id="load-error" hidden>
+      <p class="empty-msg">Could not load the games list. Please refresh the page.</p>
+    </div>
+  </main>
+</div>
+
+<!-- Mobile Filter Bottom Sheet -->
+<div class="backdrop" id="filter-backdrop" hidden>
+  <div class="filter-sheet" id="filter-sheet" role="dialog" aria-modal="true" aria-labelledby="filter-sheet-title" tabindex="-1">
+    <div class="sheet-grab" aria-hidden="true"><i></i></div>
+    <div class="filter-sheet-head">
+      <h2 id="filter-sheet-title">Filter games</h2>
+      <button type="button" class="icon-btn" id="close-filters" aria-label="Close filters">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>
+      </button>
+    </div>
+    <div class="filter-sheet-body" id="mobile-filters"></div>
+    <div class="filter-sheet-foot">
+      <button type="button" class="btn-ghost" id="mobile-clear">Clear</button>
+      <button type="button" class="btn-primary" id="mobile-apply">Show games</button>
+    </div>
+  </div>
+</div>
+
+<!-- Game Detail Sheet / Dialog -->
+<div class="backdrop game-backdrop" id="game-backdrop" hidden>
+  <div class="game-sheet" id="game-sheet" role="dialog" aria-modal="true" aria-labelledby="game-title" tabindex="-1">
+    <div class="sheet-grab game-grab" id="game-grab" aria-hidden="true"><i></i></div>
+    <div class="game-topbar" id="game-topbar">
+      <div class="game-nav">
+        <button type="button" class="icon-btn" id="game-prev" aria-label="Previous game">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6L8.5 12l6 6"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="game-next" aria-label="Next game">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+      <span class="game-pos" id="game-pos" aria-live="polite"></span>
+      <button type="button" class="icon-btn" id="game-close" aria-label="Close game">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>
+      </button>
+    </div>
+    <div class="game-body" id="game-body"></div>
+  </div>
+</div>
+
+<script src="comic.js?v=202612162330"></script>
+<script src="party.js?v=202612162330"></script>
+</body>
+</html>
