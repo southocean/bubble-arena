@@ -16,7 +16,8 @@
     'khanhoang', 'xuyenviet', 'lathinh', 'bayla', 'thoikhoi', 'daovang', 'chemgio', 'bangmau', 'nhanhmat', 'cangua', 'dongtam', 'oanquan', 'duatrau',
     'chongoc', 'typhu', 'nhama', 'tamquoc', 'cauchot', 'nothan'];
   const CARDS = { poker: 1, tala: 1, sam: 1, tienlen: 1 }; // these share games/cards/ui.js
-  const RAW = '.chat-bub, .chat-tt, .chat-in, [data-raw], script, style, textarea';
+  const ASIS = '[data-raw], .chat-bub, .chat-tt, .cc-pcard p, .cc-acard > span, .cc-play p, .cc-pq, .cc-lines p, script, style'; // people's words, Câu Chốt's cards
+  const RAW = ASIS + ', .chat-in, textarea'; // text only: their placeholders are translated
   const ATTRS = ['title', 'aria-label', 'placeholder', 'alt'];
   let lang = 'vi';
   try { lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem(KEY) || 'vi'; } catch (e) { /* private mode */ }
@@ -41,6 +42,11 @@
       b.pats.push({ re: new RegExp('^' + re + '$'), order, to, w: key.replace(/\{\d\}/g, '').length });
     }
     b.pats.sort((x, y) => y.w - x.w); // the most specific pattern wins
+    if (!en) { // an emoji in front often becomes a picture: the words alone count too
+      const bare = x => x.replace(/^(?:\p{Extended_Pictographic}[\uFE0F\u200D]*|\s)+/u, ''), more = {};
+      for (const k of Object.keys(dict)) { const w = bare(norm(k)); if (w && w !== norm(k) && !b.exact.has(w)) more[w] = bare(dict[k]); }
+      if (Object.keys(more).length) add(id, more);
+    }
     cache.clear();
   }
   function shelves() {
@@ -105,10 +111,10 @@
   function dom(root) {
     if (!root) return root;
     if (root.nodeType === 3) { if (!(root.parentElement && root.parentElement.closest(RAW))) node(root); return root; }
-    if (root.nodeType !== 1 || (root.closest && root.closest('[data-raw], .chat-bub, .chat-tt, script, style'))) return root;
+    if (root.nodeType !== 1 || (root.closest && root.closest(ASIS))) return root;
     attrs(root);
     const w = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, { acceptNode: n => {
-      if (n.nodeType === 1 && n.matches('[data-raw], .chat-bub, .chat-tt, script, style')) return NodeFilter.FILTER_REJECT;
+      if (n.nodeType === 1 && n.matches(ASIS)) return NodeFilter.FILTER_REJECT;
       return NodeFilter.FILTER_ACCEPT;
     } });
     for (let n = w.nextNode(); n; n = w.nextNode()) { if (n.nodeType === 3) node(n); else attrs(n); }
@@ -132,7 +138,7 @@
      canned line is), it is treated like a name and left alone. */
   const TYPED = { chemgio: 1, spy: 1, matma: 1, bangmau: 1, tranhke: 1 }, FIELDS = { text: 1, ans: 1, mineAns: 1, word: 1, clue: 1, cue: 1, cues: 1, said: 1 };
   function typed(o, key, out) {
-    if (typeof o === 'string') { const s = norm(o); if (FIELDS[key] && s && !names.has(s) && look(s, 0) == null) out.push(s); return; }
+    if (typeof o === 'string') { const s = norm(o); if (FIELDS[key] && s && !names.has(s) && (!en || look(s, 0) == null)) out.push(s); return; }
     if (Array.isArray(o)) o.forEach(x => typed(x, key, out));
     else if (o && typeof o === 'object') Object.keys(o).forEach(k => typed(o[k], FIELDS[k] ? k : FIELDS[key] && typeof o[k] === 'string' ? key : k, out));
   }

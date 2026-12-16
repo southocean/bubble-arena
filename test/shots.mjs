@@ -459,7 +459,7 @@ const SHOTS = [
 ];
 
 // the newer games keep their rows in test/rows/<game>.mjs (export default [[file, group, title, note, scene, 'phone'|'tv', extra, steps], …])
-for (const g of ['giangho', 'noigian', 'khanhoang', 'xuyenviet', 'lathinh', 'bayla', 'thoikhoi', 'daovang', 'chemgio', 'bangmau', 'nhanhmat', 'cangua', 'dongtam', 'oanquan', 'duatrau', 'chongoc', 'typhu', 'nhama', 'tamquoc', 'nothan', 'chat', 'rooms']) { try { SHOTS.push(...(await import('./rows/' + g + '.mjs')).default); } catch (e) { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; } }
+for (const g of ['cauchot', 'giangho', 'noigian', 'khanhoang', 'xuyenviet', 'lathinh', 'bayla', 'thoikhoi', 'daovang', 'chemgio', 'bangmau', 'nhanhmat', 'cangua', 'dongtam', 'oanquan', 'duatrau', 'chongoc', 'typhu', 'nhama', 'tamquoc', 'nothan', 'chat', 'rooms']) { try { SHOTS.push(...(await import('./rows/' + g + '.mjs')).default); } catch (e) { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; } }
 
 const port = +(process.env.SHOTS_PORT || 9333); // SHOTS_PORT lets several shot runs go at once
 const edge = spawn(EDGE, ['--headless=new', '--remote-debugging-port=' + port, '--disable-gpu', '--no-first-run', '--user-data-dir=' + join(process.env.TEMP || '.', 'phao-shots-edge' + (process.env.SHOTS_PORT || '')), 'about:blank'], { stdio: 'ignore' });
@@ -509,7 +509,7 @@ for (const [file, group, title, note, scene, device, extra, steps] of SHOTS) {
     const r = await cdp('Runtime.evaluate', { expression: `JSON.stringify((() => { // what is really on screen: Vietnamese left in it, or "You wins"
       const out = [], w = document.createTreeWalker(document.body, 4), EN = (window.I18N || {}).lang === 'vi', VI = /[ăâđêôơưĂÂĐÊÔƠƯà-ãè-íò-õùúýÀ-ÃÈ-ÍÒ-ÕÙÚÝĩũạ-ỹẠ-Ỹ]/;
       for (let n = w.nextNode(); n; n = w.nextNode()) { const e = n.parentElement, t = n.nodeValue.trim(); if (!t || !e || e.closest('[data-raw], .chat-bub, script, style')) continue;
-        if (EN) { if (!VI.test(t) && /[a-z]{2,}/i.test(t)) out.push({ text: t, in: e.className + ' < ' + (e.parentElement ? e.parentElement.textContent.trim().slice(0, 110) : '') }); continue; } // Vietnamese mode: text with no Vietnamese in it
+        if (EN) { if ((!VI.test(t) && /[a-z]{2,}/i.test(t) && !e.closest('.cc-pcard p, .cc-acard, .cc-play p, .cc-pq, .cc-lines p')) || /\b(the|you|your|and|with|cards?|from|draws?|drew|is|was|of|any|for|plays?|has|had|their|who|when|it)\b/i.test(t)) out.push({ text: t, in: e.className + ' < ' + (e.parentElement ? e.parentElement.textContent.trim().slice(0, 110) : '') }); continue; } // Vietnamese mode: text with no Vietnamese in it
         if (VI.test(t) || /\\bYou (is|has|was|wins|[a-z]{2,}s)\\b/.test(t + ' ' + (n.nextSibling ? n.nextSibling.textContent : ''))) out.push({ text: t, in: e.className + ' < ' + (e.parentElement ? e.parentElement.textContent.trim().slice(0, 110) : '') }); }
       return out; })())`, returnByValue: true });
     try { JSON.parse(r.result.result.value).forEach(x => MISSED.set(x.text, { ...x, shot: file })); } catch (e) { /* a busy Edge */ }

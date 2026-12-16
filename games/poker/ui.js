@@ -10,6 +10,8 @@
   // one line for the feed: "Erik tố lên 60 · raises to 60"
   const SAY = { fold: (n) => [n + ' bỏ', 'folds'], check: (n) => [n + ' xem', 'checks'], call: (n, a) => [n + ' theo ' + fmt(a), 'calls ' + fmt(a)], bet: (n, a) => [n + ' cược ' + fmt(a), 'bets ' + fmt(a)],
     raise: (n, a) => [n + ' tố lên ' + fmt(a), 'raises to ' + fmt(a)], allin: (n, a) => [n + ' tất tay ' + fmt(a) + '!', 'all-in for ' + fmt(a)] };
+  const EN = !!(window.I18N && window.I18N.en); // hands and calls carry both names: each language shows its own once
+  const say = (en, vi, a) => (EN ? en + (a || '') + '<small>' + vi + '</small>' : vi + (a || ''));
   const ART = 'art/poker/', AV = '?v=1';
   const fmt = n => (n == null ? '' : Number(n).toLocaleString('vi-VN'));
   const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '±') + fmt(Math.abs(n));
@@ -41,10 +43,9 @@
   function lastLabel(l, big) {
     if (!l) return '';
     const t = ACT[l.k] || [l.k, ''];
-    return '<span class="pk-last k-' + l.k + '">' + t[0] + (l.a && l.k !== 'fold' && l.k !== 'check' ? ' ' + fmt(l.a) : '') + (big ? '<small>' + t[1] + '</small>' : '') + '</span>';
+    return '<span class="pk-last k-' + l.k + '">' + (EN ? t[0] : t[1] || t[0]) + (l.a && l.k !== 'fold' && l.k !== 'check' ? ' ' + fmt(l.a) : '') + (big && EN ? '<small>' + t[1] + '</small>' : '') + '</span>';
   }
-  const EN = !!(window.I18N && window.I18N.en); // the hands carry both names: English shows its own once
-  const handLabel = nm => nm ? (EN ? '<b>' + nm[1] + '</b>' : '<b>' + nm[0] + '</b> <span>' + nm[1] + '</span>') : '';
+  const handLabel = nm => nm ? (EN ? '<b>' + nm[1] + '</b>' : '<b>' + nm[0] + '</b>') : '';
   function board(v, o) {
     o = o || {};
     const win = winFive(v), out = [];
@@ -88,7 +89,7 @@
     else if (e.type === 'deal') { vi = 'Ván ' + e.hand; en = e.dealer + ' deals'; }
     else if (e.type === 'win') { vi = e.winners.map(w => w === v.me ? 'Bạn' : w).join(' & ') + ' ăn ' + fmt(e.amount); en = e.uncontested ? 'everyone else folded' : 'at the showdown'; }
     else { vi = 'Tăng mù ' + fmt(e.sb) + ' / ' + fmt(e.bb); en = 'blinds up'; }
-    return '<p class="pk-feed" data-k="' + e.seq + '"><b>' + esc(vi) + '</b> <span>' + esc(en) + '</span></p>';
+    return '<p class="pk-feed" data-k="' + e.seq + '"><b>' + esc(vi) + '</b>' + (EN || e.type === 'win' ? ' <span>' + esc(en) + '</span>' : '') + '</p>';
   }
 
   /* ---------- big moments: one splash for both screens, sized by what is at stake ---------- */
@@ -194,10 +195,10 @@
         '</div>' + A.tbar(end, v.total) + '<div class="pr-go"><button class="btn ghost" data-act="pk-raise-x">Back</button><button class="btn" data-act="pk-raise-go">' + (allin ? 'All-in · Tất tay ' : o.curBet ? 'Raise to ' : 'Bet ') + fmt(amt) + '</button></div></div>';
     }
     return '<div class="pk-turn">' + A.tbar(end, v.total, 'Your turn') + '<div class="pk-btns">' +
-      '<button class="btn pk-fold" data-act="pk-do" data-t="fold">Fold<small>Bỏ</small></button>' +
-      (o.canCheck ? '<button class="btn pk-check" data-act="pk-do" data-t="check">Check<small>Xem</small></button>'
-        : '<button class="btn pk-call" data-act="pk-do" data-t="' + (o.toCall >= o.maxTo - o.bet ? 'allin' : 'call') + '">' + (o.toCall >= o.maxTo - o.bet ? 'All-in ' : 'Call ') + fmt(o.toCall) + '<small>' + (o.toCall >= o.maxTo - o.bet ? 'Tất tay' : 'Theo') + '</small></button>') +
-      (o.canRaise ? '<button class="btn pk-raise-b" data-act="pk-raise">' + (o.curBet ? 'Raise' : 'Bet') + '<small>' + (o.curBet ? 'Tố' : 'Cược') + '</small></button>' : '') +
+      '<button class="btn pk-fold" data-act="pk-do" data-t="fold">' + say('Fold', 'Bỏ') + '</button>' +
+      (o.canCheck ? '<button class="btn pk-check" data-act="pk-do" data-t="check">' + say('Check', 'Xem') + '</button>'
+        : '<button class="btn pk-call" data-act="pk-do" data-t="' + (o.toCall >= o.maxTo - o.bet ? 'allin' : 'call') + '">' + (o.toCall >= o.maxTo - o.bet ? say('All-in', 'Tất tay', ' ' + fmt(o.toCall)) : say('Call', 'Theo', ' ' + fmt(o.toCall))) + '</button>') +
+      (o.canRaise ? '<button class="btn pk-raise-b" data-act="pk-raise">' + (o.curBet ? say('Raise', 'Tố') : say('Bet', 'Cược')) + '</button>' : '') +
       '</div></div>';
   }
   // what a raise costs from my stack, and what is left after it
@@ -215,7 +216,7 @@
     const ex = ['As Ks Qs Js Ts', '9h 8h 7h 6h 5h', '7c 7d 7h 7s', 'Kc Kd Kh 2s 2d', 'Ad 9d 7d 4d 2d', 'Tc 9d 8h 7s 6c', 'Qc Qd Qh', 'Jc Jd 4h 4s', 'Ac Ad', 'Ac']; // only the cards that make the hand
     const names = window.Poker.HAND_NAMES.slice().reverse();
     return '<div class="pk-ranks">' + ex.map((e, i) => '<div class="pk-rk"><span class="rk-n">' + (i + 1) + '</span><span class="rk-c">' + e.split(' ').map(c => card(c, { cls: 'xs' })).join('') + '</span>' +
-      '<span class="rk-t"><b>' + names[i][EN ? 1 : 0] + '</b>' + (EN ? '' : '<small>' + names[i][1] + '</small>') + '</span></div>').join('') + '</div>';
+      '<span class="rk-t"><b>' + names[i][EN ? 1 : 0] + '</b>' + '</span></div>').join('') + '</div>';
   }
   function phoneModal(v) {
     if (!st.guide) return '';

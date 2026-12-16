@@ -47,7 +47,7 @@ Bubble Arena is a phones + TV party-game library for Nam's Vietnamese friend gro
   - `docs/<ID>.md`;
   - `art/<id>/` (cut by a script, with a WISHLIST.md).
 - **Original games only:** our own names, rules text and art in the genre, never the source game's. One exception, Nam's call: the English titles are the well-known names (docs/I18N.md).
-- **Language:** game UI in Vietnamese; shell chrome (host controls, Start game, Back to waiting room) in English. An optional English layer translates every screen (docs/I18N.md): when you add or change Vietnamese text, add its English to `i18n/<id>.js`.
+- **Language:** every screen in Vietnamese by default, English optional (docs/I18N.md). When you add or change text: Vietnamese text needs its English in `i18n/<id>.js`; English text (shell, Pháo Nổ, Câu Chốt) needs its Vietnamese in `i18n/vi.js`.
 - **Reserved message types can't be game moves:** claim, release, takehost, watch, sit, start, again, back, more, bot, admin, react, hold, ping, chat (and chatlog, kicked, server to phone).
 - **Chat** is shared by every game (`chat/chat.js` + `chat/chat.css`, `docs/CHAT.md`): never copy it into a game. A game may export `chatTheme` from its UI module.
 - **CSS:** prefix every class with the game (`.xx-…`). style.css has globals that bite, e.g. `.mini` (opacity .35).

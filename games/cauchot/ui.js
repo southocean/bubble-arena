@@ -170,7 +170,7 @@
       K().sfx('tick', 0.4); ctx.render(); return;
     }
     if (a === 'cc-play') { if (cc.sel.length !== v.n) return; K().sfx('snap', 0.6); ctx.send({ type: 'play', cards: cc.sel.slice() }); cc.sel = []; return; }
-    if (a === 'cc-swap') { if (!confirm('Swap all 7 cards? You can only do this once a game.')) return; cc.sel = []; K().sfx('shuffle', 0.6); ctx.send({ type: 'swap' }); return; }
+    if (a === 'cc-swap') { if (!confirm((s => window.I18N ? window.I18N.t(s) : s)('Swap all 7 cards? You can only do this once a game.'))) return; cc.sel = []; K().sfx('shuffle', 0.6); ctx.send({ type: 'swap' }); return; }
     if (a === 'cc-look') { cc.look = +el.dataset.i; K().sfx('tick', 0.4); ctx.send({ type: 'look', i: cc.look }); ctx.render(); return; }
     if (a === 'cc-crown') { if (cc.look == null) return; ctx.send({ type: 'crown', i: cc.look }); cc.look = null; return; }
   }
