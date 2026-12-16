@@ -8,7 +8,7 @@
   const M = () => window.MaSoi;
   const esc = s => K().esc(s);
   const ms = { lang: null, peek: false, pick: null, replay: null, replayAt: 0, roster: false, tools: false, comicSeen: {}, lastStage: '', mid: 0, mark: {}, votedAt: {} };
-  const lang = () => { if (!ms.lang) { try { ms.lang = localStorage.getItem('ms-lang') || 'vi'; } catch (e) { ms.lang = 'vi'; } } return ms.lang; };
+  const lang = () => { if (!ms.lang) { try { ms.lang = (window.I18N && window.I18N.en ? 'en' : localStorage.getItem('ms-lang')) || 'vi'; } catch (e) { ms.lang = 'vi'; } } return ms.lang; };
   const L = (vi, en) => (lang() === 'en' ? en : vi);
   const ART = 'art/masoi/', AV = '?v=6';
   const OUT_IMG = ['strip/out-1', 'strip/out-2', 'strip/out-3']; // the village sends someone away (ms21); a tie: strip/out-tie

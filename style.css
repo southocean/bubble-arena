@@ -1366,7 +1366,7 @@ h4 small { color: var(--muted); font-weight: 600; font-size: .75em; margin-left:
 .ar-opt b { font-size: .95em; }
 .ar-opt small { color: var(--muted); font-size: .78em; line-height: 1.25; }
 .ar-opt.on { border-color: var(--gold); background: rgba(255, 201, 74, .12); }
-@media (max-width: 420px) { .ar-top nav .btn.ghost { display: none; } }
+@media (max-width: 420px) { .ar-top nav .btn.ghost:not([data-lang]) { display: none; } }
 
 /* a new game is about to start (the host started it while others were still on the result screen) */
 .start-cd { position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: rgba(20, 4, 8, .78); pointer-events: all; animation: zoomin .25s; }
@@ -1984,3 +1984,8 @@ body:has(.over-bar .sp-over-col) .phone { padding-bottom: calc(116px + env(safe-
     left: calc(50% - 280px) !important; right: calc(50% - 280px) !important; }
   body.phone-body .chat-fab:not(.spotted):not(.docked) { left: calc(50% - 268px); }
 }
+
+/* English: which well-known game this one plays like */
+.gc-like { margin: 2px 0 0 !important; color: var(--gold); font-size: .9em; }
+.gc-like b { font-weight: 800; }
+.gp-like { display: block; color: var(--gold) !important; font-weight: 700; line-height: 1.15; }

@@ -1,0 +1,28 @@
+/* English for the shared screens: lobby, chat, popups, messages from the room server. See i18n/i18n.js. */
+window.I18N && window.I18N.add('common', {
+  'Đấu Trường Bọt Game': 'Party games for phones and a TV',
+  'điện thoại': 'phones',
+  'hoặc màn hình lớn + điện thoại': 'or big screen + phones',
+  'Đổi chỗ ngồi': 'Change seats',
+  'Đổi chiều': 'Flip direction',
+  'Xếp ngẫu nhiên': 'Shuffle seats',
+  'Xong': 'Done',
+  'Làm chủ phòng': 'Become the host',
+  'Nhắn gì đó…': 'Say something…',
+  'Ngồi xuống để chat': 'Sit down to chat',
+  'Chọn tên để chat': 'Pick a name to chat',
+  'Chưa ai nhắn gì': 'No messages yet',
+  'Tới lượt bạn': 'Your turn',
+  '👉 Tới lượt bạn': '👉 Your turn',
+  'Đang chép…': 'Writing it down…',
+  'để gửi': 'to send',
+  'Bấm 🎤 để gửi': 'Tap 🎤 to send',
+  'Hủy': 'Cancel',
+  'Sửa': 'Edit',
+  'Đóng': 'Close',
+  'Gửi': 'Send',
+  'Nói': 'Speak',
+  'Tin nhắn': 'Message',
+  'Không nghe thấy gì': 'Didn’t hear anything',
+  'Mạng yếu, thử lại nhé': 'Weak connection, try again'
+});

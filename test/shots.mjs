@@ -479,6 +479,7 @@ await cdp('Page.enable'); await cdp('Runtime.enable'); await cdp('Network.enable
 
 mkdirSync(OUT, { recursive: true });
 const index = [];
+const MISSED = new Map();
 const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY) : null; // ONLY=regex re-shoots just those files
 for (const [file, group, title, note, scene, device, extra, steps] of SHOTS) {
   if (ONLY && !ONLY.test(file)) continue;
@@ -487,7 +488,7 @@ for (const [file, group, title, note, scene, device, extra, steps] of SHOTS) {
   await cdp('Emulation.setUserAgentOverride', { userAgent: phone ? PHONE_UA : 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36 Edg/130.0' });
   await cdp('Emulation.setTouchEmulationEnabled', { enabled: phone, maxTouchPoints: phone ? 5 : 0 });
   loadErr = 0;
-  await cdp('Page.navigate', { url: BASE + '?scene=' + scene + extra });
+  await cdp('Page.navigate', { url: BASE + '?scene=' + scene + extra + (process.env.LANG2 ? '&lang=' + process.env.LANG2 : '') });
   await wait(1400);
   // under load a script can arrive cut short (one engine missing → the router throws): reload until the page came up with no load error
   for (let k = 0; k < 3; k++) { const up = await cdp('Runtime.evaluate', { expression: '!!(window.Games && window.Poker && window.__fake && window.__fake.S)', returnByValue: true }); if (up.result && up.result.result && up.result.result.value && !loadErr) break; if (k) console.log('RELOAD', file, loadErr ? 'after page error' : 'harness not up'); loadErr = 0; await cdp('Page.reload', { ignoreCache: true }); await wait(2200); }
@@ -504,6 +505,11 @@ for (const [file, group, title, note, scene, device, extra, steps] of SHOTS) {
   const ov = phone ? await cdp('Runtime.evaluate', { expression: "(() => { const d = document.scrollingElement, q = document.querySelector('.pk-ph'); return [d.scrollHeight - innerHeight, q ? q.scrollHeight - q.clientHeight : 0].join(',') })()", returnByValue: true }) : null;
   const over = ov && ov.result && ov.result.result ? ov.result.result.value.split(',').map(Number) : [0, 0];
   if (over[0] > 1 || over[1] > 1) console.log('OVERFLOW ' + file + ' page+' + over[0] + ' panel+' + over[1]);
+  if (process.env.MISS) { // the text on this screen that has no English yet (i18n/i18n.js), gathered in one file
+    const r = await cdp('Runtime.evaluate', { expression: 'JSON.stringify(window.I18N ? window.I18N.miss() : [])', returnByValue: true });
+    try { JSON.parse(r.result.result.value).forEach(x => MISSED.set(x.text, { ...x, shot: file })); } catch (e) { /* a busy Edge */ }
+    writeFileSync(process.env.MISS, JSON.stringify([...MISSED.values()], null, 1));
+  }
   let shot = await cdp('Page.captureScreenshot', { format: 'png' });
   if (!shot.result) { await wait(800); shot = await cdp('Page.captureScreenshot', { format: 'png' }); } // a busy Edge sometimes answers with an error once
   if (!shot.result) { console.log('WARN ' + file + ' no screenshot'); continue; }

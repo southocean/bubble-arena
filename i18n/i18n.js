@@ -1,0 +1,131 @@
+/* Languages. The games are written in Vietnamese; English is a layer on top, so no game needs to know about it.
+   - Every screen passes through morph()/paint() in app.js, which call I18N.dom(); a MutationObserver catches the rest
+     (toasts, flying labels, textContent). Its callback runs before the browser paints, so Vietnamese never flashes.
+   - Dictionaries: i18n/<id>.js, each calling I18N.add(id, { 'Tiếng Việt': 'English', '{0} đang đánh': '{0} is playing' }).
+     Keys are the text between two tags, as shown (trimmed, single spaces). {0}, {1}… stand for anything (names, numbers);
+     what they catch is translated too. The game being played is looked up first, then 'common', then the other games.
+   - Dictionaries load only in English. Vietnamese is the default and costs nothing.
+   - What people write or are called is never translated: put data-raw on it (the chat bubbles are in RAW below).
+   Docs: docs/I18N.md. Coverage: LANG2=en MISS=out.json node test/shots.mjs … lists the text that has no English yet. */
+(function () {
+  'use strict';
+  const KEY = 'ba-lang';
+  const IDS = ['common', 'phao', 'cards', 'poker', 'tala', 'sam', 'tienlen', 'uno', 'tranhke', 'masoi', 'baucua', 'spy', 'matma', 'giangho', 'noigian',
+    'khanhoang', 'xuyenviet', 'lathinh', 'bayla', 'thoikhoi', 'daovang', 'chemgio', 'bangmau', 'nhanhmat', 'cangua', 'dongtam', 'oanquan', 'duatrau',
+    'chongoc', 'typhu', 'nhama', 'tamquoc', 'cauchot', 'nothan'];
+  const CARDS = { poker: 1, tala: 1, sam: 1, tienlen: 1 }; // these share games/cards/ui.js
+  const RAW = '.chat-bub, .chat-in, [data-raw], script, style, textarea';
+  const ATTRS = ['title', 'aria-label', 'placeholder', 'alt'];
+  let lang = 'vi';
+  try { lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem(KEY) || 'vi'; } catch (e) { /* private mode */ }
+  if (lang !== 'en') lang = 'vi';
+  const en = lang === 'en';
+
+  const books = {}; // id -> { exact: Map, pats: [{ re, to, w }] }
+  let scope = '', names = new Set(), cache = new Map();
+  const norm = s => s.replace(/\s+/g, ' ').trim();
+  const HAS = /[A-Za-zÀ-ỹ]/;
+  function add(id, dict) {
+    const b = books[id] || (books[id] = { exact: new Map(), pats: [] });
+    for (const k of Object.keys(dict)) {
+      const key = norm(k), to = dict[k];
+      if (!/\{\d\}/.test(key)) { b.exact.set(key, to); continue; }
+      const order = [], re = key.split(/(\{\d\})/).map(p => {
+        const m = /^\{(\d)\}$/.exec(p);
+        if (m) { order.push(+m[1]); return '(.+?)'; }
+        return p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      }).join('');
+      b.pats.push({ re: new RegExp('^' + re + '$'), order, to, w: key.replace(/\{\d\}/g, '').length });
+    }
+    b.pats.sort((x, y) => y.w - x.w); // the most specific pattern wins
+    cache.clear();
+  }
+  function shelves() {
+    const ids = [scope]; if (CARDS[scope]) ids.push('cards'); ids.push('common');
+    IDS.forEach(i => { if (ids.indexOf(i) < 0) ids.push(i); });
+    return ids.map(i => books[i]).filter(Boolean);
+  }
+  function look(s, deep) {
+    if (names.has(s)) return s;
+    const bs = shelves();
+    for (const b of bs) if (b.exact.has(s)) return b.exact.get(s);
+    for (const b of bs) for (const p of b.pats) {
+      const m = p.re.exec(s); if (!m) continue;
+      const got = {}; p.order.forEach((n, i) => { const x = m[i + 1]; got[n] = deep < 3 && HAS.test(x) ? (tr(x, deep + 1) || x) : x; });
+      return p.to.replace(/\{(\d)\}/g, (_, n) => (got[n] == null ? '' : got[n]));
+    }
+    return null;
+  }
+  const SPLIT = /( · |[.!?…:] |, | \(|\)$|^[(]|[.!?…:,]$)/;
+  function tr(s, deep) { // null = no English for it
+    const hit = look(s, deep); if (hit != null) return hit;
+    const parts = s.split(SPLIT); if (parts.length < 2) return null;
+    let any = false;
+    const out = parts.map((p, i) => {
+      if (i % 2 || !HAS.test(p)) return p;
+      const k = norm(p), h = look(k, deep); if (h == null) return p;
+      any = true; return p.replace(k, () => h);
+    });
+    return any ? out.join('') : null;
+  }
+  const miss = new Map();
+  function t(text) {
+    if (!en || !text || !HAS.test(text)) return text;
+    const k = scope + '|' + text; let r = cache.get(k);
+    if (r === undefined) {
+      const s = norm(text), h = tr(s, 0);
+      if (h == null && !names.has(s)) miss.set(s, scope);
+      r = h == null ? text : /^\s*/.exec(text)[0] + h + /\s*$/.exec(text)[0];
+      if (cache.size > 6000) cache.clear();
+      cache.set(k, r);
+    }
+    return r;
+  }
+  const done = new WeakMap(); // text node -> what we wrote: never translate our own English again
+  function node(n) {
+    if (done.get(n) === n.nodeValue) return;
+    const v = t(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v;
+    done.set(n, v);
+  }
+  function attrs(e) { for (const a of ATTRS) if (e.hasAttribute(a)) { const o = e.getAttribute(a), v = t(o); if (v !== o) e.setAttribute(a, v); } }
+  function dom(root) {
+    if (!en || !root) return root;
+    if (root.nodeType === 3) { if (!(root.parentElement && root.parentElement.closest(RAW))) node(root); return root; }
+    if (root.nodeType !== 1 || (root.closest && root.closest('[data-raw], .chat-bub, script, style'))) return root;
+    attrs(root);
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, { acceptNode: n => {
+      if (n.nodeType === 1 && n.matches('[data-raw], .chat-bub, script, style')) return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    } });
+    for (let n = w.nextNode(); n; n = w.nextNode()) { if (n.nodeType === 3) node(n); else attrs(n); }
+    return root;
+  }
+  function watch() {
+    new MutationObserver(list => {
+      for (const m of list) {
+        if (m.type === 'characterData') dom(m.target);
+        else if (m.type === 'attributes') { if (!m.target.closest('[data-raw]')) attrs(m.target); }
+        else m.addedNodes.forEach(dom);
+      }
+    }).observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+  }
+  function set(l) {
+    try { localStorage.setItem(KEY, l); localStorage.setItem('ms-lang', l); } catch (e) { /* private mode */ }
+    const u = new URL(location.href); u.searchParams.delete('lang'); location.replace(u.href); // a clean start; a room remembers your seat
+    if (u.href === location.href) location.reload();
+  }
+  // the game on screen, and everyone's names (a player called "Thu" stays Thu)
+  function ctx(v) {
+    if (!en || !v) return;
+    const g = v.phase === 'lobby' ? 'common' : (v.gameId || 'phao');
+    const ns = [].concat(v.claims || [], (v.players || []).map(p => p && p.name), v.online || [], v.watchers || []).filter(x => typeof x === 'string');
+    if (g !== scope || ns.some(n => !names.has(n))) { scope = g; ns.forEach(n => names.add(n)); cache.clear(); }
+  }
+  window.I18N = { lang, en, t, dom, add, set, ctx, miss: () => Array.from(miss, ([text, game]) => ({ text, game })) };
+  if (en) {
+    document.documentElement.lang = 'en';
+    const me = document.currentScript, base = me.src.replace(/i18n\.js.*$/, ''), v = (/\?v=\w+/.exec(me.src) || [''])[0];
+    IDS.forEach(i => document.write('<script src="' + base + i + '.js' + v + '"><\/script>'));
+    watch();
+  }
+})();
