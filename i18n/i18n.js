@@ -152,12 +152,12 @@
     if (TYPED[g]) { const out = []; typed(v, '', out); if (out.length) { out.forEach(x => names.add(x)); cache.clear(); } }
   }
   window.I18N = { lang, en, t, dom, add, set, ctx, back, miss: () => Array.from(miss, ([text, game]) => ({ text, game })) };
-  const me = document.currentScript, base = me.src.replace(/i18n\.js.*$/, ''), v = (/\?v=\w+/.exec(me.src) || [''])[0];
+  const tag = document.currentScript, dir = tag.src.replace(/i18n\.js.*$/, ''), ver = (/\?v=\w+/.exec(tag.src) || [''])[0];
   document.documentElement.lang = lang;
   if (en) { // html.en: the words written in CSS, i18n/en.css
     document.documentElement.classList.add('en');
-    document.write('<link rel="stylesheet" href="' + base + 'en.css' + v + '">');
+    document.write('<link rel="stylesheet" href="' + dir + 'en.css' + ver + '">');
   }
-  IDS.forEach(i => document.write('<script src="' + base + i + '.js' + v + '"><\/script>'));
+  IDS.forEach(i => document.write('<script src="' + dir + i + '.js' + ver + '"><\/script>'));
   watch();
 })();
