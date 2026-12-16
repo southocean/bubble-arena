@@ -506,7 +506,11 @@ for (const [file, group, title, note, scene, device, extra, steps] of SHOTS) {
   const over = ov && ov.result && ov.result.result ? ov.result.result.value.split(',').map(Number) : [0, 0];
   if (over[0] > 1 || over[1] > 1) console.log('OVERFLOW ' + file + ' page+' + over[0] + ' panel+' + over[1]);
   if (process.env.MISS) { // the text on this screen that has no English yet (i18n/i18n.js), gathered in one file
-    const r = await cdp('Runtime.evaluate', { expression: 'JSON.stringify(window.I18N ? window.I18N.miss() : [])', returnByValue: true });
+    const r = await cdp('Runtime.evaluate', { expression: `JSON.stringify((() => { // what is really on screen: Vietnamese left in it, or "You wins"
+      const out = [], w = document.createTreeWalker(document.body, 4), VI = /[ăâđêôơưĂÂĐÊÔƠƯà-ãè-íò-õùúýÀ-ÃÈ-ÍÒ-ÕÙÚÝĩũạ-ỹẠ-Ỹ]/;
+      for (let n = w.nextNode(); n; n = w.nextNode()) { const e = n.parentElement, t = n.nodeValue.trim(); if (!t || !e || e.closest('[data-raw], .chat-bub, script, style')) continue;
+        if (VI.test(t) || /\\bYou (is|has|was|wins|[a-z]{2,}s)\\b/.test(t + ' ' + (n.nextSibling ? n.nextSibling.textContent : ''))) out.push({ text: t, in: e.className + ' < ' + (e.parentElement ? e.parentElement.textContent.trim().slice(0, 110) : '') }); }
+      return out; })())`, returnByValue: true });
     try { JSON.parse(r.result.result.value).forEach(x => MISSED.set(x.text, { ...x, shot: file })); } catch (e) { /* a busy Edge */ }
     writeFileSync(process.env.MISS, JSON.stringify([...MISSED.values()], null, 1));
   }

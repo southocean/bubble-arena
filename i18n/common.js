@@ -58,10 +58,10 @@ window.I18N && window.I18N.add('common', {
   'Xếp theo chỗ ngồi thật. Ai đi trước: ngẫu nhiên.': 'Match how you really sit. Who starts is random.',
   'Xếp theo chỗ ngồi thật. Minh Chủ đi trước.': 'Match how you really sit. The Grandmaster starts.',
   '🫧 Câu lạc bộ': '🫧 Club',
-  '🀄 Tá Lả': '🀄 Phom Rummy',
+  '🀄 Tá Lả': '🀄 Phom (Rummy)',
   '🎴 Sâm Lốc': '🎴 Sam Loc',
   '🂡 Tiến Lên': '🂡 Thirteen',
-  '🌈 Unô': '🌈 Last Card',
+  '🌈 Unô': '🌈 UNO',
   '🐺 Ma Sói': '🐺 Werewolf',
 
   /* the game catalogue (GAMES in app.js: desc) */

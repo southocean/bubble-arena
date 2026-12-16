@@ -1,5 +1,5 @@
 window.I18N && window.I18N.add('oanquan', {
-  'Ô Ăn Quan': 'Mandarin Square', '🪨 Ô Ăn Quan': '🪨 Mandarin Square', 'Ô quan': 'Mandarin pit', 'Hai ô trống': 'Two empty pits',
+  'Ô Ăn Quan': 'Mancala', '🪨 Ô Ăn Quan': '🪨 Mancala', 'Ô quan': 'Mandarin pit', 'Hai ô trống': 'Two empty pits',
   'Ô {0}, {1} dân': 'Square {0}, {1} pebbles', 'Rải': 'Sow', '⬅ Rải': '⬅ Sow', 'Rải ➡': 'Sow ➡', 'Rải sang trái': 'Sow left', 'Rải sang phải': 'Sow right',
   'Luật': 'Rules', 'Đóng': 'Close', 'Bạn': 'You', 'Tắt': 'Off', 'Bật (dưới 5 dân)': 'On (under 5 pebbles)', 'Quan non': 'Young mandarin',
   // rules
@@ -38,7 +38,7 @@ window.I18N && window.I18N.add('oanquan', {
   '{0} lần': '{0}×', '{0} vay {1} dân': '{0} borrowed {1}', 'không ai phải vay': 'nobody had to borrow', 'Không ai': 'Nobody', 'dân chưa lần nào cạn': 'pebbles never ran dry',
   'Thu quân: {0}': 'Sweep: {0}', '▴ Thu gọn': '▴ Collapse', '▾ {0} nữa': '▾ {0} more', 'Về phòng chờ': 'Back to the waiting room',
   // engine messages and log
-  'Ô Ăn Quan cần đúng 2 người': 'Mandarin Square needs exactly 2 players', 'Ô Ăn Quan chỉ dành cho 2 người': 'Mandarin Square is for 2 players only',
+  'Ô Ăn Quan cần đúng 2 người': 'Mancala needs exactly 2 players', 'Ô Ăn Quan chỉ dành cho 2 người': 'Mancala is for 2 players only',
   'Không có ván nào': 'No game running', 'Bạn không ở trong ván': 'You’re not in this game', 'Chờ chút': 'Hold on', 'Chưa tới lượt bạn': 'Not your turn',
   'Chọn một ô của bạn': 'Pick one of your squares', 'Ô này trống': 'This square is empty', 'Chọn chiều rải': 'Pick a direction',
   '🫳 {0} rải lại quân': '🫳 {0} refills', '🫳 {0} rải lại quân (vay {1})': '🫳 {0} refills (borrowed {1})', '🏁 Hết quan, tàn dân: thu quân': '🏁 Mandarins gone: sweeping up',

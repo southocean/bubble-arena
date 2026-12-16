@@ -619,43 +619,42 @@
     nothan: { name: 'Nỏ Thần', short: 'Nỏ Thần', icon: '<span class="gico" aria-hidden="true">🐢</span>', players: '5–10', desc: 'Âu Lạc dựng thành Cổ Loa, nhưng gián điệp nhà Triệu đã trà trộn vào. Rùa Vàng biết hết mà phải giấu mình: Âu Lạc thắng rồi, Trọng Thủy vẫn còn một lần chỉ mặt Rùa Vàng để cướp nỏ thần!', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' }
   };
   const SOON = [];
-  /* English: our own title for each game, and the well-known game it plays like, so people know which one it is. */
+  /* English: the name people know each game by, then other names the search understands. */
   const GAMES_EN = {
-    phao: ['Firecracker', 'Exploding Kittens'],
-    poker: ['Poker', 'Texas Hold’em'],
-    tala: ['Phom Rummy', 'Gin Rummy'],
-    sam: ['Sam Loc', 'Big Two, with 10 cards'],
-    tienlen: ['Thirteen', 'Big Two'],
-    uno: ['Last Card', 'UNO or Crazy Eights'],
-    tranhke: ['Picture Tales', 'Dixit'],
-    masoi: ['Werewolf', 'Mafia'],
-    baucua: ['Gourd, Crab, Shrimp, Fish', 'Crown and Anchor'],
-    spy: ['Who Is the Spy?', 'Undercover'],
-    matma: ['Cipher', 'Codenames'],
-    giangho: ['Wandering Swords', 'BANG!'],
-    noigian: ['The Mole', 'The Resistance'],
-    khanhoang: ['Delta Pioneers', 'Catan'],
-    xuyenviet: ['Across Vietnam', 'Ticket to Ride'],
-    lathinh: ['Memory Match', 'Concentration'],
-    bayla: ['Seven Cards', 'Flip 7'],
-    thoikhoi: ['I’ll Pass', 'No Thanks!'],
-    daovang: ['Cave of Gems', 'Incan Gold (Diamant)'],
-    chemgio: ['Hot Air', 'Quiplash'],
-    bangmau: ['Colour Board', 'Hues and Cues'],
-    nhanhmat: ['Quick Eyes', 'Spot It! (Dobble)'],
-    cangua: ['Horse Race Ludo', 'Ludo'],
-    dongtam: ['One Heart', 'The Mind'],
-    oanquan: ['Mandarin Square', 'Mancala'],
-    duatrau: ['Buffalo Race', 'Camel Up'],
-    chongoc: ['Gem Market', 'MegaGem'],
-    typhu: ['Tycoon', 'Monopoly'],
-    nhama: ['The Haunted House', 'Betrayal at House on the Hill'],
-    tamquoc: ['Three Kingdoms', 'Sanguosha (Legends of the Three Kingdoms)'],
-    cauchot: ['Punchline', 'Cards Against Humanity'],
-    nothan: ['The Magic Crossbow', 'Avalon'],
+    phao: ['Exploding Kittens', 'firecracker'],
+    poker: ['Poker', 'texas holdem'],
+    tala: ['Phom (Rummy)', 'gin rummy ta la'],
+    sam: ['Sam Loc', 'big two'],
+    tienlen: ['Thirteen', 'big two tien len'],
+    uno: ['UNO', 'crazy eights'],
+    tranhke: ['Dixit', ''],
+    masoi: ['Werewolf', 'mafia'],
+    baucua: ['Bau Cua', 'gourd crab fish crown and anchor hoo hey how'],
+    spy: ['Undercover', 'who is the spy'],
+    matma: ['Codenames', ''],
+    giangho: ['BANG!', 'bang'],
+    noigian: ['The Resistance', ''],
+    khanhoang: ['Catan', 'settlers of catan'],
+    xuyenviet: ['Ticket to Ride', ''],
+    lathinh: ['Memory', 'concentration pairs'],
+    bayla: ['Flip 7', ''],
+    thoikhoi: ['No Thanks!', ''],
+    daovang: ['Incan Gold', 'diamant'],
+    chemgio: ['Quiplash', ''],
+    bangmau: ['Hues and Cues', ''],
+    nhanhmat: ['Dobble', 'spot it'],
+    cangua: ['Ludo', ''],
+    dongtam: ['The Mind', ''],
+    oanquan: ['Mancala', 'o an quan'],
+    duatrau: ['Camel Up', ''],
+    chongoc: ['MegaGem', ''],
+    typhu: ['Monopoly', ''],
+    nhama: ['Betrayal at House on the Hill', ''],
+    tamquoc: ['Sanguosha', 'legends of the three kingdoms'],
+    cauchot: ['Cards Against Humanity', 'cah'],
+    nothan: ['Avalon', 'the resistance avalon'],
   };
-  if (I18.en) Object.keys(GAMES).forEach(k => { const e = GAMES_EN[k], g = GAMES[k]; if (!e) return; g.vi = g.name; g.name = e[0]; delete g.short; g.like = e[1]; });
-  const likeHTML = k => (GAMES[k].like ? '<p class="gc-like" data-raw>Plays like <b>' + GAMES[k].like + '</b></p>' : '');
+  if (I18.en) Object.keys(GAMES).forEach(k => { const e = GAMES_EN[k], g = GAMES[k]; if (!e) return; g.vi = g.name; g.name = e[0]; delete g.short; g.alias = e[1]; });
   const gameOf = v => (v && GAMES[v.gameId] ? v.gameId : 'phao');
   // the game modules with their own UI (Pháo's lives in this file); data-act prefixes route clicks to them
   const MODS = () => ({ poker: window.PokerUI, tala: window.TalaUI, sam: window.SamUI, tienlen: window.TienLenUI, uno: window.UnoUI, masoi: window.MaSoiUI, tranhke: window.TranhKeUI, baucua: window.BauCuaUI, spy: window.SpyUI, matma: window.MatMaUI, giangho: window.GiangHoUI, noigian: window.NoiGianUI, khanhoang: window.KhanHoangUI, xuyenviet: window.XuyenVietUI , lathinh: window.LatHinhUI , bayla: window.BayLaUI , thoikhoi: window.ThoiKhoiUI , daovang: window.DaoVangUI , chemgio: window.ChemGioUI , bangmau: window.BangMauUI , nhanhmat: window.NhanhMatUI , cangua: window.CaNguaUI , dongtam: window.DongTamUI , oanquan: window.OAnQuanUI , duatrau: window.DuaTrauUI , chongoc: window.ChoNgocUI , typhu: window.TyPhuUI , nhama: window.NhaMaUI , tamquoc: window.TamQuocUI , nothan: window.NoThanUI , cauchot: window.CauChotUI });
@@ -688,7 +687,7 @@
   const favGames = () => (Array.isArray(load('ba-fav')) ? load('ba-fav') : []).filter(k => GAMES[k]);
   const gRange = k => { const m = String(GAMES[k].players).match(/(\d+)\D+(\d+)/); return m ? [+m[1], +m[2]] : [1, 99]; };
   const foldTxt = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
-  const gSearch = k => foldTxt(GAMES[k].name + ' ' + (GAMES[k].short || '') + ' ' + (GAMES[k].vi || '') + ' ' + (GAMES[k].like || '') + ' ' + k);
+  const gSearch = k => foldTxt(GAMES[k].name + ' ' + (GAMES[k].short || '') + ' ' + (GAMES[k].vi || '') + ' ' + (GAMES[k].alias || '') + ' ' + k);
   function shelfOf(n, cur) {
     const out = []; const add = k => { if (GAMES[k] && out.indexOf(k) < 0) out.push(k); };
     recentGames().forEach(add); POPULAR.forEach(add); Object.keys(GAMES).forEach(add);
@@ -728,7 +727,7 @@
     keepGpFocus();
     const cur = gameOf(v), n = (v.claims || []).length, tv = attr === 'data-admin', rec = recentGames();
     const tile = (k, inList) => { const fit = fitOf(k, n); return '<button class="gp-tile' + (k === cur ? ' on' : '') + (fit ? ' unfit' : '') + '" ' + attr + '="game" data-arg="' + k + '" data-gk="' + k + '"' + (k === cur ? ' aria-pressed="true"' : '') + (inList && !gpMatch(k) ? ' hidden' : '') + '>' +
-      '<span class="gp-ico">' + GAMES[k].icon + '</span><b>' + GAMES[k].name + '</b>' + (GAMES[k].like ? '<small class="gp-like" data-raw>like ' + GAMES[k].like + '</small>' : '') + '<small>' + (fit ? '<em>' + fit + '</em>' : GAMES[k].players + ' players') + '</small>' + (rec.indexOf(k) >= 0 ? '<i class="gp-rec" title="Recently played">↺</i>' : '') + '</button>'; };
+      '<span class="gp-ico">' + GAMES[k].icon + '</span><b>' + GAMES[k].name + '</b>' + '<small>' + (fit ? '<em>' + fit + '</em>' : GAMES[k].players + ' players') + '</small>' + (rec.indexOf(k) >= 0 ? '<i class="gp-rec" title="Recently played">↺</i>' : '') + '</button>'; };
     const all = Object.keys(GAMES).length, label = '＋ More games · ' + all;
     return '<div class="gp-wrap' + (gp.open ? ' open' : '') + '"><div class="game-pick">' + shelfOf(tv ? 8 : 6, cur).map(k => tile(k, false)).join('') + '</div>' +
       '<button class="gp-more-btn" data-gp-more="' + label + '">' + (gp.open ? '▴ Fewer games' : label) + '</button>' +
@@ -863,7 +862,7 @@
       tamquoc: '<div class="gc-art poker tamquoc"><img src="art/tamquoc/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'⚔️\'}))"></div>',
       nothan: '<div class="gc-art poker nothan"><img src="art/nothan/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🐢\'}))"></div>'
     };
-    const gameCard = k => { const g = GAMES[k]; return '<article class="gcard">' + art[k] + '<div class="gc-body"><h3>' + g.icon + ' ' + g.name + '</h3>' + likeHTML(k) +
+    const gameCard = k => { const g = GAMES[k]; return '<article class="gcard">' + art[k] + '<div class="gc-body"><h3>' + g.icon + ' ' + g.name + '</h3>' +
       '<p class="gc-meta">' + g.players + ' players · ' + g.modes + '</p><p>' + g.desc + '</p>' +
       '<div class="gc-btns"><button class="btn" data-land="create" data-game="' + k + '">' + icon('play') + ' Play</button>' +
       '<button class="btn ghost" data-land="rules" data-game="' + k + '">How to play</button></div></div></article>'; };
@@ -889,15 +888,15 @@
     const libOk = k => nOk(k, lib.n) && (!lib.fav || isFav(k));
     const libCard = (k, i) => {
       const g = GAMES[k], hide = libOk(k) ? '' : ' hidden';
-      if (lib.lay === 'big') return '<article class="gcard lib-item" data-gk="' + k + '"' + hide + '>' + art[k] + rankTag(k, i) + heart(k) + '<div class="gc-body"><h3>' + g.icon + ' ' + g.name + '</h3>' + likeHTML(k) +
+      if (lib.lay === 'big') return '<article class="gcard lib-item" data-gk="' + k + '"' + hide + '>' + art[k] + rankTag(k, i) + heart(k) + '<div class="gc-body"><h3>' + g.icon + ' ' + g.name + '</h3>' +
         '<p class="gc-meta">' + g.players + ' players · ' + g.modes + '</p><p>' + g.desc + '</p>' +
         '<div class="gc-btns"><button class="btn" data-land="create" data-game="' + k + '">' + icon('play') + ' Play</button>' +
         '<button class="btn ghost" data-land="rules" data-game="' + k + '">How to play</button></div></div></article>';
-      if (lib.lay === 'list') return '<article class="grow lib-item" data-gk="' + k + '"' + hide + '><div class="gr-art">' + art[k] + rankTag(k, i) + '</div><div class="gr-body"><h3>' + g.icon + ' ' + g.name + '</h3>' + likeHTML(k) +
+      if (lib.lay === 'list') return '<article class="grow lib-item" data-gk="' + k + '"' + hide + '><div class="gr-art">' + art[k] + rankTag(k, i) + '</div><div class="gr-body"><h3>' + g.icon + ' ' + g.name + '</h3>' +
         '<p class="gc-meta">' + g.players + ' players · ' + g.modes + '</p><p class="gr-desc">' + g.desc + '</p></div>' +
         '<div class="gr-btns">' + heart(k) + '<button class="btn sm" data-land="create" data-game="' + k + '">' + icon('play') + ' Play</button><button class="btn ghost sm" data-land="rules" data-game="' + k + '">Rules</button></div></article>';
       return '<article class="ltile lib-item" data-gk="' + k + '"' + hide + '><button class="lt-hit" data-land="create" data-game="' + k + '" aria-label="Play ' + esc(g.name) + '">' + art[k] +
-        '<span class="lt-name"><b>' + g.icon + ' ' + (g.short || g.name) + '</b>' + (g.like ? '<small class="gp-like" data-raw>like ' + g.like + '</small>' : '') + '<small>👥 ' + g.players + '</small></span></button>' + rankTag(k, i) + heart(k) +
+        '<span class="lt-name"><b>' + g.icon + ' ' + (g.short || g.name) + '</b>' + '<small>👥 ' + g.players + '</small></span></button>' + rankTag(k, i) + heart(k) +
         '<button class="lt-rules" data-land="rules" data-game="' + k + '" aria-label="How to play ' + esc(g.name) + '">?</button></article>';
     };
     const LAYS = [['big', 'Big cards', '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="8" rx="2"/><rect x="3" y="13" width="18" height="8" rx="2"/></svg>'],
@@ -986,7 +985,7 @@
         const rec = recentGames().slice(0, 3), pop = rankOf().filter(k => rec.indexOf(k) < 0).slice(0, 5 - Math.min(rec.length, 3) + 1);
         html = (rec.length ? '<p class="lf-h">Played lately</p>' + rec.map(k => hitRow(k, '')).join('') : '') + '<p class="lf-h">Popular</p>' + pop.map(k => hitRow(k, '')).join('');
       } else {
-        const byN = rankOf().filter(k => foldTxt(GAMES[k].name + ' ' + (GAMES[k].short || '') + ' ' + (GAMES[k].vi || '') + ' ' + (GAMES[k].like || '') + ' ' + k).indexOf(qq) >= 0);
+        const byN = rankOf().filter(k => foldTxt(GAMES[k].name + ' ' + (GAMES[k].short || '') + ' ' + (GAMES[k].vi || '') + ' ' + (GAMES[k].alias || '') + ' ' + k).indexOf(qq) >= 0);
         const byD = qq.length < 3 ? [] : rankOf().filter(k => byN.indexOf(k) < 0 && (' ' + foldTxt(GAMES[k].desc).replace(/[^a-z0-9]+/g, ' ')).indexOf(' ' + qq) >= 0); // descriptions: 3+ letters, from the start of a word
         html = byN.concat(byD).slice(0, 8).map(k => hitRow(k, qq)).join('') || '<p class="lf-none">No game called “' + esc(q.value.trim()) + '”.</p>';
       }

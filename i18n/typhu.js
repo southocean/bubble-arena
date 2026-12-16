@@ -1,5 +1,5 @@
 window.I18N && window.I18N.add('typhu', {
-  'Tỷ Phú': 'Tycoon', '🎩 Tỷ Phú': '🎩 Tycoon', 'Luật': 'Rules', 'Đóng': 'Close', 'Bạn': 'You', 'bạn': 'you', 'Tắt': 'Off', 'và': 'and', 'Số vòng': 'Rounds',
+  'Tỷ Phú': 'Monopoly', '🎩 Tỷ Phú': '🎩 Monopoly', 'Luật': 'Rules', 'Đóng': 'Close', 'Bạn': 'You', 'bạn': 'you', 'Tắt': 'Off', 'và': 'and', 'Số vòng': 'Rounds',
   // squares and groups
   'Xuất phát': 'Start', 'Mũi Cà Mau': 'Ca Mau Cape', 'Cà Mau': 'Ca Mau', 'Bạc Liêu': 'Bac Lieu', 'Cần Thơ': 'Can Tho', 'Mỹ Tho': 'My Tho', 'Châu Đốc': 'Chau Doc',
   'Đồn công an': 'Police Station', 'Đồn': 'Station', 'Vào đồn': 'To the Station', 'Vũng Tàu': 'Vung Tau', 'Phan Thiết': 'Phan Thiet', 'Đà Lạt': 'Da Lat', 'Quy Nhơn': 'Quy Nhon', 'Tuy Hòa': 'Tuy Hoa',
@@ -60,6 +60,6 @@ window.I18N && window.I18N.add('typhu', {
   'Đi nhổ răng khôn: 40.': 'Wisdom tooth out: 40.', 'Về quê ăn Tết: tới Xuất phát.': 'Home for Tet: go to Start.', 'Bán ve chai: nhận 25.': 'Sold scrap: collect 25.', 'Làm rơi ví ở chợ: mất 50.': 'Dropped your wallet at the market: lose 50.',
   'Giải nhất karaoke phường: nhận 80.': 'First prize at the ward karaoke: collect 80.', 'Nhà mới tân gia: mỗi người mừng 10.': 'Housewarming: everyone gives you 10.', '{0} tân gia nhà mới: mỗi người mừng 10.': '{0} throws a housewarming: everyone gives 10.',
   // engine messages
-  'Cần ít nhất 2 người': 'Needs at least 2 players', 'Tỷ Phú dành cho 2–6 người': 'Tycoon is for 2–6 players', 'Không có ván nào': 'No game running', 'Bạn không ở trong ván': 'You’re not in this game', 'Chờ chút': 'Hold on',
+  'Cần ít nhất 2 người': 'Needs at least 2 players', 'Tỷ Phú dành cho 2–6 người': 'Monopoly is for 2–6 players', 'Không có ván nào': 'No game running', 'Bạn không ở trong ván': 'You’re not in this game', 'Chờ chút': 'Hold on',
   'Chưa tới lượt bạn': 'Not your turn', 'Gieo xúc xắc trước': 'Roll the dice first', 'Không đủ tiền': 'Not enough cash', 'Nộp phạt hoặc gieo': 'Pay the fine or roll', 'Không xây được mức đó': 'Can’t build to that level'
 });

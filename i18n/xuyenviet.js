@@ -5,7 +5,7 @@ window.I18N && window.I18N.add('xuyenviet', {
   // colours and cards
   'Đỏ': 'Red', 'Cam': 'Orange', 'Vàng': 'Yellow', 'Xanh lá': 'Green', 'Xanh dương': 'Blue', 'Tím': 'Purple', 'Trắng': 'White', 'Đen': 'Black', 'Xám': 'Grey', 'Đầu Máy': 'Engine',
   'Đỏ {0}': 'Red {0}', 'Cam {0}': 'Orange {0}', 'Vàng {0}': 'Yellow {0}', 'Xanh lá {0}': 'Green {0}', 'Xanh dương {0}': 'Blue {0}', 'Tím {0}': 'Purple {0}', 'Trắng {0}': 'White {0}', 'Đen {0}': 'Black {0}', 'Đầu Máy {0}': 'Engine {0}',
-  'Bạn': 'You', 'bạn': 'you', 'Xuyên Việt': 'Across Vietnam', '🚂 Xuyên Việt': '🚂 Across Vietnam',
+  'Bạn': 'You', 'bạn': 'you', 'Xuyên Việt': 'Ticket to Ride', '🚂 Xuyên Việt': '🚂 Ticket to Ride',
   'Bản đồ': 'Map', 'Việt Nam': 'Vietnam', 'Châu Âu': 'Europe', 'Thế giới': 'World', 'Số toa mỗi người': 'Wagons each', 'Tắt': 'Off',
   'Luật': 'Rules', 'Chồng bài': 'Deck', 'Đóng': 'Close', 'Hàng thẻ': 'Card row', 'Thu nhỏ bản đồ': 'Zoom out',
   // rules
@@ -64,7 +64,7 @@ window.I18N && window.I18N.add('xuyenviet', {
   '{0} còn {1} toa': '{0} has {1} wagons left', '{0} còn 1 toa': '{0} has 1 wagon left', 'còn {0} toa: lượt cuối': 'has {0} wagons left: last turn', 'còn 1 toa: lượt cuối': 'has 1 wagon left: last turn',
   '⭐ {0} · Đường dài nhất {1} toa': '⭐ {0} · Longest run {1} wagons', '⭐ Đường dài nhất ·': '⭐ Longest run ·', 'Đường dài nhất:': 'Longest run:',
   'Một ván êm ả: không ai chặn ai': 'A peaceful game: nobody blocked anybody', 'Không ai còn nước đi': 'Nobody has a move left', 'Chủ phòng kết thúc sớm': 'Host ended it early', 'Bàn chỉ còn một người': 'Only one player left',
-  '🚂 Xuyên Việt · {0} · {1} người · mỗi người {2} toa': '🚂 Across Vietnam · {0} · {1} players · {2} wagons each', 'toa': 'wagons', 'T.Ninh': 'Tay Ninh',
+  '🚂 Xuyên Việt · {0} · {1} người · mỗi người {2} toa': '🚂 Ticket to Ride · {0} · {1} players · {2} wagons each', 'toa': 'wagons', 'T.Ninh': 'Tay Ninh',
   'vé trong chồng': 'tickets in the deck', 'mỗi người {0} toa': 'each gets {0} wagons', 'thẻ': 'cards', '{0} thẻ': '{0} cards', '{0} toa': '{0} wagons', 'Chỉ còn {0} toa': 'Only {0} wagons left',
   'Hết giờ: {0} tự rút {1} thẻ': 'Time’s up: {0} draws {1} cards', 'Hết giờ: {0} tự rút thêm 1 thẻ': 'Time’s up: {0} draws 1 more card', 'Hết giờ: giữ {0} vé đang chọn': 'Time’s up: keeping the {0} picked tickets',
   '{0} · Đường dài nhất {1} toa': '{0} · Longest run {1} wagons',
@@ -73,5 +73,5 @@ window.I18N && window.I18N.add('xuyenviet', {
   'Chỉ chủ phòng kết thúc được': 'Only the host can end it', 'Chọn một thẻ ngửa': 'Pick a face-up card', 'Chọn vé trước đã': 'Pick your tickets first', 'Cần ít nhất 2 người': 'Needs at least 2 players',
   'Giữ ít nhất {0}': 'Keep at least {0}', 'Hết thẻ trong chồng': 'The deck is empty', 'Không có chặng này': 'No such leg', 'Không có ván nào': 'No game running', 'Không có vé để chọn': 'No tickets to pick',
   'Không đủ thẻ {0}': 'Not enough {0} cards', 'Không đủ thẻ': 'Not enough cards', 'Không đủ toa (còn {0})': 'Not enough wagons ({0} left)', 'Lá thứ hai không được lấy Đầu Máy ngửa': 'The second card can’t be a face-up Engine',
-  'Phải trả đúng {0}': 'You must pay exactly {0}', 'Rút thêm một thẻ nữa': 'Draw one more card', 'Sai màu thẻ': 'Wrong colour', 'Ván đã hết': 'The game is over', 'Xuyên Việt dành cho 2–5 người': 'Across Vietnam is for 2–5 players'
+  'Phải trả đúng {0}': 'You must pay exactly {0}', 'Rút thêm một thẻ nữa': 'Draw one more card', 'Sai màu thẻ': 'Wrong colour', 'Ván đã hết': 'The game is over', 'Xuyên Việt dành cho 2–5 người': 'Ticket to Ride is for 2–5 players'
 });

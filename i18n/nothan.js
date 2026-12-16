@@ -1,6 +1,6 @@
 window.I18N && window.I18N.add('nothan', {
   // names (our own English; the legend's people keep their usual spelling)
-  'Nỏ Thần': 'The Magic Crossbow', '🐢 Nỏ Thần': '🐢 The Magic Crossbow',
+  'Nỏ Thần': 'Avalon', '🐢 Nỏ Thần': '🐢 Avalon',
   'Âu Lạc': 'Au Lac', 'Triệu': 'Trieu', 'Phe Âu Lạc': 'Team Au Lac', 'Phe Triệu': 'Team Trieu', 'nhà Triệu': 'the House of Trieu',
   'Rùa Vàng': 'Golden Turtle', 'Mỵ Châu': 'My Chau', 'Quân Âu Lạc': 'Au Lac Soldier', 'Trọng Thủy': 'Trong Thuy', 'Rùa Giả': 'Fake Turtle', 'Gián Điệp': 'Spy',
   'Lạc Tướng': 'Lac Lord', 'vòng thành': 'rings', 'Vòng': 'Ring', 'Xây': 'Build', 'Phá': 'Sabotage', 'Theo': 'Aye', 'Không': 'Nay', 'Đéo': 'Nope', 'Đi': 'Goes',
@@ -70,14 +70,14 @@ window.I18N && window.I18N.add('nothan', {
   '{0} là Triệu!': '{0} is Trieu!', '{0} → {1}': '{0} → {1}',
   'Bạn': 'You', 'bạn': 'you',
   // engine
-  'Cần ít nhất 5 người': 'Needs at least 5 players', 'Nỏ Thần dành cho 5–10 người': 'The Magic Crossbow is for 5–10 players', 'Không có ván nào': 'No game running',
+  'Cần ít nhất 5 người': 'Needs at least 5 players', 'Nỏ Thần dành cho 5–10 người': 'Avalon is for 5–10 players', 'Không có ván nào': 'No game running',
   'Bạn không ở trong ván': 'You are not in this game', 'Đã bắt đầu': 'Already started', 'Chưa tới lúc chọn đội': 'Not time to pick a team yet', 'Chưa tới lúc bỏ phiếu': 'Not time to vote yet',
   'Bạn đã bỏ phiếu': 'You already voted', 'Chưa tới lúc xây': 'Not time to build yet', 'Bạn không ở trong đội': 'You are not on the team', 'Bạn đã nộp thẻ': 'You already handed in a card',
   'Âu Lạc chỉ được Xây': 'Au Lac can only Build', 'Chưa tới lúc tìm Rùa Vàng': 'Not time to find the Golden Turtle yet', 'Chọn một người trước': 'Pick someone first',
   'Chỉ chọn người phe Âu Lạc': 'Only pick someone on the Au Lac side', 'Không có người này': 'No such player',
   'Chỉ Lạc Tướng ({0}) chọn đội': 'Only the Lac Lord ({0}) picks the team', 'Chọn đủ {0} người': 'Pick all {0}', 'Đội đã đủ {0} người': 'The team already has {0}',
   '{0} chỉ mặt': '{0} points out', 'Chỉ chủ phòng ({0}) mới kết thúc được': 'Only the host ({0}) can end it',
-  '🐢 Nỏ Thần · {0} người · {1} Triệu': '🐢 The Magic Crossbow · {0} players · {1} Trieu', '🐢 Nỏ Thần · {0} người · {1} Triệu · có Mỵ Châu & Rùa Giả': '🐢 The Magic Crossbow · {0} players · {1} Trieu · with My Chau & Fake Turtle',
+  '🐢 Nỏ Thần · {0} người · {1} Triệu': '🐢 Avalon · {0} players · {1} Trieu', '🐢 Nỏ Thần · {0} người · {1} Triệu · có Mỵ Châu & Rùa Giả': '🐢 Avalon · {0} players · {1} Trieu · with My Chau & Fake Turtle',
   '🧭 {0} chọn: {1}': '🧭 {0} picks: {1}', '✅ Đội được duyệt · Theo {0} · Không {1}': '✅ Team approved · Aye {0} · Nay {1}', '❌ Đéo · Theo {0} · Không {1}': '❌ Nope · Aye {0} · Nay {1}',
   '🏯 Vòng thành {0} dựng xong': '🏯 Ring {0} built', '🔥 Vòng thành {0} sụp': '🔥 Ring {0} collapsed', '🏯 Vòng thành {0} dựng xong · {1} Phá': '🏯 Ring {0} built · {1} Sabotage', '🔥 Vòng thành {0} sụp · {1} Phá': '🔥 Ring {0} collapsed · {1} Sabotage',
   '🏹 {0} chỉ mặt {1}: trúng Rùa Vàng!': '🏹 {0} points out {1}: the Golden Turtle!', '🏹 {0} chỉ mặt {1}: trượt': '🏹 {0} points out {1}: a miss',

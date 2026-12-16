@@ -1,10 +1,10 @@
-/* English for games/cards/ui.js: the scoreboard, results, rankings and buttons that Poker, Phom Rummy, Sam Loc and Thirteen share.
+/* English for games/cards/ui.js: the scoreboard, results, rankings and buttons that Poker, Phom, Sam Loc and Thirteen share.
    What only one of them says lives in its own file. See i18n/i18n.js. */
 window.I18N && window.I18N.add('cards', {
-  'Tá Lả': 'Phom Rummy',
+  'Tá Lả': 'Phom (Rummy)',
   'Sâm': 'Sam Loc',
   'Tiến Lên': 'Thirteen',
-  'Unô': 'Last Card',
+  'Unô': 'UNO',
 
   /* scoreboard and end of hand */
   'Ván': 'Hand',

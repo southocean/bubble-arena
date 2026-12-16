@@ -11,7 +11,7 @@ window.I18N && window.I18N.add('tamquoc', (function () {
     ['Hứa Chử', 'Xu Chu', 'Cuồng Lực', 'Brute Force', 'Sát trúng mất 2', 'His Slay costs 2 HP', 'Sát của Hứa Chử trúng thì mất 2 máu.', 'When Xu Chu’s Slay lands, it costs 2 HP.']
   ];
   const D = {
-    'Tam Quốc': 'Three Kingdoms', '⚔️ Tam Quốc': '⚔️ Three Kingdoms',
+    'Tam Quốc': 'Sanguosha', '⚔️ Tam Quốc': '⚔️ Sanguosha',
     'Chúa Công': 'Sovereign', 'Trung Thần': 'Retainer', 'Phản Tặc': 'Usurper', 'Nội Gián': 'Infiltrator', 'Phản Tặc?': 'Usurper?',
     'Chúa Công và Trung Thần': 'Sovereign and Retainers',
     'Tướng': 'General', 'Tướng của bạn': 'Your general', 'Chọn tướng': 'Pick a general', 'Không có kỹ năng.': 'No skill.', 'không kỹ năng': 'no skill',
@@ -95,7 +95,7 @@ window.I18N && window.I18N.add('tamquoc', (function () {
     'Về phòng': 'Lobby', 'Về phòng chờ': 'Lobby', 'Ván nữa': 'Again', 'Phản Tặc thắng!': 'The Usurpers win!', 'Chúa Công và Trung Thần thắng!': 'Sovereign and Retainers win!',
     'Nội Gián thắng!': 'The Infiltrator wins!', 'Tử trận ': 'Fell ',
     // errors
-    'Cần ít nhất 4 người': 'Needs at least 4 players', 'Tam Quốc dành cho 4–8 người': 'Three Kingdoms is for 4–8 players',
+    'Cần ít nhất 4 người': 'Needs at least 4 players', 'Tam Quốc dành cho 4–8 người': 'Sanguosha is for 4–8 players',
     'Chọn một người còn sống': 'Pick a living player', 'Không tự đánh mình': 'You can’t hit yourself', 'Trộm chỉ với người cách 1': 'Snatch works only at distance 1',
     'Không có lá đó': 'No such card', 'Né chỉ dùng khi bị đánh': 'Evade is only for when you are attacked', 'Mỗi lượt chỉ Sát 1 lần': 'Only 1 Slay per turn',
     'Chỉ Lưu Bị cho người khác ăn Đào': 'Only Liu Bei can give others an Elixir', 'Bạn đang đầy máu': 'You are at full HP', 'Mỗi lượt chỉ uống 1 Rượu': 'Only 1 Brew per turn',
@@ -137,7 +137,7 @@ window.I18N && window.I18N.add('tamquoc', (function () {
     '{0} hạ Phản Tặc, rút {1} cards': '{0} took down a Usurper, draws {1} cards',
     'Chúa Công giết nhầm Trung Thần, mất hết bài': 'The Sovereign killed a Retainer and loses every card',
     '{0} thắng': '{0} win', '{0} thắng!': '{0} win!', '{0} rời ván': '{0} left the game', '{0} hết giờ': '{0} ran out of time',
-    '{0} người · Chúa Công: {1}': '{0} players · Sovereign: {1}', 'Tam Quốc · {0} người · Chúa Công: {1}': 'Three Kingdoms · {0} players · Sovereign: {1}',
+    '{0} người · Chúa Công: {1}': '{0} players · Sovereign: {1}', 'Tam Quốc · {0} người · Chúa Công: {1}': 'Sanguosha · {0} players · Sovereign: {1}',
     '{0} bị sét đánh ở lượt {1}': '{0} was struck by lightning on turn {1}', 'bị sét đánh ở lượt {0}': 'struck by lightning on turn {0}', 'Thiên hạ đổi chủ sau {0} lượt': 'The realm changed hands after {0} turns',
     '{0} lần': '{0} times', 'đỡ {0} đòn': 'blocked {0} hits', 'né {0} đòn': 'evaded {0} hits', '{0} lần né': '{0} evades', '{0} lần né': '{0} evades', 'thoát chết {0} lần': 'escaped death {0} times',
     'thắng {0} trận Quyết Đấu': 'won {0} Showdowns', '{0} đòn': '{0} hits', 'đúng {0}/{1}': '{0}/{1} right',

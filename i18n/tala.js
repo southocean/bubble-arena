@@ -1,7 +1,7 @@
-/* English for Tá Lả · Phỏm (Phom Rummy): the table, buttons, results, rules and refusals. Shared chrome is in cards.js. See i18n/i18n.js. */
+/* English for Tá Lả · Phỏm (Phom): the table, buttons, results, rules and refusals. Shared chrome is in cards.js. See i18n/i18n.js. */
 window.I18N && window.I18N.add('tala', {
-  'Tá Lả · Phỏm': 'Phom Rummy',
-  'Tá Lả · Phỏm.': 'Phom Rummy.',
+  'Tá Lả · Phỏm': 'Phom (Rummy)',
+  'Tá Lả · Phỏm.': 'Phom (Rummy).',
 
   /* the table and buttons */
   'Ăn': 'Eat',
@@ -65,7 +65,7 @@ window.I18N && window.I18N.add('tala', {
   ': ai nhận trước thì đổi.': ': whoever accepts first swaps.',
 
   /* refusals from the table */
-  'Tá Lả chơi 2–4 người': 'Phom Rummy takes 2–4 players',
+  'Tá Lả chơi 2–4 người': 'Phom (Rummy) takes 2–4 players',
   'Đánh một lá trước đã': 'Discard a card first',
   'Hết bài để bốc': 'No cards left to draw',
   'Không có lá để ăn': 'No card to eat',

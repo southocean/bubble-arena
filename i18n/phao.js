@@ -1,7 +1,7 @@
 /* English for Pháo Nổ (Firecracker): card names, card text, play-by-play, prompts, tutorial. See i18n/i18n.js.
    Our own card names; nothing from the card game it plays like. Patterns translate the card names they catch. */
 window.I18N && window.I18N.add('phao', {
-  'Pháo Nổ': 'Firecracker',
+  'Pháo Nổ': 'Exploding Kittens',
   'PHÁO': 'FIRE',
   'NỔ': 'CRACKER',
 

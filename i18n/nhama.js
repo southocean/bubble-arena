@@ -1,5 +1,5 @@
 window.I18N && window.I18N.add('nhama', {
-  'Nhà Ma': 'The Haunted House', '🏚️ Nhà Ma': '🏚️ The Haunted House', 'Luật': 'Rules', 'Đóng': 'Close', 'Bạn': 'You', 'bạn': 'you', 'Tắt': 'Off', 'Giờ đi': 'Move time',
+  'Nhà Ma': 'Betrayal at House on the Hill', '🏚️ Nhà Ma': '🏚️ Betrayal at House on the Hill', 'Luật': 'Rules', 'Đóng': 'Close', 'Bạn': 'You', 'bạn': 'you', 'Tắt': 'Off', 'Giờ đi': 'Move time',
   'Bàn {0} người: 1 ma, {1} người chạy': 'Table of {0}: 1 ghost, {1} runners', 'Cần ít nhất 3 người': 'Needs at least 3 players',
   // rooms, heroes, cards
   'Sảnh': 'Hall', 'Bàn thờ': 'Altar', 'Phòng ngủ': 'Bedroom', 'Phòng tắm': 'Bathroom', 'Bếp': 'Kitchen', 'Thư phòng': 'Reading Room', 'Gác xép': 'Loft', 'Sân vườn': 'Garden', 'Giếng': 'Well', 'Cầu thang': 'Stairs',
@@ -52,7 +52,7 @@ window.I18N && window.I18N.add('nhama', {
   'bị bắt': 'caught', 'Đánh:': 'Fight:', 'đứng chung phòng với ma thì có thể đánh nó. Ma thua đấu là bị choáng, mất lượt kế.': 'in the same room as the ghost you can hit it. A ghost that loses the fight is stunned and loses its next turn.',
   'Trước khi ma ám, không gì làm chỉ số tụt dưới 1. Hết giờ lượt thì máy tự đi giúp bạn.': 'Before possession, nothing drops a stat below 1. When the turn clock runs out, the machine moves for you.',
   // engine messages
-  'Nhà Ma dành cho 3–6 người': 'The Haunted House is for 3–6 players', 'Không có ván nào': 'No game running', 'Bạn không ở trong ván': 'You’re not in this game', 'Chờ chút': 'Hold on', 'Chưa tới lượt bạn': 'Not your turn',
+  'Nhà Ma dành cho 3–6 người': 'Betrayal at House on the Hill is for 3–6 players', 'Không có ván nào': 'No game running', 'Bạn không ở trong ván': 'You’re not in this game', 'Chờ chút': 'Hold on', 'Chưa tới lượt bạn': 'Not your turn',
   'Bạn đã đi rồi': 'You already moved', 'Không tới được phòng đó': 'Can’t reach that room', 'Ma đang canh Bàn thờ': 'The ghost is guarding the Altar', 'Phải đứng ở Bàn thờ': 'You must stand at the Altar',
   'Ma không ở đây': 'The ghost isn’t here', 'Không có ai ở đây': 'Nobody is here', '🐓 Gà gáy, ma tan': '🐓 Dawn breaks, the ghost fades', '🕯️ Trấn yểm thành công': '🕯️ Ghost laid to rest', '👻 Ma thắng': '👻 The ghost wins'
 });

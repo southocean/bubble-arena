@@ -1,5 +1,5 @@
 window.I18N && window.I18N.add('cangua', {
-  'Cờ Cá Ngựa': 'Horse Race Ludo', '🐴 Cờ Cá Ngựa': '🐴 Horse Race Ludo',
+  'Cờ Cá Ngựa': 'Ludo', '🐴 Cờ Cá Ngựa': '🐴 Ludo',
   // lobby options
   'Số ngựa': 'Horses', 'Tự động': 'Auto', '2 (ván nhanh)': '2 (quick game)', 'Ra quân': 'Leave stable', '1 hoặc 6': '1 or 6', 'Chỉ 6': '6 only', 'Tắt': 'Off',
   // rules
@@ -35,7 +35,7 @@ window.I18N && window.I18N.add('cangua', {
   'Cú gieo cuối': 'Winning roll', 'Bám đuổi': 'Chasing', '{0}/{1} ngựa đã lên chuồng': '{0}/{1} horses home', 'chưa có ngựa nào lên chuồng': 'no horse home yet',
   'Ván đấu': 'The game', '{0} lượt': '{0} turns', 'khoảng {0} phút': 'about {0} min', '{0} lượt · {1} phút': '{0} turns · {1} min',
   // engine messages
-  'Cần ít nhất 2 người': 'Needs at least 2 players', 'Cờ Cá Ngựa dành cho 2–4 người': 'Horse Race Ludo is for 2–4 players', 'Không có ván nào': 'No game running',
+  'Cần ít nhất 2 người': 'Needs at least 2 players', 'Cờ Cá Ngựa dành cho 2–4 người': 'Ludo is for 2–4 players', 'Không có ván nào': 'No game running',
   'Bạn không ở trong ván': 'You’re not in this game', 'Chờ chút': 'Hold on', 'Chưa tới lượt bạn': 'Not your turn', 'Đã gieo rồi': 'Already rolled',
   'Gieo xúc xắc trước': 'Roll the dice first', 'Con ngựa này không đi được': 'This horse can’t move'
 });

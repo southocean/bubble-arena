@@ -1,5 +1,5 @@
 window.I18N && window.I18N.add('duatrau', {
-  'Đua Trâu': 'Buffalo Race', '🐃 Đua Trâu': '🐃 Buffalo Race',
+  'Đua Trâu': 'Camel Up', '🐃 Đua Trâu': '🐃 Camel Up',
   'Đỏ': 'Red', 'Lam': 'Blue', 'Lục': 'Green', 'Vàng': 'Yellow', 'Tím': 'Purple', 'Mun': 'Black', 'Bạch': 'White',
   'Trâu điên': 'Crazy Buffalo', 'Bật': 'On', 'Tắt': 'Off', 'Luật': 'Rules', 'Đóng': 'Close', 'Bạn': 'You',
   'Trâu {0}': '{0}', 'trâu {0}': '{0} buffalo',
@@ -43,7 +43,7 @@ window.I18N && window.I18N.add('duatrau', {
   'Cú cược đẹp nhất': 'Best bet', 'vé {0} {1}, chặng {2}': '{0} ticket {1}, stage {2}', 'Ăn đậm nhất chặng': 'Biggest stage win', 'chặng {0}': 'stage {0}', 'Tay gieo cừ nhất': 'Best roller', '{0} lần gieo': '{0} rolls',
   'Về phòng chờ': 'Back to the waiting room',
   // engine messages
-  'Cần ít nhất 2 người': 'Needs at least 2 players', 'Đua Trâu dành cho 2–8 người': 'Buffalo Race is for 2–8 players', 'Không có ván nào': 'No game running', 'Bạn không ở trong ván': 'You’re not in this game',
+  'Cần ít nhất 2 người': 'Needs at least 2 players', 'Đua Trâu dành cho 2–8 người': 'Camel Up is for 2–8 players', 'Không có ván nào': 'No game running', 'Bạn không ở trong ván': 'You’re not in this game',
   'Chờ chút': 'Hold on', 'Chưa tới lượt bạn': 'Not your turn', 'Không có trâu này': 'No such buffalo', 'Hết vé {0}': 'No {0} tickets left',
   'Ô này đã có thẻ của bạn': 'You already have a tile here', 'Không đặt được ở ô này': 'Can’t place on this square', 'Bạn đã dùng thẻ {0}': 'You already used the {0} card'
 });

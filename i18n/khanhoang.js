@@ -1,6 +1,6 @@
 window.I18N && window.I18N.add('khanhoang', {
   // resources, pieces, names
-  'Khẩn Hoang': 'Delta Pioneers', '🌾 Khẩn Hoang': '🌾 Delta Pioneers',
+  'Khẩn Hoang': 'Catan', '🌾 Khẩn Hoang': '🌾 Catan',
   'Lúa': 'Rice', 'Gỗ': 'Wood', 'Đất': 'Clay', 'Trâu': 'Buffalo', 'Đá': 'Stone',
   '{0} Lúa': '{0} Rice', '{0} Gỗ': '{0} Wood', '{0} Đất': '{0} Clay', '{0} Trâu': '{0} Buffalo', '{0} Đá': '{0} Stone',
   'Làng': 'Village', 'Thị Trấn': 'Town', 'Kênh': 'Canal', 'Thẻ': 'Card', 'Thẻ Vận May': 'Luck Card',
@@ -77,7 +77,7 @@ window.I18N && window.I18N.add('khanhoang', {
   '📣 Mời đổi': '📣 Offer', '↺ Xoá': '↺ Clear', '🏦 Kho đổi ngay: {0} → {1}': '🏦 Bank trade now: {0} → {1}', '🏦 Đổi kho': '🏦 Bank',
   'đồng ý · chạm để đổi': 'agreed · tap to trade', 'Lời mời hết hạn': 'Offer expires', '✗ Huỷ lời mời': '✗ Cancel offer',
   '{0} mời bạn đổi': '{0} offers you a trade', '✗ Từ chối': '✗ Decline', '✓ Đồng ý': '✓ Accept',
-  '{0} mời đổi': '{0} offers a trade', '{0} đưa': '{0} gives', '{0} đặt trước': '{0} goes first', '🌾 Khẩn Hoang · {0} người · {1} đặt trước': '🌾 Delta Pioneers · {0} players · {1} goes first', ': nối Kênh và Làng của bạn': ': link to your Canals and Villages', '{0} tự tung': '{0} rolls', 'Hết giờ: {0} tự tung': 'Time’s up: {0} rolls', '🏯 {0} lên Thị Trấn': '🏯 {0} upgrades to Town', '💰 {0} Độc Quyền {1}: gom {2} lá': '💰 {0} swept {1}: {2} cards',
+  '{0} mời đổi': '{0} offers a trade', '{0} đưa': '{0} gives', '{0} đặt trước': '{0} goes first', '🌾 Khẩn Hoang · {0} người · {1} đặt trước': '🌾 Catan · {0} players · {1} goes first', ': nối Kênh và Làng của bạn': ': link to your Canals and Villages', '{0} tự tung': '{0} rolls', 'Hết giờ: {0} tự tung': 'Time’s up: {0} rolls', '🏯 {0} lên Thị Trấn': '🏯 {0} upgrades to Town', '💰 {0} Độc Quyền {1}: gom {2} lá': '💰 {0} swept {1}: {2} cards',
   '💰 {0} Độc Quyền {1}: {2} lá': '💰 {0} swept {1}: {2} cards',
   '📣 {0} mời đổi': '📣 {0} offers a trade', 'đổi': 'trades', 'lấy': 'for', 'với': 'with',
   'Bạn đồng ý · chờ': 'You agreed · waiting for', 'chọn': 'to pick', 'Bạn đã từ chối': 'You declined',
@@ -111,7 +111,7 @@ window.I18N && window.I18N.add('khanhoang', {
   'đủ {0} điểm!': 'reaches {0} points!', '{0} đủ {1} điểm!': '{0} reaches {1} points!', 'Bạn đủ {0} điểm!': 'You reach {0} points!',
   'Về phòng': 'To room', 'Ván nữa': 'Again', 'Bạn đang xem ·': 'You’re watching ·',
   // engine messages
-  'Cần ít nhất 2 người (chơi hay nhất 3–4)': 'Needs at least 2 players (best with 3–4)', 'Khẩn Hoang dành cho 3–4 người': 'Delta Pioneers is for 3–4 players',
+  'Cần ít nhất 2 người (chơi hay nhất 3–4)': 'Needs at least 2 players (best with 3–4)', 'Khẩn Hoang dành cho 3–4 người': 'Catan is for 3–4 players',
   'Chọn một góc đất': 'Pick a corner', 'Hết Làng (tối đa 5)': 'Out of Villages (max 5)', 'Chưa đủ: Gỗ + Đất + Lúa + Trâu': 'Not enough: Wood + Clay + Rice + Buffalo',
   'Chọn một cạnh': 'Pick an edge', 'Hết Kênh (tối đa 15)': 'Out of Canals (max 15)', 'Chưa đủ: Gỗ + Đất': 'Not enough: Wood + Clay',
   'Chưa xây được lúc này': 'Can’t build right now', 'Chọn một Làng của bạn': 'Pick one of your Villages', 'Hết Thị Trấn (tối đa 4)': 'Out of Towns (max 4)',

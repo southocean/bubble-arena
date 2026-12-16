@@ -1,6 +1,6 @@
 window.I18N && window.I18N.add('noigian', {
   // names
-  'Nội Gián': 'Moles', '🏮 Nội Gián': '🏮 The Mole', 'Nội gián': 'Moles', 'nội gián': 'moles', 'Nghĩa Quân': 'Rebels', 'Nghĩa quân': 'Rebels', 'nghĩa quân': 'rebels',
+  'Nội Gián': 'Moles', '🏮 Nội Gián': '🏮 The Resistance', 'Nội gián': 'Moles', 'nội gián': 'moles', 'Nghĩa Quân': 'Rebels', 'Nghĩa quân': 'Rebels', 'nghĩa quân': 'rebels',
   'phi vụ': 'raids', 'Phi vụ': 'Raid', 'Chỉ Huy': 'Commander', 'Mật Thư': 'Secret Letter', 'Mật thư': 'Secret Letter',
   'Thành': 'Aid', 'Phá': 'Sabotage', 'Theo': 'Aye', 'Không': 'Nay', 'Đéo': 'Nope', 'Đi': 'Goes', 'Bác': 'Rejected',
   'Vai': 'Role', 'Người': 'Players', 'Luật chơi': 'Rules', 'Về phòng': 'Lobby', 'Ván nữa': 'Again', 'Đóng': 'Close',
@@ -63,7 +63,7 @@ window.I18N && window.I18N.add('noigian', {
   '{0} → {1}': '{0} → {1}', '{0} là Nội Gián': '{0} is a Mole', '{0} là Nghĩa Quân': '{0} is a Rebel',
   '▾ {0} lần Đéo': '▾ {0} Nopes', '▴ Thu gọn': '▴ Fold', '+{0} lần Đéo': '+{0} Nopes', '▾ 1 lần Đéo': '▾ 1 Nope',
   // engine
-  'Cần ít nhất 5 người': 'Needs at least 5 players', 'Nội Gián dành cho 5–10 người': 'The Mole is for 5–10 players', 'Không có ván nào': 'No game running',
+  'Cần ít nhất 5 người': 'Needs at least 5 players', 'Nội Gián dành cho 5–10 người': 'The Resistance is for 5–10 players', 'Không có ván nào': 'No game running',
   'Bạn không ở trong ván': 'You are not in this game', 'Đã bắt đầu': 'Already started', 'Chưa tới lúc chọn đội': 'Not time to pick a team yet',
   'Chưa tới lúc bỏ phiếu': 'Not time to vote yet', 'Bạn đã bỏ phiếu': 'You already voted', 'Chưa tới lúc hành động': 'Not time to act yet',
   'Bạn không ở trong đội': 'You are not on the team', 'Bạn đã nộp thẻ': 'You already handed in a card', 'Nghĩa Quân chỉ được chọn Thành': 'Rebels can only pick Aid',
@@ -71,7 +71,7 @@ window.I18N && window.I18N.add('noigian', {
   'Bạn': 'You', 'bạn': 'you',
   'Chỉ Chỉ Huy ({0}) chọn đội': 'Only the Commander ({0}) picks the team', 'Chọn đủ {0} người': 'Pick all {0}', 'Đội đã đủ {0} người': 'The team already has {0}',
   'Mật thư của {0}': '{0}’s letter', 'Chỉ chủ phòng ({0}) mới kết thúc được': 'Only the host ({0}) can end it',
-  '🏮 Nội Gián · {0} người · {1} nội gián': '🏮 The Mole · {0} players · {1} moles', '🧭 {0} chọn: {1}': '🧭 {0} picks: {1}',
+  '🏮 Nội Gián · {0} người · {1} nội gián': '🏮 The Resistance · {0} players · {1} moles', '🧭 {0} chọn: {1}': '🧭 {0} picks: {1}',
   '✅ Đội được duyệt · Theo {0} · Không {1}': '✅ Team approved · Aye {0} · Nay {1}', '❌ Đéo · Theo {0} · Không {1}': '❌ Nope · Aye {0} · Nay {1}',
   '🏯 Phi vụ {0} thành công': '🏯 Raid {0} succeeded', '🔥 Phi vụ {0} thất bại': '🔥 Raid {0} failed',
   '🏯 Phi vụ {0} thành công · {1} Phá': '🏯 Raid {0} succeeded · {1} Sabotage', '🔥 Phi vụ {0} thất bại · {1} Phá': '🔥 Raid {0} failed · {1} Sabotage',

@@ -1,5 +1,5 @@
 window.I18N && window.I18N.add('chongoc', {
-  'Chợ Ngọc': 'Gem Market', '💍 Chợ Ngọc': '💍 Gem Market',
+  'Chợ Ngọc': 'MegaGem', '💍 Chợ Ngọc': '💍 MegaGem',
   'Hồng ngọc': 'Ruby', 'Lam ngọc': 'Sapphire', 'Lục bảo': 'Emerald', 'Thạch anh': 'Quartz', 'Hoàng ngọc': 'Topaz',
   'Một vòng': 'One Lap', 'Giá kín': 'Sealed Bid', '↻ Một vòng': '↻ One Lap', '✉ Giá kín': '✉ Sealed Bid',
   'Luật': 'Rules', 'Đóng': 'Close', 'Bạn': 'You', 'bạn': 'you', 'Tắt': 'Off',
@@ -43,7 +43,7 @@ window.I18N && window.I18N.add('chongoc', {
   'Món hời nhất': 'Best deal', 'mua': 'bought', 'giá {0}': 'price {0}', 'đáng {0}': 'worth {0}', 'Hớ nặng nhất': 'Worst overpay', 'chỉ đáng {0}': 'only worth {0}',
   'Chốt chợ': 'Market closer', 'chốt chợ ·': 'closed the market ·', 'Ngọc lên giá': 'Gem on the rise', '{0} viên trên chợ': '{0} on the market', 'Về phòng chờ': 'Back to the waiting room',
   // engine messages
-  'Cần ít nhất 3 người': 'Needs at least 3 players', 'Chợ Ngọc dành cho 3–5 người': 'Gem Market is for 3–5 players', 'Không có ván nào': 'No game running', 'Bạn không ở trong ván': 'You’re not in this game',
+  'Cần ít nhất 3 người': 'Needs at least 3 players', 'Chợ Ngọc dành cho 3–5 người': 'MegaGem is for 3–5 players', 'Không có ván nào': 'No game running', 'Bạn không ở trong ván': 'You’re not in this game',
   'Giá không hợp lệ': 'Invalid price', 'Không đủ xu': 'Not enough coins', 'Bạn đã trả giá': 'You already bid', 'Chưa tới lượt bạn': 'Not your turn', 'Phải trả cao hơn {0}': 'You must bid more than {0}',
   'Chưa tới lúc trả giá': 'Not time to bid yet', 'Chưa tới lúc bày ngọc': 'Not time to display yet', 'Người mua bày ngọc': 'The buyer displays', 'Bạn không có viên này': 'You don’t have this gem'
 });

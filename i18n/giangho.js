@@ -1,6 +1,6 @@
 window.I18N && window.I18N.add('giangho', {
   // titles, roles, heroes
-  'Giang Hồ': 'Wandering Swords', '⚔️ Giang Hồ': '⚔️ Wandering Swords',
+  'Giang Hồ': 'BANG!', '⚔️ Giang Hồ': '⚔️ BANG!',
   'Minh Chủ': 'Chief', 'Hộ Pháp': 'Guardian', 'Phản Đồ': 'Traitor', 'Ma Đầu': 'Demon',
   'Minh Chủ và Hộ Pháp': 'Chief and Guardians',
   'Hiệp Khách': 'Wanderer', 'Không có tuyệt kỹ.': 'No special skill.', 'không tuyệt kỹ': 'no special skill',
@@ -101,7 +101,7 @@ window.I18N && window.I18N.add('giangho', {
   'Hết giờ: ai chưa đáp chịu đòn': 'Time’s up: anyone yet to answer takes the hit',
   'Match how you sit. The Minh Chủ starts.': 'Match how you sit. The Chief starts.',
   '📿 Thiền': '📿 Meditate', 'Thiền': 'Meditate', 'Thắng!': 'Win!',
-  'Hết giờ đáp trả': 'Answer time is up', 'Cần ít nhất 4 người': 'Needs at least 4 players', 'Giang Hồ dành cho 4–7 người': 'Wandering Swords is for 4–7 players',
+  'Hết giờ đáp trả': 'Answer time is up', 'Cần ít nhất 4 người': 'Needs at least 4 players', 'Giang Hồ dành cho 4–7 người': 'BANG! is for 4–7 players',
   'Chọn một người còn sống': 'Pick a living player', 'Không tự đánh mình': 'You can’t hit yourself', 'Trộm chỉ với người cách 1': 'Snatch works only at distance 1',
   'Không có lá đó': 'No such card', 'Đỡ chỉ dùng khi bị đánh': 'Block is only for when you are attacked', 'Mỗi lượt chỉ Chém 1 lần': 'Only 1 Strike per turn',
   'Chỉ Thần Y cho người khác uống': 'Only the Healer can give others Tonic', 'Bạn đang đầy máu': 'You are at full HP',
@@ -151,7 +151,7 @@ window.I18N && window.I18N.add('giangho', {
   '{0} hạ Phản Đồ, rút {1} lá': '{0} took down a Traitor, draws {1} cards',
   '{0} thắng': '{0} win', '{0} thắng!': '{0} win!', '{0} rời ván': '{0} left the game', '{0} hết giờ': '{0} ran out of time',
   'Minh Chủ hạ nhầm Hộ Pháp, mất hết bài': 'The Chief took down a Guardian and loses every card',
-  '{0} người · Minh Chủ: {1}': '{0} players · Chief: {1}', 'Giang Hồ · {0} người · Minh Chủ: {1}': 'Wandering Swords · {0} players · Chief: {1}',
+  '{0} người · Minh Chủ: {1}': '{0} players · Chief: {1}', 'Giang Hồ · {0} người · Minh Chủ: {1}': 'BANG! · {0} players · Chief: {1}',
   'Minh Chủ {0} gục ở lượt {1} dưới tay {2}': 'Chief {0} fell on turn {1} to {2}', 'Minh Chủ {0} từng chỉ còn {1} máu': 'Chief {0} was down to {1} HP',
   'Chờ {0}': 'Waiting for {0}', 'Chờ {0} đáp trả': 'Waiting for {0} to answer',
   'Cần {0} lá Chém': 'Needs {0} Strikes', '{0} ngoài tầm (cách {1}, tầm {2})': '{0} is out of range (distance {1}, range {2})',
