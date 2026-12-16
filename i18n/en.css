@@ -1,0 +1,11 @@
+/* English only (html.en): the words that live in CSS `content`, and the room longer titles need. */
+html.en .lt-name b { white-space: normal; }
+html.en .ph-head .brand-txt { white-space: normal; line-height: 1.05; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+html.en .pt-g.nope .pt-gc::after { content: 'HELL NO!'; }
+html.en .sh-copy.copied em::after { content: '✓ Copied'; }
+html.en .bl-btot::before { content: 'total '; }
+html.en .ck.eaten::after, html.en .hc.eaten::before, html.en .hc.phom.g0.eaten::before { content: 'taken'; }
+html.en .hc.phom.g0:not(.eaten)::before { content: 'set'; }
+html.en body.pk-on .pk-ph.dt .pk-act .dt-idle .tbar::before { content: 'auto'; }
+html.en .ng-spot .ng-node > b::after, html.en .nt-spot .nt-node > b::after { content: 'people'; }
+html.en .pk-rim::after { content: 'Bubble Arena'; }

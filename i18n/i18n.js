@@ -123,8 +123,9 @@
   }
   window.I18N = { lang, en, t, dom, add, set, ctx, miss: () => Array.from(miss, ([text, game]) => ({ text, game })) };
   if (en) {
-    document.documentElement.lang = 'en';
+    document.documentElement.lang = 'en'; document.documentElement.classList.add('en'); // html.en: the words written in CSS, i18n/en.css
     const me = document.currentScript, base = me.src.replace(/i18n\.js.*$/, ''), v = (/\?v=\w+/.exec(me.src) || [''])[0];
+    document.write('<link rel="stylesheet" href="' + base + 'en.css' + v + '">');
     IDS.forEach(i => document.write('<script src="' + base + i + '.js' + v + '"><\/script>'));
     watch();
   }
