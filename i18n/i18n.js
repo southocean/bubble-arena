@@ -1,10 +1,12 @@
 /* Languages. The games are written in Vietnamese; English is a layer on top, so no game needs to know about it.
+   The shell, Pháo Nổ, Câu Chốt and parts of the card games are written in English: in Vietnamese the same layer runs the
+   other way with one dictionary, i18n/vi.js ({ 'English': 'Tiếng Việt' }).
    - Every screen passes through morph()/paint() in app.js, which call I18N.dom(); a MutationObserver catches the rest
      (toasts, flying labels, textContent). Its callback runs before the browser paints, so Vietnamese never flashes.
    - Dictionaries: i18n/<id>.js, each calling I18N.add(id, { 'Tiếng Việt': 'English', '{0} đang đánh': '{0} is playing' }).
      Keys are the text between two tags, as shown (trimmed, single spaces). {0}, {1}… stand for anything (names, numbers);
      what they catch is translated too. The game being played is looked up first, then 'common', then the other games.
-   - Dictionaries load only in English. Vietnamese is the default and costs nothing.
+   - Only the dictionaries of the chosen language load. Vietnamese is the default.
    - What people write or are called is never translated: put data-raw on it (the chat bubbles are in RAW below).
    Docs: docs/I18N.md. Coverage: LANG2=en MISS=out.json node test/shots.mjs … lists the text that has no English yet. */
 (function () {
@@ -20,6 +22,7 @@
   try { lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem(KEY) || 'vi'; } catch (e) { /* private mode */ }
   if (lang !== 'en') lang = 'vi';
   const en = lang === 'en';
+  if (!en) IDS.splice(0, IDS.length, 'vi');
 
   const books = {}; // id -> { exact: Map, pats: [{ re, to, w }] }
   let scope = '', names = new Set(), cache = new Map();
@@ -77,12 +80,12 @@
   const you = s => s.replace(/^(\W*You )([a-z]+(?:n’t)?)\b(?!’)/, (_, a, w) => a + base(w));
   const miss = new Map();
   function t(text) {
-    if (!en || !text || !HAS.test(text)) return text;
+    if (!text || !HAS.test(text)) return text;
     const k = scope + '|' + text; let r = cache.get(k);
     if (r === undefined) {
       const s = norm(text), h = tr(s, 0);
       if (h == null && !names.has(s)) miss.set(s, scope);
-      r = h == null ? text : /^\s*/.exec(text)[0] + (/^\W*Bạn /.test(s) ? you(h) : h) + /\s*$/.exec(text)[0];
+      r = h == null ? text : /^\s*/.exec(text)[0] + (en && /^\W*Bạn /.test(s) ? you(h) : h) + /\s*$/.exec(text)[0];
       if (cache.size > 6000) cache.clear();
       cache.set(k, r);
     }
@@ -93,14 +96,14 @@
     if (done.get(n) === n.nodeValue) return;
     let v = t(n.nodeValue);
     if (v !== n.nodeValue) {
-      const p = n.previousSibling; if (p && p.textContent.trim() === 'You') v = v.replace(VERB, (_, a, w) => a + base(w));
+      const p = n.previousSibling; if (en && p && p.textContent.trim() === 'You') v = v.replace(VERB, (_, a, w) => a + base(w));
       n.nodeValue = v;
     }
     done.set(n, v);
   }
   function attrs(e) { for (const a of ATTRS) if (e.hasAttribute(a)) { const o = e.getAttribute(a), v = t(o); if (v !== o) e.setAttribute(a, v); } }
   function dom(root) {
-    if (!en || !root) return root;
+    if (!root) return root;
     if (root.nodeType === 3) { if (!(root.parentElement && root.parentElement.closest(RAW))) node(root); return root; }
     if (root.nodeType !== 1 || (root.closest && root.closest('[data-raw], .chat-bub, .chat-tt, script, style'))) return root;
     attrs(root);
@@ -142,18 +145,19 @@
   }
   // the game on screen, and everyone's names (a player called "Thu" stays Thu)
   function ctx(v) {
-    if (!en || !v) return;
+    if (!v) return;
     const g = v.phase === 'lobby' ? 'common' : (v.gameId || 'phao');
     const ns = [].concat(v.claims || [], (v.players || []).map(p => p && p.name), v.online || [], v.watchers || []).filter(x => typeof x === 'string');
     if (g !== scope || ns.some(n => !names.has(n))) { scope = g; ns.forEach(n => names.add(n)); cache.clear(); }
     if (TYPED[g]) { const out = []; typed(v, '', out); if (out.length) { out.forEach(x => names.add(x)); cache.clear(); } }
   }
   window.I18N = { lang, en, t, dom, add, set, ctx, back, miss: () => Array.from(miss, ([text, game]) => ({ text, game })) };
-  if (en) {
-    document.documentElement.lang = 'en'; document.documentElement.classList.add('en'); // html.en: the words written in CSS, i18n/en.css
-    const me = document.currentScript, base = me.src.replace(/i18n\.js.*$/, ''), v = (/\?v=\w+/.exec(me.src) || [''])[0];
+  const me = document.currentScript, base = me.src.replace(/i18n\.js.*$/, ''), v = (/\?v=\w+/.exec(me.src) || [''])[0];
+  document.documentElement.lang = lang;
+  if (en) { // html.en: the words written in CSS, i18n/en.css
+    document.documentElement.classList.add('en');
     document.write('<link rel="stylesheet" href="' + base + 'en.css' + v + '">');
-    IDS.forEach(i => document.write('<script src="' + base + i + '.js' + v + '"><\/script>'));
-    watch();
   }
+  IDS.forEach(i => document.write('<script src="' + base + i + '.js' + v + '"><\/script>'));
+  watch();
 })();

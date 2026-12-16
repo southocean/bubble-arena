@@ -85,6 +85,7 @@
      is new. To force a fresh element, give it a different data-key (or id). data-keep="x": left untouched entirely.
      data-own: its children are drawn by script (a QR code), so they are not cleared when the HTML leaves it empty. */
   const I18 = window.I18N || { en: false, dom: x => x, t: x => x, ctx() {}, set() {} };
+  const confirm = s => window.confirm(I18.t(s));
   const langBtn = cls => '<button class="' + cls + '" data-lang="' + (I18.en ? 'vi' : 'en') + '" data-raw>🌐 ' + (I18.en ? 'Tiếng Việt' : 'English') + '</button>';
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-lang]'); if (b) { e.preventDefault(); I18.set(b.dataset.lang); } }, true);
   // the front page's menu (My stats, language): any tap outside it, or Escape, closes it
@@ -92,7 +93,7 @@
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-armenu]'); if (b) arMenu(b.nextElementSibling.hidden); else if (!(e.target.closest && e.target.closest('.ar-drop'))) arMenu(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') arMenu(false); });
   function morph(el, html) {
-    const t = document.createElement('div'); t.innerHTML = html; if (I18.en) I18.dom(t); morphKids(el, t); // English is put in before comparing, so nothing is written twice
+    const t = document.createElement('div'); t.innerHTML = html; I18.dom(t); morphKids(el, t); // the other language is put in before comparing, so nothing is written twice
   }
   const mKey = n => n.nodeType === 1 ? (n.id || n.getAttribute('data-key') || '') : '';
   function morphKids(o, n) {

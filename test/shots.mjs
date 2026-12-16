@@ -507,8 +507,9 @@ for (const [file, group, title, note, scene, device, extra, steps] of SHOTS) {
   if (over[0] > 1 || over[1] > 1) console.log('OVERFLOW ' + file + ' page+' + over[0] + ' panel+' + over[1]);
   if (process.env.MISS) { // the text on this screen that has no English yet (i18n/i18n.js), gathered in one file
     const r = await cdp('Runtime.evaluate', { expression: `JSON.stringify((() => { // what is really on screen: Vietnamese left in it, or "You wins"
-      const out = [], w = document.createTreeWalker(document.body, 4), VI = /[ăâđêôơưĂÂĐÊÔƠƯà-ãè-íò-õùúýÀ-ÃÈ-ÍÒ-ÕÙÚÝĩũạ-ỹẠ-Ỹ]/;
+      const out = [], w = document.createTreeWalker(document.body, 4), EN = (window.I18N || {}).lang === 'vi', VI = /[ăâđêôơưĂÂĐÊÔƠƯà-ãè-íò-õùúýÀ-ÃÈ-ÍÒ-ÕÙÚÝĩũạ-ỹẠ-Ỹ]/;
       for (let n = w.nextNode(); n; n = w.nextNode()) { const e = n.parentElement, t = n.nodeValue.trim(); if (!t || !e || e.closest('[data-raw], .chat-bub, script, style')) continue;
+        if (EN) { if (!VI.test(t) && /[a-z]{2,}/i.test(t)) out.push({ text: t, in: e.className + ' < ' + (e.parentElement ? e.parentElement.textContent.trim().slice(0, 110) : '') }); continue; } // Vietnamese mode: text with no Vietnamese in it
         if (VI.test(t) || /\\bYou (is|has|was|wins|[a-z]{2,}s)\\b/.test(t + ' ' + (n.nextSibling ? n.nextSibling.textContent : ''))) out.push({ text: t, in: e.className + ' < ' + (e.parentElement ? e.parentElement.textContent.trim().slice(0, 110) : '') }); }
       return out; })())`, returnByValue: true });
     try { JSON.parse(r.result.result.value).forEach(x => MISSED.set(x.text, { ...x, shot: file })); } catch (e) { /* a busy Edge */ }
