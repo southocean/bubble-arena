@@ -1,0 +1,184 @@
+[
+ {
+  "ids": [
+   "cup-grab",
+   "cookie-face",
+   "musical-chairs",
+   "wink-murder"
+  ],
+  "cells": [
+   "flat cobalt blue background, bold 1960s Swiss poster cut-out: two big cream hands reaching from left and right edges towards one small red cup in the exact middle, gap still open",
+   "pale mint background, loose ink line drawing with one flat colour: a tilted-back face seen from the side with one brown chocolate-chip cookie sliding down the forehead, the cookie the only coloured thing",
+   "warm mustard background, mid-century linocut: one single empty red chair seen from the front, and the long dark shadows of three people rushing at it from below",
+   "solid black background, film-noir engraving in cream lines: one open eye and one eye closed in a wink, nothing else"
+  ]
+ },
+ {
+  "ids": [
+   "flip-cup",
+   "limbo",
+   "charades",
+   "spaghetti-tower"
+  ],
+  "cells": [
+   "hot orange background, stop-motion poster: one white paper cup drawn five times along an arc, turning over in the air from upright to upside down",
+   "deep turquoise background, simple 1970s travel-poster shapes: a person bent far backwards under a horizontal striped pole, body one smooth yellow curve",
+   "soft lilac background, charcoal silhouette: one black mime-like figure in a huge pose flapping arms like a bird, its shadow on the floor is a real bird",
+   "very light grey background, fine technical blueprint lines in blue: a wobbly tall tower of thin sticks with one fluffy white marshmallow on top, lots of empty space"
+  ]
+ },
+ {
+  "ids": [
+   "shake-it-out",
+   "candle-words",
+   "pinata",
+   "exquisite-corpse"
+  ],
+  "cells": [
+   "bubblegum pink background, chunky sticker style: a tissue box seen from behind strapped on a belt with white ping-pong balls bursting out and motion lines",
+   "near-black night blue background, soft gouache: a row of seven small candles, the first three just blown out with thin curls of smoke, the others glowing warm",
+   "bright yellow background, Mexican papel-picado cut-paper look: a striped paper donkey pinata cracked in the middle with sweets falling out",
+   "cream paper background, surreal pen drawing on paper folded in three: bird head, human body in a suit, octopus legs, the two fold lines visible"
+  ]
+ },
+ {
+  "ids": [
+   "wrap-ball",
+   "tug-of-war",
+   "who-am-i",
+   "red-light"
+  ],
+  "cells": [
+   "dark plum background, glossy simple shapes: one big see-through ball of cling film with small sweets and a coin trapped inside, one loose end hanging",
+   "brick red background, rough woodcut print in cream and black: a thick rope straight across the picture pulled tight, a knotted cloth in the middle, one strong hand on each end",
+   "sky blue background, flat cartoon: a puzzled face looking up at a blank yellow sticky note on its own forehead",
+   "two halves, left green right red, stark graphic: one person frozen mid-run on one leg exactly on the border line"
+  ]
+ },
+ {
+  "ids": [
+   "colour-call",
+   "sack-race",
+   "two-truths",
+   "kubb"
+  ],
+  "cells": [
+   "white background, four large flat squares red blue green yellow in a grid, one open hand hovering above the red square (redrawn alone: src/banner-colour-call.png)",
+   "grass green background, naive folk-art painting: one brown sack with two hands gripping its rim, high in the air mid-jump, small shadow far below",
+   "burgundy background, elegant playing-card style: three identical cream masks in a row, the third one has a long wooden nose",
+   "pale wheat background, Scandinavian minimalist shapes: one wooden block king with a small carved crown standing in short grass, a round baton spinning towards it"
+  ]
+ },
+ {
+  "ids": [
+   "bottle-fishing",
+   "balloon-stomp",
+   "spoons",
+   "fukuwarai"
+  ],
+  "cells": [
+   "deep sea green background, children's picture-book ink: a short stick with string and a ring lowering towards the neck of a bottle lying on its side like a fish",
+   "electric violet background, pop-art halftone: one big sneaker sole coming down on one round red balloon just before it bursts",
+   "royal blue background, Art Deco poster: a circle of silver spoons pointing to the centre like a sunburst, one spoon missing from the circle",
+   "Japanese red background, flat woodblock simplicity: an empty white round face with its eyes, nose and mouth lying in all the wrong places"
+  ]
+ },
+ {
+  "ids": [
+   "hand-foot-hop",
+   "egg-spoon",
+   "blind-mans-buff",
+   "kings-cup"
+  ],
+  "cells": [
+   "chalkboard dark green background, white chalk drawing: a path of hand prints and foot prints going up in rows",
+   "baby blue background, quiet still life in gouache: one white egg balanced in one spoon held out at arm's length, everything else empty",
+   "warm sand background, brush-ink painting with one colour: a person with a red blindfold and arms stretched out, small footprints running in a circle around",
+   "dark bottle-green background, vintage pub label style: one tall glass cup with a golden crown on it, playing cards fanned around its foot"
+  ]
+ },
+ {
+  "ids": [
+   "paper-pass",
+   "freeze-dance",
+   "pass-the-parcel",
+   "beer-pong"
+  ],
+  "cells": [
+   "coral background, two simple profile faces nose to nose from left and right with one white sheet of paper held between their lips",
+   "ice blue background, disco poster: a dancer in a wild pose completely frozen inside a clear block of ice, a small mirror ball above",
+   "kraft paper brown background, cut-paper collage: one parcel with many torn layers of differently patterned wrapping paper peeling open like an onion",
+   "bright red background, flat graphic seen from straight above: a triangle of ten white-rimmed cups and one white ball about to drop in"
+  ]
+ },
+ {
+  "ids": [
+   "back-drawing",
+   "flag-steal",
+   "fishbowl",
+   "mummy-wrap"
+  ],
+  "cells": [
+   "notebook paper background with blue lines, child's crayon: three people in a row seen from the side each drawing on the next one's back, the cat drawing becomes a potato",
+   "strong yellow background, Vietnamese propaganda-poster shapes: one red flag stuck in a chalk circle, two hands snatching at it from both sides",
+   "calm aqua background, one round glass fishbowl full of folded paper slips instead of fish, one slip jumping out like a goldfish",
+   "midnight purple background, funny cartoon: a person completely wrapped in white toilet paper with only two eyes showing, the roll still hanging from the arm"
+  ]
+ },
+ {
+  "ids": [
+   "item-dash",
+   "snowball-scoop",
+   "cup-catch",
+   "rps-train"
+  ],
+  "cells": [
+   "tomato red background, retro cartoon: one person sprinting hard holding a single striped sock up high like a trophy",
+   "frosty pale blue background, soft felt-craft look: two hands stuck inside red cups like paws scooping one big heap of white marshmallows",
+   "lime green background, bold flat comic: a person balancing a cup on top of the head, eyes looking up, one white ping-pong ball falling towards it on a dotted arc",
+   "dark teal background, railway-poster style: a long conga line of people with hands on shoulders seen from the side curving like a train, the leader holds up a fist"
+  ]
+ },
+ {
+  "ids": [
+   "heads-or-tails",
+   "people-bingo",
+   "birthday-line",
+   "sleeping-lions"
+  ],
+  "cells": [
+   "deep emerald green background, engraved banknote style: one giant gold coin spinning on its edge in the middle, nothing else",
+   "bright white background, child's felt-tip drawing: a 4 by 4 grid where four squares in one diagonal hold four different smiling faces in red, blue, yellow and green, the other squares empty",
+   "dusty rose background, paper cut-out: a row of seven people seen from behind ordered from very short to very tall like a staircase, all the same dark plum colour, each with a finger at the lips",
+   "night violet background, soft children's picture-book gouache: one big orange lion sleeping curled up on its side, one eye slightly open"
+  ]
+ },
+ {
+  "ids": [
+   "telephone",
+   "dragon-snake",
+   "thumb-war",
+   "dots-and-boxes"
+  ],
+  "cells": [
+   "light sky blue background, one single continuous black line drawing: a mouth on the left whose line becomes a tangled knot in the middle and ends in an ear on the right, the ear filled with red",
+   "strong vermilion background, Vietnamese Dong Ho folk woodblock print: five children in a curved line holding each other's waists, their line forming the body of a dragon, the first child wearing a dragon head",
+   "lemon yellow background, vintage boxing-poster halftone: two thumbs wearing tiny boxing gloves facing each other, the fists below them hooked together",
+   "graph-paper background in very pale blue, ballpoint pen look: a small grid of dots, some joined by lines, with exactly one square filled in solid red"
+  ]
+ },
+ {
+  "ids": [
+   "table-quiz",
+   "twenty-questions",
+   "simon-says",
+   "mafia"
+  ],
+  "cells": [
+   "chalkboard dark grey background, white chalk drawing: one giant light bulb whose glowing wire inside is a small pencil, the bulb glow the only yellow",
+   "pale peach background, minimal flat shape: one huge elephant hiding badly behind one very thin small tree, elephant in slate blue",
+   "bright turquoise background, 1950s wooden-toy poster: one jointed wooden puppet figure touching its own nose with one finger",
+   "deep wine red background, 1930s gangster noir poster with flat shapes: a black fedora hat floating over two white eyes in the dark, nothing else"
+  ]
+ }
+]

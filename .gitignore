@@ -4,3 +4,6 @@ node_modules/
 # review-only admin page (shots, videos): local, never published
 admin.html
 admin/
+
+# raw ChatGPT sheets of the party games (the cut webp files are published)
+party/art/src/

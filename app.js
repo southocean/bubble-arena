@@ -937,7 +937,8 @@
     $app.innerHTML = paint(
       '<div class="arena">' +
       '<header class="ar-top"><div class="ar-logo"><span class="ar-bubs" aria-hidden="true"><i></i><i></i><i></i></span><span><b>Bubble Arena</b><small>Đấu Trường Bọt Game</small></span></div>' + libFind +
-      '<nav>' + langBtn('btn ghost sm') + '<a class="btn ghost sm" href="?me">' + icon('trophy') + ' My stats</a><button class="btn sm" data-land="create">' + icon('play') + ' Create room</button></nav></header>' +
+      '<nav>' + langBtn('btn ghost sm') + '<a class="btn ghost sm" href="?me">' + icon('trophy') + ' My stats</a><button class="btn sm" data-land="create">' + icon('play') + ' Create room</button></nav>' +
+      '<div class="ar-tabs-row"><nav class="ar-tabs" aria-label="Game libraries"><a class="ar-tab on" href="./" aria-current="page">Online games</a><a class="ar-tab" href="party/">Party games</a></nav></div></header>' +
       '<section class="ar-hero"><h1>Game night, <span>one link.</span></h1><p>Pick a game, make a room, everyone joins with their phone. Got a TV or laptop? Make it the big screen.</p>' +
       '<form id="joinf" class="entry-join ar-join"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CODE" aria-label="Room code" value="' + esc(last || '') + '"><button class="btn">' + icon('join') + ' Join room</button></form></section>' +
       contHTML() + libHTML() +

@@ -14,6 +14,7 @@ Bubble Arena is a phones + TV party-game library for Nam's Vietnamese friend gro
   When a rule changes, update it in the same commit as the code.
 - **`docs/<GAME>.md`**: rules as built, decisions and QA notes for each game.
 - **`docs/NEXT-GAMES.md`**: the build-next list.
+- **`docs/PARTY.md`**: the Party games tab (`party/`): real-life games with comic-page rules, separate from the online games. QA notes in `docs/PARTY-QA.md`.
 
 ## The tester: Nam Ngu
 - **The agent:** `.claude/agents/nam-ngu.md` is a subagent (`subagent_type: "nam-ngu"`). It plays a game from the seat against docs/NAM-NGU.md and returns a numbered backlog, what feels great, and a verdict per rule. It never edits code.
