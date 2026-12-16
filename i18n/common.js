@@ -124,5 +124,6 @@ window.I18N && window.I18N.add('common', {
   'Chúa công, trung thần, phản tặc và nội gián. Mỗi người một tướng, một vai bí mật. Đánh, né, cứu: ai còn đứng cuối cùng?':
     'Lord, loyalists, rebels and a spy. Everyone gets a general and a secret role. Strike, dodge, rescue: who is left standing?',
   'Âu Lạc dựng thành Cổ Loa, nhưng gián điệp nhà Triệu đã trà trộn vào. Rùa Vàng biết hết mà phải giấu mình: Âu Lạc thắng rồi, Trọng Thủy vẫn còn một lần chỉ mặt Rùa Vàng để cướp nỏ thần!':
-    'Au Lac builds the Co Loa citadel, but spies from Trieu have slipped in. The Golden Turtle knows everything yet must stay hidden: even if Au Lac wins, Trong Thuy gets one last chance to point out the Golden Turtle and steal the magic crossbow!'
+    'Au Lac builds the Co Loa citadel, but spies from Trieu have slipped in. The Golden Turtle knows everything yet must stay hidden: even if Au Lac wins, Trong Thuy gets one last chance to point out the Golden Turtle and steal the magic crossbow!',
+  '{0} và {1}': '{0} and {1}',
 });

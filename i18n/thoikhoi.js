@@ -79,5 +79,6 @@ window.I18N && window.I18N.add('thoikhoi', {
   'Chờ lá tiếp theo': 'Wait for the next card',
   'Chưa tới lượt bạn': 'Not your turn yet',
   'Hết xu rồi, phải lấy': 'Out of coins, you must take it',
-  '🚪 {0} rời ván': '🚪 {0} left the game'
+  '🚪 {0} rời ván': '🚪 {0} left the game',
+  'Giữa bàn lật một lá. Tới lượt bạn chọn một trong hai:': 'One card is turned up in the middle. On your turn, do one of two things:',
 });

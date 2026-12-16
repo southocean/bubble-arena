@@ -68,6 +68,11 @@
     });
     return any ? out.join('') : null;
   }
+  // '{0} wins' also serves "Bạn": You wins -> You win (also when You and the verb are two pieces of text, see node())
+  const base = w => ({ is: 'are', was: 'were', has: 'have', does: 'do', goes: 'go', 'isn’t': 'aren’t', 'doesn’t': 'don’t', 'hasn’t': 'haven’t', 'wasn’t': 'weren’t' })[w] ||
+    (/^(always|as|this|its|yours|perhaps|plus|us)$|ss$|us$/.test(w) ? w : /[^aeiou]ies$/.test(w) ? w.slice(0, -3) + 'y' : /(ch|sh|ss|x|zz)es$/.test(w) ? w.slice(0, -2) : /s$/.test(w) ? w.slice(0, -1) : w);
+  const VERB = /^(\s*)([a-z]+(?:n’t)?)(?=\s|$|[!.,:])/;
+  const you = s => s.replace(/^(\W*You )([a-z]+(?:n’t)?)\b(?!’)/, (_, a, w) => a + base(w));
   const miss = new Map();
   function t(text) {
     if (!en || !text || !HAS.test(text)) return text;
@@ -75,7 +80,7 @@
     if (r === undefined) {
       const s = norm(text), h = tr(s, 0);
       if (h == null && !names.has(s)) miss.set(s, scope);
-      r = h == null ? text : /^\s*/.exec(text)[0] + h + /\s*$/.exec(text)[0];
+      r = h == null ? text : /^\s*/.exec(text)[0] + (/^\W*Bạn /.test(s) ? you(h) : h) + /\s*$/.exec(text)[0];
       if (cache.size > 6000) cache.clear();
       cache.set(k, r);
     }
@@ -84,7 +89,11 @@
   const done = new WeakMap(); // text node -> what we wrote: never translate our own English again
   function node(n) {
     if (done.get(n) === n.nodeValue) return;
-    const v = t(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v;
+    let v = t(n.nodeValue);
+    if (v !== n.nodeValue) {
+      const p = n.previousSibling; if (p && p.textContent.trim() === 'You') v = v.replace(VERB, (_, a, w) => a + base(w));
+      n.nodeValue = v;
+    }
     done.set(n, v);
   }
   function attrs(e) { for (const a of ATTRS) if (e.hasAttribute(a)) { const o = e.getAttribute(a), v = t(o); if (v !== o) e.setAttribute(a, v); } }

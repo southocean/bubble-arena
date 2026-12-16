@@ -73,5 +73,6 @@ window.I18N && window.I18N.add('xuyenviet', {
   'Chỉ chủ phòng kết thúc được': 'Only the host can end it', 'Chọn một thẻ ngửa': 'Pick a face-up card', 'Chọn vé trước đã': 'Pick your tickets first', 'Cần ít nhất 2 người': 'Needs at least 2 players',
   'Giữ ít nhất {0}': 'Keep at least {0}', 'Hết thẻ trong chồng': 'The deck is empty', 'Không có chặng này': 'No such leg', 'Không có ván nào': 'No game running', 'Không có vé để chọn': 'No tickets to pick',
   'Không đủ thẻ {0}': 'Not enough {0} cards', 'Không đủ thẻ': 'Not enough cards', 'Không đủ toa (còn {0})': 'Not enough wagons ({0} left)', 'Lá thứ hai không được lấy Đầu Máy ngửa': 'The second card can’t be a face-up Engine',
-  'Phải trả đúng {0}': 'You must pay exactly {0}', 'Rút thêm một thẻ nữa': 'Draw one more card', 'Sai màu thẻ': 'Wrong colour', 'Ván đã hết': 'The game is over', 'Xuyên Việt dành cho 2–5 người': 'Ticket to Ride is for 2–5 players'
+  'Phải trả đúng {0}': 'You must pay exactly {0}', 'Rút thêm một thẻ nữa': 'Draw one more card', 'Sai màu thẻ': 'Wrong colour', 'Ván đã hết': 'The game is over', 'Xuyên Việt dành cho 2–5 người': 'Ticket to Ride is for 2–5 players',
+  'BIỂN BẮC': 'NORTH SEA',
 });

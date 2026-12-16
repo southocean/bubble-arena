@@ -162,5 +162,6 @@ window.I18N && window.I18N.add('tranhke', {
   'Kỳ diệu': 'Wonderful',
   'Chuyến đi cuối cùng': 'The last trip',
   'chờ mọi người góp tranh': 'waiting for everyone to add a picture',
-  '🪭 Bạn': '🪭 You'
+  '🪭 Bạn': '🪭 You',
+  '{0} và {1} hoá rồng!': '{0} and {1} become dragons!',
 });

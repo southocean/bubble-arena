@@ -76,5 +76,8 @@ window.I18N && window.I18N.add('noigian', {
   '🏯 Phi vụ {0} thành công': '🏯 Raid {0} succeeded', '🔥 Phi vụ {0} thất bại': '🔥 Raid {0} failed',
   '🏯 Phi vụ {0} thành công · {1} Phá': '🏯 Raid {0} succeeded · {1} Sabotage', '🔥 Phi vụ {0} thất bại · {1} Phá': '🔥 Raid {0} failed · {1} Sabotage',
   '✉️ {0} nhận Mật Thư': '✉️ {0} gets the Secret Letter', '✉️ {0} đọc mật thư về {1}': '✉️ {0} reads the letter about {1}',
-  '🏆 {0} thắng': '🏆 {0} win', '🛑 Ván dừng': '🛑 Game stopped', '⏰ Hết giờ, đội được chọn ngẫu nhiên': '⏰ Time’s up, the team is picked at random', '🚪 {0} rời ván': '🚪 {0} left the game'
+  '🏆 {0} thắng': '🏆 {0} win', '🛑 Ván dừng': '🛑 Game stopped', '⏰ Hết giờ, đội được chọn ngẫu nhiên': '⏰ Time’s up, the team is picked at random', '🚪 {0} rời ván': '🚪 {0} left the game',
+  'đã chọn đủ {0} người': 'has picked all {0}',
+  'đã chọn đủ': 'has picked all',
+  'chọn {0} người': 'picks {0} people',
 });

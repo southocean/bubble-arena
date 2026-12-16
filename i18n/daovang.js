@@ -93,5 +93,6 @@ window.I18N && window.I18N.add('daovang', {
   'Chỉ chủ phòng ({0}) mới kết thúc được': 'Only the host ({0}) can end it',
   'Chưa tới lúc chọn': 'Not time to choose yet',
   'Bạn đã về trại': 'You already went home',
-  '🚪 {0} rời ván': '🚪 {0} left the game'
+  '🚪 {0} rời ván': '🚪 {0} left the game',
+  'còn {0} trên lá': '{0} left on the card',
 });

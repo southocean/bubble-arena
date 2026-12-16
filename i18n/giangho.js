@@ -157,5 +157,8 @@ window.I18N && window.I18N.add('giangho', {
   'Cần {0} lá Chém': 'Needs {0} Strikes', '{0} ngoài tầm (cách {1}, tầm {2})': '{0} is out of range (distance {1}, range {2})',
   '{0} không còn lá nào': '{0} has no cards left', '{0} đang đầy máu': '{0} is at full HP', 'Đã có {0}': 'Already have {0}', 'Bỏ đúng {0} lá': 'Discard exactly {0} cards',
   'Đã đoán {0}/{1}': 'Guessed {0}/{1}',
-  'Đoán vai người còn sống: chạm một ghế để đổi.': 'Guess the roles of the living: tap a seat to change.'
+  'Đoán vai người còn sống: chạm một ghế để đổi.': 'Guess the roles of the living: tap a seat to change.',
+  'Đã đoán {0}/{1} · chấm điểm cuối ván': 'Guessed {0}/{1} · scored at the end',
+  '👑 Minh Chủ: {0}': '👑 Chief: {0}',
+  '👑 Minh Chủ:': '👑 Chief:',
 });

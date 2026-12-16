@@ -128,5 +128,7 @@ window.I18N && window.I18N.add('khanhoang', {
   'Người này chưa đồng ý': 'This player hasn’t agreed', 'Bạn không còn đủ để đưa': 'You no longer have enough to give',
   'Chưa dùng thẻ được lúc này': 'Can’t play a card right now', 'Thẻ này không dùng được': 'This card can’t be played',
   'Mỗi lượt chỉ dùng một thẻ': 'Only one card per turn', 'Chọn 2 tài nguyên': 'Pick 2 resources', 'Kho không đủ': 'The bank is short', 'Chọn một tài nguyên': 'Pick a resource',
-  'Không còn chỗ đào Kênh': 'No room left for a Canal'
+  'Không còn chỗ đào Kênh': 'No room left for a Canal',
+  '🏦 {0} đổi {1} {2} lấy 1 {3}': '🏦 {0} trades {1} {2} for 1 {3}',
+  '🤝 {0} đổi với {1}': '🤝 {0} trades with {1}',
 });

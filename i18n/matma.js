@@ -558,5 +558,7 @@ window.I18N && window.I18N.add('matma', {
   'Praha': 'Prague',
   'Warszawa': 'Warsaw',
   '“{0}” · {1}': '“{0}” · {1}',
-  '“{0}”': '“{0}”'
+  '“{0}”': '“{0}”',
+  '{0} · trúng {1}': '{0} · {1} hits',
+  '· trúng {0}': '· {0} hits',
 });
