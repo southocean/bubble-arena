@@ -897,7 +897,7 @@
         '<p class="gc-meta">' + g.players + ' players · ' + g.modes + '</p><p class="gr-desc">' + g.desc + '</p></div>' +
         '<div class="gr-btns">' + heart(k) + '<button class="btn sm" data-land="create" data-game="' + k + '">' + icon('play') + ' Play</button><button class="btn ghost sm" data-land="rules" data-game="' + k + '">Rules</button></div></article>';
       return '<article class="ltile lib-item" data-gk="' + k + '"' + hide + '><button class="lt-hit" data-land="create" data-game="' + k + '" aria-label="Play ' + esc(g.name) + '">' + art[k] +
-        '<span class="lt-name"><b>' + g.icon + ' ' + (g.short || g.name) + '</b><small>👥 ' + g.players + '</small></span></button>' + rankTag(k, i) + heart(k) +
+        '<span class="lt-name"><b>' + g.icon + ' ' + (g.short || g.name) + '</b>' + (g.like ? '<small class="gp-like" data-raw>like ' + g.like + '</small>' : '') + '<small>👥 ' + g.players + '</small></span></button>' + rankTag(k, i) + heart(k) +
         '<button class="lt-rules" data-land="rules" data-game="' + k + '" aria-label="How to play ' + esc(g.name) + '">?</button></article>';
     };
     const LAYS = [['big', 'Big cards', '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="8" rx="2"/><rect x="3" y="13" width="18" height="8" rx="2"/></svg>'],
