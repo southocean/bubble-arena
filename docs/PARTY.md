@@ -23,6 +23,12 @@ Both files are fetched with `?v=` cache-busting (`VERSION` in `party/party.js`).
 - `xmas`: boolean (enables the Christmas filter).
 - `banner`, `art` (6 strings): art-generation briefs.
 
+### `party/games.vi.json` (Vietnamese, object keyed by game `id`)
+- Language: `?lang=en|vi`, else localStorage `ba-lang`, else Vietnamese (shared with the main site). The header burger menu has My stats and the language switch (stores `ba-lang` and `ms-lang`, drops `?lang`, keeps the hash, reloads).
+- Holds every visible text: `name`, `also` (Vietnamese names plus the English ones, so search finds both), `line`, `props` (`item`, `qty`), `goal`, `steps`, `win`, `whatif`, `tip`, `kidsVersion`, `safety`, `from` (`place`, `local`, `note`), `table`. Same array lengths as `games.json`; `banner`, `art`, numbers and filter values are not repeated.
+- Merged over `games.json` at load, only in Vietnamese (`mergeVi`, keeps the English game as `g._en`). Filters (`FREE_PROP`, hash values) and sorting use the English values; search covers both languages.
+- Interface strings go through `T(vi, en)` in `party.js`; fixed page texts are set in `applyStatic()`. A new game needs a `games.vi.json` entry too.
+
 ### `party/videos.json` (object keyed by game `id`)
 - Value is `{ id, title, by, short, start, end? }` or `null`.
 - Thumbnails load from `https://i.ytimg.com/vi/<id>/hqdefault.jpg`; embeds load lazily from `youtube-nocookie.com` only on tap (`short: true` renders 9:16, max `60vh`). Missing or `null` entries omit the video section.

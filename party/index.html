@@ -1,67 +1,79 @@
 <!doctype html>
-<html lang="en">
+<html lang="vi">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FBF3E4">
-<title>Party games · Bubble Arena</title>
-<meta name="description" content="Real games for a real room. No phones needed. Illustrated step-by-step guides to physical party games.">
+<title>Game tiệc · Bubble Arena</title>
+<meta name="description" content="Game thật cho buổi tiệc thật. Hướng dẫn từng bước có hình minh họa cho các game tiệc ngoài đời.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%23FBF3E4'/><circle cx='22' cy='38' r='14' fill='%23FF6B57'/><circle cx='42' cy='21' r='10' fill='%2314213D'/><circle cx='46' cy='45' r='7' fill='%2315635C'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="party.css?v=202612162330">
+<link rel="stylesheet" href="party.css?v=202612170100">
 </head>
 <body>
 <div id="page-shell" class="shell">
   <header class="site-head">
     <div class="head-row">
-      <a class="brand" href="../" aria-label="Bubble Arena home">
+      <a class="brand" href="../" aria-label="Về trang chủ Bubble Arena">
         <span class="bubs" aria-hidden="true"><i></i><i></i><i></i></span>
         <span class="brand-name">Bubble Arena</span>
       </a>
-      <nav class="tabs" aria-label="Game libraries">
-        <a class="tab" href="../">Online games</a>
-        <a class="tab on" href="./" aria-current="page">Party games</a>
+      <nav class="tabs" aria-label="Thư viện game">
+        <a class="tab" id="tab-online" href="../">Game online</a>
+        <a class="tab on" id="tab-party" href="./" aria-current="page">Game tiệc</a>
       </nav>
+      <div class="pmenu">
+        <button type="button" class="icon-btn pmenu-btn" id="menu-btn" aria-haspopup="true" aria-expanded="false" aria-controls="menu-drop" aria-label="Menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="pmenu-drop" id="menu-drop" hidden>
+          <a class="pmenu-item" href="../?me">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5v1.5A3 3 0 0 0 8 10.5M16 6h3v1.5a3 3 0 0 1-3 3M12 13v4M8.5 20h7M10 17h4"/></svg>
+            <span id="menu-stats-label">Thống kê của tôi</span>
+          </a>
+          <button type="button" class="pmenu-item" id="menu-lang">🌐 English</button>
+        </div>
+      </div>
     </div>
-    <p class="tagline">Real games for a real room. No phones needed.</p>
+    <p class="tagline" id="tagline">Game thật cho buổi tiệc thật. Không cần điện thoại.</p>
   </header>
 
-  <section class="toolbar" id="toolbar" aria-label="Search and filter games">
+  <section class="toolbar" id="toolbar" aria-label="Tìm và lọc game">
     <div class="toolbar-inner">
       <div class="search-row">
         <div class="search-wrap">
           <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
-          <input id="search-input" type="search" autocomplete="off" spellcheck="false" placeholder="Search games" aria-label="Search party games">
+          <input id="search-input" type="search" autocomplete="off" spellcheck="false" placeholder="Tìm game" aria-label="Tìm game tiệc">
         </div>
         <button type="button" class="btn-filters" id="open-filters" aria-haspopup="dialog" aria-controls="filter-sheet">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>
-          <span>Filters</span>
+          <span id="open-filters-label">Bộ lọc</span>
           <span class="filter-badge" id="filter-badge" hidden>0</span>
         </button>
         <div class="toolbar-actions">
-          <p class="result-count" id="result-count" role="status" aria-live="polite">Loading games…</p>
-          <button type="button" class="btn-clear-inline" id="clear-inline" hidden>Clear</button>
+          <p class="result-count" id="result-count" role="status" aria-live="polite">Đang tải game…</p>
+          <button type="button" class="btn-clear-inline" id="clear-inline" hidden>Xóa</button>
           <button type="button" class="btn-pick" id="pick-btn">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="15" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1.4" fill="currentColor" stroke="none"/></svg>
-            <span>Pick one for us</span>
+            <span id="pick-label">Chọn giúp tụi mình</span>
           </button>
         </div>
       </div>
-      <div class="desktop-filters" id="desktop-filters" aria-label="Filter chips"></div>
+      <div class="desktop-filters" id="desktop-filters" aria-label="Các bộ lọc"></div>
     </div>
   </section>
 
   <main class="main" id="main">
-    <p class="lost-game" id="lost-game" role="status" hidden>We could not find that game. Here are all of them.</p>
+    <p class="lost-game" id="lost-game" role="status" hidden>Không tìm thấy game đó. Đây là tất cả game.</p>
     <div class="grid" id="game-grid" aria-live="polite"></div>
     <div class="empty-state" id="empty-state" hidden>
-      <p class="empty-msg">No party games match those filters.</p>
-      <button type="button" class="btn-primary" id="empty-clear">Clear filters</button>
+      <p class="empty-msg" id="empty-msg">Không có game tiệc nào khớp với các bộ lọc đó.</p>
+      <button type="button" class="btn-primary" id="empty-clear">Xóa bộ lọc</button>
     </div>
     <div class="load-error" id="load-error" hidden>
-      <p class="empty-msg">Could not load the games list. Please refresh the page.</p>
+      <p class="empty-msg" id="load-error-msg">Không tải được danh sách game. Bạn tải lại trang nha.</p>
     </div>
   </main>
 </div>
@@ -71,15 +83,15 @@
   <div class="filter-sheet" id="filter-sheet" role="dialog" aria-modal="true" aria-labelledby="filter-sheet-title" tabindex="-1">
     <div class="sheet-grab" aria-hidden="true"><i></i></div>
     <div class="filter-sheet-head">
-      <h2 id="filter-sheet-title">Filter games</h2>
-      <button type="button" class="icon-btn" id="close-filters" aria-label="Close filters">
+      <h2 id="filter-sheet-title">Lọc game</h2>
+      <button type="button" class="icon-btn" id="close-filters" aria-label="Đóng bộ lọc">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>
       </button>
     </div>
     <div class="filter-sheet-body" id="mobile-filters"></div>
     <div class="filter-sheet-foot">
-      <button type="button" class="btn-ghost" id="mobile-clear">Clear</button>
-      <button type="button" class="btn-primary" id="mobile-apply">Show games</button>
+      <button type="button" class="btn-ghost" id="mobile-clear">Xóa</button>
+      <button type="button" class="btn-primary" id="mobile-apply">Xem game</button>
     </div>
   </div>
 </div>
@@ -90,15 +102,15 @@
     <div class="sheet-grab game-grab" id="game-grab" aria-hidden="true"><i></i></div>
     <div class="game-topbar" id="game-topbar">
       <div class="game-nav">
-        <button type="button" class="icon-btn" id="game-prev" aria-label="Previous game">
+        <button type="button" class="icon-btn" id="game-prev" aria-label="Game trước">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6L8.5 12l6 6"/></svg>
         </button>
-        <button type="button" class="icon-btn" id="game-next" aria-label="Next game">
+        <button type="button" class="icon-btn" id="game-next" aria-label="Game sau">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>
         </button>
       </div>
       <span class="game-pos" id="game-pos" aria-live="polite"></span>
-      <button type="button" class="icon-btn" id="game-close" aria-label="Close game">
+      <button type="button" class="icon-btn" id="game-close" aria-label="Đóng game">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>
       </button>
     </div>
@@ -106,7 +118,7 @@
   </div>
 </div>
 
-<script src="comic.js?v=202612162330"></script>
-<script src="party.js?v=202612162330"></script>
+<script src="comic.js?v=202612170100"></script>
+<script src="party.js?v=202612170100"></script>
 </body>
 </html>

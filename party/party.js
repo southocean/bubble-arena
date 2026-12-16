@@ -1,22 +1,36 @@
 (function () {
   'use strict';
 
-  const VERSION = '202612162330';
+  const VERSION = '202612170100';
   const FREE_PROP = /^(chairs?|(?:long\s+)?tables?|music(?:\s+player)?|timers?)$/i;
   const YT_ID = /^[a-zA-Z0-9_-]{6,20}$/;
 
+  /* ---------------- Language (shared with the main site) ----------------
+     ?lang=en|vi wins, else localStorage 'ba-lang', else Vietnamese. T(vi, en) picks the string. */
+  const LANG = (function () {
+    try { const u = new URLSearchParams(location.search).get('lang'); if (u === 'en' || u === 'vi') return u; } catch (e) { /* no URL API */ }
+    try { const s = localStorage.getItem('ba-lang'); if (s === 'en' || s === 'vi') return s; } catch (e) { /* private mode */ }
+    return 'vi';
+  })();
+  const VI = LANG === 'vi';
+  const T = (vi, en) => (VI ? vi : en);
+  document.documentElement.lang = LANG;
+  document.title = T('Game ti\u1ec7c \u00b7 Bubble Arena', 'Party games \u00b7 Bubble Arena');
+
+  const ENERGY = { active: T('S\u00f4i \u0111\u1ed9ng', 'Active'), moving: T('V\u1eadn \u0111\u1ed9ng', 'Moving'), seated: T('Ng\u1ed3i y\u00ean', 'Seated') };
+
   const FILTER_GROUPS = [
-    { key: 'who', label: 'Who', options: [['kids', 'Kids'], ['family', 'Family'], ['adults', 'Adults']] },
-    { key: 'energy', label: 'Energy', options: [['active', 'Active'], ['moving', 'Moving'], ['seated', 'Seated']] },
-    { key: 'mood', label: 'Mood', options: [['loud', 'Loud'], ['chatty', 'Chatty'], ['quiet', 'Quiet']] },
-    { key: 'players', label: 'Players', options: [['2', 'Just 2'], ['3-5', '3\u20135'], ['6-10', '6\u201310'], ['11-20', '11\u201320'], ['21+', '21+']] },
-    { key: 'where', label: 'Where', options: [['inside', 'Inside'], ['outside', 'Outside']] }
+    { key: 'who', label: T('Ai ch\u01a1i', 'Who'), options: [['kids', T('Tr\u1ebb em', 'Kids')], ['family', T('Gia \u0111\u00ecnh', 'Family')], ['adults', T('Ng\u01b0\u1eddi l\u1edbn', 'Adults')]] },
+    { key: 'energy', label: T('N\u0103ng l\u01b0\u1ee3ng', 'Energy'), options: [['active', ENERGY.active], ['moving', ENERGY.moving], ['seated', ENERGY.seated]] },
+    { key: 'mood', label: T('Kh\u00f4ng kh\u00ed', 'Mood'), options: [['loud', T('\u1ed2n \u00e0o', 'Loud')], ['chatty', T('R\u00f4m r\u1ea3', 'Chatty')], ['quiet', T('Y\u00ean t\u0129nh', 'Quiet')]] },
+    { key: 'players', label: T('S\u1ed1 ng\u01b0\u1eddi', 'Players'), options: [['2', T('Ch\u1ec9 2 ng\u01b0\u1eddi', 'Just 2')], ['3-5', '3\u20135'], ['6-10', '6\u201310'], ['11-20', '11\u201320'], ['21+', '21+']] },
+    { key: 'where', label: T('\u1ede \u0111\u00e2u', 'Where'), options: [['inside', T('Trong nh\u00e0', 'Inside')], ['outside', T('Ngo\u00e0i tr\u1eddi', 'Outside')]] }
   ];
 
   const TOGGLE_FILTERS = [
-    ['noProps', 'No props'],
-    ['trad', 'Traditional'],
-    ['xmas', 'Christmas']
+    ['noProps', T('Kh\u00f4ng c\u1ea7n \u0111\u1ed3', 'No props')],
+    ['trad', T('Truy\u1ec1n th\u1ed1ng', 'Traditional')],
+    ['xmas', T('Gi\u00e1ng sinh', 'Christmas')]
   ];
 
   const PLAYER_RANGES = {
@@ -154,24 +168,43 @@
   function shortPlace(place) {
     let s = String(place || '').replace(/\s*\([^)]*\)/g, '').trim();
     if (s.includes(',')) s = s.split(',')[0].trim();
-    if (s.length > 18 && /\band\b/i.test(s)) {
-      s = s.split(/\s+and\s+/i).map(p => p.replace(/^Ancient\s+/i, '').trim()).join(' \u00b7 ');
+    if (s.length > 18 && /\s(and|v\u00e0)\s/i.test(s)) {
+      s = s.split(/\s+(?:and|v\u00e0)\s+/i).map(p => p.replace(/^(?:Ancient|C\u1ed5)\s+/i, '').trim()).join(' \u00b7 ');
     }
     return s;
   }
 
+  // the filter logic always runs on the English original (g._en), whatever language is on screen
   function isNoProps(g) {
-    return !(g.props || []).some(p => p && p.need && !FREE_PROP.test(String(p.item || '').trim()));
+    return !((g._en || g).props || []).some(p => p && p.need && !FREE_PROP.test(String(p.item || '').trim()));
   }
 
+  // search finds both languages: the text on screen plus the English original
   function buildSearchBlob(g) {
-    const parts = [g.name, g.line];
-    if (Array.isArray(g.also)) parts.push(g.also.join(' '));
-    if (Array.isArray(g.props)) parts.push(g.props.map(p => p.item).join(' '));
-    if (g.from) {
-      parts.push(g.from.place || '', g.from.local || '');
+    const one = x => {
+      const parts = [x.name, x.line];
+      if (Array.isArray(x.also)) parts.push(x.also.join(' '));
+      if (Array.isArray(x.props)) parts.push(x.props.map(p => p.item).join(' '));
+      if (x.from) parts.push(x.from.place || '', x.from.local || '');
+      return parts.join(' ');
+    };
+    return fold(one(g) + ' ' + (g._en ? one(g._en) : ''));
+  }
+
+  // Vietnamese texts laid over the English game (same shape; numbers, art, ids and filter values stay English)
+  function mergeVi(g, v) {
+    const o = Object.assign({}, g, { _en: g });
+    if (!v) return o;
+    ['name', 'line', 'goal', 'win', 'tip', 'kidsVersion', 'safety'].forEach(k => { if (g[k] != null && v[k]) o[k] = v[k]; });
+    if (Array.isArray(v.also) && v.also.length) o.also = v.also;
+    if (Array.isArray(g.steps) && Array.isArray(v.steps)) o.steps = g.steps.map((s, i) => v.steps[i] || s);
+    if (Array.isArray(g.props) && Array.isArray(v.props)) o.props = g.props.map((p, i) => Object.assign({}, p, v.props[i] || {}));
+    if (Array.isArray(g.whatif) && Array.isArray(v.whatif)) o.whatif = g.whatif.map((w, i) => Object.assign({}, w, v.whatif[i] || {}));
+    if (g.from && v.from) o.from = Object.assign({}, g.from, v.from);
+    if (g.table && v.table) {
+      o.table = { title: v.table.title || g.table.title, rows: g.table.rows.map((r, i) => (v.table.rows && v.table.rows[i]) || r) };
     }
-    return fold(parts.join(' '));
+    return o;
   }
 
   function formatPlayers(arr) {
@@ -181,8 +214,9 @@
 
   function formatWhere(arr) {
     if (!Array.isArray(arr) || !arr.length) return '';
-    if (arr.includes('inside') && arr.includes('outside')) return 'Inside or outside';
-    return arr.map(cap).join(' or ');
+    const w = { inside: T('Trong nhà', 'Inside'), outside: T('Ngoài trời', 'Outside') };
+    if (arr.includes('inside') && arr.includes('outside')) return T('Trong nhà hoặc ngoài trời', 'Inside or outside');
+    return arr.map(x => w[x] || cap(x)).join(T(' hoặc ', ' or '));
   }
 
   function prefersReducedMotion() {
@@ -321,7 +355,7 @@
       '</div>'
     );
     deskParts.push(
-      '<div class="fgroup" role="group" aria-label="Special filters">' +
+      '<div class="fgroup" role="group" aria-label="' + T('Bộ lọc đặc biệt', 'Special filters') + '">' +
         TOGGLE_FILTERS.map(t =>
           '<button type="button" class="chip" data-ftoggle="' + t[0] + '" aria-pressed="false">' + esc(t[1]) + '</button>'
         ).join('') +
@@ -341,8 +375,8 @@
       '</div>'
     );
     mobParts.push(
-      '<div class="sheet-fgroup" role="group" aria-label="More options">' +
-        '<h3>More</h3>' +
+      '<div class="sheet-fgroup" role="group" aria-label="' + T('Thêm lựa chọn', 'More options') + '">' +
+        '<h3>' + T('Thêm', 'More') + '</h3>' +
         '<div class="sheet-fchips">' +
           TOGGLE_FILTERS.map(t =>
             '<button type="button" class="chip" data-ftoggle="' + t[0] + '" aria-pressed="false">' + esc(t[1]) + '</button>'
@@ -381,7 +415,7 @@
         ? '<span class="card-tag adult">18+</span>'
         : '';
 
-      const metaLine = formatPlayers(g.players) + ' \u00b7 ' + g.minutes + ' min \u00b7 ' + cap(g.energy);
+      const metaLine = formatPlayers(g.players) + ' \u00b7 ' + g.minutes + T(' phút', ' min') + ' \u00b7 ' + (ENERGY[g.energy] || cap(g.energy));
 
       a.innerHTML =
         '<div class="card-art" style="--tile-bg:' + colors.bg + ';--tile-ink:' + colors.ink + '">' +
@@ -435,25 +469,25 @@
     const anyActive = hasAnyFilterOrQuery(filters);
 
     if (anyActive) {
-      $resultCount.textContent = shown + ' of ' + total + ' games';
+      $resultCount.textContent = shown + T(' trên ', ' of ') + total + T(' game', ' games');
     } else {
-      $resultCount.textContent = total + (total === 1 ? ' game' : ' games');
+      $resultCount.textContent = total + T(' game', total === 1 ? ' game' : ' games');
     }
 
     $clearInline.hidden = !anyActive;
     $filterBadge.hidden = fCount === 0;
     $filterBadge.textContent = String(fCount);
     $openFilters.classList.toggle('has-active', fCount > 0);
-    $openFilters.setAttribute('aria-label', fCount > 0 ? 'Filters, ' + fCount + ' active' : 'Filters');
+    $openFilters.setAttribute('aria-label', fCount > 0 ? T('Bộ lọc, ' + fCount + ' đang bật', 'Filters, ' + fCount + ' active') : T('Bộ lọc', 'Filters'));
 
-    $mobileApply.textContent = 'Show ' + shown + (shown === 1 ? ' game' : ' games');
+    $mobileApply.textContent = T('Xem ' + shown + ' game', 'Show ' + shown + (shown === 1 ? ' game' : ' games'));
     $mobileClear.disabled = fCount === 0;
 
     $pickBtn.disabled = shown === 0;
     $emptyState.hidden = shown > 0 || total === 0;
     const onlyQ = fCount === 0, hasQ = !!filters.q.trim();
-    $emptyState.querySelector('.empty-msg').textContent = 'No party games match ' + (onlyQ ? 'that search.' : hasQ ? 'your search and filters.' : 'those filters.');
-    $emptyClear.textContent = onlyQ ? 'Clear search' : hasQ ? 'Clear all' : 'Clear filters';
+    $emptyState.querySelector('.empty-msg').textContent = T('Không có game tiệc nào khớp với ' + (onlyQ ? 'tìm kiếm đó.' : hasQ ? 'tìm kiếm và bộ lọc của bạn.' : 'các bộ lọc đó.'), 'No party games match ' + (onlyQ ? 'that search.' : hasQ ? 'your search and filters.' : 'those filters.'));
+    $emptyClear.textContent = onlyQ ? T('Xóa tìm kiếm', 'Clear search') : hasQ ? T('Xóa hết', 'Clear all') : T('Xóa bộ lọc', 'Clear filters');
 
     syncChipStates();
 
@@ -513,8 +547,8 @@
     if (idx >= 0) {
       const prevG = list[(idx - 1 + list.length) % list.length];
       const nextG = list[(idx + 1) % list.length];
-      $gamePrev.setAttribute('aria-label', 'Previous game: ' + prevG.name);
-      $gameNext.setAttribute('aria-label', 'Next game: ' + nextG.name);
+      $gamePrev.setAttribute('aria-label', T('Game trước: ', 'Previous game: ') + prevG.name);
+      $gameNext.setAttribute('aria-label', T('Game sau: ', 'Next game: ') + nextG.name);
       $gamePos.textContent = (idx + 1) + ' / ' + list.length;
     } else {
       $gamePos.textContent = '';
@@ -522,9 +556,9 @@
   }
 
   function formatPropsAlt(g) {
-    if (!g.props || !g.props.length) return 'You need: No props needed.';
-    return 'You need: ' + g.props.map(p =>
-      p.item + (p.qty ? ' (' + p.qty + ')' : '') + (p.need === false ? ', optional' : '')
+    if (!g.props || !g.props.length) return T('Cần chuẩn bị: không cần đồ nghề.', 'You need: No props needed.');
+    return T('Cần chuẩn bị: ', 'You need: ') + g.props.map(p =>
+      p.item + (p.qty ? ' (' + p.qty + ')' : '') + (p.need === false ? T(', tùy chọn', ', optional') : '')
     ).join(', ');
   }
 
@@ -534,29 +568,29 @@
       ? '<ul class="props-list">' + g.props.map(p =>
           '<li><span class="prop-item">' + esc(p.item) + '</span>' +
           (p.qty && p.qty !== '1' ? '<span class="prop-qty">(' + esc(p.qty) + ')</span>' : '') +
-          (p.need === false ? '<span class="prop-opt">optional</span>' : '') +
+          (p.need === false ? '<span class="prop-opt">' + T('tùy chọn', 'optional') + '</span>' : '') +
           '</li>'
         ).join('') + '</ul>'
-      : '<p class="slide-text">No props needed. Just gather your group and play.</p>';
+      : '<p class="slide-text">' + T('Không cần đồ nghề. Cứ rủ cả nhóm lại là chơi.', 'No props needed. Just gather your group and play.') + '</p>';
 
     const steps = Array.isArray(g.steps) ? g.steps : [];
     const slideDefs = [
       {
         num: 1,
-        kicker: 'You need',
+        kicker: T('Cần chuẩn bị', 'You need'),
         alt: formatPropsAlt(g),
         bodyHtml: propsHtml
       },
-      { num: 2, step: 1, kicker: 'Step 1', alt: steps[0] || '', bodyHtml: '<p class="slide-text">' + esc(steps[0] || '') + '</p>' },
-      { num: 3, step: 2, kicker: 'Step 2', alt: steps[1] || '', bodyHtml: '<p class="slide-text">' + esc(steps[1] || '') + '</p>' },
-      { num: 4, step: 3, kicker: 'Step 3', alt: steps[2] || '', bodyHtml: '<p class="slide-text">' + esc(steps[2] || '') + '</p>' },
-      { num: 5, step: 4, kicker: 'Step 4', alt: steps[3] || '', bodyHtml: '<p class="slide-text">' + esc(steps[3] || '') + '</p>' },
-      { num: 6, kicker: 'Who wins', alt: g.win || '', bodyHtml: '<p class="slide-text">' + esc(g.win || '') + '</p>' }
+      { num: 2, step: 1, kicker: T('Bước 1', 'Step 1'), alt: steps[0] || '', bodyHtml: '<p class="slide-text">' + esc(steps[0] || '') + '</p>' },
+      { num: 3, step: 2, kicker: T('Bước 2', 'Step 2'), alt: steps[1] || '', bodyHtml: '<p class="slide-text">' + esc(steps[1] || '') + '</p>' },
+      { num: 4, step: 3, kicker: T('Bước 3', 'Step 3'), alt: steps[2] || '', bodyHtml: '<p class="slide-text">' + esc(steps[2] || '') + '</p>' },
+      { num: 5, step: 4, kicker: T('Bước 4', 'Step 4'), alt: steps[3] || '', bodyHtml: '<p class="slide-text">' + esc(steps[3] || '') + '</p>' },
+      { num: 6, kicker: T('Ai thắng', 'Who wins'), alt: g.win || '', bodyHtml: '<p class="slide-text">' + esc(g.win || '') + '</p>' }
     ];
 
     const slidesHtml = slideDefs.map(s => {
       const kickerHtml = s.step
-        ? '<span class="slide-kicker"><span class="slide-step-num" aria-hidden="true">' + s.step + '</span>Step ' + s.step + ' of 4</span>'
+        ? '<span class="slide-kicker"><span class="slide-step-num" aria-hidden="true">' + s.step + '</span>' + T('Bước ' + s.step + ' / 4', 'Step ' + s.step + ' of 4') + '</span>'
         : '<span class="slide-kicker">' + esc(s.kicker) + '</span>';
 
       return '<article class="slide" data-slide-idx="' + (s.num - 1) + '">' +
@@ -569,18 +603,18 @@
     }).join('');
 
     const dotsHtml = slideDefs.map((s, i) =>
-      '<button type="button" class="dot-btn" role="tab" data-dot="' + i + '" aria-selected="' + (i === 0 ? 'true' : 'false') + '" aria-label="Slide ' + (i + 1) + ': ' + esc(s.kicker) + '"><i></i></button>'
+      '<button type="button" class="dot-btn" role="tab" data-dot="' + i + '" aria-selected="' + (i === 0 ? 'true' : 'false') + '" aria-label="' + T('Hình ', 'Slide ') + (i + 1) + ': ' + esc(s.kicker) + '"><i></i></button>'
     ).join('');
 
-    return '<section class="how-section" id="view-slides" aria-label="How it works, picture by picture" hidden>' +
+    return '<section class="how-section" id="view-slides" aria-label="' + T('Cách chơi, từng hình một', 'How it works, picture by picture') + '" hidden>' +
       '<div class="slides-stage">' +
-        '<div class="slides-track" id="slides-track" tabindex="0" aria-label="Step-by-step illustrations">' + slidesHtml + '</div>' +
+        '<div class="slides-track" id="slides-track" tabindex="0" aria-label="' + T('Hình minh họa từng bước', 'Step-by-step illustrations') + '">' + slidesHtml + '</div>' +
       '</div>' +
       '<div class="slides-controls">' +
-        '<button type="button" class="icon-btn slide-arrow prev" id="slide-prev" aria-label="Previous slide" disabled>' + ICONS.prev + '</button>' +
-        '<div class="slide-dots" role="tablist" aria-label="Choose slide">' + dotsHtml + '</div>' +
-        '<button type="button" class="icon-btn slide-arrow next" id="slide-next" aria-label="Next slide">' + ICONS.next + '</button>' +
-        '<button type="button" class="btn-play" id="slide-play" aria-label="Play slideshow">' + ICONS.play + '<span>Play</span></button>' +
+        '<button type="button" class="icon-btn slide-arrow prev" id="slide-prev" aria-label="' + T('Hình trước', 'Previous slide') + '" disabled>' + ICONS.prev + '</button>' +
+        '<div class="slide-dots" role="tablist" aria-label="' + T('Chọn hình', 'Choose slide') + '">' + dotsHtml + '</div>' +
+        '<button type="button" class="icon-btn slide-arrow next" id="slide-next" aria-label="' + T('Hình sau', 'Next slide') + '">' + ICONS.next + '</button>' +
+        '<button type="button" class="btn-play" id="slide-play" aria-label="' + T('Phát trình chiếu', 'Play slideshow') + '">' + ICONS.play + '<span>' + T('Phát', 'Play') + '</span></button>' +
       '</div>' +
     '</section>';
   }
@@ -594,16 +628,16 @@
     const channel = String(vid.by || 'YouTube').trim();
 
     return '<section class="detail-section" aria-labelledby="sec-video">' +
-      '<h3 class="section-heading" id="sec-video">Video</h3>' +
+      '<h3 class="section-heading" id="sec-video">' + T('Video', 'Video') + '</h3>' +
       '<div class="video-wrap">' +
         '<div class="video-frame' + (vid.short ? ' is-short' : '') + (vid.bars ? ' bars' : '') + '" id="video-frame">' +
-          '<button type="button" class="video-tile" id="video-load" aria-label="Watch ' + esc(g.name) + ' played on YouTube">' +
+          '<button type="button" class="video-tile" id="video-load" aria-label="' + esc(T('Xem ' + g.name + ' chơi trên YouTube', 'Watch ' + g.name + ' played on YouTube')) + '">' +
             '<img src="' + thumb + '" alt="" loading="lazy" decoding="async">' +
-            '<span class="video-play-pill">' + ICONS.play + '<span>Watch it played</span></span>' +
+            '<span class="video-play-pill">' + ICONS.play + '<span>' + T('Xem chơi thật', 'Watch it played') + '</span></span>' +
           '</button>' +
         '</div>' +
         '<a class="video-credit" href="' + watchUrl + '" target="_blank" rel="noopener noreferrer">' +
-          '<span>by ' + esc(channel) + ' on YouTube</span>' + ICONS.ext +
+          '<span>' + esc(T('của ' + channel + ' trên YouTube', 'by ' + channel + ' on YouTube')) + '</span>' + ICONS.ext +
         '</a>' +
       '</div>' +
     '</section>';
@@ -614,45 +648,45 @@
     if (g.tip) {
       notes.push(
         '<div class="note-card">' + ICONS.tip +
-          '<div class="note-body"><span class="note-label">Host tip</span><p class="note-text">' + esc(g.tip) + '</p></div>' +
+          '<div class="note-body"><span class="note-label">' + T('Mẹo cho người dẫn', 'Host tip') + '</span><p class="note-text">' + esc(g.tip) + '</p></div>' +
         '</div>'
       );
     }
     if (g.kidsVersion) {
       notes.push(
         '<div class="note-card">' + ICONS.kids +
-          '<div class="note-body"><span class="note-label">' + (g.age >= 18 ? 'With children / without alcohol' : 'With young children') + '</span><p class="note-text">' + esc(g.kidsVersion) + '</p></div>' +
+          '<div class="note-body"><span class="note-label">' + (g.age >= 18 ? T('Chơi với trẻ em / không rượu bia', 'With children / without alcohol') : T('Chơi với trẻ nhỏ', 'With young children')) + '</span><p class="note-text">' + esc(g.kidsVersion) + '</p></div>' +
         '</div>'
       );
     }
     if (g.safety) {
       notes.push(
         '<div class="note-card is-safety" role="note">' + ICONS.warn +
-          '<div class="note-body"><span class="note-label">Safety</span><p class="note-text">' + esc(g.safety) + '</p></div>' +
+          '<div class="note-body"><span class="note-label">' + T('An toàn', 'Safety') + '</span><p class="note-text">' + esc(g.safety) + '</p></div>' +
         '</div>'
       );
     }
     if (g.from && g.from.place) {
-      const originLine = 'Played in ' + g.from.place + (g.from.local ? ' as ' + g.from.local : '') + '.' +
+      const originLine = T('Chơi ở ', 'Played in ') + g.from.place + (g.from.local ? T(' với tên ', ' as ') + g.from.local : '') + '.' +
         (g.from.note ? ' ' + g.from.note : '');
       notes.push(
         '<div class="note-card">' + ICONS.globe +
-          '<div class="note-body"><span class="note-label">Where it comes from</span><p class="note-text">' + esc(originLine) + '</p></div>' +
+          '<div class="note-body"><span class="note-label">' + T('Xuất xứ', 'Where it comes from') + '</span><p class="note-text">' + esc(originLine) + '</p></div>' +
         '</div>'
       );
     }
     if (!notes.length) return '';
     return '<section class="detail-section" aria-labelledby="sec-notes">' +
-      '<h3 class="section-heading" id="sec-notes">Host notes</h3>' +
+      '<h3 class="section-heading" id="sec-notes">' + T('Ghi chú cho người dẫn', 'Host notes') + '</h3>' +
       '<div class="notes-list">' + notes.join('') + '</div>' +
     '</section>';
   }
 
   function renderRulesHTML(g) {
-    return '<section class="detail-section" aria-label="More">' +
+    return '<section class="detail-section" aria-label="' + T('Thêm', 'More') + '">' +
       (g.table ? '<div class="rules-box rules-table"><h4>' + esc(g.table.title) + '</h4><dl>' + g.table.rows.map(r => '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>').join('') + '</dl></div>' : '') +
       '<div class="share-row">' +
-        '<button type="button" class="btn-share" id="share-btn">' + ICONS.share + '<span>Share</span></button>' +
+        '<button type="button" class="btn-share" id="share-btn">' + ICONS.share + '<span>' + T('Chia sẻ', 'Share') + '</span></button>' +
         '<p class="share-status" id="share-status" role="status" aria-live="polite"></p>' +
       '</div>' +
     '</section>';
@@ -663,20 +697,20 @@
   function comicHTML(g) {
     const st = g.steps || [], img = n => 'art/steps/' + encodeURIComponent(g.id) + '-' + n + '.webp?v=' + VERSION;
     const props = g.props && g.props.length
-      ? '<span class="cm-props">' + g.props.map(p => '<span>' + esc(p.item) + ' <i>' + esc([p.qty === '1' ? '' : p.qty, p.need === false ? 'if you like' : ''].filter(Boolean).join(', ')) + '</i>' + '</span>').join('') + '</span>'
-      : '<span class="cm-text">Nothing. Just your friends.</span>';
+      ? '<span class="cm-props">' + g.props.map(p => '<span>' + esc(p.item) + ' <i>' + esc([p.qty === '1' ? '' : p.qty, p.need === false ? T('nếu thích', 'if you like') : ''].filter(Boolean).join(', ')) + '</i>' + '</span>').join('') + '</span>'
+      : '<span class="cm-text">' + T('Không cần gì hết. Chỉ cần bạn bè.', 'Nothing. Just your friends.') + '</span>';
     const text = t => '<span class="cm-text">' + esc(t || '') + '</span>';
-    return window.PartyComic.html({ id: g.id, panels: [{ img: img(1), alt: '', tag: 'You need', body: props }]
+    return window.PartyComic.html({ id: g.id, panels: [{ img: img(1), alt: '', tag: T('Cần chuẩn bị', 'You need'), body: props }]
       .concat([0, 1, 2, 3].map(i => ({ img: img(i + 2), alt: '', num: i + 1, body: text(st[i]) })))
-      .concat([{ img: img(6), alt: '', tag: 'Who wins', body: text(g.win) }]) }, WIDE.matches);
+      .concat([{ img: img(6), alt: '', tag: T('Ai thắng', 'Who wins'), body: text(g.win) }]), aria: n => T('Mở hình ' + n + ' trong trình chiếu', 'Open picture ' + n + ' in the slide show') }, WIDE.matches);
   }
   function renderComicHTML(g) {
-    return '<p class="goal-line"><strong>Goal:</strong> ' + esc(g.goal) + '</p>' +
-      '<div class="view-switch" role="group" aria-label="How to show the rules">' +
-        '<button type="button" data-view="comic" aria-pressed="true">Comic</button>' +
-        '<button type="button" data-view="slides" aria-pressed="false">Slide show</button>' +
+    return '<p class="goal-line"><strong>' + T('Mục tiêu:', 'Goal:') + '</strong> ' + esc(g.goal) + '</p>' +
+      '<div class="view-switch" role="group" aria-label="' + T('Cách xem luật chơi', 'How to show the rules') + '">' +
+        '<button type="button" data-view="comic" aria-pressed="true">' + T('Truyện tranh', 'Comic') + '</button>' +
+        '<button type="button" data-view="slides" aria-pressed="false">' + T('Trình chiếu', 'Slide show') + '</button>' +
       '</div>' +
-      '<section id="view-comic" aria-label="How it works">' + comicHTML(g) + '</section>';
+      '<section id="view-comic" aria-label="' + T('Cách chơi', 'How it works') + '">' + comicHTML(g) + '</section>';
   }
   function showView(view, panel) {
     const slides = view === 'slides';
@@ -702,10 +736,10 @@
   });
 
   function renderGameDetail(g) {
-    const playersStr = formatPlayers(g.players) + ' players' + (g.best ? ' (best ' + g.best + ')' : '');
+    const playersStr = formatPlayers(g.players) + T(' người chơi', ' players') + (g.best ? T(' (hợp nhất ', ' (best ') + g.best + ')' : '');
     const metaParts = [
       playersStr,
-      g.minutes + ' min',
+      g.minutes + T(' phút', ' min'),
       g.age + '+',
       formatWhere(g.where)
     ].filter(Boolean);
@@ -718,7 +752,7 @@
       '</div>' +
       renderComicHTML(g) +
       renderSlidesHTML(g) +
-      (g.whatif && g.whatif.length ? '<section class="whatif" aria-label="What if"><h3>What if\u2026</h3><dl>' + g.whatif.map(w => '<div><dt>' + esc(w.q) + '</dt><dd>' + esc(w.a) + '</dd></div>').join('') + '</dl></section>' : '') +
+      (g.whatif && g.whatif.length ? '<section class="whatif" aria-label="' + T('Lỡ như', 'What if') + '"><h3>' + T('Lỡ như\u2026', 'What if\u2026') + '</h3><dl>' + g.whatif.map(w => '<div><dt>' + esc(w.q) + '</dt><dd>' + esc(w.a) + '</dd></div>').join('') + '</dl></section>' : '') +
       renderVideoHTML(g) +
       renderNotesHTML(g) +
       renderRulesHTML(g);
@@ -739,8 +773,8 @@
     const btn = document.getElementById('slide-play');
     if (btn) {
       btn.classList.remove('playing');
-      btn.setAttribute('aria-label', 'Play slideshow');
-      btn.innerHTML = ICONS.play + '<span>Play</span>';
+      btn.setAttribute('aria-label', T('Phát trình chiếu', 'Play slideshow'));
+      btn.innerHTML = ICONS.play + '<span>' + T('Phát', 'Play') + '</span>';
     }
   }
 
@@ -750,8 +784,8 @@
     const btn = document.getElementById('slide-play');
     if (btn) {
       btn.classList.add('playing');
-      btn.setAttribute('aria-label', 'Pause slideshow');
-      btn.innerHTML = ICONS.pause + '<span>Pause</span>';
+      btn.setAttribute('aria-label', T('Tạm dừng trình chiếu', 'Pause slideshow'));
+      btn.innerHTML = ICONS.pause + '<span>' + T('Tạm dừng', 'Pause') + '</span>';
     }
     autoplayTimer = setInterval(() => {
       if (currentSlide >= 5) {
@@ -861,7 +895,7 @@
         if (vid.end) src += '&end=' + Number(vid.end);
         const iframe = document.createElement('iframe');
         iframe.src = src;
-        iframe.title = (vid.title || g.name) + ' video';
+        iframe.title = (vid.title || g.name) + T(' (video)', ' video');
         iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
         iframe.allowFullscreen = true;
         iframe.referrerPolicy = 'strict-origin-when-cross-origin';
@@ -877,7 +911,7 @@
       shareBtn.addEventListener('click', () => {
         const shareUrl = location.origin + location.pathname + '#' + encodeURIComponent(g.id);
         const showCopied = () => {
-          shareStatus.textContent = 'Link copied';
+          shareStatus.textContent = T('Đã chép link', 'Link copied');
           clearTimeout(shareClearTimer);
           shareClearTimer = setTimeout(() => { shareStatus.textContent = ''; }, 2600);
         };
@@ -943,7 +977,7 @@
     openGameId = id;
     renderGameDetail(g);
     updateGameNavButtons();
-    document.title = g.name + ' \u00b7 Party games \u00b7 Bubble Arena';
+    document.title = g.name + ' \u00b7 ' + T('Game tiệc', 'Party games') + ' \u00b7 Bubble Arena';
 
     if (opts.sync) syncUrl(opts.sync);
     if (wasClosed) $gameSheet.focus();
@@ -969,7 +1003,7 @@
       $shell.removeAttribute('aria-hidden');
     }
 
-    document.title = 'Party games \u00b7 Bubble Arena';
+    document.title = T('Game tiệc · Bubble Arena', 'Party games · Bubble Arena');
 
     const finish = () => {
       if (!openGameId) {
@@ -1238,6 +1272,60 @@
     if (openGameId) goToSlide(currentSlide, true);
   });
 
+  /* ---------------- Header menu: My stats + language ---------------- */
+  const $menuBtn = document.getElementById('menu-btn');
+  const $menuDrop = document.getElementById('menu-drop');
+  function setMenu(on) {
+    $menuBtn.setAttribute('aria-expanded', String(on));
+    $menuDrop.hidden = !on;
+  }
+  $menuBtn.addEventListener('click', () => setMenu($menuDrop.hidden));
+  document.addEventListener('click', e => { if (!$menuDrop.hidden && !e.target.closest('.pmenu')) setMenu(false); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !$menuDrop.hidden) { setMenu(false); $menuBtn.focus(); e.stopImmediatePropagation(); }
+  }, true);
+  document.getElementById('menu-lang').addEventListener('click', () => {
+    const next = VI ? 'en' : 'vi';
+    try { localStorage.setItem('ba-lang', next); localStorage.setItem('ms-lang', next); } catch (e) { /* private mode */ }
+    const u = new URL(location.href); u.searchParams.delete('lang'); // the hash (a game, the filters) stays
+    location.replace(u.href);
+    if (u.href === location.href) location.reload();
+  });
+
+  // the page's fixed texts, in the chosen language (the HTML carries the Vietnamese for the first paint)
+  (function applyStatic() {
+    const set = (id, vi, en, attr) => { const el = document.getElementById(id); if (!el) return; const v = T(vi, en); if (attr) el.setAttribute(attr, v); else el.textContent = v; };
+    const meta = document.querySelector('meta[name=description]');
+    if (meta) meta.content = T('Game thật cho buổi tiệc thật. Hướng dẫn từng bước có hình minh họa cho các game tiệc ngoài đời.', 'Real games for a real room. No phones needed. Illustrated step-by-step guides to physical party games.');
+    document.querySelector('.brand').setAttribute('aria-label', T('Về trang chủ Bubble Arena', 'Bubble Arena home'));
+    document.querySelector('.tabs').setAttribute('aria-label', T('Thư viện game', 'Game libraries'));
+    set('tab-online', 'Game online', 'Online games');
+    set('tab-party', 'Game tiệc', 'Party games');
+    set('tagline', 'Game thật cho buổi tiệc thật. Không cần điện thoại.', 'Real games for a real room. No phones needed.');
+    set('toolbar', 'Tìm và lọc game', 'Search and filter games', 'aria-label');
+    set('search-input', 'Tìm game', 'Search games', 'placeholder');
+    set('search-input', 'Tìm game tiệc', 'Search party games', 'aria-label');
+    set('open-filters-label', 'Bộ lọc', 'Filters');
+    set('result-count', 'Đang tải game…', 'Loading games…');
+    set('clear-inline', 'Xóa', 'Clear');
+    set('pick-label', 'Chọn giúp tụi mình', 'Pick one for us');
+    set('desktop-filters', 'Các bộ lọc', 'Filter chips', 'aria-label');
+    set('lost-game', 'Không tìm thấy game đó. Đây là tất cả game.', 'We could not find that game. Here are all of them.');
+    set('empty-msg', 'Không có game tiệc nào khớp với các bộ lọc đó.', 'No party games match those filters.');
+    set('empty-clear', 'Xóa bộ lọc', 'Clear filters');
+    set('load-error-msg', 'Không tải được danh sách game. Bạn tải lại trang nha.', 'Could not load the games list. Please refresh the page.');
+    set('filter-sheet-title', 'Lọc game', 'Filter games');
+    set('close-filters', 'Đóng bộ lọc', 'Close filters', 'aria-label');
+    set('mobile-clear', 'Xóa', 'Clear');
+    set('mobile-apply', 'Xem game', 'Show games');
+    set('game-prev', 'Game trước', 'Previous game', 'aria-label');
+    set('game-next', 'Game sau', 'Next game', 'aria-label');
+    set('game-close', 'Đóng game', 'Close game', 'aria-label');
+    set('menu-btn', 'Menu', 'Menu', 'aria-label');
+    set('menu-stats-label', 'Thống kê của tôi', 'My stats');
+    set('menu-lang', '\uD83C\uDF10 English', '\uD83C\uDF10 Tiếng Việt');
+  })();
+
   /* ---------------- Boot ---------------- */
   renderFilterControls();
   attachSwipeClose();
@@ -1250,9 +1338,11 @@
 
   Promise.all([
     load('games.json', 3),
-    fetch('videos.json?v=' + VERSION).then(r => (r.ok ? r.json() : {})).catch(() => ({}))
-  ]).then(([gamesData, videosData]) => {
+    fetch('videos.json?v=' + VERSION).then(r => (r.ok ? r.json() : {})).catch(() => ({})),
+    VI ? load('games.vi.json', 3).catch(() => ({})) : Promise.resolve(null) // Vietnamese is laid over the English; games.json itself stays as it is
+  ]).then(([gamesData, videosData, viData]) => {
     games = Array.isArray(gamesData) ? gamesData : [];
+    if (viData) games = games.map(g => mergeVi(g, viData[g.id]));
     gamesById = new Map(games.map(g => [g.id, g]));
     videos = videosData && typeof videosData === 'object' ? videosData : {};
     buildLibraryCards();

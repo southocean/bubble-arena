@@ -1,7 +1,7 @@
 /* A game's six pictures as one comic page: slanted panels, uneven sizes, a different page per game (the look of the Ma Sói
    morning comic, games/masoi/comic.js). There the panels crop the pictures; here they also carry the rule text, so a row is
    as tall as its text needs and the cuts are drawn with clip-path in px. Nothing is measured: no jump when fonts load.
-   PartyComic.html({ id, panels: [{ img, alt, tag, num, body }] × 6 }, wide) → HTML */
+   PartyComic.html({ id, panels: [{ img, alt, tag, num, body }] × 6, aria?: n => label }, wide) → HTML */
 (function () {
   'use strict';
   // a page = rows of panel widths, read left to right, top to bottom
@@ -25,7 +25,7 @@
         const rt = last ? 0 : lean > 0 ? 0 : V, rb = last ? 0 : lean > 0 ? V : 0;
         const poly = 'polygon(' + lt + 'px ' + top(x).toFixed(1) + 'px,' + px('100%', rt) + ' ' + top(x2).toFixed(1) + 'px,' + px('100%', rb) + ' ' + px('100%', bot(x2)) + ',' + lb + 'px ' + px('100%', bot(x)) + ')';
         const side = w === 1;
-        cells += '<button type="button" class="cm-p' + (side ? ' side' + (r % 2 ? ' flip' : '') : '') + (k === 5 ? ' win' : '') + (k === 0 ? ' need' : '') + '" data-panel="' + k + '" style="flex:' + (w * 100).toFixed(0) + ' 1 0;--poly:' + poly + (first ? '' : ';margin-left:' + (G - V) + 'px') + '" aria-label="Open picture ' + (k + 1) + ' in the slide show">' +
+        cells += '<button type="button" class="cm-p' + (side ? ' side' + (r % 2 ? ' flip' : '') : '') + (k === 5 ? ' win' : '') + (k === 0 ? ' need' : '') + '" data-panel="' + k + '" style="flex:' + (w * 100).toFixed(0) + ' 1 0;--poly:' + poly + (first ? '' : ';margin-left:' + (G - V) + 'px') + '" aria-label="' + (o.aria ? o.aria(k + 1) : 'Open picture ' + (k + 1) + ' in the slide show') + '">' +
           '<span class="cm-in"><span class="cm-pic"><img src="' + p.img + '" alt="' + p.alt + '" decoding="async"></span>' +
           '<span class="cm-cap">' + (p.num ? '<b class="cm-num">' + p.num + '</b>' : '<b class="cm-tag">' + p.tag + '</b>') + p.body + '</span></span></button>';
         x = x2; k++;
