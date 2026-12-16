@@ -87,6 +87,10 @@
   const I18 = window.I18N || { en: false, dom: x => x, t: x => x, ctx() {}, set() {} };
   const langBtn = cls => '<button class="' + cls + '" data-lang="' + (I18.en ? 'vi' : 'en') + '" data-raw>🌐 ' + (I18.en ? 'Tiếng Việt' : 'English') + '</button>';
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-lang]'); if (b) { e.preventDefault(); I18.set(b.dataset.lang); } }, true);
+  // the front page's menu (My stats, language): any tap outside it, or Escape, closes it
+  const arMenu = on => { const b = document.querySelector('[data-armenu]'); if (!b) return; b.setAttribute('aria-expanded', on); b.nextElementSibling.hidden = !on; };
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-armenu]'); if (b) arMenu(b.nextElementSibling.hidden); else if (!(e.target.closest && e.target.closest('.ar-drop'))) arMenu(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') arMenu(false); });
   function morph(el, html) {
     const t = document.createElement('div'); t.innerHTML = html; if (I18.en) I18.dom(t); morphKids(el, t); // English is put in before comparing, so nothing is written twice
   }
@@ -935,9 +939,11 @@
       '<p class="gc-meta">' + g.players + ' players</p><p>' + g.desc + '</p><span class="soon-tag">Coming soon</span></div></article>';
     $app.innerHTML = paint(
       '<div class="arena">' +
-      '<header class="ar-top"><div class="ar-logo"><span class="ar-bubs" aria-hidden="true"><i></i><i></i><i></i></span><span><b>Bubble Arena</b><small>Đấu Trường Bọt Game</small></span></div>' + libFind +
-      '<nav>' + langBtn('btn ghost sm') + '<a class="btn ghost sm" href="?me">' + icon('trophy') + ' My stats</a><button class="btn sm" data-land="create">' + icon('play') + ' Create room</button></nav>' +
-      '<div class="ar-tabs-row"><nav class="ar-tabs" aria-label="Game libraries"><a class="ar-tab on" href="./" aria-current="page">Online games</a><a class="ar-tab" href="party/">Party games</a></nav></div></header>' +
+      '<header class="ar-top"><div class="ar-logo"><span class="ar-bubs" aria-hidden="true"><i></i><i></i><i></i></span><span><b>Bubble Arena</b><small>Đấu Trường Bọt Game</small></span></div>' +
+      '<nav class="ar-tabs" aria-label="Game libraries" data-raw><a class="ar-tab on" href="./" aria-current="page">' + (I18.en ? 'Online games' : 'Game online') + '</a><a class="ar-tab" href="party/">' + (I18.en ? 'Party games' : 'Game tiệc') + '</a></nav>' + libFind +
+      '<button class="btn sm ar-new" data-land="create">' + icon('play') + ' Create room</button>' +
+      '<div class="ar-menu"><button class="icon-btn" data-armenu aria-haspopup="true" aria-expanded="false" aria-label="Menu">' + icon('menu') + '</button>' +
+      '<div class="ar-drop" data-raw hidden><a href="?me">' + icon('trophy') + (I18.en ? ' My stats' : ' Thống kê của tôi') + '</a>' + langBtn('') + '</div></div></header>' +
       '<section class="ar-hero"><h1>Game night, <span>one link.</span></h1><p>Pick a game, make a room, everyone joins with their phone. Got a TV or laptop? Make it the big screen.</p>' +
       '<form id="joinf" class="entry-join ar-join"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CODE" aria-label="Room code" value="' + esc(last || '') + '"><button class="btn">' + icon('join') + ' Join room</button></form></section>' +
       contHTML() + libHTML() +
