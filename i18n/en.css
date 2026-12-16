@@ -9,3 +9,5 @@ html.en .hc.phom.g0:not(.eaten)::before { content: 'set'; }
 html.en body.pk-on .pk-ph.dt .pk-act .dt-idle .tbar::before { content: 'auto'; }
 html.en .ng-spot .ng-node > b::after, html.en .nt-spot .nt-node > b::after { content: 'people'; }
 html.en .pk-rim::after { content: 'Bubble Arena'; }
+html.en .sp-steps i { padding: 2px 7px; }
+html.en .mm-w, html.en .mm-grid button { letter-spacing: -.02em; }

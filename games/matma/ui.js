@@ -251,7 +251,7 @@
     if (a === 'mm-send') {
       const inp = document.getElementById('mm-word'), w = (inp ? inp.value : mm.word).trim();
       if (!w) { K().toast('Gõ một từ gợi ý'); return; }
-      mm.word = w; K().sfx('chip', 0.6); ctx.send({ type: 'clue', word: w, n: mm.n }); return;
+      mm.word = w; K().sfx('chip', 0.6); ctx.send({ type: 'clue', word: window.I18N ? window.I18N.back(w, 'matma') : w, n: mm.n }); return;
     }
     // tap a card: pin it and make it your pick; tap your pick again: unpin it; tap another of your pins: pick it
     if (a === 'mm-pick') {

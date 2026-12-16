@@ -114,14 +114,30 @@
     const u = new URL(location.href); u.searchParams.delete('lang'); location.replace(u.href); // a clean start; a room remembers your seat
     if (u.href === location.href) location.reload();
   }
+  /* What people typed (clues, answers) must never be half translated: if the whole of it is not in the dictionary (a bot's
+     canned line is), it is treated like a name and left alone. */
+  const TYPED = { chemgio: 1, spy: 1, matma: 1, bangmau: 1, tranhke: 1 }, FIELDS = { text: 1, ans: 1, mineAns: 1, word: 1, clue: 1, cue: 1, cues: 1, said: 1 };
+  function typed(o, key, out) {
+    if (typeof o === 'string') { const s = norm(o); if (FIELDS[key] && s && !names.has(s) && look(s, 0) == null) out.push(s); return; }
+    if (Array.isArray(o)) o.forEach(x => typed(x, key, out));
+    else if (o && typeof o === 'object') Object.keys(o).forEach(k => typed(o[k], FIELDS[k] ? k : FIELDS[key] && typeof o[k] === 'string' ? key : k, out));
+  }
+  /* An English word typed into a word game goes to the room as the Vietnamese original, so it can be checked there
+     (Ai Là Gián Điệp: the last guess; Mật Mã: a clue may not be a word on the board). Anything else is sent as typed. */
+  function back(text, id) {
+    const b = en && books[id], s = norm(String(text || '')).toLowerCase(); if (!b || !s) return text;
+    for (const [vi, e] of b.exact) if (norm(e).toLowerCase() === s) return vi;
+    return text;
+  }
   // the game on screen, and everyone's names (a player called "Thu" stays Thu)
   function ctx(v) {
     if (!en || !v) return;
     const g = v.phase === 'lobby' ? 'common' : (v.gameId || 'phao');
     const ns = [].concat(v.claims || [], (v.players || []).map(p => p && p.name), v.online || [], v.watchers || []).filter(x => typeof x === 'string');
     if (g !== scope || ns.some(n => !names.has(n))) { scope = g; ns.forEach(n => names.add(n)); cache.clear(); }
+    if (TYPED[g]) { const out = []; typed(v, '', out); if (out.length) { out.forEach(x => names.add(x)); cache.clear(); } }
   }
-  window.I18N = { lang, en, t, dom, add, set, ctx, miss: () => Array.from(miss, ([text, game]) => ({ text, game })) };
+  window.I18N = { lang, en, t, dom, add, set, ctx, back, miss: () => Array.from(miss, ([text, game]) => ({ text, game })) };
   if (en) {
     document.documentElement.lang = 'en'; document.documentElement.classList.add('en'); // html.en: the words written in CSS, i18n/en.css
     const me = document.currentScript, base = me.src.replace(/i18n\.js.*$/, ''), v = (/\?v=\w+/.exec(me.src) || [''])[0];

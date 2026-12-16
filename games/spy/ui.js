@@ -276,7 +276,7 @@
     if (a === 'sp-vote') { sp.sel = el.dataset.n; K().sfx('flip', 0.4); if (v.myVote !== undefined) { K().sfx('chip', 0.6); ctx.send({ type: 'vote', target: sp.sel }); sp.sel = null; } else ctx.render(); return; }
     if (a === 'sp-cast' && sp.sel) { K().sfx('chip', 0.6); ctx.send({ type: 'vote', target: sp.sel }); sp.sel = null; return; }
     if (a === 'sp-unvote') { return; }
-    if (a === 'sp-guessgo') { const inp = document.getElementById('sp-guess'), t = inp ? inp.value : sp.guess; if (!t.trim()) { K().toast('Gõ từ bạn đoán'); return; } ctx.send({ type: 'guess', text: t }); }
+    if (a === 'sp-guessgo') { const inp = document.getElementById('sp-guess'), t = inp ? inp.value : sp.guess; if (!t.trim()) { K().toast('Gõ từ bạn đoán'); return; } ctx.send({ type: 'guess', text: window.I18N ? window.I18N.back(t, 'spy') : t }); }
   }
   // hold the envelope to read your word (let go and it closes)
   let holding = false;

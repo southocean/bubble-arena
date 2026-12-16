@@ -355,11 +355,12 @@
     if (a === 'cg-guide') { cg.guide = !cg.guide; ctx.render(); return; }
     if (a === 'cg-hl') { const b = el.closest('.cg-hlbox'); if (b) b.classList.toggle('open'); return; }
     if (!v || v.phase !== 'play') return;
+    const T = s => (window.I18N ? window.I18N.t(s) : s), B = s => (window.I18N ? window.I18N.back(s, 'chemgio') : s); // a canned answer travels in Vietnamese, each phone shows its own
     if (a === 'cg-dice') {
       const L = ST().FALLBACK, ta = document.getElementById('cg-ans'), x = todoOf(v)[0];
-      let t = x && x.dice && !(ta && ta.value === x.dice) ? x.dice : L[Math.floor(Math.random() * L.length)];
-      if (ta && L.length > 1) while (t === ta.value) t = L[Math.floor(Math.random() * L.length)];
-      cg.draft = t; cg.diceText = t; if (ta) { ta.value = t; ta.dispatchEvent(new Event('input', { bubbles: true })); }
+      let t = x && x.dice && !(ta && ta.value === T(x.dice)) ? x.dice : L[Math.floor(Math.random() * L.length)];
+      if (ta && L.length > 1) while (T(t) === ta.value) t = L[Math.floor(Math.random() * L.length)];
+      t = T(t); cg.draft = t; cg.diceText = t; if (ta) { ta.value = t; ta.dispatchEvent(new Event('input', { bubbles: true })); }
       K().sfx('rattle', 0.5); if (ta) ta.focus(); return;
     }
     if (a === 'cg-send') {
@@ -369,7 +370,7 @@
       cg.sent[sk(v, x.p)] = t; cg.draft = ''; if (ta) ta.value = '';
       K().sfx('snap', 0.6); flyUp(document.querySelector('.cg-in'));
       const dice = !!cg.diceText && t === cg.diceText.trim(); cg.diceText = '';
-      ctx.send(x.p === 'f' ? { type: 'answer', text: t, dice } : { type: 'answer', p: x.p, text: t, dice }); ctx.render(); return;
+      ctx.send(x.p === 'f' ? { type: 'answer', text: B(t), dice } : { type: 'answer', p: x.p, text: B(t), dice }); ctx.render(); return;
     }
     if (a === 'cg-vote') {
       const d = +el.dataset.d; if (v.match && v.match.myVote === d) return;

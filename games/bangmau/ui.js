@@ -429,7 +429,7 @@
       const inp = document.getElementById('bm-word'), w = (inp ? inp.value : bm.word).trim(), k = v.stage === 'cue2' ? 1 : 0;
       const err = B() && B().checkCue({ bm: { used: [] } }, w, k);
       if (err || (!k && bm.card == null)) { K().toast('⚠️ ' + esc(err || 'Chọn một thẻ màu')); K().sfx('nope', 0.5); if (inp && inp.animate) inp.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 260 }); return; }
-      K().sfx('gong', 0.5); ctx.send(k ? { type: 'cue', word: w } : { type: 'cue', card: bm.card, word: w });
+      K().sfx('gong', 0.5); ctx.send(k ? { type: 'cue', word: window.I18N ? window.I18N.back(w, 'bangmau') : w } : { type: 'cue', card: bm.card, word: window.I18N ? window.I18N.back(w, 'bangmau') : w });
     }
   }
   if (typeof document !== 'undefined') {
