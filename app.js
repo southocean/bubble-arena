@@ -1590,7 +1590,7 @@
     function nudgeNope(slow) {
       sfx('miss', 0.5); buzz([40, 40, 40]);
       nopeSentAt = 0; if (view) render();
-      const cards = Array.from(document.querySelectorAll('.in-fan')).filter(e => e.textContent.indexOf('Đéo!') >= 0);
+      const cards = Array.from(document.querySelectorAll('.in-fan')).filter(e => e.textContent.indexOf('Đéo!') >= 0 || e.textContent.indexOf(I18.t('Đéo!')) >= 0);
       cards.forEach(e => { e.classList.remove('nudge'); void e.offsetWidth; e.classList.add('nudge'); });
       toast(slow ? '<span class="nope-slow">✋ ' + esc(slow) + '</span>' : '✋ Muộn rồi!', slow ? 2400 : 1800);
     }

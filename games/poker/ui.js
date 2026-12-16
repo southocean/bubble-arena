@@ -43,7 +43,8 @@
     const t = ACT[l.k] || [l.k, ''];
     return '<span class="pk-last k-' + l.k + '">' + t[0] + (l.a && l.k !== 'fold' && l.k !== 'check' ? ' ' + fmt(l.a) : '') + (big ? '<small>' + t[1] + '</small>' : '') + '</span>';
   }
-  const handLabel = nm => nm ? '<b>' + nm[0] + '</b> <span>' + nm[1] + '</span>' : '';
+  const EN = !!(window.I18N && window.I18N.en); // the hands carry both names: English shows its own once
+  const handLabel = nm => nm ? (EN ? '<b>' + nm[1] + '</b>' : '<b>' + nm[0] + '</b> <span>' + nm[1] + '</span>') : '';
   function board(v, o) {
     o = o || {};
     const win = winFive(v), out = [];
@@ -214,7 +215,7 @@
     const ex = ['As Ks Qs Js Ts', '9h 8h 7h 6h 5h', '7c 7d 7h 7s', 'Kc Kd Kh 2s 2d', 'Ad 9d 7d 4d 2d', 'Tc 9d 8h 7s 6c', 'Qc Qd Qh', 'Jc Jd 4h 4s', 'Ac Ad', 'Ac']; // only the cards that make the hand
     const names = window.Poker.HAND_NAMES.slice().reverse();
     return '<div class="pk-ranks">' + ex.map((e, i) => '<div class="pk-rk"><span class="rk-n">' + (i + 1) + '</span><span class="rk-c">' + e.split(' ').map(c => card(c, { cls: 'xs' })).join('') + '</span>' +
-      '<span class="rk-t"><b>' + names[i][0] + '</b><small>' + names[i][1] + '</small></span></div>').join('') + '</div>';
+      '<span class="rk-t"><b>' + names[i][EN ? 1 : 0] + '</b>' + (EN ? '' : '<small>' + names[i][1] + '</small>') + '</span></div>').join('') + '</div>';
   }
   function phoneModal(v) {
     if (!st.guide) return '';
