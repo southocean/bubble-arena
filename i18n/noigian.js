@@ -80,4 +80,5 @@ window.I18N && window.I18N.add('noigian', {
   'đã chọn đủ {0} người': 'has picked all {0}',
   'đã chọn đủ': 'has picked all',
   'chọn {0} người': 'picks {0} people',
+  '{0} thẻ Phá mỗi người': '{0} Sabotage cards each',
 });

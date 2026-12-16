@@ -81,5 +81,8 @@ window.I18N && window.I18N.add('nothan', {
   '🧭 {0} chọn: {1}': '🧭 {0} picks: {1}', '✅ Đội được duyệt · Theo {0} · Không {1}': '✅ Team approved · Aye {0} · Nay {1}', '❌ Đéo · Theo {0} · Không {1}': '❌ Nope · Aye {0} · Nay {1}',
   '🏯 Vòng thành {0} dựng xong': '🏯 Ring {0} built', '🔥 Vòng thành {0} sụp': '🔥 Ring {0} collapsed', '🏯 Vòng thành {0} dựng xong · {1} Phá': '🏯 Ring {0} built · {1} Sabotage', '🔥 Vòng thành {0} sụp · {1} Phá': '🔥 Ring {0} collapsed · {1} Sabotage',
   '🏹 {0} chỉ mặt {1}: trúng Rùa Vàng!': '🏹 {0} points out {1}: the Golden Turtle!', '🏹 {0} chỉ mặt {1}: trượt': '🏹 {0} points out {1}: a miss',
-  '🏆 {0} thắng': '🏆 {0} win', '🛑 Ván dừng': '🛑 Game stopped', '⏰ Hết giờ, đội được chọn ngẫu nhiên': '⏰ Time’s up, the team is picked at random', '🚪 {0} rời ván': '🚪 {0} left the game'
+  '🏆 {0} thắng': '🏆 {0} win', '🛑 Ván dừng': '🛑 Game stopped', '⏰ Hết giờ, đội được chọn ngẫu nhiên': '⏰ Time’s up, the team is picked at random', '🚪 {0} rời ván': '🚪 {0} left the game',
+  'đã chọn đủ {0} người': 'has picked all {0}',
+  '{0} thẻ Phá mỗi người': '{0} Sabotage cards each',
+  'chọn {0} người': 'picks {0} people',
 });

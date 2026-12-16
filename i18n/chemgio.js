@@ -921,5 +921,6 @@ window.I18N && window.I18N.add('chemgio', {
   'Bí quá': 'Stuck',
   '“{0}”': '“{0}”',
   ', gõ câu trả lời hay nhất (tối đa 60 ký tự). Mỗi câu hỏi cũng được gửi cho đúng một người nữa. Bí quá thì bấm': ', type your best answer (up to 60 characters). Each prompt also goes to exactly one other player. If you’re stuck, tap',
-  'Câu của bạn đang thi, ngồi im nha': 'Your answer is up, sit still'
+  'Câu của bạn đang thi, ngồi im nha': 'Your answer is up, sit still',
+  'Đi ngủ': 'Go to sleep',
 });

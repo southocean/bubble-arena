@@ -42,5 +42,7 @@ window.I18N && window.I18N.add('oanquan', {
   'Không có ván nào': 'No game running', 'Bạn không ở trong ván': 'You’re not in this game', 'Chờ chút': 'Hold on', 'Chưa tới lượt bạn': 'Not your turn',
   'Chọn một ô của bạn': 'Pick one of your squares', 'Ô này trống': 'This square is empty', 'Chọn chiều rải': 'Pick a direction',
   '🫳 {0} rải lại quân': '🫳 {0} refills', '🫳 {0} rải lại quân (vay {1})': '🫳 {0} refills (borrowed {1})', '🏁 Hết quan, tàn dân: thu quân': '🏁 Mandarins gone: sweeping up',
-  '🤝 Hoà {0} – {1}': '🤝 Draw {0} – {1}', '🏆 {0} thắng {1} – {2}': '🏆 {0} wins {1} – {2}', '🚪 {0} rời ván': '🚪 {0} left the game'
+  '🤝 Hoà {0} – {1}': '🤝 Draw {0} – {1}', '🏆 {0} thắng {1} – {2}': '🏆 {0} wins {1} – {2}', '🚪 {0} rời ván': '🚪 {0} left the game',
+  'MẤT QUAN!': 'MANDARIN LOST!',
+  'ĂN QUAN!': 'MANDARIN TAKEN!',
 });

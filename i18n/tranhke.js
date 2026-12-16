@@ -164,4 +164,6 @@ window.I18N && window.I18N.add('tranhke', {
   'chờ mọi người góp tranh': 'waiting for everyone to add a picture',
   '🪭 Bạn': '🪭 You',
   '{0} và {1} hoá rồng!': '{0} and {1} become dragons!',
+  '{0} và {1} hoá rồng!': '{0} and {1} become dragons!',
+  '{0} và {1} hoá rồng': '{0} and {1} become dragons',
 });

@@ -14,7 +14,7 @@
     'khanhoang', 'xuyenviet', 'lathinh', 'bayla', 'thoikhoi', 'daovang', 'chemgio', 'bangmau', 'nhanhmat', 'cangua', 'dongtam', 'oanquan', 'duatrau',
     'chongoc', 'typhu', 'nhama', 'tamquoc', 'cauchot', 'nothan'];
   const CARDS = { poker: 1, tala: 1, sam: 1, tienlen: 1 }; // these share games/cards/ui.js
-  const RAW = '.chat-bub, .chat-in, [data-raw], script, style, textarea';
+  const RAW = '.chat-bub, .chat-tt, .chat-in, [data-raw], script, style, textarea';
   const ATTRS = ['title', 'aria-label', 'placeholder', 'alt'];
   let lang = 'vi';
   try { lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem(KEY) || 'vi'; } catch (e) { /* private mode */ }
@@ -59,6 +59,8 @@
   const SPLIT = /( · |[.!?…:] |, | \(|\)$|^[(]|[.!?…:,]$)/;
   function tr(s, deep) { // null = no English for it
     const hit = look(s, deep); if (hit != null) return hit;
+    const lead = /^([^A-Za-zÀ-ỹ0-9“{(]+)(.+)$/.exec(s); // an icon or a sign in front: look up the words alone
+    if (lead) { const h = look(lead[2], deep); if (h != null) return lead[1] + h; }
     const parts = s.split(SPLIT); if (parts.length < 2) return null;
     let any = false;
     const out = parts.map((p, i) => {
@@ -100,10 +102,10 @@
   function dom(root) {
     if (!en || !root) return root;
     if (root.nodeType === 3) { if (!(root.parentElement && root.parentElement.closest(RAW))) node(root); return root; }
-    if (root.nodeType !== 1 || (root.closest && root.closest('[data-raw], .chat-bub, script, style'))) return root;
+    if (root.nodeType !== 1 || (root.closest && root.closest('[data-raw], .chat-bub, .chat-tt, script, style'))) return root;
     attrs(root);
     const w = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, { acceptNode: n => {
-      if (n.nodeType === 1 && n.matches('[data-raw], .chat-bub, script, style')) return NodeFilter.FILTER_REJECT;
+      if (n.nodeType === 1 && n.matches('[data-raw], .chat-bub, .chat-tt, script, style')) return NodeFilter.FILTER_REJECT;
       return NodeFilter.FILTER_ACCEPT;
     } });
     for (let n = w.nextNode(); n; n = w.nextNode()) { if (n.nodeType === 3) node(n); else attrs(n); }

@@ -45,5 +45,8 @@ window.I18N && window.I18N.add('chongoc', {
   // engine messages
   'Cần ít nhất 3 người': 'Needs at least 3 players', 'Chợ Ngọc dành cho 3–5 người': 'MegaGem is for 3–5 players', 'Không có ván nào': 'No game running', 'Bạn không ở trong ván': 'You’re not in this game',
   'Giá không hợp lệ': 'Invalid price', 'Không đủ xu': 'Not enough coins', 'Bạn đã trả giá': 'You already bid', 'Chưa tới lượt bạn': 'Not your turn', 'Phải trả cao hơn {0}': 'You must bid more than {0}',
-  'Chưa tới lúc trả giá': 'Not time to bid yet', 'Chưa tới lúc bày ngọc': 'Not time to display yet', 'Người mua bày ngọc': 'The buyer displays', 'Bạn không có viên này': 'You don’t have this gem'
+  'Chưa tới lúc trả giá': 'Not time to bid yet', 'Chưa tới lúc bày ngọc': 'Not time to display yet', 'Người mua bày ngọc': 'The buyer displays', 'Bạn không có viên này': 'You don’t have this gem',
+  'gần rao': 'closest to the caller',
+  'hoà, gần rao': 'tie, closest to the caller',
+  '{0} · {1} xu · hoà, gần rao': '{0} · {1} coins · tie, closest to the caller',
 });

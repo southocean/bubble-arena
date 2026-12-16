@@ -92,5 +92,9 @@ window.I18N && window.I18N.add('nhanhmat', {
   'Bạn không ở trong ván': 'You’re not in this game',
   'Chỉ chủ phòng ({0}) mới kết thúc được': 'Only the host ({0}) can end it',
   'Không có hình này': 'No such picture',
-  '🚪 {0} rời ván': '🚪 {0} left the game'
+  '🚪 {0} rời ván': '🚪 {0} left the game',
+  'bạn về thứ {0}': 'you came #{0}',
+  '{0} · bạn về thứ {1}': '{0} · you came #{1}',
+  'Cái ô': 'Umbrella',
+  '{0} · Cái ô': '{0} · Umbrella',
 });

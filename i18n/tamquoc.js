@@ -164,3 +164,17 @@ window.I18N && window.I18N.add('tamquoc', (function () {
   out['Giáp đỡ cho'] = 'Armor absorbs for';
   return out;
 })());
+window.I18N && window.I18N.add('tamquoc', {
+  '· Sát kế tiếp +1 máu. Hết máu thì tự uống để sống.': '· next Slay +1 HP. Out of HP: drink it to survive.',
+  'Sát kế tiếp +1 máu': 'Next Slay +1 HP',
+  'Ra {0} Né': 'Play {0} Evade',
+  ': ra Sát, hoặc mất 1 máu': ': play Slay, or lose 1 HP',
+  'Chúa Công {0} mất hết bài và trang bị': 'Sovereign {0} loses every card and all gear',
+  'Chúa Công {0} mất hết bài': 'Sovereign {0} loses every card',
+  'Sấm Sét đánh trúng {0}': 'The Thunderbolt hits {0}',
+  'Sét đánh trúng {0}': 'Lightning hits {0}',
+  'Giáp của {0} vỡ': '{0}’s armor breaks',
+  '🛡️ Giáp của {0} vỡ': '🛡️ {0}’s armor breaks',
+  'Né!': 'Evaded!',
+  '💨 Né!': '💨 Evaded!',
+});

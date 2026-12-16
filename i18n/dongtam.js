@@ -123,5 +123,9 @@ window.I18N && window.I18N.add('dongtam', {
   'Hết chuông': 'Out of bells',
   'Bạn hết lá rồi': 'You’re out of cards',
   '🚪 {0} rời ván': '🚪 {0} left the game',
-  'chuông': 'bell'
+  'chuông': 'bell',
+  'Ngắn {0} màn, Đủ {1} màn (2 / 3 / 4 người).': 'Short {0} stages, Full {1} stages (2 / 3 / 4 players).',
+  'hết lá': 'no cards',
+  'gõ chuông': 'rings the bell',
+  '{0} gõ chuông': '{0} rings the bell',
 });
