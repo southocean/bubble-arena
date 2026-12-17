@@ -20,7 +20,10 @@ const SHOTS = [
 ];
 // Whole comic of every game named in LONG=a,b on one tall picture; landing page tab row
 SHOTS.push(...(process.env.LONG || '').split(',').filter(Boolean).map(g => ['l-' + g, [390, 2600], '#' + g]));
-SHOTS.push(['b9-lost', P, '#does-not-exist'], ['h1-landing', P, '../'], ['h2-landing-desk', D, '../'], ['b7-slides', P, '#flip-cup', [`${q('[data-view=slides]')}.click()`, 600]], ['b8-adults-search', P, '', [`(()=>{const i=${q('input[type=search]')};i.value='balloon';i.dispatchEvent(new Event('input',{bubbles:true}))})()`, 600]]);
+// The online games' covers, whole library on one tall picture
+const lay = n => [`document.querySelector('[data-lib-lay=${n}]')?.click()`, 500];
+SHOTS.push(['k1-wall-phone', [390, 4000], '../', lay('grid')], ['k2-wall-desk', [1440, 1700], '../', lay('grid')], ['k3-big-phone', [390, 1500], '../', lay('big')], ['k4-list-phone', [390, 1500], '../', lay('list')], ['k5-big-desk', [1440, 1400], '../', lay('big')], ['k7-search', [1440, 800], '../', [`(()=>{const i=document.querySelector('input[type=search]');i.focus();i.value='t';i.dispatchEvent(new Event('input',{bubbles:true}))})()`, 600]], ['k6-wall-en', [390, 800], '../?lang=en', []]);
+SHOTS.push(['h3-menu', P, '../?lang=en', [`document.querySelector('.ar-menu button').click()`, 400]], ['h4-menu-vi', D, '../?lang=vi', [`document.querySelector('.ar-menu button').click()`, 400]], ['h5-menu-party', P, '?lang=en', [`${q('#menu-btn')}.click()`, 400]], ['b9-lost', P, '#does-not-exist'], ['h1-landing', P, '../'], ['h2-landing-desk', D, '../'], ['b7-slides', P, '#flip-cup', [`${q('[data-view=slides]')}.click()`, 600]], ['b8-adults-search', P, '', [`(()=>{const i=${q('input[type=search]')};i.value='balloon';i.dispatchEvent(new Event('input',{bubbles:true}))})()`, 600]]);
 const edge = spawn(EDGE, ['--headless=new', '--remote-debugging-port=' + port, '--disable-gpu', '--no-first-run', '--user-data-dir=' + join(process.env.TEMP || '.', 'party-edge' + port), 'about:blank'], { stdio: 'ignore' });
 let url = null;
 for (let i = 0; i < 60 && !url; i++) { await wait(200); try { url = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(t => t.type === 'page')?.webSocketDebuggerUrl; } catch { /* starting */ } }

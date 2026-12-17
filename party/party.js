@@ -1323,7 +1323,7 @@
     set('game-close', 'Đóng game', 'Close game', 'aria-label');
     set('menu-btn', 'Menu', 'Menu', 'aria-label');
     set('menu-stats-label', 'Thống kê của tôi', 'My stats');
-    set('menu-lang', '\uD83C\uDF10 English', '\uD83C\uDF10 Tiếng Việt');
+    set('menu-lang-label', 'English', 'Tiếng Việt');
   })();
 
   /* ---------------- Boot ---------------- */

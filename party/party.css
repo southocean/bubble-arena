@@ -1652,3 +1652,7 @@ button {
   .sheet-fgroup { gap: 4px; }
   .sheet-fchips { gap: 6px; }
 }
+
+/* the globe sits in the same slot as the svg icons, so the labels line up */
+.pmenu-item .lang-ico { display: grid; place-items: center; flex: none; width: 24px; height: 24px; font-size: 20px; line-height: 1; }
+.pmenu-item svg { width: 24px; height: 24px; }

@@ -29,8 +29,10 @@ window.I18N && window.I18N.add('vi', {
     'Texas Hold’em không giới hạn: Theo, Tố, Tất tay. Ai còn chip cuối cùng thắng.',
   'Match the colour or the number, hit them with +2 and +4, and shout Unô! on your last card before someone catches you.':
     'Đánh trùng màu hoặc trùng số, tặng nhau +2 và +4, còn một lá thì hô Unô! trước khi bị bắt.',
-  'One narrator, a village of secret roles. The phones deal the roles, read the narrator the script and keep the books; the big screen shows the village.':
-    'Một quản trò, cả làng giấu vai. Điện thoại chia vai, nhắc lời cho quản trò và ghi sổ; màn hình lớn hiện cả làng.',
+  'One narrator, a village of secret roles. The phones deal the roles, read the narrator the script and keep the books; the big screen shows the village and a comic strip every morning.':
+    'Một quản trò, cả làng giấu vai. Điện thoại chia vai, nhắc lời cho quản trò và ghi sổ; màn hình lớn hiện cả làng và mỗi sáng một trang truyện tranh.',
+  'The judge flips a prompt with a blank; everyone plays their funniest answer card. The judge crowns the best, first to the target wins. Two decks: Family and After Midnight 🔞':
+    'Giám khảo lật một câu còn bỏ trống, ai cũng đánh lá trả lời bựa nhất. Giám khảo chọn câu hay nhất, đủ điểm trước là thắng. Hai bộ bài: Gia đình và Sau nửa đêm 🔞',
 
   /* lobby */
   'Lobby': 'Về phòng', 'In this room': 'Phòng', 'In this room {0}': 'Phòng {0}', 'Share': 'Chia sẻ', 'Share room': 'Chia sẻ phòng', 'Room code': 'Mã phòng',

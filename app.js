@@ -86,7 +86,7 @@
      data-own: its children are drawn by script (a QR code), so they are not cleared when the HTML leaves it empty. */
   const I18 = window.I18N || { en: false, dom: x => x, t: x => x, ctx() {}, set() {} };
   const confirm = s => window.confirm(I18.t(s));
-  const langBtn = cls => '<button class="' + cls + '" data-lang="' + (I18.en ? 'vi' : 'en') + '" data-raw>🌐 ' + (I18.en ? 'Tiếng Việt' : 'English') + '</button>';
+  const langBtn = cls => '<button class="' + cls + '" data-lang="' + (I18.en ? 'vi' : 'en') + '" data-raw><span class="lang-ico" aria-hidden="true">🌐</span> ' + (I18.en ? 'Tiếng Việt' : 'English') + '</button>';
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-lang]'); if (b) { e.preventDefault(); I18.set(b.dataset.lang); } }, true);
   // the front page's menu (My stats, language): any tap outside it, or Escape, closes it
   const arMenu = on => { const b = document.querySelector('[data-armenu]'); if (!b) return; b.setAttribute('aria-expanded', on); b.nextElementSibling.hidden = !on; };
@@ -620,7 +620,7 @@
     typhu: { name: 'Tỷ Phú', short: 'Tỷ Phú', icon: '<span class="gico" aria-hidden="true">🎩</span>', players: '2–6', desc: 'Gieo xúc xắc, đi vòng quanh Việt Nam, mua đất xây nhà, thu tiền thuê. Hết số vòng, ai giàu nhất là Tỷ Phú!', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
     nhama: { name: 'Nhà Ma', short: 'Nhà Ma', icon: '<span class="gico" aria-hidden="true">🏚️</span>', players: '3–6', desc: 'Cả nhóm cùng khám phá căn nhà hoang, mở từng phòng một. Đến lúc ma ám, một người trong nhóm phản bội! Chạy thoát hay bị bắt?', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
     tamquoc: { name: 'Tam Quốc', short: 'Tam Quốc', icon: '<span class="gico" aria-hidden="true">⚔️</span>', players: '4–8', desc: 'Chúa công, trung thần, phản tặc và nội gián. Mỗi người một tướng, một vai bí mật. Đánh, né, cứu: ai còn đứng cuối cùng?', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
-    cauchot: { name: 'Câu Chốt', short: 'Câu Chốt', icon: '<span class="gico" aria-hidden="true">🃏</span>', players: '3–10', desc: 'The judge flips a prompt with a blank; everyone plays their funniest answer card. The judge crowns the best, first to the target wins. Family deck and an After Midnight 🔞 deck.', modes: 'phones · or big screen + phones' },
+    cauchot: { name: 'Câu Chốt', short: 'Câu Chốt', icon: '<span class="gico" aria-hidden="true">🃏</span>', players: '3–10', desc: 'The judge flips a prompt with a blank; everyone plays their funniest answer card. The judge crowns the best, first to the target wins. Two decks: Family and After Midnight 🔞', modes: 'phones · or big screen + phones' },
     nothan: { name: 'Nỏ Thần', short: 'Nỏ Thần', icon: '<span class="gico" aria-hidden="true">🐢</span>', players: '5–10', desc: 'Âu Lạc dựng thành Cổ Loa, nhưng gián điệp nhà Triệu đã trà trộn vào. Rùa Vàng biết hết mà phải giấu mình: Âu Lạc thắng rồi, Trọng Thủy vẫn còn một lần chỉ mặt Rùa Vàng để cướp nỏ thần!', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' }
   };
   const SOON = [];
@@ -833,43 +833,12 @@
     document.body.className = 'landing arena-body';
     const lastRoom = load('phao-room');
     const last = lastRoom && typeof lastRoom === 'object' && Date.now() - lastRoom.t < 3 * 3600 * 1000 ? lastRoom.code : '';
-    const art = {
-      phao: '<div class="gc-art poker phaocv"><img src="art/phao/cover.webp?v=1" alt=""></div>',
-      poker: '<div class="gc-art poker"><img src="art/poker/cover.webp?v=1" alt=""></div>',
-      tala: '<div class="gc-art poker tala"><img src="art/tala/cover.webp?v=1" alt=""></div>',
-      sam: '<div class="gc-art poker sam"><img src="art/sam/cover.webp?v=1" alt=""></div>',
-      tienlen: '<div class="gc-art poker tienlen"><img src="art/tienlen/cover.webp?v=1" alt=""></div>',
-      uno: '<div class="gc-art poker uno"><img src="art/uno/cover.webp?v=1" alt=""></div>',
-      tranhke: '<div class="gc-art poker tranhke"><img src="art/tranhke/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🎨🐉\'}))"></div>',
-      masoi: '<div class="gc-art poker masoi"><img src="art/masoi/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🐺🌕\'}))"></div>',
-      baucua: '<div class="gc-art poker baucua"><img src="art/baucua/cover.webp?v=1" alt=""></div>',
-      spy: '<div class="gc-art poker spy"><img src="art/spy/cover.webp?v=1" alt=""></div>',
-      matma: '<div class="gc-art poker matma"><img src="art/matma/cover.webp?v=1" alt=""></div>',
-      giangho: '<div class="gc-art poker giangho"><img src="art/giangho/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'⚔️\'}))"></div>',
-      noigian: '<div class="gc-art poker noigian"><img src="art/noigian/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🏮\'}))"></div>',
-      khanhoang: '<div class="gc-art poker khanhoang"><img src="art/khanhoang/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🌾\'}))"></div>',
-      xuyenviet: '<div class="gc-art poker xuyenviet"><img src="art/xuyenviet/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🚂\'}))"></div>',
-      lathinh: '<div class="gc-art poker lathinh"><img src="art/lathinh/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🎴\'}))"></div>',
-      bayla: '<div class="gc-art poker bayla"><img src="art/bayla/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🃏\'}))"></div>',
-      thoikhoi: '<div class="gc-art poker thoikhoi"><img src="art/thoikhoi/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🪙\'}))"></div>',
-      daovang: '<div class="gc-art poker daovang"><img src="art/daovang/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'💎\'}))"></div>',
-      cauchot: '<div class="gc-art poker cauchot"><img src="art/cauchot/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🃏\'}))"></div>',
-      chemgio: '<div class="gc-art poker chemgio"><img src="art/chemgio/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🎤\'}))"></div>',
-      bangmau: '<div class="gc-art poker bangmau"><img src="art/bangmau/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🎨\'}))"></div>',
-      nhanhmat: '<div class="gc-art poker nhanhmat"><img src="art/nhanhmat/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'👀\'}))"></div>',
-      cangua: '<div class="gc-art poker cangua"><img src="art/cangua/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🐴\'}))"></div>',
-      dongtam: '<div class="gc-art poker dongtam"><img src="art/dongtam/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🤫\'}))"></div>',
-      oanquan: '<div class="gc-art poker oanquan"><img src="art/oanquan/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🪨\'}))"></div>',
-      duatrau: '<div class="gc-art poker duatrau"><img src="art/duatrau/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🐃\'}))"></div>',
-      chongoc: '<div class="gc-art poker chongoc"><img src="art/chongoc/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'💍\'}))"></div>',
-      typhu: '<div class="gc-art poker typhu"><img src="art/typhu/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🎩\'}))"></div>',
-      nhama: '<div class="gc-art poker nhama"><img src="art/nhama/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🏚️\'}))"></div>',
-      tamquoc: '<div class="gc-art poker tamquoc"><img src="art/tamquoc/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'⚔️\'}))"></div>',
-      nothan: '<div class="gc-art poker nothan"><img src="art/nothan/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🐢\'}))"></div>'
-    };
+    // the covers: one idea per game, each in its own style (docs/COVERS.md). The big paintings (art/<id>/cover.webp) live in the rules pages
+    const art = {};
+    Object.keys(GAMES).forEach(k => { art[k] = '<div class="gc-art cover"><img src="art/covers/' + k + '.webp?v=2" alt=""></div>'; });
     const gameCard = k => { const g = GAMES[k]; return '<article class="gcard">' + art[k] + '<div class="gc-body"><h3>' + g.icon + ' ' + g.name + '</h3>' +
       '<p class="gc-meta">' + g.players + ' players · ' + g.modes + '</p><p>' + g.desc + '</p>' +
-      '<div class="gc-btns"><button class="btn" data-land="create" data-game="' + k + '">' + icon('play') + ' Play</button>' +
+      '<div class="gc-btns"><button class="btn" data-land="create" data-game="' + k + '">' + icon('play') + (I18.en ? ' Play' : ' Chơi') + '</button>' +
       '<button class="btn ghost" data-land="rules" data-game="' + k + '">How to play</button></div></div></article>'; };
     /* The library (2026-12-04): every game, ranked by popularity, in the layout you like (big cards, small tiles, a list);
        filter by player count or your favourites (♥, kept on this device). The search in the header drops down the matches
@@ -895,11 +864,11 @@
       const g = GAMES[k], hide = libOk(k) ? '' : ' hidden';
       if (lib.lay === 'big') return '<article class="gcard lib-item" data-gk="' + k + '"' + hide + '>' + art[k] + rankTag(k, i) + heart(k) + '<div class="gc-body"><h3>' + g.icon + ' ' + g.name + '</h3>' +
         '<p class="gc-meta">' + g.players + ' players · ' + g.modes + '</p><p>' + g.desc + '</p>' +
-        '<div class="gc-btns"><button class="btn" data-land="create" data-game="' + k + '">' + icon('play') + ' Play</button>' +
+        '<div class="gc-btns"><button class="btn" data-land="create" data-game="' + k + '">' + icon('play') + (I18.en ? ' Play' : ' Chơi') + '</button>' +
         '<button class="btn ghost" data-land="rules" data-game="' + k + '">How to play</button></div></div></article>';
       if (lib.lay === 'list') return '<article class="grow lib-item" data-gk="' + k + '"' + hide + '><div class="gr-art">' + art[k] + rankTag(k, i) + '</div><div class="gr-body"><h3>' + g.icon + ' ' + g.name + '</h3>' +
         '<p class="gc-meta">' + g.players + ' players · ' + g.modes + '</p><p class="gr-desc">' + g.desc + '</p></div>' +
-        '<div class="gr-btns">' + heart(k) + '<button class="btn sm" data-land="create" data-game="' + k + '">' + icon('play') + ' Play</button><button class="btn ghost sm" data-land="rules" data-game="' + k + '">Rules</button></div></article>';
+        '<div class="gr-btns">' + heart(k) + '<button class="btn sm" data-land="create" data-game="' + k + '">' + icon('play') + (I18.en ? ' Play' : ' Chơi') + '</button><button class="btn ghost sm" data-land="rules" data-game="' + k + '">Rules</button></div></article>';
       return '<article class="ltile lib-item" data-gk="' + k + '"' + hide + '><button class="lt-hit" data-land="create" data-game="' + k + '" aria-label="Play ' + esc(g.name) + '">' + art[k] +
         '<span class="lt-name"><b>' + g.icon + ' ' + (g.short || g.name) + '</b>' + '<small>👥 ' + g.players + '</small></span></button>' + rankTag(k, i) + heart(k) +
         '<button class="lt-rules" data-land="rules" data-game="' + k + '" aria-label="How to play ' + esc(g.name) + '">?</button></article>';
@@ -966,7 +935,7 @@
     }
     function rules(k) {
       if (k === 'phao') { Tutorial.open({ mega: true, bua: true }); return; }
-      dlg.innerHTML = paint('<div class="modal-bg" data-land="bg"><div class="modal"><button class="icon-btn ar-x" data-land="close" aria-label="Close">' + icon('close') + '</button><h3>' + GAMES[k].icon + ' ' + GAMES[k].name + ' — how to play</h3>' + MODS()[k].rulesHTML() + '<button class="btn" data-land="create" data-game="' + k + '">' + icon('play') + ' Play ' + GAMES[k].name + '</button></div></div>');
+      dlg.innerHTML = paint('<div class="modal-bg" data-land="bg"><div class="modal"><button class="icon-btn ar-x" data-land="close" aria-label="Close">' + icon('close') + '</button><h3>' + GAMES[k].icon + ' ' + GAMES[k].name + ' — how to play</h3>' + MODS()[k].rulesHTML() + '<button class="btn" data-land="create" data-game="' + k + '">' + icon('play') + (I18.en ? ' Play' : ' Chơi') + ' ' + GAMES[k].name + '</button></div></div>');
     }
     document.addEventListener('click', e => {
       const el = e.target.closest('[data-land]'); if (!el) return;
