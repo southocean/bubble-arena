@@ -4,7 +4,7 @@
 window.I18N && window.I18N.add('vi', {
   /* front page */
   'Create room': 'Tạo phòng', 'Create a room': 'Tạo phòng', 'Join room': 'Vào phòng', 'Join': 'Vào', 'Join:': 'Vào:', 'CODE': 'MÃ',
-  'Game night,': 'Đêm game,', 'one link.': 'một đường link.',
+  'Game night,': 'Đêm game,', 'one link.': 'một link.',
   'Pick a game, make a room, everyone joins with their phone. Got a TV or laptop? Make it the big screen.':
     'Chọn game, tạo phòng, ai cũng vào bằng điện thoại. Có TV hay laptop? Dùng làm màn hình lớn.',
   'Search games…': 'Tìm game…', 'Search games': 'Tìm game', 'All games · {0}': 'Tất cả · {0} game', 'All games': 'Tất cả game',
@@ -22,7 +22,7 @@ window.I18N && window.I18N.add('vi', {
   'Your profile': 'Hồ sơ của bạn', 'Which game?': 'Chơi game nào?', 'Decide in the room': 'Vào phòng rồi chọn',
   'What is this device?': 'Máy này để làm gì?', 'I’m a player': 'Tôi chơi', 'This phone plays. Others join with the code.': 'Chơi trên máy này. Người khác vào bằng mã.',
   'I’m the big screen': 'Làm màn hình lớn', 'This TV or laptop shows the table; everyone plays on their phone.': 'TV hoặc laptop này hiện bàn chơi, ai cũng chơi bằng điện thoại.',
-  'Tap the logo again to leave the game': 'Chạm logo lần nữa để rời ván', 'Enter': 'Vào', 'Close': 'Đóng', 'Cancel': 'Hủy', 'Got it': 'Hiểu rồi', 'Back': 'Quay lại',
+  'Tap the logo again to leave the game': 'Chạm logo lần nữa để rời ván', 'Enter': 'Vào', 'Close': 'Đóng', 'Cancel': 'Hủy', 'Got it': 'Hiểu rồi', 'Back': 'Thôi',
   'Don’t draw the firecracker. Vietnamese Exploding-style party cards: Đéo! anything, steal, dodge, haunt as a ghost.':
     'Đừng bốc trúng Pháo. Chặn bằng Đéo!, bốc trộm, né lượt, nổ rồi thì làm ma quậy tiếp.',
   'No-limit Texas Hold’em with Vietnamese table talk — Theo, Tố, Tất tay. Last one with chips wins.':
@@ -33,7 +33,7 @@ window.I18N && window.I18N.add('vi', {
     'Một quản trò, cả làng giấu vai. Điện thoại chia vai, nhắc lời cho quản trò và ghi sổ; màn hình lớn hiện cả làng.',
 
   /* lobby */
-  'Lobby': 'Phòng chờ', 'In this room': 'Trong phòng', 'In this room {0}': 'Trong phòng {0}', 'Share': 'Chia sẻ', 'Share room': 'Chia sẻ phòng', 'Room code': 'Mã phòng',
+  'Lobby': 'Về phòng', 'In this room': 'Phòng', 'In this room {0}': 'Phòng {0}', 'Share': 'Chia sẻ', 'Share room': 'Chia sẻ phòng', 'Room code': 'Mã phòng',
   'Tap to copy': 'Chạm để copy', 'Link': 'Link', 'you': 'bạn', 'You': 'Bạn', 'YOU': 'BẠN', 'here': 'có mặt', 'ready': 'sẵn sàng', 'offline': 'mất mạng', 'host': 'chủ phòng', 'host ·': 'chủ phòng ·', 'bot': 'bot',
   'offline · tap to take over': 'mất mạng · chạm để thế chỗ', '+ Bot': '+ Bot', 'add one': 'thêm bot', 'Bots': 'Bot', 'Game': 'Game', '{0} picks': '{0} chọn',
   'needs {0}+': 'cần {0}+', 'max {0}': 'tối đa {0}', '＋ More games · {0}': '＋ Thêm game · {0}', '▴ Fewer games': '▴ Thu gọn',
@@ -218,8 +218,8 @@ window.I18N && window.I18N.add('vi', {
 
   /* Poker and Unô: messages and errors */
   'No game running': 'Chưa có ván nào', 'You are watching this game': 'Bạn đang xem ván này', 'Not your turn': 'Chưa tới lượt bạn', 'The hand is still on': 'Ván này chưa xong', 'You have to call {0} or fold': 'Phải theo {0} hoặc bỏ', 'Nothing to call — check': 'Không cần theo, cứ xem', 'How much?': 'Bao nhiêu?', 'You only have {0}': 'Bạn chỉ có {0}', 'Raise to more than {0}': 'Phải tố hơn {0}', 'You can only call or fold': 'Chỉ được theo hoặc bỏ', 'Min raise to {0}': 'Tố ít nhất {0}', 'Unknown move': 'Không rõ', 'Poker seats 8 at most': 'Poker tối đa 8 người',
-  'You’re watching this game — you can join the next one.': 'Bạn đang xem ván này, ván sau vào chơi nhé.', 'You take every chip!': 'Bạn ăn hết chip!', 'is out of chips — {0}': 'hết chip, về {0}', 'is out of chips — {0} (by {1})': 'hết chip, về {0} (thua {1})', 'Blinds up:': 'Tăng mù:', '{0} back to {1} (nobody called)': 'Trả lại {1} {0} (không ai theo)',
+  'You’re watching this game — you can join the next one.': 'Bạn đang xem ván này, ván sau vào chơi nhé.', 'You take every chip!': 'Bạn ăn hết chip!', 'is out of chips — {0}': 'hết chip, về {0}', 'is out of chips — {0} (by {1})': 'hết chip, về {0} (thua {1})', 'Blinds up:': 'Tăng mù:', '{0} uncalled goes back to {1}': 'Trả lại {1} {0} (không ai theo)', 'Wait: {0} must draw first': 'Đợi {0} bốc bài phạt trước',
   'Unô! {0} players': 'Unô! {0} người', 'Hand {0} — {1}': 'Ván {0}: {1}', 'Hand over, wait for the next one': 'Hết ván, đợi ván sau', 'Nobody to catch': 'Không có ai để bắt', '{0} caught {1} (+{2})': '{0} bắt {1} (+{2})', 'You already drew': 'Bạn bốc rồi', '{0} takes {1}': '{0} lấy {1}', '{0} draws': '{0} bốc', 'Draw first': 'Bốc trước đã', 'Draw your {0} first': 'Bốc {0} lá phạt trước đã', '{0} must draw first': '{0} phải bốc trước', '{0} draws and keeps': '{0} bốc rồi giữ', 'Not in your hand': 'Không có trên tay bạn', 'Only the card you drew': 'Chỉ đánh được lá vừa bốc', 'Does not match': 'Không hợp',
   '{0} wins the hand (+{1})': '{0} thắng ván (+{1})', 'You can end the game between hands': 'Hết ván rồi mới kết thúc được', 'Only the host ({0}) can end the game': 'Chỉ chủ phòng ({0}) được kết thúc', '{0} wins': '{0} thắng', '{0} left': '{0} đã rời bàn', 'Keeps it': 'Giữ lại', '{0} caught you first': '{0} bắt bạn trước rồi', '{0} caught {1} first': '{0} bắt {1} trước rồi', '{0} called it in time': '{0} hô kịp rồi', 'False Unô!': 'Hô bậy!', '{0} had {1} cards · +2': '{0} còn {1} lá · +2', 'Caught!': 'Bị bắt!', '{0} caught {1} · +{2}': '{0} bắt {1} · +{2}', 'You are out!': 'Bạn hết bài!', 'a secret card 🤐': 'một lá bí mật 🤐',
-  'You can’t see it': 'Bạn không thấy',
+  'Mega': 'Cụ', 'Mega ·': 'Cụ ·', 'GHOST ·': 'MA ·',
 });
