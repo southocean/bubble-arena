@@ -34,8 +34,9 @@ import makeNhaMa from '../../games/nhama/engine.js';
 import makeTamQuoc from '../../games/tamquoc/engine.js';
 import makeNoThan from '../../games/nothan/engine.js';
 import makeCauChot from '../../games/cauchot/engine.js';
+import makeCuopQua from '../../games/cuopqua/engine.js';
 import makeGames from '../../games/index.js';
-const G = makeGames(E, makePoker(E), makeTala(E), makeSam(E), makeTienLen(E), makeUno(E), makeMaSoi(E), makeTranhKe(E), makeBauCua(E), makeSpy(E), makeMatMa(E), makeGiangHo(E), makeNoiGian(E), makeKhanHoang(E), makeXuyenViet(E), makeLatHinh(E), makeBayLa(E), makeThoiKhoi(E), makeDaoVang(E), makeChemGio(E), makeBangMau(E), makeNhanhMat(E), makeCaNgua(E), makeDongTam(E), makeOAnQuan(E), makeDuaTrau(E), makeChoNgoc(E), makeTyPhu(E), makeNhaMa(E), makeTamQuoc(E), makeNoThan(E), makeCauChot(E)); // the room's current game (Pháo Nổ or Poker); the lobby stays E's
+const G = makeGames(E, makePoker(E), makeTala(E), makeSam(E), makeTienLen(E), makeUno(E), makeMaSoi(E), makeTranhKe(E), makeBauCua(E), makeSpy(E), makeMatMa(E), makeGiangHo(E), makeNoiGian(E), makeKhanHoang(E), makeXuyenViet(E), makeLatHinh(E), makeBayLa(E), makeThoiKhoi(E), makeDaoVang(E), makeChemGio(E), makeBangMau(E), makeNhanhMat(E), makeCaNgua(E), makeDongTam(E), makeOAnQuan(E), makeDuaTrau(E), makeChoNgoc(E), makeTyPhu(E), makeNhaMa(E), makeTamQuoc(E), makeNoThan(E), makeCauChot(E), makeCuopQua(E)); // the room's current game (Pháo Nổ or Poker); the lobby stays E's
 import { Club } from './club.js';
 export { Club };
 
@@ -126,7 +127,7 @@ export class Room extends DurableObject {
   }
 
   // Tá Lả and Sâm end on a final screen (scores, chart, who pays whom) that stays until people leave it
-  pauses() { const g = G.id(this.S); return g === 'tala' || g === 'sam' || g === 'tienlen' || g === 'uno' || g === 'masoi' || g === 'tranhke'; } // Gián Điệp and Mật Mã count down to the waiting room like Pháo Nổ and Bầu Cua
+  pauses() { const g = G.id(this.S); return g === 'tala' || g === 'sam' || g === 'tienlen' || g === 'uno' || g === 'masoi' || g === 'tranhke' || g === 'cuopqua'; } // Gián Điệp and Mật Mã count down to the waiting room like Pháo Nổ and Bầu Cua
   // From the waiting room a game starts at once; while the room is still on the result screen it starts after a countdown
   startGame(now) {
     const S = this.S;

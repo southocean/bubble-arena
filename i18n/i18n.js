@@ -14,7 +14,7 @@
   const KEY = 'ba-lang';
   const IDS = ['common', 'phao', 'cards', 'poker', 'tala', 'sam', 'tienlen', 'uno', 'tranhke', 'masoi', 'baucua', 'spy', 'matma', 'giangho', 'noigian',
     'khanhoang', 'xuyenviet', 'lathinh', 'bayla', 'thoikhoi', 'daovang', 'chemgio', 'bangmau', 'nhanhmat', 'cangua', 'dongtam', 'oanquan', 'duatrau',
-    'chongoc', 'typhu', 'nhama', 'tamquoc', 'cauchot', 'nothan'];
+    'chongoc', 'typhu', 'nhama', 'tamquoc', 'cauchot', 'nothan', 'cuopqua'];
   const CARDS = { poker: 1, tala: 1, sam: 1, tienlen: 1 }; // these share games/cards/ui.js
   const ASIS = '[data-raw], .chat-bub, .chat-tt, .cc-pcard p, .cc-acard > span, .cc-play p, .cc-pq, .cc-lines p, script, style'; // people's words, Câu Chốt's cards
   const RAW = ASIS + ', .chat-in, textarea'; // text only: their placeholders are translated

@@ -623,6 +623,7 @@
     nhama: { name: 'Nhà Ma', short: 'Nhà Ma', icon: '<span class="gico" aria-hidden="true">🏚️</span>', players: '3–6', desc: 'Cả nhóm cùng khám phá căn nhà hoang, mở từng phòng một. Đến lúc ma ám, một người trong nhóm phản bội! Chạy thoát hay bị bắt?', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
     tamquoc: { name: 'Tam Quốc', short: 'Tam Quốc', icon: '<span class="gico" aria-hidden="true">⚔️</span>', players: '4–8', desc: 'Chúa công, trung thần, phản tặc và nội gián. Mỗi người một tướng, một vai bí mật. Đánh, né, cứu: ai còn đứng cuối cùng?', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
     cauchot: { name: 'Câu Chốt', short: 'Câu Chốt', icon: '<span class="gico" aria-hidden="true">🃏</span>', players: '3–10', desc: 'The judge flips a prompt with a blank; everyone plays their funniest answer card. The judge crowns the best, first to the target wins. Two decks: Family and After Midnight 🔞', modes: 'phones · or big screen + phones' },
+    cuopqua: { name: 'Cướp Quà', short: 'Cướp Quà', icon: '<span class="gico" aria-hidden="true">🎁</span>', players: '3–16', desc: 'Mỗi người mang một món quà thật. Mở hộp bí ẩn hoặc cướp món của người khác. Không ai nhận lại quà của mình.', modes: 'phones · or big screen + phones' },
     nothan: { name: 'Nỏ Thần', short: 'Nỏ Thần', icon: '<span class="gico" aria-hidden="true">🐢</span>', players: '5–10', desc: 'Âu Lạc dựng thành Cổ Loa, nhưng gián điệp nhà Triệu đã trà trộn vào. Rùa Vàng biết hết mà phải giấu mình: Âu Lạc thắng rồi, Trọng Thủy vẫn còn một lần chỉ mặt Rùa Vàng để cướp nỏ thần!', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' }
   };
   const SOON = [];
@@ -659,14 +660,15 @@
     nhama: ['Betrayal at House on the Hill', ''],
     tamquoc: ['Sanguosha', 'legends of the three kingdoms'],
     cauchot: ['Cards Against Humanity', 'cah'],
+    cuopqua: ['White Elephant', 'secret santa', 'yankee swap', 'doi qua', 'cuop qua', 'giang sinh', 'noel'],
     nothan: ['Avalon', 'the resistance avalon'],
   };
   if (I18.en) Object.keys(GAMES).forEach(k => { const e = GAMES_EN[k], g = GAMES[k]; if (!e) return; g.vi = g.name; g.name = e[0]; delete g.short; g.alias = e[1]; });
   const gameOf = v => (v && GAMES[v.gameId] ? v.gameId : 'phao');
   // the game modules with their own UI (Pháo's lives in this file); data-act prefixes route clicks to them
-  const MODS = () => ({ poker: window.PokerUI, tala: window.TalaUI, sam: window.SamUI, tienlen: window.TienLenUI, uno: window.UnoUI, masoi: window.MaSoiUI, tranhke: window.TranhKeUI, baucua: window.BauCuaUI, spy: window.SpyUI, matma: window.MatMaUI, giangho: window.GiangHoUI, noigian: window.NoiGianUI, khanhoang: window.KhanHoangUI, xuyenviet: window.XuyenVietUI , lathinh: window.LatHinhUI , bayla: window.BayLaUI , thoikhoi: window.ThoiKhoiUI , daovang: window.DaoVangUI , chemgio: window.ChemGioUI , bangmau: window.BangMauUI , nhanhmat: window.NhanhMatUI , cangua: window.CaNguaUI , dongtam: window.DongTamUI , oanquan: window.OAnQuanUI , duatrau: window.DuaTrauUI , chongoc: window.ChoNgocUI , typhu: window.TyPhuUI , nhama: window.NhaMaUI , tamquoc: window.TamQuocUI , nothan: window.NoThanUI , cauchot: window.CauChotUI });
+  const MODS = () => ({ poker: window.PokerUI, tala: window.TalaUI, sam: window.SamUI, tienlen: window.TienLenUI, uno: window.UnoUI, masoi: window.MaSoiUI, tranhke: window.TranhKeUI, baucua: window.BauCuaUI, spy: window.SpyUI, matma: window.MatMaUI, giangho: window.GiangHoUI, noigian: window.NoiGianUI, khanhoang: window.KhanHoangUI, xuyenviet: window.XuyenVietUI , lathinh: window.LatHinhUI , bayla: window.BayLaUI , thoikhoi: window.ThoiKhoiUI , daovang: window.DaoVangUI , chemgio: window.ChemGioUI , bangmau: window.BangMauUI , nhanhmat: window.NhanhMatUI , cangua: window.CaNguaUI , dongtam: window.DongTamUI , oanquan: window.OAnQuanUI , duatrau: window.DuaTrauUI , chongoc: window.ChoNgocUI , typhu: window.TyPhuUI , nhama: window.NhaMaUI , tamquoc: window.TamQuocUI , nothan: window.NoThanUI , cauchot: window.CauChotUI , cuopqua: window.CuopQuaUI });
   const modOf = v => MODS()[gameOf(v)] || null;
-  const PREFIX = { pk: 'poker', tl: 'tala', sm: 'sam', tn: 'tienlen', un: 'uno', ms: 'masoi', tk: 'tranhke', bc: 'baucua', sp: 'spy', mm: 'matma', gh: 'giangho', ng: 'noigian', kh: 'khanhoang', xv: 'xuyenviet' , lh: 'lathinh' , bl: 'bayla' , tx: 'thoikhoi' , dv: 'daovang' , cg: 'chemgio' , bm: 'bangmau' , nm: 'nhanhmat' , cn: 'cangua' , dt: 'dongtam' , oq: 'oanquan' , dl: 'duatrau' , cq: 'chongoc' , tp: 'typhu' , nh: 'nhama' , tq: 'tamquoc' , nt: 'nothan' , cc: 'cauchot' };
+  const PREFIX = { pk: 'poker', tl: 'tala', sm: 'sam', tn: 'tienlen', un: 'uno', ms: 'masoi', tk: 'tranhke', bc: 'baucua', sp: 'spy', mm: 'matma', gh: 'giangho', ng: 'noigian', kh: 'khanhoang', xv: 'xuyenviet' , lh: 'lathinh' , bl: 'bayla' , tx: 'thoikhoi' , dv: 'daovang' , cg: 'chemgio' , bm: 'bangmau' , nm: 'nhanhmat' , cn: 'cangua' , dt: 'dongtam' , oq: 'oanquan' , dl: 'duatrau' , cq: 'chongoc' , tp: 'typhu' , nh: 'nhama' , tq: 'tamquoc' , nt: 'nothan' , cc: 'cauchot' , gq: 'cuopqua' };
   /* Top left of every room screen: the Bubble Arena mark, a link back to the landing. In the waiting room it says
      Bubble Arena; during a game, the game (phones: its short name, so the header stays one line). Mid-game the first tap
      only warns, the second leaves (a stray tap never drops you out of a hand). */
@@ -685,7 +687,7 @@
      popular ones) plus "More games", which opens a search over the whole library. The shelf order only changes when a game
      is actually played, never while you tap around the lobby (nothing jumps); a game picked from More takes the last slot.
      In a room every game says whether it fits the people seated ("needs 4+", "max 8"). */
-  const POPULAR = ['cauchot', 'phao', 'tienlen', 'masoi', 'baucua', 'spy', 'uno', 'tala', 'poker', 'matma', 'tranhke', 'sam', 'noigian', 'giangho', 'xuyenviet', 'khanhoang', 'lathinh', 'bayla', 'thoikhoi', 'daovang', 'chemgio', 'bangmau', 'nhanhmat', 'cangua', 'dongtam', 'oanquan', 'duatrau', 'chongoc', 'typhu', 'nhama', 'tamquoc', 'nothan'];
+  const POPULAR = ['cuopqua', 'cauchot', 'phao', 'tienlen', 'masoi', 'baucua', 'spy', 'uno', 'tala', 'poker', 'matma', 'tranhke', 'sam', 'noigian', 'giangho', 'xuyenviet', 'khanhoang', 'lathinh', 'bayla', 'thoikhoi', 'daovang', 'chemgio', 'bangmau', 'nhanhmat', 'cangua', 'dongtam', 'oanquan', 'duatrau', 'chongoc', 'typhu', 'nhama', 'tamquoc', 'nothan'];
   const recentGames = () => (Array.isArray(load('ba-recent')) ? load('ba-recent') : []).filter(k => GAMES[k]);
   function markPlayed(k) { if (!GAMES[k]) return; store('ba-recent', [k].concat(recentGames().filter(x => x !== k)).slice(0, 6)); }
   // the room this device was last in, with its game: the landing offers it back ("Continue") for a few hours
@@ -823,7 +825,7 @@
       '<button class="btn ' + (big ? 'big ' : '') + 'more-btn' + (mine ? ' on' : '') + '" data-act="more">' + pile + '<span class="more-l">' + (mine ? '✓ ' : icon('play') + ' ') + (vi ? 'Ván nữa' : 'One more') + '</span></button></div>';
   }
   // the 3 s countdown to a new game, over whatever screen this device shows
-  const startCountdown = (v, rcv) => v && v.startIn != null ? '<div class="start-cd"><span>' + (v.gameId === 'tala' || v.gameId === 'sam' || v.gameId === 'tienlen' || v.gameId === 'tranhke' || v.gameId === 'baucua' || v.gameId === 'spy' || v.gameId === 'matma' || ['giangho', 'noigian', 'khanhoang', 'xuyenviet', 'lathinh', 'bayla', 'thoikhoi', 'daovang', 'chemgio', 'bangmau', 'nhanhmat', 'cangua', 'dongtam', 'oanquan', 'duatrau', 'chongoc', 'typhu', 'nhama', 'tamquoc', 'nothan', 'cauchot'].indexOf(v.gameId) >= 0 ? 'Ván mới' : 'New game') + '</span><b class="secs" data-end="' + (rcv + v.startIn) + '">' + Math.max(1, Math.ceil(v.startIn / 1000)) + 's</b></div>' : '';
+  const startCountdown = (v, rcv) => v && v.startIn != null ? '<div class="start-cd"><span>' + (v.gameId === 'tala' || v.gameId === 'sam' || v.gameId === 'tienlen' || v.gameId === 'tranhke' || v.gameId === 'baucua' || v.gameId === 'spy' || v.gameId === 'matma' || ['giangho', 'noigian', 'khanhoang', 'xuyenviet', 'lathinh', 'bayla', 'thoikhoi', 'daovang', 'chemgio', 'bangmau', 'nhanhmat', 'cangua', 'dongtam', 'oanquan', 'duatrau', 'chongoc', 'typhu', 'nhama', 'tamquoc', 'nothan', 'cauchot', 'cuopqua'].indexOf(v.gameId) >= 0 ? 'Ván mới' : 'New game') + '</span><b class="secs" data-end="' + (rcv + v.startIn) + '">' + Math.max(1, Math.ceil(v.startIn / 1000)) + 's</b></div>' : '';
   window.Arena = { api, API, profile, backBtn, icon, av, esc, sfx, score, clip, preloadClip, toast, tbar, ring, paint, colorOf, XSVG, soundOn: () => Sound.isOn(), hush: h => Sound.hush(h) };
 
   /* =====================================================================
@@ -847,7 +849,7 @@
        as you type. Above it, Continue: the room you were just in, and the games you played last. */
     const rankOf = () => { const out = []; POPULAR.concat(Object.keys(GAMES)).forEach(k => { if (GAMES[k] && out.indexOf(k) < 0) out.push(k); }); return out; };
     // the order the games came to Bubble Arena (git history), oldest first: Newest reads it backwards
-    const ADDED = ['phao', 'poker', 'tala', 'sam', 'tienlen', 'uno', 'tranhke', 'masoi', 'baucua', 'spy', 'matma', 'giangho', 'noigian', 'khanhoang', 'xuyenviet', 'lathinh', 'bayla', 'thoikhoi', 'daovang', 'chemgio', 'bangmau', 'nhanhmat', 'cangua', 'dongtam', 'oanquan', 'duatrau', 'chongoc', 'typhu', 'nhama', 'tamquoc', 'nothan', 'cauchot'];
+    const ADDED = ['phao', 'poker', 'tala', 'sam', 'tienlen', 'uno', 'tranhke', 'masoi', 'baucua', 'spy', 'matma', 'giangho', 'noigian', 'khanhoang', 'xuyenviet', 'lathinh', 'bayla', 'thoikhoi', 'daovang', 'chemgio', 'bangmau', 'nhanhmat', 'cangua', 'dongtam', 'oanquan', 'duatrau', 'chongoc', 'typhu', 'nhama', 'tamquoc', 'nothan', 'cauchot', 'cuopqua'];
     const SORTS = [['pop', 'Popular'], ['new', 'Newest'], ['last', 'Last played']]; // plain words: an <option> can't hold the painted emoji
     const lib = { lay: ['big', 'grid', 'list'].indexOf(load('ba-lay')) >= 0 ? load('ba-lay') : 'grid', sort: 'pop', n: 0, fav: false }; // every visit starts on Popular
     const newestOf = () => { const out = ADDED.slice().reverse().filter(k => GAMES[k]); Object.keys(GAMES).forEach(k => { if (out.indexOf(k) < 0) out.unshift(k); }); return out; };

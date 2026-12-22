@@ -1,0 +1,17 @@
+window.I18N && window.I18N.add('cuopqua', {
+  'Cướp Quà': 'White Elephant', '🎁 Cướp Quà': '🎁 White Elephant',
+  'Mỗi người mang một món quà thật. Mở hộp bí ẩn hoặc cướp món của người khác. Không ai nhận lại quà của mình.': 'Everyone brings a real present. Open a mystery box or steal someone else’s. Nobody gets their own back.',
+  'Quà bí ẩn': 'Mystery gift', 'Quà của bạn': 'Your gift', 'Đã khóa': 'Locked', 'Vừa bị cướp': 'Just stolen', 'Đổi chéo': 'Straight swap', 'Không được': 'Not allowed', 'Đang giữ': 'You have it',
+  'Quà của': 'From', 'Không cướp được nữa': 'Can’t be stolen again', 'cướp quà của bạn!': 'stole your gift!', 'cướp quà của': 'stole from', 'mở trúng quà của bạn!': 'opened your gift!', 'mở được quà của': 'opened the gift from',
+  'Không đủ người để đổi quà': 'Not enough people to swap gifts', 'Bạn nhận quà của': 'You get the gift from', 'Quà của bạn về tay': 'Your gift goes to', '🎁 Mở quà thôi!': '🎁 Time to unwrap!', 'nhận quà của': 'gets the gift from',
+  'Gói xong!': 'All wrapped!', '🎁 Gói xong': '🎁 Done', 'Mọi người đang gói quà…': 'Everyone is wrapping…', 'Bạn mang quà gì?': 'What did you bring?', 'Gợi ý một câu. Đừng để lộ nha!': 'Write one hint. Don’t give it away!',
+  'Ví dụ: Nhỏ mà có võ': 'e.g. Small but mighty', 'Gợi ý khác': 'Another hint', 'Đợi mọi người gói quà': 'Waiting for everyone', 'Chọn một món': 'Pick a gift', '🦝 Cướp món này': '🦝 Steal this one', '🎁 Mở hộp này': '🎁 Open this box', 'đang chọn': 'is choosing',
+  'Bị cướp rồi! Chọn món khác': 'Robbed! Pick another one', 'Tới lượt bạn!': 'Your turn!', 'Luật': 'Rules', 'Đóng': 'Close', 'Về phòng chờ': 'Back to waiting room',
+  'Mỗi người mang một món quà thật': 'Everyone brings one real present', ', viết một câu gợi ý.': 'and writes one hint.', 'Tới lượt:': 'Your turn:', 'mở một hộp bí ẩn, hoặc cướp món người khác đã mở. Ai bị cướp thì chọn lại.': 'open a mystery box, or steal a gift someone already opened. Whoever is robbed picks again.',
+  'Hết ván': 'At the end', 'ai cũng có đúng một món, không ai nhận quà của mình, không có hai người đổi chéo quà cho nhau.': 'everyone has exactly one gift, nobody gets their own, and no two people simply swap.',
+  'Cướp mỗi món': 'Steals per gift', 'Không': 'None', '1 lần': 'Once', '2 lần': 'Twice', 'Mỗi lượt': 'Turn time', 'Gói quà': 'Wrapping time', '3 phút': '3 min', 'Quà thật thì đừng thêm bot: bot không mang quà.': 'Real gifts? Don’t add bots: they bring no present.',
+  'Nhỏ mà có võ': 'Small but mighty', 'Lắc thử là biết': 'Shake it and see', 'Mẹ sẽ thích': 'Mum would love it', 'Dùng được mỗi ngày': 'You could use it daily', 'Ăn được nha': 'It’s edible', 'Hơi vô tri': 'A bit silly', 'Để trong bếp': 'Lives in the kitchen', 'Mềm mềm': 'Soft and squishy', 'Đắt hơn bạn nghĩ': 'Pricier than you think', 'Không ai cần, ai cũng muốn': 'Nobody needs it, everyone wants it',
+  'Cần ít nhất 3 người, mỗi người một món quà': 'You need at least 3 people, one gift each', 'Tối đa 16 người': '16 people at most', 'Chưa có ván nào': 'No game running', 'Bạn không ở trong ván này': 'You are not in this game', 'Chỉ chủ phòng mới kết thúc được': 'Only the host can end the game',
+  'Hết giờ gói quà rồi': 'Wrapping time is over', 'Đợi chút': 'One moment', 'Chưa tới lượt bạn': 'Not your turn', 'Bạn không lấy món này được': 'You can’t take this one',
+  '🎁 {0} món quà': '🎁 {0} gifts', '🦝 {0} cướp quà của {1}': '🦝 {0} stole from {1}', '🎁 {0} mở hộp {1}: quà của {2}': '🎁 {0} opened box {1}: from {2}', '🚪 {0} đã rời bàn': '🚪 {0} left'
+});
