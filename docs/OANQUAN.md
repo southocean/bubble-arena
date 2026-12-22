@@ -48,7 +48,7 @@ Argued between versions (our pick in bold):
   until a square is picked). With a clock, the clock's square is picked when the turn starts and its button wears the
   ring; with no clock nothing is picked.
 - Sowing replays the engine's timed steps from `last.before`: the hand carries the count, one pebble per pit with a tick,
-  drops speed up ×0.955 per step (230 ms → 85 ms floor). Captures fly to the pile with +N; a quan capture plays
+  one steady pace however long the chain (340 ms a stone, 700 ms to pick up again; it used to speed up, and nobody could follow: Nam, 22 Dec 2026). Captures fly to the pile with +N; a quan capture plays
   fx-capture, "ĂN QUAN!" on the board, shake and confetti; the player who lost it sees a grey "MẤT QUAN!" with the red edge and a long buzz. Count badges from 10 stones (up to 9 are drawn). Tappable squares have a dark ink ring inside a bright one and breathe; the fill label ("Rải lại quân" / "Vay N dân") holds for the whole refill. Reloads draw the right moment
   silently.
 - TV: the big board in the middle, the two strips above and below with the turn block in the active one.

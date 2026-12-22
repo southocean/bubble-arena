@@ -25,6 +25,13 @@ const next = s => { if (s.sp.stage === 'out') Y.tick(s, s.sp.deadline); };
 { const s = room(5); const v = Y.view(s, role(s, 'spy')[0]); assert.strictEqual(v.myRole, null); assert(v.myWord); assert.strictEqual(v.players.every(p => p.role == null), true); }
 ok('1 spy for 4–6, 2 for 7+; Mũ Trắng only at 6+ and gets no word; nobody is told their role');
 
+{ const s = room(5), sp = role(s, 'spy')[0], cv = role(s, 'civ')[0]; assert.strictEqual(Y.view(s, sp).iAmSpy, true); assert.strictEqual(Y.view(s, cv).iAmSpy, false); assert.strictEqual(Y.view(s, null).iAmSpy, false); }
+{ const s = room(5, { know: 0 }), v = Y.view(s, role(s, 'spy')[0]); assert.strictEqual(v.iAmSpy, false); assert.strictEqual(v.know, false); }
+ok('know on: only the spy is told; know off: nobody is, and the view says nothing');
+
+{ const s = room(5); seeAll(s); speakAll(s); const c = role(s, 'civ')[0]; voteOut(s, c); assert.deepStrictEqual(Y.view(s, null).outs.map(o => o.name), [c]); }
+ok('the list of who went out fills up');
+
 // describing: one at a time in order; the clock skips a slow speaker; then the vote opens
 { const s = room(5); assert.strictEqual(s.sp.deadline, null); seeAll(s); assert.strictEqual(s.sp.deadline, null); speakAll(s); assert.strictEqual(s.sp.stage, 'vote'); assert.strictEqual(s.sp.deadline, null); assert.strictEqual(Y.tick(s, Date.now() + 1e9), false); }
 ok('no clock by default: looking, describing and voting wait for the players');

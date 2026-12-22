@@ -820,7 +820,7 @@
       const t = s.ms, p = byName(s, name);
       if (s.phase !== 'play' || !t || !p) return 'Cannot remove';
       if (name === t.narrator) return 'The narrator runs the game: end it instead';
-      if (p.alive) { kill(s, name, 'left'); t.hunter = null; log(s, { k: 'override', vis: 'pub', who: name, what: 'left' }); checkWin(s); }
+      if (p.alive) { kill(s, name, 'left'); t.hunter = null; if (t.n && t.n[t.stage] === name) delete t.n[t.stage]; log(s, { k: 'override', vis: 'pub', who: name, what: 'left' }); checkWin(s); }
       return null;
     }
 
@@ -874,7 +874,7 @@
         if (isWolf(s, name)) { const w = aliveWolves(s), picks = {}; w.forEach(x => { if (t.wp[x]) picks[x] = t.wp[x]; }); list.push({ kind: 'wolf', peeking: !!(n.peek && n.peek.on != null), picks, agreed: wolfAgreed(s), pack: w, bites: t.bites.slice(), need: t.need, bitten: t.bites[t.bites.length - 1] || null, done: t.bites.length >= t.need }); }
         if (!pw && POWER[r]) return { kind: 'powerless' };
         if (r === 'guard') list.unshift({ kind: 'guard', pick: n.guard || null, last: t.lastGuard || null, self: !!o.guardSelf });
-        if (r === 'seer') list.unshift({ kind: 'seer', pick: n.seer || null, wolf: n.seer ? isWolf(s, n.seer) : null });
+        if (r === 'seer') list.unshift({ kind: 'seer', pick: n.seer || null, wolf: n.seer ? looksWolf(s, n.seer) : null });
         if (r === 'fox') list.unshift({ kind: 'fox', off: !!t.foxOff, pick: n.fox || null, nb: n.foxNb || null, wolf: n.fox ? !!n.foxRes : null });
         if (r === 'thief' && t.night === 1 && !t.thiefDone) list.unshift({ kind: 'thief', spares: (t.spares || []).slice(), must: mustSteal(s) });
         if (r === 'wseer') list.push({ kind: 'wseer', pick: n.wsee || null, role: n.wsee ? roleOf(s, n.wsee) : null });

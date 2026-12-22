@@ -66,6 +66,17 @@ The patterns here were distilled from the games Nam has QA'd himself: Pháo Nổ
 - A ritual (cards dealt face down, tap to reveal) is welcome, but it never blocks the game: if the player doesn't tap within 1 to 2 s, the cards turn over by themselves.
 - **Waiting is watching.** While I wait there is always something to watch: the big screen, or, with no big screen, the table on my own phone, moving as the others play. Never a dead screen. The emoji reactions are the other thing a waiting player can do: always one thumb away, and never over a button or the clock.
 
+## 0a. Nobody plays on in a game that is already decided (Nam, 22 Dec 2026)
+- Once the numbers say there is a realistic winner, offer the players behind a way out (Xin thua), like resigning in chess. The cut-off comes from played games, never from a feeling: `docs/CONCEDE.md`, `games/odds.js`, `node test/concede-fit.js`.
+- An offer, never a push: once a game, never over a running move, "Chơi tiếp" is as easy to tap, and it stays in the ☰ menu. With more players, everyone behind has to agree.
+- Show the win odds when they come from public information only. If they would leak a hidden hand, role or score, show nothing.
+- Ask in every game: how long do people sit there after it is over in practice? Then offer a way out, or make the ending shorter.
+
+## 0c. Every game can be tried first: Ván nháp (Nam, 22 Dec 2026)
+- Everybody can open it, not just the host: own phone, simulated table, seat kept, and the real game starting closes it. Like the Namurai tour: the screen goes dark, one spot is lit, Back / Next / Leave.
+- A practice round on the real screen: the goal, what each turn asks, where to tap and what it does, how you win and lose (`docs/TRIAL.md`). Someone who has never played must be able to join a real game right after it.
+- Judge it as that person: read only what is lit. Is each tip true at that moment, about the lit thing, one idea long? Did I do it myself, and did I see the result before the next tip?
+
 ## 0b. Impactful actions get impactful visuals (juice)
 - An action that hurts or changes another player is an **impactful action**, and it must *feel* like one: camera shake, a slam on the table, a shock ring, a red flash on the victim's screen, a splash, a heavier sound, a buzz. A game where everything plays out the same way hides its own stakes and turns boring.
 - **The show scales with the impact.** +2 is a nudge; +4 shakes harder; a stacked +6 rocks the table with a splash. A plain card goes down with a snap; a chặt hits like a cleaver.
@@ -189,6 +200,8 @@ Things that don't matter during play, like cross-game scores, go to the end of t
 - **How:** the engine adds a short beat (Nội Gián: `DONE_MS` = 900 ms) before the reveal stage starts its clock. During that beat the UI draws the completed panel ("4/4 đã nộp thẻ", every seat ticked). The redraw that moves on is booked by the event AND by whoever draws the finished panel (a reload or late join must not get stuck on it).
 - **Engine beats** (Giang Hồ, Khẩn Hoang, Xuyên Việt): the engine holds a short beat state (`g.pickDone`, `k.beat`, stage `fin`). While it runs `needed()` is empty and moves are refused, `due()` returns the beat's end so the Worker alarm moves on (reload-safe with no client booking), and the view carries `beatMs`. Test rigs and `record.mjs` tick through a beat when nobody is needed.
 - **The winning move lands before the end screen**: the last claim, build or kill plays out on the board (piece drops, label, sound), then the end.
+
+- **Take the time a move needs (Nam, 22 Dec 2026).** A chain (sow, capture, sow again) keeps ONE steady pace from the first step to the last: never speed up because it is long, and pause clearly where a new part starts. If I can't say afterwards what happened, it was too fast.
 
 ## 5c. Reveals build suspense
 - **Bad news last.** When cards are turned one by one, the good ones go first and the bad one last or second to last (Nội Gián shuffles the Phá to the end, sometimes one Thành after it). Never let the first card spoil the reveal.
@@ -349,6 +362,7 @@ The rules for what moves and how hard are in Part 1 (§0b juice, §4 continuity,
 - **Heavy faces don't animate.** When a painted card becomes a plain one (hand → table), fly a copy of the painted face and fade it out over the plain card; only `transform` and `opacity` animate.
 - **Plain surfaces are never flat.** Card backs, tiles and panels carry a faint texture or engraving in the game's own world (Mật Mã: an engraved rosette and hatching on the paper), quiet enough not to compete with the words on them.
 - **Never linear.** Use `cubic-bezier(.25,.9,.35,1)` for moves, a springy `cubic-bezier(.2,1.4,.5,1)` for pops, and `cubic-bezier(.3,1.6,.5,1)` for slaps. Durations are 0.2–0.3s for taps, 0.5–0.7s for card flights, 1–1.5s for celebrations.
+- **Phones rest (Nam, 22 Dec 2026).** On a phone nothing moves forever: no endless spin, pulse, glow or drift. An animation plays once, on its trigger, and stops (a tile flip is fine). `calm.js` stops endless CSS animations on phones; canvas and rAF loops must rest by themselves. Unô's direction wheel stands still on phones and flips once on a Reverse. The big screen may keep moving.
 - **Degrade gracefully.** Honour `prefers-reduced-motion`. Effects must never block input (`pointer-events: none` on all overlays except modals).
 
 ## D6. Copy
@@ -503,7 +517,7 @@ The copy rules are §6. The language rules are §1b.
 - **Entrances start "elapsed ago":** stamp the first time the element appears (`born(key)`), and on later renders emit `animation-delay:-<ago>ms`. Drop the animation once it has landed (`animation:none` after its duration).
 - **Positive delays** (start 1.4 s from now) must still be counted from the stamp, not from the render.
 - **Clocks:** `A.tbar` / `A.ring` key the element by its clock (`data-key` = end + total) and freeze it (`data-keep`), so the bar drains once, smoothly.
-- **Continuous motion** (Unô's spinner, Tranh Kể's carp, Ma Sói's sky) is computed from time: the angle or position is `f(now)`, driven by rAF or a canvas. A re-render resumes it mid-motion; it never jumps.
+- **Continuous motion** (big screen only, D5: Unô's spinner, Tranh Kể's carp, Ma Sói's sky) is computed from time: the angle or position is `f(now)`, driven by rAF or a canvas. A re-render resumes it mid-motion; it never jumps.
 - **Moves are FLIPped by key:** cards and pieces carry `data-k`. `CardTable.withMotion` records positions before the morph and animates every moved element after it. New pieces fly in from `data-from`; leaving ones fade as `data-leave` ghosts.
 - **Test it:** force a re-render mid-animation (`window.__fake.broadcast()`, or another player tapping). Nothing may replay, jump or blink.
 
@@ -578,7 +592,12 @@ Every new game gets exactly this sequence (Nam's rule). Each pass ends with a ba
 - **Fun at the right time?**
   - Strategic game: is it calm enough to think?
   - Simple game: is it playful enough? What on screen could come alive (P2, emergent fun)?
+- **Is it over?**
+  - Is there a point where the winner is realistically known? Can the others end it there (§0a)?
+- **Learnable?**
+  - Does the practice round teach enough to join a real game (§0c)?
 - **Calm?**
+  - On a phone, does anything still move when nobody does anything (D5)?
   - Does any animation replay, jump or blink when something unrelated updates?
   - Does a reload replay effects?
 - **Faithful and original?**

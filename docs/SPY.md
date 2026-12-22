@@ -4,7 +4,7 @@ Odd-one-out word game (like the TV show "Ai là gián điệp" / Who is the Unde
 
 ## Rules (ours)
 - 4–12 players.
-- Most players are **Dân thường** and get the same word (e.g. *Phở*). The **Gián điệp** (1 for 4–6 players, 2 for 7+) get a close but different word (*Bún bò*). Nobody is told which they are.
+- Most players are **Dân thường** and get the same word (e.g. *Phở*). The **Gián điệp** (1 for 4–6 players, 2 for 7+) get a close but different word (*Bún bò*). The Gián điệp is told so (option **Gián điệp: Biết vai mình**, the default since 22 Dec 2026); with **Không biết** nobody is told which they are, so the spy bluffs in good faith.
 - Optional **Mũ Trắng** (6+ players): gets no word at all, only "Bạn là Mũ Trắng", and must bluff.
 - **Mô tả** (describe): in turn order, each player says ONE short phrase about their word, out loud. The phones show whose turn it is with a short clock (20 s); the speaker taps Xong (or the clock moves on).
 - After everyone has spoken once, **Bỏ phiếu** (vote, 45 s): everyone votes on their phone for who to put out. Most votes is out; a tie = a quick revote between the tied players, a second tie = nobody out.

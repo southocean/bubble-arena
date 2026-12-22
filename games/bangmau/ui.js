@@ -14,7 +14,7 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
   const COLS = 30, ROWS = 16, LW = 9, LH = 6;
   const HAT = { nonla: '#d8322a', beret: '#2a3f8f', crown: '#e8b420', sprout: '#4caf50', tiger: '#f08a24', wizard: '#7b3fb0', tophat: '#2a2a2a', bun: '#ec6fa0', bobble: '#4aa8e8', boater: '#b07a3a' };
-  const bm = { guide: false, card: null, ghost: null, lens: null, lensKey: '', word: '', born: {}, seen: 0, render: null, rerender: null, autoT: 0, autoKey: '', scoreT: 0, histOpen: false };
+  const bm = { guide: false, card: null, ghost: null, lens: null, lensKey: '', word: '', born: {}, seen: 0, render: null, rerender: null, autoT: 0, autoKey: '', scoreT: 0, histOpen: false, times: 0 }; // times: cue turns each in this room, 0 = by table size
   const born = key => { const t = bm.born[key] || (bm.born[key] = Date.now()); return Date.now() - t; };
   const since = (v, ago) => Date.now() - ((v.receivedAt || Date.now()) - (ago || 0));
   const colOf = i => i % COLS, rowOf = i => Math.floor(i / COLS);
@@ -187,6 +187,7 @@
     return '<div class="bm-low">' + lens(v) + '</div>';
   }
   function phone(v, ctx) {
+    bm.times = v.rounds / v.players.length;
     bm.render = ctx.render;
     if (v.phase === 'over') { requestAnimationFrame(() => fitEnd(ctx)); return '<section class="pk-ph bm over">' + endHTML(v, false) + '</section>'; }
     if (!(v.giverMe && v.stage === 'cue1')) bm.card = null;
@@ -234,7 +235,7 @@
     if (isCue(v)) {
       if (v.giverMe) {
         const ready = k || bm.card != null;
-        return row('<div class="bm-cin"><input id="bm-word" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="' + (k ? 'Tối đa hai từ' : 'Một từ, không tên màu') + '" value="' + esc(bm.word) + '"' + (ready ? '' : ' disabled') + '>' +
+        return row('<div class="bm-cin"><input id="bm-word" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="' + (k ? 'Tối đa hai từ' : 'Không tên màu') + '" value="' + esc(bm.word) + '"' + (ready ? '' : ' disabled') + '>' +
           '<button class="btn" data-act="bm-send"' + (ready ? '' : ' disabled') + '>Gửi</button></div>', 'Hết giờ: bàn gợi ý thay');
       }
       return row(wait(k ? '<b>' + esc(v.giver) + '</b> thêm gợi ý thứ hai' : 'Có gợi ý là tới lượt bạn đoán'), 'Hết giờ: bàn gợi ý thay');
@@ -265,7 +266,7 @@
       '<p><b>Lật khung:</b> khung 3×3 rơi xuống quanh ô đáp án.</p>' +
       '<div class="bm-rex"><span>' + sw(132, '3') + '<small>đúng ô</small></span><span>' + sw(133, '2') + '<small>trong khung</small></span><span>' + sw(134, '1') + '<small>sát khung</small></span></div>' +
       '<p>Người Gợi Ý được <b>1 điểm</b> cho mỗi quân trong khung (bàn 3 người: 2 điểm), tối đa 9.</p>' +
-      '<p><b>Hết ván:</b> mỗi người gợi ý hai lần (3–6 người) hoặc một lần (7–10 người). Nhiều điểm nhất thắng.</p></div>';
+      '<p><b>Hết ván:</b> ' + (bm.times === 1 ? 'mỗi người gợi ý một lần.' : bm.times === 2 ? 'mỗi người gợi ý hai lần.' : 'mỗi người gợi ý hai lần (3–6 người) hoặc một lần (7–10 người).') + ' Nhiều điểm nhất thắng.</p></div>';
   }
   function phoneModal() {
     if (bm.guide) return '<div class="modal-bg" data-act="bm-guide"><div class="modal bm-modal"><div class="bm-mscroll"><h3>🎨 Bảng Màu</h3>' + rules() + '</div><button class="btn ghost bm-close" data-act="bm-guide">Đóng</button></div></div>';
@@ -274,6 +275,7 @@
 
   /* ---------- big screen ---------- */
   function tvHTML(v) {
+    bm.times = v.rounds / v.players.length;
     arm(v, () => { if (bm.rerender) bm.rerender(); });
     if (v.phase === 'over') return '<main class="bm-tv over">' + bg() + endHTML(v, true) + '</main>';
     const st = v.stage, el = since(v, v.stageAgo), A = K();
@@ -341,7 +343,7 @@
     const list = shown.map(h => {
       const bestN = Object.keys(h.pts).sort((a, b) => h.pts[b] - h.pts[a])[0];
       return '<li><span class="bm-hsw" style="background:' + color(h.target) + '"><b class="' + (dark(h.target) ? 'dk' : '') + '">' + (h.round + 1) + '</b></span>' + pawnImg(pOf(v, h.giver).pawn || 'nonla', 'xs gv') +
-        '<span class="bm-hcue">' + h.cues.map(esc).join(' › ') + '</span>' + (bestN && h.pts[bestN] ? '<em>' + pawnImg(pOf(v, bestN).pawn, 'xs') + '+' + h.pts[bestN] + '</em>' : '<em></em>') + '</li>';
+        '<span class="bm-hcue">' + h.cues.map(c => '<span>' + esc(c) + '</span>').join(' › ') + '</span>' + (bestN && h.pts[bestN] ? '<em>' + pawnImg(pOf(v, bestN).pawn, 'xs') + '+' + h.pts[bestN] + '</em>' : '<em></em>') + '</li>';
     }).join('');
     const sum = tvCut ? '<li class="bm-hsum">Lượt 1–' + tvCut + ': ' + v.hist.slice(0, tvCut).map(h => esc(h.cues[0])).join(' · ') + '</li>' : '';
     const more = many ? '<div class="bm-hmore"><button data-act="bm-hist" aria-expanded="' + !!bm.histOpen + '">' + (bm.histOpen ? '▴ Thu gọn' : '▾ ' + (v.hist.length - maxRows) + ' lượt nữa') + '</button></div>' : '';
@@ -427,7 +429,7 @@
     if (a === 'bm-card') { bm.card = +el.dataset.n; K().sfx('flip', 0.5); ctx.render(); setTimeout(() => { const i = document.getElementById('bm-word'); if (i) i.focus(); }, 30); return; }
     if (a === 'bm-send') {
       const inp = document.getElementById('bm-word'), w = (inp ? inp.value : bm.word).trim(), k = v.stage === 'cue2' ? 1 : 0;
-      const err = B() && B().checkCue({ bm: { used: [] } }, w, k);
+      const err = B() && B().checkCue({ bm: { used: v.used || [] } }, w, k);
       if (err || (!k && bm.card == null)) { K().toast('⚠️ ' + esc(err || 'Chọn một thẻ màu')); K().sfx('nope', 0.5); if (inp && inp.animate) inp.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 260 }); return; }
       K().sfx('gong', 0.5); ctx.send(k ? { type: 'cue', word: window.I18N ? window.I18N.back(w, 'bangmau') : w } : { type: 'cue', card: bm.card, word: window.I18N ? window.I18N.back(w, 'bangmau') : w });
     }
@@ -449,6 +451,7 @@
 
   function lobbyOptsHTML(v, attr) {
     const o = v.bmOpts || {}, R = (k, l, list) => C().optsRow(v, attr, k, l, list, o);
+    bm.times = o.turns || 0;
     return '<div class="pk-opts">' + R('turns', 'Mỗi người gợi ý', [[0, 'Tự động'], [1, '1 lần'], [2, '2 lần']]) + R('cueSec', 'Giờ gợi ý', [[0, 'Tắt'], [45, '45s'], [60, '60s'], [90, '90s']]) + R('guessSec', 'Giờ đoán', [[0, 'Tắt'], [30, '30s'], [45, '45s'], [60, '60s']]) + '</div>';
   }
 

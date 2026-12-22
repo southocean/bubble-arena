@@ -156,7 +156,7 @@
       if (d && (d.k === 'buy' || d.k === 'build')) {
         const ok = l >= d.min && l <= d.max;
         if (!ok && l !== cur) cls += ' off';
-        else if (mine) { const can = (me.cash || 0) >= costAt(d, l); cls += can ? ' can' : ' poor'; if (can) act = ' data-act="tp-lv" data-l="' + l + '"'; }
+        else if (mine && ok) { const can = (me.cash || 0) >= costAt(d, l); cls += can ? ' can' : ' poor'; if (can) act = ' data-act="tp-lv" data-l="' + l + '"'; }
         if (ok && o.sel === l) cls += ' sel';
         if (mine && d.k === 'build' && o.sel == null && l === d.min) cls += ' ghost'; // what Xây does with nothing picked
       }
@@ -235,7 +235,7 @@
     const ps = v.players.filter(p => !p.out), max = Math.max(1, ...ps.map(p => p.worth || 0));
     const race = '<div class="tp-race n' + ps.length + '">' + ps.map(p => '<div class="tp-rc" style="--o:' + p.color + ';--h:' + Math.max(6, (p.worth || 0) / max * 100).toFixed(1) + '%">' +
       '<b data-w="' + (p.worth || 0) + '">0</b>' + tok(v, p.name, 'sm') + '<span class="tp-rtrack"><i class="tp-rfill"></i></span><small>' + esc(p.name === v.me && !tv ? 'Bạn' : p.name) + '</small></div>').join('') + '</div>';
-    return '<div class="tp-mo tp-note tally" data-key="' + key + '" style="--el:-' + Math.round(el) + 'ms"><p class="tp-big">' + (ta.why === 'last' ? 'Chỉ còn một người!' : 'Hết ' + v.rounds + ' vòng!') + '</p>' + race + '</div>';
+    return '<div class="tp-mo tp-note tally" data-key="' + key + '" style="--el:-' + Math.round(el) + 'ms"><p class="tp-big">' + (ta.why === 'last' ? 'Chỉ còn một người!' : ta.why === 'host' ? 'Kết thúc sớm!' : ta.why === 'concede' ? 'Mọi người xin thua' : 'Hết ' + v.rounds + ' vòng!') + '</p>' + race + '</div>';
   }
   // whose turn: their token big; on your turn the dice cup to tap. On a phone the wait slot already says whose turn it is
   function idle(v, tv, run) {
@@ -322,6 +322,7 @@
     if (bt === 'card') return mine ? 'Đọc thẻ…' : c + ' bốc thẻ';
     if (bt === 'move') return mine ? 'Đang đi…' : c + ' đang đi';
     // the centre already shows what happened: the slot says what comes next
+    if (bt === 'rent' && v.takeNext) return mine ? 'Tiếp theo: Mua lại?' : c + ' được Mua lại';
     const again = v.dice && v.dice[0] === v.dice[1] && !v.jailRoll && k !== 'jail' && k !== 'bk' && k !== 'save' && bt !== 'bkside' && !pOf(v, v.cur).jail && !pOf(v, v.cur).out;
     if (again) return mine ? 'Đổ đôi: bạn gieo tiếp' : c + ' sẽ gieo tiếp';
     const nx = nextOf(v);
@@ -403,9 +404,9 @@
     const W = v.win, wp = pOf(v, W), me = meOf(v), el = born('end' + v.game + (tv ? 't' : ''), v, 0);
     const ranked = v.players.slice().sort((a, b) => (a.place || 9) - (b.place || 9));
     const nR = ranked.length, T0 = 700, STEP = 420, reveal = T0 + (nR - 1) * STEP + 250;
-    const sub = v.why === 'last' ? 'Trụ lại cuối cùng' : v.why === 'host' ? 'Chủ phòng kết thúc sớm' : 'Giàu nhất sau ' + v.rounds + '&nbsp;vòng';
+    const sub = v.why === 'last' ? 'Trụ lại cuối cùng' : v.why === 'host' ? 'Chủ phòng kết thúc sớm' : v.why === 'concede' ? 'Mọi người xin thua' : 'Giàu nhất sau ' + v.rounds + '&nbsp;vòng';
     // first "Hết N vòng!" while the ranking rolls in; the winner slams in with the first-place row (NAM-NGU §5c: no spoiler)
-    const neutral = '<div class="tp-endn" style="' + dl(reveal - el) + '">' + img('banker-count', 'tp-endnart') + '<div class="tp-endt"><h2>' + (v.why === 'last' ? 'Chỉ còn một người!' : 'Hết ' + v.rounds + '/' + v.rounds + ' vòng!') + '</h2><p>Ai là Tỷ Phú?</p></div></div>';
+    const neutral = '<div class="tp-endn" style="' + dl(reveal - el) + '">' + img('banker-count', 'tp-endnart') + '<div class="tp-endt"><h2>' + (v.why === 'last' ? 'Chỉ còn một người!' : v.why === 'host' ? 'Kết thúc sớm!' : v.why === 'concede' ? 'Mọi người xin thua' : 'Hết ' + v.rounds + '/' + v.rounds + ' vòng!') + '</h2><p>Ai là Tỷ Phú?</p></div></div>';
     const head = '<div class="tp-endhead">' + neutral + '<div class="tp-endw" style="' + dl(reveal - el) + '"><span class="tp-endart" style="--o:' + (wp.color || '#ffc94a') + '"><i class="tp-rays" aria-hidden="true"></i>' + img('token-' + (wp.token || 'xichlo'), 'tp-endtok') + '</span>' +
       '<div class="tp-endt"><h2><span class="tp-endnm">' + who(v, W) + '</span> là Tỷ&nbsp;Phú!</h2><p>' + sub + '</p></div></div>' +
       (tv ? '' : '<i class="fab-spot end-ok tp-endfab" aria-hidden="true"></i>') + '</div>';

@@ -417,7 +417,7 @@
         if (k === 'pass') { ev(s, { type: 'pass', who: p.name, k: t.stage, pos: t.dec.pos }); t.dec = null; finishTurn(s, now); return null; }
         if (k !== t.stage) return 'Not a move';
         const d = t.dec, i = d.pos, l = msg.l == null ? d.min : +msg.l;
-        if (!(l >= d.min && l <= d.max)) return 'Không xây được mức đó';
+        if (!(Number.isInteger(l) && l >= d.min && l <= d.max)) return 'Không xây được mức đó';
         const c = costAt(d, l);
         if (p.cash < c) return 'Không đủ tiền';
         p.cash -= c;
@@ -443,14 +443,15 @@
       }
       return 'Not a move';
     }
+    // may the player on turn buy out the street they just paid rent on?
+    const canTake = (s, i) => { const t = s.tp, p = cur(s); return !p.out && !!t.own[i] && t.own[i] !== p.name && (t.lvl[i] || 0) < 4 && p.cash >= takeCost(t, i); };
     function endBeat(s, now) {
       const t = s.tp, b = t.beat; t.beat = null;
       if (b.k === 'tally') { over(s, t.tally.why, now); return; }
       if (b.k === 'move') { land(s, now); return; }
       if (b.k === 'card') { cardFx(s, now); return; }
       if (b.k === 'rent') {
-        const p = cur(s), i = b.pos, l = t.lvl[i] || 0;
-        if (!p.out && t.own[i] && t.own[i] !== p.name && l < 4 && p.cash >= takeCost(t, i)) { decide(s, now, 'take', i); return; }
+        if (canTake(s, b.pos)) { decide(s, now, 'take', b.pos); return; }
         finishTurn(s, now); return;
       }
       if (b.k === 'jail' || b.k === 'stay') { nextPlayer(s, now); return; }
@@ -520,6 +521,7 @@
       markOut(s, p, null, now); log(s, '🚪 ' + name + ' rời ván');
       if (live(s).length < 2) { finish(s, 'last', now); return null; }
       if (wasCur) { t.beat = null; t.dec = null; nextPlayer(s, now); }
+      else if (t.dec && t.dec.k === 'take' && !t.own[t.dec.pos]) { t.dec = null; finishTurn(s, now); } // the street up for grabs went with its owner
       return null;
     }
 
@@ -542,7 +544,7 @@
         dec, hint: mine ? t.hint : null, hintL: mine ? t.hintL : null, card, note: t.note ? Object.assign({}, t.note, { ago: now - t.note.at }) : null,
         last: t.last ? Object.assign({}, t.last, { ago: now - t.last.at }) : null, roundAgo: t.roundAt ? now - t.roundAt : null,
         tally: t.tally ? { why: t.tally.why, ago: now - t.tally.at, ms: TALLY_MS } : null,
-        beat: t.beat ? t.beat.k : null, beatMs: t.beat ? Math.max(0, t.beat.at - now) : null,
+        takeNext: !!(t.beat && t.beat.k === 'rent' && canTake(s, t.beat.pos)), beat: t.beat ? t.beat.k : null, beatMs: t.beat ? Math.max(0, t.beat.at - now) : null,
         ms: t.deadline ? Math.max(0, t.deadline - now) : null, msTotal: (o.turnSec || 0) * 1000,
         canBail: !!(mine && t.stage === 'jail' && me.cash >= FINE),
         auto: mine ? t.auto || null : null, autoL: mine ? t.autoL : null,

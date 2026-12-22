@@ -179,7 +179,7 @@
     const rows = L.lines.length ? L.lines.map((ln, i) => {
       const t = T().LEG_LEAD + i * T().LEG_STEP - el;
       return '<li class="' + (ln.who === v.me ? 'me' : '') + (ln.sum > 0 ? ' up' : ln.sum < 0 ? ' down' : '') + '" style="' + (t < -600 ? 'animation:none' : delay(t)) + '">' + K().av(ln.who, 'sm') + '<span class="dl-ln">' + esc(ln.who) + '</span>' +
-        '<span class="dl-lt">' + ln.items.map(it => '<span class="dl-mt c-' + it.c + (it.d > 0 ? ' win' : ' lose') + '">' + img('bet-' + it.c) + '<b>' + it.v + '</b><em>' + (it.d > 0 ? '+' + it.d : '−' + Math.abs(it.d)) + '</em></span>').join('') + '</span>' +
+        '<span class="dl-lt">' + ln.items.map(it => '<span class="dl-mt c-' + it.c + (it.d > 0 ? ' win' : ' lose') + '">' + img('bet-' + it.c) + '<b>' + it.v + '</b><em>' + (it.d > 0 ? '+' + it.d : it.real ? '−' + Math.abs(it.real) : '0') + '</em></span>').join('') + '</span>' +
         '<b class="dl-ls">' + (ln.sum > 0 ? '+' + ln.sum : ln.sum < 0 ? '−' + Math.abs(ln.sum) : '0') + '</b></li>';
     }).join('') : '<li class="none" style="' + delay(T().LEG_LEAD - el) + '">Không ai cược chặng này</li>';
     return '<div class="dl-leg' + (tv ? ' tv' : '') + '" data-key="' + k + '" data-keep="' + k + '" style="' + (el > 600 ? 'animation:none' : delay(-el)) + '"><h4>Hết chặng ' + L.n + '</h4>' + pod + '<ol class="dl-lrows n' + L.lines.length + '">' + rows + '</ol></div>';
@@ -285,7 +285,7 @@
       '<li><b>Cược chặng</b>: chạm một chồng vé, lấy vé trên cùng (5, 3, 2, 2). Hết chặng: trâu đó dẫn đầu thì được số trên vé, đứng nhì được 1, còn lại mất 1.</li>' +
       '<li>🪷 <b>Ao sen / Bùn lầy</b>: chạm một ô trống (không phải ô 1, không sát thẻ người khác). Trâu dừng ở đó: bạn được 1 xu; ao sen đẩy cả chồng lên 1 ô (đứng trên), bùn lầy kéo lùi 1 ô (chui xuống dưới). Đặt lại là dời thẻ.</li>' +
       '<li>🏁 <b>Cược cuối</b>: chạm một thẻ màu của bạn, úp vào <b>Về nhất</b> hoặc <b>Về bét</b> cả cuộc đua. Mỗi màu dùng một lần.</li></ul>' +
-      '<p><b>Về đích:</b> trâu đầu tiên chạy qua ô 16 là hết đua. Tính chặng cuối, rồi lật thẻ cược cuối theo thứ tự úp: đúng được <b>8, 5, 3, 2, 1</b>… (ai úp sớm ăn nhiều), sai mất 1. Xu không xuống dưới 0.</p>' +
+      '<p><b>Về đích:</b> trâu đầu tiên chạy qua ô 16 là hết đua. Tính chặng cuối, rồi lật thẻ cược cuối, tính theo thứ tự úp: đúng được <b>8, 5, 3, 2, 1</b>… (ai úp sớm ăn nhiều), sai mất 1. Xu không xuống dưới 0.</p>' +
       (crazy === false ? '' : '<p><b>Trâu điên</b> (tuỳ chọn): trâu Mun và trâu Bạch chạy <b>ngược</b> từ cuối đường, cõng theo trâu đua trên lưng. Thêm một xúc xắc xám; năm trong sáu xúc xắc ra là hết chặng.</p>') +
       '<p><b>Đồng hồ:</b> hết giờ thì tự gieo cho bạn.</p></div>';
   }
@@ -361,13 +361,14 @@
       const target = k === 'win' ? fr[0] : fr[fr.length - 1];
       // a long pile on the phone folds its wrong cards into one chip under the row's head ("✗ 3 · −3"); the right ones stay full size
       const nNo = list.filter(x => !x.ok).length, fold = !tv && list.length >= 5 && nNo > 0, shown = fold ? list.length - nNo : list.length;
+      const lost = list.filter(x => !x.ok && x.real).length; // a purse at 0 pays nothing
       let lastNo = 0;
       const items = list.map(x => {
         const i = idx++, d = UV + i * STEP;
         if (fold && !x.ok) { lastNo = d; return ''; }
-        return '<span class="dl-rc ' + (x.ok ? 'ok' : 'no') + (x.who === v.me ? ' me' : '') + (x.d >= 8 ? ' big' : '') + '" data-i="' + i + '" style="--d:' + Math.round(d) + 'ms">' + K().av(x.who, 'xs') + '<span class="dl-rcc"><i class="dl-rcb"></i><i class="dl-rcf c-' + x.c + '"><b></b></i></span><em>' + (x.ok ? '+' + x.d : '−1') + '</em></span>';
+        return '<span class="dl-rc ' + (x.ok ? 'ok' : 'no') + (x.who === v.me ? ' me' : '') + (x.d >= 8 ? ' big' : '') + '" data-i="' + i + '" style="--d:' + Math.round(d) + 'ms">' + K().av(x.who, 'xs') + '<span class="dl-rcc"><i class="dl-rcb"></i><i class="dl-rcf c-' + x.c + '"><b></b></i></span><em>' + (x.ok ? '+' + x.d : x.real ? '−1' : '0') + '</em></span>';
       }).join('');
-      const chip = fold ? '<em class="dl-rx" style="--d:' + Math.round(lastNo) + 'ms">✗&nbsp;' + nNo + ' ·&nbsp;−' + nNo + '</em>' : '';
+      const chip = fold ? '<em class="dl-rx" style="--d:' + Math.round(lastNo) + 'ms">✗&nbsp;' + nNo + ' ·&nbsp;' + (lost ? '−' + lost : '0') + '</em>' : '';
       return '<div class="dl-rv ' + k + '"><span class="dl-rvh' + (fold ? ' fold' : '') + '">' + (k === 'win' ? '🏆' : '🐢') + '<i class="dl-rb sm c-' + target + '"><b></b></i>' + chip + '</span><span class="dl-rvl' + (fold ? ' fold' : '') + ' k' + Math.min(shown, 9) + '">' + (list.length ? items : '<small>Không ai cược</small>') + '</span></div>';
     };
     const reveal = v.why === 'line' ? '<div class="dl-rvs">' + pileRow('win', R.win) + pileRow('lose', R.lose) + '</div>' : '';
@@ -423,7 +424,7 @@
       const cands = (alts || []).filter(Boolean).map(a => { const q = a.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; })
         .concat([[cx, r.top - h / 2], [cx, r.bottom + h / 2 + 10], [cx + inw * side, cy], [cx - inw * side, cy]]);
       const scope = (box && box.closest('.pk-ph.dl, .dl-tv')) || document;
-      const obs = [...scope.querySelectorAll('.dl-b:not(.off), .dl-bet, .dl-rk:not(.off)')].map(o => o.getBoundingClientRect()).filter(q => q.width)
+      const obs = [...scope.querySelectorAll('.dl-b:not(.off), .dl-bet, .dl-rk:not(.off), [data-pn]')].map(o => o.getBoundingClientRect()).filter(q => q.width)
         .map(q => ({ l: q.left + 3, r: q.right - 3, t: q.top + 3, b: q.bottom - 3 }));
       let best = null;
       for (const c of cands) {

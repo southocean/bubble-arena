@@ -58,9 +58,10 @@
     if (!v.haunt) {
       // the dread meter: the omens found so far glow, the rest are empty slots; then what the next omen's dice must beat
       const n = v.omens.length, next = n >= 2 ? 'chắc chắn' : '≤' + (2 + 2 * (n + 1));
+      const woke = v.mo && v.mo.type === 'roll' && v.mo.hit && v.mo.found === n; // this roll woke it: no "next omen" any more
       h += '<span class="nh-chip nh-om' + (n ? ' d' + n : '') + '"><small>Điềm</small>' + [0, 1, 2].map(i => i < n
         ? '<i class="nh-omi on" data-key="om-' + v.omens[i] + '">' + img(ARTOF[v.omens[i]]) + '</i>' : '<i class="nh-omi slot" data-key="om-s' + i + '"></i>').join('') +
-        '<em class="nh-omn" title="Điềm tới: ' + next + ' là ma ám">🎲' + next + '</em></span>' +
+        (woke ? '' : '<em class="nh-omn" title="Điềm tới: ' + next + ' là ma ám">🎲' + next + '</em>') + '</span>' +
         '<span class="nh-chip nh-rooms"><small>' + (tv ? 'Phòng tối' : 'Tối') + '</small><b>' + v.left + '</b></span>';
     } else {
       // the race: the heroes' incense (gold) against the ghost's souls (red); the rooster counts the rounds to dawn
@@ -246,8 +247,9 @@
     const rcv = v.receivedAt || Date.now(), k = v.can || {}, mineT = v.turn === v.me && (v.stage === 'turn' || v.stage === 'act');
     const wait = t => '<p class="pk-status pk-wait-row nh-wait"><span>' + t + '</span></p>';
     // after walking, the clock presses a button (what the bot would do): it wears the ring instead of the corner badge
-    const fk = me.hero === 'monk' ? me.tam : me.str + (me.items.indexOf('flashlight') >= 0 ? 1 : 0) + (me.hero === 'photographer' ? 1 : 0);
-    const auto = mineT && v.stage === 'act' && !me.traitor ? (k.pray ? 'pray' : k.fight && fk >= (N().GHOST_DICE || 4) + 1 ? 'fight' : 'stay') : null;
+    const fk = (me.hero === 'monk' ? me.tam : me.str) + (me.items.indexOf('flashlight') >= 0 ? 1 : 0) + (me.hero === 'photographer' ? 1 : 0);
+    const either = k.pray && k.fight && fk >= (N().GHOST_DICE || 4) + 2; // the clock tosses a coin here: no button wears it
+    const auto = mineT && v.stage === 'act' && !me.traitor && !either ? (k.pray ? 'pray' : k.fight && fk >= (N().GHOST_DICE || 4) + 1 ? 'fight' : 'stay') : null;
     const ring = a => auto === a && v.ms != null && v.msTotal ? A.ring(rcv + v.ms, v.msTotal) : '', tm = a => auto === a && v.ms != null && v.msTotal ? ' timed' : '';
     const xong = '<button class="btn ghost nh-stay' + tm('stay') + '" data-act="nh-stay"' + (mineT ? '' : ' disabled') + '>' + ring('stay') + '<i class="nh-bic">✋</i>Xong</button>';
     const btns = [];
@@ -337,9 +339,9 @@
       '<div class="nh-rex">' + ['doctor', 'grandma', 'kid', 'monk', 'photographer', 'student'].map(h => '<span>' + img('hero-' + h) + '<b>' + HERO[h] + '</b><small>' + KNACK[h] + '</small></span>').join('') + '</div>' +
       '<p><b>Đến lượt:</b> chạm một phòng sáng để đi (tối đa 2 phòng). Bước vào chỗ tối là mở phòng mới, rút thẻ của phòng đó, và hết lượt.</p>' +
       '<div class="nh-rex cards">' + ['flashlight', 'talisman', 'key', 'bell', 'doll', 'mirror'].map(c => '<span>' + img(ARTOF[c]) + '<b>' + CARD[c][0] + '</b><small>' + CARD[c][1] + '</small></span>').join('') + '</div>' +
-      '<p><b>Điềm gở</b> (chuông, búp bê, gương): mỗi lần rút là gieo 6 xúc xắc ma ám (mỗi viên 0, 1 hoặc 2). Điềm 1: từ 4 trở xuống là ma ám; điềm 2: từ 6; điềm 3: chắc chắn.</p>' +
+      '<p><b>Điềm gở</b> (chuông, búp bê, gương): mỗi lần rút trước khi ma ám là gieo 6 xúc xắc ma ám (mỗi viên 0, 1 hoặc 2). Điềm 1: từ 4 trở xuống là ma ám; điềm 2: từ 6; điềm 3: chắc chắn.</p>' +
       '<p><b>Ma ám:</b> người rút điềm đó <b>bị nhập</b>, thành con ma, một mình chống cả nhóm. Đồ của người đó mất theo.</p>' +
-      '<p><b>Cả nhóm:</b> đứng ở <b>Bàn thờ</b> bấm <b>Cúng</b>: gieo xúc xắc bằng Tâm, từ 4 được 1 nén nhang, từ 8 được 2. Ma đứng canh Bàn thờ thì không cúng được. Đủ nhang là thắng. Trụ tới gà gáy cũng thắng.</p>' +
+      '<p><b>Cả nhóm:</b> đứng ở <b>Bàn thờ</b> bấm <b>Cúng</b>: gieo xúc xắc bằng Tâm, từ 4 được 1 nén nhang, từ 8 được 2. Ma đứng canh Bàn thờ thì không cúng được, trừ khi nó đang choáng. Đủ nhang là thắng. Trụ tới gà gáy cũng thắng.</p>' +
       '<p><b>Con ma:</b> đi sau mỗi người, bay tối đa 2 phòng. Bay vào phòng có người (hoặc <b>Vồ</b> tại chỗ) là đấu với từng người: ma gieo 4 xúc xắc, người gieo bằng Sức. Thua thì mất Sức (tối đa 2). Hết Sức là <b>bị bắt</b>: ma được 1 hồn, người đó tỉnh lại ở Sảnh. Đủ hồn là ma thắng.</p>' +
       '<p><b>Đánh:</b> đứng chung phòng với ma thì có thể đánh nó. Ma thua đấu là bị choáng, mất lượt kế.</p>' +
       '<p>Trước khi ma ám, không gì làm chỉ số tụt dưới 1. Hết giờ lượt thì máy tự đi giúp bạn.</p></div>';

@@ -435,3 +435,6 @@ body .tv-wrap ~ .ct-sticker, .ct-sticker.tv { width: 9vw; height: 9vw; }
 .pk-slot { min-height: 64px; border-radius: 16px; border: 2px dashed rgba(255, 248, 231, .1); }
 /* Ù! is rare: its own row above the buttons, never shifting them */
 .btn.tl-u-row { width: 100%; min-height: 56px; margin-bottom: 8px; font-size: 1.3em; }
+@media (max-width: 379px) { .ct.ph .ct-res-head { gap: 4px; } .ct.ph .ct-res-tabs button { padding-left: 6px; padding-right: 6px; } .ct.ph .ct-res-hide { padding-left: 6px; padding-right: 6px; white-space: nowrap; } }
+/* Ù! brings a row of its own: the table gives up that height, so the hand stays in sight */
+body:has(.tl-u-row) .ct.ph { height: clamp(300px, calc(100dvh - 440px), 520px); }

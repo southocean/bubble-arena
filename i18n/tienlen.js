@@ -25,7 +25,7 @@ window.I18N && window.I18N.add('tienlen', {
   'Tứ quý heo': 'Four pigs',
   'Sảnh rồng': 'Dragon straight',
   '6 đôi': '6 pairs',
-  '5 đôi thông': '5 pair runs',
+  '5 đôi thông': '5 consecutive pairs',
 
   /* results */
   'Về nhất': 'Out first',
@@ -36,7 +36,7 @@ window.I18N && window.I18N.add('tienlen', {
   'Cóng': 'Frozen',
   'Về heo · bét': 'Out on a pig · last',
   'Về bằng heo · bét': 'Out on a pig · last',
-  'Thối {0}': 'Stuck {0}',
+  'Thối {0}': 'Stuck {0}', 'Thối heo': 'Stuck pig',
   'thối {0}': 'stuck {0}',
 
   /* big moments */
@@ -60,7 +60,7 @@ window.I18N && window.I18N.add('tienlen', {
   'từ 3 đôi liền nhau. Chặn bằng bộ cùng loại, cùng số lá, lớn hơn.': 'of 3 or more pairs in a row. Beat a play with the same kind and size, higher.',
   'là ra khỏi vòng đó; khi mọi người bỏ, người đánh cuối đi tiếp. Trên tay không có bộ nào chặn được (vd. bàn có đôi mà bạn còn 1 lá) thì tự động bỏ lượt.': 'means you are out of that round; when everyone passes, the last player to play leads on. If nothing in your hand can beat the play (e.g. a pair is on the table and you have 1 card), you pass automatically.',
   'Chặt': 'Chop',
-  ': 3 đôi thông chặt một heo; tứ quý chặt heo, đôi heo, 3 đôi thông; 4 đôi thông chặt tất cả. Bị chặt heo trả ngay: heo đen 1, heo đỏ 2; chặt hàng 3.': ': 3 pair runs chop a pig; four of a kind chops a pig, a pair of pigs or 3 pair runs; 4 pair runs chop everything. A chopped pig pays at once: black pig 1, red pig 2; chopping a bomb 3.',
+  ': 3 đôi thông chặt một heo; tứ quý chặt heo, đôi heo, 3 đôi thông; 4 đôi thông chặt tất cả. Bị chặt heo trả ngay: heo đen 1, heo đỏ 2; chặt hàng 3.': ': 3 consecutive pairs chop a pig; four of a kind chops a pig, a pair of pigs or 3 consecutive pairs; 4 consecutive pairs chop everything. A chopped pig pays at once: black pig 1, red pig 2; chopping a bomb 3.',
   ': người bị chặt sau cùng trả hết.': ': the one chopped last pays it all.',
   'Ván đầu, ai có lá nhỏ nhất (3♠) đi trước và phải đánh lá đó. Ván sau người về nhất đi trước.': 'First hand, whoever holds the lowest card (3♠) leads and must play it. After that, whoever went out first leads.',
   'Không về bằng heo': 'No going out on a pig',
@@ -72,7 +72,7 @@ window.I18N && window.I18N.add('tienlen', {
   ', trả 4. Bét còn heo hay tứ quý trên tay:': ', you pay 4. Last place with pigs or four of a kind still in hand:',
   'thối': 'stuck',
   ', trả thêm.': ', pays extra.',
-  '(tứ quý heo, sảnh rồng, 6 đôi, 5 đôi thông): thắng ngay, mỗi người trả 4.': '(four pigs, dragon straight, 6 pairs, 5 pair runs): win at once, everyone pays 4.',
+  '(tứ quý heo, sảnh rồng, 6 đôi, 5 đôi thông): thắng ngay, mỗi người trả 4.': '(four pigs, dragon straight, 6 pairs, 5 consecutive pairs): win at once, everyone pays 4.',
 
   /* refusals from the table */
   'Tiến Lên chơi 2–4 người': 'Thirteen takes 2–4 players',

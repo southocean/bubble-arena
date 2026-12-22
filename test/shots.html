@@ -79,6 +79,8 @@
 <script src="games/nhama/engine.js"></script>
 <script src="games/tamquoc/engine.js"></script>
 <script src="games/nothan/engine.js"></script>
+<script>window.TRIALS = new Proxy({}, { get: () => 1 }); // every game has a practice round</script>
+<script src="games/odds.js"></script>
 <script src="games/index.js"></script>
 <script>window.MORE_SCENES = [];</script>
 <script src="test/scenes/giangho.js"></script>
@@ -692,6 +694,7 @@
 <script src="games/tamquoc/ui.js"></script>
 <script src="games/nothan/ui.js"></script>
 <script src="chat/chat.js"></script>
+<script src="calm.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -37,7 +37,7 @@ window.I18N && window.I18N.add('nothan', {
   'Hết giờ: bắt đầu chọn đội': 'Time’s up: team picking starts',
   // play
   'Phi vụ': 'Ring', 'Chọn': 'Pick', 'người đi xây': 'to build', 'Chọn {0} người đi xây': 'Pick {0} to build', 'Đội {0} người đi xây': 'Team of {0} goes to build',
-  'đang chọn đội': 'is picking the team', 'Lạc Tướng đang chọn đội': 'The Lac Lord is picking the team', 'Chờ Lạc Tướng chốt đội': 'Waiting for the Lac Lord to lock the team',
+  'đang chọn đội': 'is picking', 'Lạc Tướng đang chọn đội': 'The Lac Lord is picking the team', 'Chờ Lạc Tướng chốt đội': 'Lac Lord is picking',
   'Duyệt đội?': 'Approve the team?', 'Hết giờ: đội ngẫu nhiên': 'Time’s up: random team', 'Hết giờ: tính Theo': 'Time’s up: counts as Aye',
   'Hết giờ: tự nộp Xây': 'Time’s up: hands in Build', 'Hết giờ: chỉ người đang nhắm': 'Time’s up: the face aimed at is picked', 'Hết giờ: chỉ ngẫu nhiên': 'Time’s up: random pick',
   'Đi xây!': 'Off to build!', 'Đéo lần 5': 'Nope no. 5', 'Đéo!': 'Nope!', 'Đội đang xây': 'Team at work', 'Đã nộp thẻ': 'Card handed in', 'Nộp thẻ': 'Hand in card',

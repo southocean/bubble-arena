@@ -54,6 +54,8 @@
   function dirRing(v) {
     const now = Date.now(), sgn = v.dir < 0 ? 1 : -1;
     if (spin.sgn !== sgn) { const a = spin.sgn ? angleAt(now) : 0; spin.a0 = a % 360; spin.t0 = now; spin.sgn = sgn; }
+    // on a phone the wheel stands still and flips over once when a Reverse lands (Nam: the endless turn was jerky and ate the battery)
+    if (document.body.classList.contains('phone-body')) return '<div class="un-dir still" aria-hidden="true"><svg data-key="dir' + sgn + '" viewBox="0 0 100 100"><path d="' + (sgn > 0 ? ARROWS.cw : ARROWS.ccw) + '"/></svg></div>';
     const into = (now - spin.t0) % SPIN_MS;
     return '<div class="un-dir" aria-hidden="true"><svg viewBox="0 0 100 100" style="--a0:' + spin.a0.toFixed(1) + 'deg;animation-name:' + (sgn > 0 ? 'unSpinCw' : 'unSpinCcw') + ';animation-delay:-' + Math.round(into) + 'ms">' +
       '<path d="' + (sgn > 0 ? ARROWS.cw : ARROWS.ccw) + '"/></svg></div>';

@@ -972,7 +972,7 @@
   }
   function skyLoop(t) {
     SKY.raf = 0; if (!SKY.v || !document.querySelector('.ms-sky3')) return;
-    const dt = SKY.last ? Math.min(.1, (t - SKY.last) / 1000) : 0; SKY.last = t;
+    const dt = SKY.last ? Math.min(1.2, (t - SKY.last) / 1000) : 0; SKY.last = t;
     const goal = SKY.fix != null ? SKY.fix : skyTarget(SKY.v), fwd = ((goal - SKY.p) % 1 + 1) % 1;
     if (fwd > .7) { if (SKY.fix != null) SKY.p = goal; } // behind us: the sky never turns back (it waits); a test pin jumps
     else { // follow the hand. Behind (a stage ended early): up to 3× the sky's own pace, so the day catches up over the
@@ -981,7 +981,9 @@
       SKY.p = (SKY.p + Math.min(fwd, dt * rate)) % 1;
     }
     skyPaint();
-    SKY.raf = requestAnimationFrame(skyLoop);
+    // a phone repaints the slow sky once a second, not 60 times (battery); nightfall still runs smoothly
+    if (document.body.classList.contains('phone-body') && !(fwd > .004 && fwd <= .7 && isNight(SKY.v.stage))) SKY.raf = setTimeout(() => requestAnimationFrame(skyLoop), 1000);
+    else SKY.raf = requestAnimationFrame(skyLoop);
   }
   function skyHTML(v) {
     if (SKY.p == null) SKY.p = skyTarget(v);
@@ -1279,7 +1281,7 @@
     return '<div class="pk-rules ms-rules"><img class="rules-cover" src="' + ART + 'cover.webp' + AV + '" alt="" onerror="this.remove()">' +
       '<p>' + L('<b>Ma Sói.</b> Một người làm <b>người dẫn truyện</b> (điện thoại đọc kịch bản cho họ và ghi chép hộ), những người còn lại nhận vai bí mật. Sói giả làm dân, dân phải tìm ra Sói.', '<b>Ma Sói (Werewolf).</b> One person is the <b>narrator</b> (their phone reads them the script and keeps the books); everyone else gets a secret role. The wolves pose as villagers; the village must find them.') + '</p>' +
       '<p>' + L('<b>Ban đêm</b> cả làng nhắm mắt. Người dẫn truyện gọi từng vai: Bảo Vệ, Ma Sói, Phù Thủy, Tiên Tri. Ai được gọi thì mở mắt và chỉ tay.', '<b>At night</b> everyone closes their eyes. The narrator calls each role: Bodyguard, Werewolves, Witch, Seer. Whoever is called opens their eyes and points.') + '</p>' +
-      '<p>' + L('<b>Ban ngày</b> cả làng biết ai chết đêm qua (truyện tranh trên màn hình lớn), thảo luận rồi bỏ phiếu trên điện thoại. Nhiều phiếu nhất bị loại; hòa thì không ai.', '<b>By day</b> the village learns who died (a comic strip on the big screen), talks, then votes on their phones. Most votes is out; a tie is nobody.') + '</p>' +
+      '<p>' + L('<b>Ban ngày</b> cả làng biết ai chết đêm qua (truyện tranh trên màn hình lớn), thảo luận rồi bỏ phiếu trên điện thoại. Quá nửa số phiếu mới bị loại (chủ phòng có thể đổi thành nhiều phiếu nhất); hòa thì không ai.', '<b>By day</b> the village learns who died (a comic strip on the big screen), talks, then votes on their phones. More than half the votes puts someone out (the host can change it to most votes); a tie is nobody.') + '</p>' +
       '<p>' + Object.keys(ROLE).map(r => ROLE[r].icon + ' <b>' + rname(r) + '</b>').join(' · ') + '</p>' +
       '<p>' + L('<b>Dân làng thắng</b> khi hết Sói. <b>Sói thắng</b> khi số Sói bằng số người còn lại.', '<b>The village wins</b> when every wolf is dead. <b>The wolves win</b> when they are as many as everyone else.') + '</p></div>';
   }

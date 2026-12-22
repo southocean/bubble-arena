@@ -218,7 +218,7 @@
       if (isWild(c) && COLORS.indexOf(msg.color) < 0) return 'Pick a colour';
       t.unoOpen = null;
       p.hand = p.hand.filter(x => x !== c);
-      t.pile.push(c); if (t.pile.length > 40) t.pile.splice(0, t.pile.length - 40);
+      t.pile.push(c);
       t.color = isWild(c) ? msg.color : colorOf(c); t.topBy = name;
       const v = valOf(c);
       log(s, name + ' plays ' + lab(c) + (isWild(c) ? ' → ' + CNAME[t.color] : ''));
@@ -331,6 +331,7 @@
       log(s, '🚪 ' + name + ' left');
       const i = s.players.indexOf(p), t = s.un;
       t.deck = t.deck.concat(p.hand); if (t.owe) delete t.owe[name];
+      if (t.unoOpen === name) t.unoOpen = null; // nobody left to catch
       s.players = s.players.filter(q => q !== p);
       if (s.players.length < 2) { finish(s); return null; }
       if (t.nextAt) return null;
@@ -354,7 +355,7 @@
         gameId: 'uno', phase: s.phase, game: s.game, me: name || null, host: hostOf(s),
         claims: Object.keys(s.claims), seats: E.seatOrder(s), opts: o,
         players: s.players.map((p, i) => ({ name: p.name, chips: p.chips, net: p.net, cards: p.hand.length, place: p.place, alive: true,
-          uno: p.hand.length === 1 && t.unoOpen !== p.name, open: t.unoOpen === p.name, dealer: i === t.dealer })),
+          uno: p.hand.length === 1 && (t.said || []).indexOf(p.name) >= 0, open: t.unoOpen === p.name, dealer: i === t.dealer })),
         handNo: t.handNo || 0, hands: o.hands, dir: t.dir || 1, color: t.color || null,
         top: t.pile && t.pile.length ? t.pile[t.pile.length - 1] : null, under: (t.pile || []).slice(-14, -1),
         owe: Object.assign({}, t.owe || {}), oweMs: t.oweAt ? Math.max(0, t.oweAt - now) : null, oweTotal: OWE_MS, topBy: t.topBy || null, deck: (t.deck || []).length, pending: t.pending || 0,
@@ -362,7 +363,7 @@
         nextMs: t.nextAt ? Math.max(0, t.nextAt - now) : null, result: t.result || null, ready: t.ready || [],
         hand: me ? sortHand(me.hand) : [], options, inGame: !!me, unoOpen: t.unoOpen || null, said: me ? (t.said || []).indexOf(me.name) >= 0 : false,
         history: t.history || [], settle: t.settle || null, canEnd: !!(me && t.nextAt && (me.name === hostOf(s) || !s.players.some(q => q.name === hostOf(s)))), handsMax: o.hands,
-        log: s.log.slice(-30), events: s.events.slice(), winner: s.winner, awards: s.awards || null, notices: []
+        log: s.log.slice(-30), events: s.events.map(e => e.type === 'draw' && (!me || e.who !== me.name) ? Object.assign({}, e, { cards: [] }) : e), winner: s.winner, awards: s.awards || null, notices: []
       };
     }
 

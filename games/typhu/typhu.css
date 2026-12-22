@@ -129,7 +129,7 @@ body.pk-on .pk-ph.tp-ph .pk-act, body.pk-on.myturn .pk-ph.tp-ph .pk-act { paddin
 .tp-rnd { display: inline-flex; gap: .8cqmin; padding: 0 2cqmin; height: 6.8cqmin; align-items: center; border-radius: 2cqmin; background: rgba(0, 0, 0, .45); box-shadow: inset 0 0 0 .25cqmin var(--tp-line); line-height: 1; }
 .tp-rnd small { font-size: 2.8cqmin; color: #e8c9b5; font-weight: 700; } .tp-rnd b { font-size: 4.6cqmin; font-weight: 800; color: var(--tp-gold); } .tp-rnd em { font-style: normal; font-size: 3cqmin; color: #e8c9b5; }
 .tp-rnd.last { background: #b3241b; box-shadow: inset 0 0 0 .3cqmin #ffb4a8; animation: tpLast 1.1s ease-in-out infinite; }
-.tp-rnd.last small, .tp-rnd.last em { color: #ffe1da; } .tp-rnd.last b { color: #fff; }
+.tp-rnd.last small, .tp-rnd.last em { color: #ffe1da; } .tp-rnd.last b { color: #fff; white-space: nowrap; }
 @keyframes tpLast { 50% { box-shadow: inset 0 0 0 .3cqmin #ffb4a8, 0 0 2.4cqmin rgba(255, 80, 60, .9); } }
 .pk-ph.tp-ph .tp-guide { margin-left: 1.4cqmin; flex: none; background: rgba(0, 0, 0, .5); box-shadow: inset 0 0 0 1px rgba(255, 201, 74, .45); border-radius: 99px; padding: 5px 13px; font-size: 13px; }
 .tp-plate { flex: 1 1 auto; min-height: 0; position: relative; display: flex; align-items: center; justify-content: center; }

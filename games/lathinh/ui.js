@@ -131,7 +131,7 @@
     const ps = v.players.slice().sort((a, b) => (a.place || 99) - (b.place || 99) || b.pairs - a.pairs), n = ps.length;
     const el = born('end' + v.game, v, v.endAgo), stampAt = LEAD + n * STEP + 200, w = v.winners;
     const title = !w.length ? 'Ván dừng' : w.length === 1 ? esc(w[0]) + ' thắng!' : 'Đồng hạng!';
-    const sub = !w.length ? 'Chủ phòng kết thúc sớm' : w.length > 1 ? w.map(esc).join(' · ') + ' · ' + (ps[0].pairs) + ' cặp mỗi người' : ps[0].pairs + ' cặp · ' + v.size + ' lá';
+    const sub = !w.length ? (v.why === 'empty' ? 'Mọi người đã rời bàn' : 'Chủ phòng kết thúc sớm') : w.length > 1 ? w.map(esc).join(' · ') + ' · ' + (ps[0].pairs) + ' cặp mỗi người' : ps[0].pairs + ' cặp · ' + v.size + ' lá';
     const mine = !tv && v.me && w.indexOf(v.me) >= 0;
     const rows = ps.map((p, r) => {
       const d = LEAD + (n - 1 - r) * STEP, win = w.indexOf(p.name) >= 0, sa = delay(stampAt - el);

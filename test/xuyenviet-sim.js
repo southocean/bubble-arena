@@ -259,3 +259,10 @@ Object.keys(BOT).forEach(id => {
     const v = X.view(s, x.order[0]); assert(v.final && v.final.rows.length === n);
   }
   ok(games + ' bot games end · avg ' + (turns / games).toFixed(0) + ' turns · ' + JSON.stringify(why) + ' · last round ' + lasts + ' · scores ' + mins + '…' + top + ' · tickets done ' + tdone + '/' + tall + ' · claims that blocked ' + blocks); }
+
+// leaving: tickets stage keeps a valid turn; in the last round the leaver's own turn goes with them, nobody gets one extra
+{ const s = room(4), x = s.xv, o = x.order.slice(); x.turn = 3; assert.ifError(X.kick(s, o[0])); assert(x.turn < 3);
+  o.slice(1).forEach(p => act(s, p, { type: 'keep', ids: x.offer[p].slice(0, 2) })); beat(s); assert(cur(s)); }
+{ const s = play(4), x = s.xv, o = x.order.slice(); x.turn = 1; x.last = { by: o[0], left: 3 };
+  assert.ifError(X.kick(s, o[0])); assert.strictEqual(x.last.left, 3, 'already had it'); assert.strictEqual(cur(s), o[1]);
+  assert.ifError(X.kick(s, o[3])); assert.strictEqual(x.last.left, 2, 'still due'); ok('leaving in the ticket stage and the last round'); }

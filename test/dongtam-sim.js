@@ -116,7 +116,10 @@ ok('after ' + G.IDLE_MS / 1000 + ' s of silence the lowest card on the table pla
   assert.ifError(G.kick(s, 'C')); assert.strictEqual(s.players.length, 2); assert(!g.hands.C);
   assert.ifError(G.kick(s, 'B')); assert.strictEqual(s.phase, 'over'); assert.strictEqual(s.dt.why, 'empty'); }
 { const s = room(2); G.act(s, 'A', { type: 'ready' }); G.kick; const g = s.dt; assert.strictEqual(G.act(s, 'B', { type: 'endgame' }), 'Chỉ chủ phòng (A) mới kết thúc được'); G.act(s, 'A', { type: 'endgame' }); assert.strictEqual(g.why, 'host'); assert.strictEqual(g.win, false); }
-ok('a player who leaves takes their cards along; under 2 players the game ends; the host can end it');
+{ const s = room(3); const t0 = syncAll(s, Date.now()); const g = s.dt; set(s, { A: [], B: [], C: [30] });
+  assert.ifError(G.act(s, 'C', { type: 'calm' }, t0 + 100)); assert.strictEqual(g.stage, 'vote');
+  assert.ifError(G.kick(s, 'C')); assert.strictEqual(g.stage, 'clear'); assert(G.due(s).length); }
+ok('a player who leaves takes their cards along (the last cards gone mid-vote: the màn clears); under 2 players the game ends; the host can end it');
 
 // ---- bots: botMove gives the planned move only when its moment has come ----
 { const s = room(2); const t0 = syncAll(s, Date.now()); const g = s.dt; set(s, { A: [10], B: [60] }); G.act(s, 'A', { type: 'calm' }); G.act(s, 'B', { type: 'vote', yes: false });

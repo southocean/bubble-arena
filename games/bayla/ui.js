@@ -197,6 +197,7 @@
       (me ? bigRow(v, me, { tv: false, canPick }) : '') +
       '<div class="pk-act">' + actions(v) + '</div></section>';
   }
+  const timeoutLabel = p => p ? 'Hết giờ: ' + esc(p.name) + (p.nums.length || p.mods.length ? ' dừng' : ' rút') : '';
   function actions(v) {
     const A = K(), me = meOf(v);
     if (!me || me.gone) return '';
@@ -223,18 +224,19 @@
     }
     // the mid band already says whose move it is: the wait slot says what it means for you (the row as drawn: nothing spoils a card still in the air)
     const mp = pres(v, me), out = mp.st !== 'in';
-    if (st === 'turn') return wait('<span>' + (out ? 'Chờ vòng sau' : 'Chờ lượt bạn') + '</span>', 'Hết giờ: ' + esc(v.cur) + ' dừng');
+    if (st === 'turn') return wait('<span>' + (out ? 'Chờ vòng sau' : 'Chờ lượt bạn') + '</span>', timeoutLabel(pOf(v, v.cur)));
     if (st === 'aim' && v.aim) return wait('<span>' + (v.aim.targets.indexOf(v.me) >= 0 ? 'Có thể là bạn…' : 'Chờ chút') + '</span>', 'Hết giờ: tự chọn');
     if (v.forced.some(f => f.who === v.me)) return wait('<span>🌀 Bài tự lật, không cần bấm</span>');
     return wait('<span>' + (out ? 'Chờ vòng sau' : 'Chờ lượt bạn') + '</span>');
   }
   /* ---------- rules ---------- */
   function phoneModal(v) {
-    if (bl.guide) return '<div class="modal-bg" data-act="bl-guide"><div class="modal bl-modal"><div class="bl-mscroll"><h3>🃏 Bảy Lá</h3>' + rules() + '</div><button class="btn ghost bl-close" data-act="bl-guide">Đóng</button></div></div>';
+    if (bl.guide) return '<div class="modal-bg" data-act="bl-guide"><div class="modal bl-modal"><div class="bl-mscroll"><h3>🃏 Bảy Lá</h3>' + rules(v) + '</div><button class="btn ghost bl-close" data-act="bl-guide">Đóng</button></div></div>';
     return '';
   }
   const ex = list => '<div class="bl-rex">' + list.map(c => c.bust ? '<span class="bl-card bust">' + bustFace(c) + '</span>' : '<span class="bl-card k' + c.k + '">' + face(c) + '</span>').join('') + '</div>';
-  function rules() {
+  function rules(v) {
+    const goal = (v && v.goal) || 200;
     const N = v => ({ k: 'n', v });
     return '<div class="pk-rules bl-rules"><img class="rules-cover" src="' + ART + 'cover.webp' + AV + '" alt="">' +
       '<p><b>Bảy Lá</b>. 2–12 người. Tới lượt thì <b>Rút</b> một lá, hoặc <b>Dừng</b> để cất điểm vòng này vào túi.</p>' +
@@ -244,7 +246,7 @@
       '<p><b>Điểm</b> = cộng các số, có <b>×2</b> thì nhân đôi, rồi cộng Xu.</p>' + ex([{ k: 'x' }, { k: 'p', v: 4 }, { k: 'p', v: 10 }]) +
       '<p><b>Lá đặc biệt</b> (người rút được chọn ai nhận):</p>' + ex([{ k: 'f' }, { k: 't' }, { k: 's' }]) +
       '<p><b>Đóng Băng</b>: người đó cất điểm ngay và nghỉ vòng này. <b>Lật Ba</b>: người đó phải lật liền 3 lá. <b>Phao Cứu</b>: giữ lại, cứu bạn khỏi một lần trùng số (mỗi người giữ một cái).</p>' +
-      '<p><b>Thắng:</b> hết vòng mà có người tới đích (200) thì ai nhiều điểm nhất thắng.</p></div>';
+      '<p><b>Thắng:</b> hết vòng mà có người đạt ít nhất ' + goal + ' điểm thì ai nhiều điểm nhất thắng. Nếu đồng hạng nhất, cả bàn chơi thêm một vòng.</p></div>';
   }
 
   /* ---------- big screen ---------- */
@@ -259,7 +261,7 @@
     const side = cols === 1 ? 21 : 17;
     const cur = v.stage === 'turn' ? pOf(v, v.cur) : null;
     const end = (v.receivedAt || Date.now()) + (v.ms || 0);
-    const lab = { turn: 'Hết giờ: ' + esc(v.cur || '') + ' dừng', aim: 'Hết giờ: tự chọn', round: v.allReady ? '' : 'Vòng sau tự bắt đầu sau' }[v.stage];
+    const lab = { turn: timeoutLabel(cur), aim: 'Hết giờ: tự chọn', round: v.allReady ? '' : 'Vòng sau tự bắt đầu sau' }[v.stage];
     // the odds and the clock keep their slots when empty, so the side column never jumps
     const clock = '<div class="bl-tclock">' + (lab && v.ms != null && v.msTotal ? K().tbar(end, v.msTotal, lab) : '') + '</div>';
     return '<main class="bl-tv st-' + v.stage + ' c' + cols + '"><div class="bl-tvbg"></div><div class="bl-tvin" style="--side:' + side + 'vw">' +
@@ -306,7 +308,7 @@
       const segs = v.hist.map(h => { const x = h.pts[p.name] || 0; return x ? '<i class="' + (h === last ? 'last' : '') + '" style="flex:' + x + '"></i>' : (h.busts.indexOf(p.name) >= 0 ? '<i class="z"></i>' : ''); }).join('');
       const k = keep + 'r' + p.name;
       return '<li class="bl-er' + (p.name === w ? ' win' : '') + (p.name === v.me ? ' me' : '') + '" data-key="' + esc(k) + '" data-keep="' + esc(k) + '" style="--t:' + Math.round(t - el) + 'ms;--tw:' + Math.round(tW - el) + 'ms">' +
-        '<b class="bl-erk">' + (i + 1) + '</b>' + K().av(p.name, tv ? 'md' : 'sm') + '<span class="bl-ern"><span>' + esc(p.name) + '</span><em class="bl-ergain' + (gain ? '' : ' zero') + '" style="' + d(END.gain + i * 60) + '">' + (gain ? '+' + gain : last.busts.indexOf(p.name) >= 0 ? 'cháy' : '+0') + '</em></span>' +
+        '<b class="bl-erk">' + p.place + '</b>' + K().av(p.name, tv ? 'md' : 'sm') + '<span class="bl-ern"><span>' + esc(p.name) + '</span><em class="bl-ergain' + (gain ? '' : ' zero') + '" style="' + d(END.gain + i * 60) + '">' + (gain ? '+' + gain : last.busts.indexOf(p.name) >= 0 ? 'cháy' : '+0') + '</em></span>' +
         '<span class="bl-erbar"><i class="bl-ergoal" style="left:' + (100 * v.goal / scale).toFixed(1) + '%"></i><span class="bl-erfill" style="width:' + (100 * p.total / scale).toFixed(1) + '%;--s0:' + (p.total ? (before / p.total).toFixed(3) : 1) + '">' + segs + '</span></span>' +
         '<b class="bl-ertot" style="--from:' + before + ';--to:' + p.total + '"></b>' + (p.name === w ? '<em class="bl-stamp">Về đích</em>' : '') + '</li>';
     }).join('');

@@ -54,7 +54,7 @@
     if (cg.dkey !== key) { cg.dkey = key; cg.draft = ''; }
     const len = Array.from(cg.draft).length;
     return '<div class="cg-write">' + qcard(x.text, v.round === 3 ? '👑 Chung kết · cả phòng cùng một câu' : 'Câu ' + k + '/' + n, 'q' + key) +
-      '<div class="cg-in"><textarea id="cg-ans" data-key="cg-ans" maxlength="' + v.maxLen + '" rows="3" enterkeyhint="send" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Câu trả lời bá đạo của bạn…">' + esc(cg.draft) + '</textarea>' +
+      '<div class="cg-in"><textarea id="cg-ans" data-key="cg-ans" data-max="' + v.maxLen + '" rows="3" enterkeyhint="send" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Câu trả lời bá đạo của bạn…">' + esc(cg.draft) + '</textarea>' +
       '<div class="cg-inbar"><button class="cg-dice" data-act="cg-dice">🎲 Bí quá</button><span class="cg-count' + (len > v.maxLen - 10 ? ' near' : '') + '" id="cg-count">' + len + '/' + v.maxLen + '</span></div></div>' +
       foot(faces(v), 'cg-wfaces') + '</div>';
   }
@@ -194,7 +194,7 @@
     if (st === 'write') {
       if (todoOf(v).length && !v.beat) return '<div class="pk-turn"><div class="pk-btns cols1"><button class="btn timed cg-send" data-act="cg-send"' + (cg.draft.trim() ? '' : ' data-empty="1"') + '>' + (v.ms != null ? A.ring(end, v.msTotal) : '') + '✍️ Gửi</button></div></div>';
       const left = v.players.filter(p => !p.gone && !p.done).map(p => p.name);
-      if (v.beat || !left.length) return wait('Xong! Bắt đầu đối đầu…');
+      if (v.beat || !left.length) return wait(v.round === 3 ? 'Xong! Tới lượt tặng hoa…' : 'Xong! Bắt đầu đối đầu…');
       return wait('Chờ <b>' + (left.length === 1 ? esc(left[0]) : left.length + ' người') + '</b> viết', 'Hết giờ: điền câu có sẵn');
     }
     if (st === 'vote') {
@@ -225,16 +225,16 @@
   function rules() {
     return '<div class="pk-rules cg-rules"><img class="rules-cover" src="' + ART + 'cover.webp' + AV + '" alt="" onerror="this.remove()">' +
       '<p><b>Chém Gió</b>. 3–10 người. Ai làm cả phòng cười nhiều nhất thì thắng. Không có đáp án đúng, chỉ có đáp án <b>bá đạo</b>.</p>' +
-      '<p><b>Viết:</b> mỗi vòng bạn nhận <b>2 câu hỏi</b>, gõ câu trả lời hay nhất (tối đa 60 ký tự). Mỗi câu hỏi cũng được gửi cho đúng một người nữa. Bí quá thì bấm 🎲.</p>' +
+      '<p><b>Viết:</b> vòng 1 và 2, mỗi vòng bạn nhận <b>2 câu hỏi</b>, gõ câu trả lời hay nhất (tối đa 60 ký tự). Mỗi câu hỏi cũng được gửi cho đúng một người nữa. Bí quá thì bấm 🎲.</p>' +
       '<p><b>Đối đầu:</b> từng câu hỏi lên sân khấu với hai câu trả lời, giấu tên. Cả phòng (trừ hai tác giả) chạm vào câu mình thích. Rồi mới lộ ai viết câu nào.</p>' +
-      '<div class="cg-rex"><span>' + img('vote-rose') + '<b>Mỗi phiếu +100</b></span><span><i>👑</i><b>Thắng +100</b></span><span><i>🌪️</i><b>Bão Gió +250</b><small>ăn trọn mọi phiếu</small></span></div>' +
+      '<div class="cg-rex"><span>' + img('vote-rose') + '<b>Mỗi phiếu +100</b></span><span><i>👑</i><b>Thắng +100</b></span><span><i>🌪️</i><b>Bão Gió +250</b><small>ăn trọn từ 2 phiếu</small></span></div>' +
       '<p><b>Vòng 2</b> điểm gấp đôi. Hai người viết <b>trùng ý</b> thì không ai có điểm.</p>' +
-      '<p><b>Chung kết:</b> cả phòng trả lời <b>cùng một câu</b>. Mỗi người tặng <b>3 bông hồng</b> cho các câu không phải của mình (bàn 4 người: 2 bông, bàn 3: 1 bông). Mỗi bông +200, câu nhiều hoa nhất +300.</p>' +
+      '<p><b>Chung kết:</b> cả phòng trả lời <b>cùng một câu</b>. Mỗi người tặng <b>3 bông hồng</b> cho các câu không phải của mình (bàn 4 người: 2 bông, bàn 3: 1 bông). Mỗi bông +200, câu nhiều hoa nhất +300 (hoà thì cùng nhận, nhưng câu có sẵn hoà với câu tự viết thì không). Hết giờ, hoa đã chọn vẫn tính.</p>' +
       '<p><b>Hết giờ</b> mà chưa viết: máy điền giùm một câu có sẵn (có dấu ⏰ cho cả phòng biết).</p></div>';
   }
   function lobbyOptsHTML(v, attr) {
     const o = v.cgOpts || {}, R = (k, l, list) => C().optsRow(v, attr, k, l, list, o), n = (v.claims || []).length;
-    const line = n >= 3 && n <= 10 ? '<p class="cg-lobline">Bàn ' + n + ' người: mỗi vòng <b>' + n + ' câu hỏi</b>, mỗi người viết 2 câu</p>' : '<p class="cg-lobline">Cần 3–10 người</p>';
+    const line = n >= 3 && n <= 10 ? '<p class="cg-lobline">Vòng 1 và 2: mỗi vòng <b>' + n + ' câu hỏi</b>, mỗi người viết 2 câu</p>' : '<p class="cg-lobline">Cần 3–10 người</p>';
     return '<div class="pk-opts">' + line + R('writeSec', 'Giờ viết', [[60, '60s'], [90, '90s'], [120, '2 phút']]) + R('voteSec', 'Giờ bầu', [[15, '15s'], [20, '20s'], [30, '30s']]) + '</div>';
   }
 
@@ -287,7 +287,7 @@
     const best = sto.best ? '<div class="cg-best" style="' + dl(after - el) + '"><h4>Câu đỉnh nhất</h4><small>' + esc(sto.best.q) + '</small><p>“' + esc(sto.best.text) + '”</p><span>' + K().av(sto.best.name, 'xs') + '<b>' + esc(sto.best.name) + '</b> · ' + sto.best.votes + (sto.best.final ? ' bông hồng' : ' phiếu') + (sto.best.sweep ? ' · 🌪️ Bão Gió' : '') + '</span></div>' : '';
     const hl = [];
     if (sto.sweeps) hl.push('<li><span>🌪️ Bão Gió nhiều nhất</span><b>' + sto.sweeps.l.map(esc).join(', ') + '</b><small>' + sto.sweeps.n + ' lần</small></li>');
-    if (sto.tomato) hl.push('<li class="tom"><span>' + img('vote-tomato') + ' Ăn cà chua nhiều nhất</span><b>' + sto.tomato.l.map(esc).join(', ') + '</b><small>' + sto.tomato.n + ' phiếu chống</small></li>');
+    if (sto.tomato) hl.push('<li class="tom"><span>' + img('vote-tomato') + ' Nhiều phiếu chống nhất</span><b>' + sto.tomato.l.map(esc).join(', ') + '</b><small>' + sto.tomato.n + ' phiếu chống</small></li>');
     if (sto.roses) hl.push('<li><span>' + img('vote-rose') + ' Hoa chung kết</span><b>' + sto.roses.l.map(esc).join(', ') + '</b><small>' + sto.roses.n + ' bông</small></li>');
     // the phone folds the highlights into one row (the end must be one screen); the big screen lists them
     const hlH = !hl.length ? '' : tv ? '<ul class="cg-hl" style="' + dl(after + 500 - el) + '">' + hl.join('') + '</ul>'
@@ -403,10 +403,10 @@
     if (typeof document === 'undefined') return;
     document.addEventListener('input', e => {
       if (!e.target || e.target.id !== 'cg-ans') return;
-      const mx = e.target.maxLength > 0 ? e.target.maxLength : 60;
+      const mx = +e.target.dataset.max || 60; // code points, like the engine (maxlength counts an emoji twice)
       if (Array.from(e.target.value).length > mx) e.target.value = Array.from(e.target.value).slice(0, mx).join('');
       cg.draft = e.target.value; const n = Array.from(cg.draft).length, c = document.getElementById('cg-count');
-      if (c) { c.textContent = n + '/' + e.target.maxLength; c.classList.toggle('near', n > e.target.maxLength - 10); }
+      if (c) { c.textContent = n + '/' + mx; c.classList.toggle('near', n > mx - 10); }
       const b = document.querySelector('[data-act=cg-send]'); if (b) { if (cg.draft.trim()) b.removeAttribute('data-empty'); else b.setAttribute('data-empty', '1'); }
     });
     document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'cg-ans') { e.preventDefault(); const b = document.querySelector('[data-act=cg-send]'); if (b) b.click(); } });

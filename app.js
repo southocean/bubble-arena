@@ -22,6 +22,7 @@
   // People who were renamed in the club (old name → new): Dau is Emma now; Mít and Út got their accents.
   const RENAMED = { dau: 'Emma', mit: 'Mít', ut: 'Út', toan: 'Toàn', son: 'Sơn', xuan: 'Xuân', spring: 'Xuân', mi: 'Suân' };
   const baseUrl = () => location.origin + location.pathname;
+  const nhapWord = () => (I18.en ? 'Practice round' : 'Chơi ván nháp');
   // Room server. ?server=ws://localhost:8787 points at a local `wrangler dev` for testing.
   const SERVER = (params.get('server') || window.PHAO_SERVER || 'wss://phao-party.hainam2511.workers.dev').replace(/\/$/, '');
   const API = SERVER.replace(/^ws/, 'http');
@@ -39,6 +40,7 @@
 
   // One WebSocket to the room, reconnecting by itself. onMsg gets parsed messages, onStatus 'online' or a message.
   function roomLink(code, role, cid, onMsg, onStatus) {
+    if (code === 'NHAP' && window.Trial && Trial.game) return Trial.link(role, profile().name, onMsg, onStatus); // a practice round (trial/trial.js)
     if (code === 'DEMO' && window.PhaoDemo) return window.PhaoDemo.link(role, cid, onMsg, onStatus); // the cheat room runs in this browser (demo.js)
     let ws = null, tries = 0, lastMsg = 0, closed = false;
     function open() {
@@ -934,8 +936,8 @@
         '<button class="btn big" data-land="go">' + icon('play') + ' Create room</button></div></div>');
     }
     function rules(k) {
-      if (k === 'phao') { Tutorial.open({ mega: true, bua: true }); return; }
-      dlg.innerHTML = paint('<div class="modal-bg" data-land="bg"><div class="modal"><button class="icon-btn ar-x" data-land="close" aria-label="Close">' + icon('close') + '</button><h3>' + GAMES[k].icon + ' ' + GAMES[k].name + ' — how to play</h3>' + MODS()[k].rulesHTML() + '<button class="btn" data-land="create" data-game="' + k + '">' + icon('play') + (I18.en ? ' Play' : ' Chơi') + ' ' + GAMES[k].name + '</button></div></div>');
+      const nhap = window.TRIALS && TRIALS[k] ? '<a class="btn tr-try" data-raw href="?trial=' + k + '">' + nhapWord() + '</a>' : '';
+      dlg.innerHTML = paint('<div class="modal-bg" data-land="bg"><div class="modal"><button class="icon-btn ar-x" data-land="close" aria-label="Close">' + icon('close') + '</button><h3>' + GAMES[k].icon + ' ' + GAMES[k].name + ' — how to play</h3>' + nhap + (k === 'phao' ? rulesTilesHTML() + '<button class="btn ghost tr-try" data-land="film">' + icon('tutorial') + ' Tutorial</button>' : MODS()[k].rulesHTML()) + '<button class="btn" data-land="create" data-game="' + k + '">' + icon('play') + (I18.en ? ' Play' : ' Chơi') + ' ' + GAMES[k].name + '</button></div></div>');
     }
     document.addEventListener('click', e => {
       const el = e.target.closest('[data-land]'); if (!el) return;
@@ -943,6 +945,7 @@
       if (a === 'bg' && e.target !== el) return;
       if (a === 'create') { pick.game = el.dataset.game || pick.game || null; drawDlg(); }
       else if (a === 'rules') rules(el.dataset.game);
+      else if (a === 'film') { dlg.innerHTML = ''; Tutorial.open({ mega: true, bua: true }); }
       else if (a === 'close' || a === 'bg') dlg.innerHTML = '';
       else if (a === 'g') { pick.game = el.dataset.game || null; drawDlg(); }
       else if (a === 'd') { pick.dev = el.dataset.dev; drawDlg(); }
@@ -951,6 +954,7 @@
         if (pick.dev === 'screen') { store('phao-host', { code: c }); location.href = '?host&code=' + c + g; } else location.href = '?room=' + c + g;
       }
     });
+    if (params.get('create') && GAMES[params.get('create')]) { pick.game = params.get('create'); drawDlg(); history.replaceState(null, '', baseUrl()); } // from the end of a practice round
     const q = document.querySelector('[data-lib-q]'), drop = document.getElementById('lib-drop');
     let hi = -1;
     const mark = (txt, qq) => { const f = foldTxt(txt), i = qq ? f.indexOf(qq) : -1; return i < 0 ? esc(txt) : esc(txt.slice(0, i)) + '<mark>' + esc(txt.slice(i, i + qq.length)) + '</mark>' + esc(txt.slice(i + qq.length)); };
@@ -1440,21 +1444,46 @@
      ===================================================================== */
   function startPlayer(code) {
     document.body.className = 'phone-body';
-    store('phao-room', { code, t: Date.now() });
+    const nhap = code === 'NHAP';                    // a practice round leaves no trace: no seat, no history
+    if (!nhap) store('phao-room', { code, t: Date.now() });
     let clientId = params.get('cid') || load('phao-cid'); // ?cid= lets one browser test several players
     if (!clientId) { clientId = 'c' + Math.random().toString(36).slice(2, 12); store('phao-cid', clientId); }
 
     let link = null, view = null, status = 'Connecting…', wantGame = params.get('game');
     let autoClaimed = false;
-    const SHELL_UI = { room: 1, share: 1, names: 1, seats: 1, hostmenu: 1 }; // the room's own popups (menu, Share, Join as…, Đổi chỗ ngồi, host actions): a state update never closes them
+    const SHELL_UI = { room: 1, share: 1, names: 1, seats: 1, hostmenu: 1, giveup: 1 }; // the room's own popups (menu, Share, Join as…, Đổi chỗ ngồi, host actions): a state update never closes them
     // the game and its settings are the host's call, like Start (anyone can take the host role from the menu)
     const HOST_PICKS = { game: 1, gopts: 1, pkopts: 1, pack: 1 };
     const amHost = () => !!view && (!!view.demo || (!(view.claims || []).length && !view.watching) || (!!view.me && view.host === view.me));
     const watchView = v => v.watching ? Object.assign({}, v, { me: null, watchMe: v.me }) : v;
     let sel = new Set(), ui = null, receivedAt = 0, lastNotice = null, lastEvent = null, lastTurnKey = '', guide = false, lastPromptKey = '', alterOrder = [], arrangeOrder = [], lastLiftSeen = null, selfWatchAt = 0;
-    let reactOpen = false, reactTimer = null, blindMin = null, blindKey = '', clubNames = [];
+    let reactOpen = false, reactTimer = null, blindMin = null, blindKey = '', clubNames = [], gaveUpAsked = null;
     let lastDir = 1, dirAt = 0, lastHold = '', phHold = null, phSeenPlay = null, ghostKey = '', ghostIntroEnd = 0;
     api('/api/club').then(b => { clubNames = (b.players || []).map(r => r.name); if (view && !view.me) render(); }).catch(() => {});
+    /* Ván nháp over the room: a frame with its own private table (trial/trial.js), so the seat and the connection stay.
+       The real game starting closes it. */
+    let nhapEl = null;
+    function openNhap(g) {
+      if (nhapEl) return;
+      nhapEl = document.createElement('iframe'); nhapEl.className = 'nhap-frame'; nhapEl.title = nhapWord(); nhapEl.allow = 'autoplay';
+      nhapEl.src = baseUrl() + '?trial=' + g + '&in=1' + (I18.en ? '&lang=en' : '');
+      document.body.appendChild(nhapEl); document.documentElement.classList.add('nhap-on');
+      history.pushState({ nhap: 1 }, ''); send({ type: 'practice', on: true });
+    }
+    function closeNhap(popped) {
+      if (!nhapEl) return;
+      nhapEl.remove(); nhapEl = null; document.documentElement.classList.remove('nhap-on');
+      if (!popped && history.state && history.state.nhap) history.back();
+      send({ type: 'practice', on: false }); render();
+    }
+    if (!nhap) {
+      addEventListener('popstate', () => closeNhap(true)); // the phone's back button leaves the practice, not the room
+      addEventListener('message', e => {
+        if (!nhapEl || e.origin !== location.origin || e.source !== nhapEl.contentWindow || !e.data) return;
+        if (e.data.nhap === 'close') closeNhap();
+        else if (e.data.nhap === 'done') store('ba-nhap', Object.assign({}, load('ba-nhap'), { [String(e.data.game)]: 1 }));
+      });
+    }
     function send(m) { if (!link || !link.send(m)) toast('Not connected — reconnecting…'); }
 
     function onMsg(m) {
@@ -1479,10 +1508,13 @@
       const prev = view;
       view = m.view; receivedAt = Date.now(); view.receivedAt = receivedAt;
       hostToast(prev, view);
+      if (nhapEl && (!prev || prev.phase !== 'play') && view.phase === 'play') { closeNhap(); toast('▶ <span data-raw>' + (I18.en ? 'The real game is on!' : 'Vào ván thật!') + '</span>', 3000); }
+      if (prev && prev.phase === 'play' && view.phase === 'play' && view.gaveUp) view.gaveUp.filter(n => n !== view.me && (prev.gaveUp || []).indexOf(n) < 0).forEach(n => toast('🏳️ <b>' + esc(n) + '</b> xin thua'));
       if (prev && prev.me && !prev.watching && view.watching && prev.me === view.me) {
         if (Date.now() - selfWatchAt > 3000) toast('👀 The host made you a spectator', 3600);
         selfWatchAt = 0;
       }
+      if (!nhap) {
       if (view.phase === 'play' && view.gameId && (!prev || prev.phase !== 'play' || prev.gameId !== view.gameId)) markPlayed(view.gameId);
       noteRoom(code, view.gameId, false);
       const prof = profile();
@@ -1498,6 +1530,7 @@
       }
       // a link that picked the game (?room=CODE&game=poker): switch the fresh room to it once
       if (wantGame && view.phase === 'lobby' && GAMES[wantGame]) { if (gameOf(view) !== wantGame) send({ type: 'admin', kind: 'game', arg: wantGame }); wantGame = null; history.replaceState(null, '', baseUrl() + '?room=' + code); }
+      }
       if (modOf(view) && view.phase !== 'lobby') {
         const evs = view.events || [], first = lastEvent === null;
         if (first) lastEvent = evs.length ? evs[evs.length - 1].seq : 0;
@@ -1662,6 +1695,9 @@
       else if (a === 'joinas') { ui = { kind: 'names' }; render(); }
       else if (a === 'sharebox') { ui = { kind: 'share' }; render(); }
       else if (a === 'seatsbox') { ui = { kind: 'seats' }; render(); }
+      else if (a === 'nhap') { ui = null; render(); openNhap(gameOf(view)); }
+      else if (a === 'giveupbox') { ui = { kind: 'giveup' }; render(); }
+      else if (a === 'giveup') { const on = el.dataset.on === '1'; send({ type: 'concede', on }); if (!on) { ui = null; render(); } }
       else if (a === 'takehost') { ui = null; render(); send({ type: 'takehost' }); }
       else if (a === 'copylink') copyText(baseUrl() + '?room=' + code, 'link', el);
       else if (a === 'copycode') copyText(code, 'mã phòng <b>' + code + '</b>', el);
@@ -1761,7 +1797,7 @@
       else if (a === 'abort') { if (confirm('End this game for everyone and go back to the lobby?')) { send({ type: 'admin', kind: 'abort' }); ui = null; render(); } }
       else if (a === 'kick') { if (confirm('Remove ' + el.dataset.name + ' from this game?')) { send({ type: 'admin', kind: 'kick', arg: el.dataset.name }); ui = null; render(); } }
       else if (a === 'sound') { const on = Sound.toggle(); toast(on ? '🔊 Sound on' : '🔇 Sound off'); render(); }
-      else if (a === 'home') { location.href = baseUrl(); }
+      else if (a === 'home') { if (nhap && Trial.leave()) return; const from = nhap && params.get('from'); location.href = baseUrl() + (from ? '?room=' + encodeURIComponent(from) : ''); }
     });
     document.addEventListener('submit', e => {
       if (e.target.id !== 'namef' && e.target.id !== 'namef2') return;
@@ -2008,13 +2044,14 @@
         $modal.innerHTML = '';
         return;
       }
+      giveUpOffer();
       const me = view.me, mod = modOf(view), watchingGame = view.phase === 'play' && (!!view.watching || !me);
       // nobody else here (bots don't count): you can leave in one tap
       const alone = () => { const bots = view.bots || []; return !(view.online || []).some(n => n !== me && bots.indexOf(n) < 0) && !(view.claims || []).some(n => n !== me && bots.indexOf(n) < 0) && !(view.watchers || []).some(n => n !== me); };
       let h = '<div class="phone">' +
         '<header class="ph-head"><span class="brand">' + brandHTML(view) + '</span>' +
         '<span class="ph-right">' + (alone() ? '<button class="icon-btn ph-leave" data-act="home" title="Leave room" aria-label="Leave room">' + icon('leave') + '</button>' : '') +
-        '<button class="icon-btn" data-act="room" title="Room: share code, controls">' + icon('menu') + '</button><button class="icon-btn" data-act="sound" title="Sound">' + icon(Sound.isOn() ? 'soundOn' : 'soundOff') + '</button>' +
+        (view.trial ? '<span class="tr-tag" data-raw>' + Trial.tag() + '</span>' : '<button class="icon-btn" data-act="room" title="Room: share code, controls">' + icon('menu') + '</button>') + '<button class="icon-btn" data-act="sound" title="Sound">' + icon(Sound.isOn() ? 'soundOn' : 'soundOff') + '</button>' +
         '<button class="pill code-chip ' + (view.stale ? 'bad' : 'ok') + (view.watching ? ' watching' : '') + '" data-act="copycode" title="' + (me ? esc(me) + (view.watching ? ' (watching)' : '') + ' · ' : '') + 'room ' + code + ' · tap to copy the code">' + (me ? av(me, 'sm') : 'Spectator · ') + code + (view.stale ? ' · offline' : '') + '</button></span></header>' +
         '';
       if (view.phase === 'lobby') h += phLobby();
@@ -2123,8 +2160,9 @@
           const mine = n === me && !view.watching, bot = bots.indexOf(n) >= 0, live = !bot && on.indexOf(n) >= 0, takeover = !mine && !live && !bot;
           const hostTile = canBot && !mine && !bot && view.phase !== 'play';
           const act = mine ? 'notme' : (hostTile ? 'hostmenu' : 'claim');
+          const nhapNow = live && (view.practice || []).indexOf(n) >= 0;
           return '<button class="ph-name ' + (mine ? 'mine ' : '') + (!mine ? 'taken' : '') + (bot ? ' bot' : '') + (hostTile ? ' host-act' : '') + '" data-act="' + act + '" data-role="player" data-name="' + esc(n) + '"' + (takeover && !hostTile ? ' data-takeover="1"' : '') + (!mine && live && !hostTile ? ' disabled' : '') + '>' +
-            av(n, 'lg') + '<b>' + esc(n) + '</b><small>' + (n === view.host ? icon('crown') + ' ' : '') + (mine ? 'you' : bot ? '🤖 bot' : live ? 'here' : hostTile ? 'offline' : 'offline · tap to take over') + '</small>' +
+            av(n, 'lg') + '<b>' + esc(n) + '</b><small>' + (n === view.host ? icon('crown') + ' ' : '') + (mine ? 'you' : bot ? '🤖 bot' : nhapNow ? 'practising' : live ? 'here' : hostTile ? 'offline' : 'offline · tap to take over') + '</small>' +
             (bot && canBot ? '<span class="bot-x" data-act="botrm" data-name="' + esc(n) + '" title="Remove">✕</span>' : '') +
             (hostTile ? '<span class="bot-x host-dots" data-act="hostmenu" data-role="player" data-name="' + esc(n) + '" title="Host options">' + sym('icons/more') + '</span>' : '') + '</button>';
         }).join('') + botTile + '</div>' : '<p class="hint">Nobody seated yet. Share the code: <b>' + code + '</b></p>');
@@ -2145,6 +2183,10 @@
         h += (view.host === me
           ? '<button class="btn big" data-act="start"' + (view.claims.length < 2 || over > 0 ? ' disabled' : '') + '>' + icon('play') + ' Start game</button>'
           : '<p class="waiting-host">' + icon('timer') + (view.claims.length ? ' Waiting for ' + icon('crown') + ' <b>' + esc(view.host || '?') + '</b> to start…' : ' Waiting for players to sit…') + '</p>');
+      }
+      if (window.TRIALS && TRIALS[gameOf(view)]) { // everyone can practise, each on their own phone; gold for whoever has not yet and has no Start button
+        const fresh = me && view.host !== me && !(load('ba-nhap') || {})[gameOf(view)];
+        h += '<button class="btn lb-nhap' + (fresh ? '' : ' ghost') + '" data-act="nhap" data-raw>' + nhapWord() + '</button>';
       }
       const showSeats = seatsMatter(view) && !view.watching;
       if (showSeats || me) {
@@ -2443,6 +2485,24 @@
       }
       return sheet(av(nm, 'sm') + ' ' + esc(nm) + (role === 'watch' ? ' <small>(watching)</small>' : ''), b, 'host-modal');
     }
+    /* Xin thua: the game is decided (view.decided, from games/odds.js). The offer opens once a game, never over a running
+       move or another popup; "Chơi tiếp" closes it for good and it stays reachable in the menu. */
+    const canGiveUp = v => !!(v && !v.trial && v.phase === 'play' && v.decided && v.me && !v.watching && v.odds && v.me in v.odds && v.decided !== v.me);
+    function giveUpOffer() {
+      if (!canGiveUp(view)) { if (ui && ui.kind === 'giveup') ui = null; return; }
+      if (gaveUpAsked === view.game || ui || view.beat || view.stage === 'beat' || view.myTurn === false && view.stage === 'move' && view.last && view.last.ago < 1500) return;
+      if ($modal.firstElementChild) return;
+      gaveUpAsked = view.game; ui = { kind: 'giveup' };
+    }
+    function giveUpHTML() {
+      const v = view, pct = n => Math.max(1, Math.min(99, Math.round(v.odds[n] * 100))) + '%', did = v.gaveUp.indexOf(v.me) >= 0, wait = v.giveUpWait.filter(n => n !== v.me);
+      return '<div class="modal-bg" data-act="bgclose"><div class="modal giveup-modal" role="dialog" aria-label="Xin thua">' +
+        '<h3>Ván này gần như ngã ngũ</h3><div class="gu-odds"><span>' + av(v.decided, 'lg') + '<b>' + esc(v.decided) + '</b><i>' + pct(v.decided) + '</i></span><span class="lo">' + av(v.me, 'lg') + '<b>' + esc(v.me) + '</b><i>' + pct(v.me) + '</i></span></div>' +
+        '<p class="hint">Cơ hội thắng, tính từ hàng nghìn ván chơi thử</p>' +
+        (did ? '<p class="gu-wait">Bạn đã xin thua, chờ ' + wait.map(esc).join(', ') + '</p><button class="btn ghost" data-act="giveup" data-on="0">Đổi ý, chơi tiếp</button>'
+          : (wait.length ? '<p class="gu-wait">Ván dừng khi cả ' + wait.map(esc).join(', ') + ' cũng xin thua</p>' : '') +
+            '<div class="gu-btns"><button class="btn ghost" data-act="close">Chơi tiếp</button><button class="btn" data-act="giveup" data-on="1">Xin thua</button></div>') + '</div></div>';
+    }
     function roomMenuHTML() {
       const v = view, me = v.me, bots = v.bots || [];
       const seated = !!(me && !v.watching && (v.claims || []).indexOf(me) >= 0);
@@ -2460,6 +2520,8 @@
         if (watchList.length) b += '<div class="rm-kick"><span>Watching</span>' + watchList.map(n => '<button class="chip-btn watch" data-act="hostmenu" data-role="watch" data-name="' + esc(n) + '">' + av(n, 'sm') + esc(n) + '</button>').join('') + '</div>';
         if (v.phase === 'play') b += '<button class="btn ghost" data-act="abort">⏹ End game for everyone</button>';
       }
+      if (v.watching && v.phase === 'play' && window.TRIALS && TRIALS[gameOf(v)]) b += '<button class="btn ghost" data-act="nhap" data-raw>' + nhapWord() + '</button>';
+      if (canGiveUp(v)) b += '<button class="btn ghost" data-act="giveupbox">Xin thua</button>';
       if (v.demo) b += cheatsHTML();
       b += '<button class="btn ghost" data-act="home">' + icon('leave') + ' Leave room</button>';
       return sheet('Room ' + code, b, 'room-modal');
@@ -2496,6 +2558,7 @@
     function modalHTML() {
       if (!view) return '';
       const v = view, me = v.me;
+      if (ui && ui.kind === 'giveup' && canGiveUp(v)) return giveUpHTML();
       const pr = v.prompt;
       const tm = pr ? { end: receivedAt + pr.ms, total: pr.total || 30000 } : null;
       // forced prompts from the game come first
@@ -2607,7 +2670,7 @@
     render();
     if (window.Chat) Chat.player({ code, send: m => send(m) }); // chat/chat.js: the 💬 button and the chat screen
     link = roomLink(code, 'player', clientId, onMsg, st => {
-      status = st;
+      status = st; if (st === 'online' && nhapEl) setTimeout(() => send({ type: 'practice', on: true }), 300);
       if (st !== 'online' && view) view.stale = true;
       render();
     });
@@ -2698,6 +2761,7 @@
       if (c.length === 4) location.href = baseUrl() + '?room=' + c;
     };
   } else if (params.has('host')) startHost();
+  else if (params.get('trial') && window.Trial) startPlayer('NHAP');
   else if (params.get('room')) startPlayer(params.get('room').toUpperCase().slice(0, 4));
   else if (params.has('me')) profilePage();
   else if (params.has('tutorial')) { landing(); Tutorial.open({ mega: true, bua: true }, () => { history.replaceState(null, '', baseUrl()); }); }

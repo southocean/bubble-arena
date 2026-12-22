@@ -148,7 +148,7 @@
     if (st === 'vote') {
       return '<h4>Duyệt đội?</h4>' + slots(v, v.team, size) + '<p class="ng-sub">' + v.nVoted + '/' + v.players.length + ' đã bỏ phiếu' + (v.rejects ? ' · đề cử lần ' + (v.rejects + 1) + '/5' : '') + '</p>';
     }
-    if (st === 'reveal' && doneWin(v)) { const l = v.last || {}, n = v.players.filter(p => !p.gone).length;
+    if (st === 'reveal' && doneWin(v)) { const l = v.last || {}, n = v.players.length;
       return '<h4>Duyệt đội?</h4>' + slots(v, l.team || [], (l.team || []).length) + '<p class="ng-sub">' + n + '/' + n + ' đã bỏ phiếu</p>'; }
     if (st === 'flip' && doneWin(v)) { const d = v.done[v.mission] || { team: [] };
       return '<h4>Phi vụ ' + (v.mission + 1) + '</h4>' + slots(v, d.team, d.team.length, () => true) + '<p class="ng-sub">' + d.team.length + '/' + d.team.length + ' đã nộp thẻ</p>'; }

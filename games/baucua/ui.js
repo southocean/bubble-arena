@@ -101,7 +101,7 @@
   function sideNote(v) {
     if (v.stage === 'show') {
       const r = v.result && v.me ? v.result[v.me] : null, s = spirit(v, r);
-      return '<div class="bc-side res">' + (s ? img(s, 'bc-spirit s-' + s, ' style="animation-delay:-' + Math.max(0, born('sp' + v.round) - 1200) + 'ms"') + '<b>' + LINES[s] + '</b>' : '') +
+      return '<div class="bc-side res">' + (s ? img(s, 'bc-spirit s-' + s, ' style="animation-delay:' + (1200 - born('sp' + v.round)) + 'ms"') + '<b>' + LINES[s] + '</b>' : '') +
         (r && r.bet ? '<small>' + (r.back ? 'Đặt ' + r.bet + ', về ' + r.back : 'Mất ' + r.bet + ' xu') + '</small>' : '<small>Ván này bạn không đặt</small>') + '</div>';
     }
     if (v.stage === 'roll') return '<div class="bc-side"><b class="bc-shake-t">Lắc, lắc, lắc…</b></div>';

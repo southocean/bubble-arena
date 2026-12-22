@@ -131,7 +131,7 @@
         if (g.stage !== 'pick') return 'You can only swap while picking';
         if (p.swapped) return 'You already swapped';
         if (g.plays[name]) return 'You already locked in';
-        p.swapped = true; p.hand = []; fillUp(s);
+        p.swapped = true; p.hand = []; while (p.hand.length < HAND) { const c = drawA(s); if (!c) break; p.hand.push(c); }
         ev(s, { type: 'swapped', who: name });
         return null;
       }
@@ -195,6 +195,10 @@
         Object.keys(g.plays).forEach(n => { const q = byName(s, n); if (q && !q.gone) q.hand = q.hand.concat(g.plays[n].cards); });
         g.pPile.push(g.prompt);
         newRound(s, now, nextJudge(s)); return null;
+      }
+      if (g.plays[name] && (g.stage === 'pick' || g.stage === 'judge')) {   // their locked-in answer leaves with them
+        delete g.plays[name]; g.order = g.order.filter(n => n !== name); g.pick = null;
+        if (g.stage === 'judge' && !g.order.length) { newRound(s, now, nextJudge(s)); return null; }
       }
       if (g.stage === 'pick' && !g.beat && allIn(s)) beat(s, now, 'judge');
       return null;

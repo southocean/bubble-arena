@@ -244,7 +244,10 @@
     const o = lastCtx && lastCtx.view && lastCtx.view.options;
     const lab = document.getElementById('pk-amt-v'); if (lab) lab.textContent = fmt(st.raise);
 
-    const go = document.querySelector('[data-act="pk-raise-go"]'); if (go) go.textContent = (+e.target.value >= +e.target.max ? 'All-in · Tất tay ' : 'Raise to ') + fmt(st.raise);
+    const go = document.querySelector('[data-act="pk-raise-go"]'); if (go) go.textContent = (+e.target.value >= +e.target.max ? 'All-in · Tất tay ' : o && o.curBet ? 'Raise to ' : 'Bet ') + fmt(st.raise);
+    const am = document.querySelector('.pr-amt'), em = am && am.querySelector('em'), full = +e.target.value >= +e.target.max;
+    if (am && full && !em) am.insertAdjacentHTML('beforeend', '<em>All-in</em>'); else if (em && !full) em.remove();
+    document.querySelectorAll('[data-act="pk-set"]').forEach(b => b.classList.toggle('on', +b.dataset.to === st.raise));
   });
   // the clock: ticks in the last 10 s of my turn, a buzz at 5 s, before the game folds for me
   setInterval(() => {
@@ -267,7 +270,7 @@
       else if (e.type === 'win') {
         const big = weight(e.amount, v) >= 25;
         if (big && window.CardTable) window.CardTable.shake(2, false);
-        if (mineE) { A.sfx('chipsWin', 1); if (big) A.sfx('win', 0.8); ctx.buzz && ctx.buzz(big ? [150, 60, 150, 60, 300] : [100, 50, 100]); if (big || e.showdown) splash('win', { title: 'Bạn ăn ' + fmt(e.amount) + '!', sub: 'You win the pot', size: big ? 'big' : 'mid' }); }
+        if (mineE) { A.sfx('chipsWin', 1); if (big) A.sfx('win', 0.8); ctx.buzz && ctx.buzz(big ? [150, 60, 150, 60, 300] : [100, 50, 100]); if (big || e.showdown) splash('win', { title: 'Bạn ăn ' + fmt(e.got && e.got[me] || e.amount) + '!', sub: 'You win the pot', size: big ? 'big' : 'mid' }); }
         else if (!tvOn) { A.sfx('chipsWin', big ? 0.8 : 0.55); if (big) splash('win', { title: e.winners.map(esc).join(' & ') + ' ăn ' + fmt(e.amount), size: 'mid' }); }
       }
       else if (e.type === 'bust') {

@@ -84,7 +84,7 @@ export class Room extends DurableObject {
     const cid = String(url.searchParams.get('cid') || '').slice(0, 40);
     const pair = new WebSocketPair();
     this.ctx.acceptWebSocket(pair[1], [role]);
-    pair[1].serializeAttachment({ role, cid });
+    pair[1].serializeAttachment({ role, cid, at: Date.now() });
     if (this.chat && this.chat.length) this.send(pair[1], { type: 'chatlog', list: this.chat }); // recent chat (in memory only)
     await this.ctx.storage.deleteAlarm(); // someone's here: cancel any pending clean-up
     await this.schedule();
@@ -106,11 +106,13 @@ export class Room extends DurableObject {
 
   broadcast(skip) {
     const t = Date.now(), on = this.online(skip);
+    const newest = {}; for (const w of this.sockets(skip)) { const m = this.meta(w); if (m.role === 'player' && m.cid && !(newest[m.cid] && newest[m.cid].at > m.at)) newest[m.cid] = m; } // a dropped phone's old socket can linger
+    const practice = Object.values(newest).filter(m => m.pr).map(m => E.nameOf(this.S, m.cid) || E.watchNameOf(this.S, m.cid)).filter(Boolean);
     const tvs = this.sockets(skip).filter(w => this.meta(w).role === 'tv').length; // phones show the table themselves when no big screen watches
     for (const ws of this.sockets(skip)) {
       const m = this.meta(ws);
       const name = m.role === 'player' && m.cid ? (E.nameOf(this.S, m.cid) || E.watchNameOf(this.S, m.cid)) : null; // a spectator gets the public view (G.view)
-      const v = G.view(this.S, name, t); v.online = on; v.room = this.code; v.serverTime = t; v.seatRev = !!this.S.seatRev;
+      const v = G.view(this.S, name, t); v.online = on; v.room = this.code; v.serverTime = t; v.practice = practice; v.seatRev = !!this.S.seatRev;
       v.away = Object.keys(this.S.away || {}); v.tvs = tvs; v.bots = Object.keys(this.S.claims).filter(n => isBot(this.S, n)); v.online = on.concat(v.bots); // a bot is always at the table
       if (this.S.phase !== 'lobby' && !on.includes(v.host)) v.host = this.hostName(on);
       v.turnIdle = this.idleFor(t, on);
@@ -265,6 +267,10 @@ export class Room extends DurableObject {
       const out = JSON.stringify({ type: 'react', name, e: msg.e, id: now + '' + Math.floor(Math.random() * 1000) });
       for (const w of this.sockets()) { try { w.send(out); } catch (e) { /* closed */ } }
       return;
+    }
+    if (msg.type === 'practice') { // on their own practice table (trial/): the waiting room says so next to the name
+      if (m.role !== 'player' || !m.cid || !!m.pr === !!msg.on) return;
+      ws.serializeAttachment(Object.assign({}, m, { pr: msg.on ? 1 : 0 })); this.broadcast(); return;
     }
     if (msg.type === 'hold') { // which cards the player on turn has lifted (positions in their sorted hand) — for the table view; not stored
       const name = m.role === 'player' && m.cid ? E.nameOf(S, m.cid) : null;

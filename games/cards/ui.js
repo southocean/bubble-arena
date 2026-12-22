@@ -223,7 +223,7 @@
     if (panel.hand !== key) { panel.hand = key; panel.hidden = false; panel.tab = null; panel.endAsk = 0; }
     const A = K(), act = ACT[game], w = W(game), now = Date.now();
     if (!resSeen[key]) { resSeen[key] = now; rerenderSoon(HAND_MS + 30); rerenderSoon(HAND_MS + TOT_MS + 60); }
-    const el = now - resSeen[key], tab = panel.tab || (el < HAND_MS ? 'hand' : 'total');
+    const el = now - resSeen[key], tab = panel.tab || (el < HAND_MS || v.trial ? 'hand' : 'total'); // a practice round explains this hand: no flip under the reader
     if (panel.hidden) return '<button class="ct-res-show" data-act="' + act + '-respanel">' + w.show + '</button>';
     const enter = el < 350 ? '' : ' style="animation:none"';
     let h = '<div class="ct-res"' + enter + '><div class="ct-res-head"><div class="ct-res-tabs">' +

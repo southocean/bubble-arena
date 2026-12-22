@@ -129,7 +129,7 @@
 
     function dealHand(s, now) {
       const pk = s.pk, o = opts(s), live = seated(s);
-      pk.nextAt = null; pk.runAt = null; pk.result = null; pk.reveal = false; pk.ready = {};
+      pk.nextAt = null; pk.runAt = null; pk.result = null; pk.reveal = false; pk.revealed = false; pk.ready = {};
       if (live.length < 2) return finish(s);
       pk.handNo++;
       const every = SPEEDS[o.speed] || 0;
@@ -279,17 +279,17 @@
         prev = lv;
       });
       const order = []; { let i = pk.dealer; for (let k = 0; k < s.players.length; k++) { i = (i + 1) % s.players.length; order.push(s.players[i]); } }
-      const out = pots.map(pt => {
+      const got = {}, out = pots.map(pt => {
         const top = Math.max(...pt.elig.map(p => ranks[p.name].score));
         const ws = order.filter(p => pt.elig.indexOf(p) >= 0 && ranks[p.name].score === top);
         const share = Math.floor(pt.amount / ws.length); let rest = pt.amount - share * ws.length;
-        ws.forEach(p => { p.chips += share + (rest > 0 ? 1 : 0); rest--; });
+        ws.forEach(p => { const g = share + (rest > 0 ? 1 : 0); p.chips += g; if (pt.elig.length > 1) got[p.name] = (got[p.name] || 0) + g; rest--; });
         return { amount: pt.amount, winners: ws.map(p => p.name), cat: ranks[ws[0].name].cat, five: ranks[ws[0].name].five, desc: describe(ranks[ws[0].name]), refund: pt.elig.length === 1 };
       });
       pk.reveal = true;
       pk.result = { pots: out, showdown: true };
       out.forEach(r => { if (!r.refund) log(s, '🏆 ' + r.winners.join(' & ') + ' win' + (r.winners.length > 1 ? '' : 's') + ' ' + N(r.amount) + ' with ' + r.desc[0] + ' (' + r.desc[1] + ')'); else log(s, '↩️ ' + N(r.amount) + ' uncalled goes back to ' + r.winners[0]); });
-      ev(s, { type: 'win', winners: Array.from(new Set([].concat(...out.filter(r => !r.refund).map(r => r.winners)))), amount: potTotal(s), showdown: true });
+      ev(s, { type: 'win', winners: Array.from(new Set([].concat(...out.filter(r => !r.refund).map(r => r.winners)))), amount: out.filter(r => !r.refund).reduce((a, r) => a + r.amount, 0), got, showdown: true });
       endHand(s, now, SHOW_MS);
     }
     function endHand(s, now, wait) {

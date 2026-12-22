@@ -356,12 +356,12 @@
     else if (gh.monk) t = '📿 Chọn <b>2 lá</b> để thiền, hồi 1 máu · ' + gh.drop.length + '/2';
     else if (v.myTurn && v.sub === 'draw') t = '🥷 Chạm một người để móc 1 lá, hoặc rút từ nọc';
     else if (sel && gh.tgt && (sel.t === 'trom' || sel.t === 'pha') && !gh.what) t = '<b>' + (sel.t === 'trom' ? 'Trộm' : 'Phá') + ' lá nào của ' + esc(gh.tgt) + '?</b>';
-    else if (sel && gh.tgt && sel.t === 'ruou') t = '<b>Cho ' + esc(gh.tgt) + ' Rượu Thuốc</b> · ' + esc(gh.tgt) + ' hồi 1 máu, bạn rút 1 lá';
+    else if (sel && gh.tgt && sel.t === 'ruou') t = '<b>Cho ' + esc(gh.tgt) + ' Rượu Thuốc</b> · ' + esc(gh.tgt) + ' hồi ' + (seatOf(v, gh.tgt).hero === 'tuuquy' ? 2 : 1) + ' máu, bạn rút 1 lá';
     else if (sel && gh.tgt && (sel.t === 'trom' || sel.t === 'pha')) { const x = seatOf(v, gh.tgt), w = gh.what; t = '<b>' + (sel.t === 'trom' ? 'Trộm' : 'Phá') + ' ' + (w && w !== 'hand' && x.eq[w] ? esc(cname(x.eq[w])) + ' của ' + esc(gh.tgt) : '1 lá trên tay ' + esc(gh.tgt)) + '</b>' + (sel.t === 'trom' ? ' · lá đó về tay bạn' : ' · lá đó bị bỏ'); }
     else if (sel && gh.tgt) t = '<b>' + esc(gh.tgt) + '</b> · ' + heroLine(v, gh.tgt);
     else if (sel) {
       const def = G().CARDS[sel.t], aim = needsTarget(v, sel.t);
-      t = '<b>' + esc(def.name) + '</b> · ' + (v.myTurn && v.sub === 'play' && playable(v, sel) && aim ? (sel.t === 'chem' ? 'chạm người trong tầm ' + v.myRange : 'chạm một người sáng') : esc(def.txt));
+      t = '<b>' + esc(def.name) + '</b> · ' + (v.myTurn && v.sub === 'play' && playable(v, sel) && aim ? (sel.t === 'chem' ? 'chạm người trong tầm ' + v.myRange : 'chạm một người sáng') : esc(sel.t === 'ruou' && v.myHero === 'tuuquy' ? G().HEROES.tuuquy.txt : def.txt));
       if (v.myTurn && sel.t === 'chem' && !v.canChem) t = '<b>Chém</b> · <span class="bad">lượt này đã chém rồi</span>';
     } else if (gh.look && seatOf(v, gh.look)) { const x = seatOf(v, gh.look); t = '<b>' + esc(x.name) + '</b> · ' + heroLine(v, x.name) + (x.dist != null ? ' · cách ' + x.dist : ''); }
     else if (v.myTurn) t = 'Chạm một lá để chọn · tầm đánh <b>' + v.myRange + '</b>' + (v.canChem ? '' : ' · đã chém');
@@ -550,7 +550,7 @@
   }
   function endHTML(v, tv) {
     const w = v.win, st = story(v), mine = v.winners.indexOf(v.me) >= 0, lost = !tv && v.inGame && w && !mine;
-    const title = w === 'md' ? 'Ma Đầu một mình đứng cuối!' : w ? G().TEAM[w] + ' thắng!' : 'Ván kết thúc';
+    const title = w === 'md' ? 'Ma Đầu một mình đứng cuối!' : w ? (w === 'mc' && !(v.stats || []).some(x => x.role === 'hp') ? G().ROLE.mc : G().TEAM[w]) + ' thắng!' : 'Ván kết thúc';
     const mcKill = (v.kills || []).find(k => k.role === 'mc');
     const sub = v.why === 'host' ? 'Chủ phòng kết thúc sớm' : v.why === 'empty' ? 'Không đủ người' : w === 'mc' ? 'Phản Đồ và Ma Đầu đã gục hết' : w === 'md' ? 'Hạ cả giang hồ, Minh Chủ sau chót' : mcKill ? 'Minh Chủ ' + esc(mcKill.who) + ' gục ở lượt ' + mcKill.turn + (mcKill.by ? ' dưới tay ' + esc(mcKill.by) : '') : '';
     const el = endEl(v, tv), t0 = endT0(v);

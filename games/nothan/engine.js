@@ -87,7 +87,13 @@
       const g = s.nt, o = opts(s);
       g.stage = 'team'; g.team = []; g.votes = {}; g.plays = {}; g.cards = []; g.stageAt = now;
       g.deadline = o.talkSec ? now + o.talkSec * 1000 : null;
+      fillGone(s);
       ev(s, { type: 'lead', who: leader(s), mission: g.mission, rejects: g.rejects });
+    }
+    // too few players left to fill the team: those who left take the missing places (they Xây by themselves)
+    function fillGone(s) {
+      const g = s.nt, short = g.sizes[g.mission] - live(s).length, gone = s.players.filter(p => p.gone).map(p => p.name);
+      for (const n of gone) if (g.team.filter(t => gone.indexOf(t) >= 0).length < short && g.team.indexOf(n) < 0) g.team.push(n);
     }
     function propose(s, now) {
       const g = s.nt, o = opts(s);
@@ -145,7 +151,8 @@
     /* ---------- the last chance ---------- */
     // Trọng Thủy hunts; if he has left, the next Triệu still at the table takes the crossbow
     const hunterOf = s => { const g = s.nt, l = live(s); const t = l.find(p => g.role[p.name] === 'tt') || l.find(p => g.side[p.name] === 'tr'); return t ? t.name : null; };
-    const huntTargets = s => live(s).map(p => p.name).filter(n => s.nt.side[n] === 'al');
+    // every Âu Lạc seat, also of those who left: Rùa Vàng stays a target, and which seats can be aimed at tells nothing
+    const huntTargets = s => s.players.map(p => p.name).filter(n => s.nt.side[n] === 'al');
     function toHunt(s, now) {
       const g = s.nt, h = hunterOf(s);
       if (!h) { finish(s, 'al', 'three'); return; }
@@ -366,8 +373,8 @@
       const now = Date.now();
       if (!live(s).some(q => g.side[q.name] === 'tr')) { finish(s, 'al', 'empty'); return null; }
       if (!live(s).some(q => g.side[q.name] === 'al')) { finish(s, 'tr', 'empty'); return null; }
-      if (g.stage === 'deal') { if (live(s).every(q => g.ready.indexOf(q.name) >= 0)) toTeam(s, now); }
-      else if (g.stage === 'team') { g.team = g.team.filter(n => n !== name); if (leader(s) === name) { fixLead(s); toTeam(s, now); } }
+      if (g.stage === 'deal') { fixLead(s); if (live(s).every(q => g.ready.indexOf(q.name) >= 0)) toTeam(s, now); }
+      else if (g.stage === 'team') { g.team = g.team.filter(n => n !== name); if (leader(s) === name) { fixLead(s); toTeam(s, now); } else fillGone(s); }
       else if (g.stage === 'vote') { if (!(name in g.votes)) g.votes[name] = true; if (allVoted(s)) reveal(s, now); }
       else if (g.stage === 'mission') { if (g.team.indexOf(name) >= 0 && !g.plays[name]) g.plays[name] = 'x'; if (g.team.every(n => g.plays[n])) toFlip(s, now); }
       else if (g.stage === 'hunt') { if (g.aim === name) g.aim = null; if (g.hunter === name) { g.hunter = hunterOf(s); g.aim = null; ev(s, { type: 'hunt', hunter: g.hunter }); } fixLead(s); }

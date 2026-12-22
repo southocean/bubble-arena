@@ -248,7 +248,7 @@
       if (!m) return '<div class="pk-turn">' + (v.ms != null ? A.tbar(end, v.msTotal, clockWord(v)) : '') + '<div class="pk-btns cols1"><button class="btn cn-gob" disabled>Chọn ngựa</button></div></div>';
       return btn('cn-go', moveWord(m), 'cn-gob' + (m.kick ? ' kick' : ''));
     }
-    return wait(v.cur, v.beat === 'pass' ? 'Không ngựa nào đi được' : rolling(v) ? 'Đang gieo…' : 'Ngựa đang chạy');
+    return wait(v.cur, rolling(v) ? 'Đang gieo…' : v.beat === 'pass' ? 'Không ngựa nào đi được' : 'Ngựa đang chạy');
   }
   const moveWord = m => m.kick ? '💥 Đá!' : m.leave ? '🐴 Ra quân' : m.home ? '🏠 Lên bậc ' + (m.to - 50) : m.gate ? '🐴 Tới cửa chuồng' : '🐴 Đi ' + (m.to - m.from);
   const clockWord = v => (v.stage === 'roll' ? 'Hết giờ: tự gieo và đi' : 'Hết giờ: tự đi');
@@ -312,7 +312,7 @@
       '<em>🦵 ' + (p.st.kicks || 0) + '</em></li>').join('') + '</ol>';
     const st = story(v), hl = [], nm = l => l.map(n => esc(n)).join(', ');
     if (st.kicker) hl.push('<li><span>Vua đá</span><b>' + nm(st.kicker.names) + '</b><small>' + st.kicker.n + ' cú đá</small></li>');
-    if (st.big) hl.push('<li class="hot"><span>Cú đá đau nhất</span><b>' + esc(st.big.who) + ' → ' + esc(st.big.vic) + '</b><small>ngựa đã chạy ' + (st.big.at + 1) + ' ô</small></li>');
+    if (st.big) hl.push('<li class="hot"><span>Cú đá đau nhất</span><b>' + esc(st.big.who) + ' → ' + esc(st.big.vic) + '</b><small>ngựa đã chạy ' + st.big.at + ' ô</small></li>');
     if (st.kicked) hl.push('<li class="sad"><span>Bị đá nhiều nhất</span><b>' + nm(st.kicked.names) + '</b><small>' + st.kicked.n + ' lần về chuồng</small></li>');
     if (st.dbl) hl.push('<li><span>Tay đổ đôi</span><b>' + nm(st.dbl.names) + '</b><small>' + st.dbl.n + ' lần đôi</small></li>');
     // the story always has something: the winning roll, who chased hardest, how long it took

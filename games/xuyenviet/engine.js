@@ -611,8 +611,9 @@
       x.order.splice(i, 1); delete x.offer[name]; delete x.hands[name];
       log(s, '🚪 ' + name + ' rời ván');
       if (x.order.length < 2) { finish(s, 'empty'); return null; }
-      if (x.stage === 'tickets') { if (x.order.every(m => !x.offer[m])) { x.turn = x.turn % x.order.length; go(s, Date.now()); } return null; }
+      if (x.stage === 'tickets') { x.turn = x.turn % x.order.length; if (x.order.every(m => !x.offer[m])) go(s, Date.now()); return null; }
       if (x.stage === 'fin') { x.turn = x.turn % x.order.length; return null; }
+      if (x.last && (i - x.turn + x.order.length + 1) % (x.order.length + 1) < x.last.left && --x.last.left <= 0) { wrapUp(s, Date.now(), 'cars'); return null; } // they still had a last turn
       if (i < x.turn) x.turn--;
       x.turn = x.turn % x.order.length;
       if (wasCur) startTurn(s, Date.now());

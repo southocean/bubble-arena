@@ -156,7 +156,7 @@
 
     function deal(s, now) {
       const t = s.tl;
-      t.handNo++; t.nextAt = null; t.result = null; t.last = null; t.ready = []; t.haSeq = 0; t.eats = 0;
+      t.handNo++; t.nextAt = null; t.result = null; t.last = null; t.ready = []; t.haSeq = 0; t.eats = 0; t.round = 1;
       if (t.handNo > 1 && t.winner && byName(s, t.winner)) t.first = s.players.indexOf(byName(s, t.winner)); // whoever won the last hand goes first
       t.swap = null;
       t.deck = newDeck();
@@ -173,6 +173,7 @@
     function setTurn(s, i, step, now) {
       const t = s.tl;
       t.turn = i; t.step = step;
+      if (i >= 0) t.round = Math.max(t.round || 1, Math.min(FINAL, s.players[i].discards.length + 1));
       t.deadline = i >= 0 ? now + opts(s).turnSec * 1000 : null;
       if (i >= 0) ev(s, { type: 'turn', who: s.players[i].name, step });
     }
@@ -360,7 +361,8 @@
       const rows = t.result.rows, n = s.players.length;
       s.players.forEach(p => { stat(s, p.name, 'hands'); const r = rows.find(x => x.name === p.name); if (r && r.mom && r.place !== 1) stat(s, p.name, 'mom'); });
       stat(s, win.name, 'handWins'); if (t.result.u) stat(s, win.name, 'u');
-      if (!t.result.u) s.players.forEach(p => { const r = rows.find(x => x.name === p.name); p.lastRun = r && r.place === n ? (p.lastRun || 0) + 1 : 0; });
+      if (t.result.u) win.lastRun = 0;
+      else s.players.forEach(p => { const r = rows.find(x => x.name === p.name); p.lastRun = r && r.place === n ? (p.lastRun || 0) + 1 : 0; });
       t.deadline = null; t.turn = -1; t.step = null;
       t.nextAt = now + NEXT_MS;
       snapshot(s, t);
@@ -449,7 +451,7 @@
           first: i === t.first, place: p.place, alive: true, lastRun: p.lastRun || 0 })),
         swap: t.swap ? { by: t.swap.by, ms: Math.max(0, t.swap.until - now), total: SWAP_MS } : null,
         canSwap: !!(me && t.nextAt && !t.final && !t.swap && (me.lastRun || 0) >= 3 && t.swapAsked !== t.handNo),
-        handNo: t.handNo || 0, hands: o.hands, round: turnP ? Math.min(FINAL, turnP.discards.length + 1) : FINAL, deck: t.deck ? t.deck.length : 0, step: t.step,
+        handNo: t.handNo || 0, hands: o.hands, round: turnP ? Math.max(t.round || 1, Math.min(FINAL, turnP.discards.length + 1)) : FINAL, deck: t.deck ? t.deck.length : 0, step: t.step,
         last: t.last || null, turn: turnP ? turnP.name : null, ms: t.deadline ? Math.max(0, t.deadline - now) : null, total: o.turnSec * 1000,
         nextMs: t.nextAt ? Math.max(0, t.nextAt - now) : null,
         result: res ? { u: res.u || null, den: res.den || null, rows: res.rows.map(r => Object.assign({}, r, { total: (byName(s, r.name) || {}).chips, melds: r.melds.map(m => sortHand(m)) })) } : null,

@@ -245,7 +245,7 @@
       const team = r => (win === 'mc' ? r === 'mc' || r === 'hp' : r === win);
       s.players.forEach(p => { p.place = win && g.p[p.name] && team(g.p[p.name].role) ? 1 : 2; });
       g.winners = s.players.filter(p => p.place === 1).map(p => p.name);
-      log(s, win ? '🏆 ' + TEAM[win] + ' thắng' : '🛑 Ván dừng');
+      log(s, win ? '🏆 ' + (win === 'mc' && !g.order.some(n => g.p[n].role === 'hp') ? ROLE.mc : TEAM[win]) + ' thắng' : '🛑 Ván dừng'); // a table of 4 has no Hộ Pháp
       ev(s, { type: 'gameover', win, winners: g.winners.slice(), why: why || null });
     }
 
@@ -547,6 +547,7 @@
       if (g.stage === 'pick') {
         s.players = s.players.filter(q => q !== pl); g.order = g.order.filter(n => n !== name); delete g.p[name];
         if (name === g.mc || g.order.length < 2) { finish(s, null, 'empty'); return null; }
+        if (checkWin(s)) return null; // the last enemy left before the first turn
         if (!g.pickDone && g.order.every(n => g.p[n].hero)) { g.pickDone = true; g.deadline = now + DONE_MS; g.total = 0; }
         return null;
       }

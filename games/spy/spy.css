@@ -198,3 +198,6 @@ body.pk-on.myturn .pk-ph.sp .pk-act { padding-left: 22px; padding-right: 22px; p
 /* pack tiles: icon beside the name, no counts, so the list takes less height (shared by Mật Mã) */
 .sp-pack { flex-direction: row; justify-content: flex-start; gap: 6px; padding: 7px 8px; text-align: left; }
 .sp-pack i { font-size: 1.25em; flex: none; } .sp-pack b { text-align: left; min-width: 0; }
+
+.sp-iam { font-style: normal; font-weight: 800; font-size: 15px; padding: 3px 12px; border-radius: 99px; margin-bottom: 6px; color: #fff; background: #2c7a4b; }
+.sp-iam.spy { background: #b3261e; }

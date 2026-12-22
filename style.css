@@ -2023,3 +2023,10 @@ body:has(.over-bar .sp-over-col) .phone { padding-bottom: calc(116px + env(safe-
 .lang-ico { display: inline-grid; place-items: center; flex: none; width: 1.4em; height: 1.4em; font-size: inherit; line-height: 1; }
 .ar-drop > * > .ico, .ar-drop .lang-ico { width: 24px; height: 24px; }
 .ar-drop .lang-ico { font-size: 20px; }
+
+/* Xin thua (docs/CONCEDE.md) */
+.giveup-modal { text-align: center; }
+.gu-odds { display: flex; justify-content: center; gap: 34px; margin: 14px 0 6px; }
+.gu-odds span:not(.av) { display: grid; justify-items: center; gap: 4px; }
+.gu-odds b { font-size: 15px; } .gu-odds i { font-style: normal; font-weight: 800; font-size: 26px; color: #ffd34d; line-height: 1; } .gu-odds .lo i { color: #d9b9a5; }
+.gu-wait { margin: 10px 0; } .gu-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; } .gu-btns .btn { width: 100%; }

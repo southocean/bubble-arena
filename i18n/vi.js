@@ -36,7 +36,7 @@ window.I18N && window.I18N.add('vi', {
 
   /* lobby */
   'Lobby': 'Về phòng', 'In this room': 'Phòng', 'In this room {0}': 'Phòng {0}', 'Share': 'Chia sẻ', 'Share room': 'Chia sẻ phòng', 'Room code': 'Mã phòng',
-  'Tap to copy': 'Chạm để copy', 'Link': 'Link', 'you': 'bạn', 'You': 'Bạn', 'YOU': 'BẠN', 'here': 'có mặt', 'ready': 'sẵn sàng', 'offline': 'mất mạng', 'host': 'chủ phòng', 'host ·': 'chủ phòng ·', 'bot': 'bot',
+  'Tap to copy': 'Chạm để copy', 'Link': 'Link', 'you': 'bạn', 'You': 'Bạn', 'YOU': 'BẠN', 'here': 'có mặt', 'practising': 'chơi nháp', 'ready': 'sẵn sàng', 'offline': 'mất mạng', 'host': 'chủ phòng', 'host ·': 'chủ phòng ·', 'bot': 'bot',
   'offline · tap to take over': 'mất mạng · chạm để thế chỗ', '+ Bot': '+ Bot', 'add one': 'thêm bot', 'Bots': 'Bot', 'Game': 'Game', '{0} picks': '{0} chọn',
   'needs {0}+': 'cần {0}+', 'max {0}': 'tối đa {0}', '＋ More games · {0}': '＋ Thêm game · {0}', '▴ Fewer games': '▴ Thu gọn',
   'Table settings': 'Cài đặt bàn', 'Cards:': 'Bài:', 'Classic': 'Cơ bản', '🆕 Pack cards in this game': '🆕 Lá mới trong ván này',

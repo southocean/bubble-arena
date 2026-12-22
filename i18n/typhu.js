@@ -1,4 +1,6 @@
 window.I18N && window.I18N.add('typhu', {
+  'Mọi người xin thua': 'Everyone else gave up',
+  'Kết thúc sớm!': 'Ended early!', 'Tiếp theo: Mua lại?': 'Next: buy out?', 'được Mua lại': 'may buy out',
   'Tỷ Phú': 'Monopoly', '🎩 Tỷ Phú': '🎩 Monopoly', 'Luật': 'Rules', 'Đóng': 'Close', 'Bạn': 'You', 'bạn': 'you', 'Tắt': 'Off', 'và': 'and', 'Số vòng': 'Rounds',
   // squares and groups
   'Xuất phát': 'Start', 'Mũi Cà Mau': 'Ca Mau Cape', 'Cà Mau': 'Ca Mau', 'Bạc Liêu': 'Bac Lieu', 'Cần Thơ': 'Can Tho', 'Mỹ Tho': 'My Tho', 'Châu Đốc': 'Chau Doc',
@@ -38,7 +40,7 @@ window.I18N && window.I18N.add('typhu', {
   'Đang đi…': 'Moving…', 'đang đi': 'is moving', 'Đổ đôi: bạn gieo tiếp': 'Doubles: you roll again', 'sẽ gieo tiếp': 'rolls again', 'Tiếp theo:': 'Next:', 'Xong lượt': 'Turn done', 'xong lượt': 'finishes the turn',
   'Sắp công bố Tỷ Phú': 'Crowning the Tycoon soon', 'Bạn đã phá sản': 'You went bankrupt', 'Thả cảm xúc': 'React', 'Bạn đang xem · lượt của': 'You’re watching · turn of',
   'đổ đôi, gieo tiếp': 'doubles, rolls again', 'sắp gieo': 'about to roll', 'ở đồn': 'in the station', 'đang tính mua': 'is weighing a buy', 'đang tính xây': 'is weighing a build', 'giàu nhất': 'richest', 'đã được cứu trợ': 'was bailed out',
-  'Nộp 50': 'Pay 50', 'Gieo đôi': 'Roll for doubles',
+  'Nộp 50': 'Pay 50', 'Gieo đôi': 'Doubles',
   'Hết giờ: tự gieo': 'Time’s up: rolling for you', 'Hết giờ: nộp 50': 'Time’s up: paying 50', 'Hết giờ: gieo đôi': 'Time’s up: rolling for doubles', 'Hết giờ: bỏ qua': 'Time’s up: skipping',
   'Hết giờ: chỉ mua đất': 'Time’s up: buying land only', 'Hết giờ: thôi': 'Time’s up: passing', 'Hết giờ: tự quyết': 'Time’s up: deciding for you',
   // end

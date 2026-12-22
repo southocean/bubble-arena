@@ -232,7 +232,7 @@
     const n = ranked.length, STEP = 380, T0 = 600, end = T0 + n * STEP; // the rows roll in last place first
     const rows = ranked.map((p, i) => '<li class="' + (p.name === v.me ? 'me' : '') + (p.place === 1 ? ' first' : '') + '" style="--d:' + (T0 + (n - 1 - i) * STEP) + 'ms">' +
       '<span class="nm-rk">' + (['🥇', '🥈', '🥉'][p.place - 1] || p.place) + '</span>' + K().av(p.name, 'sm') + '<b>' + esc(p.name) + '</b>' +
-      '<em>' + p.score + '<small>' + (v.mode === 'xa' ? 'lá còn' : 'lá') + '</small></em></li>').join('');
+      '<em>' + p.score + '<small>' + (p.score === 1 && window.I18N && window.I18N.en ? (v.mode === 'xa' ? 'card left' : 'card') : v.mode === 'xa' ? 'lá còn' : 'lá') + '</small></em></li>').join('');
     const W2 = v.wins || [];
     const strip = W2.length ? '<section class="nm-race"><h4>' + (v.mode === 'xa' ? 'Ai xả từng lá' : 'Từng lá về tay ai') + '</h4><div class="nm-dots">' + W2.map((w, i) => '<span style="--d:' + (end + i * 45) + 'ms">' + K().av(w.who, 'xs') + '</span>').join('') + '</div></section>' : '';
     const hl = [];
@@ -258,7 +258,7 @@
       '<p><b>Chơi:</b> thấy hình giống nhau giữa lá của bạn và lá giữa bàn thì <b>chạm vào hình đó</b>. Ai chạm đúng trước thắng lượt. Hình có thể to nhỏ, xoay ngang dọc: vẫn là nó!</p>' +
       '<p><b>Chạm sai:</b> khựng 1 giây, không chạm được gì.</p>' +
       '<p><b>Gom bài:</b> thắng lượt thì lá giữa bàn về tay bạn và thành lá mới của bạn, lá tiếp theo lật lên. Hết chồng bài, ai gom nhiều nhất thắng.</p>' +
-      '<p><b>Xả bài:</b> chia hết bài cho mọi người. Thắng lượt thì lá của bạn bay vào giữa bàn. Ai hết bài trước thắng.</p>' +
+      '<p><b>Xả bài:</b> chia đều bài cho mọi người, lá lẻ để ngoài. Thắng lượt thì lá của bạn bay vào giữa bàn. Ai hết bài trước thắng.</p>' +
       '<p>Hét to tên hình khi chạm cho vui!</p></div>';
   }
   function phoneModal() {
@@ -268,7 +268,7 @@
   function lobbyOptsHTML(v, attr) {
     const o = v.nmOpts || {}, R = (k, l, list) => C().optsRow(v, attr, k, l, list, o);
     return '<div class="pk-opts">' + R('mode', 'Kiểu chơi', [['gom', 'Gom bài'], ['xa', 'Xả bài']]) +
-      '<p class="nm-lobline">' + (o.mode === 'xa' ? 'Chia hết bài, ai hết bài trước thắng.' : 'Lá giữa bàn về tay người nhanh mắt nhất; gom nhiều nhất thắng.') + '</p></div>';
+      '<p class="nm-lobline">' + (o.mode === 'xa' ? 'Chia đều bài, ai hết bài trước thắng.' : 'Lá giữa bàn về tay người nhanh mắt nhất; gom nhiều nhất thắng.') + '</p></div>';
   }
 
   /* ---------- moments ---------- */
@@ -311,7 +311,7 @@
         burst(cEl, tv || mine); if (myEl) burst(myEl, true);
         if (mine) {
           A.sfx('ding', 0.9); at(90, () => A.sfx('coin', 0.8)); at(180, () => A.sfx(e.final ? 'crackers' : 'chipsWin', 0.7)); buzz([60]);
-          pop(myEl || cEl, '<b>+1</b><small>' + secs(e.ms) + '</small>', 'me', true);
+          pop(myEl || cEl, '<b>' + (v.mode === 'xa' ? '−1' : '+1') + '</b><small>' + secs(e.ms) + '</small>', 'me', true);
           if (e.ms < 1500) at(250, () => pop(document.querySelector('.pk-ph.nm .nm-mid'), '<b>Thần nhãn!</b>', 'wow'));
         } else {
           if (loud) { A.sfx('snap', 0.8); at(110, () => A.sfx('coin', 0.5)); }

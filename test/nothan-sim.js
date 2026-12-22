@@ -122,6 +122,15 @@ ok('team clock fills the team at random (Lạc Tướng in); vote clock counts t
 { const s = room(5); ready(s); spies(s).forEach(n => G.kick(s, n)); assert.strictEqual(s.phase, 'over'); assert.strictEqual(s.winner, 'al'); }
 ok('a player who leaves: the token passes on, they vote Theo by themselves; no Triệu left → Âu Lạc win');
 
+// too few players left to fill a team: the seats of those who left fill it, the rest is picked as usual
+{ const s = room(5); ready(s); s.nt.mission = 1; const L = lead(s), mate = names(s).find(n => n !== L && s.nt.side[n] !== s.nt.side[L]);
+  names(s).filter(n => n !== L && n !== mate).forEach(n => assert.ifError(G.kick(s, n)));
+  assert.strictEqual(s.nt.sizes[1], 3); assert.strictEqual(s.nt.team.length, 1);
+  act(s, L, { type: 'pick', who: L }); act(s, L, { type: 'pick', who: mate }); act(s, L, { type: 'propose' }); assert.strictEqual(s.nt.stage, 'vote'); assert.strictEqual(s.nt.team.length, 3); }
+// Rùa Vàng leaves: the seat can still be aimed at
+{ const s = room(8); ready(s); const rua = withRole(s, 'rua')[0]; toHunt(s); G.kick(s, rua); assert(G.view(s, s.nt.hunter).huntTargets.indexOf(rua) >= 0); }
+ok('players gone: the team still fills; a gone Rùa Vàng is still a target');
+
 // reserved message types are never moves
 { const s = room(5); for (const t of ['claim', 'release', 'start', 'again', 'back', 'more', 'bot', 'admin', 'react', 'hold', 'ping']) assert(G.act(s, names(s)[0], { type: t })); }
 ok('reserved message types are refused');

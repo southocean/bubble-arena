@@ -37,7 +37,7 @@
       sat: { name: 'Sát', n: 24, aim: 'range', txt: 'Đánh một người trong tầm. Họ phải Né, không thì mất 1 máu.' },
       ne: { name: 'Né', n: 17, txt: 'Tránh một Sát hoặc Mưa Tên. Chỉ dùng khi bị đánh.' },
       dao: { name: 'Đào', n: 12, txt: 'Hồi 1 máu. Hết máu mà còn Đào thì tự ăn để sống.' },
-      ruou: { name: 'Rượu', n: 4, txt: 'Sát kế tiếp +1 máu. Hết máu thì tự uống để sống.' },
+      ruou: { name: 'Rượu', n: 4, txt: 'Sát kế tiếp gây thêm 1 sát thương. Hết máu thì tự uống để sống.' },
       quyetdau: { name: 'Quyết Đấu', n: 3, aim: 'any', txt: 'Hai bên lần lượt ra Sát, ai hết trước mất 1 máu.' },
       muaten: { name: 'Mưa Tên', n: 3, txt: 'Mọi người khác phải Né, không thì mất 1 máu.' },
       samset: { name: 'Sấm Sét', n: 1, txt: 'Đặt trước mặt mình. Đầu lượt: 1 phần 6 bị sét đánh mất 3 máu, không thì sét sang người kế.' },
@@ -228,7 +228,7 @@
         const r = p.hand.find(c => c.t === 'dao') || p.hand.find(c => c.t === 'ruou');
         if (!r) break;
         toDisc(s, takeCard(s, n, r.id), { by: n, how: 'save' }); p.saves = (p.saves || 0) + 1; p.hp += 1;
-        log(s, (r.t === 'dao' ? '🍑 ' + n + ' ăn Đào' : '🍶 ' + n + ' uống Rượu') + ', thoát chết');
+        log(s, (r.t === 'dao' ? '🍑 ' + n + ' ăn Đào' : '🍶 ' + n + ' uống Rượu') + (p.hp > 0 ? ', thoát chết' : ''));
         ev(s, { type: 'save', who: n, how: r.t, id: r.id, hp: p.hp });
       }
       p.minHp = Math.min(p.minHp, Math.max(0, p.hp));
@@ -277,7 +277,8 @@
       const team = q => (win === 'mc' ? q.role === 'mc' || q.role === 'hp' : win === 'md' ? q.role === 'md' && q.alive : q.role === win);
       s.players.forEach(p => { p.place = win && g.p[p.name] && team(g.p[p.name]) ? 1 : 2; });
       g.winners = s.players.filter(p => p.place === 1).map(p => p.name);
-      log(s, win ? '🏆 ' + TEAM[win] + ' thắng' : '🛑 Ván dừng');
+      const solo = win === 'mc' && !Object.values(g.p).some(q => q.role === 'hp'); // 4 players: no Trung Thần
+      log(s, win ? '🏆 ' + (solo ? ROLE.mc : TEAM[win]) + ' thắng' : '🛑 Ván dừng');
       ev(s, { type: 'gameover', win, winners: g.winners.slice(), why: why || null });
     }
 
@@ -529,7 +530,7 @@
       // Nội Gián, from what is public (the role counts, the fallen, the heat): never at Chúa Công while a Phản Tặc lives
       // or anyone else stands; otherwise side with the weaker team, so neither wins before it is alone
       const others = alive(s).filter(n => n !== me && g.p[n].role !== 'mc');
-      const pdLeft = ROLES[g.order.length].filter(x => x === 'pd').length - g.kills.filter(k => k.role === 'pd').length;
+      const pdLeft = g.order.filter(n => g.p[n].role === 'pd').length - g.kills.filter(k => k.role === 'pd').length;
       if (xr === 'mc') return others.length || pdLeft > 0 ? -2 : 9;
       const reb = others.filter(n => (g.heat[n] || 0) > 0), loy = [g.mc].concat(others.filter(n => (g.heat[n] || 0) < 0));
       const hpOf = l => l.reduce((a, n) => a + g.p[n].hp, 0);
@@ -589,6 +590,7 @@
       if (g.stage === 'pick') {
         s.players = s.players.filter(q => q !== pl); g.order = g.order.filter(n => n !== name); delete g.p[name];
         if (name === g.mc || g.order.length < 2) { finish(s, null, 'empty'); return null; }
+        if (checkWin(s)) return null; // the last enemy left before the first turn
         if (!g.pickDone && g.order.every(n => g.p[n].hero)) { g.pickDone = true; g.deadline = now + DONE_MS; g.total = 0; }
         return null;
       }

@@ -1,6 +1,6 @@
 /* Ai Là Gián Điệp — the odd-one-out word game. Pure state machine on the shared room object (state in s.sp).
-   Everyone gets the Dân thường word except the Gián điệp (a close word) and, if on, one Mũ Trắng (no word). Nobody is told
-   which they are. A round: everyone describes their word out loud, one at a time (the phones point at the speaker, a
+   Everyone gets the Dân thường word except the Gián điệp (a close word) and, if on, one Mũ Trắng (no word). The gián điệp is told so (option `know`, on by
+   default; off = nobody is told which they are, so the spy bluffs in good faith). A round: everyone describes their word out loud, one at a time (the phones point at the speaker, a
    short clock each) → everyone votes who to put out (tie: a revote between the tied; a second tie: nobody) → the one put
    out is turned over: their ROLE only, never their word (the words stay the same all game, and whoever is caught still
    gets a last guess at the Dân thường word: a Gián điệp who guesses it wins for the spies, a Mũ Trắng wins alone)
@@ -12,7 +12,7 @@
 
   function make(E, W) {
     if (!W && typeof require === 'function') W = require('./words.js');
-    const DEFAULTS = { pack: 'all', spies: 0, blank: 0, spyGuess: 1, descSec: 0, voteSec: 0 }; // 0 = no clock: a talking game, people take their time (the host may set one)
+    const DEFAULTS = { pack: 'all', spies: 0, blank: 0, spyGuess: 1, know: 1, descSec: 0, voteSec: 0 }; // 0 = no clock: a talking game, people take their time (the host may set one)
     const clk = (now, sec) => sec ? now + sec * 1000 : null;
     const SEE_MS = 30000;            // everyone looks at their word (or Đã xem)
     const OUT_MS = 7000;             // the reveal of who was put out
@@ -104,7 +104,8 @@
       if (!name) { t.out = { name: null, why: none, board }; log(s, '🤷 Không ai bị loại'); ev(s, { type: 'out', name: null, why: none }); return; }
       const p = byName(s, name); p.alive = false;
       const role = t.roles[name];
-      t.out = { name, role, board, round: t.round }; // the role only: the word stays secret (the same words go on, and whoever is caught guesses it) t.outs.push({ name, role, round: t.round });
+      t.out = { name, role, board, round: t.round }; // the role only: the word stays secret (the same words go on, and whoever is caught guesses it)
+      (t.outs = t.outs || []).push({ name, role, round: t.round });
       log(s, '🚪 ' + name + ' bị loại: ' + ROLE[role]);
       ev(s, { type: 'out', name, role });
       if (role === 'blank' || (role === 'spy' && opts(s).spyGuess)) { t.stage = 'guess'; t.deadline = opts(s).descSec ? now + GUESS_MS : null; t.guess = { who: name, text: null, ok: null }; }
@@ -175,7 +176,7 @@
       if (!t || t.stage !== 'guess' || !t.guess || t.guess.who !== name) return 'Không phải lúc đoán';
       const txt = String(msg.text || '').slice(0, 40).trim(); if (!txt) return 'Gõ từ bạn đoán';
       t.guess.text = txt; t.guess.ok = norm(txt) === norm(t.pair[0]);
-      log(s, '🎩 ' + name + ' đoán "' + txt + '": ' + (t.guess.ok ? 'đúng!' : 'sai'));
+      log(s, (t.roles[name] === 'spy' ? '🕵️ ' : '🎩 ') + name + ' đoán "' + txt + '": ' + (t.guess.ok ? 'đúng!' : 'sai'));
       ev(s, { type: 'guess', who: name, text: txt, ok: t.guess.ok });
       if (t.guess.ok) { finish(s, t.roles[name] === 'spy' ? 'spy' : 'blank', 'guess'); return null; }
       t.stage = 'out'; t.deadline = now + 3500; t.ready = []; t.outAt = now - OUT_MS + 3500;
@@ -244,7 +245,8 @@
           seen: (t.seen || []).indexOf(p.name) >= 0, spoken: (t.spoken || []).indexOf(p.name) >= 0, voted: t.votes ? p.name in t.votes : false,
           role: over || !p.alive ? t.roles && t.roles[p.name] : null, word: over ? (t.words ? t.words[p.name] : null) : null })),
         round: t.round || 0, stage: t.stage || null, nSpy: t.nSpy || 0, blank: t.blank || 0,
-        myWord: me && t.words ? t.words[me.name] : null, iAmBlank: !!(me && t.roles && t.roles[me.name] === 'blank'), myRole: me && (over || !me.alive) && t.roles ? t.roles[me.name] : null,
+        myWord: me && t.words ? t.words[me.name] : null, iAmBlank: !!(me && t.roles && t.roles[me.name] === 'blank'), know: !!o.know, iAmSpy: !!(me && o.know && t.roles && t.roles[me.name] === 'spy'),
+        myRole: me && (over || !me.alive) && t.roles ? t.roles[me.name] : null,
         meAlive: !!(me && me.alive), order, speaker: t.stage === 'desc' ? speaker(s) : null, turn: t.turn || 0,
         myVote: me && t.votes ? (t.votes[me.name] !== undefined ? t.votes[me.name] : undefined) : undefined, revote: t.revote || null,
         nVoted: t.votes ? Object.keys(t.votes).length : 0, nVoters: t.stage === 'vote' ? voters(s).length : 0,
@@ -253,6 +255,7 @@
         ms: t.deadline ? Math.max(0, t.deadline - now) : null,
         total: t.stage === 'see' ? SEE_MS : t.stage === 'desc' ? o.descSec * 1000 : t.stage === 'vote' ? (t.revote ? Math.min(30, o.voteSec) : o.voteSec) * 1000 : t.stage === 'guess' ? GUESS_MS : OUT_MS,
         inGame: !!me, canEnd: !!(me && (me.name === hostOf(s) || !s.players.some(q => q.name === hostOf(s)))),
+        last: t.stage === 'out' && !!winnerOf(s), // this vote decided it: the button leads to the result, not to a new round
         why: t.why || null, winners: t.winners || [],
         log: s.log.slice(-30), events: s.events.slice(), winner: s.winner, awards: s.awards || null, notices: []
       };

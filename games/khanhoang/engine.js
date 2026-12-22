@@ -241,13 +241,15 @@
       Object.keys(want).forEach(r => {
         const who = Object.keys(want[r]), need = who.reduce((t, n) => t + want[r][n], 0);
         if (need > k.bank[r]) {
-          if (who.length === 1) want[r][who[0]] = k.bank[r]; else { short.push(r); return; }
+          if (who.length !== 1) { short.push(r); return; }
+          want[r][who[0]] = k.bank[r];
+          let rest = k.bank[r]; flows.forEach(f => { if (f.res === r) { f.n = Math.min(f.n, rest); rest -= f.n; } }); // the flights show what is dealt
         }
         who.forEach(n => { const g = want[r][n]; if (!g) return; k.hands[n][r] += g; k.bank[r] -= g; (gains[n] = gains[n] || {})[r] = g; });
       });
       const blocked = [];
       k.tiles.forEach((t, h) => { if (t.n === total && h === k.robber) HEX[h].v.forEach(v => { if (k.bld[v]) blocked.push({ h, to: k.bld[v].o }); }); });
-      return { flows: flows.filter(f => short.indexOf(f.res) < 0), gains, short, blocked };
+      return { flows: flows.filter(f => f.n && short.indexOf(f.res) < 0), gains, short, blocked };
     }
     function roll(s, now, forced) {
       const k = s.kh, n = k.order[k.turn];
@@ -432,7 +434,7 @@
         ev(s, { type: 'buy', who: name, k: c });
         log(s, '🃏 ' + name + ' mua Thẻ Vận May');
         clock(s, now);
-        checkWin(s, now);
+        if (checkWin(s, now)) tl(k, { t: 'vp', who: name }); // the bought card was the winning move
         return null;
       }
       if (msg.type === 'bank') {

@@ -177,7 +177,7 @@
   const die = (n, k) => '<i class="kh-die' + (k ? ' d2' : '') + '">' + Array.from({ length: 9 }, (_, i) => '<s' + (DOTS[n] && DOTS[n].indexOf(i) >= 0 ? ' class="on"' : '') + '></s>').join('') + '</i>';
   // keyed by the roll: later re-renders (950 ms, 3.3 s) keep the element, so the tumble never replays
   function dice(v, big) {
-    if (!v.dice) return ''; // no blank dice before the first roll
+    if (!v.dice || !v.rolled) return ''; // no blank dice before the first roll, none left over from the last turn
     const el = Date.now() - kh.rollAt, rolling = kh.rollSeq && el < 900, key = 'dc' + (kh.rollSeq || 0) + (big ? 't' : '');
     const seven = v.dice[0] + v.dice[1] === 7;
     return '<span class="kh-dice' + (rolling ? ' roll' : '') + (seven ? ' seven' : '') + (big ? ' big' : '') + '" data-key="' + key + '" data-keep="' + key + '" style="--ago:-' + Math.min(el, 900) + 'ms">' + die(v.dice[0]) + die(v.dice[1], 1) + '<b>' + (v.dice[0] + v.dice[1]) + '</b></span>';
@@ -382,6 +382,7 @@
     if (v.phase === 'over') return '<section class="pk-ph kh over">' + endHTML(v, false) + '</section>';
     if (!v.tiles) return '<section class="pk-ph kh"><p class="pk-status"><i></i>Đang chia đảo…</p></section>';
     sync(v);
+    kh.target = v.target; // the rules popup names this table's target
     const bm = boardMode(v);
     let h = '<section class="pk-ph kh st-' + v.stage + (v.myTurn ? ' mine' : '') + '">' + chips(v) +
       '<div class="kh-say">' + dice(v, false) + '<p>' + say(v) + '</p><button class="kh-help" data-act="kh-guide" aria-label="Luật chơi">?</button></div>' +
@@ -472,7 +473,7 @@
   function rules() {
     const line = (b, txt) => '<div class="kh-rcost"><span>' + txt + '</span>' + costRow(COST[b]) + '</div>';
     return '<div class="pk-rules kh-rules"><img class="rules-cover" src="' + src('cover') + '" alt="" onerror="this.remove()">' +
-      nb('<p><b>Khẩn Hoang</b>. 3–4 người mở đất miền Tây. Ai đủ <b>10 điểm</b> trước (trong lượt của mình) thắng.</p>') +
+      nb('<p><b>Khẩn Hoang</b>. 3–4 người mở đất miền Tây. Ai đủ <b>' + (kh.target || 10) + ' điểm</b> trước (trong lượt của mình) thắng.</p>') +
       nb('<p><b>Đảo:</b> 19 ô đất. Ruộng Lúa cho <b>Lúa</b>, Rừng Tràm cho <b>Gỗ</b>, Bãi Đất Sét cho <b>Đất</b>, Đồng Cỏ cho <b>Trâu</b>, Núi Đá cho <b>Đá</b>. Đầm Lầy không cho gì.</p>') +
       nb('<p><b>Đặt đầu ván:</b> mỗi người đặt 1 Làng + 1 Kênh, rồi đi ngược lại đặt thêm lần nữa. Làng thứ hai nhận ngay tài nguyên các ô quanh nó. Hai Làng không được đứng sát nhau.</p>') +
       nb('<p><b>Mỗi lượt:</b> tung 2 xúc xắc. Ô nào có số đó cho tài nguyên tới mọi Làng (1 lá) và Thị Trấn (2 lá) quanh ô.</p>') +
@@ -531,7 +532,7 @@
     const tdeal = {}; trades.forEach(t => { tdeal[t.a] = (tdeal[t.a] || 0) + 1; tdeal[t.b] = (tdeal[t.b] || 0) + 1; });
     const trader = Object.keys(tdeal).sort((a, b) => tdeal[b] - tdeal[a])[0] || null;
     // the winning move: the winner's last thing that scored
-    const winMove = w ? tl.slice().reverse().find(x => x.who === w && (x.t === 'build' && (x.what === 'lang' || x.what === 'town') || x.t === 'bonus')) || null : null;
+    const winMove = w ? tl.slice().reverse().find(x => x.who === w && (x.t === 'build' && (x.what === 'lang' || x.what === 'town') || x.t === 'bonus' || x.t === 'vp')) || null : null;
     // the moments: varied (at most two robberies, two trades), oldest first, the winning move last
     const keep = [], cap = { rob: 2, trade: 2 }, seen = {};
     tl.slice().reverse().forEach(x => {
@@ -545,7 +546,7 @@
     const moments = keep.reverse(); if (winMove) moments.push(Object.assign({ win: true }, winMove));
     return { big, trades, robs, vic, sevens, mono, trader, traderN: trader ? tdeal[trader] : 0, moments, rolls: rolls.length, winMove };
   }
-  const moveWords = m => (m.t === 'bonus' ? 'giành ' + (m.k === 'road' ? 'Kênh Dài Nhất' : 'Dân Quân Mạnh Nhất') : m.what === 'town' ? 'lên Thị Trấn' : 'lập Làng');
+  const moveWords = m => (m.t === 'bonus' ? 'giành ' + (m.k === 'road' ? 'Kênh Dài Nhất' : 'Dân Quân Mạnh Nhất') : m.t === 'vp' ? 'rút thẻ Điểm' : m.what === 'town' ? 'lên Thị Trấn' : 'lập Làng');
   function momentHTML(v, m) {
     const t = m.turn ? '<span class="kh-mt">v' + Math.max(1, Math.ceil(m.turn / v.order.length)) + '</span>' : '';
     const li = (cls, n, body) => '<li' + (cls ? ' class="' + cls + '"' : '') + '>' + t + avC(v, n, 'xs') + '<span>' + nb(body) + '</span></li>';
@@ -586,7 +587,7 @@
   function endHTML(v, tv) {
     const w = v.win, st = story(v), f = v.final || {}, plan = revealPlan(v), el = endEl(v, tv);
     const title = w ? (w === v.me ? 'Bạn thắng!' : esc(w) + ' thắng!') : 'Ván kết thúc';
-    const sub = v.why === 'host' ? 'Chủ phòng kết thúc sớm' : v.why === 'limit' ? 'Hết số lượt' : v.why === 'empty' ? 'Bàn không còn ai' : (f[w] ? f[w].total + ' điểm sau ' + roundOf(v) + ' vòng' : '');
+    const sub = v.why === 'host' ? 'Chủ phòng kết thúc sớm' : v.why === 'concede' ? 'Mọi người xin thua' : v.why === 'limit' ? 'Hết số lượt' : v.why === 'empty' ? 'Bàn không còn ai' : (f[w] ? f[w].total + ' điểm sau ' + roundOf(v) + ' vòng' : '');
     const head = '<div class="kh-endhead">' + (w ? '<span class="kh-artwrap"><i class="kh-rays" aria-hidden="true"></i>' + avC(v, w, 'lg') + '</span>' : '') + '<div><h2 class="kh-stamp">' + title + '</h2><p class="kh-endsub">' + sub + '</p></div></div>';
     const pl = places(v);
     // a hidden Điểm card: its back first, then it turns to its face over the row; the total under it ticks once per card

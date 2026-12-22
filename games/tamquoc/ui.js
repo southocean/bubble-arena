@@ -387,7 +387,7 @@
     else if (v.mustDrop) t = 'Bài nhiều hơn máu: chạm lá để bỏ'; // the button counts
     else if (sel && tq.tgt && (sel.t === 'trom' || sel.t === 'pha') && !tq.what) t = '<b>' + (sel.t === 'trom' ? 'Trộm' : 'Phá') + ' lá nào của ' + esc(tq.tgt) + '?</b>';
     else if (sel && tq.tgt && sel.t === 'dao') t = '<b>Cho ' + esc(tq.tgt) + ' Đào</b> · ' + esc(tq.tgt) + ' hồi 1 máu, bạn rút 1 lá';
-    else if (sel && tq.tgt && sel.t === 'sat' && v.wine) t = '<b>' + esc(tq.tgt) + '</b> · ' + heroLine(v, tq.tgt) + ' · <span class="hot">🍶 Sát +1 máu: −' + (v.myHero === 'huchu' ? 3 : 2) + '</span>';
+    else if (sel && tq.tgt && sel.t === 'sat' && v.wine) t = '<b>' + esc(tq.tgt) + '</b> · ' + heroLine(v, tq.tgt) + ' · <span class="hot">🍶 −' + (v.myHero === 'huchu' ? 3 : 2) + '</span>';
     else if (sel && tq.tgt && (sel.t === 'trom' || sel.t === 'pha')) { const x = seatOf(v, tq.tgt), w = tq.what; t = '<b>' + (sel.t === 'trom' ? 'Trộm' : 'Phá') + ' ' + (w && w !== 'hand' && x.eq[w] ? esc(cname(x.eq[w])) + ' của ' + esc(tq.tgt) : '1 lá trên tay ' + esc(tq.tgt)) + '</b>' + (sel.t === 'trom' ? ' · lá đó về tay bạn' : ' · lá đó bị bỏ'); }
     else if (sel && tq.tgt) t = '<b>' + esc(tq.tgt) + '</b> · ' + heroLine(v, tq.tgt);
     else if (sel) {
@@ -396,7 +396,7 @@
       if (v.myTurn && sel.t === 'sat' && !v.canSat) t = '<b>Sát</b> · <span class="bad">lượt này đã Sát rồi</span>';
       if (v.myTurn && sel.t === 'ruou' && v.drank) t = '<b>Rượu</b> · <span class="bad">lượt này đã uống rồi</span>';
       if (v.myTurn && sel.t === 'samset' && !playable(v, sel)) t = '<b>Sấm Sét</b> · <span class="bad">trước mặt bạn đã có một lá</span>';
-    } else if (v.myTurn) t = v.wine ? '<span class="hot">🍶 Sát kế tiếp +1 máu</span> · tầm <b>' + v.myRange + '</b>' : 'Chạm một lá để chọn · tầm Sát <b>' + v.myRange + '</b>' + (v.canSat ? '' : ' · đã Sát');
+    } else if (v.myTurn) t = v.wine ? '<span class="hot">🍶 Sát kế tiếp +1 sát thương</span> · tầm <b>' + v.myRange + '</b>' : 'Chạm một lá để chọn · tầm Sát <b>' + v.myRange + '</b>' + (v.canSat ? '' : ' · đã Sát');
     else t = 'Chạm một ghế để xem tướng';
     const x = v.myAlive && v.myTurn && v.sub === 'play' && !v.mustDrop && !v.myResp && sel ? '<button class="tq-selx" data-act="tq-cancel" aria-label="Bỏ chọn">✕</button>' : '';
     return '<p class="tq-sel' + (x ? ' x' : '') + (!t && !x ? ' empty' : '') + '"><span>' + t + '</span>' + x + '</p>';
@@ -536,7 +536,7 @@
       '<h4>Bị đánh</h4><p>Điện thoại người bị đánh hiện <b>Né</b> / <b>Chịu đòn</b>, 10 giây. Hết máu mà còn Đào (hoặc Rượu) thì tự ăn để sống.</p>' +
       '<h4>Tử trận</h4><p>Lộ vai. Ai hạ một Phản Tặc được rút 3 lá. Chúa Công giết nhầm Trung Thần thì mất hết bài và trang bị. Người đã tử trận đoán vai người còn sống; cuối ván chấm điểm.</p>' +
       '<h4>Thắng</h4><p>Chúa Công và Trung Thần: khi mọi Phản Tặc và Nội Gián tử trận. Phản Tặc: khi Chúa Công tử trận. Nội Gián: chỉ khi là người cuối cùng còn đứng.</p>' +
-      '<h4>Tướng</h4><p>Mỗi người chọn 1 trong 2 tướng được chia; không ai trùng ai. Ai chỉ được chia 1 tướng (bàn 7–8) thì nhận luôn tướng đó. Chạm một ghế để xem tướng và kỹ năng của người đó.</p>' +
+      '<h4>Tướng</h4><p>Mỗi người chọn 1 trong 2 tướng được chia; không ai trùng ai. Từ 5 người, ai chỉ được chia 1 tướng thì nhận luôn tướng đó. Chạm một ghế để xem tướng và kỹ năng của người đó.</p>' +
       Object.keys(H).map(id => '<div class="tq-rrow">' + heroPic(id, 'sm') + '<p><b>' + esc(H[id].name) + '</b> <small>' + H[id].hp + ' máu</small><br><em class="tq-skn">' + esc(H[id].sk) + '</em> ' + esc(H[id].txt) + '</p></div>').join('') +
       '<h4>Các lá bài · ' + G().DECK_N + ' lá</h4>' + ['sat', 'ne', 'dao', 'ruou', 'muaten', 'quyetdau', 'samset', 'trom', 'pha'].map(row).join('') +
       '<h4>Trang bị · để ngửa trước mặt</h4><p>Một vũ khí một lúc (lá mới thay lá cũ) và một bộ Giáp.</p>' + ['lienno', 'cung', 'giap'].map(row).join('') + '</div>';
@@ -616,7 +616,7 @@
   }
   function endHTML(v, tv) {
     const w = v.win, st = story(v), mine = v.winners.indexOf(v.me) >= 0, lost = !tv && v.inGame && w && !mine;
-    const title = w === 'md' ? 'Nội Gián một mình đứng cuối!' : w ? G().TEAM[w] + ' thắng!' : 'Ván kết thúc';
+    const title = w === 'md' ? 'Nội Gián một mình đứng cuối!' : w ? (w === 'mc' && !v.seatsV.some(x => x.role === 'hp') ? G().ROLE.mc : G().TEAM[w]) + ' thắng!' : 'Ván kết thúc';
     const mcKill = (v.kills || []).find(k => k.role === 'mc');
     const sub = v.why === 'host' ? 'Chủ phòng kết thúc sớm' : v.why === 'empty' ? 'Không đủ người' : w === 'mc' ? 'Phản Tặc và Nội Gián đã tử trận hết' : w === 'md' ? 'Hạ cả thiên hạ, Chúa Công sau chót' : mcKill ? 'Thiên hạ đổi chủ sau ' + (v.turnNo || mcKill.turn) + ' lượt' : ''; // who and when: the "Ai hạ ai" list
     const el = endEl(v, tv), t0 = endT0(v);
@@ -830,7 +830,7 @@
       else if (e.type === 'heal') { later(() => { fxAt(e.who, tv, 'heal' + sm(e), '<b>+' + e.n + '</b>', 1300); if (big(e)) A.sfx('coin', 0.5); }); }
       else if (e.type === 'save') {
         // level 2: a golden splash behind the portrait, the heart pops back in, shake 2 (the card itself went to the pile)
-        later(() => { fxAt(e.who, tv, 'save lvl2 pill', '<i class="tq-ssplash"></i><i class="tq-heartpop"></i><em>' + (e.how === 'ruou' ? '🍶' : '🍑') + ' Thoát chết!</em>', 1900);
+        later(() => { fxAt(e.who, tv, 'save lvl2 pill', '<i class="tq-ssplash"></i><i class="tq-heartpop"></i><em>' + (e.how === 'ruou' ? '🍶' : '🍑') + (e.hp > 0 ? ' Thoát chết!' : '') + '</em>', 1900);
           if (big(e)) { A.sfx('saved', 0.8); shake(2, !tv && e.who === me); } if (!tv && e.who === me) buzz([40, 30, 40, 30, 120]); }); t += 700; }
       else if (e.type === 'death') {
         later(() => {

@@ -152,7 +152,9 @@
         else { // then the next hero in seat order
           const L = g.order.length, from = Math.max(0, g.order.indexOf(g.lastHero));
           let i = from; do { i = (i + 1) % L; } while (g.order[i] === g.traitor && i !== from);
-          if (i <= from) { g.round++; g.hauntRound++; }
+          if (i <= from) g.round++;
+          const t = g.order.indexOf(g.traitor), rel = x => (x - t + L) % L; // a haunt round is whole: it starts after the ghost's seat
+          if (from !== t && rel(i) <= rel(from)) g.hauntRound++;
           g.turn = i;
         }
       }
@@ -178,7 +180,12 @@
     function nextMo(s, now) {
       const g = s.nh;
       if (!g.queue.length) { g.mo = null; afterBeat(s, now); return; }
-      const mo = g.queue.shift(); mo.id = ++g.moN; g.mo = mo; g.stage = 'beat'; g.stageAt = now; g.deadline = now + mo.ms;
+      const mo = g.queue.shift();
+      // a moment about someone who has left the room is skipped, but the ghost still comes: it takes the one whose turn it is
+      if (mo.type === 'haunt' && !g.heroes[mo.who]) mo.who = curName(g);
+      if (mo.duels) mo.duels = mo.duels.filter(d => g.heroes[d.who]);
+      if ((mo.who && !g.heroes[mo.who]) || (mo.duels && !mo.duels.length)) { nextMo(s, now); return; }
+      mo.id = ++g.moN; g.mo = mo; g.stage = 'beat'; g.stageAt = now; g.deadline = now + mo.ms;
       // what the table looked like before the moment: screens show it until the dice land
       if (mo.type === 'room' || mo.type === 'pray' || mo.type === 'attack' || mo.type === 'duel') {
         const hs = {}; heroNames(g).forEach(n => { const h = g.heroes[n]; hs[n] = { str: h.str, tam: h.tam, pos: h.pos, items: h.items.slice() }; });

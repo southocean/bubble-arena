@@ -246,7 +246,7 @@ body.pk-on .phone:has(.pk-ph.dt.over) { padding-bottom: 8px; }
 .dt-endtr { padding: 8px 10px; border-radius: 18px; background: var(--dt-plate); }
 .dt-endtr h4, .dt-hl .dt-hk { margin: 0 0 6px; font-size: 12px; color: var(--muted, #e8c9b5); font-weight: 700; text-transform: none; }
 .dt-track { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--cols, 8), minmax(0, 1fr)); gap: 5px; }
-.dt-track.n5 { --cols: 5; } .dt-track.n6 { --cols: 6; } .dt-track.n8 { --cols: 8; } .dt-track.n10 { --cols: 5; } .dt-track.n12 { --cols: 6; }
+.dt-track.n3 { --cols: 3; } .dt-track.n4 { --cols: 4; } .dt-track.n5 { --cols: 5; } .dt-track.n6 { --cols: 6; } .dt-track.n8 { --cols: 8; } .dt-track.n10 { --cols: 5; } .dt-track.n12 { --cols: 6; }
 .dt-track li { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 5px 0 4px; border-radius: 10px; background: rgba(255, 255, 255, .06); border: 1.5px dashed rgba(255, 248, 231, .2); animation: dtDrop .4s cubic-bezier(.2, 1.4, .5, 1) both; min-height: 46px; box-sizing: border-box; overflow: hidden; }
 .dt-track li b { font-size: 18px; font-weight: 800; line-height: 1; position: relative; z-index: 1; }
 .dt-track li small { font-size: 10px; font-weight: 700; color: var(--muted, #e8c9b5); position: relative; z-index: 1; white-space: nowrap; }

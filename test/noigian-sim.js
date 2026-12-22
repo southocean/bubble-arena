@@ -130,3 +130,17 @@ ok('the end shows every side and every vote');
     const v = G.view(s, s.players[0].name); assert(v.players.every(p => p.role)); assert(v.done.filter(Boolean).length >= 3 || s.ng.why === 'reject');
   }
   ok('200 bot games end · Nghĩa Quân ' + res.nq + ' / Nội Gián ' + res.ng + ' · ' + JSON.stringify(why) + ' · ' + (props / 200).toFixed(1) + ' teams/game · ' + letters + ' letters'); }
+
+// leaving: a leader who left during the deal is replaced; a team bigger than the people left is filled by those who left
+{ const E2 = require('../games/phao/engine.js'), N2 = require('../games/noigian/engine.js')(E2), as = require('assert');
+  for (let r = 0; r < 60; r++) {
+    const s = E2.newRoom(); s.gameId = 'noigian'; ['A', 'B', 'C', 'D', 'F', 'G'].forEach((n, i) => as.ifError(E2.claim(s, 'c' + i, n))); as.ifError(N2.start(s));
+    let now = Date.now(), i = 0; N2.kick(s, s.players[s.ng.lead].name);
+    for (; i < 3000 && s.phase === 'play'; i++) {
+      if (i === 8 || i === 30 || i === 50) { const l = s.players.filter(p => !p.gone); if (l.length > 2) N2.kick(s, l[0].name); }
+      const w = N2.needed(s).find(n => { const m = N2.botMove(s, n); return m && !N2.act(s, n, m, now); });
+      if (!w) { const d = N2.due(s); now = d.length ? Math.max(now + 1, d[0]) : now + 1000; N2.tick(s, now); }
+    }
+    as.strictEqual(s.phase, 'over', 'stalled after people left: ' + JSON.stringify(s.ng.team) + s.ng.stage);
+  }
+  console.log('OK people leaving never stall the game'); }

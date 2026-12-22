@@ -255,3 +255,5 @@ body.pk-on.myturn .pk-ph.bc .pk-act { padding-left: 22px; padding-right: 22px; p
 /* the shout starts 3x big: clip it (and the lightning) to the screen, or the phone widens the page and the pinned bar slides off */
 .bc-bang, .bc-strike { overflow: hidden; contain: paint; }
 .pk-ph.bc { overflow-x: clip; } /* the spinning rays behind a ×2/×3 tile reach past the screen edge: never widen the page */
+/* short phones: a smaller bowl, so the coins stay clear of the bottom bar */
+@media (max-height: 720px) { .bc-scene { grid-template-columns: 30% 1fr; } .bc-tray { margin-top: 4px; } }

@@ -1,0 +1,39 @@
+/* Ván nháp: the coach (trial/trial.js). One dark layer with holes, so the lit parts are the real screen. */
+.tr-dim { position: fixed; inset: 0; z-index: 99999; pointer-events: none; }
+.tr-dim svg { position: absolute; inset: 0; }
+.tr-ring { position: fixed; z-index: 100000; box-sizing: border-box; border-radius: 14px; border: 3px solid #ffd34d; pointer-events: none; }
+.tr-ring.also { border-width: 2px; }
+.tr-ring.also::after { inset: -2px; }
+.tr-ring.act { border-color: #6df0a0; }
+.tr-ring::after { content: ''; position: absolute; inset: -3px; border-radius: inherit; border: 3px solid currentColor; color: #ffd34d; opacity: 0; animation: trPulse .7s ease-out 2; }
+.tr-ring.act::after { color: #6df0a0; animation-iteration-count: 3; }
+.tr-ring.none::after { display: none; }
+@keyframes trPulse { from { opacity: .9; transform: none; } to { opacity: 0; inset: -15px; } }
+@media (prefers-reduced-motion: reduce) { .tr-ring::after { animation: none; } }
+.tr-ring.none { border: 0; }
+.tr-box { position: fixed; z-index: 100001; box-sizing: border-box; padding: 14px 16px 12px; border-radius: 16px; background: #fff8e7; color: #2b0a0f; box-shadow: 0 12px 34px rgba(0, 0, 0, .5); font: 600 16px/1.4 'Baloo 2', sans-serif; animation: trIn .22s ease-out; }
+@keyframes trIn { from { opacity: 0; } }
+.tr-txt b { font-weight: 800; color: #a3142a; }
+.tr-foot { display: flex; align-items: center; gap: 10px; margin-top: 10px; min-height: 40px; }
+.tr-pg { font-size: 13px; color: #8a6a5a; }
+.tr-foot i { flex: 1; }
+.tr-quit { all: unset; cursor: pointer; padding: 10px 4px; font-size: 14px; color: #8a6a5a; text-decoration: underline; }
+.tr-quit:focus-visible { outline: 2px solid #a3142a; }
+.tr-tap { white-space: nowrap; font-weight: 800; color: #1d7a45; }
+.tr-foot .btn { min-width: 84px; }
+.tr-foot .btn[data-tr=back] { min-width: 60px; padding-left: 10px; padding-right: 10px; }
+.trial .tbar, .trial .tring, .trial .btn .secs, .trial .chat-fab, .trial .react-fab, .trial .fab-spot { visibility: hidden !important; }
+.tr-tag { padding: 4px 12px; border-radius: 99px; background: #ffd34d; color: #2b0a0f; font: 800 14px/1.4 'Baloo 2', sans-serif; white-space: nowrap; }
+.tr-fin { position: fixed; inset: auto 0 0; z-index: 100002; display: grid; justify-items: center; padding: 12px 14px calc(14px + env(safe-area-inset-bottom, 0px)); animation: trUp .35s ease-out; }
+@keyframes trUp { from { transform: translateY(100%); } }
+.tr-fcard { box-sizing: border-box; width: min(420px, 100%); padding: 16px 18px; border-radius: 18px; background: #fff8e7; color: #2b0a0f; box-shadow: 0 -6px 34px rgba(0, 0, 0, .55); font: 600 16px/1.4 'Baloo 2', sans-serif; text-align: center; }
+.tr-fcard h3 { margin: 0 0 4px; font-size: 22px; color: #a3142a; } .tr-fcard p { margin: 0 0 12px; }
+.tr-fbtns { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; } .tr-fbtns .btn:first-child { grid-column: 1 / -1; }
+.tr-box .btn.ghost, .tr-fcard .btn.ghost { color: #2b0a0f; border-color: #c9a98f; background: #f3e3c8; }
+.tr-try { width: 100%; margin: 0 0 12px; }
+/* over the waiting room */
+.nhap-frame { position: fixed; inset: 0; z-index: 90000; width: 100%; height: 100%; border: 0; background: #1a0508; }
+.nhap-on, .nhap-on body { overflow: hidden; }
+.lb-nhap { width: 100%; }
+.trial .ph-head .code-chip { display: none; }
+body:has(> .tr-fin) .pk-act { visibility: hidden; }

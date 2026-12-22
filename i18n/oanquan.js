@@ -1,11 +1,14 @@
 window.I18N && window.I18N.add('oanquan', {
+  'Đối thủ xin thua': 'The other side gave up',
+  'thắng {0}%': '{0}% to win',
+  'vay {0}': 'owes {0}',
   'Ô Ăn Quan': 'Mancala', '🪨 Ô Ăn Quan': '🪨 Mancala', 'Ô quan': 'Mandarin pit', 'Hai ô trống': 'Two empty pits',
   'Ô {0}, {1} dân': 'Square {0}, {1} pebbles', 'Rải': 'Sow', '⬅ Rải': '⬅ Sow', 'Rải ➡': 'Sow ➡', 'Rải sang trái': 'Sow left', 'Rải sang phải': 'Sow right',
   'Luật': 'Rules', 'Đóng': 'Close', 'Bạn': 'You', 'Tắt': 'Off', 'Bật (dưới 5 dân)': 'On (under 5 pebbles)', 'Quan non': 'Young mandarin',
   // rules
   ', 2 người. Mười ô dân, mỗi ô 5 viên sỏi; hai ô quan hình bán nguyệt ở hai đầu, mỗi ô một viên quan. Năm ô gần bạn là của bạn.': ', 2 players. Ten pebble squares with 5 pebbles each; two half-moon mandarin pits at the ends, each holding one mandarin stone. The five squares nearest you are yours.',
   'Rải:': 'Sow:',
-  'chạm một ô của bạn còn sỏi (ô viền xanh và ô viền vàng là nơi viên cuối rơi), rồi bấm': 'tap one of your squares that still has pebbles (the green and gold outlines show where the last pebble lands), then press',
+  'chạm một ô của bạn còn sỏi (ô viền xanh và ô viền vàng là nơi viên cuối rơi), rồi bấm': 'tap one of your squares that still has pebbles (the blue and gold outlines show where the last pebble lands), then press',
   'hoặc': 'or',
   '. Bốc hết sỏi trong ô, rải mỗi ô một viên theo chiều đó (rải cả vào ô quan).': '. Scoop up every pebble in the square and drop one in each pit in that direction (mandarin pits included).',
   'Rải xong, nhìn ô kế tiếp:': 'After sowing, look at the next pit:',
@@ -23,6 +26,8 @@ window.I18N && window.I18N.add('oanquan', {
   'Hết quan, tàn dân:': 'Mandarins gone, pebbles swept up:',
   'khi cả hai ô quan đều trống thì ván kết thúc; sỏi còn bên nào thuộc về bên đó. Quan tính 10, dân tính 1. Nhiều điểm hơn thì thắng.': 'when both mandarin pits are empty the game ends; the pebbles left on each side belong to that side. A mandarin counts 10, a pebble 1. More points wins.',
   // turn
+  'Hết dân để rải ·': 'No pebbles to sow ·', 'Ván quá dài ·': 'Turn limit reached ·',
+  'Hết dân để rải · thu quân': 'No pebbles to sow · sweeping up', 'Ván quá dài · thu quân': 'Turn limit reached · sweeping up',
   'Hết giờ: tự rải': 'Time’s up: sowing for you', 'Hết quan, tàn dân · thu quân': 'Mandarins gone · sweeping up', 'Hết quan, tàn dân ·': 'Mandarins gone ·', 'thu quân': 'sweeping up', 'Hết quan, tàn dân': 'Mandarins gone',
   'Bạn đang xem · lượt của': 'You’re watching · turn of', 'hết dân': 'out of pebbles', 'hết dân · rải lại quân': 'out of pebbles · refilling', 'đang rải': 'is sowing', 'đang tính': 'is thinking',
   'Rải lại quân': 'Refill', 'Vay {0} dân': 'Borrow {0}', 'ĂN QUAN!': 'MANDARIN!',
@@ -38,6 +43,7 @@ window.I18N && window.I18N.add('oanquan', {
   '{0} lần': '{0}×', '{0} vay {1} dân': '{0} borrowed {1}', 'không ai phải vay': 'nobody had to borrow', 'Không ai': 'Nobody', 'dân chưa lần nào cạn': 'pebbles never ran dry',
   'Thu quân: {0}': 'Sweep: {0}', '▴ Thu gọn': '▴ Collapse', '▾ {0} nữa': '▾ {0} more', 'Về phòng chờ': 'Back to the waiting room',
   // engine messages and log
+  '🏁 Hết dân để rải: thu quân': '🏁 No pebbles to sow: sweeping up', '🏁 Ván quá dài: thu quân': '🏁 Turn limit reached: sweeping up',
   'Ô Ăn Quan cần đúng 2 người': 'Mancala needs exactly 2 players', 'Ô Ăn Quan chỉ dành cho 2 người': 'Mancala is for 2 players only',
   'Không có ván nào': 'No game running', 'Bạn không ở trong ván': 'You’re not in this game', 'Chờ chút': 'Hold on', 'Chưa tới lượt bạn': 'Not your turn',
   'Chọn một ô của bạn': 'Pick one of your squares', 'Ô này trống': 'This square is empty', 'Chọn chiều rải': 'Pick a direction',

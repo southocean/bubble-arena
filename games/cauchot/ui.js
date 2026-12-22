@@ -107,10 +107,10 @@
         (ok ? '🔒 Lock in' : v.n > 1 ? 'Pick ' + v.n + ' cards (' + cc.sel.length + '/' + v.n + ')' : 'Pick a card') + '</button></div></div>';
     }
     if (v.stage === 'judge') {
-      if (v.judge !== v.me) return wait('The judge is choosing…', 'Time up: random winner');
+      if (v.judge !== v.me) return wait('The judge is choosing…', v.look != null ? 'Time up: highlighted answer wins' : 'Time up: random winner');
       return '<div class="pk-turn"><div class="pk-btns cols1"><button class="btn timed cc-go" data-act="cc-crown"' + (cc.look == null ? ' disabled' : '') + '>' + (v.ms != null ? A.ring(end(v), v.msTotal) : '') + '👑 Crown this one</button></div></div>';
     }
-    if (v.stage === 'show') return wait('Next round coming up…');
+    if (v.stage === 'show') return wait(v.players.some(p => p.score >= v.target) ? 'Final ranking coming up…' : 'Next round coming up…');
     return '';
   }
   function phone(v, ctx) {
@@ -142,7 +142,7 @@
   /* ---------- big screen ---------- */
   function tvHTML(v) {
     if (v.phase === 'over') return '<main class="cc-tv over">' + endHTML(v, true) + '</main>';
-    const A = K(), lab = { pick: 'Time up: random cards', judge: 'Time up: random winner' }[v.stage];
+    const A = K(), lab = { pick: 'Time up: random cards', judge: v.look != null ? 'Time up: highlighted answer wins' : 'Time up: random winner' }[v.stage];
     const clock = lab && v.ms != null && v.msTotal && !v.beat ? '<div class="cc-tclock">' + A.tbar(end(v), v.msTotal, lab) + '</div>' : '<div class="cc-tclock"></div>';
     let body;
     if (v.stage === 'pick') body = '<div class="cc-tpick"><h2>Round ' + v.round + ' · ' + A.av(v.judge, 'md') + ' ' + esc(v.judge) + ' is the judge</h2>' + pcard(v, null, 'tv') + '<h4>' + (v.beat ? 'Everyone is in!' : 'Who is locked in?') + '</h4>' + faces(v, true) + '</div>';

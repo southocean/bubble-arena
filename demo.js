@@ -48,7 +48,7 @@
       if (who && who.role === 'player') S.host = name; // the demo has no fixed host: each seated phone is the host of its own view (end game, start)
       const v = G.view(S, name, t);
       // the bots count as online (they are sitting right there); spectators online too
-      v.online = Object.keys(S.claims).concat(on.filter(n => !S.claims[n])); v.bots = Object.keys(S.claims).filter(n => isBot(S, n)); v.room = 'DEMO'; v.serverTime = t; v.away = away; v.tvs = tvs; v.turnIdle = null; v.lobbyIn = null; v.demo = { speed: r.speed, paused: r.paused };
+      v.online = Object.keys(S.claims).concat(on.filter(n => !S.claims[n])); v.bots = Object.keys(S.claims).filter(n => isBot(S, n)); v.room = 'DEMO'; v.practice = Array.from(r.socks.values()).filter(k => k.pr && k.cid).map(k => (E.whoOf(S, k.cid) || {}).name).filter(Boolean); v.serverTime = t; v.away = away; v.tvs = tvs; v.turnIdle = null; v.lobbyIn = null; v.demo = { speed: r.speed, paused: r.paused };
       v.host = (who && who.role === 'player' ? name : null) || humans(r)[0] || v.host; // anyone seated may start the demo
       k.deliver({ type: 'state', view: v });
     });
@@ -165,6 +165,7 @@
     const name = sock.role === 'player' && sock.cid ? E.nameOf(S, sock.cid) : null;
     const reactName = sock.role === 'player' && sock.cid ? G.canReact(S, sock.cid) : null;
     if (msg.type === 'react') { if (reactName) sendAll(r, { type: 'react', name: reactName, e: msg.e, id: now + '' + rnd(1000) }); return; }
+    if (msg.type === 'practice') { sock.pr = !!msg.on; broadcast(r); return; }
     if (msg.type === 'hold') { if (name) sendAll(r, { type: 'hold', name, idx: msg.idx || [] }, sock.cid); return; }
     if (msg.type === 'chat') { // like the Worker: its own message, a short history, never in the state (docs/CHAT.md)
       const text = typeof msg.text === 'string' ? msg.text.replace(/\s+/g, ' ').trim() : '';

@@ -34,7 +34,7 @@ window.I18N && window.I18N.add('sam', {
   'Chặn Sâm': 'Sam blocked',
   'Tới trắng': 'Instant win',
   'Cóng': 'Frozen',
-  'Thối heo': 'Stuck pigs',
+  'Thối heo': 'Stuck pig', 'Thối heo · {0} lá': 'Stuck pig · {0} cards', 'Thối heo · 1 lá': 'Stuck pig · 1 card',
   'Thối 1 heo': '1 pig stuck',
   'Thối {0} heo': '{0} pigs stuck',
   'Đền Sâm': 'Pays for Sam',

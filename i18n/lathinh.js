@@ -80,6 +80,7 @@ window.I18N && window.I18N.add('lathinh', {
   'Hết giờ': 'Time’s up',
   'Ván dừng': 'Game stopped',
   'Chủ phòng kết thúc sớm': 'The host ended it early',
+  'Mọi người đã rời bàn': 'Everyone left the table',
   'Cần ít nhất 1 người': 'At least 1 player needed',
   'Lật Hình dành cho 1–10 người': 'Memory is for 1–10 players',
   '🎴 Lật Hình · {0} người · {1} lá': '🎴 Memory · {0} players · {1} cards',

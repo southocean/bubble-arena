@@ -64,6 +64,8 @@
   /* ---------- phone ---------- */
   function phone(v, ctx) {
     mm.render = ctx.render;
+    const wk = v.game + ':' + v.turn + ':' + (v.clues || []).length; // a half-typed clue belongs to this turn only
+    if (wk !== mm.wkey) { mm.wkey = wk; mm.word = ''; mm.n = 1; }
     if (v.phase === 'over') return '<section class="pk-ph mm over">' + endHTML(v, false) + '</section>';
     if (mm.sel != null && (!v.canGuess || !v.board[mm.sel] || v.board[mm.sel].open)) mm.sel = null;
     const ae = document.activeElement; if (ae && ae.id === 'mm-word') { mm.focus = [ae.selectionStart, ae.selectionEnd]; setTimeout(refocus, 0); } else mm.focus = null;

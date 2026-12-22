@@ -293,7 +293,7 @@
       '<p><b>Vào màn:</b> chạm lá của mình để báo sẵn sàng; đủ người thì cả bàn đếm 3 · 2 · 1 rồi lặng im mà chơi.</p>' +
       '<p><b>Vỡ nhịp:</b> đặt một lá khi ai đó còn giữ lá nhỏ hơn là mất 1 ' + img('life', 'dt-ric') + ' sen. Mọi lá nhỏ hơn bị bỏ ra hồ, rồi chơi tiếp.</p>' +
       '<p><b>Gõ chuông</b> ' + img('calm', 'dt-ric') + ': ai cũng đồng ý thì mỗi người bỏ lá nhỏ nhất của mình, ngửa ra cho cả bàn xem.</p>' +
-      '<p><b>Thưởng:</b> qua màn 2, 5, 8 được thêm chuông; qua màn 3, 6, 9 thêm sen (tối đa 5 sen, 3 chuông).</p>' +
+      '<p><b>Thưởng:</b> qua màn 2, 5, 8 được thêm chuông; qua màn 3, 6, 9 thêm sen (tối đa 5 sen, 3 chuông; màn cuối không thưởng).</p>' +
       '<p><b>Lặng quá lâu</b> (55 giây không ai đặt) thì lá nhỏ nhất trên bàn tự đi. Lá đó luôn đúng, không ai mất sen.</p>' +
       '<p><b>Số màn:</b> Ngắn ' + LV('short') + ' màn, Đủ ' + LV('full') + ' màn (2 / 3 / 4 người).</p>' +
       '<p><b>Thắng:</b> cả bàn qua hết các màn. Hết sen là cả bàn thua.</p><p>Im lặng là luật. Cảm nhịp nhau mà đi!</p></div>';
@@ -332,7 +332,7 @@
   }
   // where a player's cards are on this screen: your hand (phone), or their seat
   function srcOf(base, v, n, tv) {
-    const el = !tv && n === v.me ? (document.querySelector('.pk-ph.dt .dt-rest .dt-card') || document.querySelector('.pk-ph.dt .dt-big')) : zone(base, n);
+    const el = !tv && n === v.me ? document.querySelector('.pk-ph.dt .dt-big') : zone(base, n);
     return el ? el.getBoundingClientRect() : null;
   }
   function flyOut(base, from, d0) {

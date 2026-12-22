@@ -27,8 +27,9 @@
     const DEFAULTS = { quanNon: 0, turnSec: 30 };
     const OPTS_OK = { quanNon: [0, 1], turnSec: [0, 20, 30, 45] };
     const N = 12, QUAN = [5, 11], QV = 10, START_D = 5, NON = 5;
-    // the timing of a sow (ms): watchable, never slow; long chains speed up stone by stone
-    const PICK_MS = 340, REPICK_MS = 300, DROP_MS = 230, DROP_MIN = 85, DROP_DECAY = 0.955, CAP_MS = 720, QCAP_MS = 1700, STOP_MS = 420, END_MS = 380;
+    // the timing of a sow (ms): one steady pace from the first stone to the last, however long the chain (Nam, 22 Dec 2026: never
+    // rush it), with a clear pause when the hand picks up again, so every step can be followed by eye
+    const PICK_MS = 600, REPICK_MS = 700, DROP_MS = 340, CAP_MS = 1100, QCAP_MS = 2000, STOP_MS = 700, END_MS = 700;
     const FILL_STEP = 260, FILL_LEAD = 500, SWEEP_STEP = 170, SWEEP_LEAD = 600, SWEEP_HOLD = 1400;
     const MAX_TURNS = 400, MAX_PICKS = 300;
     const rnd = n => Math.floor(Math.random() * n);
@@ -47,13 +48,13 @@
     // b = { d: [12], q: [12] }; returns { d, q, steps, capD, capQ, caps, quans, why, dur }
     function sow(b, pit, dir, o) {
       const d = b.d.slice(), q = b.q.slice(), steps = [];
-      let t = 0, drops = 0, capD = 0, capQ = 0, caps = 0, why = 'empty2', picks = 0;
+      let t = 0, capD = 0, capQ = 0, caps = 0, why = 'empty2', picks = 0;
       const quans = [];
       const empty = i => !d[i] && !q[i];
       let p = pit, hand = d[p]; d[p] = 0;
       steps.push({ k: 'pick', p, n: hand, t }); t += PICK_MS;
       for (;;) {
-        while (hand > 0) { p = wrap(p + dir); d[p]++; hand--; steps.push({ k: 'drop', p, t: Math.round(t) }); t += Math.max(DROP_MIN, DROP_MS * Math.pow(DROP_DECAY, drops++)); }
+        while (hand > 0) { p = wrap(p + dir); d[p]++; hand--; steps.push({ k: 'drop', p, t: Math.round(t) }); t += DROP_MS; }
         const n = wrap(p + dir);
         if (isQ(n) && !empty(n)) { why = 'quan'; steps.push({ k: 'stop', p: n, why, t: Math.round(t) }); t += STOP_MS; break; }
         if (!isQ(n) && d[n] > 0) {
@@ -158,7 +159,7 @@
       t.swept = [0, 1].map(seat => steps.filter(x => x.to === seat).reduce((a, x) => a + x.n, 0));
       t.last = { kind: 'sweep', seat: t.turn, who: cur(s).name, before, steps, dur, at: now, why, seq: s.seq + 1 };
       t.stage = 'beat'; t.deadline = null; t.aim = null; t.hint = null; t.beat = { k: 'end', at: now + dur, why };
-      log(s, '🏁 Hết quan, tàn dân: thu quân');
+      log(s, why === 'nofill' ? '🏁 Hết dân để rải: thu quân' : why === 'long' ? '🏁 Ván quá dài: thu quân' : '🏁 Hết quan, tàn dân: thu quân');
       ev(s, { type: 'sweep', why, swept: t.swept.slice() });
     }
     const score = (t, seat) => pts(t.cap[seat]) - t.debt[seat] + t.debt[1 - seat];

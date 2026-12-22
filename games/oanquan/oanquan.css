@@ -92,7 +92,7 @@ body.pk-on .pk-ph.oq .pk-act { padding: 12px 22px calc(16px + env(safe-area-inse
 .oq-qs { position: absolute; left: 50%; top: 50%; width: 74cqw; height: 74cqw; transform: translate(-50%, -50%); object-fit: contain; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .55)); pointer-events: none; }
 .oq-n { position: absolute; right: 5%; bottom: 4%; min-width: 1.5em; padding: 0 .3em; border-radius: 99px; background: rgba(20, 8, 2, .9); color: #fff; font-size: 13px; font-weight: 800; line-height: 1.45; text-align: center; box-shadow: 0 0 0 1.5px var(--oq-gold); z-index: 2; pointer-events: none; }
 .oq-pit.q .oq-n { right: 16%; bottom: 10%; }
-.oq-hand { position: absolute; z-index: 20; width: 13%; aspect-ratio: 1; transform: translate(-30%, -70%); transition: left .14s cubic-bezier(.25, .9, .35, 1), top .14s cubic-bezier(.25, .9, .35, 1); pointer-events: none; }
+.oq-hand { position: absolute; z-index: 20; width: 13%; aspect-ratio: 1; transform: translate(-30%, -70%); transition: left .26s cubic-bezier(.3, .7, .3, 1), top .26s cubic-bezier(.3, .7, .3, 1); pointer-events: none; }
 .oq-himg { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .5)); }
 .oq-hand b { position: absolute; right: -6%; top: -4%; min-width: 1.4em; padding: 0 .3em; border-radius: 99px; background: var(--oq-gold); color: #3a1a04; font-size: 13px; font-weight: 800; line-height: 1.45; text-align: center; box-shadow: 0 0 0 1.5px #3a1a04; }
 .oq-hand.drop .oq-himg { animation: oqTap .14s ease-out; }
@@ -220,3 +220,6 @@ body.pk-on .pk-ph.oq .pk-act { padding: 12px 22px calc(16px + env(safe-area-inse
 .oq-end.tv .oq-swept { font-size: 2.4vh; }
 .oq-end.tv .oq-hl { gap: 2vh; } .oq-end.tv .oq-hl li { padding: 2vh 2.4vh; border-radius: 2.4vh; } .oq-end.tv .oq-hl li.qn { padding-left: 12vh; }
 .oq-end.tv .oq-hq { width: 8.5vh; height: 8.5vh; left: 1.8vh; } .oq-end.tv .oq-hl span, .oq-end.tv .oq-hl small { font-size: 2.5vh; } .oq-end.tv .oq-hl b { font-size: 3.6vh; } .oq-end.tv .oq-endsub { font-size: 3vh; }
+
+.oq-win { display: block; font-style: normal; font-size: 13px; line-height: 1.2; font-weight: 700; color: #ffe9b8; white-space: nowrap; }
+.oq-tv .oq-win { font-size: 1.25vw; }

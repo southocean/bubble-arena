@@ -1,4 +1,6 @@
 window.I18N && window.I18N.add('khanhoang', {
+  '{0} lên Thị Trấn': '{0} upgraded to a Town', '{0} · {1} Kênh': '{0} · {1} Canals', 'giữ thưởng +{0} điểm': 'holds the +{0} point bonus', 'giữ thưởng': 'holds the bonus',
+  'Mọi người xin thua': 'Everyone else gave up',
   // resources, pieces, names
   'Khẩn Hoang': 'Catan', '🌾 Khẩn Hoang': '🌾 Catan',
   'Lúa': 'Rice', 'Gỗ': 'Wood', 'Đất': 'Clay', 'Trâu': 'Buffalo', 'Đá': 'Stone',
@@ -59,8 +61,8 @@ window.I18N && window.I18N.add('khanhoang', {
   'Lượt bạn: xây, đổi, dùng thẻ': 'Your turn: build, trade, play a card',
   'Hết giờ: hết lượt': 'Time’s up: turn ends', 'Hết giờ: {0} hết lượt': 'Time’s up: {0}’s turn ends',
   '⇄ Đổi': '⇄ Trade', 'Hết lượt': 'End turn', 'Ghe chặn!': 'Boat blocks!', 'mới': 'new',
-  'Lập': 'Found', ': 1 điểm': ': 1 point', 'Lên': 'Upgrade', ': 2 điểm, 2 lá mỗi lần ra số': ': 2 points, 2 cards per roll',
-  '✓ Lên Thị Trấn': '✓ Upgrade to Town',
+  'Lập': 'Found', ': 1 điểm': ': 1 point', 'Lên': 'Upgrade', ': 2 điểm, 2 lá mỗi lần ra số': ': 2 points, 2 cards each time its number is rolled',
+  '✓ Lên Thị Trấn': '✓ Upgrade',
   '{0} tung {1} · {2} lá': '{0} rolled {1} · {2} cards', '{0} tung {1}': '{0} rolled {1}',
   '{0} tung 7: Ghe Cướp!': '{0} rolled 7: Raiders!', '7 · Ghe Cướp!': '7 · Raiders!',
   'đang xây, đổi chác': 'is building, trading', 'đang mời đổi': 'is offering a trade', 'sắp tung': 'is about to roll',
@@ -87,7 +89,7 @@ window.I18N && window.I18N.add('khanhoang', {
   '{0} ra 7! Bạn bỏ': '{0} rolled 7! You drop', 'Bạn ra 7! Bỏ': 'You rolled 7! Drop', 'lá': 'cards',
   'lá · đã chọn {0}': 'cards · {0} picked', 'Hết giờ: bỏ ngẫu nhiên': 'Time’s up: random discard',
   'Chạm những lá bạn muốn bỏ': 'Tap the cards you want to drop', '↺ Chọn lại': '↺ Reset', '✓ Bỏ bài': '✓ Discard',
-  'tới ô khác': 'to another tile', 'Hết giờ: tự dời Ghe Cướp': 'Time’s up: moving the Raider Boat', '✓ Đặt Ghe Cướp': '✓ Place Raider Boat',
+  'tới ô khác': 'to another tile', 'Hết giờ: tự dời Ghe Cướp': 'Time’s up: moving the Raider Boat', '✓ Đặt Ghe Cướp': '✓ Place Boat',
   'Cướp được:': 'Can raid:', 'Cướp 1 lá ngẫu nhiên': 'Take 1 random card', 'Hết giờ: cướp ngẫu nhiên': 'Time’s up: raiding at random',
   'Ô này không cướp được ai': 'No one to raid on this tile',
   '{0} được tha (Ghe Cướp hiền: ≤2 điểm)': '{0} is spared (Gentle Raiders: 2 points or fewer)', '{0} hết lá': '{0} has no cards',
@@ -107,7 +109,7 @@ window.I18N && window.I18N.add('khanhoang', {
   '{0} gom {1}': '{0} swept {1}', 'một thẻ, cả bàn khóc': 'one card, the whole table cries', 'Diễn biến': 'Play by play',
   'giành Dân Quân Mạnh Nhất ({0})': 'takes Mightiest Militia ({0})', 'giành Kênh Dài Nhất ({0})': 'takes Grand Canal ({0})',
   'giành Dân Quân Mạnh Nhất ({0}) của {1}': 'takes Mightiest Militia ({0}) from {1}', 'giành Kênh Dài Nhất ({0}) của {1}': 'takes Grand Canal ({0}) from {1}',
-  'lên Thị Trấn': 'upgraded to Town', 'cướp': 'raided', 'lập Làng': 'founded a Village', 'lập Làng · đủ {0} điểm!': 'founded a Village · reached {0} points!', 'lên Thị Trấn · đủ {0} điểm!': 'upgraded to Town · reached {0} points!',
+  'lên Thị Trấn': 'upgraded to Town', 'cướp': 'raided', 'lập Làng': 'founded a Village', 'rút thẻ Điểm': 'drew a Point card', '{0} rút thẻ Điểm': '{0} drew a Point card', 'rút thẻ Điểm · đủ {0} điểm!': 'drew a Point card · reached {0} points!', 'lập Làng · đủ {0} điểm!': 'founded a Village · reached {0} points!', 'lên Thị Trấn · đủ {0} điểm!': 'upgraded to Town · reached {0} points!',
   'đủ {0} điểm!': 'reaches {0} points!', '{0} đủ {1} điểm!': '{0} reaches {1} points!', 'Bạn đủ {0} điểm!': 'You reach {0} points!',
   'Về phòng': 'To room', 'Ván nữa': 'Again', 'Bạn đang xem ·': 'You’re watching ·',
   // engine messages

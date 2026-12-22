@@ -1,5 +1,6 @@
 /* English for Tá Lả · Phỏm (Phom): the table, buttons, results, rules and refusals. Shared chrome is in cards.js. See i18n/i18n.js. */
 window.I18N && window.I18N.add('tala', {
+  'Đổi phỏm': 'Swap melds', 'Đổi phỏm {0}': 'Swap melds {0}',
   'Tá Lả · Phỏm': 'Phom (Rummy)',
   'Tá Lả · Phỏm.': 'Phom (Rummy).',
 
@@ -52,13 +53,13 @@ window.I18N && window.I18N.add('tala', {
   'gửi': 'add',
   'lá lẻ vào phỏm đã hạ trên bàn, rồi đánh. Ít điểm nhất về nhất (A=1 … K=13).': 'loose cards to melds already on the table, then discard. Fewest points wins (A=1 … K=13).',
   '(không có phỏm) về bét.': '(no melds at all) finishes last.',
-  ': cả bài đều là phỏm, thắng ngay.': ': every card in a meld, an instant win.',
+  ': cả bài đều là phỏm, thắng ngay.': ': win instantly when every card is in a meld, except that with 10 cards you may have one loose card to discard.',
   'Tiền: ăn bài thường không mất gì; bị': 'Money: a normal eat costs nothing; if you get hit by a',
   'ăn chốt': 'final eat',
   '(lá đánh sau khi đã hạ) trả 4 ngay lập tức. Nhì trả nhất 1, ba 2, bét 3, móm 4. Ù: mỗi người trả 5, hoặc người cho ăn lá ù': '(a card thrown after laying down) you pay 4 at once. 2nd pays 1st 1, 3rd pays 2, last pays 3, no melds pays 4. Clean: everyone pays 5, or whoever let the clean card be eaten',
   'đền làng': 'pays for everyone',
   'trả hết.': 'alone.',
-  'Đã hạ mà có người ăn bài, bạn được đánh thêm một lượt (': 'If you have laid down and someone eats your card, you get one more turn (',
+  'Đã hạ mà có người ăn bài, bạn được đánh thêm một lượt (': 'Each eat gives one extra turn in table order, starting with the first player. If you’ve already laid down, you take that turn (',
   'tái': 'extra turn',
   ') và gửi thêm. Bét 3 ván liền thì được': ') and may add more. After 3 last places in a row you may',
   'xin đổi chỗ': 'ask to swap seats',

@@ -125,7 +125,7 @@
       if (v.isTeller) {
         return '<div class="tk-lead"><b>Bạn là Bà kể</b><span>Chọn một tranh, rồi nói một câu gợi ý</span></div>' +
           handGrid(v, 'tk-pick') +
-          '<label class="tk-input"><span>✍️</span><input id="tk-clue" maxlength="80" autocomplete="off" enterkeyhint="send" placeholder="Câu gợi ý (tuỳ chọn)" value="' + esc(tk.clue) + '">' +
+          '<label class="tk-input"><span>✍️</span><input id="tk-clue" maxlength="80" autocomplete="off" enterkeyhint="send" placeholder="Câu gợi ý" value="' + esc(tk.clue) + '">' +
           (tk.sel ? '<span class="tk-inc">' + card(tk.sel) + '</span>' : '') + '<button class="tk-insend" data-act="tk-tell"' + (tk.sel ? '' : ' disabled') + ' aria-label="Kể">🪭</button></label>';
       }
       return '<div class="tk-waitstage">' + '<img class="tk-bakebig" src="' + ART + 'ba-ke.webp' + AV + '" alt="" onerror="this.remove()"><p><b>' + esc(v.teller) + '</b> là Bà kể</p></div>' + (me ? handGrid(v, 'tk-look', 'dim') : '');
@@ -250,7 +250,7 @@
   }
 
   const andList = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' và ' + a[a.length - 1];
-  const gateLine = v => { const w = v.players.filter(p => p.chips >= v.target).map(p => you(v, p.name)); return (w.length ? andList(w) : 'Có người') + ' tới Long Môn: sắp hoá rồng'; };
+  const gateLine = v => { const top = Math.max(...v.players.map(p => p.chips)), w = v.players.filter(p => p.chips >= v.target && p.chips === top).map(p => you(v, p.name)); /* as finish(): only the highest score wins */ return (w.length ? andList(w) : 'Có người') + ' tới Long Môn: sắp hoá rồng'; };
   const status = what => '<div class="tk-status">🪭 Bạn là Bà kể<small>chờ mọi người ' + what + '</small></div>';
 
   /* ---------- modals: the zoom, the board + gallery, the rules ---------- */
@@ -290,10 +290,10 @@
     return '<div class="pk-rules tk-rules"><img class="rules-cover" src="' + ART + 'cover.webp' + AV + '" alt="" onerror="this.remove()">' +
       '<p><b>Tranh Kể</b> (như Dixit). 3–8 người, mỗi người 6 tranh (3 người: 7 tranh).</p>' +
       '<p><b>Bà kể</b> chọn một tranh trên tay và nói một câu gợi ý: một chữ, một câu ca dao, tục ngữ, lời bài hát, một tiếng kêu… Gõ câu đó lên điện thoại thì cả bàn cùng thấy (không bắt buộc).</p>' +
-      '<p>Mọi người <b>góp</b> một tranh của mình hợp với câu gợi ý nhất (3 người: góp hai tranh). Các tranh được xáo và lật lên, rồi mọi người <b>bầu</b> tranh mà mình đoán là của Bà kể (không bầu tranh của mình).</p>' +
-      '<p><b>Tính điểm:</b> ai cũng đoán ra, hoặc không ai đoán ra: Bà kể 0, mọi người +2. Còn lại: Bà kể và người đoán đúng +3. Mỗi phiếu bầu vào tranh của bạn: +1.</p>' +
+      '<p>Mọi người <b>góp</b> một tranh của mình hợp với câu gợi ý nhất (3 người: góp hai tranh). Các tranh được xáo và lật lên, rồi mọi người <b>bầu</b> tranh mà mình đoán là của Bà kể (Bà kể không bầu; không ai bầu tranh của mình).</p>' +
+      '<p><b>Tính điểm:</b> ai cũng đoán ra, hoặc không ai đoán ra: Bà kể 0, người bầu +2. Còn lại: Bà kể và người đoán đúng +3. Mỗi phiếu vào tranh bạn góp: +1.</p>' +
       '<div class="tk-rex">' + ['c6', 'c12', 'c33'].map(c => card(c)).join('') + '</div>' +
-      '<p>Mẹo: câu gợi ý đừng rõ quá, cũng đừng khó quá. Cá chép nào tới <b>Long Môn</b> trước (' + T + ' điểm) thì hoá rồng.</p>' +
+      '<p>Mẹo: câu gợi ý đừng rõ quá, cũng đừng khó quá. Khi có cá chép tới <b>Long Môn</b> (' + T + ' điểm) thì hết ván, ai cao điểm nhất hoá rồng.</p>' +
       '<p><b>Đồng hồ:</b> Bà kể hết giờ thì lượt kể chuyển sang người sau. Góp và bầu hết giờ thì máy làm hộ người chậm. Hết tranh thì xáo lại tranh đã dùng.</p></div>';
   }
 
@@ -517,17 +517,20 @@
   function startFish() {
     if (tk.raf || typeof requestAnimationFrame === 'undefined') return;
     let last = Date.now();
+    const phone = document.body.classList.contains('phone-body'); // a phone's carp hold still between swims (battery): then this only looks in 4 times a second
     const tick = () => {
-      tk.raf = requestAnimationFrame(tick);
+      let rest = phone; tk.raf = 1;
+      const next = () => { if (rest) tk.raf = setTimeout(() => requestAnimationFrame(tick), 250); else tk.raf = requestAnimationFrame(tick); };
       if (tk.tagsDirty || Date.now() - (tk.tagsAt || 0) > 600) { const b = document.querySelector('.tk-river'); if (b) { tk.tagsDirty = false; tk.tagsAt = Date.now(); layoutTags(b); } } // again now and then: the panel may still be growing in
-      const els = document.querySelectorAll('.tk-swim[data-fish]'); if (!els.length) return;
+      const els = document.querySelectorAll('.tk-swim[data-fish]'); if (!els.length) { next(); return; }
       const now = Date.now(), dt = Math.min(.1, (now - last) / 1000), box = els[0].parentNode, Hb = box.clientHeight || 1; last = now; let see = false;
       els.forEach(el => {
         const F = tk.fish[el.dataset.fish]; if (!F) return;
         const c = fishAt(F, now), cv = el.firstChild, tag = box.querySelector('.tk-tag[data-tag="' + CSS.escape(el.dataset.fish) + '"]');
         const want = c.face || (F.face >= 0 ? 1 : -1); // a fish at rest finishes its turn: never left edge-on
         F.face += Math.max(-dt * 7, Math.min(dt * 7, want - F.face)); // turning round takes ~0.3 s (a squash through edge-on)
-        F.wph = (F.wph || 0) + dt * 2 * Math.PI / c.per;
+        const still = phone && !F.intro && !c.moving && !c.air && F.face === want;
+        if (still) { c.bob = 0; c.pitch = 0; } else { rest = false; F.wph = (F.wph || 0) + dt * 2 * Math.PI / c.per; }
         const hopPx = c.hop * Hb / 100, y = c.y + (c.bob || 0);
         el.style.left = c.x.toFixed(2) + '%'; el.style.top = y.toFixed(2) + '%';
         cv.style.translate = '0 ' + (-hopPx).toFixed(1) + 'px';
@@ -542,6 +545,7 @@
       });
       tk.bridgeSee = see;
       const b = box.querySelector('.tk-bridge'); if (b) b.classList.toggle('see', see);
+      next();
     };
     tk.raf = requestAnimationFrame(tick);
   }

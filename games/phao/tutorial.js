@@ -28,7 +28,7 @@
       { title: 'Phones & the big screen', sub: 'Điện thoại & TV', text: 'Your cards live on your phone: tap one to see it big, select, then play. The big screen shows whose turn it is, how many Pháo are left, and the boom risk. Watch it, it tells you when to be scared.',
         stage: '<div class="tt-row"><div class="tt-phone"><div class="tt-ph-top">👉 YOUR TURN</div><div class="tt-ph-hand">' + card('skip') + card('pho') + card('defuse') + '</div><div class="tt-ph-btn">DRAW</div></div>' +
           '<div class="tt-tv"><div class="tt-risk"><i></i></div>🧨 3 Pháo · <b>18%</b> boom risk</div></div>' },
-      { title: 'Out? Become a ghost', sub: 'Bạn đã thành ma 👻', text: 'Exploded? You are not done. Your ghost gets four one-time powers: peek at the top card, sneak a Pháo to the top, shuffle the deck, all secret, and Lì Xì from beyond: gift a living player a food card, in public.',
+      { title: 'Out? Become a ghost', sub: 'Bạn đã thành ma 👻', text: 'Exploded? You are not done. Your ghost gets one-time powers: peek at the top card, sneak a Pháo to the top (first ghost only), shuffle the deck, all secret, and Lì Xì from beyond: gift a living player a food card, in public.',
         stage: '<div class="tt-row"><div class="tt-big tt-float">👻</div><div class="tt-powers"><span>🔮 peek</span><span>🧨 Pháo on top</span><span>🔀 shuffle</span><span>🧧 gift</span></div></div>' }
     ];
     if (packs && (packs.mega || packs.bua)) {

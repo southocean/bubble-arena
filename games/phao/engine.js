@@ -494,6 +494,7 @@
       // 5 different cards (any 5 with different names) -> take any card from the discard pile
       if (new Set(cards.map(c => c.t)).size !== 5) return 'The 5 cards must all be different';
       if (cards.some(c => NO_DIG.indexOf(c.t) >= 0)) return 'A Pháo can’t be played';
+      if (holdsBomb(p) && cards.some(c => c.t === 'charm')) return 'That card cannot be used in a combo'; // it is holding a live Pháo
       if (!digPool(s).length) return 'The discard pile has nothing to take yet';
       kind = 'five'; t = 'five';
     } else return 'Play 1, 2, 3 or 5 different cards';

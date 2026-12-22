@@ -116,3 +116,7 @@
 .pk-btns.un-row { grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr); }
 .un-right { display: grid; grid-template-columns: repeat(var(--n, 1), minmax(0, 1fr)); gap: 8px; }
 .un-right .un-cbtn { min-height: 64px; }
+
+.un-dir.still svg { rotate: none; animation: unFlip .55s cubic-bezier(.3, .7, .3, 1) 1 both; }
+.un-dir.still path { fill: rgba(255, 248, 231, .24); }
+@keyframes unFlip { from { transform: scaleX(-1); } to { transform: none; } }

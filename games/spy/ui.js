@@ -33,7 +33,7 @@
   }
   // your word: the sealed envelope; hold it (or tap on desktop) to read
   function secret(v, big) {
-    const word = v.iAmBlank ? '<b class="sp-w blank">Mũ Trắng</b><small>Bạn không có từ. Nghe mọi người rồi tả cho khớp!</small>' : '<small>Từ của bạn</small><b class="sp-w">' + esc(v.myWord || '') + '</b>';
+    const word = v.iAmBlank ? '<b class="sp-w blank">Mũ Trắng</b><small>Bạn không có từ. Nghe mọi người rồi tả cho khớp!</small>' : (v.know ? '<em class="sp-iam ' + (v.iAmSpy ? 'spy' : 'civ') + '">' + (v.iAmSpy ? 'Bạn là gián điệp!' : 'Bạn là Dân thường') + '</em>' : '') + '<small>Từ của bạn</small><b class="sp-w">' + esc(v.myWord || '') + '</b>';
     return '<div class="sp-secret' + (big ? ' big' : '') + (sp.peek ? ' open' : '') + '" data-act="sp-peek">' +
       '<div class="sp-env">' + img('back') + '<span class="sp-hold">' + (big ? 'Giữ để xem từ' : '🔒 Giữ xem từ') + '</span></div>' +
       '<div class="sp-word">' + (v.iAmBlank ? img('blank', 'sp-wart') : '') + word + '</div></div>';
@@ -57,7 +57,7 @@
   }
   function body(v) {
     const me = v.players.find(p => p.name === v.me), st = v.stage;
-    if (st === 'see') return (me ? secret(v, true) : '') + '<p class="sp-hint">Đừng cho ai thấy! Có người nhận từ hơi khác: đó là <b>gián điệp</b>' + (v.blank ? ', và một người không có từ (<b>Mũ Trắng</b>)' : '') + '.</p>' + seenRow(v);
+    if (st === 'see') return (me ? secret(v, true) : '') + '<p class="sp-hint">Đừng cho ai thấy! ' + (v.know ? 'Gián điệp nhận từ hơi khác, và biết mình là <b>gián điệp</b>' : 'Có người nhận từ hơi khác mà không biết: đó là <b>gián điệp</b>') + (v.blank ? ', và một người không có từ (<b>Mũ Trắng</b>)' : '') + '.</p>' + seenRow(v);
     let h = me && v.meAlive ? secret(v, false) : '';
     if (st === 'desc') {
       const mine = v.speaker === v.me;
@@ -126,7 +126,7 @@
     }
     if (v.stage === 'out') {
       const done = v.ready.indexOf(v.me) >= 0, late = v.players.filter(p => v.ready.indexOf(p.name) < 0).map(p => esc(p.name));
-      return '<div class="pk-turn">' + bar('Hết giờ: vòng sau tự bắt đầu') + (done ? say('Chờ ' + (late.length <= 2 ? late.join(', ') : late.length + ' người')) : row('<button class="btn timed" data-act="sp-next">▶ Vòng sau</button>')) + '</div>';
+      return '<div class="pk-turn">' + bar(v.last ? '' : 'Hết giờ: vòng sau tự bắt đầu') + (done ? say('Chờ ' + (late.length <= 2 ? late.join(', ') : late.length + ' người')) : row('<button class="btn timed" data-act="sp-next">' + (v.last ? 'Xem kết quả' : '▶ Vòng sau') + '</button>')) + '</div>';
     }
     return '';
   }
@@ -146,12 +146,12 @@
   }
   function rules() {
     return '<div class="pk-rules sp-rules"><img class="rules-cover" src="' + ART + 'cover.webp' + AV + '" alt="" onerror="this.remove()">' +
-      '<p><b>Ai Là Gián Điệp</b>. 4–12 người. Ai cũng nhận một từ bí mật trên điện thoại. Đa số là <b>Dân thường</b>, cùng một từ (vd. <q>Phở</q>). <b>Gián điệp</b> (1 người; từ 7 người: 2) nhận một từ hơi khác (<q>Bún bò</q>). Không ai biết mình là ai!</p>' +
+      '<p><b>Ai Là Gián Điệp</b>. 4–12 người. Ai cũng nhận một từ bí mật trên điện thoại (trừ Mũ Trắng, nếu bật). Đa số là <b>Dân thường</b>, cùng một từ (vd. <q>Phở</q>). <b>Gián điệp</b> (1 người; từ 7 người: 2) nhận một từ hơi khác (<q>Bún bò</q>). Mặc định gián điệp <b>biết mình là gián điệp</b> nên phải giả vờ. Chủ phòng có thể tắt: khi đó không ai biết mình là ai.</p>' +
       '<p><b>Mũ Trắng</b> (tuỳ chọn, từ 6 người): không có từ, phải nghe rồi tả cho khéo.</p>' +
       '<p><b>Tả:</b> lần lượt, mỗi người nói to một câu ngắn về từ của mình. Rõ quá thì gián điệp đoán ra; mơ hồ quá thì bị nghi.</p>' +
       '<p><b>Chủ đề:</b> chủ phòng chọn một chủ đề (Con vật, Đồ ăn…). Cả bàn biết chủ đề, nên gián điệp chỉ phải đoán trong đó. <q>Trộn tất cả</q> thì chủ đề cũng bí mật.</p>' +
       '<p><b>Bầu:</b> ai cũng tả xong thì mọi người bầu người bị nghi nhất. Nhiều phiếu nhất bị loại và bị lật <b>vai</b>, không lật từ: cả ván dùng chung một cặp từ. Hoà thì bầu lại giữa những người hoà; hoà nữa thì không ai bị loại.</p>' +
-      '<p><b>Cơ hội cuối:</b> gián điệp bị bắt được đoán từ của Dân thường: đúng thì phe gián điệp thắng luôn. Mũ Trắng bị loại cũng được đoán: đúng thì thắng một mình.</p>' +
+      '<p><b>Cơ hội cuối:</b> gián điệp bị bắt được đoán từ của Dân thường (chủ phòng có thể tắt): đúng thì phe gián điệp thắng luôn. Mũ Trắng bị loại cũng được đoán: đúng thì thắng một mình.</p>' +
       '<p><b>Thắng:</b> Dân thường thắng khi loại hết gián điệp và Mũ Trắng. Gián điệp (cùng Mũ Trắng) thắng khi chỉ còn một Dân thường.</p></div>';
   }
 
@@ -289,7 +289,7 @@
     phone, tvHTML, onAct, phoneModal,
     onEvents: (evs, v, ctx, first) => { if (v.stage !== 'vote') sp.sel = null; events(evs, v, ctx, first, false); },
     tvEvents: (evs, v, first) => { const L0 = sp.seen || 0; events(evs.filter(e => e.seq > L0), v, null, first, true); sp.seen = evs.length ? evs[evs.length - 1].seq : L0; },
-    lobbyOptsHTML: (v, attr) => { const o = Object.assign({ pack: 'all', spyGuess: 1 }, v.spOpts || {}), R = (k, l, list) => C().optsRow(v, attr, k, l, list, o); return '<div class="pk-opts">' + packs(o.pack, attr) + R('spyGuess', 'Gián điệp bị bắt', [[1, 'Được đoán từ'], [0, 'Thua luôn']]) + R('spies', 'Gián điệp', [[0, 'Tự động'], [1, '1'], [2, '2']]) + R('blank', 'Mũ Trắng', [[0, 'Không'], [1, 'Có (6+)']]) + R('descSec', 'Giờ tả', [[0, 'Thong thả'], [30, '30s'], [60, '60s']]) + R('voteSec', 'Giờ bầu', [[0, 'Thong thả'], [45, '45s'], [90, '90s']]) + '</div>'; },
+    lobbyOptsHTML: (v, attr) => { const o = Object.assign({ pack: 'all', spyGuess: 1, know: 1 }, v.spOpts || {}), R = (k, l, list) => C().optsRow(v, attr, k, l, list, o); return '<div class="pk-opts">' + packs(o.pack, attr) + R('know', 'Gián điệp', [[1, 'Biết vai mình'], [0, 'Không biết']]) + R('spyGuess', 'Gián điệp bị bắt', [[1, 'Được đoán từ'], [0, 'Thua luôn']]) + R('spies', 'Số gián điệp', [[0, 'Tự động'], [1, '1'], [2, '2']]) + R('blank', 'Mũ Trắng', [[0, 'Không'], [1, 'Có (6+)']]) + R('descSec', 'Giờ tả', [[0, 'Thong thả'], [30, '30s'], [60, '60s']]) + R('voteSec', 'Giờ bầu', [[0, 'Thong thả'], [45, '45s'], [90, '90s']]) + '</div>'; },
     rulesHTML: rules
   };
 })();

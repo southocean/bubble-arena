@@ -101,7 +101,7 @@
     return '<div class="tx-me' + (v.myTurn ? ' turn' : '') + (me.chips === 0 ? ' broke' : '') + '" data-src="' + esc(me.name) + '">' +
       '<div class="tx-mstat"><span class="tx-mlab">Bài của bạn</span><span class="tx-purse big" data-purse="' + esc(me.name) + '">' + coin() + '<b>' + me.chips + '</b><small>xu</small></span>' +
       '<span class="tx-msc"><b>' + sgn(me.score) + '</b><small>điểm</small></span></div>' +
-      '<div class="tx-hand">' + (me.cards.length ? runsHTML(me.runs, 'md', v, '--u:' + u.toFixed(2) + ';--g:' + gaps + 'px') : '<span class="tx-none big">Chưa có lá nào: lá nào cũng là điểm cộng</span>') + '</div></div>';
+      '<div class="tx-hand">' + (me.cards.length ? runsHTML(me.runs, 'md', v, '--u:' + u.toFixed(2) + ';--g:' + gaps + 'px') : '<span class="tx-none big">Chưa có lá nào</span>') + '</div></div>';
   }
   function actions(v) {
     const A = K(), me = meOf(v);
@@ -137,7 +137,7 @@
       '<p><b>✋ Lấy:</b> ôm lá bài cùng hết xu trên đó, rồi lật lá mới và chọn tiếp. Hết xu thì <b>phải lấy</b>.</p>' +
       '<p><b>Tính điểm:</b> mỗi lá là điểm bằng số của nó, nhưng <b>dây số liền nhau chỉ tính lá nhỏ nhất</b>. Mỗi xu còn lại trừ 1 điểm.</p>' +
       '<div class="tx-rexs">' + ex([27, 28, 29, 30]) + '<span class="tx-req">= 27 điểm</span></div>' +
-      '<p><b>Hết bài:</b> ai <b>ít điểm nhất thắng</b>. Hoà điểm thì ai nhiều xu hơn thắng.</p>' +
+      '<p><b>Hết bài:</b> ai <b>ít điểm nhất thắng</b>. Hoà điểm thì ai nhiều xu hơn thắng. Bằng cả điểm lẫn xu thì đồng hạng.</p>' +
       '<p class="tx-rcat">' + img('cat-nghi', 'tx-rcimg') + '<span>Lá to mà có cả đống xu thì sao? Lá nằm sát dây của bạn thì lấy sớm, kẻo người khác cướp.</span></p></div>';
   }
 

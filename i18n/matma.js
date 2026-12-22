@@ -1,4 +1,5 @@
 window.I18N && window.I18N.add('matma', {
+  'Đội Xanh đang đoán': 'Blue team is guessing', 'Đội Đỏ đang đoán': 'Red team is guessing',
   'Đỏ': 'Red',
   'Xanh': 'Blue',
   'Đội Đỏ': 'Red team',
@@ -40,7 +41,7 @@ window.I18N && window.I18N.add('matma', {
   'Chờ': 'Waiting for',
   'bắt đầu': 'to start',
   'Hết giờ: mất lượt': 'Time’s up: turn lost',
-  'Một từ gợi ý': 'One clue word',
+  'Một từ gợi ý': 'Clue',
   'Hết giờ: đội {0} mất lượt': 'Time’s up: {0} team loses its turn',
   'Hết giờ: đổi lượt': 'Time’s up: turn changes',
   'Bớt': 'Less',

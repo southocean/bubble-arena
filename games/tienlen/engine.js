@@ -149,7 +149,7 @@
     }
     function setTurn(s, i, now) {
       const t = s.tn;
-      t.turn = i; t.deadline = i >= 0 ? now + opts(s).turnSec * 1000 : null;
+      t.turn = i; t.deadline = i >= 0 && opts(s).turnSec > 0 ? now + opts(s).turnSec * 1000 : null;
       if (i < 0) return;
       const p = s.players[i];
       if (t.trick && !canBeat(p.hand, t.trick.kind)) { // nothing in hand beats it (e.g. a pair on the table, one card left): pass for them
@@ -207,17 +207,16 @@
       ev(s, { type: 'play', by: name, cards: sortHand(cards), kind: k.kind, n: k.n, top: k.top });
       if (!p.hand.length && cards.some(c => c[0] === '2')) {
         // về bằng heo: out of the hand, but ranked bét (placed in endHandNow, after everyone still playing)
-        p.heoOut = true; (t.heoOut = t.heoOut || []).unshift(name); stat(s, name, 'heoOut');
+        p.heoOut = true; (t.heoOut = t.heoOut || []).push(name); stat(s, name, 'heoOut');
         log(s, '🐷 ' + name + ' về bằng heo — xử bét'); ev(s, { type: 'heoOut', who: name });
         const left = s.players.filter(inHand);
         if (left.length <= 1 || left.every(q => q.cong)) return endHandNow(s, now);
       } else if (!p.hand.length) {
         t.finished.push(name); p.out = t.finished.length;
         log(s, '🏁 ' + name + ' về ' + ['nhất', 'nhì', 'ba', 'bét'][p.out - 1]); ev(s, { type: 'out', who: name, place: p.out });
-        const left = s.players.filter(inHand);
         // the first to go out ends the hand for anyone who never played (cóng)
         if (p.out === 1) s.players.forEach(q => { if (q !== p && !q.played) q.cong = true; });
-        if (left.length <= 1 || left.every(q => q.cong)) return endHandNow(s, now);
+        if (s.players.filter(inHand).length <= 1) return endHandNow(s, now);
       }
       return advance(s, now);
     }

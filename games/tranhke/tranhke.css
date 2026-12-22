@@ -573,3 +573,6 @@
 .tk-zdot { width: 26px; height: 26px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
 .tk-zdot::after { content: ''; width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 255, 255, .32); transition: width .2s, background .2s; }
 .tk-zdot.on::after { width: 22px; border-radius: 5px; background: var(--gold, #f5c542); box-shadow: 0 0 8px rgba(245, 197, 66, .6); }
+/* telling: my six pictures, the hint box and the buttons on one screen, on short phones too */
+.pk-ph.tk .tk-grid.n3:has(+ .tk-input) { width: 100%; max-width: calc(100dvh - 413px); margin-inline: auto; box-sizing: border-box; }
+@media (max-height: 740px) { .pk-ph.tk .tk-lead:has(+ .tk-grid + .tk-input) b { display: none; } .pk-ph.tk .tk-grid.n3:has(+ .tk-input) { max-width: calc(100dvh - 386px); } }

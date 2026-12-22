@@ -70,7 +70,13 @@
       const g = s.ng, o = opts(s);
       g.stage = 'team'; g.team = []; g.votes = {}; g.plays = {}; g.cards = []; g.stageAt = now;
       g.deadline = o.talkSec ? now + o.talkSec * 1000 : null;
+      fillGone(s);
       ev(s, { type: 'lead', who: leader(s), mission: g.mission, rejects: g.rejects });
+    }
+    // too few players left to fill the team: those who left take the missing places (they play Thành by themselves)
+    function fillGone(s) {
+      const g = s.ng, short = g.sizes[g.mission] - live(s).length, gone = s.players.filter(p => p.gone).map(p => p.name);
+      for (const n of gone) if (g.team.filter(t => gone.indexOf(t) >= 0).length < short && g.team.indexOf(n) < 0) g.team.push(n);
     }
     function propose(s, now) {
       const g = s.ng, o = opts(s);
@@ -325,8 +331,8 @@
       const now = Date.now();
       if (!live(s).some(q => g.roles[q.name] === 'ng')) { finish(s, 'nq', 'empty'); return null; }
       if (!live(s).some(q => g.roles[q.name] === 'nq')) { finish(s, 'ng', 'empty'); return null; }
-      if (g.stage === 'deal') { if (live(s).every(q => g.ready.indexOf(q.name) >= 0)) toTeam(s, now); }
-      else if (g.stage === 'team') { g.team = g.team.filter(n => n !== name); if (leader(s) === name) { fixLead(s); toTeam(s, now); } }
+      if (g.stage === 'deal') { fixLead(s); if (live(s).every(q => g.ready.indexOf(q.name) >= 0)) toTeam(s, now); }
+      else if (g.stage === 'team') { g.team = g.team.filter(n => n !== name); if (leader(s) === name) { fixLead(s); toTeam(s, now); } else fillGone(s); }
       else if (g.stage === 'vote') { if (!(name in g.votes)) g.votes[name] = true; if (allVoted(s)) reveal(s, now); }
       else if (g.stage === 'mission') { if (g.team.indexOf(name) >= 0 && !g.plays[name]) g.plays[name] = 't'; if (g.team.every(n => g.plays[n])) toFlip(s, now); }
       else if (g.stage === 'letter' && g.letterBy === name && !g.letterRead) { fixLead(s); toTeam(s, now); }

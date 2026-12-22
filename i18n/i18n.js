@@ -84,14 +84,17 @@
     (/^(always|as|this|its|yours|perhaps|plus|us)$|ss$|us$/.test(w) ? w : /[^aeiou]ies$/.test(w) ? w.slice(0, -3) + 'y' : /(ch|sh|ss|x|zz)es$/.test(w) ? w.slice(0, -2) : /s$/.test(w) ? w.slice(0, -1) : w);
   const VERB = /^(\s*)([a-z]+(?:n’t)?)(?=\s|$|[!.,:])/;
   const you = s => s.replace(/^(\W*You )([a-z]+(?:n’t)?)\b(?!’)/, (_, a, w) => a + base(w));
+  const ONE = /(^|[^\d.,])1 (times|hands|kicks|doubles|sticks|cards|points|coins|rounds|votes|turns|squares|players|games|souls|stages)\b/g;
+  const neat = s => (en ? s.replace(ONE, (_, a, w) => a + '1 ' + w.slice(0, -1)).replace(/(^|[^\d.])(\d{1,3})\.(\d{3})(?![\d.])/g, '$1$2,$3') : s);
   const miss = new Map();
   function t(text) {
-    if (!text || !HAS.test(text)) return text;
+    if (!text) return text;
+    if (!HAS.test(text)) return neat(text);
     const k = scope + '|' + text; let r = cache.get(k);
     if (r === undefined) {
       const s = norm(text), h = tr(s, 0);
       if (h == null && !names.has(s)) miss.set(s, scope);
-      r = h == null ? text : /^\s*/.exec(text)[0] + (en && /^\W*Bạn /.test(s) ? you(h) : h) + /\s*$/.exec(text)[0];
+      r = h == null ? text : /^\s*/.exec(text)[0] + neat(en && /^\W*(Bạn|You) /.test(s) ? you(h) : h) + /\s*$/.exec(text)[0];
       if (cache.size > 6000) cache.clear();
       cache.set(k, r);
     }

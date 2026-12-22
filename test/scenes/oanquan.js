@@ -53,6 +53,7 @@ window.MORE_SCENES.push(rig => {
     oqmid: () => { start(MID); done(); },
     // the clock's pick, then Nam taps another square
     oqpick: () => { start(MID); done(); },
+    oqgiveup: () => { start({ d: [1, 0, 2, 1, 1, 0, 1, 1, 2, 1, 0, 0], q: [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0], cap: [{ d: 10, q: 0 }, { d: 30, q: 1 }] }); done(); },
     oqwait: () => { start(Object.assign({ turn: 1 }, MID)); done(); },
     oqnoclock: () => { start(Object.assign({ opts: { turnSec: 0 } }, MID)); S.oq.deadline = null; done(); },
     oqwatch: () => { start(MID); done(); },

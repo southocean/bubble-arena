@@ -8,6 +8,7 @@ export default [
   ['oq03-first', G, 'The first move', 'Five dân in every square, a quan alone in each half-moon. Your row is the bottom one; the clock’s pick is selected, its landing squares dashed, the ring on the button the clock would press.', 'oqfirst', P, ME, []],
   ['oq04-mid', G, 'Your turn, mid-game', '', 'oqmid', P, ME, []],
   ['oq05-pick', G, 'You tap another square', 'The tap only picks: its two landing squares dash (blue left, gold right); ⬅ Rải · Rải ➡ wait in the thumb zone.', 'oqpick', P, ME, [`(() => { const e = document.querySelector('.oq-pit.can:not(.sel)'); if (!e) throw new Error('no other square'); e.click(); })()`, 'WAIT:300']],
+  ['oq04b-giveup', G, 'The game is decided: a way out', 'Offered once, to whoever is behind; Chơi tiếp closes it, it stays in the menu.', 'oqgiveup', P, ME, ['WAIT:600']],
   ['oq06-wait', G, 'Linh is thinking', 'Her mascot thinks, her strip glows; the clock badge says what happens at zero.', 'oqwait', P, ME, []],
   ['oq07-sow', G, 'A sow in motion', 'The hand drops one pebble per pit (with a tick), the count in its hand.', 'oqsow', P, ME, [`window.__oqGo()`, 'WAIT:900']],
   ['oq08-sow-repick', G, 'Picked up again: the sow runs on', '', 'oqsow', P, ME, [`window.__oqGo()`, 'WAIT:1850']],

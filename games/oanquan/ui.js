@@ -28,6 +28,8 @@
   const wrap = i => ((i % 12) + 12) % 12;
   const meOf = v => v.players.find(p => p.name === v.me);
   const pOf = (v, seat) => v.players.find(p => p.seat === seat) || { name: '', seat, cap: { d: 0, q: 0 }, debt: 0, st: {} };
+  // the win odds beside the score; during a sow they stay as they were, so they never give away how it ends
+  function oddsOf(v, name) { if (v.odds && !v.beat) oq.odds = { g: v.game, o: v.odds }; const x = oq.odds && oq.odds.g === v.game && oq.odds.o[name]; return x == null || x === false ? null : Math.max(1, Math.min(99, Math.round(x * 100))); }
   const who = (v, n) => (n === v.me ? 'Bạn' : esc(n));
   const since = (v, ago) => Date.now() - ((v.receivedAt || Date.now()) - (ago || 0));
   const hash = (a, b) => { let h = (a * 73856093) ^ (b * 19349663); h = Math.imul(h ^ (h >>> 13), 0x5bd1e995); return ((h ^ (h >>> 15)) >>> 0) / 4294967296; };
@@ -88,7 +90,10 @@
     });
     return { d, q, cap, hand: L.kind === 'sow' ? hand : null, idx, step: idx >= 0 ? L.steps[idx] : null, el, live: true };
   }
-  const scoreOf = (v, f, seat) => f.cap[seat].d + 10 * f.cap[seat].q - (pOf(v, seat).debt || 0) + (pOf(v, 1 - seat).debt || 0);
+  function scoreOf(v, f, seat) {
+    const L = v.last, pending = f.live && L.kind === 'fill' ? L.steps.filter(x => x.from !== L.seat && x.t > f.el).length : 0;
+    return f.cap[seat].d + 10 * f.cap[seat].q - (pOf(v, seat).debt || 0) + (pOf(v, 1 - seat).debt || 0) + (L && L.seat === seat ? pending : -pending);
+  }
   // book the next redraw at the next step of the sow (the steps never need the server)
   function schedule(v, f, tv) {
     const k = tv ? 't' : 'p'; clearTimeout(oq.tmr[k]);
@@ -175,7 +180,7 @@
     const sc = scoreOf(v, f, seat), md = mood(v, seat, f);
     return '<div class="oq-pl s' + seat + (top ? ' top' : ' bot') + (turn ? ' turn' : '') + (me ? ' me' : '') + (p.gone ? ' gone' : '') + '" data-seat="' + seat + '">' +
       '<span class="oq-masc m-' + md + '" data-key="m' + seat + '">' + ['think', 'happy', 'sad'].map(m => img(kid(v, seat, tv) + '-' + m, 'oq-mi ' + m)).join('') + '</span>' +
-      '<div class="oq-plt"><b class="oq-nm">' + esc(p.name) + (p.gone ? ' 🚪' : '') + '</b><span class="oq-sc"><b>' + sc + '</b>' + (p.debt && !(v.beat === 'fill' && v.curSeat === seat) ? '<small><em>vay ' + p.debt + '</em></small>' : '') + '</span></div>' +
+      '<div class="oq-plt"><b class="oq-nm">' + esc(p.name) + (p.gone ? ' 🚪' : '') + '</b><span class="oq-sc"><b>' + sc + '</b>' + (v.phase === 'play' && oddsOf(v, p.name) != null ? '<i class="oq-win">thắng ' + oddsOf(v, p.name) + '%</i>' : '') + (p.debt && !(v.beat === 'fill' && v.curSeat === seat) ? '<small><em>vay ' + p.debt + '</em></small>' : '') + '</span></div>' +
       pile(v, f, seat, tv) + (extra || '') +
       (!tv && top ? '<button class="pk-guide-btn oq-guide" data-act="oq-guide">Luật</button>' : '') + (!tv && !top ? '<i class="fab-spot oq-fab" aria-hidden="true"></i>' : '') + '</div>';
   }
@@ -202,7 +207,7 @@
     const clock = timed ? A.tbar(end, v.msTotal, 'Hết giờ: tự rải') : '';
     const wait = (t, ck) => '<div class="pk-turn">' + (ck ? clock : '') + '<div class="pk-btns cols1"><div class="pk-wait-row oq-wait"><span>' + t + '</span></div></div></div>';
     const c = '<b>' + esc(v.cur || '') + '</b>';
-    if (v.beat === 'end') return wait('Hết quan, tàn dân · <b>thu quân</b>');
+    if (v.beat === 'end') return wait((v.last.why === 'nofill' ? 'Hết dân để rải' : v.last.why === 'long' ? 'Ván quá dài' : 'Hết quan, tàn dân') + ' · <b>thu quân</b>');
     if (!me || me.gone) return wait('Bạn đang xem · lượt của ' + c, !v.beat);
     if (v.beat === 'fill') return wait((v.myTurn ? '<b>Bạn</b>' : c) + ' hết dân');
     if (v.beat === 'sow') return wait((v.last && v.last.who === v.me ? '<b>Bạn</b>' : '<b>' + esc(v.last ? v.last.who : v.cur) + '</b>') + ' đang rải');
@@ -242,7 +247,7 @@
     if (v.phase === 'over') return '<main class="oq-tv over">' + bg() + endHTML(v, true) + '</main>';
     const f = frame(v); schedule(v, f, true); fxSteps(v, f, true, null);
     const clock = v.ms != null && v.msTotal && !v.beat ? K().tbar((v.receivedAt || Date.now()) + v.ms, v.msTotal, 'Hết giờ: tự rải') : '';
-    const say = v.beat === 'end' ? 'Hết quan, tàn dân · thu quân' : v.beat === 'fill' ? '<b>' + esc(v.cur) + '</b> hết dân · rải lại quân' : v.beat === 'sow' ? '<b>' + esc(v.last.who) + '</b> đang rải' : '<b>' + esc(v.cur || '') + '</b> đang tính';
+    const say = v.beat === 'end' ? (v.last.why === 'nofill' ? 'Hết dân để rải · thu quân' : v.last.why === 'long' ? 'Ván quá dài · thu quân' : 'Hết quan, tàn dân · thu quân') : v.beat === 'fill' ? '<b>' + esc(v.cur) + '</b> hết dân · rải lại quân' : v.beat === 'sow' ? '<b>' + esc(v.last.who) + '</b> đang rải' : '<b>' + esc(v.cur || '') + '</b> đang tính';
     const seat = v.beat === 'sow' && v.last ? v.last.seat : v.curSeat;
     const turn = '<div class="oq-tturn"><p>' + say + '</p>' + clock + '</div>';
     return '<main class="oq-tv">' + bg() + strip(v, f, 1, true, true, seat === 1 ? turn : '') + '<div class="oq-tboard">' + board(v, f, true) + '</div>' + strip(v, f, 0, false, true, seat === 0 ? turn : '') + '</main>';
@@ -255,7 +260,7 @@
     const sc = v.final || [pOf(v, 0).score, pOf(v, 1).score];
     const order = W == null ? [0, 1] : [W, 1 - W];
     const title = W == null ? 'Hoà!' : '<span class="oq-endnm">' + who(v, wp.name) + '</span>&nbsp;thắng!';
-    const sub = { quan: 'Hết quan, tàn dân', host: 'Chủ phòng kết thúc sớm', empty: 'Đối thủ đã rời bàn', nofill: 'Hết dân để rải', long: 'Ván quá dài, dừng lại' }[v.why] || '';
+    const sub = { quan: 'Hết quan, tàn dân', host: 'Chủ phòng kết thúc sớm', concede: 'Đối thủ xin thua', empty: 'Đối thủ đã rời bàn', nofill: 'Hết dân để rải', long: 'Ván quá dài, dừng lại' }[v.why] || '';
     const head = '<div class="oq-endhead">' + '<span class="oq-endart"><i class="oq-rays" aria-hidden="true"></i>' + img(kid(v, W == null ? 0 : W, tv) + '-happy', 'oq-endk') + (W == null ? img(kid(v, 1, tv) + '-happy', 'oq-endk two') : '') + '</span>' +
       (tv ? '' : '<i class="fab-spot end-ok oq-endfab" aria-hidden="true"></i>') +
       '<div class="oq-endtt"><h2 class="oq-endst"><span class="oq-endt">' + title + '</span></h2>' + (sub ? '<p class="oq-endsub">' + sub + '</p>' : '') +

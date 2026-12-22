@@ -1,4 +1,5 @@
 window.I18N && window.I18N.add('dongtam', {
+  'đặt': 'played', 'đặt {0} khi': 'played {0} when',
   'Bạn': 'You',
   'Màn': 'Stage',
   'Màn {0}': 'Stage {0}',
@@ -77,7 +78,7 @@ window.I18N && window.I18N.add('dongtam', {
   'sen. Mọi lá nhỏ hơn bị bỏ ra hồ, rồi chơi tiếp.': 'lotus. Every lower card is thrown out of play, then play goes on.',
   ': ai cũng đồng ý thì mỗi người bỏ lá nhỏ nhất của mình, ngửa ra cho cả bàn xem.': ': if everyone agrees, each player drops their lowest card, face up for the whole table to see.',
   'Thưởng:': 'Rewards:',
-  'qua màn 2, 5, 8 được thêm chuông; qua màn 3, 6, 9 thêm sen (tối đa 5 sen, 3 chuông).': 'clear stage 2, 5 or 8 for an extra bell; clear stage 3, 6 or 9 for an extra lotus (max 5 lotus, 3 bells).',
+  'qua màn 2, 5, 8 được thêm chuông; qua màn 3, 6, 9 thêm sen (tối đa 5 sen, 3 chuông; màn cuối không thưởng).': 'clear stage 2, 5 or 8 for an extra bell; clear stage 3, 6 or 9 for an extra lotus (max 5 lotus, 3 bells; no reward for the last stage).',
   'Lặng quá lâu': 'Too long a silence',
   '(55 giây không ai đặt) thì lá nhỏ nhất trên bàn tự đi. Lá đó luôn đúng, không ai mất sen.': '(55 seconds with no play) and the lowest card on the table plays itself. That card is always right, nobody loses a lotus.',
   'Số màn:': 'Stages:',

@@ -321,8 +321,9 @@
       const now = Date.now();
       if (s.players.length < 2) { finish(s, false, 'empty'); return null; }
       if (g.stage === 'sync' && s.players.every(q => g.sync.indexOf(q.name) >= 0)) toCount(s, now);
+      else if ((g.stage === 'play' || g.stage === 'vote' || g.stage === 'agreed') && !left(g)) toClear(s, now); // the last cards left with them
       else if (g.stage === 'vote' && allVoted(s)) toAgreed(s, now);
-      else if (g.stage === 'play') { if (!left(g)) toClear(s, now); else replan(s, now, false); }
+      else if (g.stage === 'play') replan(s, now, false);
       return null;
     }
 
@@ -340,7 +341,7 @@
           played: g.played[p.name] || 0, hand: over && g.hands[p.name] ? g.hands[p.name].slice() : null })),
         stage: st || null, level: g.level || 0, levels: g.levels || levelsFor(o.run, (s.players || []).length || 2), run: g.run || o.run,
         lives: g.lives || 0, calm: g.calm || 0, startLives: g.startLives || 0, peak: g.peak || g.startLives || 0,
-        nextReward: g.level && g.level < g.levels && REWARD[g.level] ? REWARD[g.level] : null, maxLives: MAX_LIVES, maxCalm: MAX_CALM,
+        nextReward: g.level && g.level < g.levels && REWARD[g.level] && !(REWARD[g.level] === 'life' ? g.lives >= MAX_LIVES : g.calm >= MAX_CALM) ? REWARD[g.level] : null, maxLives: MAX_LIVES, maxCalm: MAX_CALM,
         myHand: me && g.hands[me.name] ? g.hands[me.name].slice() : [],
         top: g.top || 0, pile: g.pile.slice(-8), pileN: g.pile.length, out: g.out.slice(), left: g.hands ? left(g) : 0,
         fail: st === 'fail' && g.fail ? Object.assign({}, g.fail, { lower: g.fail.lower.slice() }) : null,

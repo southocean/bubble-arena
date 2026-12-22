@@ -207,7 +207,7 @@
     if (st === 'team') {
       const full = v.team.length === size;
       return '<h4>Vòng thành ' + (v.mission + 1) + '</h4>' + slots(v, v.team, size) +
-        '<p class="nt-say">' + (!tv ? (full ? '<b>Đội đủ người</b>' : 'Chọn <b>' + size + '</b> người đi xây') : full ? '<b>' + lname + '</b> đã chọn đủ ' + size + ' người' : '<b>' + lname + '</b> chọn ' + size + ' người') + '</p>' +
+        '<p class="nt-say">' + (!tv && L === v.me ? (full ? '<b>Đội đủ người</b>' : 'Chọn <b>' + size + '</b> người đi xây') : full ? '<b>' + lname + '</b> đã chọn đủ ' + size + ' người' : '<b>' + lname + '</b> chọn ' + size + ' người') + '</p>' +
         (v.need2[v.mission] ? '<p class="nt-sub warn">Cần 2 thẻ Phá mới sụp</p>' : v.rejects ? '<p class="nt-sub">Đề cử lần ' + (v.rejects + 1) + '/5</p>' : '');
     }
     if (st === 'vote') {

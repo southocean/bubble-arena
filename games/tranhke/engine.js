@@ -172,7 +172,7 @@
       let place = 0, last = null;
       ranked.forEach((p, i) => { if (p.chips !== last) { place = i + 1; last = p.chips; } p.place = place; });
       s.phase = 'over'; s.winner = ranked[0].name; s.tk.winners = ranked.filter(p => p.place === 1).map(p => p.name); s.tk.nextAt = null; s.tk.stage = 'end';
-      log(s, '🐉 ' + s.winner + ' hoá rồng'); ev(s, { type: 'gameover', winner: s.winner, winners: s.tk.winners.slice() });
+      log(s, '🐉 ' + s.tk.winners.join(', ') + ' hoá rồng'); ev(s, { type: 'gameover', winner: s.winner, winners: s.tk.winners.slice() });
     }
 
     /* ---------- clocks + bots ---------- */

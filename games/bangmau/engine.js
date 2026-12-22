@@ -329,7 +329,7 @@
       const msTotal = st === 'cue1' ? o.cueSec * 1000 : st === 'cue2' ? o.cueSec * 1000 + DROP_MS : st === 'guess1' || st === 'guess2' ? o.guessSec * 1000 : st === 'reveal' ? g.revealMs : 0;
       return {
         gameId: 'bangmau', phase: s.phase, game: s.game, me: name || null, host: hostOf(s), claims: Object.keys(s.claims), seats: E.seatOrder(s), opts: o,
-        cols: COLS, rows: ROWS,
+        cols: COLS, rows: ROWS, used: giverMe ? (g.used || []).slice() : [],
         players: s.players.map((p, i) => ({ name: p.name, score: p.score || 0, chips: p.score || 0, place: p.place, alive: !p.gone, gone: !!p.gone, seat: i, pawn: p.pawn,
           placed: placed[p.name] || [false, false], gain: st === 'reveal' && g.last ? (p.name === g.giver ? g.last.gain : g.last.pts[p.name] || 0) : 0 })),
         stage: st || null, round: g.round || 0, rounds: g.rounds || 0, giver: g.giver || null, giverMe,
