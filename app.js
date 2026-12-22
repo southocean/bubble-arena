@@ -1459,7 +1459,7 @@
     let sel = new Set(), ui = null, receivedAt = 0, lastNotice = null, lastEvent = null, lastTurnKey = '', guide = false, lastPromptKey = '', alterOrder = [], arrangeOrder = [], lastLiftSeen = null, selfWatchAt = 0;
     let reactOpen = false, reactTimer = null, blindMin = null, blindKey = '', clubNames = [], gaveUpAsked = null;
     let lastDir = 1, dirAt = 0, lastHold = '', phHold = null, phSeenPlay = null, ghostKey = '', ghostIntroEnd = 0;
-    api('/api/club').then(b => { clubNames = (b.players || []).map(r => r.name); if (view && !view.me) render(); }).catch(() => {});
+    if (!(window.Trial && Trial.game)) api('/api/club').then(b => { clubNames = (b.players || []).map(r => r.name); if (view && !view.me) render(); }).catch(() => {});
     /* Ván nháp over the room: a frame with its own private table (trial/trial.js), so the seat and the connection stay.
        The real game starting closes it. */
     let nhapEl = null;

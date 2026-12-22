@@ -64,6 +64,10 @@ const level = (tr, t) => tr.lv.filter(x => tr.val(t) >= x).length;
 
 const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
 
+// Old names of the same people: their scores go under the new one
+const ALIAS = { dau: 'Emma', mit: 'Mít', ut: 'Út' };
+const canon = n => ALIAS[String(n || '').toLowerCase()] || n;
+
 export class Club extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
@@ -73,16 +77,25 @@ export class Club extends DurableObject {
         CREATE TABLE IF NOT EXISTS games (id INTEGER PRIMARY KEY AUTOINCREMENT, room TEXT, at INTEGER, n INTEGER, winner TEXT, packs TEXT);
         CREATE TABLE IF NOT EXISTS results (game INTEGER, pid TEXT, name TEXT, place INTEGER, n INTEGER, stats TEXT);
         CREATE INDEX IF NOT EXISTS results_pid ON results (pid);
-        CREATE TABLE IF NOT EXISTS swish (name TEXT PRIMARY KEY, number TEXT NOT NULL, updated INTEGER);`);
-      // Renames (idempotent, run on every start): Dau is Emma (her history merges into Emma's), Mit → Mít, Ut → Út.
+        CREATE TABLE IF NOT EXISTS swish (name TEXT PRIMARY KEY, number TEXT NOT NULL, updated INTEGER);
+        CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT);`);
+      if (this.meta('renames') === '1') return; // whole-table scans: once, not on every start (the free plan counts rows read)
+      // Renames (idempotent; new scores get theirs from canon(). To add one to ALIAS, raise the '1' here and below): Dau is Emma (her history merges into Emma's), Mit → Mít, Ut → Út.
       // SQLite's lower() only folds ASCII, so 'mít' never matches 'mit' again once renamed.
-      for (const [from, to] of [['dau', 'Emma'], ['mit', 'Mít'], ['ut', 'Út']]) {
+      for (const [from, to] of Object.entries(ALIAS)) {
         this.sql.exec('UPDATE profiles SET name = ? WHERE lower(name) = ?', to, from);
         this.sql.exec('UPDATE results SET name = ? WHERE lower(name) = ?', to, from);
         this.sql.exec('UPDATE games SET winner = ? WHERE lower(winner) = ?', to, from);
       }
+      this.meta('renames', '1'); this.stale();
     });
   }
+
+  meta(k, v) {
+    if (v === undefined) return (this.sql.exec('SELECT v FROM meta WHERE k = ?', k).toArray()[0] || {}).v;
+    this.sql.exec('INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', k, v);
+  }
+  stale() { this.sql.exec("DELETE FROM meta WHERE k = 'board'"); } // the scores or a name changed: the next look works the board out again
 
   /* A profile is a name: whoever plays as "Huy" adds to Huy's history, on any phone (no accounts, it's a friends' club).
      The device key only creates the profile the first time a name is seen. */
@@ -124,7 +137,7 @@ export class Club extends DurableObject {
 
   /* Called by a room when a game ends. Returns { name: [new achievements] } for the game-over screen. */
   async record(g) {
-    const players = (g.players || []).slice(0, 8);
+    const called = (g.players || []).slice(0, 8), players = called.map(p => Object.assign({}, p, { name: canon(p.name) }));
     const before = {};
     const ids = players.map(p => (p.key && /^[a-z0-9]{12,40}$/.test(p.key) ? this.profileFor(p.key, p.name) : null));
     ids.forEach((pid, i) => { if (pid) before[i] = this.earned(this.totals(players[i].name)); });
@@ -135,17 +148,19 @@ export class Club extends DurableObject {
       this.sql.exec('INSERT INTO results (game, pid, name, place, n, stats) VALUES (?, ?, ?, ?, ?, ?)',
         gid, ids[i], p.name, p.place, players.length, JSON.stringify(p.stats || {}));
     });
+    this.stale();
     const awards = {};
     ids.forEach((pid, i) => {
       if (!pid) return;
       const now = this.earned(this.totals(players[i].name)), up = TRACKS.filter(tr => now[tr.id] > (before[i][tr.id] || 0));
-      if (up.length) awards[players[i].name] = up.map(tr => MEDALS[now[tr.id] - 1] + ' ' + tr.name + ' · ' + LEVELS[now[tr.id] - 1]);
+      if (up.length) awards[called[i].name] = up.map(tr => MEDALS[now[tr.id] - 1] + ' ' + tr.name + ' · ' + LEVELS[now[tr.id] - 1]);
     });
     return awards;
   }
 
   /* Everything one phone needs for its profile page. */
   async me(key, name) {
+    name = canon(name);
     const row = (name && this.sql.exec('SELECT id, name FROM profiles WHERE lower(name) = lower(?) LIMIT 1', name).toArray()[0]) ||
       this.sql.exec('SELECT id, name FROM profiles WHERE key = ?', key).toArray()[0];
     if (!row) { const t0 = this.totals('\u0000'); return { profile: null, totals: t0, trophies: this.trophies(t0), history: [] }; }
@@ -171,15 +186,20 @@ export class Club extends DurableObject {
   }
   async rename(key, name) {
     const row = this.sql.exec('SELECT id FROM profiles WHERE key = ?', key).toArray()[0];
-    if (row) this.sql.exec('UPDATE profiles SET name = ?, updated = ? WHERE key = ?', name, Date.now(), key);
+    if (row) this.sql.exec('UPDATE profiles SET name = ?, updated = ? WHERE key = ?', canon(name), Date.now(), key);
+    this.stale();
     return !!row;
   }
 
-  /* The club leaderboard: everyone with a profile, most wins first. */
+  /* The club leaderboard: everyone with a profile, most wins first. Every page asks for it and working it out reads the whole
+     history several times over, so it is kept until the scores change. */
   async board() {
+    const kept = this.meta('board'); if (kept) return JSON.parse(kept);
     const rows = this.sql.exec(`SELECT MIN(p.id) AS id, MIN(p.name) AS name, COUNT(*) AS games, SUM(r.place = 1) AS wins
       FROM results r JOIN profiles p ON p.id = r.pid GROUP BY lower(p.name) ORDER BY wins DESC, games DESC LIMIT 40`).toArray();
     const recent = this.sql.exec('SELECT at, n, winner FROM games ORDER BY id DESC LIMIT 10').toArray();
-    return { players: rows.map(r => Object.assign(r, { badges: this.badges(this.totals(r.name)) })), recent, total: TRACKS.length * 3 };
+    const out = { players: rows.map(r => Object.assign(r, { badges: this.badges(this.totals(r.name)) })), recent, total: TRACKS.length * 3 };
+    this.meta('board', JSON.stringify(out));
+    return out;
   }
 }
