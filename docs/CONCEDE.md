@@ -20,7 +20,7 @@ Nobody should have to play on with no real chance (Nam, 22 Dec 2026: 10 to 40 in
 No offer, on purpose:
 - **Cờ Cá Ngựa:** the side the numbers wrote off still won about 1 game in 10 (one kick turns it).
 - **Đua Trâu, Xuyên Việt:** hardly ever decided early.
-- **Hidden scores or hidden roles** (Chợ Ngọc, Đào Vàng, Thối Khỏi, Ma Sói, Nội Gián, Nỏ Thần, Gián Điệp, Giang Hồ, Tam Quốc): real odds would leak secrets.
+- **Hidden scores or hidden roles** (Chợ Ngọc, Đào Vàng, Thối Khỏi, Ma Sói, Nội Gián, Nỏ Thần, Gián Điệp, Giang Hồ, Tam Quốc, Nhà Ma): real odds would leak secrets.
 - **Card games by the hand and short party games:** each hand or round is its own win.
 
 The odds come from bots, which play a little worse than a good human: read them as a guide, not a proof.

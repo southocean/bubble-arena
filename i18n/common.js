@@ -132,8 +132,8 @@ window.I18N && window.I18N.add('common', {
     'Auction precious gems, keeping your own gems and coins hidden. Every gem put on the market pushes that colour’s price up. The richest when the market closes wins.',
   'Gieo xúc xắc, đi vòng quanh Việt Nam, mua đất xây nhà, thu tiền thuê. Hết số vòng, ai giàu nhất là Tỷ Phú!':
     'Roll the dice, travel around Vietnam, buy land, build houses, collect rent. When the rounds run out, the richest is the Tycoon!',
-  'Cả nhóm cùng khám phá căn nhà hoang, mở từng phòng một. Đến lúc ma ám, một người trong nhóm phản bội! Chạy thoát hay bị bắt?':
-    'The group explores an abandoned house, opening one room at a time. When the haunting starts, one of you turns traitor! Escape or get caught?',
+  'Cả nhóm cùng mở từng phòng căn biệt thự hoang. Rồi ma ám: thường có một người phản bội, mỗi phe một nhiệm vụ. 50 truyện khác nhau.':
+    'Open an abandoned villa together, room by room. Then the haunt starts: usually one of you turns traitor, and each side gets a mission. 50 different stories.',
   'Chúa công, trung thần, phản tặc và nội gián. Mỗi người một tướng, một vai bí mật. Đánh, né, cứu: ai còn đứng cuối cùng?':
     'Lord, loyalists, rebels and a spy. Everyone gets a general and a secret role. Strike, dodge, rescue: who is left standing?',
   'Âu Lạc dựng thành Cổ Loa, nhưng gián điệp nhà Triệu đã trà trộn vào. Rùa Vàng biết hết mà phải giấu mình: Âu Lạc thắng rồi, Trọng Thủy vẫn còn một lần chỉ mặt Rùa Vàng để cướp nỏ thần!':

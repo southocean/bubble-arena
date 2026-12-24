@@ -1,58 +1,8 @@
+/* Nhà Ma: the screens carry both languages themselves (data.js, stories.js, tales.js, ui.js, marked data-raw).
+   Only the shared parts are looked up here: names, the lobby, the engine's refusals. */
 window.I18N && window.I18N.add('nhama', {
-  'Nhà Ma': 'Betrayal at House on the Hill', '🏚️ Nhà Ma': '🏚️ Betrayal at House on the Hill', 'Luật': 'Rules', 'Đóng': 'Close', 'Bạn': 'You', 'bạn': 'you', 'Tắt': 'Off', 'Giờ đi': 'Move time',
-  'Bàn {0} người: 1 ma, {1} người chạy': 'Table of {0}: 1 ghost, {1} runners', 'Cần ít nhất 3 người': 'Needs at least 3 players',
-  // rooms, heroes, cards
-  'Sảnh': 'Hall', 'Bàn thờ': 'Altar', 'Phòng ngủ': 'Bedroom', 'Phòng tắm': 'Bathroom', 'Bếp': 'Kitchen', 'Thư phòng': 'Reading Room', 'Gác xép': 'Loft', 'Sân vườn': 'Garden', 'Giếng': 'Well', 'Cầu thang': 'Stairs',
-  'Phòng tối': 'Dark room', 'Tối': 'Dark', 'phòng': 'room',
-  'Bác sĩ': 'Doctor', 'Bà nội': 'Grandma', 'Nhóc': 'Kid', 'Sư thầy': 'Monk', 'Thợ ảnh': 'Photographer', 'Học sinh': 'Student',
-  'Đầu lượt: +1 💪 cả phòng': 'Start of turn: +1 💪 for the room', 'Cúng: +1 xúc xắc': 'Offer: +1 die', 'Đi được 3 phòng': 'Moves 3 rooms', 'Đấu ma bằng 🙏': 'Fights the ghost with 🙏',
-  'Đấu ma: +1 xúc xắc': 'Ghost fight: +1 die', 'Thua đấu: mất tối đa 1 💪': 'Loses at most 1 💪 per defeat',
-  'Đèn pin': 'Flashlight', 'Đấu ma +1 xúc xắc': 'Ghost fight +1 die', 'Lá bùa': 'Charm', 'Cúng +1 xúc xắc': 'Offer +1 die', 'Chìa khoá': 'Key', 'Đi thêm 1 phòng': 'Move 1 more room',
-  'Chuông đồng': 'Bronze Bell', 'Búp bê': 'Doll', 'Bị bắt: búp bê chịu thay, 1 lần': 'Caught: the doll takes it for you, once', 'Gương vỡ': 'Cracked Mirror', 'Ma vồ: gương phản lại, 1 lần': 'Pounced on: the mirror reflects it, once',
-  'Tiếng bước chân': 'Footsteps', 'Có ai đi sau lưng…': 'Someone is behind you…', 'Bàn tay lạnh': 'Cold Hand', 'Một bàn tay đặt lên vai.': 'A hand lands on your shoulder.',
-  'Cửa đóng sập': 'Door Slam', 'Gồng sức đẩy cửa ra!': 'Heave the door open!', 'Sàn mục': 'Rotten Floor', 'Ván sàn kêu răng rắc…': 'The floorboards creak…', 'Tiếng khóc': 'Weeping', 'Tiếng ai khóc dưới giếng.': 'Someone weeps down the well.',
-  'Nến tự thắp': 'Self-Lit Candle', 'Ấm lòng hẳn.': 'Warms the heart.', 'Chén chè cúng': 'Offered Dessert', 'Ăn vụng một chén.': 'Sneak a bowl.', 'Gió lạnh': 'Cold Wind', 'Cả nhóm rùng mình.': 'The whole group shivers.',
-  'Đồ vật': 'Object', 'Điềm gở': 'Bad Sign', 'Biến cố': 'Incident',
-  // stats and meters
-  'Sức {0}': 'Might {0}', 'Tâm {0}': 'Will {0}', '💪 Sức': '💪 Might', '🙏 Tâm': '🙏 Will', 'Điềm': 'Sign',
-  'Điềm tới: ≤{0} là ma ám': 'Next sign: ≤{0} is possession', 'Điềm tới: chắc chắn là ma ám': 'Next sign: possession is certain', 'chắc chắn': 'certain',
-  'Hồn: {0}': 'Souls: {0}', 'Hồn': 'Souls', '{0} hồn': '{0} souls', 'Gà gáy: còn': 'Dawn in', 'vòng': 'rounds', 'Gà gáy: còn {0} vòng': 'Dawn in {0} rounds', 'Nhang': 'Incense', 'Nhang: {0}': 'Incense: {0}', 'Nhang: {0}/{1}': 'Incense: {0}/{1}', '🕯️ Nhang': '🕯️ Incense', 'Gà gáy: {0} vòng': 'Dawn in {0} rounds',
-  'bị nhập': 'possessed', '💫 choáng': '💫 stunned', '💫 Choáng: mất lượt tới': '💫 Stunned: loses the next turn', 'xúc xắc · bay 2 phòng': 'dice · flies 2 rooms',
-  // moments
-  '🎲 Gieo xúc xắc ma ám…': '🎲 Rolling the possession dice…', 'Gieo xúc xắc ma ám…': 'Rolling the possession dice…', 'Xúc xắc ma ám': 'Possession dice', 'Từ {0} trở xuống là ma ám': '{0} or less is possession',
-  'Điềm thứ 3: ma ám chắc chắn': 'Third sign: possession is certain', 'Ma ám!': 'Possessed!', 'MA ÁM!': 'POSSESSION!', 'Yên… lúc này': 'Quiet… for now',
-  'Bình tĩnh': 'Stay calm', 'Không sao': 'No harm', 'Cả nhóm −1🙏': 'Group −1🙏', '🙏 cần {0}': '🙏 needs {0}', '💪 cần {0}': '💪 needs {0}',
-  'Con ma nhập vào': 'The ghost has taken', 'Bắt': 'Catch', 'trước khi họ thắp đủ {0} nhang': 'before they light all {0} sticks', 'Bắt {0} hồn': 'Catch {0} souls',
-  'Thắp': 'Light', '{0} nhang': '{0} sticks', 'ở Bàn thờ trước khi ma bắt {0} hồn': 'at the Altar before the ghost catches {0} souls',
-  'Gương phản!': 'Mirror reflects!', 'Bị bắt!': 'Caught!', 'Búp bê thế mạng': 'The doll takes your place', 'Ma choáng!': 'Ghost stunned!', 'Hoà': 'Tie', 'Đấu bằng Tâm': 'Fights with Will',
-  'Ma vồ!': 'Pounce!', 'Đánh ma!': 'Hit the ghost!', 'Thắp nhang': 'Light incense', 'Từ 4 được 1 nén · từ 8 được 2 nén': 'From 4: 1 stick · from 8: 2 sticks', 'Chưa linh…': 'Nothing yet…',
-  'Ma choáng': 'Ghost stunned', 'mất lượt này': 'loses this turn', 'Gà gáy!': 'Rooster crows!', 'Trời sáng, ma phải đi': 'Daybreak: the ghost must go',
-  'Bắt {0} hồn': 'Catch {0} souls', 'Đứng ở Bàn thờ: chặn cúng': 'Stands at the Altar: blocks offerings', 'Vồ người ít 💪 · né ai cầm gương': 'Pounces on whoever has least 💪 · avoids mirror carriers',
-  'Cúng': 'Offer', 'Đánh': 'Fight', 'Vồ': 'Pounce',
-  'Chạm phòng để bay': 'Tap a room to fly', 'Đi xong rồi': 'Done moving', 'Chạm phòng sáng': 'Tap a lit room', 'Xem nào…': 'Let’s see…', 'Ma đang rình…': 'The ghost lurks…',
-  'Lượt của': 'Turn of', 'Hết giờ: tự đi': 'Time’s up: moving for you', '👀 Bạn đang xem ván này': '👀 You’re watching this game',
-  // end
-  'Bạn thắng!': 'You win!', 'Gà gáy, ma tan!': 'Dawn breaks, the ghost fades!', 'Trấn yểm xong!': 'Ghost laid to rest!', 'Ma thắng!': 'The ghost wins!', 'Ván dừng': 'Game stopped',
-  'thắp nén nhang cuối': 'lit the last incense stick', 'Đủ {0} nén nhang': '{0} incense sticks lit', 'Cả nhóm cầm cự tới sáng': 'The group held out till dawn', 'Con ma bỏ đi mất': 'The ghost gave up and left',
-  'bắt được {0} hồn': 'caught {0} souls', ', cuối cùng là': ', the last being', 'bắt được {0} hồn, cuối cùng là': 'caught {0} souls, the last being', 'mở {0} rồi bị nhập': 'opened the {0} then got possessed', '· {0}': '· {0}', '📍{0}': '📍{0}', '🐓 Gà gáy: còn': '🐓 Dawn in', 'Gà gáy: còn': 'Dawn in', '{0} xúc xắc · bay {1} phòng': '{0} dice · flies {1} rooms', 'Chủ phòng kết thúc sớm': 'Host ended it early', 'Không đủ người': 'Not enough players',
-  'Đánh thức con ma': 'Woke the ghost', 'mở': 'opened', 'rồi bị nhập': 'then got possessed', 'Thắp nhiều nhang nhất': 'Most incense lit', '{0} nén': '{0} sticks',
-  'Đánh ma giỏi nhất': 'Best ghost fighter', 'làm ma choáng': 'stunned the ghost', '{0} lần': '{0} times', 'Bị bắt nhiều nhất': 'Most often caught', 'Mở nhiều phòng nhất': 'Most rooms opened', '{0} phòng': '{0} rooms',
-  'Về phòng chờ': 'Back to the waiting room',
-  // rules
-  '. 3–6 người lạc vào căn biệt thự hoang. Ai cũng bắt đầu ở': '. 3–6 players wander into an abandoned villa. Everyone starts in the', ', mỗi người một nhân vật với 2 chỉ số:': ', each with a character and 2 stats:',
-  '(đấu ma) và': '(fighting the ghost) and', '(biến cố, cúng).': '(incidents, offerings).',
-  'Đến lượt:': 'Your turn:', 'chạm một phòng sáng để đi (tối đa 2 phòng). Bước vào chỗ tối là mở phòng mới, rút thẻ của phòng đó, và hết lượt.': 'tap a lit room to move (up to 2 rooms). Stepping into the dark opens a new room, draws that room’s card and ends your turn.',
-  '(chuông, búp bê, gương): mỗi lần rút trước khi ma ám là gieo 6 xúc xắc ma ám (mỗi viên 0, 1 hoặc 2). Điềm 1: từ 4 trở xuống là ma ám; điềm 2: từ 6; điềm 3: chắc chắn.': '(bell, doll, mirror): each time one is drawn before the possession, roll 6 possession dice (each 0, 1 or 2). Sign 1: 4 or less is possession; sign 2: 6 or less; sign 3: certain.',
-  'Ma ám:': 'Possession:', 'người rút điềm đó': 'whoever drew that sign', ', thành con ma, một mình chống cả nhóm. Đồ của người đó mất theo.': ', becomes the ghost, alone against the whole group. Their objects vanish with them.',
-  'Cả nhóm:': 'The group:', 'đứng ở': 'stands at the', 'bấm': 'and presses',
-  ': gieo xúc xắc bằng Tâm, từ 4 được 1 nén nhang, từ 8 được 2. Ma đứng canh Bàn thờ thì không cúng được, trừ khi nó đang choáng. Đủ nhang là thắng. Trụ tới gà gáy cũng thắng.': ': roll dice by Will, 4+ lights 1 incense stick, 8+ lights 2. If the ghost guards the Altar there are no offerings, unless it is stunned. Enough incense wins. Lasting until the rooster crows wins too.',
-  'Con ma:': 'The ghost:', 'đi sau mỗi người, bay tối đa 2 phòng. Bay vào phòng có người (hoặc': 'moves after each player, flying up to 2 rooms. Flying into a room with someone (or',
-  'tại chỗ) là đấu với từng người: ma gieo 4 xúc xắc, người gieo bằng Sức. Thua thì mất Sức (tối đa 2). Hết Sức là': 'on the spot) means a fight with each of them: the ghost rolls 4 dice, the player rolls by Might. The loser loses Might (up to 2). At zero Might you are',
-  ': ma được 1 hồn, người đó tỉnh lại ở Sảnh. Đủ hồn là ma thắng.': ': the ghost gets 1 soul and that player wakes up in the Hall. Enough souls and the ghost wins.',
-  'bị bắt': 'caught', 'Đánh:': 'Fight:', 'đứng chung phòng với ma thì có thể đánh nó. Ma thua đấu là bị choáng, mất lượt kế.': 'in the same room as the ghost you can hit it. A ghost that loses the fight is stunned and loses its next turn.',
-  'Trước khi ma ám, không gì làm chỉ số tụt dưới 1. Hết giờ lượt thì máy tự đi giúp bạn.': 'Before possession, nothing drops a stat below 1. When the turn clock runs out, the machine moves for you.',
-  // engine messages
-  'Nhà Ma dành cho 3–6 người': 'Betrayal at House on the Hill is for 3–6 players', 'Không có ván nào': 'No game running', 'Bạn không ở trong ván': 'You’re not in this game', 'Chờ chút': 'Hold on', 'Chưa tới lượt bạn': 'Not your turn',
-  'Bạn đã đi rồi': 'You already moved', 'Không tới được phòng đó': 'Can’t reach that room', 'Ma đang canh Bàn thờ': 'The ghost is guarding the Altar', 'Phải đứng ở Bàn thờ': 'You must stand at the Altar',
-  'Ma không ở đây': 'The ghost isn’t here', 'Không có ai ở đây': 'Nobody is here', '🐓 Gà gáy, ma tan': '🐓 Dawn breaks, the ghost fades', '🕯️ Trấn yểm thành công': '🕯️ Ghost laid to rest', '👻 Ma thắng': '👻 The ghost wins'
+  'Nhà Ma': 'Betrayal at House on the Hill', '🏚️ Nhà Ma': '🏚️ Betrayal at House on the Hill', 'Luật': 'Rules', 'Đóng': 'Close', 'Bạn': 'You', 'Giờ đi': 'Turn time', 'Tắt': 'Off',
+  'Cần ít nhất 3 người': 'Needs at least 3 players', 'Nhà Ma dành cho 3–6 người': 'This game is for 3–6 players',
+  'Không phải bạn gieo': 'It is not your roll', 'Bạn không ở trong ván': 'You are not in this game', 'Chưa tới lượt bạn': 'Not your turn yet', 'Chờ chút': 'One moment', 'Chờ mọi người đọc xong': 'Waiting for everyone to finish reading',
+  'Hết lượt gieo lại': 'No rerolls left', 'Không có ván nào': 'No game running', 'Không dùng được lúc này': 'You cannot use that now', 'Không làm được lúc này': 'You cannot do that now', 'Không tới được phòng đó': 'You cannot reach that room', 'Đang gieo xúc xắc': 'Dice are being rolled'
 });

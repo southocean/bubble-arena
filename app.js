@@ -621,7 +621,7 @@
     duatrau: { name: 'Đua Trâu', short: 'Đua Trâu', icon: '<span class="gico" aria-hidden="true">🐃</span>', players: '2–8', desc: 'Năm chú trâu đua nhau, cõng nhau chạy. Đặt cược con nào về nhất, con nào bét. Đoán đúng thì giàu!', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
     chongoc: { name: 'Chợ Ngọc', short: 'Chợ Ngọc', icon: '<span class="gico" aria-hidden="true">💍</span>', players: '3–5', desc: 'Đấu giá ngọc quý, giấu kín ngọc và xu của mình. Mỗi viên bày lên chợ đẩy giá màu đó lên. Ai giàu nhất khi chợ tan thắng.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
     typhu: { name: 'Tỷ Phú', short: 'Tỷ Phú', icon: '<span class="gico" aria-hidden="true">🎩</span>', players: '2–6', desc: 'Gieo xúc xắc, đi vòng quanh Việt Nam, mua đất xây nhà, thu tiền thuê. Hết số vòng, ai giàu nhất là Tỷ Phú!', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
-    nhama: { name: 'Nhà Ma', short: 'Nhà Ma', icon: '<span class="gico" aria-hidden="true">🏚️</span>', players: '3–6', desc: 'Cả nhóm cùng khám phá căn nhà hoang, mở từng phòng một. Đến lúc ma ám, một người trong nhóm phản bội! Chạy thoát hay bị bắt?', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
+    nhama: { name: 'Nhà Ma', short: 'Nhà Ma', icon: '<span class="gico" aria-hidden="true">🏚️</span>', players: '3–6', desc: 'Cả nhóm cùng mở từng phòng căn biệt thự hoang. Rồi ma ám: thường có một người phản bội, mỗi phe một nhiệm vụ. 50 truyện khác nhau.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
     tamquoc: { name: 'Tam Quốc', short: 'Tam Quốc', icon: '<span class="gico" aria-hidden="true">⚔️</span>', players: '4–8', desc: 'Chúa công, trung thần, phản tặc và nội gián. Mỗi người một tướng, một vai bí mật. Đánh, né, cứu: ai còn đứng cuối cùng?', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
     cauchot: { name: 'Câu Chốt', short: 'Câu Chốt', icon: '<span class="gico" aria-hidden="true">🃏</span>', players: '3–10', desc: 'The judge flips a prompt with a blank; everyone plays their funniest answer card. The judge crowns the best, first to the target wins. Two decks: Family and After Midnight 🔞', modes: 'phones · or big screen + phones' },
     cuopqua: { name: 'Cướp Quà', short: 'Cướp Quà', icon: '<span class="gico" aria-hidden="true">🎁</span>', players: '3–16', desc: 'Mỗi người mang một món quà thật. Mở hộp bí ẩn hoặc cướp món của người khác. Không ai nhận lại quà của mình.', modes: 'phones · or big screen + phones' },
@@ -2084,7 +2084,7 @@
         : (ui && SHELL_UI[ui.kind]) || !mod || view.phase === 'lobby' ? modalHTML() : mod.phoneModal(watchView(view), pkCtx())));
       const q = document.getElementById('pqr');
       if (q && window.QRCode && !q.firstChild) new QRCode(q, { text: baseUrl() + '?room=' + code, width: 168, height: 168, colorDark: '#2b0a0f', colorLight: '#fff8e7' });
-      document.body.classList.toggle('myturn', view.phase === 'play' && !view.watching && view.turn === me && !!me);
+      document.body.classList.toggle('myturn', view.phase === 'play' && !view.watching && (view.turn === me || view.mustAct === me) && !!me);
       document.body.classList.toggle('pk-on', !!mod && view.phase !== 'lobby');
       document.body.classList.toggle('watching-game', watchingGame);
       document.body.classList.toggle('modal-open', !!$modal.firstElementChild); // the emoji button never floats over a dialog

@@ -1,450 +1,299 @@
-/* Nhà Ma: the phone and the big screen. Vietnamese only (NAM-NGU §1b).
-   An old villa at night. Everyone starts in the Sảnh; rooms open where you step; an omen may wake the ghost.
+/* Nhà Ma: the phone and the big screen. Both languages are written here ([vi, en] pairs, data-raw), like the data files.
    Phone (one screen, no scrolling):
-     top    before the haunt: the three omens (lit once found); at the haunt: the race, nhang sticks vs hồn wisps (and
-            the rooster when dawn is near); Luật;
-     seats  the others: their hero, name, Sức / Tâm, what they carry (the possessed one shows the mask);
-     house  the 4×3 plan: open rooms with their name, the dark (lit where you can step), every hero's token, the ghost;
-            the altar burns the nhang; the moment plays over the house (the room and its card, the haunt dice, the haunt,
-            the duels, the prayer);
-     mine   your hero, Sức and Tâm on their tracks (skull to lotus), your hero's knack and what you carry (the ghost's
-            player sees the ghost instead);
-     row    ✋ Xong in the fixed left slot; on the right the status, or 🙏 Cúng / ⚔️ Đánh / 👻 Vồ.
-   Big screen: the house big in the middle, the heroes down both sides with their stat tracks, the race on top; the same
-   moments, staged bigger. End: the race fills in, the story of the night rolls in. The shell routes data-act="nh-…". */
+     top    mission · omens found, or rounds left · journal · rules;   ticker  the last line of the journal (tap: all of it)
+     seats  the others: face, name, where, what state they are in (tap: traits and things)
+     floors three tabs with who is where;   grid  that floor, 5×4: rooms, doors, people, monsters; lit = in reach, ★ = mission
+     panel  the room you stand in or tapped: picture, what it does, who is there, why something cannot be done (tap: big)
+     mine   four traits, what you carry (tap: tracks, use, give)
+     row    Hết lượt · the main thing to do here · Khác (all of it).  A roll: one die, or all.
+   Moments (a room, a card, a roll, a fight, the haunt) play over seats…panel. Stunned = grey, dizzy, and says so in words. */
 (function () {
   'use strict';
-  const K = () => window.Arena;
-  const C = () => window.CardTable;
-  const N = () => window.NhaMa || {};
-  const ART = 'art/nhama/', AV = '?v=1';
+  const K = () => window.Arena, C = () => window.CardTable, D = () => window.NhaMaData, ST = () => window.NhaMaStories.LIST, TL = () => window.NhaMaTales, ART = 'art/nhama/', AV = '?v=2';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
-  const nh = { guide: false, render: null, rerender: null, seen: 0, born: {}, ctx: null };
-  const since = (v, ago) => Date.now() - ((v.receivedAt || Date.now()) - (ago || 0));
-  const born = (key, v, ago) => { const b = nh.born; if (!(key in b)) { b[key] = Math.max(0, since(v, ago)); const ks = Object.keys(b); if (ks.length > 80) delete b[ks[0]]; } return b[key]; };
-  const dl = ms => 'animation-delay:' + Math.round(ms) + 'ms';
+  const en = () => !!(window.I18N && window.I18N.en), t = p => p ? p[en() ? 1 : 0] : '', tx = (vi, e) => en() ? e : vi;
+  const nh = { sheet: null, sel: null, floor: null, fkey: null, seen: 0, render: null, rerender: null };
   const img = (f, cls) => '<img class="' + (cls || '') + '" src="' + ART + f + '.webp' + AV + '" alt="" draggable="false">';
-  const meOf = v => v.players.find(p => p.name === v.me);
-  const pOf = (v, n) => v.players.find(p => p.name === n);
-  const who = (v, n) => n === v.me ? 'Bạn' : esc(n);
-  const HERO = { doctor: 'Bác sĩ', grandma: 'Bà nội', kid: 'Nhóc', monk: 'Sư thầy', photographer: 'Thợ ảnh', student: 'Học sinh' };
-  const KNACK = { doctor: 'Đầu lượt: +1&nbsp;💪 cả&nbsp;phòng', grandma: 'Cúng: +1 xúc&nbsp;xắc', kid: 'Đi được 3&nbsp;phòng', monk: 'Đấu ma bằng&nbsp;🙏', photographer: 'Đấu ma: +1 xúc&nbsp;xắc', student: 'Thua đấu: mất tối&nbsp;đa 1&nbsp;💪' };
-  const ROOM = { hall: 'Sảnh', altar: 'Bàn thờ', bedroom: 'Phòng ngủ', bathroom: 'Phòng tắm', kitchen: 'Bếp', library: 'Thư phòng', attic: 'Gác xép', garden: 'Sân vườn', well: 'Giếng', stairs: 'Cầu thang' };
-  const CARD = { flashlight: ['Đèn pin', 'Đấu ma +1 xúc xắc'], talisman: ['Lá bùa', 'Cúng +1 xúc xắc'], key: ['Chìa khoá', 'Đi thêm 1 phòng'],
-    bell: ['Chuông đồng', 'Cúng +1 xúc xắc'], doll: ['Búp bê', 'Bị bắt: búp bê chịu thay, 1 lần'], mirror: ['Gương vỡ', 'Ma vồ: gương phản lại, 1 lần'] };
-  const ARTOF = { flashlight: 'item-flashlight', talisman: 'item-talisman', key: 'item-key', bell: 'omen-bell', doll: 'omen-doll', mirror: 'omen-mirror' };
-  const EVT = { steps: ['Tiếng bước chân', 'Có ai đi sau lưng…'], hand: ['Bàn tay lạnh', 'Một bàn tay đặt lên vai.'], door: ['Cửa đóng sập', 'Gồng sức đẩy cửa ra!'],
-    floor: ['Sàn mục', 'Ván sàn kêu răng rắc…'], cry: ['Tiếng khóc', 'Tiếng ai khóc dưới giếng.'], candle: ['Nến tự thắp', 'Ấm lòng hẳn.'], che: ['Chén chè cúng', 'Ăn vụng một chén.'], wind: ['Gió lạnh', 'Cả nhóm rùng mình.'] };
-  const ST = { str: '💪', tam: '🙏' };
-  const heroImg = (p, cls) => p && p.traitor ? img('mask', cls) : img('hero-' + (p && p.hero || 'student'), cls);
+  const TI = { toc: '👟', suc: '💪', tam: '🙏', tri: '📖' }, KS = ['toc', 'suc', 'tam', 'tri'];
+  const pOf = (v, n) => v.players.find(p => p.name === n), meOf = v => pOf(v, v.me), nm = (v, n) => n === v.me ? tx('Bạn', 'You') : esc(n);
+  const card = id => D().ITEMS[id] || D().OMENS[id] || D().QUEST[id], thing = (id, cls) => { const q = D().QUEST[id]; return img('thing-' + (q ? q.art : id), cls); };
+  const mon = m => D().MON[m], monImg = (m, cls) => img('mon-' + mon(m).art, cls), hero = (p, cls) => img('hero-' + (p.hero || 'student'), cls), flOf = c => Math.floor(c / 20);
+  const room = (v, c) => v.tiles[c] ? D().ROOMS[v.tiles[c].r] : null, rn = (v, c) => room(v, c) ? t(room(v, c).n) : tx('Phòng tối', 'Dark room'), RN = r => t(D().ROOMS[r].n);
+  const tr = k => TI[k] + '&nbsp;' + t(D().TRAIT[k]);
+  const join = (a, w) => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' ' + (w || tx('hoặc', 'or')) + ' ' + a[a.length - 1];
+  // "You gets" -> "You get": the same lines name you or a friend
+  const you = h => en() ? h.replace(/\b(You(?:<\/b>)?) (is|has|goes|misses|catches|[a-z]+s)\b/g, (_, y, w) => y + ' ' + ({ is: 'are', has: 'have', goes: 'go', misses: 'miss', catches: 'catch' }[w] || w.replace(/s$/, ''))) : h;
+  const whr = (v, i) => { if (Array.isArray(i)) { const L = i.map(x => whr(v, x)).filter(Boolean); return L[0] || ''; } if (!v.players || !card(i)) return ''; const p = v.players.find(q => !q.dead && q.items.indexOf(i) >= 0); if (p) return p.name === v.me ? '' : t(card(i).n) + ': ' + esc(p.name) + tx(' đang giữ', ' has it'); const c = Object.keys(v.loot || {}).find(q => v.loot[q].indexOf(i) >= 0); return c == null ? '' : t(card(i).n) + ': ' + tx('nằm ở ', 'lying in the ') + rn(v, +c); };
+  const dieN = n => tx(n + ' viên', n + (n === 1 ? ' die' : ' dice'));
+
+  /* ---------- words for rules ---------- */
+  function effT(e) { // what an event or a room does, in a few words
+    const o = [], sg = (m, s) => KS.forEach(k => m[k] && o.push(s + m[k] + ' ' + TI[k]));
+    if (e.up) sg(e.up, '+'); if (e.dn) sg(e.dn, '−'); if (e.best) o.push(tx('+1 chỉ số vừa gieo', '+1 to the trait rolled')); if (e.sink) o.push(tx('chỉ số vừa gieo tụt tới đáy', 'that trait drops to its lowest'));
+    if (e.any) o.push((e.any > 0 ? '+' + e.any : '−' + -e.any) + ' ' + tx('một chỉ số', 'to one trait')); if (e.pd) o.push(tx('dính ' + e.pd + ' viên sát thương 👟💪', e.pd + (e.pd > 1 ? ' dice' : ' die') + ' of damage to 👟💪')); if (e.md) o.push(tx('dính ' + e.md + ' viên sát thương 🙏📖', e.md + (e.md > 1 ? ' dice' : ' die') + ' of damage to 🙏📖'));
+    if (e.item) o.push(tx('được ' + e.item + ' đồ vật', e.item + ' item' + (e.item > 1 ? 's' : ''))); if (e.trap) o.push(tx('mắc kẹt', 'stuck')); if (e.hit) o.push(tx('bị đánh ' + e.hit + ' viên', 'attacked with ' + e.hit + ' dice'));
+    if (e.rage) o.push(tx('đánh người bên cạnh', 'hurt whoever is beside you')); if (e.status) o.push(t(STT[e.status])); if (e.slide) o.push(tx('trượt xuống tầng dưới', 'slide down a floor')); if (e.to) o.push(tx('bị đưa đi chỗ khác', 'moved elsewhere'));
+    if (e.near) o.push(tx('bạn và người gần nhất: ', 'you and the nearest: ') + effT(e.near)); if (e.all) o.push(tx('cả nhóm: ', 'everyone: ') + effT(e.all)); return o.join(', ') || tx('không sao', 'nothing');
+  }
+  const STT = { trap: ['Mắc kẹt', 'Stuck'], frog: ['Thành ếch', 'A frog'], caught: ['Bị tóm', 'Caught'], thrall: ['Bị thôi miên', 'Entranced'], dirt: ['Dính đất mộ, mất máu mỗi lượt', 'Grave dirt, hurts each turn'], dark: ['Mất đèn, đi 1 phòng', 'No light, 1 room a turn'] };
+  function states(p) { // everything odd about someone, as tags
+    const o = []; if (p.dead) return [['💀', tx('Đã chết', 'Dead')]]; if (p.out) return [['🚪', tx('Đã thoát', 'Got out')]]; if (p.gone) return [['👁️', tx('Rời bàn', 'Off the board')]];
+    if (p.stun) o.push(['💫', tx('Choáng', 'Stunned')]); if (p.st) o.push([{ trap: '⛓️', frog: '🐸', caught: '🫳', thrall: '🌀' }[p.st], t(STT[p.st])]); if (p.bats) o.push(['🦇', p.bats + tx(' con dơi bám', ' bat' + (p.bats > 1 ? 's' : '') + ' on')]); if (p.bit) o.push(['🌕', tx('Bị cắn', 'Bitten')]);
+    if (p.bomb) o.push(['💣', tx('Đeo bom', 'Bomb on')]); if (p.collar) o.push(['⛓️', tx('Đeo vòng cổ', 'Collar on')]); if (p.age) o.push(['⏳', p.age + tx(' tuổi', ' years old')]); if (p.dosed) o.push(['💉', tx('Đã tiêm', 'Injected')]); if (p.dirt) o.push(['🪦', t(STT.dirt)]); if (p.dark) o.push(['🔦', t(STT.dark)]); if (p.bless) o.push(['🕊️', tx('+2 viên lần tới', '+2 dice next roll')]); return o;
+  }
+  function placeT(v, at, x) {
+    if (!at) return tx('bất cứ đâu', 'anywhere'); const S = v.story && ST()[v.story - 1], o = [];
+    at.forEach(a => { if (a === 'any') o.push(tx('bất cứ đâu', 'anywhere')); else if (a === 'X') o.push(v.hcell != null && v.tiles[v.hcell] ? rn(v, v.hcell) + ' ' + tx('(phòng ma ám)', '(haunt room)') : tx('phòng ma ám', 'the haunt room')); else if (a === 'base') o.push(tx('Tầng hầm', 'the basement')); else if (a === 'same') o.push(v.hcell != null ? t(D().FLOOR[flOf(v.hcell)]) : tx('tầng ma ám', 'the haunt floor')); else if (a === 'win') o.push(tx('phòng có cửa sổ', 'a room with a window')); else if (a === 'mon') o.push(tx('cùng phòng với ', 'the same room as the ') + (x && x.mon ? t(mon(x.mon).n) : tx('nó', 'monster'))); else if (a === 'foe') o.push(tx('cùng phòng kẻ phản bội', 'the traitor’s room')); else if (a === 'edge') o.push(tx('phòng sát khối thịt', 'a room beside the blob')); else if (a === 'secret') o.push(tx('chỗ vừa tìm ra', 'the spot you found')); else if (a === 'bomb') o.push(tx('chỗ quả bom', 'where the bomb is')); else if (D().ROOMS[a]) o.push(RN(a)); else if (card(a)) o.push(tx('chỗ có ', 'with the ') + t(card(a).n)); });
+    return join(o);
+  }
+  const itemT = i => Array.isArray(i) ? join(i.map(itemT)) : i === 'weapon' ? tx('vũ khí', 'a weapon') : i === 'mind' ? t(D().TRAIT.tam) : card(i) ? t(card(i).n) : i;
+  function stepT(v, x) { // a mission step: [title, how]
+    const c = x.cnt || 1, need = x.need === 'chess' ? tx('gieo cao hơn Tử thần (' + v.death + ' viên)', 'roll higher than Death (' + v.death + ' dice)') : x.need ? (x.k ? x.k.map(k => TI[k] + ' ' + t(D().TRAIT[k])).join(tx(' hoặc ', ' or ')) + ' ' : '') + x.need + '+' : '';
+    const times = c > 1 ? tx(c + ' lần', c + ' times') + (x.uniq ? tx(', mỗi phòng 1 lần', ', once per room') : '') : ''; const W = a => a.filter(Boolean).join(' · ');
+    if (x.t === 'do') { if (x.src && typeof x.src === 'object') { const f = a => join(a.map(i => D().ROOMS[i] ? RN(i) : tx('cầm ', 'holding the ') + t(card(i).n))); return [t(x.n), W([times || '', TI.tam + ' 5+: ' + f(x.src.tam), TI.tri + ' 5+: ' + f(x.src.tri)])]; } return [t(x.n), W([need, tx('ở ', 'in ') + placeT(v, x.at, x), x.with ? tx('cầm ', 'holding ') + join(x.with.map(itemT), tx('và', 'and')) : '', x.near ? t(card(x.near).n) + tx(' ở cùng phòng', ' in the same room') : '', x.eat ? tx('dùng ', 'uses ') + itemT(x.eat) + (x.src2 ? tx(' (lấy ở ', ' (from ') + placeT(v, x.src2.at) + ')' : '') : '', x.offer ? tx('dâng ', 'give the ') + itemT(x.offer) : '', times])]; }
+    if (x.t === 'find') return [tx('Tìm ', 'Find the ') + itemT(x.thing), W([need, tx('ở ', 'in ') + placeT(v, x.at), times])];
+    if (x.t === 'bring') return [x.items.length ? tx('Mang ', 'Bring ') + join(x.items.map(itemT), tx('và', 'and')) + tx(' tới ', ' to ') + placeT(v, x.at) : tx('Tới ', 'Reach ') + placeT(v, x.at), W([x.src ? tx('lấy ở ', 'found in ') + placeT(v, typeof x.src === 'string' ? x.src.split(' ') : x.src) : '', x.mon ? tx('khi ' + t(mon(x.mon).n) + ' ở đó', 'with the ' + t(mon(x.mon).n) + ' there') : '', x.adj ? tx('hoặc phòng sát bên', 'or next door') : '', x.all ? tx('cả nhóm còn sống phải ở đó', 'everyone alive must be there') : '', x.who === 'heir' ? (v.mark ? (v.mark === v.me ? tx('bạn', 'you') : esc(v.mark)) : tx('người thừa kế', 'the heir')) + tx(' phải cầm', ' must carry them') : '', times])];
+    if (x.t === 'kill') return [x.what === 'foe' ? tx('Hạ kẻ phản bội', 'Bring down the traitor') : x.what === 'all' ? tx('Hạ kẻ phản bội và mọi quái', 'Bring down the traitor and every monster') : x.trap ? tx('Dụ hết ', 'Lure every ') + t(mon(x.what[0]).n) + tx(' vào phòng nó thích', ' into a room it loves') : tx('Diệt ', 'Destroy the ') + join(x.what.map(m => t(mon(m).n)), tx('và', 'and')), x.trap ? placeT(v, ST()[v.story - 1].tw.traps) : W([x.by ? tx('bằng ', 'with ') + itemT(x.by) : '', x.mind ? tx('đánh bằng ', 'attack with ') + t(D().TRAIT.tam) : ''])];
+    if (x.t === 'out') return [tx('Thoát ra cửa chính', 'Get out the front door'), c > 1 ? tx('ít nhất ' + c + ' người', 'at least ' + c + ' of you') : tx('ở Sảnh', 'in the entrance hall')];
+    if (x.t === 'offer') return [t(x.n), tx('Mang đồ, xác tới ', 'Take things and bodies to the ') + placeT(v, x.at) + tx(': đồ 1 điểm, bạn đồng hành 2, xác 4. Đủ ', ': a thing 1, a companion 2, a body 4. Reach ') + c];
+    if (x.t === 'unlock') return [t(x.n), tx('Tìm chìa (' + need + ') ở phòng nguy hiểm. 2 chìa mở 1 vòng', 'Find keys (' + need + ') in dangerous rooms. 2 keys open 1 collar')]; if (x.t === 'dolls') return [t(x.n), need + ' · ' + tx('trong 3 phòng có dấu ★', 'one of the 3 rooms marked ★')];
+    if (x.t === 'hunt') return [t(x.n), tx('Tìm trong từng phòng: ' + TI.tri + ' cộng 2 mỗi manh mối, đủ 16', 'Search room by room: ' + TI.tri + ' plus 2 per clue, reach 16')]; if (x.t === 'flee') return [t(x.n), placeT(v, x.at) + ' · ' + tx(c + ' con', c + ' of them')]; if (x.t === 'monAt') return [t(x.n), t(mon(x.mon).n) + tx(' ở ', ' in the ') + placeT(v, x.at) + ', ' + tx(c + ' vòng', c + ' rounds')];
+    if (x.t === 'slay') return [t(x.n), x.heir ? tx('Bạn không biết là ai', 'You do not know who') : v.mark ? esc(v.mark) : '']; if (x.t === 'possess') return [t(x.n), W([TI.tam + ' ' + x.need + '+', tx('ở ', 'in ') + placeT(v, x.at), times])]; if (x.t === 'dose') return [t(x.n), tx('Vào phòng họ rồi bấm Tiêm', 'Go to their room and inject')];
+    if (x.t === 'eat') return [t(x.n), times || '']; if (x.t === 'wreck') return [t(x.n), W([need, times])]; return [t(x.n || ['', '']), W([need, times])];
+  }
+  function beatT(m) { // how to get rid of this monster
+    if (m.safe) return tx('Không ai đánh được nó.', 'Nothing can hurt it.'); if (m.kill === 'any') return m.max > 1 ? tx('Đánh thắng ' + m.max + ' lần thì chết.', 'Beat it ' + m.max + ' times to kill it.') : tx('Đánh thắng là chết.', 'Beat it once to kill it.');
+    if (m.kill === 'mind') return tx('Chỉ chết khi đánh bằng Tinh thần.', 'Dies only to a Sanity attack.'); if (m.kill === 'twin') return tx('Chính chủ cầm Quả cầu pha lê đánh thắng thì nó tan.', 'Its original must beat it while holding the Crystal ball.');
+    if (m.kill) return tx('Chỉ chết khi đánh thắng bằng ', 'Dies only when beaten with the ') + itemT(m.kill) + tx('. Cách khác chỉ làm choáng.', '. Anything else only stuns it.'); return tx('Không chết. Đánh thắng thì nó choáng, mất lượt tới.', 'Cannot die. Beat it to stun it: it loses its next turn.');
+  }
 
   /* ---------- dice ---------- */
-  // a die: the dark-wood face with 0, 1 or 2 dots; it tumbles in, then shows its dots
-  const die = (d, i, t0, cls) => '<i class="nh-die d' + d + ' ' + (cls || '') + '" style="--dd:' + Math.round(t0 + i * 90) + 'ms">' + img('die-blank', 'nh-dimg') + '<b></b><b></b></i>';
-  const dice = (list, t0, cls) => '<span class="nh-dice n' + Math.min(list.length, 10) + ' ' + (cls || '') + '">' + list.map((d, i) => die(d, i, t0)).join('') + '</span>';
-  const sum = a => a.reduce((x, y) => x + y, 0);
+  const die = (d, i, cls) => '<i class="nh-die ' + (d == null ? 'wait' : 'd' + d) + ' ' + (cls || '') + '" data-key="d' + i + (d == null ? 'w' : 'x') + '">' + img('die-blank', 'nh-dimg') + (d == null ? '' : '<b></b><b></b>') + '</i>';
+  const dice = (list, n, key) => '<span class="nh-dice n' + Math.max(n, list.length) + '" data-key="' + key + '">' + Array.from({ length: Math.max(n, list.length) }, (_, i) => die(list[i], i)).join('') + '</span>';
 
-  /* ---------- stat tracks: skull (0) to lotus (8) ---------- */
-  function track(val, k, vert, hot) {
-    const nums = Array.from({ length: 8 }, (_, i) => '<i style="--nhp:' + (i + 1) + '"' + (i + 1 === val ? ' class="on"' : '') + '>' + (i + 1) + '</i>').join('');
-    return '<span class="nh-trk ' + k + (vert ? ' v' : '') + (val <= 0 ? ' dead' : '') + (hot ? ' hot' : '') + '" aria-label="' + (k === 'str' ? 'Sức ' : 'Tâm ') + val + '"><span class="nh-trkin">' + img('stat-track', 'nh-trkimg') + nums + '</span></span>';
+  /* ---------- phone parts ---------- */
+  const goalOf = v => v.goal || null, stepNow = G => G && G.steps[G.i] || null;
+  function top(v) {
+    const me = meOf(v), G = v.cover || goalOf(v), x = stepNow(G), o = v.omens.length; let mid;
+    if (!v.haunt) mid = '<button class="nh-goal" data-act="nh-sheet" data-t="omens"><small>' + tx('Khám phá cùng nhau', 'Explore together') + '</small><b>🌕 ' + o + ' ' + tx('điềm gở', o === 1 ? 'omen' : 'omens') + '</b></button>';
+    else mid = '<button class="nh-goal on" data-act="nh-sheet" data-t="goal"><small>' + (x ? tx('Nhiệm vụ', 'Mission') + (G.steps.length > 1 ? ' ' + (G.i + 1) + '/' + G.steps.length : '') : tx('Nhiệm vụ', 'Mission')) + (x && x.cnt > 1 ? ' · ' + G.n + '/' + x.cnt : '') + '</small><b>' + (x ? stepT(v, x)[0] : !me ? t(TL()[v.story - 1].t) : v.mode === 'f' ? tx('Mạnh ai nấy lo', 'Every one for themselves') : tx('Trụ tới sáng', 'Last until dawn')) + '</b></button><span class="nh-rl' + (v.rounds - v.hround < 4 ? ' near' : '') + '" title="' + tx('Vòng còn lại', 'Rounds left') + '"><small>' + tx('Còn', 'Left') + '</small><b>' + Math.max(0, v.rounds - v.hround + 1) + '</b></span>';
+    return '<div class="nh-top">' + mid + '<button class="nh-ib" data-act="nh-sheet" data-t="log" aria-label="' + tx('Nhật ký', 'Journal') + '">📜</button><button class="nh-ib" data-act="nh-sheet" data-t="guide" aria-label="' + tx('Luật', 'Rules') + '">?</button></div>';
   }
-
-  /* ---------- top: omens, or the race ---------- */
-  const sticks = (n, of, cls) => '<span class="nh-stks ' + (cls || '') + '">' + Array.from({ length: of }, (_, i) => '<i class="nh-stk' + (i < n ? ' on' : '') + '" data-key="sk' + i + (i < n ? 'on' : '') + '"></i>').join('') + '</span>';
-  const wisps = (n, of, cls) => '<span class="nh-wsps ' + (cls || '') + '">' + Array.from({ length: of }, (_, i) => '<i class="nh-wsp' + (i < n ? ' on' : '') + '" data-key="ws' + i + (i < n ? 'on' : '') + '"></i>').join('') + '</span>';
-  function top(v, tv) {
-    let h = '<div class="nh-top' + (tv ? ' tv' : '') + '">';
-    if (!v.haunt) {
-      // the dread meter: the omens found so far glow, the rest are empty slots; then what the next omen's dice must beat
-      const n = v.omens.length, next = n >= 2 ? 'chắc chắn' : '≤' + (2 + 2 * (n + 1));
-      const woke = v.mo && v.mo.type === 'roll' && v.mo.hit && v.mo.found === n; // this roll woke it: no "next omen" any more
-      h += '<span class="nh-chip nh-om' + (n ? ' d' + n : '') + '"><small>Điềm</small>' + [0, 1, 2].map(i => i < n
-        ? '<i class="nh-omi on" data-key="om-' + v.omens[i] + '">' + img(ARTOF[v.omens[i]]) + '</i>' : '<i class="nh-omi slot" data-key="om-s' + i + '"></i>').join('') +
-        (woke ? '' : '<em class="nh-omn" title="Điềm tới: ' + next + ' là ma ám">🎲' + next + '</em>') + '</span>' +
-        '<span class="nh-chip nh-rooms"><small>' + (tv ? 'Phòng tối' : 'Tối') + '</small><b>' + v.left + '</b></span>';
-    } else {
-      // the race: the heroes' incense (gold) against the ghost's souls (red); the rooster counts the rounds to dawn
-      const left = Math.max(0, v.dawn - v.hauntRound);
-      h += '<span class="nh-chip nh-inc" title="Nhang: ' + v.incense + '/' + v.needI + '"><small>🕯️' + (tv ? ' Nhang' : '') + '</small>' + sticks(v.incense, v.needI) + (tv ? '<b>' + v.incense + '<em>/' + v.needI + '</em></b>' : '') + '</span>' +
-        '<span class="nh-chip nh-soul" title="Hồn: ' + v.souls + '/' + v.needS + '"><small>👻' + (tv ? ' Hồn' : '') + '</small>' + wisps(v.souls, v.needS) + (tv ? '<b>' + v.souls + '<em>/' + v.needS + '</em></b>' : '') + '</span>' +
-        '<span class="nh-chip nh-dawn' + (left <= 3 ? ' near' : '') + '" title="Gà gáy: còn ' + left + ' vòng"><small>🐓' + (tv ? ' Gà gáy: còn' : '') + '</small><b>' + left + '</b><small>vòng</small></span>';
-    }
-    return h + (tv ? '' : '<button class="pk-guide-btn nh-guide" data-act="nh-guide" aria-label="Luật">Luật</button>') + '</div>';
+  const ticker = v => { const l = v.log[v.log.length - 1]; return '<button class="nh-tick" data-act="nh-sheet" data-t="log" data-key="tk' + (l ? l.i : 0) + '">' + (l ? '<span>' + l.ic + '</span><b>' + esc(t(l.t)) + '</b>' : '') + '</button>'; };
+  const stepsLeft = v => v.stage === 'turn' && v.turn === v.me && v.stepMax ? '<em class="nh-sl' + (v.steps ? '' : ' z') + '">👟 ' + v.steps + '/' + v.stepMax + '</em>' : '';
+  function seat(v, p) {
+    const S = states(p), foe = !v.secret && p.side && v.side && p.side !== v.side;
+    return '<button class="nh-seat' + (v.turn === p.name ? ' turn' : '') + (foe ? ' foe' : '') + (p.dead || p.out || p.gone ? ' off' : '') + (p.st || p.stun ? ' stk' : '') + '" data-act="nh-sheet" data-t="hero" data-n="' + esc(p.name) + '" data-zone="' + esc(p.name) + '" data-key="st-' + esc(p.name) + '"><span class="nh-sf">' + hero(p) + (S[0] ? '<i>' + S[0][0] + '</i>' : '') + '</span><b>' + esc(p.name) + '</b></button>';
   }
-
-  /* ---------- seats ---------- */
-  function items(list, cls) { return list.length ? '<span class="nh-its n' + Math.min(list.length, 3) + ' ' + (cls || '') + '">' + list.map(c => '<i data-key="it-' + c + '">' + img(ARTOF[c]) + '</i>').join('') + '</span>' : '<span class="nh-its none ' + (cls || '') + '"></span>'; }
-  function seat(v, p, tv) {
-    const turn = v.turn === p.name && v.phase === 'play', ghost = p.traitor;
-    const mo = v.mo, hit = mo && (mo.type === 'attack' || mo.type === 'duel') && mo.duels.some(d => d.who === p.name);
-    const nums = '<span class="nh-sst"><b class="s' + (p.str <= 1 ? ' low' : '') + '">💪' + p.str + '</b><b class="t">🙏' + p.tam + '</b></span>';
-    const stats = ghost ? '<span class="nh-sst g">Ma</span>' : nums;
-    // the possessed one: the hero's face cracks into the mask while the haunt plays
-    const hm = ghost && v.mo && v.mo.type === 'haunt' && v.mo.who === p.name, hel = hm ? born('hs' + v.game + '-' + v.mo.id + (tv ? 't' : ''), v, v.moAgo) : 0;
-    const face = hm ? '<span class="nh-sb nh-unmask" style="--hel:' + Math.round(-hel) + 'ms">' + img('hero-' + p.hero, 'nh-sbi nh-uh') + img('mask', 'nh-sbi nh-um') + '</span>' : '<span class="nh-sb">' + heroImg(p, 'nh-sbi') + '</span>';
-    if (ghost) {
-      const g = v.ghost || {}, room = tv && g.pos != null && v.tiles[g.pos] ? ROOM[v.tiles[g.pos]] : '';
-      const pic = hm ? '<span class="nh-sb nh-unmask" style="--hel:' + Math.round(-hel) + 'ms">' + img('hero-' + p.hero, 'nh-sbi nh-uh') + img('ghost-lurk', 'nh-sbi nh-um') + '</span>'
-        : '<span class="nh-sb">' + img('ghost-lurk', 'nh-sbi') + (g.stun ? '<em class="nh-gstun">💫</em>' : '') + '</span>';
-      return '<div class="nh-seat ghost gs' + (turn ? ' turn' : '') + (g.stun ? ' stun' : '') + (tv ? ' tvg' : '') + '" data-zone="' + esc(p.name) + '" data-key="st-' + esc(p.name) + '-g">' + pic +
-        '<span class="nh-sn"><b>' + esc(p.name) + (tv ? ' <small>bị nhập</small>' : '') + '</b>' + (!tv && g.stun ? '<i class="nh-groom">💫 choáng</i>' : '') + (room ? '<i class="nh-groom">📍' + room + '</i>' : '') + '</span>' +
-        (tv ? '<span class="nh-gdice">🎲 ' + (N().GHOST_DICE || 4) + ' xúc xắc · bay 2 phòng</span>' : '') + '</div>';
-    }
-    return '<div class="nh-seat' + (turn ? ' turn' : '') + (ghost ? ' ghost' : '') + (hit ? ' hit' : '') + (p.name === v.me ? ' me' : '') + '" data-zone="' + esc(p.name) + '" data-key="st-' + esc(p.name) + (ghost ? '-g' : '') + '">' +
-      face + '<span class="nh-sn"><b>' + esc(p.name) + '</b>' + (tv ? '<small>' + (ghost ? 'bị nhập' : HERO[p.hero]) + '</small>' : '') + '</span>' +
-      stats + (ghost ? '' : items(p.items)) + '</div>';
+  function autoFloor(v) { const k = v.turn + '|' + v.round + '|' + v.hround + '|' + v.cur; if (nh.fkey !== k) { nh.fkey = k; nh.floor = null; nh.sel = null; } if (nh.floor != null) return nh.floor; const me = meOf(v), u = v.cur && v.cur[0] === 'm' ? v.mons.find(m => m.id === v.cur) : pOf(v, v.turn); const p = v.turn === v.me && u ? u.pos : u && u.pos != null ? u.pos : me && me.pos; return p == null ? 1 : flOf(p); }
+  function tabs(v, f) {
+    return '<div class="nh-tabs">' + [2, 1, 0].map(i => { const ps = v.players.filter(p => p.pos != null && !p.dead && !p.out && flOf(p.pos) === i), ms = v.mons.filter(m => flOf(m.pos) === i).length, sp = (v.spots || []).some(c => flOf(c) === i), w = v.wet && v.wet[i]; return '<button class="nh-tab' + (i === f ? ' on' : '') + '" data-act="nh-floor" data-f="' + i + '"><b>' + [tx('Hầm', 'Cellar'), tx('Trệt', 'Ground'), tx('Lầu', 'Up')][i] + '</b><span>' + (sp ? '<i class="star">★</i>' : '') + ps.slice(0, ms ? (sp || en() ? 1 : 2) : 3).map(p => '<i class="h' + (p.name === v.me ? ' me' : '') + '">' + hero(p) + '</i>').join('') + (ms ? '<i class="m">👻' + ms + '</i>' : '') + (w ? '<i>💧</i>' : '') + '</span></button>'; }).join('') + '</div>';
   }
-
-  /* ---------- the table until the dice land ----------
-     The engine applies a moment when it starts; mo.before holds the table as it was. Until each result shows (the card,
-     the prayer total, each duel's verdict) the screens draw the old numbers, then switch: the top chips, the altar sticks,
-     the tracks, the seats and the tokens all change on the beat. A timer re-renders at each switch. */
-  function revealAt(v) {
-    const mo = v.mo; if (!mo || !mo.before) return null;
-    if (mo.type === 'room') { if (mo.card !== 'event') return { all: 900 }; return { all: mo.dice ? 700 + mo.dice.length * 90 + 650 : 700 }; }
-    if (mo.type === 'pray') return { all: 600 + mo.dice.length * 90 + 700 };
-    if (mo.type === 'attack' || mo.type === 'duel') return { duels: mo.duels.map((d, i) => (mo.type === 'attack' ? ATK0 : 500) + i * (N().ATTACK_PER || 1400) + 1000) };
-    return null;
+  const mtok = (v, m, cls) => '<i class="nh-mt' + (m.stun ? ' stun' : '') + (m.side !== 'F' ? ' ally' : '') + (v.cur === m.id ? ' cur' : '') + ' ' + (cls || '') + '" data-key="mt-' + m.id + '">' + monImg(m.m) + (m.stun ? '<em>💫</em>' : '') + '</i>';
+  function cell(v, c, tv, gos) {
+    const T = v.tiles[c], go = gos[c], sel = !tv && nh.sel === c; if (!T) return go ? '<button class="nh-c dark go' + (sel ? ' sel' : '') + '" data-act="nh-cell" data-c="' + c + '" data-key="c' + c + 'd"><b>?</b></button>' : '<span class="nh-c none" data-key="c' + c + 'n"></span>';
+    const R = D().ROOMS[T.r], ps = v.players.filter(p => p.pos === c && !p.dead && !p.out && !p.gone), ms = v.mons.filter(m => m.pos === c), fl = [], nT = ps.length + ms.length, me = ps.some(p => p.name === v.me); 'nesw'.split('').forEach(d => { fl.push('<i class="dr ' + d + (T.d.indexOf(d) >= 0 ? ' op' : '') + '"></i>'); });
+    const over = (v.fire.indexOf(c) >= 0 ? '<em class="ov fire">🔥</em>' : '') + (v.goo.indexOf(c) >= 0 ? '<em class="ov goo"></em>' : '') + (v.seg.indexOf(c) >= 0 ? '<em class="ov seg">🐍</em>' : '') + (v.wet && v.wet[flOf(c)] ? '<em class="ov wet w' + v.wet[flOf(c)] + '"></em>' : '') + (v.traps.indexOf(c) >= 0 ? '<em class="bd tl">🗡️</em>' : '');
+    return '<' + (tv ? 'span' : 'button') + ' class="nh-c' + (go ? ' go' : '') + (sel ? ' sel' : '') + (me ? ' mine' : '') + (ms.length ? ' haunted' : '') + '"' + (tv ? '' : ' data-act="nh-cell" data-c="' + c + '"') + ' data-key="c' + c + '-' + T.r + '" style="background-image:url(' + ART + 'room-' + T.r + '.webp' + AV + ')">' + over + fl.join('') +
+      (!tv && (v.spots || []).indexOf(c) >= 0 ? '<em class="bd star">★</em>' : '') + (v.loot[c] && v.loot[c].length ? '<em class="bd loot">🎒</em>' : '') + (T.tk ? '<em class="bd tk">✦</em>' : '') +
+      '<span class="tks n' + Math.min(6, nT) + '">' + ps.map(p => '<i class="nh-ht' + (p.name === v.me ? ' me' : '') + (v.turn === p.name && v.cur && v.cur[0] === 'h' ? ' cur' : '') + (!v.secret && p.side && v.side && p.side !== v.side ? ' foe' : '') + (p.st || p.stun ? ' stk' : '') + '" data-key="ht-' + esc(p.name) + '" style="--pc:' + (window.Arena && K().colorOf ? K().colorOf(p.name) : '#ffc94a') + '">' + hero(p) + '</i>').join('') + ms.slice(0, 5).map(m => mtok(v, m)).join('') + (ms.length > 5 ? '<i class="more">+' + (ms.length - 5) + '</i>' : '') + '</span><b class="nm' + (t(R.n).split(' ').some(w => w.length > 10) ? ' lg' : '') + '">' + t(R.n) + '</b></' + (tv ? 'span' : 'button') + '>';
   }
-  const wakes = {};
-  function wake(at, tv) { // one re-render per switch time
-    const k = (tv ? 't' : 'p') + Math.round(at / 50); if (wakes[k]) return;
-    wakes[k] = setTimeout(() => { delete wakes[k]; const f = tv ? nh.rerender : nh.render; if (f) f(); }, Math.max(0, at - Date.now()) + 30);
+  function grid(v, f, tv) { const gos = {}; if (!tv && v.can) v.can.go.forEach(g => { gos[g.c] = g; }); let h = ''; for (let c = f * 20; c < f * 20 + 20; c++) h += cell(v, c, tv, gos); return '<div class="nh-grid" data-key="gr' + f + '">' + h + '</div>'; }
+  const selCell = v => { const me = meOf(v); return nh.sel != null ? nh.sel : v.cur && v.cur[0] === 'm' && v.turn === v.me ? (v.mons.find(m => m.id === v.cur) || {}).pos : me && me.pos != null ? me.pos : (pOf(v, v.turn) || {}).pos; };
+  const pill = (ic, s, cls) => '<span class="nh-pill ' + (cls || '') + '"><i>' + ic + '</i><span>' + s + '</span></span>';
+  function roomTxt(v, c) { const T = v.tiles[c], R = D().ROOMS[T.r], u = R.act && (T.used.indexOf('*') >= 0 || (R.act.lim === 'hero' && T.used.indexOf(v.me) >= 0)) || (R.end && R.end.hero && T.used.indexOf(v.me) >= 0); return (R.txt ? t(R.txt) : tx('Phòng thường.', 'Nothing special.')) + (u ? ' <em>' + tx('Đã dùng.', 'Used.') + '</em>' : ''); }
+  function why(v) { return (v.block || []).filter((b, i, L) => L.findIndex(x => x.why[0] === b.why[0]) === i); }
+  function panel(v) {
+    const c = selCell(v), me = meOf(v); if (c == null) return '<div class="nh-panel"></div>'; const T = v.tiles[c], g = v.can && v.can.go.find(x => x.c === c);
+    if (!T) return '<div class="nh-panel"><span class="nh-pp q">?</span><div class="nh-pt"><h4>' + tx('Chưa ai mở', 'Unexplored') + '</h4><p>' + tx('Bước vào để lật phòng mới. Có thẻ thì dừng lại ở đó.', 'Step in to turn over a new room. If it has a card, you stop there.') + '</p></div></div>';
+    const R = D().ROOMS[T.r], ms = v.mons.filter(m => m.pos === c), B = me && me.pos === c ? why(v) : [], st = ms.filter(m => m.stun), k = [];
+    const kinds = ms.filter((m, i) => ms.findIndex(q => q.m === m.m && !!q.stun === !!m.stun) === i); kinds.slice(0, 2).forEach(m => { const n = ms.filter(q => q.m === m.m && !!q.stun === !!m.stun).length; k.push('<button class="nh-pill mon' + (m.stun ? ' stun' : '') + '" data-act="nh-sheet" data-t="mon" data-n="' + m.id + '">' + monImg(m.m) + '<span>' + (n > 1 ? n + ' ' : '') + t(mon(m.m).n) + '</span>' + (m.stun ? ' <b>💫 ' + tx('CHOÁNG', 'STUNNED') + '</b>' : kinds.length > 1 ? '' : ' ' + (m.st ? '💪' + m.st : '') + (m.max > 1 ? ' ❤️' + m.hp : '')) + '</button>'); });
+    if (T.tk) k.push(pill('✦', t(D().TOK[T.tk].txt))); if (v.loot[c] && v.loot[c].length) k.push(pill('🎒', v.loot[c].slice(0, 2).map(itemT).join(', ') + (v.loot[c].length > 2 ? ' +' + (v.loot[c].length - 2) : '')));
+    return '<div class="nh-panel" data-key="pn' + c + '"><button class="nh-pp" data-act="nh-sheet" data-t="room" data-n="' + c + '" aria-label="' + tx('Xem lớn', 'See it big') + '">' + img('room-' + T.r) + '<i>⤢</i></button><div class="nh-pt"><h4>' + t(R.n) + (R.win ? ' <small>🪟</small>' : '') + (g ? ' <small>' + tx(g.d + ' bước', g.d + (g.d > 1 ? ' steps' : ' step')) + '</small>' : '') + '</h4>' +
+      (B.length ? '<p class="nh-why">🔒 <b>' + t(B[0].n) + ':</b> ' + esc(t(B[0].why)) + (B.length > 1 ? ' <button data-act="nh-sheet" data-t="acts">+' + (B.length - 1) + '</button>' : '') + '</p>' : '<p>' + roomTxt(v, c) + '</p>') + (k.length ? '<div class="nh-pk">' + k.slice(0, 2).join('') + '</div>' : '') + '</div></div>';
   }
-  function shown(v, tv) {
-    if (v.phase === 'play' && v.mo && !v.haunt) { // an omen: the dread meter lights only when its haunt roll lands
-      const mo = v.mo, el = since(v, v.moAgo);
-      if (mo.type === 'room' && mo.card === 'omen' && mo.before) { v = Object.assign({}, v, { omens: mo.before.omens.slice() }); }
-      else if (mo.type === 'roll') { const at = 600 + mo.dice.length * 90 + 700; if (el < at) { wake(Date.now() - el + at, tv); v = Object.assign({}, v, { omens: v.omens.slice(0, -1) }); } }
-    }
-    const ra = revealAt(v); if (!ra || v.phase !== 'play') return v;
-    const mo = v.mo, B = mo.before, el = since(v, v.moAgo), t0 = Date.now() - el, out = Object.assign({}, v);
-    const back = (n, keepPos) => { const b = B.heroes[n]; if (!b) return; out.players = out.players.map(p => p.name === n ? Object.assign({}, p, { str: b.str, tam: b.tam, items: b.items.slice() }, keepPos ? {} : { pos: b.pos }) : p); };
-    if (ra.all != null) {
-      if (el >= ra.all) return v;
-      wake(t0 + ra.all, tv);
-      Object.keys(B.heroes).forEach(n => back(n, true));
-      out.incense = B.incense; if (!(mo.card === 'omen' && !v.haunt)) out.omens = B.omens.slice();
-      return out;
-    }
-    let caught = 0, stunned = false, pend = false;
-    mo.duels.forEach((d, i) => {
-      if (el >= ra.duels[i]) { if (d.caught) caught++; if (d.heroWin) stunned = true; return; }
-      pend = true; wake(t0 + ra.duels[i], tv); back(d.who, false);
-    });
-    if (!pend) return v;
-    out.souls = Math.min(v.souls, B.souls + caught);
-    if (B.ghost && v.ghost && !stunned) out.ghost = Object.assign({}, v.ghost, { stun: B.ghost.stun });
-    return out;
-  }
-
-  /* ---------- the house ---------- */
-  // the ghost pulses on its tile right after the haunt plate (the delay is fixed at first sight, so re-renders keep it)
-  function wokeDelay(v, tv) {
-    const HM = N().HAUNT_MS || 6000, k = 'wk' + v.game + (tv ? 't' : 'p');
-    if (v.mo && v.mo.type === 'haunt') { const b = born(k, v, v.moAgo); if (!nh[k]) nh[k] = Date.now() - since(v, v.moAgo); return Math.round(HM - b) || 1; }
-    if (nh[k] && Date.now() - nh[k] < HM + 2600 && k in nh.born) return Math.round(HM - nh.born[k]) || 1;
-    return 0;
-  }
-  function cellHas(v, c, r) { return v.cells.some(x => x[0] === c && x[1] === r); }
-  function house(v, tv) {
-    const tg = {}; (v.can ? v.can.go : []).forEach(t => { tg[t.c] = t; });
-    const ghostTurn = v.haunt && v.turn === v.traitor;
-    const near = i => (N().ADJ || [])[i] ? N().ADJ[i].some(j => v.tiles[j]) : false;
-    const toks = {};
-    v.players.forEach(p => { if (p.traitor || p.pos == null) return; (toks[p.pos] = toks[p.pos] || []).push(p); });
-    const altar = v.tiles.indexOf('altar'), woke = wokeDelay(v, tv);
-    let h = '<div class="nh-house' + (tv ? ' tv' : '') + (v.can && v.can.go.length ? ' picking' : '') + (ghostTurn ? ' gturn' : '') + (v.haunt ? ' hnt' : '') + '" data-src="house">';
-    v.cells.forEach(([c, r], i) => {
-      const t = v.tiles[i], T = tg[i], cur = v.turn && pOf(v, v.turn), here = toks[i] || [];
-      const prey = ghostTurn && T && here.length && v.turn === v.me;
-      const cls = 'nh-cell' + (t ? ' open' : near(i) ? ' dark' : ' far') + (T ? ' tgt' + (T.dark ? ' tdark' : '') : '') + (prey ? ' prey' : '') + (v.ghost && v.ghost.pos === i ? ' haunted' : '');
-      const walls = t ? [[0, -1, 'n'], [1, 0, 'e'], [0, 1, 's'], [-1, 0, 'w']].filter(([dc, dr]) => !cellHas(v, c + dc, r + dr)).map(x => '<i class="nh-wall ' + x[2] + '"></i>').join('') : '';
-      const nb = t ? born('tile' + v.game + '-' + i + (tv ? 't' : ''), v, v.mo && v.mo.type === 'room' && v.mo.c === i ? v.moAgo : 99999) : 0;
-      h += '<div class="' + cls + '" style="grid-column:' + (c + 1) + ';grid-row:' + (r + 1) + '"' + (T ? ' data-act="nh-go" data-c="' + i + '"' : '') + ' data-key="cell' + i + (t ? '-' + t : '-d') + '">' +
-        (t ? '<span class="nh-tile" style="' + dl(-nb) + '">' + img('room-' + t, 'nh-timg') + walls + '<b class="nh-rn">' + ROOM[t] + '</b></span>' : '<span class="nh-fog">' + (T ? '<b>?</b>' : '') + '</span>') +
-        (prey ? '<i class="nh-claw" aria-hidden="true"></i>' : '') + (v.haunt && i === altar ? sticks(v.incense, v.needI, 'alt') : '') +
-        '<span class="nh-toks n' + here.length + '">' + here.map(p => '<i class="nh-tok' + (v.turn === p.name && v.phase === 'play' ? ' cur' : '') + (p.name === v.me ? ' me' : '') + '" data-k="tk-' + esc(p.name) + '" title="' + esc(p.name) + '">' + img('hero-' + p.hero, 'nh-toki') +
-          (v.haunt ? '<b class="nh-tb' + (p.str <= 1 ? ' low' : '') + '">' + p.str + '</b>' + (p.items.indexOf('mirror') >= 0 ? '<em class="nh-ti">' + img('omen-mirror') + '</em>' : p.items.indexOf('doll') >= 0 ? '<em class="nh-ti">' + img('omen-doll') + '</em>' : '') : '') + '</i>').join('') + '</span>' +
-        (v.ghost && v.ghost.pos === i ? '<i class="nh-gtok' + (v.ghost.stun ? ' stun' : '') + (ghostTurn ? ' cur' : '') + (woke ? ' woke' : '') + '"' + (woke ? ' style="--wd:' + woke + 'ms"' : '') + ' data-k="tk-ghost">' + img('ghost-lurk', 'nh-gtoki') + (v.ghost.stun ? '<em>💫</em>' : '<b class="nh-gd">🎲' + (N().GHOST_DICE || 4) + '</b>') + '</i>' : '') +
-        '</div>';
-    });
-    return h + (tv ? '' : '<i class="fab-spot nh-fab" aria-hidden="true"></i>') + '</div>';
-  }
-
-  /* ---------- the moment over the house ---------- */
-  const ATK0 = 1300; // the attack plate waits ~600 ms so the ghost's swoop shows first
-  function cardFace(kind, inner, cls) { return '<div class="nh-card k-' + kind + ' ' + (cls || '') + '">' + inner + '</div>'; }
-  const kindName = { item: 'Đồ vật', omen: 'Điềm gở', event: 'Biến cố' };
-  function moment(v, tv) {
-    const mo = v.mo; if (!mo) return '';
-    const T2 = tv ? 't' : '', el = born('mo' + v.game + '-' + mo.id + T2, v, v.moAgo), base = 'nh-mo nh-plate m-' + mo.type;
-    const open = '<div class="' + base + '" data-key="mo' + mo.id + T2 + '" style="--el:' + Math.round(-el) + 'ms">';
-    const head = n => '<p class="nh-mwho">' + heroImg(pOf(v, n), 'nh-mwi') + '<span><b>' + who(v, n) + '</b></span></p>';
-    if (mo.type === 'room') {
-      let face = '';
-      if (mo.card === 'item' || mo.card === 'omen') face = cardFace(mo.card, '<small>' + kindName[mo.card] + '</small>' + img(ARTOF[mo.got], 'nh-cart') + '<b>' + CARD[mo.got][0] + '</b><em>' + CARD[mo.got][1] + '</em>' +
-        (mo.card === 'omen' && !v.haunt ? '<span class="nh-cdread">🎲 Gieo xúc xắc ma ám…</span>' : ''));
-      else if (mo.card === 'event') {
-        const E = EVT[mo.got], ev = (N().EVENTS || []).find(x => x.id === mo.got) || {};
-        let res = '';
-        if (ev.stat) res = dice(mo.dice || [], 700) + '<em class="nh-res ' + (mo.ok ? 'ok' : 'bad') + '" style="' + dl(700 + (mo.dice || []).length * 90 + 650 - el) + '">' + (mo.ok ? '✓ ' : '✗ ') + sum(mo.dice || []) + '/' + mo.need + ' · ' + (mo.delta ? (mo.delta > 0 ? '+' : '−') + Math.abs(mo.delta) + ST[ev.stat] : mo.ok ? 'Bình tĩnh' : 'Không sao') + '</em>';
-        else if (ev.gift) res = '<em class="nh-res ok">+1' + ST[ev.gift] + '</em>';
-        else if (ev.all) res = '<em class="nh-res bad">Cả nhóm −1🙏</em>';
-        face = cardFace('event', '<small>' + kindName.event + '</small><b>' + E[0] + '</b><i class="nh-etxt">' + E[1] + '</i>' + (ev.stat ? '<i class="nh-etest">' + ST[ev.stat] + ' cần ' + ev.need + '</i>' : '') + res, ev.stat ? 'test' : '');
-      }
-      return open + '<div class="nh-mroom"><span class="nh-mtile">' + img('room-' + mo.room, '') + '<b class="nh-rn">' + ROOM[mo.room] + '</b></span>' + head(mo.who) + '</div>' + face + '</div>';
-    }
-    if (mo.type === 'roll') {
-      const t = sum(mo.dice), at = 600 + 6 * 90 + 700;
-      return open + head(mo.who) + '<p class="nh-mt">Xúc xắc ma ám</p><p class="nh-msub">' + (mo.max == null ? 'Điềm thứ 3: ma ám chắc chắn' : 'Từ ' + mo.max + ' trở xuống là ma ám') + '</p>' + dice(mo.dice, 600) +
-        '<p class="nh-rollres ' + (mo.hit ? 'hit' : 'calm') + '" style="' + dl(at - el) + '"><b>' + t + '</b>' + (mo.hit ? 'Ma ám!' : 'Yên… lúc này') + '</p></div>';
-    }
-    if (mo.type === 'haunt') {
-      // the possessed one's own moment: their face cracks into the mask, then their goal in the first person
-      const p = pOf(v, mo.who) || {}, me = mo.who === v.me && !tv;
-      const face = '<span class="nh-hface">' + img('hero-' + (p.hero || 'student'), 'nh-hh') + '<i class="nh-crack"></i>' + img('mask', 'nh-hm') + '</span>';
-      const line = me ? '<p class="nh-hwho">Con ma nhập vào <b>bạn</b></p><p class="nh-hgoal me">Bắt <b>' + v.needS + ' hồn</b> trước khi họ thắp đủ ' + v.needI + ' nhang</p>'
-        : '<p class="nh-hwho"><b>' + esc(mo.who) + '</b> bị nhập</p><p class="nh-hgoal">Thắp <b>' + v.needI + ' nhang</b> ở Bàn thờ trước khi ma bắt ' + v.needS + ' hồn</p>';
-      return open + '<span class="nh-burst">' + img('fx-haunt') + '</span><p class="nh-htitle">MA ÁM!</p>' + face + line + '</div>';
-    }
-    if (mo.type === 'attack' || mo.type === 'duel') {
-      const rows = mo.duels.map((d, i) => {
-        const t0 = (mo.type === 'attack' ? ATK0 : 500) + i * (N().ATTACK_PER || 1400), p = pOf(v, d.who), res = d.mirror ? ['win', 'Gương phản!'] : d.caught ? ['dead', 'Bị bắt!'] : d.doll ? ['save', 'Búp bê thế mạng'] : d.heroWin ? ['win', 'Ma choáng!'] : d.tie ? ['tie', 'Hoà'] : ['hurt', '−' + d.loss + '💪'];
-        return '<li class="nh-du r-' + res[0] + '" style="' + dl(t0 - el) + '">' + heroImg(p, 'nh-dui') + '<span class="nh-dun">' + who(v, d.who) + '</span>' +
-          (d.mirror ? '<span class="nh-mir">' + img('omen-mirror') + '</span>' : dice(d.heroDice, t0 + 100, 'h') + '<b class="nh-dut">' + d.hero + (p && p.hero === 'monk' ? '<small class="nh-dmk" title="Đấu bằng Tâm">🙏</small>' : '') + '</b>') + '<i class="nh-vs">vs</i><b class="nh-dut g">' + d.ghost + '</b>' + (d.mirror ? '' : dice(d.ghostDice, t0 + 100, 'g')) +
-          '<em class="nh-dur" style="' + dl(t0 + 1000 - el) + '">' + res[1] + '</em></li>';
-      }).join('');
-      return open + '<p class="nh-mt">' + img('ghost-attack', 'nh-mtg') + (mo.type === 'attack' ? 'Ma vồ!' : 'Đánh ma!') + '</p><ul class="nh-duels n' + mo.duels.length + '">' + rows + '</ul></div>';
-    }
-    if (mo.type === 'pray') {
-      const t = sum(mo.dice), at = 600 + mo.dice.length * 90 + 700, lit = mo.lit || 0;
-      return open + head(mo.who) + '<p class="nh-mt">Thắp nhang</p><p class="nh-msub">Từ 4 được 1 nén · từ 8 được 2 nén</p>' + dice(mo.dice, 600) +
-        '<p class="nh-prres ' + (lit ? 'ok' : 'no') + '" style="' + dl(at - el) + '"><b>' + t + '</b>' + (lit === 2 ? '+2 nhang!' : lit ? '+1 nhang' : 'Chưa linh…') + (lit ? sticks(lit, lit, 'pr') : '') + '</p></div>';
-    }
-    if (mo.type === 'stun') return open + img('ghost-lurk', 'nh-sghost') + '<p class="nh-mt">Ma choáng</p><p class="nh-msub">mất lượt này</p></div>';
-    if (mo.type === 'dawn') return open + '<p class="nh-dawnart">🐓</p><p class="nh-mt">Gà gáy!</p><p class="nh-msub">Trời sáng, ma phải đi</p></div>';
-    return '';
-  }
-
-  /* ---------- mine ---------- */
+  function trait(p, k) { const d = D().HEROES[p.hero], up = p.t[k] - d[k][1]; return '<span class="nh-tr' + (up < 0 ? ' dn' : up > 0 ? ' up' : '') + (p.t[k] <= 1 ? ' low' : '') + '" data-k="' + k + '"><i>' + TI[k] + '</i><b>' + p.v[k] + '</b></span>'; }
   function mine(v) {
-    const me = meOf(v); if (!me) return '';
-    if (me.traitor) {
-      const g = v.ghost || {};
-      return '<div class="nh-me ghost" data-key="me-g"><span class="nh-mb">' + img('ghost-lurk', 'nh-mbi') + '</span><div class="nh-mi"><b class="nh-role">Bắt ' + v.needS + ' hồn</b>' +
-        (g.stun ? '<em class="nh-stunl">💫 Choáng: mất lượt tới</em>' : '<small>Đứng ở Bàn thờ: chặn cúng</small>') + '<small>Vồ người ít 💪 · né ai cầm gương</small></div></div>';
-    }
-    return '<div class="nh-me" data-key="me-h"><span class="nh-mb">' + img('hero-' + me.hero, 'nh-mbi') + '</span>' +
-      '<div class="nh-mt2"><span class="nh-trow"><i>💪</i>' + track(me.str, 'str', false, me.str <= 1) + '</span><span class="nh-trow"><i>🙏</i>' + track(me.tam, 'tam', false) + '</span></div>' +
-      '<div class="nh-mi"><b class="nh-role">' + HERO[me.hero] + '</b><small>' + KNACK[me.hero] + '</small>' + items(me.items, 'mine') + '</div></div>';
+    const p = meOf(v); if (!p) return '<p class="pk-watch">👀 ' + tx('Bạn đang xem ván này', 'You are watching') + '</p>'; const S = states(p), use = v.can ? v.can.acts.filter(a => a.id === 'use').map(a => a.item) : [];
+    const M = v.cur && v.cur[0] === 'm' && v.turn === v.me && v.mons.find(m => m.id === v.cur);
+    if (M) return '<div class="nh-mrow"><button class="nh-me mon" data-act="nh-sheet" data-t="mon" data-n="' + M.id + '"><span class="nh-sf">' + monImg(M.m) + '</span><b class="nh-mn">' + t(mon(M.m).n) + '</b><span class="nh-trs"><span class="nh-tr"><i>👟</i><b>' + v.steps + '</b></span>' + (M.st ? '<span class="nh-tr"><i>💪</i><b>' + M.st + '</b></span>' : '') + (M.san ? '<span class="nh-tr"><i>🙏</i><b>' + M.san + '</b></span>' : '') + '</span></button><i class="fab-spot" aria-hidden="true"></i></div>';
+    return '<div class="nh-mrow"><button class="nh-me' + (v.side === 'F' && !v.secret ? ' foe' : '') + (p.dead ? ' off' : '') + '" data-act="nh-sheet" data-t="hero" data-n="' + esc(p.name) + '"><span class="nh-sf">' + hero(p) + '</span><span class="nh-trs">' + KS.map(k => trait(p, k)).join('') + '</span><span class="nh-bag">' + (S[0] ? '<em>' + S[0][0] + ' ' + S[0][1] + '</em>' : p.items.length ? p.items.slice(p.items.length > 3 ? -2 : -3).map((i, j) => '<i class="' + (use.indexOf(i) >= 0 ? 'can' : '') + '" data-key="b' + i + j + '">' + thing(i) + '</i>').join('') + (p.items.length > 3 ? '<b>+' + (p.items.length - 2) + '</b>' : '') : '<small>' + tx('Chưa có đồ', 'No items') + '</small>') + '</span></button><i class="fab-spot" aria-hidden="true"></i></div>';
   }
 
-  /* ---------- the row ---------- */
+  /* ---------- what you can do ---------- */
+  const RANK = { flee: 0, possess: 0, free: 1, unlock: 1, leave: 1, goal: 2, take: 2, defuse: 2, dose: 2, cure: 2, fight: 3, swing: 3, aid: 4, loot: 5, token: 6, room: 6, peel: 6, bless: 2, infect: 2 };
+  const KEYS = ['id', 'item', 'to', 'u', 'how', 'src', 'key', 'i'];
+  const adata = a => ' data-act="nh-do" data-m="' + esc(JSON.stringify(KEYS.reduce((o, f) => { if (a[f] != null) o[f === 'id' ? 'type' : f] = a[f]; return o; }, {}))) + '"';
+  function label(v, a) { // [icon, main words, small words]
+    const need = a.dice ? (a.k ? TI[a.k] + ' ' : '🎲 ') + dieN(a.dice) + (a.need ? tx(', cần ' + a.need + '+', ', need ' + a.need + '+') : a.vs != null ? tx(', đấu ' + a.vs + ' viên', ' against ' + a.vs) : '') : '';
+    if (a.id === 'fight') { const s = a.how === 'steal' ? tx('Giật đồ ', 'Steal from ') : a.wake ? '' : tx('Đánh ', 'Attack '), n = a.wake ? t(a.n) : s + esc(t(a.n)); return [a.how === 'steal' ? '🫳' : a.how === 'mind' || a.how === 'ring' ? '🙏' : '⚔️', n, (a.by && a.how !== 'steal' && a.how !== 'fist' ? t(a.by) + ' · ' : '') + a.my + '🎲 ' + tx('đấu', 'vs') + ' ' + a.his + '🎲' + (a.kills === 1 ? tx(' · hạ được', ' · can kill') : a.kills === 0 ? tx(' · chỉ choáng', ' · stuns only') : '')]; }
+    if (a.id === 'swing') return ['⚔️', t(a.n), dieN(a.my)]; if (a.id === 'loot') return ['🎒', tx('Nhặt ', 'Pick up the ') + t(a.n), t(card(a.item).txt) || '']; if (a.id === 'use') return ['✨', tx('Dùng ', 'Use the ') + t(a.n), t(card(a.item).txt)]; if (a.id === 'give') return ['🤝', tx('Đưa ' + t(a.n) + ' cho ' + esc(a.to), 'Give ' + esc(a.to) + ' the ' + t(a.n)), ''];
+    if (a.id === 'bless') return ['🕊️', tx('Phù hộ ', 'Watch over ') + esc(a.to), tx('+2 viên lần gieo tới', '+2 dice on their next roll')]; return [a.goal ? '★' : a.id === 'free' ? '⛓️' : '🏚️', esc(t(a.n)), (a.by ? t(a.by) + (need ? ' · ' : '') : '') + need];
+  }
+  const roomActs = v => (v.can ? v.can.acts : []).filter(a => a.id !== 'use' && a.id !== 'give').sort((a, b) => (a.idle ? 9 : RANK[a.id]) - (b.idle ? 9 : RANK[b.id]) || (b.kills || 0) - (a.kills || 0) || (b.my || 0) - (b.his || 0) - (a.my || 0) + (a.his || 0));
   function actions(v) {
-    const A = K(), me = meOf(v); if (!me) return '';
-    const rcv = v.receivedAt || Date.now(), k = v.can || {}, mineT = v.turn === v.me && (v.stage === 'turn' || v.stage === 'act');
-    const wait = t => '<p class="pk-status pk-wait-row nh-wait"><span>' + t + '</span></p>';
-    // after walking, the clock presses a button (what the bot would do): it wears the ring instead of the corner badge
-    const fk = (me.hero === 'monk' ? me.tam : me.str) + (me.items.indexOf('flashlight') >= 0 ? 1 : 0) + (me.hero === 'photographer' ? 1 : 0);
-    const either = k.pray && k.fight && fk >= (N().GHOST_DICE || 4) + 2; // the clock tosses a coin here: no button wears it
-    const auto = mineT && v.stage === 'act' && !me.traitor && !either ? (k.pray ? 'pray' : k.fight && fk >= (N().GHOST_DICE || 4) + 1 ? 'fight' : 'stay') : null;
-    const ring = a => auto === a && v.ms != null && v.msTotal ? A.ring(rcv + v.ms, v.msTotal) : '', tm = a => auto === a && v.ms != null && v.msTotal ? ' timed' : '';
-    const xong = '<button class="btn ghost nh-stay' + tm('stay') + '" data-act="nh-stay"' + (mineT ? '' : ' disabled') + '>' + ring('stay') + '<i class="nh-bic">✋</i>Xong</button>';
-    const btns = [];
-    if (mineT && k.pray) btns.push('<button class="btn nh-pray' + tm('pray') + '" data-act="nh-pray">' + ring('pray') + '<i class="nh-bic">🙏</i>Cúng</button>');
-    if (mineT && k.fight) btns.push('<button class="btn nh-red nh-fight' + tm('fight') + '" data-act="nh-fight">' + ring('fight') + '<i class="nh-bic">⚔️</i>Đánh</button>');
-    if (mineT && k.pounce) btns.push('<button class="btn nh-red nh-pounce" data-act="nh-pounce">' + img('ghost-attack', 'nh-bimg') + 'Vồ</button>');
-    let right;
-    if (btns.length) right = btns.join('');
-    else if (mineT) right = wait(me.traitor ? 'Chạm phòng để bay' : v.stage === 'act' ? 'Đi xong rồi' : 'Chạm phòng sáng');
-    else if (v.stage === 'beat') right = wait('Xem nào…');
-    else right = wait(v.haunt && v.turn === v.traitor ? 'Ma đang rình…' : 'Lượt của ' + esc(v.turn || ''));
-    const clock = !auto && (v.stage === 'turn' || v.stage === 'act') && v.ms != null && v.msTotal ? A.tbar(rcv + v.ms, v.msTotal, 'Hết giờ: tự đi') : '';
-    return '<div class="pk-turn">' + clock + '<div class="pk-btns ' + (btns.length > 1 ? 'cols3' : 'cols2') + ' nh-row">' + xong + right + '</div></div>';
+    const A = K(), me = meOf(v), rcv = v.receivedAt || Date.now(); if (!me) return ''; const wait = s => '<p class="pk-status pk-wait-row nh-wait"><span>' + s + '</span></p>', B = (act, h, cls) => '<button class="btn ' + (cls || '') + '" ' + act + '>' + h + '</button>';
+    const two = (ic, a, b) => '<span class="nh-b2"><b>' + (ic ? '<i>' + ic + '</i> ' : '') + a + '</b>' + (b ? '<small>' + b + '</small>' : '') + '</span>'; let row = [];
+    if (v.stage === 'read') row = [v.read.indexOf(v.me) < 0 ? B('data-act="nh-read"', tx('Đã đọc', 'I’ve read it')) : wait(tx('Chờ ', 'Waiting for ') + (v.players.length - v.read.length) + tx(' người đọc xong', ' to finish'))];
+    else if (v.stage === 'roll' && v.roll.who === v.me) { const l = v.roll.n - v.roll.dice.length; row = l > 1 ? [B('data-act="nh-throw"', '🎲 ' + tx('1 viên', 'One die'), 'ghost'), B('data-act="nh-throwall"', '🎲 ' + tx('Gieo hết', 'Roll all') + ' (' + l + ')')] : [B('data-act="nh-throwall"', '🎲 ' + (v.roll.n > 1 ? tx('Viên cuối', 'Last die') : tx('Gieo', 'Roll')))]; }
+    else if (v.stage === 'rolled' && v.roll.who === v.me) row = v.roll.re.slice(0, 2).map(i => B('data-act="nh-reroll" data-i="' + i + '"', two('', t(card(i).n), i === 'foot' ? tx('gieo lại 1 viên', 'one die again') : tx('gieo lại viên 0', 'blanks again')), 'ghost')).concat(B('data-act="nh-ok"', tx('Tiếp', 'Go on')));
+    else if (v.stage === 'beat' && v.shift && v.shift.length) row = v.shift.slice(0, 2).map(x => B('data-act="nh-shift" data-k="' + x.to + '"', two('', tx('Chuyển sang ', 'Take it on ') + TI[x.to], TI[x.from] + ' +1, ' + TI[x.to] + ' −1'), 'ghost')).concat(B('data-act="nh-ok"', tx('Tiếp', 'Go on')));
+    else if (v.stage === 'beat' && v.shiftBy) row = [wait(esc(v.shiftBy) + tx(' đang chọn chỗ đau…', ' is choosing where it hurts…'))];
+    else if (v.stage === 'beat') row = [v.mo && (v.mo.who === v.me || v.turn === v.me) && v.mo.ms > 1500 ? B('data-act="nh-ok"', tx('Tiếp', 'Go on'), 'ghost') : wait(v.mo && v.mo.who ? nm(v, v.mo.who) + '…' : tx('Xem nào…', 'Watch…'))];
+    else if (v.stage === 'turn' && v.turn === v.me) {
+      const acts = roomActs(v), g = nh.sel != null && v.can.go.find(x => x.c === nh.sel), a = acts[0], L = a && label(v, a), more = acts.length > 1 || why(v).length > 1;
+      const kit = v.can.acts.some(x => x.id === 'use' || x.id === 'give');
+      row = [B('data-act="nh-end"', v.cur[0] === 'm' ? tx('Xong', 'Done') : tx('Hết lượt', 'End&nbsp;turn'), 'ghost nh-endb')]; if (more || (g && a)) row.push(B('data-act="nh-sheet" data-t="acts" aria-label="' + tx('Mọi việc làm được', 'Everything you can do') + '"', '<span class="nh-b2"><b>⋯</b><small>' + (acts.length || '🔒') + '</small></span>', 'ghost nh-moreb'));
+      if (g) row.push(B('data-act="nh-go" data-c="' + g.c + '"', two('', g.dark ? tx('Mở phòng', 'Open it') : tx('Đi', 'Go'), g.dark ? '' : rn(v, g.c))));
+      else if (a) row.push(B(adata(a), two(L[0], L[1], L[2]), (a.id === 'fight' || a.id === 'swing' ? 'nh-red' : '') + (a.idle ? ' ghost' : ''))); else if (!v.can.go.length && kit) row.push(B('data-act="nh-sheet" data-t="hero" data-n="' + esc(v.me) + '"', two('🎒', tx('Dùng hoặc đưa đồ', 'Use or give an item'), ''))); else row.push(wait(v.can.go.length ? tx('Chạm phòng sáng để đi', 'Tap a lit room') : tx('Không còn việc gì', 'Nothing left to do')));
+    } else { const w = v.roll && v.stage === 'roll' ? v.roll.who : v.turn; row = [wait(v.cur && v.cur[0] === 'm' ? tx('Quái đang đi…', 'The monsters move…') : (v.roll && v.stage === 'roll' && v.roll.who ? esc(v.roll.who) + tx(' đang gieo…', ' is rolling…') : tx('Lượt của ', 'Turn: ') + esc(w || '')))]; }
+    const clock = (v.stage === 'turn' || (v.stage === 'roll' && v.roll.who) || v.stage === 'read') && v.ms != null && v.msTotal ? A.tbar(rcv + v.ms, v.msTotal, '') : '';
+    return '<div class="pk-turn">' + clock + '<div class="nh-row n' + row.length + '">' + row.join('') + '</div></div>';
   }
 
-  /* ---------- phone ---------- */
+  /* ---------- moments ---------- */
+  function fxT(v, f) { const r = fxT0(v, f); return r && [r[0], you(r[1])]; }
+  function fxT0(v, f) {
+    const n = f.n ? '<b>' + nm(v, f.n) + '</b> ' : '', M = f.mon ? '<b>' + t(mon(f.mon).n) + '</b> ' : '', I = i => t(card(i).n);
+    if (f.k && f.d) return [f.d > 0 ? 'ok' : 'no', n + (f.d > 0 ? '+' : '−') + Math.abs(f.d) + ' ' + TI[f.k]]; if (f.stun) return ['stun', '💫 ' + M + tx('CHOÁNG, mất lượt tới', 'is STUNNED and loses its next turn')]; if (f.gone && f.mon) return ['ok', M + tx('bị diệt!', 'is destroyed!')]; if (f.hp) return ['ok', M + tx('trúng đòn, còn ', 'is hit, ') + f.hp + '/' + f.max + tx('', ' left')]; if (f.tame) return ['ok', M + tx('theo phe bạn', 'joins your side')]; if (f.away) return ['', M + tx('biến mất', 'slips away')]; if (f.near) return ['', M + tx('tới gần', 'comes closer')];
+    if (f.got) return ['ok', n + tx('được ', 'gets the ') + I(f.got)]; if (f.lost) return ['no', n + tx('mất ', 'loses the ') + I(f.lost) + (f.to ? ' → ' + nm(v, f.to) : '')]; if (f.broke) return ['no', I(f.broke) + tx(' bị phá', ' is destroyed')]; if (f.miss) return ['', n + tx('không sao', 'is fine')]; if (f.guard) return ['ok', n + tx(': áo giáp đỡ hết', ': the armour takes it')]; if (f.freed) return ['ok', n + tx('thoát!', 'is free!')]; if (f.st) return ['no', n + t(STT[f.st]).toLowerCase()]; if (f.eaten) return ['no', n + tx('chết!', 'dies!')]; if (f.fell) return ['no', n + tx('rơi theo căn phòng!', 'falls with the room!')]; if (f.ran) return ['ok', n + tx('chạy kịp', 'jumps clear')];
+    if (f.turned) return ['no', n + tx('đổi phe!', 'changes sides!')]; if (f.bit) return ['no', n + tx('bị cắn', 'is bitten')]; if (f.bats != null) return ['no', n + f.bats + ' 🦇']; if (f.imm) return ['', n + tx('không hề hấn gì', 'is not even scratched')]; if (f.silver) return ['ok', tx('Đạn bạc trúng ', 'The silver bullet hits ') + n]; if (f.peek) return ['ok', tx('Phòng kế tiếp: ', 'Next room: ') + '<b>' + RN(f.peek) + '</b>']; if (f.next) return ['ok', tx('Đồ kế tiếp: ', 'Next item: ') + '<b>' + I(f.next) + '</b>']; if (f.saved != null) return ['ok', n + tx('giữ kết quả ' + f.saved + ' để dành', 'keeps a ' + f.saved + ' for later')]; if (f.step) return ['ok', n + tx('đi thêm 1 bước', 'moves 1 more')];
+    if (f.tok) return ['', t(D().TOK[f.tok].txt)]; if (f.link) return ['', tx('Lối đi mới tới ', 'A new way to the ') + RN(f.link)]; if (f.moved) return ['', RN(f.moved) + tx(' dời đi chỗ khác', ' moves away')]; if (f.box != null) return ['', f.box ? tx('Hộp nhạc bắt đầu kêu', 'The music box starts') : tx('Hộp nhạc im', 'The music box stops')]; if (f.set != null) return f.set ? ['ok', n + tx('đủ Chuông, Sách, Nến: +2 mọi chỉ số', 'has Bell, Book and Candle: +2 to every trait')] : null; if (f.atk != null) return ['', tx('Bị đánh ', 'Attack ') + f.atk + tx(', đỡ ', ', defence ') + f.def]; if (f.to) return ['', n + '→ ' + RN(f.to)]; if (f.rolled != null) return ['', n + '🎲 ' + f.rolled]; return null;
+  }
+  const fxList = (v, L, max) => { const a = (L || []).map(f => fxT(v, f)).filter(Boolean), m = max || 5; return a.length ? '<ul class="nh-fx">' + a.slice(0, m).map(x => '<li class="' + x[0] + '">' + x[1] + '</li>').join('') + (a.length > m ? '<li>+' + (a.length - m) + '</li>' : '') + '</ul>' : ''; };
+  const plate = (cls, h, key) => '<div class="nh-mo ' + cls + '" data-key="' + key + '"><div class="nh-mp">' + h + '</div></div>';
+  const bandsT = (v, r) => { const e = D().EVENTS[r.ev]; if (!e || e.out.length < 2) return ''; const hit = r.total == null ? -1 : e.out.findIndex(x => r.total >= (x[0] === 'omens' ? v.omens.length : x[0])); return '<ul class="nh-bands">' + e.out.map((x, i) => { const lo = x[0] === 'omens' ? v.omens.length : x[0], hi = i ? (e.out[i - 1][0] === 'omens' ? v.omens.length : e.out[i - 1][0]) - 1 : null; return '<li class="' + (hit === i ? 'on' : '') + '"><b>' + (hi == null ? lo + '+' : hi === lo ? lo : lo + '–' + hi) + '</b><span>' + effT(x[1]) + '</span></li>'; }).join('') + '</ul>'; };
+  const moment = (v, tv) => you(moment0(v, tv));
+  function moment0(v, tv) {
+    const m = v.mo, r = v.roll;
+    if ((v.stage === 'roll' || v.stage === 'rolled') && r) {
+      const done = v.stage === 'rolled', who = r.mon ? t(mon(r.mon).n) : nm(v, r.who), sum = r.dice.reduce((a, b) => a + b, 0) + r.add, ok = done && r.need != null ? (r.listen ? r.total >= r.need : r.total >= r.need) : done && r.fight === 2 ? r.total >= r.vs : null;
+      return plate('roll' + (done ? ' done' : '') + (ok === true ? ' ok' : ok === false ? ' no' : ''), '<small class="nh-mk">' + (r.title ? esc(t(r.title)) : '') + '</small><h3>' + who + (r.k ? ' · ' + tr(r.k) : '') + '</h3>' +
+        (r.fight === 2 ? '<p class="nh-vs">' + tx('Phải đỡ', 'To beat') + ' <b>' + r.vs + '</b></p>' + (r.vsDice && r.vsDice.length ? '<div class="nh-vsd">' + dice(r.vsDice, r.vsDice.length, 'dv' + r.id) + '</div>' : '') : r.fight ? '<p class="nh-vs">' + tx('Tấn công', 'Attack') + '</p>' : r.listen ? '<p class="nh-vs">' + tx('Dưới ', 'Under ') + '<b>' + r.need + '</b> ' + tx('(số điềm gở) là MA ÁM', '(omens found) starts the HAUNT') + '</p>' : r.need && !r.ev ? '<p class="nh-vs">' + tx('Cần', 'Need') + ' <b>' + r.need + '+</b></p>' : '') +
+        dice(r.dice, r.n, 'dc' + r.id) + '<strong class="nh-tot" data-key="tt' + r.dice.length + (done ? 'd' : '') + '">' + (done ? r.total : r.dice.length ? sum : '&nbsp;') + '</strong>' + (r.bless ? '<p class="nh-sm">🕊️ +' + r.bless + '</p>' : '') + (r.ev ? bandsT(v, r) : '') +
+        (!tv && !done && r.help.length ? '<div class="nh-help">' + r.help.slice(0, 3).map(i => i === 'saved' ? '<button data-act="nh-help" data-i="saved">🔮 ' + tx('Dùng số để dành: ', 'Use the kept ') + (meOf(v) || {}).saved + '</button>' : '<button data-act="nh-help" data-i="' + i + '">' + thing(i) + '<span>' + t(card(i).n) + '<small>' + (card(i).roll.add ? '+4' : card(i).roll.set ? tx('thành 8', 'becomes 8') : tx('+2 viên, −1 🙏', '+2 dice, −1 🙏')) + '</small></span></button>').join('') + '</div>' : ''), 'ro' + r.id);
+    }
+    if (v.stage !== 'beat' || !m || m.type === 'pause') return ''; const w = m.who ? nm(v, m.who) : '', key = 'mo' + m.id;
+    if (m.type === 'room') { const R = D().ROOMS[m.r]; return plate('room', '<small class="nh-mk">' + w + tx(' mở', m.who === v.me ? ' open' : ' opens') + '</small>' + img('room-' + m.r, 'nh-big') + '<h3>' + t(R.n) + '</h3>' + (R.txt ? '<p>' + t(R.txt) + '</p>' : '') + (m.card ? '<p class="nh-next ' + m.card + '">' + { item: tx('🎒 Đồ vật', '🎒 Item'), omen: tx('🌕 Điềm gở', '🌕 Omen'), event: tx('🌀 Biến cố', '🌀 Event') }[m.card] + '</p>' : ''), key); }
+    if (m.type === 'card') { const e = m.kind === 'event', c = e ? D().EVENTS[m.card] : card(m.card); return plate('nh-cd ' + m.kind, '<small class="nh-mk">' + { item: tx('Đồ vật', 'Item'), omen: tx('Điềm gở thứ ' + v.omens.length, 'Omen number ' + v.omens.length), event: tx('Biến cố', 'Event') }[m.kind] + ' · ' + w + '</small>' + (e ? img('card-event', 'nh-big sm') : thing(m.card, 'nh-big')) + '<h3>' + t(c.n) + '</h3><p' + (e ? ' class="nh-tale"' : '') + '>' + t(c.txt) + '</p>' + (m.k ? '<p class="nh-sm">' + tx('Gieo ', 'Roll ') + tr(m.k) + '</p>' : '') + fxList(v, m.fx), key); }
+    if (m.type === 'fight') { const side = (u, n, mm, tot, win) => '<span class="' + (win ? 'win' : '') + '">' + (mm ? monImg(mm) : hero(pOf(v, u.slice(2)) || {})) + '<b>' + esc(t(n)) + '</b><strong>' + tot + '</strong></span>'; return plate('fight', '<div class="nh-duel">' + side(m.a, m.an, m.am, m.at, m.win === m.a) + '<i>⚔️</i>' + side(m.b, m.bn, m.bm, m.bt, m.win === m.b) + '</div>' + (m.win ? '' : '<h3>' + tx('Hoà', 'A draw') + '</h3>') + fxList(v, m.fx), key); }
+    if (m.type === 'dead') { const p = pOf(v, m.who); return plate('dead', '<small class="nh-mk">' + (m.turned ? tx('Chết rồi, nhưng…', 'Dead, but…') : tx('Đã chết', 'Dead')) + '</small>' + (p ? hero(p, 'nh-big') : '') + '<h3>' + w + '</h3><p>' + (m.turned ? tx('Mở mắt ra ở phe bên kia.', 'Eyes open again, on the other side.') : tx('Hồn ở lại phù hộ: mỗi lượt cho 1 đồng đội +2 viên.', 'Stays as a spirit: +2 dice for one friend each turn.')) + '</p>', key); }
+    if (m.type === 'calm') return plate('calm', '<small class="nh-mk">' + tx('Gieo ma ám', 'Haunt roll') + '</small><h3>' + m.total + ' ≥ ' + m.k + '</h3><p>' + tx('Chưa sao. Lần này.', 'Safe. This time.') + '</p>', key);
+    if (m.type === 'step') { const G = m.side === v.side || m.side === v.me ? goalOf(v) : null, x = stepNow(G); return plate('step', G && x ? '<small class="nh-mk">★ ' + tx('Bước tiếp', 'Next step') + ' ' + (G.i + 1) + '/' + G.steps.length + '</small><h3>' + stepT(v, x)[0] + '</h3><p>' + stepT(v, x)[1] + '</p>' : '<h3>' + (m.side === 'F' ? tx('Phe kia vừa tiến thêm một bước', 'The other side is one step closer') : tx('Nhiệm vụ tiến thêm một bước', 'One step closer')) + '</h3>', key); }
+    if (m.type === 'stun') return plate('stunned', '<strong class="nh-dizzy">💫</strong><h3>' + w + '</h3><p>' + (m.box ? tx('Đứng ngẩn ra nghe hộp nhạc, mất lượt.', 'Lost in the music box. Turn over.') : tx('Choáng, mất lượt này.', 'Stunned. This turn is lost.')) + '</p>', key); if (m.type === 'thrall') return plate('stunned', '<strong class="nh-dizzy">🌀</strong><h3>' + w + '</h3><p>' + tx('Bị thôi miên, đang đi về phía phi thuyền.', 'Entranced, walking towards the ship.') + '</p>', key);
+    if (m.type === 'round') return (m.say || []).length || (m.fx || []).length ? plate('round', '<small class="nh-mk">' + tx('Hết vòng · còn ', 'Round over · ') + m.left + tx('', ' left') + '</small>' + m.say.slice(0, 4).map(s => '<p>' + esc(t(s)) + '</p>').join('') + fxList(v, m.fx, 6), key) : '';
+    const ok = m.ok === true ? ' ok' : m.ok === false ? ' no' : ''; return plate('result' + ok, (w ? '<small class="nh-mk">' + w + '</small>' : '') + (m.item ? thing(m.item, 'nh-big sm') : '') + '<h3>' + esc(t(m.title)) + '</h3>' + (m.total != null ? '<strong class="nh-tot">' + m.total + '</strong>' : '') + (m.type === 'goal' && m.ok != null ? '<p class="nh-res">' + (m.ok ? tx('Được!', 'It works!') : m.away ? tx('Không phải ở đây', 'Not in this room') : m.clue ? tx('Chưa thấy, nhưng được 1 manh mối', 'Not here, but you have a clue') : tx('Hụt', 'No luck')) + (m.cnt != null ? ' ' + m.cnt + '/' + m.need : '') + '</p>' : m.stuck ? '<p class="nh-res">' + tx('Không ra được', 'Cannot get out') + '</p>' : '') + (m.only && m.only !== v.me ? '<p>' + tx('Chỉ mình họ thấy', 'Only they can see it') + '</p>' : fxList(v, m.fx)), key);
+  }
+
+  /* ---------- the haunt is read ---------- */
+  function role(v) { const M = v.mode, F = v.side === 'F'; if (!v.side) return ''; if (M === 'f') return ['free', tx('Mạnh ai nấy lo', 'Everyone for themselves'), tx('Chỉ một người thắng (hoặc ai thoát được).', 'Only one wins (or whoever gets out).')]; if (F) return ['foe', tx('Bạn là KẺ PHẢN BỘI', 'You are the TRAITOR'), v.secret ? tx('Chưa ai biết. Cứ diễn tiếp.', 'Nobody knows. Keep acting.') : tx('Một mình bạn và căn nhà, chống cả nhóm.', 'You and the house, against everyone.')]; if (M === 'c') return ['hero', tx('Cả nhóm chung phe', 'All of you together'), tx('Không ai phản bội. Căn nhà là kẻ thù.', 'No traitor. The house is the enemy.')]; return ['hero', tx('Bạn là phe khám phá', 'You are an explorer'), v.secret ? tx('Một người trong nhóm là kẻ phản bội. Không ai biết là ai.', 'One of you is the traitor. Nobody knows who.') : v.traitor ? esc(v.traitor) + tx(' là kẻ phản bội.', ' is the traitor.') : '']; }
+  function steps(v, G, now) { return '<ol class="nh-steps">' + G.steps.map((x, i) => { const s = stepT(v, x), d = i < G.i || G.won; return '<li class="' + (d ? 'done' : i === G.i ? 'now' : '') + '"><b>' + s[0] + (i === G.i && x.cnt > 1 && now ? ' <em>' + G.n + '/' + x.cnt + '</em>' : '') + '</b>' + (s[1] ? '<small>' + s[1] + '</small>' : '') + (i === G.i && now && v.phase === 'play' ? [].concat(x.with || [], x.items || [], x.near || [], x.by || [], x.eat || [], x.t === 'find' && x.thing ? x.thing : []).filter((q, j, L) => L.indexOf(q) === j).map(q => whr(v, q)).filter(Boolean).slice(0, 2).map(q => '<small class="nh-whr">' + q + '</small>').join('') : '') + '</li>'; }).join('') + '</ol>'; }
+  function missions(v, now) { return v.goal ? (v.goal.steps.length ? steps(v, v.goal, now) : '<p>' + tx('Giết hết bọn họ, hoặc giữ họ lại tới hết giờ.', 'Kill them all, or keep them here until time runs out.') + '</p>') + (v.goal2 && v.goal2.steps.length ? '<p class="nh-or">' + tx('hoặc', 'or') + '</p>' + steps(v, v.goal2, now) : '') + (v.goal.steps.length && v.side === 'F' ? '<p class="nh-or">' + tx('hoặc giết hết phe kia', 'or kill all the others') + '</p>' : '') : ''; }
+  const twist = v => { const w = ST()[v.story - 1].tw, o = []; if (w.collapse) o.push(tx('Phòng sập dần mỗi vòng.', 'Rooms fall away every round.')); if (w.goo) o.push(tx('Khối thịt lan thêm phòng mỗi vòng. Dính là chết.', 'The blob takes more rooms each round. Caught means dead.')); if (w.flood) o.push(tx('Nước dâng từng tầng.', 'The water climbs floor by floor.')); if (w.half) o.push(tx('Quá nửa nhóm chết là thua.', 'Lose more than half of you and it is over.')); if (w.last) o.push(tx('Còn 1 người là thua.', 'Down to one, and it is over.')); if (w.rise) o.push(tx('Ai chết sẽ đổi phe.', 'The dead change sides.')); if (w.bomb) o.push(tx('Mỗi vòng quả bom gieo thêm 1 viên. Đủ ' + (11 - v.players.length) + ' là nổ.', 'The bomb rolls one more die each round. ' + (11 - v.players.length) + ' and it blows.')); if (w.bombs) o.push(tx('Mỗi vòng gieo xúc xắc: 8 là bom của một người nổ.', 'Dice every round: at 8 somebody’s bomb goes off.')); if (w.collar) o.push(tx('Mỗi vòng siết 1 vòng cổ ngẫu nhiên: gieo 3 viên, trượt là chết.', 'Each round one collar tightens: 3 dice, a miss is death.')); if (w.choke) o.push(tx('Người bị chôn cạn dần không khí.', 'The buried friend is running out of air.')); if (w.age) o.push(tx('Mỗi vòng già thêm. Từ 40 tuổi yếu dần.', 'You age every round and weaken from 40.')); if (w.sick) o.push(tx('Mỗi vòng căn bệnh đánh vào Sức mạnh.', 'The sickness attacks your Might each round.')); if (w.guard) o.push(tx('Từ vòng 4, luôn phải có người ngồi đối diện Tử thần.', 'From round 4 somebody must always sit across from Death.')); if (w.air) o.push(tx('Không khí độc: mỗi vòng ai cũng yếu đi.', 'Poison air: everyone weakens each round.')); if (w.latch) o.push(tx('Dơi bám vào người, hút máu mỗi lượt.', 'Bats latch on and drink every turn.')); if (w.dance) o.push(tx('Đầu lượt gieo Tinh thần 4+, trượt thì bị kéo về Phòng khiêu vũ. Cầm Thánh vật thì miễn.', 'Each turn: Sanity 4+ or be pulled to the ballroom. The Holy symbol protects you.')); if (w.bite) o.push(tx('Ai bị cắn: đầu lượt gieo Tinh thần 4+, trượt là hoá sói.', 'Once bitten: Sanity 4+ each turn or become a wolf.')); if (w.sunrise) o.push(tx('Trời sáng thì ma cà rồng yếu dần.', 'At sunrise the vampires fade.')); if (w.unseen) o.push(tx('Kẻ phản bội tàng hình.', 'The traitor is invisible.')); if (w.many) o.push(tx('Chỉ có ' + Math.floor(v.players.length / 2) + ' cái dù.', 'There are only ' + Math.floor(v.players.length / 2) + ' parachutes.')); if (w.souls) o.push(tx('Mọi người là hồn: đi xuyên tường, đánh bằng Tinh thần.', 'You are all souls: walk through walls, fight with Sanity.')); if (w.segments) o.push(tx('Thân rắn phủ ' + w.segments + ' phòng là nhà sập.', 'When its body fills ' + w.segments + ' rooms the house is crushed.')); if (w.peace) o.push(tx('Hồn ma chưa thức thì không ai đánh ai.', 'No fighting until the spirit wakes.')); if (w.small) o.push(tx('Bạn bé tí: tốc độ còn một nửa.', 'You are tiny: half speed.')); if (w.spawn) o.push(tx('Quái kéo tới thêm.', 'More monsters keep coming.')); return o; };
+  function readHTML(v, tv) {
+    const T = TL()[v.story - 1], r = role(v), f = v.players.find(p => p.name === v.finder), tw = twist(v); const head = '<small class="nh-mk">' + tx('MA ÁM! · Truyện ', 'THE HAUNT! · Story ') + v.story + '/50</small><h2>' + t(T.t) + '</h2>';
+    if (tv) return '<div class="nh-read tv" data-key="rd">' + head + '<p class="nh-tale">' + t(T.s) + '</p><p class="nh-found">' + esc(v.finder) + tx(' tìm thấy ', ' found the ') + '<b>' + t(card(v.homen).n) + '</b>' + tx(' ở ', ' in the ') + '<b>' + RN(v.hroom) + '</b></p><p class="nh-wt">' + tx('Đọc nhiệm vụ trên điện thoại của mình', 'Read your own mission on your phone') + ' · ' + v.read.length + '/' + v.players.length + '</p></div>';
+    return '<div class="nh-read ' + (r ? r[0] : '') + '" data-key="rd">' + head + '<p class="nh-tale">' + t(T.s) + '</p>' + (r ? '<div class="nh-role"><b>' + r[1] + '</b><small>' + r[2] + '</small></div>' : '') + (v.side === 'F' && t(T.f) ? '<p class="nh-whis">“' + t(T.f) + '”</p>' : '') + '<h4>' + tx('Để thắng', 'To win') + '</h4>' + missions(v) + (tw.length ? '<p class="nh-tw">⚠️ ' + tw.slice(0, 2).join(' ') + '</p>' : '') + '</div>';
+  }
+
+  /* ---------- sheets ---------- */
+  const row = (pic, a, b, x) => '<div class="nh-li">' + pic + '<span><b>' + a + '</b>' + (b ? '<small>' + b + '</small>' : '') + '</span>' + (x || '') + '</div>';
+  const abtn = (v, a, short) => { const L = label(v, a); return '<button class="btn sm nh-ab' + (a.id === 'fight' ? ' nh-red' : '') + (a.idle || a.id === 'give' ? ' ghost' : '') + '"' + adata(a) + '>' + (short || '<span class="nh-b2"><b><i>' + L[0] + '</i> ' + L[1] + '</b>' + (L[2] ? '<small>' + L[2] + '</small>' : '') + '</span>') + '</button>'; };
+  function sheet(v) {
+    const S = nh.sheet, n = S.n; let h = '', cls = S.t;
+    if (S.t === 'guide') h = '<h3>' + tx('Nhà Ma', 'Betrayal at House on the Hill') + '</h3>' + rules();
+    else if (S.t === 'log') { let last = null; const L = v.log.slice().reverse(); h = '<h3>' + tx('Nhật ký đêm nay', 'Tonight’s journal') + '</h3><div class="nh-log">' + L.map(l => { const k = l.h + '-' + l.r, hd = k !== last ? '<p class="nh-lh">' + (l.h ? tx('Ma ám · vòng ', 'Haunt · round ') : tx('Khám phá · vòng ', 'Exploring · round ')) + l.r + '</p>' : ''; last = k; return hd + '<p class="nh-l"><i>' + l.ic + '</i><span>' + esc(t(l.t)) + '</span></p>'; }).join('') + '</div>'; }
+    else if (S.t === 'flip') { const r = role(v); h = '<small class="nh-mk">' + tx('Chỉ mình bạn thấy', 'Only you can see this') + '</small><h3>' + tx('Bạn đã đổi phe', 'You have changed sides') + '</h3><div class="nh-role ' + r[0] + '"><b>' + (v.side === 'F' ? tx('Giờ bạn theo phe căn nhà', 'You are on the house’s side now') : r[1]) + '</b></div><h4>' + tx('Để thắng', 'To win') + '</h4>' + missions(v, true); }
+    else if (S.t === 'omens') h = '<h3>🌕 ' + tx('Điềm gở', 'Omens') + ' ' + v.omens.length + '</h3><p>' + tx('Mỗi điềm gở mới: gieo 6 viên. Tổng nhỏ hơn số điềm gở thì <b>MA ÁM</b>. Điềm nào, ở phòng nào, quyết định đêm nay là truyện nào trong 50 truyện.', 'Each new omen: roll 6 dice. Under the number of omens found, the <b>HAUNT</b> starts. Which omen in which room picks one of 50 stories.') + '</p>' + v.omens.map(o => { const p = v.players.find(q => q.items.indexOf(o) >= 0); return row(thing(o), t(card(o).n) + (p ? ' · ' + nm(v, p.name) : ''), t(card(o).txt)); }).join('');
+    else if (S.t === 'goal' && v.haunt) { const T = TL()[v.story - 1], r = role(v), tw = twist(v); h = '<small class="nh-mk">' + tx('Truyện ', 'Story ') + v.story + '/50</small><h3>' + t(T.t) + '</h3>' + (r ? '<div class="nh-role ' + r[0] + '"><b>' + r[1] + '</b><small>' + r[2] + '</small></div>' : '') + missions(v, true) + (tw.length ? '<p class="nh-tw">⚠️ ' + tw.join(' ') + '</p>' : '') + (v.air != null ? '<p>' + tx('Còn ' + v.air + ' hơi', v.air + ' breaths left') + '</p>' : '') + (v.plus ? '<p>' + tx('Đang giảm độ khó ', 'Difficulty lowered by ') + v.plus + '</p>' : '') + '<p class="nh-sm">' + tx('Còn ' + Math.max(0, v.rounds - v.hround + 1) + ' vòng.', Math.max(0, v.rounds - v.hround + 1) + ' rounds left.') + (v.side && v.mode !== 'f' && v.mode !== 'c' ? ' ' + tx('Phe kia có nhiệm vụ riêng, bạn không thấy được.', 'The other side has its own mission. You cannot see it.') : '') + '</p><details class="nh-det"><summary>' + tx('Đọc lại truyện', 'Read the story again') + '</summary><p class="nh-tale">' + t(T.s) + '</p></details>'; }
+    else if (S.t === 'room' && v.tiles[n]) { const T = v.tiles[n], R = D().ROOMS[T.r], g = v.can && v.can.go.find(x => x.c === +n), ps = v.players.filter(p => p.pos === +n && !p.dead && !p.out && !p.gone); h = img('room-' + T.r, 'nh-huge') + '<h3>' + t(R.n) + '</h3><p>' + roomTxt(v, +n) + '</p>' + '<p class="nh-sm">' + t(D().FLOOR[flOf(+n)]) + (R.win ? ' · 🪟 ' + tx('có cửa sổ', 'has a window') : '') + ((v.spots || []).indexOf(+n) >= 0 ? ' · ★ ' + tx('nhiệm vụ của bạn', 'part of your mission') : '') + '</p>' + (T.tk ? row('<i class="nh-tkp">✦</i>', t(D().TOK[T.tk].n), t(D().TOK[T.tk].txt)) : '') + ps.map(p => row(hero(p), nm(v, p.name), KS.map(k => TI[k] + p.v[k]).join(' '))).join('') + v.mons.filter(m => m.pos === +n).slice(0, 4).map(m => row(monImg(m.m, m.stun ? 'gr' : ''), t(mon(m.m).n) + (m.stun ? ' <em class="nh-st">💫 ' + tx('Choáng', 'Stunned') + '</em>' : ''), beatT(m))).join('') + (v.loot[n] || []).map(i => row(thing(i), t(card(i).n), t(card(i).txt))).join('') + (g ? '<button class="btn" data-act="nh-go" data-c="' + n + '">' + tx('Đi tới đây', 'Go here') + '</button>' : ''); }
+    else if (S.t === 'mon') { const m = v.mons.find(x => x.id === n); if (m) h = monImg(m.m, 'nh-huge' + (m.stun ? ' gr' : '')) + '<h3>' + t(mon(m.m).n) + (m.own ? ' · ' + nm(v, m.own) : '') + '</h3>' + (m.stun ? '<p class="nh-stb">💫 ' + tx('ĐANG CHOÁNG: mất lượt tới, rồi tỉnh lại', 'STUNNED: loses its next turn, then wakes') + '</p>' : '') + '<p class="nh-mst">' + (m.sp ? '👟 ' + m.sp : tx('Đứng yên', 'Does not move')) + (m.st ? ' &nbsp; 💪 ' + m.st : '') + (m.san ? ' &nbsp; 🙏 ' + m.san : '') + (m.max > 1 ? ' &nbsp; ❤️ ' + m.hp + '/' + m.max : '') + '</p><p>' + beatT(m) + '</p>' + (m.hits === 'tam' ? '<p class="nh-sm">' + tx('Nó đánh bằng 🙏 Tinh thần.', 'It fights with 🙏 Sanity.') + '</p>' : '') + (m.phase ? '<p class="nh-sm">' + tx('Đi xuyên tường.', 'Walks through walls.') + '</p>' : ''); }
+    else if (S.t === 'hero') {
+      const p = pOf(v, n); if (p) { const H = D().HEROES[p.hero], my = p.name === v.me, st = states(p), acts = my && v.can ? v.can.acts : []; h = '<div class="nh-hh">' + hero(p) + '<span><h3>' + esc(p.name) + '</h3><small>' + t(H.name) + (p.pos != null && !p.dead ? ' · 📍 ' + rn(v, p.pos) : '') + (p.side && v.mode !== 'f' && v.haunt ? ' · ' + (p.side === 'F' ? tx('phe căn nhà', 'the house’s side') : tx('phe khám phá', 'explorer')) : '') + '</small></span></div>' + st.map(x => '<p class="nh-stb">' + x[0] + ' ' + x[1] + '</p>').join('') +
+        '<div class="nh-trks">' + KS.map(k => '<p><b>' + tr(k) + '</b><span><i class="sk">💀</i>' + H[k][0].map((x, i) => '<i class="' + (i === p.t[k] ? 'on' : '') + (i === H[k][1] ? ' s0' : '') + '">' + x + '</i>').join('') + '</span></p>').join('') + '</div>' + (p.items.length ? p.items.map((i, j) => { const u = acts.find(a => a.id === 'use' && a.item === i), g = acts.filter(a => a.id === 'give' && a.item === i); return row(thing(i), t(card(i).n), t(card(i).txt) || tx('Đồ của nhiệm vụ', 'A mission item'), p.items.indexOf(i) === j && (u || g.length) ? '<span class="nh-ibt">' + (u ? abtn(v, u, tx('Dùng', 'Use')) : '') + g.slice(0, 3).map(a => abtn(v, a, tx('Đưa ', 'Give ') + esc(a.to))).join('') + '</span>' : ''); }).join('') : '<p class="nh-sm">' + tx('Chưa có đồ', 'No items') + '</p>'); }
+    } else if (S.t === 'acts') { const a = roomActs(v), B = why(v), us = (v.can ? v.can.acts : []).filter(x => x.id === 'use'); h = '<h3>' + (meOf(v) && meOf(v).pos != null ? rn(v, meOf(v).pos) : '') + '</h3>' + a.concat(us).map(x => abtn(v, x)).join('') + (B.length ? '<h4>' + tx('Chưa làm được', 'Not yet') + '</h4>' + B.map(b => '<p class="nh-why">🔒 <b>' + t(b.n) + ':</b> ' + esc(t(b.why)) + '</p>').join('') : ''); }
+    if (!h) { nh.sheet = null; return ''; }
+    return '<div class="modal-bg" data-act="nh-close" data-raw><div class="modal nh-modal s-' + cls + '" data-act="nh-in"><div class="nh-mscroll">' + h + '</div><button class="btn ghost nh-closeb" data-act="nh-close">' + tx('Đóng', 'Close') + '</button></div></div>';
+  }
+  const phoneModal = v => { const w = v || (nh.ctx && nh.ctx.view); if (!nh.sheet) return ''; if (nh.sheet.t === 'guide' || (w && w.tiles && w.phase === 'play')) return sheet(w || {}); return ''; };
+
+  /* ---------- screens ---------- */
   function phone(v, ctx) {
-    nh.render = ctx.render; nh.ctx = ctx; v = shown(v, false);
-    if (v.phase === 'over') return '<section class="pk-ph nh over">' + endHTML(v, false) + '</section>';
-    const others = v.players.filter(p => p.name !== v.me), me = meOf(v);
-    const html = '<section class="pk-ph nh st-' + v.stage + (v.haunt ? ' hnt' : '') + (me && me.traitor ? ' me-ghost' : '') + (v.inGame ? '' : ' watch') + '">' + top(v, false) +
-      '<div class="nh-seats n' + others.length + '">' + others.map(p => seat(v, p, false)).join('') + '</div>' +
-      '<div class="nh-stage">' + house(v, false) + moment(v, false) + '</div>' +
-      (v.inGame ? mine(v) : '<p class="pk-watch">👀 Bạn đang xem ván này</p>') +
-      '<div class="pk-act">' + actions(v) + '</div></section>';
+    nh.render = ctx.render; nh.ctx = ctx;
+    if (v.phase === 'play' && v.haunt && v.side && v.mode !== 'f' && meOf(v)) { const k = v.game + '|' + v.story; if (nh.sd && nh.sd.k === k && nh.sd.s !== v.side) nh.sheet = { t: 'flip' }; nh.sd = { k, s: v.side }; }
+    if (v.mustAct && v.mustAct === v.me && nh.ask !== v.roll.id) { nh.ask = v.roll.id; if (nh.sheet && nh.sheet.t !== 'flip') nh.sheet = null; }
+    if (v.phase === 'over') return '<section class="pk-ph nh over" data-raw>' + endHTML(v, false) + '</section>';
+    const others = v.players.filter(p => p.name !== v.me), f = autoFloor(v), read = v.stage === 'read', cls = 'pk-ph nh st-' + v.stage + (v.haunt ? ' hnt' : '') + (v.side === 'F' && (!v.secret || read) ? ' foe' : '');
+    const html = '<section class="' + cls + '" data-raw>' + (read ? readHTML(v, false) : top(v) + '<div class="nh-tkr">' + ticker(v) + stepsLeft(v) + '</div>' + '<div class="nh-seats n' + others.length + '">' + others.map(p => seat(v, p)).join('') + '</div><div class="nh-stage">' + tabs(v, f) + grid(v, f, false) + panel(v) + moment(v, false) + '</div>' + mine(v)) + '<div class="pk-act">' + actions(v) + '</div></section>';
     return C() ? C().withMotion(html) : html;
   }
-
-  /* ---------- big screen ---------- */
   function tvHTML(v) {
-    v = shown(v, true);
-    if (v.phase === 'over') return '<main class="nh-tv over"><div class="nh-tvbg"></div>' + endHTML(v, true) + '</main>';
-    const ps = v.players, half = Math.ceil(ps.length / 2), L = ps.slice(0, half), R = ps.slice(half);
-    const clock = (v.stage === 'turn' || v.stage === 'act') && v.ms != null && v.msTotal ? K().tbar((v.receivedAt || Date.now()) + v.ms, v.msTotal, 'Hết giờ: tự đi') : '';
-    const tw = v.turn ? (v.haunt && v.turn === v.traitor ? 'Ma đang rình…' : 'Lượt của <b>' + esc(v.turn) + '</b>') : '';
-    const html = '<main class="nh-tv st-' + v.stage + (v.haunt ? ' hnt' : '') + ' n' + ps.length + '"><div class="nh-tvbg"></div>' + top(v, true) +
-      '<aside class="nh-col l">' + L.map(p => seat(v, p, true)).join('') + '</aside>' +
-      '<div class="nh-stage tv">' + house(v, true) + moment(v, true) + '</div>' +
-      '<aside class="nh-col r">' + R.map(p => seat(v, p, true)).join('') + '</aside>' +
-      '<div class="nh-tturn">' + (v.stage === 'beat' ? '' : '<span>' + tw + '</span>') + clock + '</div></main>';
+    if (v.phase === 'over') return '<main class="nh-tv over" data-raw>' + endHTML(v, true) + '</main>'; const T = v.haunt && TL()[v.story - 1], r = v.rounds - v.hround + 1;
+    const clock = (v.stage === 'turn' || (v.stage === 'roll' && v.roll.who)) && v.ms != null && v.msTotal ? K().tbar((v.receivedAt || Date.now()) + v.ms, v.msTotal, '') : '';
+    const seats = v.players.map(p => { const S = states(p); return '<div class="nh-ts' + (v.turn === p.name ? ' turn' : '') + (p.side === 'F' && v.haunt ? ' foe' : '') + (p.dead || p.out || p.gone ? ' off' : '') + (p.st || p.stun ? ' stk' : '') + '" data-zone="' + esc(p.name) + '" data-key="ts-' + esc(p.name) + '">' + hero(p) + '<span><b>' + esc(p.name) + '</b><small>' + (S[0] ? S[0][0] + ' ' + S[0][1] : p.pos != null ? '📍 ' + rn(v, p.pos) : tx('Ở đâu đó…', 'Somewhere…')) + '</small><em>' + KS.map(k => TI[k] + p.v[k]).join(' ') + '</em></span><i class="nh-tb">' + p.items.slice(v.players.length > 4 ? -2 : -5).map(i => thing(i)).join('') + '</i></div>'; }).join('');
+    const ms = v.mons.length ? '<div class="nh-tm">' + v.mons.filter((m, i, L) => L.findIndex(q => q.m === m.m && !!q.stun === !!m.stun) === i).slice(0, 5).map(m => { const n = v.mons.filter(q => q.m === m.m && !!q.stun === !!m.stun).length; return '<span class="' + (m.stun ? 'stun' : '') + '">' + monImg(m.m) + '<b>' + (n > 1 ? n + ' × ' : '') + t(mon(m.m).n) + '</b><small>' + (m.stun ? '💫 ' + tx('CHOÁNG', 'STUNNED') : (m.st ? '💪' + m.st + ' ' : '') + (m.max > 1 ? '❤️' + m.hp : '')) + '</small></span>'; }).join('') + '</div>' : '';
+    const html = '<main class="nh-tv st-' + v.stage + (v.haunt ? ' hnt' : '') + '" data-raw><header><h1>' + (T ? t(T.t) : tx('Nhà Ma', 'Betrayal at House on the Hill')) + '</h1>' + (v.haunt ? '<span class="nh-chip">' + tx('Còn ', '') + '<b>' + Math.max(0, r) + '</b> ' + tx('vòng', 'rounds left') + '</span>' : '<span class="nh-chip">🌕 <b>' + v.omens.length + '</b> ' + tx('điềm gở', 'omens') + '</span>') + '<span class="nh-chip w">' + (v.turn ? tx('Lượt của ', 'Turn: ') + '<b>' + esc(v.turn) + '</b>' : '') + '</span>' + clock + '</header>' +
+      (v.stage === 'read' ? readHTML(v, true) : '<div class="nh-fls">' + [2, 1, 0].map(f => '<section><h2>' + t(D().FLOOR[f]) + (v.wet && v.wet[f] ? ' 💧' : '') + '</h2>' + grid(v, f, true) + '</section>').join('') + moment(v, true) + '</div>') + ms + '<footer><div class="nh-tss n' + v.players.length + '">' + seats + '</div><div class="nh-tlog">' + v.log.slice(-4).map(l => '<p data-key="tl' + l.i + '"><i>' + l.ic + '</i><span>' + esc(t(l.t)) + '</span></p>').join('') + '</div></footer></main>';
     return C() ? C().withMotion(html) : html;
   }
-
-  /* ---------- the end ---------- */
   function endHTML(v, tv) {
-    const el = born('end' + v.game + (tv ? 't' : ''), v, 0), win = v.win, host = v.why === 'host' || !win;
-    const st = v.story || [], t = v.traitor;
-    const meP = !tv && meOf(v), iWon = !!(meP && (v.winners || []).indexOf(meP.name) >= 0), iLost = !!(meP && win && !iWon);
-    const title = win === 'ghost' && iWon ? 'Bạn&nbsp;thắng!' : win === 'heroes' ? (v.why === 'dawn' ? 'Gà gáy, ma&nbsp;tan!' : 'Trấn yểm&nbsp;xong!') : win === 'ghost' ? 'Ma&nbsp;thắng!' : 'Ván&nbsp;dừng';
-    let sub = '';
-    if (win === 'heroes' && v.why === 'incense') { const last = st.filter(x => x.k === 'pray').slice(-1)[0]; sub = last ? '<b>' + who(v, last.who) + '</b> thắp nén nhang cuối' : 'Đủ ' + v.needI + ' nén nhang'; }
-    else if (win === 'heroes' && v.why === 'dawn') sub = 'Cả nhóm cầm cự tới sáng';
-    else if (win === 'heroes' && v.why === 'left') sub = 'Con ma bỏ đi mất';
-    else if (win === 'ghost') { const last = st.filter(x => x.k === 'caught').slice(-1)[0]; sub = '<b>' + who(v, t) + '</b> bắt được ' + v.souls + ' hồn' + (last ? ', cuối cùng là <b>' + who(v, last.who) + '</b>' : ''); }
-    else sub = v.why === 'host' ? 'Chủ phòng kết thúc sớm' : 'Không đủ người';
-    const art = win === 'ghost' ? img('ghost-attack', 'nh-eart') : win === 'heroes' ? '<span class="nh-egroup">' + v.players.filter(p => !p.traitor).slice(0, 5).map((p, i) => img('hero-' + p.hero, 'nh-egi i' + i)).join('') + '</span>' : img('ghost-lurk', 'nh-eart');
-    const head = '<div class="nh-ehead"><span class="nh-eartw"><i class="nh-rays" aria-hidden="true"></i>' + art + '</span><div class="nh-et"><h2>' + title + '</h2><p>' + sub + '</p></div>' +
-      (tv ? '' : '<i class="fab-spot end-ok nh-efab" aria-hidden="true"></i>') + '</div>';
-    // the race fills in, stick by stick, then the story rolls in
-    // the race fills in the order the night went: each nhang and each soul lands at its turn
-    const T0 = 500, STEP = 200, flow = [];
-    st.forEach(x => { if (x.k === 'pray') for (let j = 0; j < (x.lit || 0); j++) flow.push('i'); else if (x.k === 'caught') flow.push('s'); });
-    const order = k => { const out = []; flow.forEach((f, i) => { if (f === k) out.push(i); }); return out; };
-    const oi = order('i'), os = order('s'), at = (list, i) => T0 + (list[i] != null ? list[i] : i) * STEP;
-    const race = v.haunt ? '<div class="nh-erace"><p><small>Nhang</small><span class="nh-stks big">' + Array.from({ length: v.needI }, (_, i) => '<i class="nh-stk' + (i < v.incense ? ' on' : '') + '" style="' + dl((i < v.incense ? at(oi, i) : 200) - el) + '"></i>').join('') + '</span><b>' + v.incense + '/' + v.needI + '</b></p>' +
-      '<p><small>Hồn</small><span class="nh-wsps big">' + Array.from({ length: v.needS }, (_, i) => '<i class="nh-wsp' + (i < v.souls ? ' on' : '') + '" style="' + dl((i < v.souls ? at(os, i) : 200) - el) + '"></i>').join('') + '</span><b>' + v.souls + '/' + v.needS + '</b></p></div>' : '';
-    const hlAt = T0 + Math.max(flow.length, v.incense, v.souls) * STEP + 300, hl = [];
-    const H = st.find(x => x.k === 'haunt');
-    if (H) hl.push(['Đánh thức con ma', heroImg(pOf(v, H.who) || { traitor: true }, 'nh-hli'), '<b>' + who(v, H.who) + '</b> mở ' + (ROOM[H.room] || 'phòng') + ' rồi bị nhập', '']);
-    const heroes = v.players.filter(p => !p.traitor), by = k => heroes.slice().sort((a, b) => (b.stats[k] || 0) - (a.stats[k] || 0))[0];
-    const lit = by('lit'); if (lit && lit.stats.lit) hl.push(['Thắp nhiều nhang nhất', img('hero-' + lit.hero, 'nh-hli'), '<b>' + who(v, lit.name) + '</b> · ' + HERO[lit.hero], lit.stats.lit + ' nén']);
-    const won = by('won'); if (won && won.stats.won) hl.push(['Đánh ma giỏi nhất', img('hero-' + won.hero, 'nh-hli'), '<b>' + who(v, won.name) + '</b> làm ma choáng', won.stats.won + ' lần']);
-    const cau = by('caught'); if (cau && cau.stats.caught) hl.push(['Bị bắt nhiều nhất', img('hero-' + cau.hero, 'nh-hli'), '<b>' + who(v, cau.name) + '</b> · ' + HERO[cau.hero], cau.stats.caught + ' lần']);
-    const rooms = v.players.slice().sort((a, b) => (b.stats.rooms || 0) - (a.stats.rooms || 0))[0];
-    if (rooms && rooms.stats.rooms && hl.length < 4) hl.push(['Mở nhiều phòng nhất', heroImg(rooms, 'nh-hli'), '<b>' + who(v, rooms.name) + '</b>', rooms.stats.rooms + ' phòng']);
-    const body = race + '<ul class="nh-ehl">' + hl.map((x, i) => '<li style="' + dl(hlAt + i * 260 - el) + '"><span class="nh-hk">' + x[0] + '</span>' + x[1] + '<span class="nh-hx">' + x[2] + '</span>' + (x[3] ? '<em>' + x[3] + '</em>' : '') + '</li>').join('') + '</ul>';
-    const wrap = '<div class="nh-end' + (tv ? ' tv' : '') + (win === 'ghost' ? ' ghostwin' : win === 'heroes' ? ' herowin' : ' stop') + (iWon ? ' iwon' : iLost ? ' ilost' : '') + '">';
-    if (tv) return wrap + '<div class="nh-endl">' + head + '</div><div class="nh-endr">' + body + '</div></div>';
-    return wrap + head + body + '<div class="nh-endback">' + K().backBtn(v, v.receivedAt || Date.now(), true, 'Về phòng chờ') + '</div></div>';
+    const T = v.story && TL()[v.story - 1], f = v.mode === 'f', win = v.win, iWon = !!(v.me && v.winners.indexOf(v.me) >= 0), in_ = !!meOf(v), stop = v.why === 'host' || v.why === 'empty' || !v.haunt;
+    const title = stop ? tx('Ván dừng', 'Game stopped') : in_ && !tv ? (iWon ? tx('Bạn thắng!', 'You win!') : tx('Bạn thua', 'You lose')) : f ? (v.winners.length ? v.winners.map(esc).join(', ') + tx(' thắng!', ' wins!') : tx('Không ai thắng', 'Nobody wins')) : win === 'H' ? tx('Phe khám phá thắng!', 'The explorers win!') : tx('Căn nhà thắng!', 'The house wins!');
+    const WHY = { clock: tx('Hết giờ.', 'Time ran out.'), dead: tx('Không còn ai để chạy.', 'Nobody left to run.'), half: tx('Chết quá nửa nhóm.', 'More than half of you are dead.'), slain: tx('Kẻ phản bội gục, căn nhà im.', 'The traitor fell and the house went quiet.'), left: tx('Kẻ phản bội bỏ ván.', 'The traitor left the game.'), last: tx('Người cuối cùng còn đứng.', 'The last one standing.') };
+    const p1 = v.players.filter(p => v.winners.indexOf(p.name) >= 0), faces = '<div class="nh-ef">' + (p1.length ? p1 : v.players).map(p => '<span class="' + (p.dead ? 'dead' : '') + '">' + hero(p) + '<b>' + esc(p.name) + '</b></span>').join('') + '</div>';
+    const KILLED = ['dead', 'half', 'last'].indexOf(v.why) >= 0, gl = k => v.goals && v.goals[k] && v.goals[k].steps.length ? steps(v, v.goals[k], true) : '';
+    const mis = v.haunt && !f ? '<div class="nh-em">' + [['H', tx('Phe khám phá', 'The explorers')], ['F', v.traitor ? tx('Kẻ phản bội: ', 'The traitor: ') + esc(v.traitor) : tx('Căn nhà', 'The house')]].map(a => '<section class="' + (win === a[0] ? 'win' : '') + '"><h4>' + a[1] + '</h4>' + (gl(a[0]) || (a[0] === 'F' && win === 'F' && KILLED ? '' : '<p>' + tx('Giết hết phe kia', 'Kill the others') + '</p>')) + (a[0] === 'F' && win === 'F' && KILLED ? '<p>✓ ' + tx('Giết hết phe kia', 'Kill the others') + '</p>' : '') + '</section>').join('') + '</div>' : '';
+    const best = (k, vi, e, u) => { const p = v.players.slice().sort((a, b) => (b.stats[k] || 0) - (a.stats[k] || 0))[0]; return p && p.stats[k] ? '<li>' + hero(p) + '<span><small>' + tx(vi, e) + '</small><b>' + esc(p.name) + '</b></span><em>' + p.stats[k] + '</em></li>' : ''; };
+    const hl = '<ul class="nh-eh">' + best('rooms', 'Mở nhiều phòng nhất', 'Most rooms opened') + best('goals', 'Lo nhiệm vụ nhất', 'Most mission steps') + best('won', 'Thắng nhiều trận nhất', 'Most fights won') + best('kills', 'Diệt nhiều quái nhất', 'Most monsters slain') + '</ul>';
+    const last = v.log.filter(l => l.h && /💀|⚔️|✨|🚪|💥/.test(l.ic)).slice(-2), beats = last.length ? '<div class="nh-el">' + last.map(l => '<p><i>' + l.ic + '</i><span>' + esc(t(l.t)) + '</span></p>').join('') + '</div>' : '';
+    return '<div class="nh-end' + (tv ? ' tv' : '') + (stop ? ' stop' : iWon || (tv && (win === 'H' || f)) ? ' won' : ' lost') + '"><div class="nh-eh1">' + (T ? '<small class="nh-mk">' + t(T.t) + '</small>' : '') + '<h2>' + title + '</h2>' + (T && !stop ? '<p class="nh-tale">' + t(win === 'F' || (f && !v.winners.length) ? T.fw : T.hw) + '</p>' : '') + (WHY[v.why] && !stop ? '<p class="nh-sm">' + WHY[v.why] + '</p>' : '') + (tv ? '' : '<i class="fab-spot end-ok nh-efab" aria-hidden="true"></i>') + '</div>' + faces + mis + (tv ? hl + beats : beats + hl) + (tv ? '' : '<div class="nh-endback">' + K().backBtn(v, v.receivedAt || Date.now(), true, tx('Về phòng chờ', 'Back to the lobby')) + '</div>') + '</div>';
   }
 
   /* ---------- rules + lobby ---------- */
   function rules() {
-    const R = (N().ROOMS) ? '' : '';
-    return '<div class="pk-rules nh-rules">' + R + '<img class="rules-cover" src="' + ART + 'cover.webp' + AV + '" alt="" onerror="this.remove()">' +
-      '<p><b>Nhà Ma</b>. 3–6 người lạc vào căn biệt thự hoang. Ai cũng bắt đầu ở <b>Sảnh</b>, mỗi người một nhân vật với 2 chỉ số: <b>💪 Sức</b> (đấu ma) và <b>🙏 Tâm</b> (biến cố, cúng).</p>' +
-      '<div class="nh-rex">' + ['doctor', 'grandma', 'kid', 'monk', 'photographer', 'student'].map(h => '<span>' + img('hero-' + h) + '<b>' + HERO[h] + '</b><small>' + KNACK[h] + '</small></span>').join('') + '</div>' +
-      '<p><b>Đến lượt:</b> chạm một phòng sáng để đi (tối đa 2 phòng). Bước vào chỗ tối là mở phòng mới, rút thẻ của phòng đó, và hết lượt.</p>' +
-      '<div class="nh-rex cards">' + ['flashlight', 'talisman', 'key', 'bell', 'doll', 'mirror'].map(c => '<span>' + img(ARTOF[c]) + '<b>' + CARD[c][0] + '</b><small>' + CARD[c][1] + '</small></span>').join('') + '</div>' +
-      '<p><b>Điềm gở</b> (chuông, búp bê, gương): mỗi lần rút trước khi ma ám là gieo 6 xúc xắc ma ám (mỗi viên 0, 1 hoặc 2). Điềm 1: từ 4 trở xuống là ma ám; điềm 2: từ 6; điềm 3: chắc chắn.</p>' +
-      '<p><b>Ma ám:</b> người rút điềm đó <b>bị nhập</b>, thành con ma, một mình chống cả nhóm. Đồ của người đó mất theo.</p>' +
-      '<p><b>Cả nhóm:</b> đứng ở <b>Bàn thờ</b> bấm <b>Cúng</b>: gieo xúc xắc bằng Tâm, từ 4 được 1 nén nhang, từ 8 được 2. Ma đứng canh Bàn thờ thì không cúng được, trừ khi nó đang choáng. Đủ nhang là thắng. Trụ tới gà gáy cũng thắng.</p>' +
-      '<p><b>Con ma:</b> đi sau mỗi người, bay tối đa 2 phòng. Bay vào phòng có người (hoặc <b>Vồ</b> tại chỗ) là đấu với từng người: ma gieo 4 xúc xắc, người gieo bằng Sức. Thua thì mất Sức (tối đa 2). Hết Sức là <b>bị bắt</b>: ma được 1 hồn, người đó tỉnh lại ở Sảnh. Đủ hồn là ma thắng.</p>' +
-      '<p><b>Đánh:</b> đứng chung phòng với ma thì có thể đánh nó. Ma thua đấu là bị choáng, mất lượt kế.</p>' +
-      '<p>Trước khi ma ám, không gì làm chỉ số tụt dưới 1. Hết giờ lượt thì máy tự đi giúp bạn.</p></div>';
+    const P = (b, s) => '<p><b>' + b + '</b> ' + s + '</p>';
+    return '<div class="pk-rules nh-rules" data-raw><img class="rules-cover" src="' + ART + 'cover.webp' + AV + '" alt="" onerror="this.remove()">' + P(tx('Hai nửa.', 'Two halves.'), tx('Đầu ván cả nhóm cùng mở nhà. Rồi MA ÁM: thường có một người phản bội, và mỗi phe nhận nhiệm vụ riêng. Có 50 truyện, theo bản gốc.', 'First you open the house together. Then THE HAUNT: usually one of you turns traitor and each side gets its own mission. There are 50 stories, as in the original.')) +
+      '<div class="nh-rt">' + KS.map(k => '<span><b>' + tr(k) + '</b><small>' + { toc: tx('số bước mỗi lượt', 'steps per turn'), suc: tx('đánh nhau', 'fighting'), tam: tx('chịu đựng', 'nerve'), tri: tx('hiểu biết', 'know-how') }[k] + '</small></span>').join('') + '</div>' +
+      P(tx('Xúc xắc', 'Dice'), tx('có mặt 0, 1, 2. Chỉ số bao nhiêu thì gieo bấy nhiêu viên, gieo từng viên hoặc gieo hết.', 'show 0, 1 or 2. Roll as many as the trait says, one at a time or all at once.')) + P(tx('Lượt của bạn:', 'Your turn:'), tx('chạm phòng sáng rồi bấm Đi. Mở phòng tối là lật phòng mới; phòng có thẻ thì dừng lại rút thẻ. Mỗi phòng làm một việc riêng, chạm để xem.', 'tap a lit room, then Go. A dark one turns over a new room; if it has a card you stop and draw. Every room does something: tap to see.')) +
+      P(tx('Cầu thang:', 'Stairs:'), tx('Cầu thang lớn lên lầu. Tầng hầm chỉ xuống được khi tìm ra Cầu thang hầm, hoặc rơi xuống.', 'the Grand staircase goes up. The basement opens once the Basement stairs are found, or when you fall in.')) + P(tx('Điềm gở:', 'Omens:'), tx('mỗi điềm mới gieo 6 viên. Nhỏ hơn số điềm đã có là MA ÁM.', 'each new one: roll 6 dice. Under the number of omens found, the HAUNT starts.')) +
+      P(tx('Đánh:', 'Fighting:'), tx('mỗi lượt 1 lần, cùng phòng. Rời phòng có kẻ địch tốn thêm 1 bước. Hai bên gieo, ai thấp hơn mất số nấc chênh lệch, tự chọn trừ vào chỉ số nào trong cặp 👟💪 hoặc 🙏📖. Trước ma ám chưa ai chết; sau đó chỉ số nào chạm 💀 là chết.', 'once a turn, same room. Leaving a room with an enemy costs 1 extra step. Both roll; the lower takes the difference as damage, on whichever trait they choose: 👟 or 💪, 🙏 or 📖. Nobody dies before the haunt; after it, a trait on 💀 means death.')) + P('💫 ' + tx('Choáng:', 'Stunned:'), tx('quái thua thường không chết mà choáng: xám đi, có sao quay, mất lượt tới rồi tỉnh.', 'a beaten monster usually does not die. It turns grey with dizzy stars, loses its next turn, then wakes.')) + P('🔒', tx('Nhiệm vụ chưa làm được thì khung phòng nói rõ còn thiếu gì.', 'When a mission step is not possible yet, the room panel says what is missing.')) + '</div>';
   }
-  function phoneModal() {
-    if (nh.guide) return '<div class="modal-bg" data-act="nh-guide"><div class="modal nh-modal"><div class="nh-mscroll"><h3>🏚️ Nhà Ma</h3>' + rules() + '</div><button class="btn ghost nh-close" data-act="nh-guide">Đóng</button></div></div>';
-    return '';
-  }
-  function lobbyOptsHTML(v, attr) {
-    const o = v.nhOpts || {}, R = (k, l, list) => C().optsRow(v, attr, k, l, list, o);
-    const n = (v.claims || []).length;
-    return '<div class="pk-opts">' + R('turnSec', 'Giờ đi', [[30, '30s'], [60, '60s'], [0, 'Tắt']]) +
-      '<p class="nh-lobline">' + (n < 3 ? 'Cần ít nhất 3 người' : 'Bàn ' + n + ' người: 1 ma, ' + (n - 1) + ' người chạy') + '</p></div>';
-  }
+  function lobbyOptsHTML(v, attr) { const o = v.nhOpts || {}, n = (v.claims || []).length; return '<div class="pk-opts">' + C().optsRow(v, attr, 'turnSec', 'Giờ đi', [[45, '45s'], [60, '60s'], [90, '90s'], [0, 'Tắt']], o) + (n < 3 ? '<p class="nh-lobline" data-raw>' + tx('Cần ít nhất 3 người', 'Needs at least 3 players') + '</p>' : '') + '</div>'; }
 
-  /* ---------- moments: sound and juice ---------- */
+  /* ---------- sound ---------- */
   const at = (ms, f) => setTimeout(f, Math.max(0, ms));
-  const zone = (base, n) => document.querySelector(base + ' [data-zone="' + (window.CSS && CSS.escape ? CSS.escape(n) : n) + '"]');
-  function pop(el, html, cls) {
-    if (!el) return; const r = el.getBoundingClientRect(); if (!r.width) return;
-    const d = document.createElement('div'); d.className = 'nh-pop ' + (cls || ''); d.innerHTML = html;
-    d.style.left = Math.max(60, Math.min(innerWidth - 60, r.left + r.width / 2)) + 'px'; d.style.top = Math.max(60, r.top + r.height * 0.35) + 'px';
-    document.body.appendChild(d); setTimeout(() => d.remove(), 1500);
-  }
-  function flash(cls) { const d = document.createElement('div'); d.className = 'nh-flash ' + (cls || ''); document.body.appendChild(d); setTimeout(() => d.remove(), 1200); }
   function events(evs, v, ctx, first, tv) {
-    if (first) return;
-    const A = K(), CT = C(), quiet = !tv && v.tvs, loud = tv || !quiet, base = tv ? '.nh-tv' : '.pk-ph.nh', buzz = p => { if (!tv && ctx && ctx.buzz) ctx.buzz(p); };
-    const mine = n => !tv && n === v.me;
+    if (first) return; const A = K(), CT = C(), loud = tv || !v.tvs, buzz = p => { if (!tv && ctx && ctx.buzz) ctx.buzz(p); }, mine = n => !tv && n === v.me, S = (n, vol, who) => { if (loud || mine(who)) A.sfx(n, vol); };
     evs.forEach(e => {
-      if (e.type === 'turn') { if (mine(e.who)) { A.sfx('yourturn', 0.6); buzz([60]); } else if (tv) A.sfx('blip', 0.4); }
-      else if (e.type === 'walk') { if (loud || mine(e.who)) { A.sfx('knock', 0.35); at(180, () => A.sfx('knock', 0.3)); } }
-      else if (e.type === 'fly') { if (loud || mine(e.who)) A.sfx('ghost', 0.5); }
-      else if (e.type === 'stay') { if (loud || mine(e.who)) A.sfx('chip', 0.4); }
-      else if (e.type === 'heal') { if (loud) A.sfx('blip', 0.6); (e.list || []).forEach((n, i) => at(i * 120, () => { const t = tv ? zone(base, n) : (n === v.me ? document.querySelector('.nh-me') : zone(base, n)); pop(t, '<b>+1💪</b>', 'ok'); })); }
-      else if (e.type === 'room') {
-        if (loud || mine(e.who)) { A.sfx('draw', 0.6); at(380, () => A.sfx('flip', 0.7)); }
-        if (e.card === 'omen') at(650, () => { A.sfx('gong', loud || mine(e.who) ? 0.7 : 0.4); flash('omen'); if (CT) CT.shake(1, false); buzz([80, 40, 80]); });
-        else if (e.card === 'item') at(700, () => { if (loud || mine(e.who)) A.sfx('coin', 0.7); });
-        else if (e.card === 'event') {
-          if (e.got === 'wind') at(650, () => { A.sfx('howl', 0.5); if (CT) CT.shake(1, !tv); buzz([60]); });
-          else if (e.ok === false || (e.delta || 0) < 0) at(1900, () => { if (loud || mine(e.who)) A.sfx('nope', 0.6); if (mine(e.who) && CT) CT.shake(1, true); buzz([60]); });
-          else at(e.ok === true ? 1900 : 700, () => { if (loud || mine(e.who)) A.sfx('ding', 0.6); });
-        }
+      if (e.type === 'turn') { if (mine(e.who)) { A.sfx('yourturn', 0.6); buzz([60]); } }
+      else if (e.type === 'ask') { if (mine(e.who) && v.cur !== 'h:' + v.me) { A.sfx('yourturn', 0.6); buzz([80, 60, 80]); } }
+      else if (e.type === 'walk') { S(e.u && e.u[0] === 'm' ? 'ghost' : 'knock', 0.35, e.u && e.u.slice(2)); if (e.dark) at(200, () => S('draw', 0.6, e.u.slice(2))); }
+      else if (e.type === 'throw') { S('rattle', 0.6, e.who); if (e.done) at(500, () => S('chip', 0.5, e.who)); }
+      else if (e.type === 'haunt') { A.sfx('megaBoom', 0.8); at(250, () => A.sfx('ghost', 0.8)); at(900, () => A.sfx('howl', 0.6)); if (CT) CT.shake(3, false); buzz([200, 80, 200, 80, 400]); }
+      else if (e.type === 'step') { if (tv || e.side === v.side) { A.sfx('templeBell', 0.7); buzz([40, 30, 80]); } }
+      else if (e.type === 'item' || e.type === 'help' || e.type === 'bless') S('coin', 0.5, e.who);
+      else if (e.type === 'mo') {
+        if (e.mo === 'card') { if (e.fx && e.fx.length === 0) {} S(e.card && D().OMENS[e.card] ? 'gong' : D().ITEMS[e.card] ? 'coin' : 'howl', 0.6, e.who); if (D().OMENS[e.card] && CT) CT.shake(1, false); }
+        else if (e.mo === 'fight') { S('pow', 0.7, e.who); if (CT) CT.shake(2, false); if ((e.fx || []).some(f => f.stun)) at(250, () => A.sfx('boing', 0.6)); if ((e.fx || []).some(f => mine(f.n) && f.d < 0)) buzz([160, 60, 160]); }
+        else if (e.mo === 'dead') { A.sfx('megaBoom', 0.6); at(150, () => A.sfx('claw', 0.7)); if (CT) CT.shake(3, mine(e.who)); buzz(mine(e.who) ? [300, 100, 300] : [80]); }
+        else if (e.mo === 'stun') S('boing', 0.6, e.who); else if (e.mo === 'result' || e.mo === 'goal') { if (e.ok) S('ding', 0.6, e.who); else if (e.ok === false) S('nope', 0.5, e.who); } else if (e.mo === 'room') S('flip', 0.6, e.who);
       }
-      else if (e.type === 'roll') { if (loud || mine(e.who)) { A.sfx('rattle', 0.7); } at(1800, () => { if (e.hit) A.sfx('thump', 0.9); else if (loud || mine(e.who)) A.sfx('chip', 0.5); }); }
-      else if (e.type === 'haunt') {
-        const me = mine(e.who);
-        A.sfx('megaBoom', me ? 0.9 : 0.7); at(250, () => A.sfx('ghost', 0.8)); at(900, () => A.sfx('howl', 0.6));
-        flash('haunt'); if (CT) CT.shake(3, me); buzz(me ? [300, 100, 300, 100, 500] : [200, 80, 200]);
-      }
-      else if (e.type === 'attack' || e.type === 'duel') {
-        const t0 = e.type === 'attack' ? ATK0 : 500, per = N().ATTACK_PER || 1400;
-        if (loud || (e.duels || []).some(d => mine(d.who)) || mine(e.who)) A.sfx(e.type === 'attack' ? 'growl' : 'pow', 0.6);
-        (e.duels || []).forEach((d, i) => {
-          const t = t0 + i * per; at(t + 100, () => { if (loud || mine(d.who)) A.sfx('rattle', 0.5); });
-          at(t + 1000, () => {
-            const me = mine(d.who), el = tv ? zone(base, d.who) : null;
-            if (d.caught) { A.sfx('megaBoom', me ? 0.9 : 0.6); at(120, () => A.sfx('claw', 0.8)); if (CT) CT.shake(3, me); buzz(me ? [300, 100, 300] : [80]); if (el) el.animate && el.animate([{ filter: 'brightness(2) saturate(2)' }, { filter: 'none' }], { duration: 700 }); }
-            else if (d.mirror) { A.sfx('crash', 0.8); flash('mirror'); if (CT) CT.shake(2, false); }
-            else if (d.doll) { A.sfx('crash', 0.6); if (CT) CT.shake(2, me); buzz([120]); }
-            else if (d.heroWin) { A.sfx('pow', 0.8); at(160, () => A.sfx('boing', 0.6)); if (CT) CT.shake(1, false); }
-            else if (d.tie) { if (loud || me) A.sfx('knock', 0.5); }
-            else { A.sfx('claw', me ? 0.85 : 0.55); if (CT) CT.shake(2, me); buzz(me ? [160, 60, 160] : [40]); }
-          });
-        });
-      }
-      else if (e.type === 'pray') {
-        if (loud || mine(e.who)) A.sfx('rattle', 0.6);
-        at(1900, () => { if (e.lit) { A.sfx('templeBell', 0.85); at(200, () => A.sfx(e.lit > 1 ? 'chipsWin' : 'coin', 0.7)); if (e.lit > 1 && CT) { CT.confetti(40); A.sfx('crackers', 0.4); } buzz([40, 30, 80]); } else if (loud || mine(e.who)) A.sfx('blocked', 0.5); });
-      }
-      else if (e.type === 'stun') { if (loud) A.sfx('boing', 0.6); }
-      else if (e.type === 'dawn') { A.sfx('rooster', 0.9); }
-      else if (e.type === 'gameover') {
-        if (e.win === 'heroes') at(500, () => { A.sfx('win', 0.85); A.sfx('crackers', 0.5); if (CT) CT.confetti(120); buzz([80, 40, 80, 40, 200]); });
-        else if (e.win === 'ghost') { A.sfx('howl', 0.7); at(400, () => A.sfx('megaBoom', 0.6)); if (!tv && v.me && v.traitor === v.me && CT) at(600, () => CT.confetti(80)); }
-      }
+      else if (e.type === 'gameover') { const w = tv ? e.win !== 'F' : v.winners && v.winners.indexOf(v.me) >= 0; at(400, () => { A.sfx(w ? 'win' : 'howl', 0.8); if (w && CT) CT.confetti(110); }); }
     });
   }
 
   /* ---------- taps ---------- */
   function onAct(a, el, ctx) {
-    const v = ctx.view;
-    if (a === 'nh-guide') { nh.guide = !nh.guide; ctx.render(); return; }
-    if (!v || v.phase !== 'play') return;
-    if (a === 'nh-go') { el.classList.add('picked'); ctx.send({ type: 'go', to: +el.dataset.c }); return; }
-    if (a === 'nh-stay') { ctx.send({ type: 'stay' }); return; }
-    if (a === 'nh-pray') { ctx.send({ type: 'pray' }); return; }
-    if (a === 'nh-fight') { ctx.send({ type: 'fight' }); return; }
-    if (a === 'nh-pounce') { ctx.send({ type: 'pounce' }); }
+    const v = ctx.view, d = el.dataset; if (a === 'nh-in') return; if (a === 'nh-close') { nh.sheet = null; ctx.render(); return; } if (a === 'nh-sheet') { nh.sheet = { t: d.t, n: d.n }; ctx.render(); return; } if (!v || v.phase !== 'play') return;
+    if (a === 'nh-floor') { nh.floor = +d.f; nh.sel = null; ctx.render(); return; } if (a === 'nh-cell') { const c = +d.c, me = meOf(v), go = v.can && v.can.go.some(x => x.c === c); if (nh.sel === c && go) { nh.floor = flOf(c); nh.sel = null; ctx.send({ type: 'go', to: c }); return; } nh.sel = nh.sel === c || (me && me.pos === c && v.cur && v.cur[0] === 'h') ? null : c; nh.floor = flOf(c); ctx.render(); return; }
+    const send = m => { nh.sel = null; nh.sheet = null; if (m.type === 'go') nh.floor = flOf(m.to); ctx.send(m); };
+    if (a === 'nh-shift') ctx.send({ type: 'shift', to: d.k }); else if (a === 'nh-go') send({ type: 'go', to: +d.c }); else if (a === 'nh-do') send(JSON.parse(d.m)); else if (a === 'nh-end') send({ type: 'end' }); else if (a === 'nh-read') send({ type: 'read' }); else if (a === 'nh-ok') ctx.send({ type: 'ok' }); else if (a === 'nh-throw') ctx.send({ type: 'throw' }); else if (a === 'nh-throwall') ctx.send({ type: 'throw', all: true }); else if (a === 'nh-reroll') ctx.send({ type: 'reroll', item: d.i }); else if (a === 'nh-help') ctx.send({ type: 'help', item: d.i });
   }
 
   window.NhaMaUI = {
-    phone, tvHTML, onAct, phoneModal, lobbyOptsHTML, rulesHTML: rules,
-    onEvents: (evs, v, ctx, first) => events(evs, v, ctx, first, false),
+    phone, tvHTML, onAct, phoneModal, lobbyOptsHTML, rulesHTML: rules, onEvents: (evs, v, ctx, first) => events(evs, v, ctx, first, false),
     tvEvents: (evs, v, first, rerender) => { nh.rerender = rerender; const L0 = nh.seen || 0; events(evs.filter(e => e.seq > L0), v, null, first, true); nh.seen = evs.length ? evs[evs.length - 1].seq : L0; },
-    _forget: () => { nh.born = {}; },
-    // the recording (record.mjs GEN_AUTO): every seat plays its bot move; Nam's moves are real taps
-    recGap: 900, recGapFor: () => 900,
-    recTap: m => {
-      const q = s => document.querySelector('.pk-ph.nh ' + s);
-      const el = m.type === 'go' ? q('[data-act=nh-go][data-c="' + m.to + '"]') : m.type === 'stay' ? q('[data-act=nh-stay]') : m.type === 'pray' ? q('[data-act=nh-pray]') : m.type === 'fight' ? q('[data-act=nh-fight]') : m.type === 'pounce' ? q('[data-act=nh-pounce]') : null;
-      if (!el) return false; el.click(); return true;
-    }
+    _set: o => { Object.assign(nh, o); }, _forget: () => { nh.sheet = null; nh.sel = null; nh.floor = null; }, recGap: 900, recGapFor: () => 900,
+    recTap: m => { const q = s => document.querySelector('.pk-ph.nh ' + s); if (m.type === 'go') { const c = q('[data-act=nh-cell][data-c="' + m.to + '"]'); if (!c) return false; c.click(); setTimeout(() => { const g = q('[data-act=nh-go]'); if (g) g.click(); }, 350); return true; } const el = m.type === 'end' ? q('[data-act=nh-end]') : m.type === 'throw' ? q('[data-act=nh-throwall]') : m.type === 'read' ? q('[data-act=nh-read]') : null; if (!el) return false; el.click(); return true; }
   };
 })();
