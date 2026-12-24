@@ -732,3 +732,27 @@ body.pk-on .pk-ph.ms::-webkit-scrollbar { display: none; }
 .ms-square.some .ms-seat { font-size: 1.05vw; } .ms-square.some .ms-seat .av { width: 4vw; height: 4vw; }
 .ms-square.many .ms-seat { font-size: .95vw; } .ms-square.many .ms-seat .av { width: 3.4vw; height: 3.4vw; font-size: 1.8vw; }
 .ms-square.many .ms-avw > .ms-dmk { width: 6vw; height: 6vw; } .ms-square.some .ms-avw > .ms-dmk { width: 7vw; height: 7vw; }
+
+/* the night board (the game narrates): who is up and what they are choosing, for everyone with nothing to do */
+.ms-board2 { list-style: none; margin: 10px 16px 6px; padding: 0; display: grid; gap: 6px; text-align: left; }
+.ms-board2 li { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 5px 12px 5px 6px; border-radius: 14px; background: rgba(20, 26, 62, .78); box-shadow: inset 0 0 0 1px rgba(185, 194, 255, .18); animation: msNb .4s ease-out both; }
+@keyframes msNb { from { opacity: 0; transform: translateY(8px); } }
+.ms-board2 li img { flex: none; width: 38px; height: 38px; object-fit: cover; object-position: 50% 20%; border-radius: 10px; }
+.ms-board2 li span { flex: 1 1 0; min-width: 0; display: block; font-size: 1rem; }
+.ms-board2 li b, .ms-night .ms-board2 li b { display: block; font: 800 1em/1.15 'Baloo 2', sans-serif; color: #fff; text-shadow: none; }
+.ms-board2 li small { display: block; font: 600 .82em/1.2 'Baloo 2', sans-serif; color: #b9c2ff; }
+.ms-board2 li i { flex: none; width: 1.5em; text-align: center; font-style: normal; font-size: 1rem; }
+.ms-board2 li.up { background: rgba(96, 66, 16, .82); box-shadow: inset 0 0 0 1.5px #ffc94a; } .ms-board2 li.up small { color: #ffe3a0; }
+.ms-board2 li.done i { color: #7dffb0; font-weight: 800; }
+.ms-board2 li.wait { background: rgba(20, 26, 62, .5); } .ms-board2 li.wait img { filter: grayscale(.8) brightness(.7); }
+.ms-board2.many { grid-template-columns: 1fr 1fr; margin: 8px 12px 4px; } .ms-board2.many li { gap: 7px; padding: 4px 6px 4px 5px; } .ms-board2.many li span { font-size: .85rem; } .ms-board2.many li img { width: 30px; height: 30px; }
+.pk-ph.ms .ms-night.hasb .ms-nsky { min-height: 120px; }
+.pk-ph.ms .ms-night.hasb:has(.many) .ms-nsky { min-height: 60px; } .ms-night.hasb:has(.many) .ms-nmoon { top: 8px; width: 48px; height: 48px; }
+.ms-board2.tv { width: min(34vw, 100%); margin: .8vw auto 0; gap: .45vw; text-shadow: none; } .ms-board2.tv.many { width: 42vw; }
+.ms-board2.tv li { padding: .35vw .9vw .35vw .45vw; border-radius: .9vw; gap: .8vw; } .ms-board2.tv li img { width: 2.8vw; height: 2.8vw; border-radius: .6vw; }
+.ms-board2.tv li span, .ms-board2.tv.many li span { font-size: 1.25vw; } .ms-board2.tv li i { font-size: 1.3vw; }
+.ms-board2.tv.many li img { width: 2.2vw; height: 2.2vw; }
+.ms-tvmid:has(.ms-board2) { width: 50%; } .ms-tvmid:has(.ms-board2) .ms-big { font-size: 3.4vw; }
+.ms-board2 li i img { width: 1.35em; height: 1.35em; max-width: 100%; border-radius: 0; object-fit: contain; vertical-align: middle; }
+.pk-ph.ms .ms-night.hasb > p { margin-inline: 62px; } /* clear of the reaction button */
+.ms-board2.tv li small { font-size: .95em; }

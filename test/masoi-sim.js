@@ -495,4 +495,26 @@ function byP(s, n) { return s.players.find(p => p.name === n); }
   }
   ok(games + ' random expansion games (online): ' + JSON.stringify(w2));
 }
+// 23 Dec: the night board, the witch without a heal, the narrator's comic moving on by itself
+{ const N = ['A', 'B', 'C', 'D', 'F', 'G', 'H'], play = (kill) => {
+    const s = E.newRoom(); s.gameId = 'masoi'; s.msOpts = { auto: 1 }; N.forEach((n, i) => assert.ifError(E.claim(s, 'c' + i, n))); assert.ifError(M.start(s));
+    const R = { A: 'wolf', B: 'wolf', C: 'guard', D: 'witch', F: 'seer' }; N.forEach(n => { s.ms.roles[n] = R[n] || 'villager'; });
+    if (kill) s.players.find(p => p.name === 'F').alive = false; // a dead seer, roles hidden
+    let T = Date.now(); N.forEach(n => M.act(s, n, { type: 'ready' }, T)); let g = 0; while (s.ms.stage !== 'act' && g++ < 30) { T = Math.max(T, Math.min(...M.due(s))) + 1; M.tick(s, T); }
+    const seen = []; g = 0;
+    while (s.ms.stage === 'act' && g++ < 200) {
+      const v = M.view(s, 'G', T); assert(v.board); const js = JSON.stringify(v.board); assert(!/fake|"at"/.test(js), 'the board tells no more than role + done'); seen.push(js);
+      M.needed(s).slice(0, 1).forEach(w => { const m = M.botMove(s, w); if (m) M.act(s, w, m, T); }); const d = M.due(s).filter(x => x > T); T = M.needed(s).length ? T + 700 : d.length ? Math.min(...d) : T + 500; M.tick(s, T);
+    }
+    return { s, T, seen: [...new Set(seen)] };
+  };
+  [false, true].forEach(k => { const r = play(k), first = JSON.parse(r.seen[0]); assert.deepStrictEqual(first.map(x => x.k).sort(), ['guard', 'seer', 'witch', 'wolves']); assert.strictEqual(first[first.length - 1].k, 'witch');
+    assert(r.seen.some(j => JSON.parse(j).some(x => x.k === 'seer' && x.s === 1)), 'the seer row finishes, dead or alive'); });
+  const { s, T } = play(false); assert.strictEqual(s.ms.stage, 'witch'); s.ms.n.wolf = 'G';
+  assert.strictEqual(M.view(s, 'D', T).task.victim, 'G'); s.ms.heal = false; assert.strictEqual(M.view(s, 'D', T).task.victim, null); }
+ok('the night board shows roles only, a dead seer looks the same; no heal left: the witch is not told who was bitten');
+{ const s = room(5, { stripWait: 1 }); rig(s, { A: 'wolf', B: 'seer', C: 'guard' }); readyAll(s); next(s); next(s); set(s, 'guard', 'B'); next(s); set(s, 'wolf', 'D'); next(s); set(s, 'seer', 'C'); next(s);
+  assert.strictEqual(s.ms.stage, 'dawn'); const d = M.due(s); assert.deepStrictEqual(d, [s.ms.stripEnd]); assert(!M.tick(s, d[0] - 1)); assert(M.tick(s, d[0])); assert.notStrictEqual(s.ms.stage, 'dawn');
+  assert(s.ms.strip.ms < 16000 && s.ms.strip.panels.every((p, i, l) => !i || p.at - l[i - 1].at <= 2800), 'no pause between pictures'); }
+ok('with a human narrator the day starts by itself when the comic ends');
 console.log('ALL OK');

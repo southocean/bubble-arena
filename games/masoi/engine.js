@@ -77,7 +77,7 @@
       s.players = players.map(n => ({ name: n, alive: true, place: null }));
       s.ms = { narrator, roles: {}, stage: 'deal', ready: [], night: 0, day: 0, queue: [], n: {}, lastGuard: null, heal: true, poison: true,
         hunter: null, hunterThen: null, votes: {}, turned: {}, lovers: null, model: null, charmed: [], mayor: null, heir: null, elderHit: false, powerless: false, idiotOut: null, goatBy: null, goatBan: null, foxOff: false, rage: false, need: 1, bites: [], spares, thiefOf: null, thiefDone: !spares, wseen: [], rust: null, tannerWin: null, verdict: null, deaths: [], log: [], winner: null, hist: [], talkEnd: null, setup: roleCount(roles),
-        auto, wp: {}, vready: [], sleepy: [], seen: [], stageAt: auto ? Date.now() : null, stageEnd: auto ? Date.now() + DEAL_MS : null };
+        auto, deck: roles.concat(spares || []), feed: [], wp: {}, vready: [], sleepy: [], seen: [], stageAt: auto ? Date.now() : null, stageEnd: auto ? Date.now() + DEAL_MS : null };
       players.forEach((n, i) => { s.ms.roles[n] = roles[i]; if (roles[i] === 'thief') s.ms.thiefOf = n; });
       ev(s, { type: 'deal' });
       return null;
@@ -125,10 +125,9 @@
       blood: [[3, 'honest', 'set prowl chaos gone'], [2, 'honest', 'set prowl chaos gone after'], [2, 'masked', 'set prowl twist gone'], [1, 'masked', 'set prowl twist gone after'], [1, 'masked', 'set prowl twist chaos gone']],
       massacre: [[2, 'honest', 'set prowl chaos gone more'], [1, 'honest', 'set prowl chaos many'], [2, 'masked', 'set prowl twist gone more'], [1, 'masked', 'set prowl twist chaos many']]
     };
-    const BEAT_MS = { set: 1800, prowl: 1800, twist: 2600, chaos: 2600, quiet: 3200, false: 3200, gone: 3400, more: 3200, many: 3400, after: 2600 };
+    const BEAT_MS = { set: 1800, prowl: 1800, twist: 2400, chaos: 1800, quiet: 2300, false: 2300, gone: 2400, more: 2400, many: 2800, after: 1300 }; // the reveal follows straight on, and the page never lingers after it (Nam, 23 Dec)
     const VERDICT_MS = 6000; // the vote result stays up at least this long before night can fall
-    const REVEAL = { quiet: 1, false: 1, gone: 1, more: 1, many: 1 };
-    const PAUSE = 300; // a breath before a reveal (a little longer right after the brawl panel)
+    const STRIP_TAIL = 200;
     function story(names) {
       const arc = !names.length ? 'peace' : names.length === 1 ? 'blood' : 'massacre', opts = ARCS[arc];
       let r = rnd(opts.reduce((a, o) => a + o[0], 0)), pick = opts[0];
@@ -144,8 +143,8 @@
         return p;
       });
       let at = 0;
-      panels.forEach((p, k) => { if (REVEAL[p.b]) at += PAUSE + ((panels[k - 1] || {}).b === 'chaos' ? 400 : 0); p.at = at; at += BEAT_MS[p.b]; });
-      return { arc, path: pick[1], panels, ms: at + 600, seed: rnd(1e9) };
+      panels.forEach(p => { p.at = at; at += BEAT_MS[p.b]; });
+      return { arc, path: pick[1], panels, ms: at + STRIP_TAIL, seed: rnd(1e9) };
     }
 
     /* ---------- the night ---------- */
@@ -153,7 +152,7 @@
       const t = s.ms, o = opts(s);
       t.night++; t.n = {}; t.votes = {}; t.verdict = null; t.wp = {}; t.wAt = null; t.bites = []; t.need = t.rage ? 2 : 1; t.rage = false; t.sleepy = []; t.vready = [];
       if (t.auto) { // the game narrates: the guard, the wolves and the seer act together on their phones, then the witch
-        now = now || Date.now(); t.stage = 'act'; t.stageAt = now; t.stageEnd = now + ACT_MS; t.queue = [];
+        now = now || Date.now(); t.stage = 'act'; t.stageAt = now; t.stageEnd = now + ACT_MS; t.queue = []; startFeed(s, now);
         log(s, { k: 'night', vis: 'pub' }); ev(s, { type: 'night', n: t.night }); return;
       }
       // a role that died is still called when roles stay secret (so nobody can tell), and skipped when they are revealed
@@ -536,21 +535,45 @@
     const aliveWolves = s => alive(s).filter(n => isWolf(s, n));
     const charmable = s => alive(s).filter(n => roleOf(s, n) !== 'piper' && s.ms.charmed.indexOf(n) < 0);
     function wolfAgreed(s) { const t = s.ms, w = aliveWolves(s), x = w.length && t.wp[w[0]]; return x && w.every(n => t.wp[n] === x) ? x : null; }
-    // who still has to act tonight (online), role by role
-    function actWaiting(s) {
-      const t = s.ms, n = t.n, out = [], first = t.night === 1, a = alive(s), one = r => a.filter(x => roleOf(s, x) === r && hasPower(s, x));
-      one('guard').forEach(x => { if (!n.guard) out.push(x); });
-      one('seer').forEach(x => { if (!n.seer) out.push(x); });
-      if (!t.foxOff) one('fox').forEach(x => { if (!n.fox) out.push(x); });
-      if (first && !t.thiefDone) one('thief').forEach(x => out.push(x));
-      one('wseer').forEach(x => { if (!n.wsee) out.push(x); });
-      if (first) one('cupid').forEach(x => { if (!t.loveLocked) out.push(x); });
-      if (first) one('wild').forEach(x => { if (!n.model) out.push(x); });
-      one('piper').forEach(x => { if (!n.charmLocked && charmable(s).length) out.push(x); });
-      if (t.night % 2 === 0 && aliveWolves(s).length > 1) one('white').forEach(x => { if (n.white === undefined) out.push(x); });
-      if (t.bites.length < t.need) aliveWolves(s).forEach(x => out.push(x));
-      return out;
+    // who still has to act tonight (online), step by step (the same steps the night board shows)
+    const ACT_STEPS = ['guard', 'seer', 'fox', 'thief', 'wseer', 'cupid', 'wild', 'piper', 'white', 'wolves'];
+    function stepWaiting(s, k) {
+      const t = s.ms, n = t.n, first = t.night === 1, one = r => alive(s).filter(x => roleOf(s, x) === r && hasPower(s, x));
+      if (k === 'guard') return n.guard ? [] : one('guard');
+      if (k === 'seer') return n.seer ? [] : one('seer');
+      if (k === 'fox') return t.foxOff || n.fox ? [] : one('fox');
+      if (k === 'thief') return first && !t.thiefDone ? one('thief') : [];
+      if (k === 'wseer') return n.wsee ? [] : one('wseer');
+      if (k === 'cupid') return first && !t.loveLocked ? one('cupid') : [];
+      if (k === 'wild') return first && !n.model ? one('wild') : [];
+      if (k === 'piper') return !n.charmLocked && charmable(s).length ? one('piper') : [];
+      if (k === 'white') return t.night % 2 === 0 && aliveWolves(s).length > 1 && n.white === undefined ? one('white') : [];
+      return t.bites.length < t.need ? aliveWolves(s) : [];
     }
+    const actWaiting = s => [].concat.apply([], ACT_STEPS.map(k => stepWaiting(s, k)));
+    /* The night board (23 Dec): everybody without a job follows the night on their phone: which role is up, what it is choosing,
+       who is done. Never a name, a pick, or whether the role is still alive: a dead role (roles hidden) "chooses" for a random
+       while like a real one, and the night waits for the whole board; a real one shows as done a moment after the tap, never before
+       its own random earliest time, so neither a hand nor a fast ✓ tells anything. s: 0 choosing, 1 done; at: when it turns to done (never sent to the phones). */
+    // every row, real or not, gets the same earliest time to turn (a fast tap proves nothing); one in four of the empty ones is slow, like a person thinking
+    const FEED_MIN = [4000, 12000], FEED_SLOW = [12000, 24000], FEED_LAG = [500, 2500], span = r => r[0] + rnd(r[1] - r[0]);
+    function startFeed(s, now) {
+      const t = s.ms, deck = t.deck || Object.keys(t.roles).map(n => t.roles[n]), inDeck = k => k === 'wolves' || deck.indexOf(STEP_ROLE[k]) >= 0;
+      t.feed = NIGHT.filter(k => inDeck(k) && !(t.night > 1 && (k === 'thief' || k === 'cupid' || k === 'wild')) && !(k === 'white' && t.night % 2) &&
+        !(t.powerless && POWER[STEP_ROLE[k]]) && !(opts(s).reveal && k !== 'wolves' && !t.spares && !aliveRole(s, STEP_ROLE[k]).length)).sort((a, b) => (a === 'witch') - (b === 'witch'))
+        .map(k => k === 'witch' ? { k, s: 0, at: null } : stepWaiting(s, k).length ? { k, s: 0, at: null, min: now + span(FEED_MIN) } : { k, s: 0, at: now + span(rnd(4) ? FEED_MIN : FEED_SLOW) });
+    }
+    // a step that has just been done gets its moment on the board; then the board turns over when that moment comes
+    function feedTick(s, now) {
+      const t = s.ms; let ch = false; if (t.stage !== 'act') return false;
+      (t.feed || []).forEach(f => {
+        if (f.k === 'witch' || f.s) return;
+        if (!f.at && !stepWaiting(s, f.k).length) f.at = Math.max(now + span(FEED_LAG), f.min || 0);
+        if (f.at && now >= f.at) { f.s = 1; ch = true; ev(s, { type: 'nstep', k: f.k }); }
+      });
+      return ch;
+    }
+    const boardDone = s => (s.ms.feed || []).every(f => f.k === 'witch' || f.s);
     function actDone(s, now) { return !actWaiting(s).length; } // the pack presses Cắn (or the clock bites for them if they agree)
     const witchDone = s => { const t = s.ms, n = t.n; return !aliveRole(s, 'witch').length || t.powerless || ((!canHeal(s) || n.heal !== undefined) && (!t.poison || n.poison !== undefined)); };
     function autoAct(s, name, p, msg, now) { // false = not an auto-mode move (fall through to the shared ones)
@@ -668,7 +691,7 @@
       if (!hasRole(s, 'witch') || (opts(s).reveal && !aliveRole(s, 'witch').length) || t.powerless) { dawn(s, now); return; }
       // the witch's turn always takes a while, even when she is dead or has nothing to decide (so nobody can tell)
       t.stage = 'witch'; t.stageAt = now; t.stageEnd = now + WITCH_MS;
-      t.witchMin = now + WITCH_MIN + (witchDone(s) ? rnd(7000) : 0);
+      t.witchMin = now + WITCH_MIN + rnd(7000) + (witchDone(s) && !rnd(4) ? rnd(9000) : 0); // a witch who answers fast, one with nothing left and a dead one take the same time
     }
     function resolveWitch(s, now) {
       const t = s.ms;
@@ -682,11 +705,11 @@
     }
     function autoStep(s, now) {
       const t = s.ms; if (!t || !t.auto || s.phase !== 'play') return false;
-      let changed = false;
+      let changed = feedTick(s, now);
       for (let guard = 0; guard < 8 && s.phase === 'play'; guard++) {
         const st = t.stage, end = t.stageEnd && now >= t.stageEnd, a = alive(s);
         if (st === 'deal' && (end || s.players.every(p => t.ready.indexOf(p.name) >= 0))) startNight(s, now);
-        else if (st === 'act' && (end || (now >= t.stageAt + ACT_MIN && actDone(s, now)))) resolveAct(s, now);
+        else if (st === 'act' && (end || (now >= t.stageAt + ACT_MIN && actDone(s, now) && boardDone(s)))) resolveAct(s, now);
         else if (st === 'witch' && (end || (now >= t.witchMin && witchDone(s)))) resolveWitch(s, now);
         else if (st === 'dawn' && now >= (t.stripEnd || 0)) { t.stageEnd = null; afterDeaths(s, 'day', now); }
         else if (st === 'hunter' && end) { t.n.shot = null; shoot(s, now); }
@@ -705,7 +728,8 @@
       const t = s.ms; if (!t || !t.auto || s.phase !== 'play') return [];
       const out = [], a = alive(s), st = t.stage;
       if (t.stageEnd) out.push(t.stageEnd);
-      if (st === 'act' && actDone(s)) out.push(Math.max(t.stageAt + ACT_MIN, (t.biteAt || 0) + WOLF_SETTLE));
+      if (st === 'act') (t.feed || []).forEach(f => { if (f.k === 'witch' || f.s) return; if (f.at) out.push(f.at); else if (!stepWaiting(s, f.k).length) out.push(f.min || t.stageAt); });
+      if (st === 'act' && actDone(s) && boardDone(s)) out.push(Math.max(t.stageAt + ACT_MIN, (t.biteAt || 0) + WOLF_SETTLE));
       if (st === 'witch' && witchDone(s)) out.push(t.witchMin);
       if (st === 'dawn' && t.stripEnd) out.push(t.stripEnd);
       if ((st === 'vote' || st === 'elect') && a.every(n => t.votes[n] || (st === 'vote' && noVote(s, n)))) out.push(t.lastVoteAt + VOTE_GRACE);
@@ -720,10 +744,11 @@
         t.replay.i++; if (t.replay.i >= t.log.length - 1) { t.replay.i = t.log.length - 1; t.replay.auto = false; t.replay.next = null; } else t.replay.next = now + REPLAY_MS;
         return true;
       }
+      if (s.phase === 'play' && t && t.stage === 'dawn' && t.stripEnd && opts(s).stripWait && now >= t.stripEnd) { afterDeaths(s, 'day', now); return true; } // the comic has played: straight on to the day (no undo step: undo goes back to before the comic)
       if (s.phase !== 'play' || !t || t.stage !== 'day' || !t.talkEnd || now < t.talkEnd) return false;
       snapshot(s); openVote(s, now); return true;
     }
-    const due = s => s.ms && s.ms.auto ? autoDue(s) : (s.ms && s.phase === 'play' && s.ms.stage === 'day' && s.ms.talkEnd ? [s.ms.talkEnd] : s.ms && s.phase === 'over' && s.ms.replay && s.ms.replay.next ? [s.ms.replay.next] : []);
+    const due = s => s.ms && s.ms.auto ? autoDue(s) : (s.ms && s.phase === 'play' && s.ms.stage === 'dawn' && s.ms.stripEnd && opts(s).stripWait ? [s.ms.stripEnd] : s.ms && s.phase === 'play' && s.ms.stage === 'day' && s.ms.talkEnd ? [s.ms.talkEnd] : s.ms && s.phase === 'over' && s.ms.replay && s.ms.replay.next ? [s.ms.replay.next] : []);
     // who the game is waiting on: the narrator, plus whoever has not seen their card / voted yet
     function needed(s) {
       const t = s.ms; if (s.phase !== 'play' || !t) return [];
@@ -851,7 +876,7 @@
         stepErr: narr ? stepError(s, now) : null, canUndo: narr && (t.hist || []).length > 0,
         strip: t.stage === 'dawn' || t.stage === 'hunter' && t.hunterThen === 'day' ? t.strip || null : null, stripEl: t.stripAt ? now - t.stripAt : null, stripLeft: t.stripEnd ? Math.max(0, t.stripEnd - now) : 0,
         pins: [].concat.apply([], Object.keys(t.pins || {}).map(by => t.pins[by].map(q => ({ t: q.t, dead: !!q.dead, mine: by === name })))),
-        auto: !!t.auto, task, seen: t.auto && myRole === 'seer' ? (t.seen || []).slice() : [], stageLeft: t.auto && t.stageEnd ? Math.max(0, t.stageEnd - now) : null, stageTotal: t.auto && t.stageEnd && t.stageAt ? t.stageEnd - t.stageAt : null,
+        auto: !!t.auto, board: t.auto && (t.stage === 'act' || t.stage === 'witch') ? (t.feed || []).map(f => ({ k: f.k, s: f.k === 'witch' ? (t.stage === 'witch' ? 0 : -1) : t.stage === 'witch' ? 1 : f.s })) : null, boardAgo: t.stageAt ? now - t.stageAt : 0, task, seen: t.auto && myRole === 'seer' ? (t.seen || []).slice() : [], stageLeft: t.auto && t.stageEnd ? Math.max(0, t.stageEnd - now) : null, stageTotal: t.auto && t.stageEnd && t.stageAt ? t.stageEnd - t.stageAt : null,
         vready: (t.vready || []).slice(), sleepy: (t.sleepy || []).slice(), verdictEl: t.verdictAt && (t.stage === 'verdict' || t.stage === 'hunter') ? now - t.verdictAt : null,
         pinCap: me && t.setup ? pinCap(s) - ((t.pins || {})[name] || []).filter(q => q.dead).length : 0, verdictLeft: t.stage === 'verdict' && o.stripWait && t.verdictAt ? Math.max(0, t.verdictAt + VERDICT_MS - now) : 0,
         votes: pubVotes || null, votedN: Object.keys(t.votes || {}).length, voters: alive(s).filter(n => !(t.stage === 'vote' && noVote(s, n))).length, myVote: me ? (t.votes || {})[name] || null : null,
@@ -887,7 +912,7 @@
         if (r === 'white' && t.night % 2 === 0 && aliveWolves(s).length > 1) list.push({ kind: 'white', pick: n.white === undefined ? '?' : n.white });
         return list.length > 1 ? Object.assign(list[0], { also: list.slice(1) }) : list[0] || null;
       }
-      if (t.stage === 'witch' && r === 'witch' && hasPower(s, name)) return { kind: 'witch', victim: n.wolf || null, canHeal: canHeal(s), heal: n.heal === undefined ? null : n.heal, poison: n.poison === undefined ? '?' : n.poison, potions: { heal: t.heal, poison: t.poison }, self: !!o.witchSelf };
+      if (t.stage === 'witch' && r === 'witch' && hasPower(s, name)) return { kind: 'witch', victim: t.heal ? n.wolf || null : null, canHeal: canHeal(s), heal: n.heal === undefined ? null : n.heal, poison: n.poison === undefined ? '?' : n.poison, potions: { heal: t.heal, poison: t.poison }, self: !!o.witchSelf };
       return null;
     }
 

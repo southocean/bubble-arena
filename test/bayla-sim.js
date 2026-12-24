@@ -7,7 +7,7 @@ const ok = m => console.log('OK ' + m);
 const NAMES = ['A', 'B', 'C', 'D', 'F', 'H', 'I', 'J', 'K', 'L', 'M', 'N'];
 function room(n, o) {
   // E.claim still caps 'bayla' at 8 (games/phao/engine.js has no entry for it yet): claim as a 12-seat game, then switch
-  const s = E.newRoom(); s.gameId = 'bayla'; s.blOpts = Object.assign({}, o || {});
+  const s = E.newRoom(); s.gameId = 'bayla'; s.blOpts = Object.assign({ war: 0 }, o || {});
   NAMES.slice(0, n).forEach((nm, i) => assert.ifError(E.claim(s, 'c' + i, nm)));
   assert.ifError(G.start(s));
   return s;
@@ -170,14 +170,39 @@ ok('the bust hint counts the number cards still in the deck that match your row'
   G.kick(s, 'B'); assert.strictEqual(s.phase, 'over'); assert.strictEqual(s.winner, 'C'); }
 ok('a player who leaves banks and sits out; the turn moves on; one left ends the game');
 
+// the extra packs
+{ assert.strictEqual(G.newDeck({ war: 1 }).length, 104); assert.strictEqual(G.newDeck({ war: 1, chaos: 1 }).length, 112);
+  const r = { nums: [N(3), N(12)], mods: [C('x', 2), C('h', 2), C('m', 4)], st: 'stay' }; assert.strictEqual(G.ptsOf(r), 11); r.mods = [C('m', 10), C('m', 8)]; assert.strictEqual(G.ptsOf(r), 0); r.mods = [C('h', 2)]; assert.strictEqual(G.ptsOf(r), 7); }
+ok('packs: 104 / 112 cards; ÷2 rounds down, Xu Âm never takes a row under 0');
+{ const s = fresh(3, [N(5), N(7), N(9)], [C('r')]); act(s, 'A', { type: 'hit' }); settle(s);
+  assert.strictEqual(s.bl.stage, 'aim'); assert.deepStrictEqual(s.bl.aim.targets.sort(), ['B', 'C']); assert(G.act(s, 'A', { type: 'aim', who: 'B' })); assert(G.act(s, 'A', { type: 'aim', who: 'B', cid: row(s, 'C').nums[0].id }));
+  act(s, 'A', { type: 'aim', who: 'B', cid: row(s, 'B').nums[0].id }); settle(s); assert.deepStrictEqual(nums(s, 'A'), [5, 7]); assert.deepStrictEqual(nums(s, 'B'), []); assert.strictEqual(s.bl.cur, 'B'); assert(G.act(s, 'B', { type: 'stay' }));
+  const s2 = fresh(3, [N(5), N(5), N(9)], [C('r')]); act(s2, 'A', { type: 'hit' }); settle(s2); assert.deepStrictEqual(nums(s2, 'A'), [5, 9]); // B's 5 cannot be stolen: one card left, taken at once
+  const s3 = fresh(2, [N(1), N(9)], [N(2), N(8), N(3), N(7), N(4), N(12), N(5), N(11), N(6), N(10), C('r')]); for (let k = 0; k < 11; k++) { act(s3, s3.bl.cur, { type: 'hit' }); settle(s3); }
+  assert.strictEqual(s3.bl.stage, 'aim'); act(s3, 'A', { type: 'aim', who: 'B', cid: row(s3, 'B').nums[0].id }); settle(s3); assert.strictEqual(row(s3, 'A').st, 'seven'); assert.strictEqual(s3.bl.stage, 'round'); assert.strictEqual(s3.bl.hist[0].pts.A, 1 + 2 + 3 + 4 + 5 + 6 + 9 + 15); }
+ok('Trộm: a card of your choice, never a number you hold; a stolen seventh number is Bảy Lá');
+{ const s = fresh(3, [N(5), N(7), N(9)], [C('m', 8), C('b'), N(1)]); act(s, 'A', { type: 'hit' }); settle(s); assert.deepStrictEqual(s.bl.aim.targets.sort(), ['B', 'C']); act(s, 'A', { type: 'aim', who: 'B' }); settle(s);
+  assert.strictEqual(G.ptsOf(row(s, 'B')), 0); act(s, 'B', { type: 'hit' }); settle(s); act(s, 'B', { type: 'aim', who: 'B', cid: row(s, 'B').mods[0].id }); settle(s); assert.strictEqual(G.ptsOf(row(s, 'B')), 7); }
+{ const alone = (k, v) => { const s = fresh(2, [N(12), N(7)], [N(1)]); act(s, 'A', { type: 'hit' }); settle(s); act(s, 'B', { type: 'stay' }); settle(s); stack(s, [C(k, v)]); act(s, 'A', { type: 'hit' }); settle(s); return s; };
+  [['q'], ['b'], ['m', 10], ['h'], ['w'], ['r'], ['a']].forEach(x => { const s = alone(x[0], x[1]); assert.strictEqual(s.bl.stage, 'turn', x[0]); assert.strictEqual(G.ptsOf(row(s, 'A')), 13, x[0] + ' alone changes nothing'); }); }
+{ const s = fresh(2, [N(12), N(1)], [C('w')]); act(s, 'A', { type: 'hit' }); settle(s); assert.strictEqual(s.bl.stage, 'aim'); act(s, 'A', { type: 'aim', who: 'A' }); settle(s); assert.deepStrictEqual(nums(s, 'A'), [12]); }
+ok('alone at the table no attack card hurts you; Đổi Hàng can be declined');
+ok('Xu Âm goes to someone else; Đập can clear it off your own row');
+{ const s = fresh(3, [N(5), N(7), N(9)], [C('w')]); act(s, 'A', { type: 'hit' }); settle(s); act(s, 'A', { type: 'aim', who: 'C' }); settle(s); assert.deepStrictEqual([nums(s, 'A'), nums(s, 'C')], [[9], [5]]);
+  const q = fresh(3, [N(5), N(7), N(9)], [N(3), C('q')]); act(q, 'A', { type: 'hit' }); settle(q); act(q, 'B', { type: 'hit' }); settle(q); assert.deepStrictEqual([nums(q, 'A'), nums(q, 'B'), nums(q, 'C')], [[3], [], []]);
+  const a = fresh(3, [N(5), N(2), N(9)], [C('a')]); act(a, 'A', { type: 'hit' }); settle(a); assert.deepStrictEqual(['A', 'B', 'C'].map(n => G.ptsOf(row(a, n))), [10, 0, 6]);
+  const o = fresh(3, [N(5), N(7), N(9)], [C('o'), N(7)]); act(o, 'A', { type: 'hit' }); settle(o); act(o, 'A', { type: 'aim', who: 'B' }); settle(o); act(o, 'B', { type: 'hit' }); settle(o); assert.deepStrictEqual(['A', 'B', 'C'].map(n => row(o, n).st), ['bust', 'bust', 'in']); assert.strictEqual(row(o, 'A').sunk, 'B');
+  const o2 = fresh(3, [N(5), N(7), N(9)], [C('o'), N(1), N(2), N(7)]); act(o2, 'A', { type: 'hit' }); settle(o2); act(o2, 'A', { type: 'aim', who: 'B' }); settle(o2); act(o2, 'B', { type: 'hit' }); settle(o2); act(o2, 'C', { type: 'hit' }); settle(o2); act(o2, 'A', { type: 'stay' }); settle(o2); act(o2, 'B', { type: 'hit' }); settle(o2); assert.strictEqual(row(o2, 'B').st, 'bust'); assert.strictEqual(row(o2, 'A').st, 'stay'); }
+ok('Đổi Hàng, Động Đất, Thu Thuế, Chung Thuyền (banking gets you off the boat)');
+
 // bots: hundreds of games, 2–12 players, cards conserved, seat fairness
 { const wins = {}, seatWins = new Array(12).fill(0), seatGames = new Array(12).fill(0); let rounds = 0, sevens = 0, busts = 0, flips = 0, maxR = 0, saves = 0;
   const GAMES = 600;
   for (let gm = 0; gm < GAMES; gm++) {
-    const n = 2 + (gm % 11), s = room(n, { goal: gm % 5 === 0 ? 100 : 200, turnSec: gm % 3 ? 15 : 0 });
+    const n = 2 + (gm % 11), SIZE = [94, 104, 102, 112][gm % 4], s = room(n, { war: gm % 2, chaos: gm % 4 > 1 ? 1 : 0, goal: gm % 5 === 0 ? 100 : 200, turnSec: gm % 3 ? 15 : 0 });
     let guard = 0;
     while (s.phase === 'play' && guard++ < 20000) {
-      assert.strictEqual(count(s), 94, 'cards lost: game ' + gm + ' stage ' + s.bl.stage);
+      assert.strictEqual(count(s), SIZE, 'cards lost: game ' + gm + ' stage ' + s.bl.stage);
       const who = G.needed(s);
       if (!who.length || (Math.random() < 0.01 && s.bl.deadline)) { if (s.bl.deadline) G.tick(s, s.bl.deadline); else assert.fail('stuck with no deadline: ' + s.bl.stage); continue; }
       const nm = who[Math.floor(Math.random() * who.length)], m = G.botMove(s, nm);
@@ -193,7 +218,7 @@ ok('a player who leaves banks and sits out; the turn moves on; one left ends the
     // every round's points add up to the totals
     s.players.forEach(p => assert.strictEqual(g.hist.reduce((a, h) => a + h.pts[p.name], 0), g.total[p.name]));
   }
-  ok(GAMES + ' bot games end · ' + (rounds / GAMES).toFixed(1) + ' rounds/game (max ' + maxR + ') · ' + sevens + ' Bảy Lá · ' + busts + ' cháy · ' + saves + ' saved · ' + (flips / rounds).toFixed(1) + ' flips/round · cards always 94');
+  ok(GAMES + ' bot games end · ' + (rounds / GAMES).toFixed(1) + ' rounds/game (max ' + maxR + ') · ' + sevens + ' Bảy Lá · ' + busts + ' cháy · ' + saves + ' saved · ' + (flips / rounds).toFixed(1) + ' flips/round · no card lost with any mix of packs');
   console.log('   seat fairness (wins ÷ fair share; 1.00 = fair; the first seat deals first in round 1 only, the dealer rotates): ' + seatWins.map((w, i) => i + ':' + (seatGames[i] ? (w / seatGames[i]).toFixed(2) : '-')).join(' '));
 }
 // bot nerve: how often bots bust vs bank, 4 players

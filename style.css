@@ -1442,6 +1442,7 @@ body.tv #toasts { top: 11vh; }
 .nm-tile { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px; border-radius: 14px; border: 2px solid var(--line); background: var(--panel); min-width: 0; }
 .nm-tile b { font-size: .9em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nm-tile:active { transform: scale(.95); border-color: var(--gold); }
+.nm-tile:disabled { opacity: .35; pointer-events: none; }
 .seats-box.bare { margin: 0; padding: 0 !important; background: none; border: 0; }
 .seats-box.bare .seat-list { padding-left: 0; margin: 8px 0 10px; }
 .seats-box.bare > .btn { width: 100%; flex-direction: row; margin: 0; }

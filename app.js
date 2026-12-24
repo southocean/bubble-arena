@@ -1453,7 +1453,8 @@
     if (!clientId) { clientId = 'c' + Math.random().toString(36).slice(2, 12); store('phao-cid', clientId); }
 
     let link = null, view = null, status = 'Connecting…', wantGame = params.get('game');
-    let autoClaimed = false;
+    let autoClaimed = false, seatAsked = false, namesShown = false; // the name list opens by itself once: people did not see they had to tap “Join as…”
+    const askName = () => { if (nhap || namesShown || !view || view.me || ui) return; namesShown = true; ui = { kind: 'names' }; render(); };
     const SHELL_UI = { room: 1, share: 1, names: 1, seats: 1, hostmenu: 1, giveup: 1 }; // the room's own popups (menu, Share, Join as…, Đổi chỗ ngồi, host actions): a state update never closes them
     // the game and its settings are the host's call, like Start (anyone can take the host role from the menu)
     const HOST_PICKS = { game: 1, gopts: 1, pkopts: 1, pack: 1 };
@@ -1495,7 +1496,7 @@
       if (m.type === 'hold') { phHold = { name: m.name, idx: m.idx || [] }; if (view && !view.tvs) render(); return; }
       if (m.type === 'cheat-peek') { ui = { kind: 'peek', cards: m.cards, cheat: m.count }; render(); return; }
       if (m.type === 'kicked') {
-        store('ba-seat', null); autoClaimed = true;
+        store('ba-seat', null); autoClaimed = true; namesShown = true;
         ui = view && view.phase !== 'lobby' ? { kind: 'names' } : null;
         sel.clear(); reactOpen = false;
         toast(sym('icons/remove') + ' The host removed you from the room', 4000);
@@ -1505,7 +1506,7 @@
       if (m.type === 'error') {
         if (/^Chậm tay!/.test(m.msg)) { nudgeNope(m.msg); return; } // someone else's Đéo! landed first
         if (Date.now() - nopeSentAt < 3000 && /block|Đéo/.test(m.msg)) { nudgeNope(); return; }
-        toast('⚠️ ' + esc(m.msg)); return;
+        toast('⚠️ ' + esc(m.msg)); if (seatAsked) { seatAsked = false; askName(); } return; // your old seat is gone: pick again
       }
       if (m.type !== 'state') return;
       const prev = view;
@@ -1529,8 +1530,9 @@
       if (!view.me && !autoClaimed && seat && seat.code === code && seat.name) {
         autoClaimed = true; // once per visit
         const lower = String(seat.name).toLowerCase(), on = (view.online || []).map(n => n.toLowerCase());
-        if (on.indexOf(lower) < 0) send({ type: 'claim', name: seat.name, key: prof.key });
+        if (on.indexOf(lower) < 0) { seatAsked = true; send({ type: 'claim', name: seat.name, key: prof.key }); }
       }
+      if (view.me) seatAsked = false; else if (!seatAsked) askName();
       // a link that picked the game (?room=CODE&game=poker): switch the fresh room to it once
       if (wantGame && view.phase === 'lobby' && GAMES[wantGame]) { if (gameOf(view) !== wantGame) send({ type: 'admin', kind: 'game', arg: wantGame }); wantGame = null; history.replaceState(null, '', baseUrl() + '?room=' + code); }
       }
@@ -1693,7 +1695,7 @@
       else if (a === 'sit') { sfx('blip', 0.5); send({ type: 'sit' }); }
       else if (a === 'release' || a === 'notme') {
         if (a === 'notme' && !confirm('Not ' + view.me + '? Pick your name again.')) return;
-        store('ba-seat', null); if (ui) { ui = null; render(); } send({ type: 'release' });
+        store('ba-seat', null); namesShown = false; if (ui) { ui = null; render(); } send({ type: 'release' });
       }
       else if (a === 'joinas') { ui = { kind: 'names' }; render(); }
       else if (a === 'sharebox') { ui = { kind: 'share' }; render(); }
@@ -2102,16 +2104,18 @@
     /* Joining. Nobody is remembered from an earlier room: everyone picks a name. Empty box → "Join as…" opens every
        known profile (the regulars with photos, then everyone with a club history); typing → "Join", matching names under it. */
     const joinLabel = q => String(q || '').trim() ? 'Join' : 'Join as…';
-    function quickNames() {
+    function quickNames(all) {
       const lc = x => String(x).toLowerCase(), here = view.claims.concat(view.watchers || []).map(lc), bots = (view.bots || []).map(lc), on = (view.online || []).map(lc).filter(x => bots.indexOf(x) < 0);
+      const isHere = n => here.indexOf(lc(n)) >= 0 && on.indexOf(lc(n)) >= 0;
       const seen = {}, photo = [], rest = [];
       PEOPLE.concat(clubNames).forEach(n => {
         if (!n) return; const k = fold(RENAMED[fold(n)] || n);
-        if (seen[k] || (here.indexOf(lc(n)) >= 0 && on.indexOf(lc(n)) >= 0)) return; // someone here already is that person
+        if (seen[k] || (!all && isHere(n))) return; // someone here already is that person
         seen[k] = 1; (photoOf(n) ? photo : rest).push(n);
       });
       const az = (x, y) => fold(x).localeCompare(fold(y));
-      return photo.sort(az).concat(rest.sort(az));
+      const out = photo.sort(az).concat(rest.sort(az)); out.here = all ? out.filter(isHere) : [];
+      return out;
     }
     function spBannerHTML(v, rcv) {
       const turn = v.turn ? '<span class="sp-turn">· ' + av(v.turn, 'sm') + '<b>' + esc(v.turn) + '</b></span>' : '';
@@ -2466,8 +2470,8 @@
     }
     // Join as…: every known name at once, photos first; a first-timer types a new one at the bottom
     function namesHTML() {
-      const list = quickNames();
-      return sheet('Who are you?', (list.length ? '<div class="nm-grid">' + list.map(n => nameBtn(n, 'nm-tile', 'md')).join('') + '</div>' : '') +
+      const list = quickNames(true); // a name taken while you look stays in place, greyed: no tile moves under your finger
+      return sheet('Who are you?', (list.length ? '<div class="nm-grid">' + list.map(n => list.here.indexOf(n) >= 0 ? nameBtn(n, 'nm-tile', 'md').replace(' data-takeover="1"', '').replace('<button', '<button disabled') : nameBtn(n, 'nm-tile', 'md')).join('') + '</div>' : '') +
         '<form id="namef2" class="namef nm-new"><label for="newname2">Not listed? Type your name</label><span class="nm-row"><input id="newname2" maxlength="14" placeholder="Your name" autocomplete="off" autocapitalize="words"><button class="btn">Join</button></span></form>', 'names-modal');
     }
     // Đổi chỗ ngồi: the seating order, out of the waiting room's way

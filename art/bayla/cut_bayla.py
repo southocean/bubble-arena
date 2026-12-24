@@ -154,6 +154,12 @@ done.append(save(on_square(key_alpha(p[1], keep='largest'), 448, 0.02), 'medal-x
 done.append(save(on_square(key_alpha(p[2], keep='all', min_part=30), 512, 0.02), 'fx-seven'))
 done.append(save(on_square(key_alpha(p[3], keep='all', min_part=200), 448, 0.02), 'pouch'))
 
+CARDS2 = ['card-trom', 'card-dap', 'card-doihang', 'card-dongdat', 'card-thuthue', 'card-chungthuyen']  # the extra packs, 23 Dec 2026
+for name, cell in zip(CARDS2, split_sheet(os.path.join(SRC, 'bl6.png'), expect=6)):
+    done.append(save(key_alpha(cell, keep='largest', pockets=False).resize((352, 480), Image.LANCZOS), name))
+for name, cell in zip(['coin-minus', 'medal-half'], split_sheet(os.path.join(SRC, 'bl7.png'), expect=2, cols=2)):
+    done.append(save(on_square(key_alpha(cell, keep='largest'), 384, 0.02), name))
+
 for src, name, W, H in [('bl3.png', 'bg', 1920, 1080), ('bl4.png', 'bg-ph', 1080, 1920), ('bl5.png', 'cover', 1280, 720)]:
     if os.path.exists(os.path.join(SRC, src)):
         save(cover_fit(Image.open(os.path.join(SRC, src)).convert('RGB'), W, H), name, 84 if name == 'cover' else 82)

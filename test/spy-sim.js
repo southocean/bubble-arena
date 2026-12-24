@@ -22,15 +22,29 @@ const next = s => { if (s.sp.stage === 'out') Y.tick(s, s.sp.deadline); };
 { const s = room(8, { blank: 1 }); assert.strictEqual(role(s, 'spy').length, 2); assert.strictEqual(role(s, 'blank').length, 1); assert.strictEqual(s.sp.words[role(s, 'blank')[0]], null); }
 { const s = room(4, { blank: 1 }); assert.strictEqual(role(s, 'blank').length, 0); }
 { const s = E.newRoom(); s.gameId = 'spy'; ['A', 'B', 'C'].forEach((n, i) => E.claim(s, 'c' + i, n)); assert(Y.start(s)); }
-{ const s = room(5); const v = Y.view(s, role(s, 'spy')[0]); assert.strictEqual(v.myRole, null); assert(v.myWord); assert.strictEqual(v.players.every(p => p.role == null), true); }
+{ const s = room(5); const v = Y.view(s, role(s, 'spy')[0]); assert.strictEqual(v.myRole, null); assert.strictEqual(v.myWord, null); assert.strictEqual(v.hint, s.sp.theme); assert.strictEqual(Y.view(s, role(s, 'civ')[0]).hint, null); assert.strictEqual(Y.view(s, null).hint, null); assert.strictEqual(v.players.every(p => p.role == null), true); }
 ok('1 spy for 4–6, 2 for 7+; Mũ Trắng only at 6+ and gets no word; nobody is told their role');
 
 { const s = room(5), sp = role(s, 'spy')[0], cv = role(s, 'civ')[0]; assert.strictEqual(Y.view(s, sp).iAmSpy, true); assert.strictEqual(Y.view(s, cv).iAmSpy, false); assert.strictEqual(Y.view(s, null).iAmSpy, false); }
-{ const s = room(5, { know: 0 }), v = Y.view(s, role(s, 'spy')[0]); assert.strictEqual(v.iAmSpy, false); assert.strictEqual(v.know, false); }
+{ const s = room(5, { know: 0, clue: 'word' }), v = Y.view(s, role(s, 'spy')[0]); assert.strictEqual(v.iAmSpy, false); assert.strictEqual(v.know, false); }
 ok('know on: only the spy is told; know off: nobody is, and the view says nothing');
 
 { const s = room(5); seeAll(s); speakAll(s); const c = role(s, 'civ')[0]; voteOut(s, c); assert.deepStrictEqual(Y.view(s, null).outs.map(o => o.name), [c]); }
 ok('the list of who went out fills up');
+
+// who has no word hears others first: the Mũ Trắng in the second half, a Gián điệp with only the topic never first; every round, everyone once
+{ for (let g = 0; g < 400; g++) { const n = 4 + g % 9, s = room(n, { blank: 1, clue: g % 5 ? 'topic' : 'word' }); seeAll(s);
+    for (let k = 0; k < 6 && s.phase === 'play'; k++) {
+      const o = Y.view(s, null).order, al = s.players.filter(p => p.alive).map(p => p.name); assert.deepStrictEqual(o.slice().sort(), al.slice().sort());
+      const b = o.findIndex(x => s.sp.roles[x] === 'blank'); if (b >= 0 && k === 0) assert(b >= Math.floor(o.length / 2), 'blank speaks ' + (b + 1) + ' of ' + o.length);
+      if (g % 5 && k === 0) assert.notStrictEqual(s.sp.roles[o[0]], 'spy');
+      if (g % 7 === 0 && k === 0 && al.length > 5) { act(s, o[0], { type: 'done' }); act(s, o[1], { type: 'done' }); const nx = o[2]; s.players.length > 5 && Y.kick(s, o[0]); if (s.phase !== 'play') break; assert.strictEqual(Y.view(s, null).speaker, nx); }
+      speakAll(s); const al2 = s.players.filter(p => p.alive).map(p => p.name), civ = role(s, 'civ')[0]; voteOut(s, civ && al2.length > 3 ? civ : al2[0]);
+      if (s.sp.stage === 'guess') act(s, s.sp.guess.who, { type: 'guess', text: 'zzz' }); next(s);
+    } } }
+{ let last = 0; for (let g = 0; g < 4000; g++) { const s = room(5); seeAll(s); const o = Y.view(s, null).order; if (s.sp.roles[o[4]] === 'spy') last++; } assert(last / 4000 < 0.29, 'last speaker is the spy ' + last / 4000); }
+{ for (let g = 0; g < 300; g++) { const s = room(6); seeAll(s); const o = Y.view(s, null).order; speakAll(s); const c = role(s, 'civ')[0]; voteOut(s, c); next(s); assert.strictEqual(Y.view(s, null).order[0], o[1] === c ? o[2] : o[1]); } }
+ok('round 1: Mũ Trắng in the second half, a topic-only Gián điệp not first, the last seat no giveaway; later rounds start at the next living seat');
 
 // describing: one at a time in order; the clock skips a slow speaker; then the vote opens
 { const s = room(5); assert.strictEqual(s.sp.deadline, null); seeAll(s); assert.strictEqual(s.sp.deadline, null); speakAll(s); assert.strictEqual(s.sp.stage, 'vote'); assert.strictEqual(s.sp.deadline, null); assert.strictEqual(Y.tick(s, Date.now() + 1e9), false); }
@@ -63,7 +77,7 @@ ok('a caught spy guesses: right wins for the spies, wrong loses');
   const s = room(5); assert.strictEqual(Y.view(s, 'A').theme, null); }
 ok('a pack limits the words and everyone sees its name; Trộn tất cả hides it');
 { const s = room(5); seeAll(s); speakAll(s); const sp = role(s, 'spy')[0]; voteOut(s, sp); act(s, sp, { type: 'guess', text: 'nope' }); next(s); assert.strictEqual(s.phase, 'over'); assert.strictEqual(s.winner, 'civ');
-  const v = Y.view(s, 'A'); assert(v.pair); assert(v.players.every(p => p.role && (p.word || p.role === 'blank'))); assert(s.players.filter(p => p.place === 1).every(p => s.sp.roles[p.name] === 'civ')); }
+  const v = Y.view(s, 'A'); assert(v.pair); assert(v.players.every(p => p.role && (p.word || p.role !== 'civ'))); assert(s.players.filter(p => p.place === 1).every(p => s.sp.roles[p.name] === 'civ')); }
 ok('the spy put out → Dân thường win; all roles and words shown at the end');
 
 // spies win when they are as many as the Dân thường left

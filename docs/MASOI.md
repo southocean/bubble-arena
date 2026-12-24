@@ -8,7 +8,7 @@ A real person narrates (người dẫn truyện). The app never narrates for the
 - **Dealing:** each phone shows the role face down; tap to look, tap to hide. The card says the team, what you do at night, what you do by day, and the narrator's signs (seer: nod = wolf, shake = not). Wolves see their pack. The narrator sees every role and who has looked, and reorders the seats to match the real table.
 - **Night order:** Bảo Vệ → Ma Sói → Phù Thủy → Tiên Tri → dawn. Night 1: the wolves look at each other. A dead role is still called (silently) when roles stay secret, so nobody can tell; skipped when roles are revealed.
 - **Bảo Vệ:** one person a night, never the same two nights running; self-protection is a house rule (default on).
-- **Phù Thủy:** one heal, one poison, each once per game; sees the wolves' victim; self-heal is a house rule (default on). Guard + heal on the same person: they live.
+- **Phù Thủy:** one heal, one poison, each once per game; sees the wolves' victim only while the heal is left (23 Dec 2026; the narrator's script says not to point); self-heal is a house rule (default on). Guard + heal on the same person: they live.
 - **Thợ Săn:** when he dies (night or vote) he shoots someone at once.
 - **Morning:** deaths announced (roles revealed: house rule, default on). The comic strip never shows *how* someone died or that someone was saved (that would leak hidden roles): a wolf ending when someone died, "nobody died" otherwise. The replay at the end tells the truth.
 - **Day:** discussion (optional talk timer), then votes on the phones, hidden until the narrator closes the vote; the narrator can enter a raised hand per player. Most votes is out; a tie is nobody. Then vote lines on the big screen.
@@ -104,3 +104,7 @@ For remote play (Discord), usually with no big screen. Picked in the lobby as **
 6. ~~Night roles on their own phones~~: built as the online mode (round 6).
 7. **Reactions to the comic** (😱 😂 🕯️) floating on the big screen.
 8. **Ghost view**: the dead see all roles and a ghost chat that the living never see.
+
+## 23 Dec 2026 (after a real game)
+- **Night board** (machine narrator): everyone with nothing to do, the dead, spectators and the big screen follow the night: which role is up, what it is choosing, who is done. Never a name, a pick or whether a hidden dead role is alive: such a role "chooses" for a random 5–16 s and the night waits for it; a real one shows as done 0.5–2.5 s after the tap. Engine `t.feed`, UI `nightBoard`.
+- **Comic:** no pause before a reveal, names land with the picture, the last panel is short; with a human narrator the day also starts by itself when the strip ends (undo goes back to before it).

@@ -32,6 +32,24 @@ Same mechanics as above, our words:
 - **Clocks:** turn clock (lobby "Mỗi lượt": Tắt / 10s / **15s** / 20s). At zero you Dừng (you Rút if you have no cards yet). Choosing a target uses the same clock (15 s if the clock is off); at zero the bot's pick is used. The round result waits for **Vòng sau** from everyone, or 12 s; each tap puts a green ✓ on that player's row, and when the last one taps the full set of ✓ stays up for 900 ms (engine beat `DONE_MS`, NAM-NGU §5b) before the next deal.
 - **Leaving:** the seat banks what it has and sits out; with one player left, the game ends.
 
+### The extra packs (23 Dec 2026, Nam: "a steal, a destroy, minus cards … then an extension we can select")
+Two lobby switches. A pick only ever hits players still in: banking makes you safe.
+
+| Pack | Cards | What it does |
+|---|---|---|
+| **Lá phá bàn** (`war`, on) | Trộm ×2 | Take a card from someone's row, never a number you hold. A stolen seventh number is Bảy Lá |
+| | Đập ×2 | Destroy a card of someone else, or a Xu Âm / Chia Đôi on your own row |
+| | Xu Âm −2 −4 −6 −8 −10, Chia Đôi ½ | Goes to someone else |
+| **Bộ Loạn** (`chaos`, off) | Đổi Hàng ×2 | Swap your whole row with someone, or keep yours |
+| | Động Đất ×2 | Everyone in loses their highest number |
+| | Thu Thuế ×2 | Everyone else in pays you 3 of this round's points |
+| | Chung Thuyền ×2 | Tied to someone for the round: one busts, both bust (unless banked); one makes Bảy Lá, both +15 |
+
+- A card with nobody to use it on is discarded: nothing you draw forces you to hurt yourself.
+- 94 cards alone, 104 with `war`, 112 with both. Score: numbers, ×2, ½ (rounded down), ± coins and tax, never under 0, then +15.
+- After the original's attack edition (*With a Vengeance*: swap, steal, discard, minus cards, ÷2). Left out: its single-card swap, its Zero / Unlucky 7 / Lucky 13. Changed: a steal can never bust you.
+- Trộm and Đập take two steps: tap a row, then a card on the sheet. One row to take from: the sheet opens by itself.
+
 ### The bust hint: kept
 Nam asked whether a hint like "còn 3 lá có thể cháy bạn" helps or kills the tension. Decision: **show it, as one chip by the deck for whoever's turn it is: 🔥 23%** (green under 12 %, amber, orange, red over 40 % with a slow pulse; 🛟 an toàn while you hold a Phao Cứu).
 - At a real table every card is face up and the discard pile is a heap you can look at; good players count. On a phone the discards are gone, so the counting skill is lost anyway, and new players don't know the N-copies-of-N rule. The chip gives everyone what a sharp player would know.

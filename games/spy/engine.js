@@ -1,6 +1,7 @@
 /* Ai Là Gián Điệp — the odd-one-out word game. Pure state machine on the shared room object (state in s.sp).
-   Everyone gets the Dân thường word except the Gián điệp (a close word) and, if on, one Mũ Trắng (no word). The gián điệp is told so (option `know`, on by
-   default; off = nobody is told which they are, so the spy bluffs in good faith). A round: everyone describes their word out loud, one at a time (the phones point at the speaker, a
+   Everyone gets the Dân thường word except the Gián điệp and, if on, one Mũ Trắng (nothing at all). The Gián điệp gets only
+   the topic ("Đồ ăn", option `clue`: 'topic', since 23 Dec 2026: a close word gave the game away in one round) and is told
+   what they are; with clue 'word' they get a close word, and option `know` 0 tells nobody which they are. A round: everyone describes their word out loud, one at a time (the phones point at the speaker, a
    short clock each) → everyone votes who to put out (tie: a revote between the tied; a second tie: nobody) → the one put
    out is turned over: their ROLE only, never their word (the words stay the same all game, and whoever is caught still
    gets a last guess at the Dân thường word: a Gián điệp who guesses it wins for the spies, a Mũ Trắng wins alone)
@@ -12,7 +13,7 @@
 
   function make(E, W) {
     if (!W && typeof require === 'function') W = require('./words.js');
-    const DEFAULTS = { pack: 'all', spies: 0, blank: 0, spyGuess: 1, know: 1, descSec: 0, voteSec: 0 }; // 0 = no clock: a talking game, people take their time (the host may set one)
+    const DEFAULTS = { pack: 'all', spies: 0, blank: 0, spyGuess: 1, clue: 'topic', know: 1, descSec: 0, voteSec: 0 }; // 0 = no clock: a talking game, people take their time (the host may set one)
     const clk = (now, sec) => sec ? now + sec * 1000 : null;
     const SEE_MS = 30000;            // everyone looks at their word (or Đã xem)
     const OUT_MS = 7000;             // the reveal of who was put out
@@ -26,6 +27,7 @@
     function ev(s, e) { e.seq = ++s.seq; s.events.push(e); if (s.events.length > 30) s.events.shift(); }
     const opts = s => Object.assign({}, DEFAULTS, s.spOpts || {});
     const hostOf = s => (s.host && s.claims && s.claims[s.host] ? s.host : (E.seatOrder(s)[0] || null));
+    const topicOnly = s => (s.sp && s.sp.clue ? s.sp.clue : opts(s).clue) !== 'word';
     const alive = s => s.players.filter(p => p.alive);
     const spiesFor = (n, o) => o.spies || (n >= 7 ? 2 : 1);
     // Vietnamese answers: case, spaces and tone marks don't matter ("bun bo" = "Bún bò")
@@ -52,8 +54,8 @@
       s.players = names.map(n => ({ name: n, chips: 0, alive: true, place: null, hand: [] }));
       const pair = pickPair(s), nSpy = Math.min(spiesFor(names.length, o), Math.floor((names.length - 1) / 2)), blank = o.blank && names.length >= 6 ? 1 : 0;
       const deal = shuffle(names.slice()), roles = {}, words = {};
-      deal.forEach((n, i) => { roles[n] = i < nSpy ? 'spy' : i < nSpy + blank ? 'blank' : 'civ'; words[n] = roles[n] === 'spy' ? pair[1] : roles[n] === 'blank' ? null : pair[0]; });
-      s.sp = { round: 0, stage: 'see', pair: pair.slice(), theme: pair.theme, roles, words, nSpy, blank, seen: [], order: shuffle(names.slice()), first: 0, turn: 0, spoken: [], deadline: null,
+      deal.forEach((n, i) => { roles[n] = i < nSpy ? 'spy' : i < nSpy + blank ? 'blank' : 'civ'; words[n] = roles[n] === 'spy' ? (o.clue === 'word' ? pair[1] : null) : roles[n] === 'blank' ? null : pair[0]; });
+      s.sp = { round: 0, stage: 'see', pair: pair.slice(), theme: pair.theme, clue: o.clue === 'word' ? 'word' : 'topic', roles, words, nSpy, blank, seen: [], order: shuffle(names.slice()), first: 0, turn: 0, spoken: [], deadline: null,
         votes: {}, revote: null, out: null, outs: [], guess: null, why: null };
       log(s, '🕵️ Ai Là Gián Điệp · ' + names.length + ' người · ' + nSpy + ' gián điệp' + (blank ? ' · 1 Mũ Trắng' : ''));
       ev(s, { type: 'deal' });
@@ -61,14 +63,29 @@
     }
     function again(s) { if (s.phase === 'play') return 'Game still running'; s.sp = null; return E.again(s); }
 
-    // the speaking order of a round: everyone alive, starting one further along each round
-    const speakers = s => { const t = s.sp, al = t.order.filter(n => byName(s, n) && byName(s, n).alive), k = t.first % Math.max(1, al.length); return al.slice(k).concat(al.slice(0, k)); };
+    /* The speaking order. Whoever has no word needs something to listen to first, so round 1 is a random order in which the
+       Mũ Trắng sits in the second half and a Gián điệp who only knows the topic does not open; every order that fits is equally
+       likely (moving a spy who would open to the back made the last speaker the spy half the time). From round 2 the same circle starts one living seat
+       further each time, whoever that is: a skipped seat would point at the spy. */
+    function setLine(s) {
+      const t = s.sp, live = n => byName(s, n) && byName(s, n).alive;
+      if (t.round === 1) {
+        const n = t.order.length, half = Math.floor(n / 2);
+        const ok = l => !(topicOnly(s) && t.roles[l[0]] === 'spy') && l.every((x, i) => t.roles[x] !== 'blank' || i >= half);
+        for (let k = 0; k < 500; k++) { shuffle(t.order); if (ok(t.order)) break; }
+        t.opener = t.order[0]; t.line = t.order.slice(); return;
+      }
+      let i = t.order.indexOf(t.opener);
+      do i = (i + 1) % t.order.length; while (!live(t.order[i]));
+      t.opener = t.order[i]; t.line = t.order.slice(i).concat(t.order.slice(0, i));
+    }
+    const speakers = s => { const t = s.sp; return (t.line || t.order).filter(n => byName(s, n) && byName(s, n).alive); };
     const speaker = s => speakers(s)[s.sp.turn] || null;
 
     function newRound(s, now) {
       const t = s.sp;
       t.round++; t.stage = 'desc'; t.turn = 0; t.spoken = []; t.votes = {}; t.revote = null; t.out = null; t.guess = null;
-      if (t.round > 1) t.first++;
+      setLine(s);
       t.deadline = clk(now, opts(s).descSec);
       ev(s, { type: 'round', round: t.round, speaker: speaker(s) });
     }
@@ -209,7 +226,7 @@
       if (t.stage === 'see') return t.seen.indexOf(name) < 0 ? { type: 'seen' } : null;
       if (t.stage === 'out') return (t.ready || []).indexOf(name) < 0 ? { type: 'next' } : null;
       if (t.stage === 'desc') return speaker(s) === name ? { type: 'done' } : null;
-      if (t.stage === 'guess') { if (t.guess.who !== name) return null; const near = W.ALL.filter(p => p.k === (W.ALL.find(q => q.a === t.pair[0] || q.b === t.pair[0]) || {}).k).map(p => p.a); return { type: 'guess', text: Math.random() < 0.25 ? t.pair[0] : near[rnd(near.length)] || t.pair[1] }; }
+      if (t.stage === 'guess') { if (t.guess.who !== name) return null; const near = W.ALL.filter(p => p.k === (W.ALL.find(q => q.a === t.pair[0] || q.b === t.pair[0]) || {}).k).map(p => p.a); return { type: 'guess', text: Math.random() < 0.25 ? t.pair[0] : near[rnd(near.length)] || t.theme }; }
       if (t.stage === 'vote' && !(name in t.votes)) {
         const opts2 = alive(s).map(p => p.name).filter(n => canVote(s, name, n));
         const mine = t.roles[name], pref = opts2.filter(n => mine === 'spy' ? t.roles[n] === 'civ' : true);
@@ -221,8 +238,7 @@
     function kick(s, name) {
       const p = byName(s, name), t = s.sp;
       if (s.phase !== 'play' || !p) return 'Cannot remove';
-      const wasSpeaker = t.stage === 'desc' && speaker(s) === name;
-      if (wasSpeaker) t.turn = Math.max(0, t.turn); // the next speaker slides into this slot
+      if (t.stage === 'desc') { const i = speakers(s).indexOf(name); if (i >= 0 && i < t.turn) t.turn--; } // the speaker leaves: the next one slides into this slot
       s.players = s.players.filter(q => q !== p); t.order = t.order.filter(n => n !== name);
       t.seen = t.seen.filter(n => n !== name); delete t.votes[name];
       Object.keys(t.votes).forEach(v => { if (t.votes[v] === name) delete t.votes[v]; });
@@ -245,7 +261,7 @@
           seen: (t.seen || []).indexOf(p.name) >= 0, spoken: (t.spoken || []).indexOf(p.name) >= 0, voted: t.votes ? p.name in t.votes : false,
           role: over || !p.alive ? t.roles && t.roles[p.name] : null, word: over ? (t.words ? t.words[p.name] : null) : null })),
         round: t.round || 0, stage: t.stage || null, nSpy: t.nSpy || 0, blank: t.blank || 0,
-        myWord: me && t.words ? t.words[me.name] : null, iAmBlank: !!(me && t.roles && t.roles[me.name] === 'blank'), know: !!o.know, iAmSpy: !!(me && o.know && t.roles && t.roles[me.name] === 'spy'),
+        myWord: me && t.words ? t.words[me.name] : null, iAmBlank: !!(me && t.roles && t.roles[me.name] === 'blank'), know: !!o.know || topicOnly(s), topicOnly: topicOnly(s), hint: me && t.roles && t.roles[me.name] === 'spy' && topicOnly(s) ? t.theme || null : null, iAmSpy: !!(me && (o.know || topicOnly(s)) && t.roles && t.roles[me.name] === 'spy'),
         myRole: me && (over || !me.alive) && t.roles ? t.roles[me.name] : null,
         meAlive: !!(me && me.alive), order, speaker: t.stage === 'desc' ? speaker(s) : null, turn: t.turn || 0,
         myVote: me && t.votes ? (t.votes[me.name] !== undefined ? t.votes[me.name] : undefined) : undefined, revote: t.revote || null,

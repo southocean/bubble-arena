@@ -28,7 +28,7 @@
     villager: ['Bạn không có năng lực ban đêm: chờ trời sáng.', 'You have no night power: wait for morning.'],
     seer: ['Mỗi đêm, chọn một người trên điện thoại: bạn thấy ngay người đó có phải Ma sói không.', 'Every night, pick someone on your phone: you see at once whether they are a werewolf.'],
     guard: ['Mỗi đêm, chọn một người để bảo vệ. Nếu Sói cắn người đó, họ sống. <b>Không được bảo vệ cùng một người hai đêm liền.</b>', 'Every night, pick someone to protect. If the wolves pick them, they live. <b>Not the same person two nights in a row.</b>'],
-    witch: ['Bạn có <b>một bình cứu</b> và <b>một bình độc</b>, mỗi bình dùng một lần cả ván. Sau khi Sói chọn, điện thoại cho bạn biết ai bị cắn: cứu hay không, rồi độc ai hay không.', 'You have <b>one heal</b> and <b>one poison</b>, each once per game. After the wolves pick, your phone shows who was bitten: heal or not, then poison someone or not.'],
+    witch: ['Bạn có <b>một bình cứu</b> và <b>một bình độc</b>, mỗi bình dùng một lần cả ván. Sau khi Sói chọn, điện thoại cho bạn biết ai bị cắn: cứu hay không, rồi độc ai hay không. Hết bình cứu thì không được biết nữa.', 'You have <b>one heal</b> and <b>one poison</b>, each once per game. After the wolves pick, your phone shows who was bitten: heal or not, then poison someone or not. Once the heal is used, you are no longer told.'],
     hunter: ['Bạn ngủ suốt đêm.', 'You sleep all night.'],
     cupid: ['Đêm đầu tiên, chọn <b>hai người</b> rồi bấm <b>Bắn tên</b>: họ thành một cặp đôi. Sau đó bạn ngủ.', 'On the first night, pick <b>two people</b> and tap <b>Shoot</b>: they become lovers. Then you sleep.'],
     wild: ['Đêm đầu tiên, chọn <b>người mẫu</b> của bạn. Nếu người đó chết, bạn thành Sói.', 'On the first night, pick your <b>role model</b>. If they die, you become a wolf.'],
@@ -58,7 +58,7 @@
       do: ['Mỗi đêm, khi được gọi, chỉ vào một người để bảo vệ. Nếu Sói cắn người đó, họ sống. <b>Không được bảo vệ cùng một người hai đêm liền.</b>', 'Every night, when called, point at someone to protect. If the wolves pick them, they live. <b>Never the same person two nights in a row.</b>'],
       day: ['Đừng để lộ bạn là ai.', 'Keep who you are a secret.'] },
     witch: { vi: 'Phù Thủy', en: 'Witch', icon: '🧪', team: 'village',
-      do: ['Bạn có <b>một bình cứu</b> và <b>một bình độc</b>, mỗi bình dùng một lần cả ván. Mỗi đêm người dẫn truyện chỉ cho bạn người bị Sói cắn: <b>gật đầu</b> để cứu, lắc đầu để không. Sau đó, muốn đầu độc ai thì chỉ vào người đó (lắc đầu nếu không).', 'You have <b>one heal</b> and <b>one poison</b>, each once per game. Every night the narrator points at the wolves’ victim: <b>nod</b> to save them, shake to let it be. Then point at someone to poison them (shake your head to pass).'],
+      do: ['Bạn có <b>một bình cứu</b> và <b>một bình độc</b>, mỗi bình dùng một lần cả ván. Mỗi đêm người dẫn truyện chỉ cho bạn người bị Sói cắn: <b>gật đầu</b> để cứu, lắc đầu để không. Hết bình cứu thì không được biết ai bị cắn nữa. Sau đó, muốn đầu độc ai thì chỉ vào người đó (lắc đầu nếu không).', 'You have <b>one heal</b> and <b>one poison</b>, each once per game. Every night the narrator points at the wolves’ victim: <b>nod</b> to save them, shake to let it be. Once the heal is used, you are no longer shown. Then point at someone to poison them (shake your head to pass).'],
       day: ['Dùng thuốc đúng lúc là chìa khóa.', 'Timing your potions is everything.'] },
     hunter: { vi: 'Thợ Săn', en: 'Hunter', icon: '🏹', team: 'village',
       do: ['Bạn ngủ suốt đêm.', 'You sleep all night.'],
@@ -183,7 +183,7 @@
       guard: [L('Bảo vệ ơi, dậy đi.', 'Bodyguard, wake up.'), L('Đêm nay bạn muốn bảo vệ ai?', 'Who do you protect tonight?'), L('Bảo vệ đi ngủ.', 'Bodyguard, go to sleep.')],
       wolves: [L('Ma sói ơi, dậy đi.', 'Werewolves, wake up.') + (first ? ' ' + L('Các bạn nhìn mặt nhau nhé.', 'Look at each other.') : ''), L('Đêm nay các bạn muốn cắn ai? Thống nhất chỉ vào một người.', 'Who do you eat tonight? Agree and point at one person.'), L('Ma sói đi ngủ.', 'Werewolves, go to sleep.')],
       witch: [L('Phù thủy ơi, dậy đi.', 'Witch, wake up.'),
-        (v.fake ? L('Đêm nay người này bị cắn (chỉ vào một người bất kỳ).', 'Tonight this person was attacked (point at anyone).') : L('Đêm nay người này bị cắn: ', 'Tonight this person was attacked: ') + (n.wolf ? who(n.wolf) + ' ' + L('(chỉ vào họ)', '(point at them)') : '—')),
+        (v.fake ? L('Đêm nay người này bị cắn (chỉ vào một người bất kỳ).', 'Tonight this person was attacked (point at anyone).') : v.potions && !v.potions.heal ? L('Đêm nay có người bị cắn.', 'Someone was attacked tonight.') + ' <b>' + L('(Hết bình cứu: đừng chỉ ai.)', '(No heal left: point at nobody.)') + '</b>' : L('Đêm nay người này bị cắn: ', 'Tonight this person was attacked: ') + (n.wolf ? who(n.wolf) + ' ' + L('(chỉ vào họ)', '(point at them)') : '—')),
         L('Bạn có muốn dùng bình cứu không?', 'Do you use your heal potion?') + (v.potions && !v.potions.heal ? used(L('đã dùng', 'used')) : n.wolf && !v.opts.witchSelf && (v.players.find(p => p.name === n.wolf) || {}).role === 'witch' ? used(L('không được tự cứu', 'cannot heal herself')) : ''),
         L('Bạn có muốn dùng bình độc không? Nếu có, chỉ vào người đó.', 'Do you use your poison? If so, point at them.') + (v.potions && !v.potions.poison ? used(L('đã dùng', 'used')) : ''),
         L('Phù thủy đi ngủ.', 'Witch, go to sleep.')],
@@ -263,9 +263,9 @@
     else if (!v.fake && st === 'witch') {
       // two questions, two answers: both must be answered (Yes / No, then someone / No) before Next
       const canHeal = v.potions.heal && n.wolf && (v.opts.witchSelf || (v.players.find(p => p.name === n.wolf) || {}).role !== 'witch');
-      body = '<div class="ms-wq"><h4><img class="ms-ico" src="' + ART + 'icon-heal.webp' + AV + '" alt="">1 · ' + L('Bình cứu', 'Heal') + ': ' + L('cứu ', 'save ') + who(n.wolf || '?') + '?</h4>' +
+      body = '<div class="ms-wq"><h4><img class="ms-ico" src="' + ART + 'icon-heal.webp' + AV + '" alt="">1 · ' + L('Bình cứu', 'Heal') + (v.potions.heal ? ': ' + L('cứu ', 'save ') + who(n.wolf || '?') + '?' : '') + '</h4>' +
         (canHeal ? '<div class="ms-q"><button class="btn sm' + (n.heal === true ? '' : ' ghost') + '" data-act="ms-heal" data-v="1">' + L('Có', 'Yes') + '</button><button class="btn sm' + (n.heal === false ? '' : ' ghost') + '" data-act="ms-heal" data-v="0">' + L('Không', 'No') + '</button></div>'
-          : '<p class="hint">' + (v.potions.heal ? L('Không được tự cứu: vẫn hỏi như thường.', 'Cannot heal herself: still ask as usual.') : L('Hết bình cứu: vẫn hỏi như thường.', 'No heal left: still ask as usual.')) + '</p>') + '</div>' +
+          : '<p class="hint">' + (v.potions.heal ? L('Không được tự cứu: vẫn hỏi như thường.', 'Cannot heal herself: still ask as usual.') : L('Đã dùng: vẫn hỏi như thường, nhưng đừng cho biết ai bị cắn.', 'Used: still ask as usual, but do not show who was attacked.')) + '</p>') + '</div>' +
         '<div class="ms-wq"><h4><img class="ms-ico" src="' + ART + 'icon-poison.webp' + AV + '" alt="">2 · ' + L('Bình độc: đầu độc ai?', 'Poison: who?') + '</h4>' +
         (v.potions.poison ? picker(v, 'poison', p => p.role === 'witch', true, L('Không', 'No')) : '<p class="hint">' + L('Hết bình độc: vẫn hỏi như thường.', 'No poison left: still ask as usual.') + '</p>') + '</div>';
     } else if (!v.fake && st === 'seer') {
@@ -421,8 +421,18 @@
     return '<div class="ms-spares">' + sp.map((r, i) => '<button class="ms-spare' + (cur === i ? ' on' : '') + '" ' + attr + ' data-v="' + i + '">' + rart(r) + '<b>' + rname(r) + '</b><small>' + L('Lấy lá này', 'Take this one') + '</small></button>').join('') + '</div>' +
       (m ? '' : '<button class="btn ghost ms-keep' + (cur === null ? ' on' : '') + '" ' + attr + ' data-v="">' + L('Giữ', 'Keep') + '</button>');
   }
+  // the night board (the game narrates): which role is up and what it is choosing, never who it is or whom they picked
+  const DOING = { thief: ['đang xem hai lá bài thừa', 'is looking at the two spare cards'], cupid: ['đang ngắm hai người', 'is aiming at two people'], wild: ['đang chọn người mẫu', 'is choosing a role model'], guard: ['đang chọn người để canh', 'is choosing who to protect'],
+    fox: ['đang đánh hơi', 'is sniffing around'], wolves: ['đang chọn con mồi', 'is choosing a victim'], wseer: ['đang lật trộm một lá vai', 'is reading a card'], white: ['đang rình bầy của mình', 'is eyeing the pack'], witch: ['đang cân nhắc hai bình thuốc', 'is weighing two potions'], seer: ['đang soi một người', 'is looking into someone'], piper: ['đang thổi sáo', 'is playing the pipe'] };
+  function nightBoard(v, tv) {
+    const b = v.board; if (!b || !b.length) return '';
+    const ago = v.stage === 'act' ? (v.boardAgo || 0) + (Date.now() - (v.receivedAt || Date.now())) : 1e5, en = lang() === 'en' ? 1 : 0;
+    return '<ul class="ms-board2' + (tv ? ' tv' : '') + (b.length > 5 ? ' many' : '') + '">' + b.map((x, i) => {
+      const r = CALLED[x.k];
+      return '<li class="' + (x.s < 0 ? 'wait' : x.s ? 'done' : 'up') + '" data-key="nb' + v.night + x.k + '" style="animation-delay:' + Math.round(i * 450 - ago) + 'ms"><img src="' + ART + 'role-' + r + '.webp' + AV + '" alt="" onerror="this.remove()"><span><b>' + rname(r) + '</b><small>' + (x.s < 0 ? L('chưa tới lượt', 'not up yet') : x.s ? L('xong, ngủ lại rồi', 'done, asleep again') : DOING[x.k][en] + '…') + '</small></span><i>' + (x.s > 0 ? '✓' : x.s < 0 ? '💤' : '👁️') + '</i></li>'; }).join('') + '</ul>';
+  }
   function nightCard(v) {
-    return '<div class="ms-night"><div class="ms-nsky"><i class="ms-nmoon"></i><span class="ms-stars"></span></div><b>' + L('Đêm ', 'Night ') + v.night + '</b><p>' + (v.auto ? (['villager', 'hunter'].indexOf(v.role) < 0 && v.alive !== false ? L('Xong việc đêm nay. Chờ trời sáng.', 'Your night is done. Wait for morning.') : L('Đêm nay bạn không có việc gì. Chờ trời sáng.', 'Nothing to do for you tonight. Wait for morning.')) : L('Nhắm mắt lại. Mở mắt khi người dẫn truyện gọi vai của bạn.', 'Close your eyes. Open them only when the narrator calls your role.')) + '</p></div>';
+    return '<div class="ms-night' + (v.board && v.board.length ? ' hasb' : '') + '"><div class="ms-nsky"><i class="ms-nmoon"></i><span class="ms-stars"></span></div><b class="ms-nt">' + L('Đêm ', 'Night ') + v.night + '</b>' + nightBoard(v) + '<p>' + (v.auto ? (['villager', 'hunter'].indexOf(v.role) < 0 && v.alive !== false ? L('Xong việc đêm nay. Chờ trời sáng.', 'Your night is done. Wait for morning.') : L('Đêm nay bạn không có việc gì. Chờ trời sáng.', 'Nothing to do for you tonight. Wait for morning.')) : L('Nhắm mắt lại. Mở mắt khi người dẫn truyện gọi vai của bạn.', 'Close your eyes. Open them only when the narrator calls your role.')) + '</p></div>';
   }
   function playerBody(v, ctx) {
     const st = v.stage, me = meOf(v), dead = me && !me.alive;
@@ -526,7 +536,7 @@
         village(v, 'pick', { key: 'seer', chosen: t.pick, bad: p => !!t.pick || p.name === v.me });
     }
     if (t.kind === 'witch') {
-      const vic = t.victim ? '<p class="ms-wstate">' + L('Đêm nay Sói cắn ', 'Tonight the wolves attacked ') + who(t.victim) + '</p>' : '<p class="ms-wstate ok">' + L('Đêm nay không ai bị cắn.', 'Nobody was attacked tonight.') + '</p>';
+      const vic = !t.potions.heal ? '<p class="ms-wstate">' + L('Hết bình cứu: bạn không còn biết ai bị cắn.', 'No heal left: you no longer learn who was attacked.') + '</p>' : t.victim ? '<p class="ms-wstate">' + L('Đêm nay Sói cắn ', 'Tonight the wolves attacked ') + who(t.victim) + '</p>' : '<p class="ms-wstate ok">' + L('Đêm nay không ai bị cắn.', 'Nobody was attacked tonight.') + '</p>';
       const heal = t.victim ? '<div class="ms-wq"><h4><img class="ms-ico" src="' + ART + 'icon-heal.webp' + AV + '" alt="">' + L('Cứu ', 'Save ') + who(t.victim) + '?' + (t.potions.heal ? (t.canHeal ? '' : used(L('không được tự cứu', 'cannot heal yourself'))) : used(L('đã dùng', 'used'))) + '</h4>' +
         (t.canHeal ? '<div class="ms-q"><button class="btn sm' + (t.heal === true ? '' : ' ghost') + '" data-act="ms-night" data-k="heal" data-v="1">' + L('Cứu', 'Save') + '</button><button class="btn sm' + (t.heal === false ? '' : ' ghost') + '" data-act="ms-night" data-k="heal" data-v="0">' + L('Không', 'No') + '</button></div>' : '') + '</div>' : '';
       const poison = '<div class="ms-wq"><h4><img class="ms-ico" src="' + ART + 'icon-poison.webp' + AV + '" alt="">' + L('Đầu độc ai?', 'Poison someone?') + (t.potions.poison ? '<button class="btn sm' + (t.poison === null ? '' : ' ghost') + '" data-act="ms-night" data-k="poison" data-v="">' + L('Không', 'No') + '</button>' : used(L('đã dùng', 'used'))) + '</h4></div>';
@@ -680,9 +690,9 @@
     const cols = bubs.length > 4 ? 3 : 2, bub = bubs.map((w, j) => { const x = p.b === 'chaos' ? 12 + (j % cols) * (76 / cols) + r() * 10 : 52 + r() * 16, y = p.b === 'chaos' ? 22 + Math.floor(j / cols) * 38 + r() * 12 + (bubs.length === 3 && j === 2 ? 0 : 0) : 18 + r() * 20;
       return '<span class="mc-bub' + (j % 2 ? ' alt' : '') + '" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%;--r:' + Math.round(r() * 30 - 15) + 'deg;--d:' + Math.round(d + (p.b === 'chaos' ? BRAWL.t0 + j * BRAWL.gap : 500 + j * 380)) + 'ms">' + esc(w) + '</span>'; }).join('');
     const names = p.names || [];
-    const banner = names.length ? '<div class="mc-ban dead" style="--d:' + Math.round(d + 650) + 'ms"><b>' + names.map(esc).join(' · ') + '</b><small>' + (names.length > 1 ? L('đã ra đi', 'are gone') : L('đã ra đi', 'is gone')) + (v.opts.reveal ? ' · ' + names.map(n => rname((v.players.find(q => q.name === n) || {}).role)).join(' · ') : '') + '</small></div>'
-      : ban ? '<div class="mc-ban calm" style="--d:' + Math.round(d + 650) + 'ms"><b>' + L('Không ai chết', 'Nobody died') + '</b></div>' : '';
-    return img + (cap ? '<span class="mc-cap" style="--d:' + Math.round(d + 250) + 'ms">' + esc(cap) + '</span>' : '') + bub + banner;
+    const banner = names.length ? '<div class="mc-ban dead" style="--d:' + Math.round(d + 200) + 'ms"><b>' + names.map(esc).join(' · ') + '</b><small>' + (names.length > 1 ? L('đã ra đi', 'are gone') : L('đã ra đi', 'is gone')) + (v.opts.reveal ? ' · ' + names.map(n => rname((v.players.find(q => q.name === n) || {}).role)).join(' · ') : '') + '</small></div>'
+      : ban ? '<div class="mc-ban calm" style="--d:' + Math.round(d + 200) + 'ms"><b>' + L('Không ai chết', 'Nobody died') + '</b></div>' : '';
+    return img + (cap ? '<span class="mc-cap" style="--d:' + Math.round(d + 120) + 'ms">' + esc(cap) + '</span>' : '') + bub + banner;
   }
   /* A comic page: rows of panels with slanted gutters, drawn the same way on the big screen (landscape, two rows) and on
      the phones (portrait, three rows, fitted to the screen). rows: panels per row; wt: each row's height share. */
@@ -853,7 +863,7 @@
     const me = v.players.find(p => p.name === v.me);
     let h = '<section class="pk-ph ms ' + (dark(v.stage) ? 'is-night' : 'is-day') + (v.isNarrator ? ' narr' : '') + '">' + head(v);
     if (v.isNarrator) h += '<p class="ms-you"><img src="' + ART + 'narrator.webp' + AV + '" alt="">' + L('Bạn là người dẫn truyện', 'You are the narrator') + '</p>' + narrator(v, ctx);
-    else if (!me) h += '<p class="pk-watch">👀 ' + L('Bạn đang xem ván này', 'You are watching this game') + '</p>' + village(v);
+    else if (!me) h += '<p class="pk-watch">👀 ' + L('Bạn đang xem ván này', 'You are watching this game') + '</p>' + (v.board ? nightCard(v) : village(v));
     else { const b = playerBody(v, ctx), m = b.match(/<button class="btn (?:ms-bite|ghost ms-keep)[^>]*>[\s\S]*?<\/button>/); ms.barBtn = m ? m[0].replace(/class="btn (ghost )?/, 'class="btn ms-bite inbar ') : ''; h += m ? b.replace(m[0], '') : b; }
     h += '<div class="pk-act">' + actions(v, ctx) + '</div>';
     return h + '</section>';
@@ -1049,7 +1059,7 @@
       }).join('') + '</svg>';
     }
     let mid = '<div class="ms-tvmid">' + (v.stage === 'day' && v.talkTotal || v.stage === 'verdict' ? '' : '<span class="ms-big">' + (night ? '<img class="ms-sky" src="' + ART + 'sky-moon.webp' + AV + '" alt="">' : v.stage === 'end' ? win(v.winner, 0) : v.stage === 'vote' ? '<img class="ms-sky" src="' + ART + 'sky-sunset.webp' + AV + '" alt="">' : '<img class="ms-sky" src="' + ART + 'sky-sun.webp' + AV + '" alt="">') + '</span>') + '<h2>' + (v.stage === 'deal' ? L('Mọi người xem vai…', 'Looking at the roles…') : night ? L('Đêm ', 'Night ') + v.night : v.stage === 'end' ? winTitle(v.winner) : v.stage === 'elect' ? '🎖️ ' + L('Bầu Trưởng Làng', 'Electing a mayor') : L('Ngày ', 'Day ') + v.day) + '</h2>' +
-      '<p>' + (night ? L('Cả làng đang ngủ…', 'The village sleeps…') : v.stage === 'vote' || v.stage === 'elect' ? v.votedN + '/' + v.voters + L(' đã bầu', ' voted') : v.stage === 'heir' ? '🎖️ ' + esc(v.heir || '') + L(' trao chức Trưởng Làng…', ' hands over the sash…') : v.stage === 'goat' ? '🐐 ' + esc(v.goatBy || '') + L(' chọn ai được bỏ phiếu ngày mai…', ' chooses who may vote tomorrow…') : v.stage === 'verdict' ? (outImg(v) ? '<img class="ms-scene tv wide" src="' + ART + outImg(v) + '.webp' + SV + '" alt="">' : '') + verdictLine(v) : v.stage === 'hunter' ? '🏹 ' + esc(v.hunter || '') + L(' chọn người để bắn…', ' picks who to shoot…') : v.stage === 'day' ? L('Ai là Ma sói?', 'Who are the werewolves?') : v.stage === 'dawn' ? L('Chuyện đêm qua…', 'Last night…') : '') + '</p>' +
+      '<p>' + (night ? (v.board && v.board.length ? '' : L('Cả làng đang ngủ…', 'The village sleeps…')) : v.stage === 'vote' || v.stage === 'elect' ? v.votedN + '/' + v.voters + L(' đã bầu', ' voted') : v.stage === 'heir' ? '🎖️ ' + esc(v.heir || '') + L(' trao chức Trưởng Làng…', ' hands over the sash…') : v.stage === 'goat' ? '🐐 ' + esc(v.goatBy || '') + L(' chọn ai được bỏ phiếu ngày mai…', ' chooses who may vote tomorrow…') : v.stage === 'verdict' ? (outImg(v) ? '<img class="ms-scene tv wide" src="' + ART + outImg(v) + '.webp' + SV + '" alt="">' : '') + verdictLine(v) : v.stage === 'hunter' ? '🏹 ' + esc(v.hunter || '') + L(' chọn người để bắn…', ' picks who to shoot…') : v.stage === 'day' ? L('Ai là Ma sói?', 'Who are the werewolves?') : v.stage === 'dawn' ? L('Chuyện đêm qua…', 'Last night…') : '') + '</p>' + (night ? nightBoard(v, true) : '') +
 '</div>'; // no clock on the big screen: the sun's height tells the time
     if (v.stage === 'dawn' && v.strip) mid = comic(v, 'tv');
     else if (['day', 'vote'].indexOf(v.stage) >= 0) mid = mid.replace('<div class="ms-tvmid">', '<div class="ms-tvmid">' + lastNight(v));
@@ -1129,6 +1139,7 @@
     evs.forEach(e => {
       if (e.type === 'night') { if (!quiet) A.sfx('howl', 0.7); }
       else if (e.type === 'deal') { A.sfx('draw', 0.6); setTimeout(() => A.sfx('draw', 0.45), 160); }
+      else if (e.type === 'nstep') { if (tvMode) A.sfx('knock', 0.3); } // the big screen only: a phone's sound would tell who has a job
       else if (e.type === 'undo') { if (v.isNarrator) A.sfx('flick', 0.5); }
       else if (e.type === 'dawn') {
         const st = v.strip; if (!st || quiet) return;
@@ -1140,7 +1151,7 @@
           else if (p.b === 'twist') go(() => A.sfx('miss', 0.7), 500);
           else if (p.b === 'chaos') { go(() => A.sfx('boing', 0.5), 60); BRAWL.fx.forEach((f, j) => go(() => { A.sfx(f, 0.55); if (j % 2 === 0) shake(1, false); }, BRAWL.t0 + j * BRAWL.gap)); go(() => A.sfx('explode', 0.35), BRAWL.t0 + 6 * BRAWL.gap); }
           else if (p.b === 'quiet' || p.b === 'false') go(() => A.sfx('rooster', 0.6), 300);
-          else if (p.names) go(() => { A.sfx('thump', 0.9); A.sfx('ghost', 0.5); shake(p.names.length > 1 ? 3 : 2, p.names.indexOf(v.me) >= 0); if (p.names.indexOf(v.me) >= 0 && ctx && ctx.buzz) ctx.buzz([300, 100, 300]); }, 1300);
+          else if (p.names) go(() => { A.sfx('thump', 0.9); A.sfx('ghost', 0.5); shake(p.names.length > 1 ? 3 : 2, p.names.indexOf(v.me) >= 0); if (p.names.indexOf(v.me) >= 0 && ctx && ctx.buzz) ctx.buzz([300, 100, 300]); }, 500);
           else if (p.b === 'after') go(() => A.sfx('knock', 0.5));
         });
       }

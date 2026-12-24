@@ -9,7 +9,7 @@ window.MORE_SCENES.push(rig => {
   function seat(names) { S.gameId = 'bayla'; claimAll(names); }
   function start(o) {
     o = o || {}; Math.random = seeded(o.seed || 7); seat(o.names || N4);
-    S.blOpts = Object.assign({ goal: 200, turnSec: 15 }, o.opts || {}); Gm.start(S);
+    S.blOpts = Object.assign({ goal: 200, turnSec: 15, war: 0, chaos: 0 }, o.opts || {}); Gm.start(S);
   }
   const g = () => S.bl;
   // bots play every seat until stop() says this is the moment (Nam too unless `me` is false)
@@ -35,6 +35,9 @@ window.MORE_SCENES.push(rig => {
   const row = n => g().rows[n];
   const namTurn = (min) => () => g().stage === 'turn' && g().cur === 'Nam' && row('Nam').nums.length >= (min || 0);
   const fresh = () => { S.events = []; if (g() && g().deadline && (g().stage === 'turn' || g().stage === 'aim')) g().deadline = later(11000); if (g() && g().stage === 'round') g().deadline = later(9000); };
+  const pack = (seed, names, cur) => { start({ seed, names, opts: { war: 1, chaos: 1 } }); play(() => g().round >= 2 && g().stage === 'turn' && g().cur === (cur || 'Nam') && ['Nam', 'Erik'].every(n => row(n).st === 'in' && row(n).nums.length >= 2)); };
+  const mark = () => { const d = g().deck, take = (k, v) => { const i = d.findIndex(c => c.k === k && (v == null || c.v === v)); return i < 0 ? null : d.splice(i, 1)[0]; }, put = (n, k, v) => { const c = take(k, v); if (c) row(n).mods.push(c); };
+    put('Nam', 'm', 4); put('Nam', 'h'); put('Nam', 'p', 8); put('Erik', 'm', 10); put('Linh', 'x'); put('Mít', 'p', 6); row('Nam').tax = 9; row('Erik').tax = -3; row('Linh').tax = -3; row('Nam').boat = 'Erik'; row('Erik').boat = 'Nam'; row('Mít').boat = 'Linh'; row('Linh').boat = 'Mít'; };
   const hitter = s => ({ type: 'hit' });
   // a round where Nam keeps flipping (to get a long row)
   const greedyNam = { nam: s => s.bl.stage === 'turn' ? (s.bl.rows.Nam.nums.length < 4 ? { type: 'hit' } : { type: 'stay' }) : Gm.botMove(s, 'Nam') };
@@ -81,6 +84,16 @@ window.MORE_SCENES.push(rig => {
     // Nam flipped Đóng Băng: pick a target (two steps)
     blaim: () => { start({ seed: 11 }); play(() => g().round >= 2 && namTurn(2)()); top('f'); A('Nam', { type: 'hit' }); Gm.tick(S, g().deadline); fresh(); },
     blaim3: () => { start({ seed: 11 }); play(() => g().round >= 2 && namTurn(2)()); top('t'); A('Nam', { type: 'hit' }); Gm.tick(S, g().deadline); fresh(); },
+    // the extra packs: Nam steals; a table wearing every new mark; what others do to Nam
+    blsteal: () => { pack(11); top('r'); A('Nam', { type: 'hit' }); Gm.tick(S, g().deadline); fresh(); },
+    blsmash: () => { pack(11); mark(); top('b'); A('Nam', { type: 'hit' }); Gm.tick(S, g().deadline); fresh(); },
+    blmarks: () => { pack(11); mark(); fresh(); },
+    blmarks12: () => { pack(9, N12); mark(); fresh(); },
+    blstolen: () => { pack(11, null, 'Erik'); top('r'); A('Erik', { type: 'hit' }); Gm.tick(S, g().deadline); S.events = []; },
+    blcurse: () => { pack(11, null, 'Erik'); top('m', 6); A('Erik', { type: 'hit' }); Gm.tick(S, g().deadline); S.events = []; },
+    blquake: () => { pack(11, null, 'Erik'); top('q'); A('Erik', { type: 'hit' }); Gm.tick(S, g().deadline); S.events = []; },
+    bltax: () => { pack(11, null, 'Erik'); top('a'); A('Erik', { type: 'hit' }); Gm.tick(S, g().deadline); S.events = []; },
+    blsink: () => { pack(11, null, 'Erik'); row('Nam').boat = 'Erik'; row('Erik').boat = 'Nam'; if (row('Erik').save) { g().deck.unshift(row('Erik').save); row('Erik').save = null; } top('n', row('Erik').nums[0].v); S.events = []; },
     // someone else aims at the table
     blaimother: () => { start({ seed: 11 }); play(() => g().round >= 2 && g().stage === 'turn' && g().cur === 'Erik'); top('t'); A('Erik', { type: 'hit' }); Gm.tick(S, g().deadline); fresh(); },
     // Đóng Băng lands on Nam (shot right after: the card flies)
@@ -117,6 +130,6 @@ window.MORE_SCENES.push(rig => {
     bl2: () => { start({ names: ['Nam', 'Mít'], seed: 3 }); play(() => g().round >= 2 && namTurn(2)()); fresh(); },
     bl6: () => { start({ names: N12.slice(0, 6), seed: 4 }); play(() => g().round >= 2 && g().stage === 'turn' && g().cur === 'Linh' && row('Linh').nums.length >= 3); fresh(); },
     // the recording: a fresh game, Nam and three bots; the clocks run (record.mjs GEN_AUTO plays every seat at a human pace)
-    blrec: () => { Math.random = seeded(31); seat(N4); S.blOpts = { goal: 100, turnSec: 15 }; Gm.start(S); S.events = []; }
+    blrec: () => { Math.random = seeded(31); seat(N4); S.blOpts = { goal: 100, turnSec: 15, war: 1, chaos: 1 }; Gm.start(S); S.events = []; }
   };
 });

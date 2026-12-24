@@ -1,15 +1,15 @@
-/* Ván nháp: Ai Là Gián Điệp. One 4-player game (Phở / Bún bò): peek & describe, a tie + revote putting out a Civilian (role only, same words), then catching the Spy and surviving their last-chance guess. */
+/* Ván nháp: Ai Là Gián Điệp. One 4-player game (Phở; the Spy only knows "Đồ ăn"): peek & describe, a tie + revote putting out a Civilian (role only, same words), then catching the Spy and surviving their last-chance guess. */
 (function () {
   let B = [];
   window.Trials.spy = {
     bots: 3, pace: 1800,
-    opts: { pack: 'food', spies: 1, blank: 0, spyGuess: 1, know: 1, descSec: 0, voteSec: 0 },
+    opts: { pack: 'food', spies: 1, blank: 0, spyGuess: 1, clue: 'topic', know: 1, descSec: 0, voteSec: 0 },
     setup: (S, me, bots) => {
       B = bots.slice();
       const t = S.sp;
       t.pair = ['Phở', 'Bún bò']; t.theme = 'Đồ ăn'; t.nSpy = 1; t.blank = 0;
       t.roles = { [me]: 'civ', [B[0]]: 'civ', [B[1]]: 'civ', [B[2]]: 'spy' };
-      t.words = { [me]: 'Phở', [B[0]]: 'Phở', [B[1]]: 'Phở', [B[2]]: 'Bún bò' };
+      t.words = { [me]: 'Phở', [B[0]]: 'Phở', [B[1]]: 'Phở', [B[2]]: null }; t.clue = 'topic'; t.line = null; t.opener = me;
       t.order = [me, B[0], B[1], B[2]];
       t.first = 0; t.turn = 0; t.seen = []; t.spoken = []; t.votes = {}; t.revote = null;
       t.out = null; t.outs = []; t.guess = null; t.why = null; t.deadline = null; t.stage = 'see';
@@ -25,14 +25,14 @@
       return null;
     },
     tips: [
-      { vi: '3 <b>Dân thường</b> có cùng một từ. Tìm <b>Gián điệp</b> có từ khác! Gián điệp thắng nếu còn 1 Dân thường hoặc bị bắt mà đoán trúng từ của họ.',
-        en: '3 <b>Civilians</b> share a word. Find the <b>Spy</b> with a different word! The Spy wins if only 1 Civilian is left or they guess the word when caught.' },
+      { vi: '3 <b>Dân thường</b> có cùng một từ. <b>Gián điệp</b> chỉ biết chủ đề. Tìm ra người đó! Gián điệp thắng nếu còn 1 Dân thường hoặc bị bắt mà đoán trúng từ của họ.',
+        en: '3 <b>Civilians</b> share a word. The <b>Spy</b> only knows the topic. Find them! The Spy wins if only 1 Civilian is left or they guess the word when caught.' },
       { do: '.sp-secret',
         vi: 'Nhấn giữ phong bì để xem từ của bạn. Thả tay ra là từ ẩn đi. Đừng cho ai thấy!',
         en: 'Hold the envelope to see your word. Let go to hide it. Keep it secret! On a computer, click to peek.' },
       { do: '[data-act="sp-seen"]',
-        vi: 'Bạn là <b>Dân thường</b>, từ của bạn là <b>Phở</b>. Ván này Gián điệp biết vai mình và có từ gần giống. Bấm <b>Đã xem</b>.',
-        en: 'You’re a <b>Civilian</b>. Your word is <b>Pho</b>. In this game, the Spy knows their role and gets a similar word. Tap <b>Seen</b>.' },
+        vi: 'Bạn là <b>Dân thường</b>, từ của bạn là <b>Phở</b>. Gián điệp chỉ được cho biết <b>Đồ ăn</b>, nên phải nghe cả bàn rồi giả vờ. Bấm <b>Đã xem</b>.',
+        en: 'You’re a <b>Civilian</b>. Your word is <b>Pho</b>. The Spy is only told <b>Food</b>, so they have to listen and bluff. Tap <b>Seen</b>.' },
       { at: '.sp-table', when: v => v.stage === 'desc' && v.round === 1,
         vi: 'Tới phần <b>Tả</b>. Ai có hình micro thì nói một câu ngắn về từ của mình. Đừng nói luôn cái từ đó, cũng đừng tả mơ hồ quá kẻo bị nghi.',
         en: 'Time to <b>Talk</b>. Whoever has the mic gives one short clue. Keep your word secret, but don’t be so vague that people suspect you.' },
@@ -64,8 +64,8 @@
         vi: 'Vòng 2 đổi người tả trước. Mít bị loại nên không tả hay bầu nữa. Huy và Emma tả xong rồi. Tới bạn tả <b>Phở</b>, rồi bấm <b>Xong</b>.',
         en: 'Round 2 has a new first speaker. Mít is out and can’t talk or vote. Huy and Emma have had their turns. Give another clue for <b>Pho</b>, then tap <b>Done</b>.' },
       { do: '.sp-vgrid button.sp-vote:nth-child(2)', when: v => v.stage === 'vote' && v.round === 2,
-        vi: 'Giả sử Emma tả “Sợi tròn, nước hơi cay”. Nghe không giống <b>Phở</b> lắm. Thử chạm vào Emma.',
-        en: 'Imagine Emma said “Round noodles in a spicy broth.” That doesn’t sound much like <b>Pho</b>. Tap Emma to select her.' },
+        vi: 'Giả sử Emma tả “Món này ai cũng thích”. Mơ hồ quá, chắc không biết là <b>Phở</b>. Thử chạm vào Emma.',
+        en: 'Imagine Emma said “Everybody likes it.” That’s so vague, Emma may not know it’s <b>Pho</b>. Tap Emma to select her.' },
       { do: '[data-act="sp-cast"]',
         vi: 'Bạn đã chọn Emma. Bấm <b>Bầu Emma</b> rồi coi ai nhiều phiếu nhất.',
         en: 'You’ve picked Emma. Tap <b>Vote Emma</b> and see who gets the most votes.' },
@@ -76,8 +76,8 @@
         vi: 'Emma đoán <b>Hủ tiếu</b>. Sai rồi! Từ của Dân thường là <b>Phở</b>. Gián điệp duy nhất bị loại và đoán sai nên phe mình thắng.',
         en: 'Emma guessed <b>Hu tieu</b>. Wrong! The Civilians’ word was <b>Pho</b>. The only Spy is out and guessed wrong, so your team wins.' },
       { do: '[data-act="sp-next"]',
-        vi: 'Hết ván. Bấm <b>Xem kết quả</b> để xem từ của từng người.',
-        en: 'That’s the end of the game. Tap <b>See result</b> to see everyone’s word.' }
+        vi: 'Hết ván. Bấm <b>Xem kết quả</b> để xem từ và vai của từng người.',
+        en: 'That’s the end of the game. Tap <b>See result</b> to see everyone’s word and role.' }
     ],
     win: {
       vi: 'Bạn đã loại hết gián điệp và giữ kín từ của Dân thường. Phe Dân thường thua nếu chỉ còn 1 Dân thường hoặc gián điệp đoán trúng từ.',

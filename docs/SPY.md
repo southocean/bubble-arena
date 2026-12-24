@@ -4,8 +4,9 @@ Odd-one-out word game (like the TV show "Ai là gián điệp" / Who is the Unde
 
 ## Rules (ours)
 - 4–12 players.
-- Most players are **Dân thường** and get the same word (e.g. *Phở*). The **Gián điệp** (1 for 4–6 players, 2 for 7+) get a close but different word (*Bún bò*). The Gián điệp is told so (option **Gián điệp: Biết vai mình**, the default since 22 Dec 2026); with **Không biết** nobody is told which they are, so the spy bluffs in good faith.
-- Optional **Mũ Trắng** (6+ players): gets no word at all, only "Bạn là Mũ Trắng", and must bluff.
+- Most players are **Dân thường** and get the same word (e.g. *Phở*). The **Gián điệp** (1 for 4–6 players, 2 for 7+) get only the topic (*Đồ ăn*) and know what they are (option **Gián điệp nhận: Chỉ chủ đề**, the default since 23 Dec 2026: a close word gave the game away in one round). With **Từ gần giống** they get a close word (*Bún bò*) as before, and **Biết vai mình / Không biết** decides if they are told.
+- Optional **Mũ Trắng** (6+ players): gets no word at all, only "Bạn là Mũ Trắng", and must bluff. Speaks in the second half of round 1.
+- **Speaking order:** round 1 is random, but the Mũ Trắng sits in the second half and a Gián điệp who only has the topic does not open (they still speak last a little more than their share). After that the same circle, one living seat further each round, with no exceptions: a skipped seat would give the spy away.
 - **Mô tả** (describe): in turn order, each player says ONE short phrase about their word, out loud. The phones show whose turn it is with a short clock (20 s); the speaker taps Xong (or the clock moves on).
 - After everyone has spoken once, **Bỏ phiếu** (vote, 45 s): everyone votes on their phone for who to put out. Most votes is out; a tie = a quick revote between the tied players, a second tie = nobody out.
 - The one put out is revealed: Dân thường / Gián điệp / Mũ Trắng. A Mũ Trắng who is put out may guess the Dân thường word: right = Mũ Trắng wins alone.

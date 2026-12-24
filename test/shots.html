@@ -387,6 +387,13 @@
     // the online recording: six players, Nam is a wolf; record.mjs drives the bots and taps for Nam
     msonline: () => { Math.random = seeded(44); const N = ['Nam', 'Mít', 'Erik', 'Linh', 'Huy', 'Thu']; claimAll(N); S.gameId = 'masoi'; S.msOpts = { auto: 1, talk: 60 }; Gm.start(S);
       const R = { Nam: 'wolf', 'Mít': 'wolf', Erik: 'seer', Linh: 'guard', Huy: 'witch', Thu: 'villager' }; Object.keys(S.ms.roles).forEach(n => { S.ms.roles[n] = R[n] || 'villager'; }); },
+    // the night board: a villager (mid-night), the same with the expansion's roles
+    msboard: () => { Math.random = seeded(5); const N = ['Nam', 'Mít', 'Erik', 'Linh', 'Huy', 'Thu', 'Út']; claimAll(N); S.gameId = 'masoi'; S.msOpts = { auto: 1, talk: 60 }; Gm.start(S);
+      const R = { Nam: 'villager', 'Mít': 'wolf', Erik: 'wolf', Linh: 'guard', Huy: 'witch', Thu: 'seer' }; Object.keys(S.ms.roles).forEach(n => { S.ms.roles[n] = R[n] || 'villager'; });
+      S.players.forEach(p => Gm.act(S, p.name, { type: 'ready' }, Date.now())); let g = 0; while (S.ms.stage !== 'act' && g++ < 20) Gm.tick(S, Math.min.apply(null, Gm.due(S)));
+      S.ms.stageAt = Date.now() - 8000; S.ms.feed.forEach(f => { f.s = f.k === 'guard' ? 1 : 0; f.at = f.s ? 1 : null; }); S.events = []; },
+    msboardx: () => { SCENES.msboard(); S.ms.feed = ['thief', 'cupid', 'wild', 'guard', 'fox', 'wolves', 'wseer', 'seer', 'piper', 'witch'].map((k, i) => ({ k, s: i % 3 ? 0 : 1, at: null })); },
+    mswitchnoheal: () => { SCENES.msboard(); const t = S.ms; t.roles.Nam = 'witch'; t.roles.Huy = 'villager'; t.heal = false; t.n.wolf = 'Linh'; t.stage = 'witch'; t.stageEnd = Date.now() + 30000; },
     mslobby: () => { claimAll(MS_NAMES); S.gameId = 'masoi'; S.msOpts = { narrator: 'Nam' }; },
     mscard: () => { msStart('Huy'); },
     msnarrdeal: () => { msStart('Nam'); ['Mít', 'Erik', 'Linh'].forEach(n => Gm.act(S, n, { type: 'ready' }, Date.now())); },
@@ -476,8 +483,8 @@
   function spStart(roles) {
     Math.random = seeded(23); S.gameId = 'spy'; claimAll(SP_NAMES); S.spOpts = { blank: 1, pack: 'food' }; Gm.start(S);
     const t = S.sp, R = Object.assign({ Erik: 'spy', Thu: 'spy', Huy: 'blank' }, roles || {});
-    SP_NAMES.forEach(n => { t.roles[n] = R[n] || 'civ'; t.words[n] = t.roles[n] === 'spy' ? t.pair[1] : t.roles[n] === 'blank' ? null : t.pair[0]; });
-    t.order = SP_NAMES.slice(); S.events = [];
+    SP_NAMES.forEach(n => { t.roles[n] = R[n] || 'civ'; t.words[n] = t.roles[n] === 'spy' ? (t.clue === 'word' ? t.pair[1] : null) : t.roles[n] === 'blank' ? null : t.pair[0]; });
+    t.order = SP_NAMES.slice(); t.line = null; t.opener = SP_NAMES[0]; S.events = [];
   }
   const spSee = () => SP_NAMES.forEach(n => Gm.act(S, n, { type: 'seen' }, Date.now()));
   const spSpk = () => Gm.needed(S)[0];
@@ -488,6 +495,7 @@
   Object.assign(SCENES, {
     splobby: () => { claimAll(SP_NAMES); S.gameId = 'spy'; S.events = []; },
     spsee: () => { spStart(); ['Erik', 'Linh', 'Út'].forEach(n => Gm.act(S, n, { type: 'seen' }, Date.now())); },
+    spseespy: () => { spStart({ Nam: 'spy', Erik: 'civ' }); },
     spseeblank: () => { spStart({ Nam: 'blank', Huy: 'civ' }); },
     spdesc: () => { spStart(); spSee(); spSpeakTo('Erik'); },
     spdescme: () => { spStart(); spSee(); spSpeakTo('Nam'); },

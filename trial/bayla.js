@@ -34,7 +34,7 @@
     g.stage = 'turn'; g.cur = me; g.moved = false; g.deadline = null; g.stageAt = Date.now();
   }
   window.Trials.bayla = {
-    bots: 2, opts: { goal: 100, turnSec: 0 }, pace: 800, finaleMs: 4400,
+    bots: 2, opts: { goal: 100, turnSec: 0, war: 0, chaos: 0 }, pace: 800, finaleMs: 4400,
     setup: (S, me, bots) => {
       const g = S.bl, pool = collectPool(S);
       g.dealer = 2;

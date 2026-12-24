@@ -124,7 +124,7 @@
           tienlen: { hands: [0, 4, 6, 10], turnSec: [20, 30, 45] },
           uno: { hands: [0, 3, 5, 8], turnSec: [15, 20, 30], stack: [0, 1] },
           baucua: { rounds: [0, 10, 15, 20], betSec: [15, 20, 30] },
-          spy: { pack: ['all', 'food', 'drink', 'fruit', 'animal', 'place', 'travel', 'thing', 'vehicle', 'job', 'sport', 'hobby', 'film', 'brand', 'school', 'tet', 'love', 'life'], spies: [0, 1, 2], blank: [0, 1], spyGuess: [0, 1], know: [1, 0], descSec: [0, 30, 60], voteSec: [0, 45, 90] },
+          spy: { pack: ['all', 'food', 'drink', 'fruit', 'animal', 'place', 'travel', 'thing', 'vehicle', 'job', 'sport', 'hobby', 'film', 'brand', 'school', 'tet', 'love', 'life'], spies: [0, 1, 2], blank: [0, 1], spyGuess: [0, 1], clue: ['topic', 'word'], know: [1, 0], descSec: [0, 30, 60], voteSec: [0, 45, 90] },
           matma: { clueSec: [0, 60, 90, 120], guessSec: [0, 90, 120, 180] },
           tranhke: { target: [10, 20, 30], tellSec: [60, 90, 120], pickSec: [45, 60, 90], voteSec: [30, 45, 60] },
           masoi: { wolves: [0, 1, 2, 3, 4, 5, 6], seer: [0, 1], guard: [0, 1], witch: [0, 1], hunter: [0, 1], cupid: [0, 1], mayor: [0, 1], elder: [0, 1], cursed: [0, 1], idiot: [0, 1], girl: [0, 1], cub: [0, 1], wild: [0, 1], white: [0, 1], piper: [0, 1], fox: [0, 1], scapegoat: [0, 1], thief: [0, 1], wseer: [0, 1], lycan: [0, 1], knight: [0, 1], twins: [0, 1], tanner: [0, 1], reveal: [0, 1], guardSelf: [0, 1], witchSelf: [0, 1], deadSee: [0, 1], auto: [0, 1], vote: ['half', 'most'], talk: [0, 60, 120, 180, 300], narrator: [''].concat(Object.keys(s.claims || {})) }

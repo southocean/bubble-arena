@@ -14,10 +14,13 @@
   const ART = 'art/bayla/', AV = '?v=1';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
   const cssq = s => String(s).replace(/["\\]/g, '\\$&');
-  const ACTS = { f: 'Đóng Băng', t: 'Lật Ba', s: 'Phao Cứu' };
-  const ICON = { f: '❄', t: '🌀', s: '🛟' };
-  const IMG = { f: 'card-dongbang', t: 'card-latba', s: 'card-phaocuu' };
-  const bl = { guide: false, tgt: null, render: null, rerender: null, seen: 0, landT: 0, landKey: '' };
+  const ACTS = { f: 'Đóng Băng', t: 'Lật Ba', s: 'Phao Cứu', r: 'Trộm', b: 'Đập', m: 'Xu Âm', h: 'Chia Đôi', w: 'Đổi Hàng', q: 'Động Đất', a: 'Thu Thuế', o: 'Chung Thuyền' };
+  const IMG = { f: 'card-dongbang', t: 'card-latba', s: 'card-phaocuu', r: 'card-trom', b: 'card-dap', w: 'card-doihang', q: 'card-dongdat', a: 'card-thuthue', o: 'card-chungthuyen', m: 'coin-minus', h: 'medal-half' };
+  const icon = k => ({ f: '❄', t: '🌀', s: '🛟' }[k] || '<img class="bl-ic" src="' + ART + IMG[k] + '.webp' + AV + '" alt="' + ACTS[k] + '" draggable="false">');
+  const cname = c => c.k === 'n' ? 'lá ' + c.v : c.k === 'p' ? 'Xu +' + c.v : c.k === 'x' ? 'Nhân Đôi' : c.k === 'm' ? 'Xu −' + c.v : ACTS[c.k];
+  const plusOf = p => p.mods.reduce((a, c) => a + (c.k === 'p' ? c.v : c.k === 'm' ? -c.v : 0), 0) + (p.tax || 0);
+  const sgn = x => (x < 0 ? '−' : '+') + Math.abs(x);
+  const bl = { guide: false, tgt: null, cid: null, render: null, rerender: null, seen: 0, landT: 0, landKey: '' };
   const meOf = v => v.players.find(p => p.name === v.me);
   const pOf = (v, n) => v.players.find(p => p.name === n);
   const since = (v, ago) => Date.now() - ((v.receivedAt || Date.now()) - (ago || 0));
@@ -25,12 +28,16 @@
   const who = (v, n) => n === v.me ? 'Bạn' : esc(n);
 
   /* ---------- when a flying card lands (ms after its beat began) ---------- */
-  const LAND = { flip: 800, deal: 450, bust: 800, saved: 800, seven: 800, freeze: 650, three: 650, give: 650, stay: 450, void: 300 };
+  const LAND = { flip: 800, deal: 450, bust: 800, saved: 800, seven: 800, freeze: 650, three: 650, give: 650, steal: 650, smash: 650, curse: 650, swap: 650, boat: 650, quake: 500, tax: 500, stay: 450, void: 300 };
   const landAt = b => !b ? 0 : b.kind === 'flip' && b.ms <= 800 ? LAND.deal : (LAND[b.kind] || 0);
   const inFlight = v => !!(v.beat && v.beat.who && (since(v, v.beat.ago) < landAt(v.beat) || (typeof window !== 'undefined' && window.__blHold != null)));
   // the row as it looks right now: the card still in the air is not in it yet (nor what it causes)
   function pres(v, p) {
-    if (!inFlight(v) || v.beat.who !== p.name) return p;
+    if (!inFlight(v)) return p;
+    // whoever shares the boat burns (or wins) when the card lands, not before
+    if (v.beat.who === p.boat && v.beat.who !== p.name && (v.beat.kind === 'bust' || v.beat.kind === 'seven')) { const q = Object.assign({}, p, { seven: false }); if (p.sunk) q.st = 'in'; q.pts = ptsOf(q); return q; }
+    if (v.beat.was) { const w = v.beat.was[p.name]; if (!w) return p; const q = Object.assign({}, p, w); q.pts = ptsOf(q); return q; } // swap, quake, tax: the old rows until it lands
+    if (v.beat.who !== p.name) return p;
     const b = v.beat, c = b.card, q = Object.assign({}, p);
     if (c) { q.nums = p.nums.filter(x => x.id !== c.id); q.mods = p.mods.filter(x => x.id !== c.id); if (p.save && p.save.id === c.id) q.save = null; }
     if (b.kind === 'bust' || b.kind === 'seven') { q.st = 'in'; q.bust = null; q.seven = false; }
@@ -38,6 +45,7 @@
     if (b.kind === 'freeze') { q.st = 'in'; q.ice = null; }
     if (b.kind === 'give') q.save = null;
     if (b.kind === 'stay') q.st = 'in';
+    if (b.kind === 'smash' && c) { if (c.k === 's') q.save = c; else if (c.k === 'n') q.nums = p.nums.concat(c); else q.mods = p.mods.concat(c); } // still there until the hammer lands
     q.pts = ptsOf(q); q.landing = c ? c.id : null;
     return q;
   }
@@ -45,7 +53,8 @@
     if (r.st === 'bust') return 0;
     let x = r.nums.reduce((a, c) => a + c.v, 0);
     if (r.mods.some(c => c.k === 'x')) x *= 2;
-    return x + r.mods.filter(c => c.k === 'p').reduce((a, c) => a + c.v, 0) + (r.seven ? 15 : 0);
+    if (r.mods.some(c => c.k === 'h')) x = Math.floor(x / 2);
+    return Math.max(0, x + plusOf(r)) + (r.seven ? 15 : 0);
   }
   // whoever draws the screen while a card is in the air books the redraw for when it lands
   function armLand(v, re) {
@@ -63,6 +72,8 @@
     if (c.k === 'n') return '<span class="bl-face n">' + img('card-frame') + '<b>' + c.v + '</b></span>';
     if (c.k === 'p') return '<span class="bl-face coin">' + img('coin-bonus') + '<b>+' + c.v + '</b></span>';
     if (c.k === 'x') return '<span class="bl-face medal">' + img('medal-x2') + '<b>×2</b></span>';
+    if (c.k === 'm') return '<span class="bl-face coin neg">' + img('coin-minus') + '<b>−' + c.v + '</b></span>';
+    if (c.k === 'h') return '<span class="bl-face medal neg">' + img('medal-half') + '<b>½</b></span>';
     return '<span class="bl-face act ' + c.k + '">' + img(IMG[c.k]) + '</span>';
   }
   const back = () => '<span class="bl-face back">' + img('card-back') + '</span>';
@@ -89,6 +100,7 @@
     if (st === 'round') return 'Vòng ' + v.round + ' xong';
     if (!b) return '';
     const n = tv ? esc(b.who) : who(v, b.who), by = tv ? esc(b.by) : who(v, b.by), landed = !inFlight(v);
+    const low = x => x === v.me && !tv ? 'bạn' : esc(x), nL = low(b.who), byL = low(b.by); // inside a sentence
     const three = v.forced.find(f => f.who === b.who);
     if (b.kind === 'bust') return landed ? '<b class="bl-bad">' + n + ' cháy!</b>' : n + ' rút…';
     if (b.kind === 'seven') return landed ? '' : n + ' rút…'; // the splash says it
@@ -97,6 +109,12 @@
     if (b.kind === 'freeze') return '<b class="bl-blue">' + by + ' ❄ ' + n + '</b>';
     if (b.kind === 'three') return '<b class="bl-gold">' + by + ' 🌀 ' + n + '</b>';
     if (b.kind === 'give') return by + ' 🛟 ' + n;
+    if (b.kind === 'steal') return landed ? '<span>' + n + ' trộm ' + cname(b.card) + ' của ' + byL + '</span>' : n + ' ' + icon('r') + ' ' + by;
+    if (b.kind === 'smash') return landed ? '<span>' + by + ' đập ' + cname(b.card) + ' của ' + (b.who === b.by ? 'mình' : nL) + '</span>' : by + ' ' + icon('b') + ' ' + n;
+    if (b.kind === 'curse') return '<span>' + by + ' tặng ' + nL + ' ' + cname(b.card) + '</span>';
+    if (b.kind === 'swap' || b.kind === 'boat') return '<b class="bl-gold">' + by + ' ' + icon(b.card.k) + ' ' + n + '</b>';
+    if (b.kind === 'quake') return '<b class="bl-gold">Động Đất! Ai cũng mất số lớn nhất</b>';
+    if (b.kind === 'tax') return '<b class="bl-gold">Mỗi người nộp ' + (b.who === v.me && !tv ? 'bạn' : esc(b.who)) + ' 3 điểm</b>';
     if (b.kind === 'void') return ACTS[b.card.k] + ' bỏ đi';
     if (b.card && b.ms <= 800) return 'Chia bài';
     if (three) return 'Lật Ba: <b>' + n + '</b> ' + (3 - three.left) + '/3';
@@ -116,7 +134,13 @@
   // the duplicate a Phao Cứu just ate (shown cancelled in its slot until the beat ends)
   const savedOf = (v, p) => v.beat && v.beat.kind === 'saved' && v.beat.who === p.name && !inFlight(v) && since(v, v.beat.ago) < v.beat.ms ? v.beat.card : null;
   const okMark = (v, p) => v.stage === 'round' && p.ready ? '<i class="bl-ok" data-key="ok' + v.round + esc(p.name) + '" aria-label="sẵn sàng">✓</i>' : '';
-  const ghost = (v, sel) => sel && v.aim ? '<i class="bl-ghost">' + ICON[v.aim.card.k] + '</i>' : '';
+  const ghost = (v, sel) => sel && v.aim ? '<i class="bl-ghost">' + icon(v.aim.card.k) + '</i>' : '';
+  // who shares a boat: the same picture on both rows (the second pair of a round gets the blue rim)
+  function boatTag(v, p, full) {
+    if (!p.boat) return '';
+    const pairs = v.order.filter(n => { const q = pOf(v, n); return q && q.boat && n < q.boat; }).sort(), i = pairs.indexOf(p.name < p.boat ? p.name : p.boat);
+    return '<span class="bl-boat b' + (i % 2) + '" aria-label="Chung Thuyền">' + img(IMG.o) + (full ? '<em>' + who(v, p.boat) + '</em>' : '') + '</span>';
+  }
   function crow(v, p0, canPick) {
     const p = pres(v, p0), turn = activeOf(v) === p.name, round = v.stage === 'round';
     const pick = canPick && v.aim.targets.indexOf(p.name) >= 0, sel = pick && bl.tgt === p.name;
@@ -126,16 +150,16 @@
     if (sv) chips += '<i class="bl-chip saved" data-key="sv' + sv.id + '">' + sv.v + '</i>';
     chips += '<i class="bl-land" aria-hidden="true"></i>';
     const k = p.nums.length + (p.bust ? 1 : 0) + (sv ? 1 : 0), tight = k >= 5;
-    const plus = p.mods.filter(c => c.k === 'p').reduce((a, c) => a + c.v, 0), x2 = p.mods.some(c => c.k === 'x');
+    const plus = plusOf(p), x2 = p.mods.some(c => c.k === 'x'), h2 = p.mods.some(c => c.k === 'h');
     // a long row: ×2 / Xu / Phao Cứu shrink into one line over the score so every number stays visible
-    const ex = tight ? '' : (x2 ? '<i class="bl-chip x">×2</i>' : '') + (plus ? '<i class="bl-chip p">+' + plus + '</i>' : '') + (p.save ? '<i class="bl-chip s" aria-label="Phao Cứu"></i>' : '');
-    const mini = tight && (x2 || plus || p.save) ? '<small class="bl-mx">' + [x2 ? '×2' : '', plus ? '+' + plus : '', p.save ? '🛟' : ''].filter(Boolean).join(' ') + '</small>' : '';
+    const ex = tight ? '' : (x2 ? '<i class="bl-chip x">×2</i>' : '') + (h2 ? '<i class="bl-chip x neg">½</i>' : '') + (plus ? '<i class="bl-chip p' + (plus < 0 ? ' neg' : '') + '">' + sgn(plus) + '</i>' : '') + (p.save ? '<i class="bl-chip s" aria-label="Phao Cứu"></i>' : '');
+    const mini = tight && (x2 || h2 || plus || p.save) ? '<small class="bl-mx">' + [x2 ? '×2' : '', h2 ? '½' : '', plus ? sgn(plus) : '', p.save ? '🛟' : ''].filter(Boolean).join(' ') + '</small>' : '';
     const num = p.st === 'bust' ? 'Cháy' : p.st === 'frozen' ? '❄ ' + p.pts : p.st === 'seven' ? '🌟 ' + p.pts : p.pts;
     const badge = '<em class="bl-st ' + ({ bust: 'bust', frozen: 'ice', stay: 'bank', seven: 'seven' }[p.st] || 'in') + '">' + mini + '<span>' + num + '</span></em>';
     const tot = round ? totTick(v, p) : '<b class="bl-ctot">' + p.total + '</b>';
     const tag = pick ? 'button' : 'div', act = pick ? ' data-act="bl-tgt" data-n="' + esc(p.name) + '"' : '';
     return '<' + tag + ' class="bl-crow st-' + p.st + (turn ? ' turn' : '') + (pick ? ' can' : '') + (sel ? ' tgt' : '') + (p.gone ? ' gone' : '') + (tight ? ' tight k' + Math.min(k, 8) : '') + '" data-row="' + esc(p.name) + '" data-key="r-' + esc(p.name) + (pick ? '-p' : '') + '"' + act + '>' +
-      '<span class="bl-cwho">' + K().av(p.name, 'sm') + '<b>' + esc(p.name) + '</b>' + okMark(v, p) + '</span><span class="bl-chips">' + chips + '</span><span class="bl-cx">' + ex + ghost(v, sel) + '</span>' + badge + tot +
+      '<span class="bl-cwho">' + K().av(p.name, 'sm') + '<b>' + esc(p.name) + '</b>' + boatTag(v, p, false) + okMark(v, p) + '</span><span class="bl-chips">' + chips + '</span><span class="bl-cx">' + ex + ghost(v, sel) + '</span>' + badge + tot +
       (p.st === 'frozen' ? '<i class="bl-frost" aria-hidden="true"></i>' : '') + '</' + tag + '>';
   }
   // the total climbing after a round (kept by its key so it ticks once)
@@ -160,15 +184,18 @@
       else if (sv && i === p.nums.length) slots += '<span class="bl-slot"><span class="bl-card saved" data-key="sv' + sv.id + '" data-keep="sv' + sv.id + '">' + face(sv) + '<span class="bl-svb">' + img(IMG.s) + '</span><i class="bl-ripple" aria-hidden="true"></i></span></span>';
       else slots += '<span class="bl-slot empty' + (i === p.nums.length ? ' bl-land' : '') + (i === 6 && hot ? ' hot' : '') + '">' + (i === 6 ? '<em>+15</em>' : '') + '</span>';
     }
-    const ex = p.mods.map(c => '<span class="bl-mod' + popCls(v, c) + '" data-cid="' + c.id + '" data-key="m' + c.id + '" data-keep="m' + c.id + '">' + face(c) + '</span>').join('') +
+    // a crowded big screen: one readable sum instead of a pile of tiny coins
+    const packed = o.tv && v.players.length >= 7, sum = plusOf(p);
+    const ex = packed ? (p.mods.some(c => c.k === 'x') ? '<i class="bl-sum">×2</i>' : '') + (p.mods.some(c => c.k === 'h') ? '<i class="bl-sum neg">½</i>' : '') + (sum ? '<i class="bl-sum' + (sum < 0 ? ' neg' : '') + '">' + sgn(sum) + '</i>' : '') + (p.save ? '<span class="bl-mod save" data-key="s' + p.save.id + '">' + face({ k: 's' }) + '</span>' : '') + (p.ice ? '<span class="bl-mod ice" data-key="i' + p.ice.id + '">' + face(p.ice) + '</span>' : '') + '<i class="bl-xland" aria-hidden="true"></i>' :
+      (p.tax ? '<span class="bl-taxc' + (p.tax < 0 ? ' neg' : '') + '">' + img(IMG.a) + '<b>' + sgn(p.tax) + '</b></span>' : '') + p.mods.map(c => '<span class="bl-mod' + popCls(v, c) + '" data-cid="' + c.id + '" data-key="m' + c.id + '" data-keep="m' + c.id + '">' + face(c) + '</span>').join('') +
       (p.save ? '<span class="bl-mod save" data-key="s' + p.save.id + '">' + face({ k: 's' }) + '</span>' : '') +
       (p.ice ? '<span class="bl-mod ice" data-key="i' + p.ice.id + '">' + face(p.ice) + '</span>' : '') + '<i class="bl-xland" aria-hidden="true"></i>';
-    const stTxt = { stay: '💰 Đã dừng', frozen: '❄ Đóng băng', bust: '🔥 Cháy', seven: '🌟 Bảy Lá' }[p.st] || (turn && !mine ? 'Đang rút' : '');
+    const stTxt = { stay: '💰 Đã dừng', frozen: '❄ Đóng băng', bust: p.sunk ? '🔥 Cháy theo ' + (p.sunk === v.me ? 'bạn' : esc(p.sunk)) : '🔥 Cháy', seven: '🌟 Bảy Lá' }[p.st] || (turn && !mine ? 'Đang rút' : '');
     const round = v.stage === 'round';
     const tot = round ? totTick(v, p) : '<b class="bl-ctot">' + p.total + '</b>';
     const tag = pick ? 'button' : 'div', act = pick ? ' data-act="bl-tgt" data-n="' + esc(p.name) + '"' : '';
-    return '<' + tag + ' class="bl-big st-' + p.st + (turn ? ' turn' : '') + (mine ? ' mine' : '') + (pick ? ' can' : '') + (sel ? ' tgt' : '') + (p.gone ? ' gone' : '') + (ex.indexOf('bl-mod') >= 0 ? ' hasx' : '') + '" data-row="' + esc(p.name) + '" data-key="b-' + esc(p.name) + (pick ? '-p' : '') + '"' + act + '>' +
-      '<div class="bl-bhead">' + K().av(p.name, o.tv ? 'md' : 'sm') + '<b class="bl-bname">' + (mine ? 'Bạn' : esc(p.name)) + '</b>' + okMark(v, p) + (stTxt ? '<em class="bl-bst st-' + p.st + '">' + stTxt + '</em>' : '') + ghost(v, sel) +
+    return '<' + tag + ' class="bl-big st-' + p.st + (turn ? ' turn' : '') + (mine ? ' mine' : '') + (pick ? ' can' : '') + (sel ? ' tgt' : '') + (p.gone ? ' gone' : '') + (ex.indexOf('bl-mod') >= 0 || ex.indexOf('bl-sum') >= 0 || p.tax ? ' hasx' : '') + '" data-row="' + esc(p.name) + '" data-key="b-' + esc(p.name) + (pick ? '-p' : '') + '"' + act + '>' +
+      '<div class="bl-bhead">' + K().av(p.name, o.tv ? 'md' : 'sm') + '<b class="bl-bname">' + (mine ? 'Bạn' : esc(p.name)) + '</b>' + boatTag(v, p, true) + okMark(v, p) + (stTxt ? '<em class="bl-bst st-' + p.st + '">' + stTxt + '</em>' : '') + ghost(v, sel) +
       '<span class="bl-bpts' + (p.st === 'bust' ? ' bust' : '') + '">' + (p.st === 'bust' && p.would ? '<s>' + p.would + '</s>' : '') + p.pts + '</span><span class="bl-btot">' + tot + '</span></div>' +
       '<div class="bl-slots">' + slots + '</div><div class="bl-extras">' + ex + '</div>' +
       (p.st === 'frozen' ? '<i class="bl-frost" aria-hidden="true"></i>' : '') + '</' + tag + '>';
@@ -181,7 +208,8 @@
     if (v.phase === 'over') return '<section class="pk-ph bl over">' + endHTML(v, false) + '<div class="pk-act"><div class="pk-turn bl-endbar">' + K().backBtn(v, v.receivedAt || Date.now(), true, 'Về phòng chờ') + '</div></div></section>';
     const me = meOf(v);
     const canPick = !!(v.stage === 'aim' && v.aim && v.aim.by === v.me);
-    if (!canPick || v.aim.targets.indexOf(bl.tgt) < 0) bl.tgt = null;
+    if (!canPick || v.aim.targets.indexOf(bl.tgt) < 0) { bl.tgt = null; bl.cid = null; }
+    if (canPick && v.aim.picks && v.aim.targets.length === 1) bl.tgt = v.aim.targets[0]; // one row to take from: straight to its cards
     // the others in turn order, starting from the seat after you
     const n = v.players.length, mi = Math.max(0, v.players.findIndex(p => p.name === v.me));
     const others = []; for (let k = 1; k <= n; k++) { const p = v.players[(mi + k) % n]; if (p.name !== v.me) others.push(p); }
@@ -197,7 +225,7 @@
       (me ? bigRow(v, me, { tv: false, canPick }) : '') +
       '<div class="pk-act">' + actions(v) + '</div></section>';
   }
-  const timeoutLabel = p => p ? 'Hết giờ: ' + esc(p.name) + (p.nums.length || p.mods.length ? ' dừng' : ' rút') : '';
+  const timeoutLabel = p => p ? 'Hết giờ: ' + esc(p.name) + (p.canStay ? ' dừng' : ' rút') : '';
   function actions(v) {
     const A = K(), me = meOf(v);
     if (!me || me.gone) return '';
@@ -207,14 +235,15 @@
     const wait = (t, lab) => '<div class="pk-turn">' + (lab ? clock(lab) : '') + '<div class="pk-btns cols1"><div class="pk-wait-row bl-wait">' + t + '</div></div></div>';
     const st = v.stage;
     if (st === 'turn' && v.cur === v.me) {
-      const empty = !me.nums.length && !me.mods.length;
+      const empty = !me.canStay;
       return '<div class="pk-turn"><div class="pk-btns cols2">' +
         '<button class="btn bl-stay' + (empty ? '' : ' timed') + '" data-act="bl-stay"' + (empty ? ' disabled' : '') + '>' + (empty ? '' : ring()) + img('pouch', 'bl-bic') + 'Dừng</button>' +
         '<button class="btn bl-hit' + (empty ? ' timed' : '') + '" data-act="bl-hit">' + (empty ? ring() : '') + '<span class="bl-bic bk">' + back() + '</span>Rút</button></div></div>';
     }
     if (st === 'aim' && v.aim && v.aim.by === v.me) {
       const k = v.aim.card.k, t = bl.tgt;
-      return '<div class="pk-turn"><div class="pk-btns cols1"><button class="btn timed bl-aimgo k' + k + '" data-act="bl-aim"' + (t ? '' : ' disabled') + '>' + ring() + '<span class="bl-bic ac">' + face(v.aim.card) + '</span>' + ACTS[k] + (t ? ' ' + (t === v.me ? 'mình' : esc(t)) : '') + '</button></div></div>';
+      if (v.aim.picks) return wait('<span>' + (k === 'r' ? 'Trộm của ai? Chạm một hàng' : 'Đập lá của ai? Chạm một hàng') + '</span>', t ? '' : 'Hết giờ: tự chọn'); // the card is picked on the sheet
+      return '<div class="pk-turn"><div class="pk-btns cols1"><button class="btn timed bl-aimgo k' + k + '" data-act="bl-aim"' + (t ? '' : ' disabled') + '>' + ring() + '<span class="bl-bic ac">' + face(v.aim.card) + '</span>' + (k === 'w' && t === v.me ? 'Giữ hàng của mình' : ACTS[k]) + (k === 'm' ? ' −' + v.aim.card.v : '') + (t && !(k === 'w' && t === v.me) ? ' ' + (t === v.me ? 'mình' : esc(t)) : '') + '</button></div></div>';
     }
     if (st === 'round') {
       if (v.allReady) return wait('<span>✓ Đủ cả bàn · chia vòng mới</span>');
@@ -230,7 +259,17 @@
     return wait('<span>' + (out ? 'Chờ vòng sau' : 'Chờ lượt bạn') + '</span>');
   }
   /* ---------- rules ---------- */
+  // Trộm / Đập, step two: the cards of the picked row
+  function pickSheet(v) {
+    const t = bl.tgt, k = v.aim.card.k, list = (v.aim.picks[t] || []), sel = list.find(c => c.id === bl.cid);
+    const end = (v.receivedAt || Date.now()) + (v.ms || 0);
+    return '<div class="modal-bg"><div class="modal bl-modal bl-pick"><h3>' + icon(k) + '<span>' + ACTS[k] + ': ' + (t === v.me ? 'hàng của bạn' : esc(t)) + '</span></h3><div class="bl-pcards">' +
+      list.map(c => '<button class="bl-pc k' + c.k + (sel === c ? ' on' : '') + '" data-act="bl-cid" data-cid="' + c.id + '" aria-label="' + cname(c) + '">' + face(c) + '</button>').join('') + '</div>' +
+      '<div class="pk-btns cols' + (v.aim.targets.length > 1 ? 2 : 1) + '">' + (v.aim.targets.length > 1 ? '<button class="btn ghost" data-act="bl-tgt" data-n="' + esc(t) + '">Người khác</button>' : '') +
+      '<button class="btn timed bl-aimgo" data-act="bl-aim"' + (sel ? '' : ' disabled') + '>' + (v.ms != null && v.msTotal ? K().ring(end, v.msTotal) : '') + ACTS[k] + (sel ? ' ' + cname(sel) : '') + '</button></div></div></div>';
+  }
   function phoneModal(v) {
+    if (!bl.guide && v && v.stage === 'aim' && v.aim && v.aim.by === v.me && v.aim.picks && bl.tgt && v.aim.picks[bl.tgt]) return pickSheet(v);
     if (bl.guide) return '<div class="modal-bg" data-act="bl-guide"><div class="modal bl-modal"><div class="bl-mscroll"><h3>🃏 Bảy Lá</h3>' + rules(v) + '</div><button class="btn ghost bl-close" data-act="bl-guide">Đóng</button></div></div>';
     return '';
   }
@@ -243,9 +282,13 @@
       '<p><b class="bl-bad">Cháy:</b> rút trúng số mình đã có là mất trắng vòng đó (0 điểm).</p>' + ex([N(5), N(9), N(2), { k: 'n', v: 9, bust: 1 }]) +
       '<p><b class="bl-gold">Bảy Lá:</b> đủ 7 số khác nhau là vòng kết thúc ngay, bạn được thêm <b>+15</b>.</p>' +
       '<p>Bộ bài có một lá 0, một lá 1, hai lá 2… mười hai lá 12: số càng to càng dễ trùng. Ô <b>🔥 %</b> giữa bàn là khả năng lá tới làm người đang rút cháy.</p>' +
-      '<p><b>Điểm</b> = cộng các số, có <b>×2</b> thì nhân đôi, rồi cộng Xu.</p>' + ex([{ k: 'x' }, { k: 'p', v: 4 }, { k: 'p', v: 10 }]) +
+      '<p><b>Điểm</b> = cộng các số, có <b>×2</b> thì nhân đôi, có <b>½</b> thì chia đôi, rồi cộng trừ Xu. Không bao giờ dưới 0.</p>' + ex([{ k: 'x' }, { k: 'p', v: 4 }, { k: 'p', v: 10 }]) +
       '<p><b>Lá đặc biệt</b> (người rút được chọn ai nhận):</p>' + ex([{ k: 'f' }, { k: 't' }, { k: 's' }]) +
       '<p><b>Đóng Băng</b>: người đó cất điểm ngay và nghỉ vòng này. <b>Lật Ba</b>: người đó phải lật liền 3 lá. <b>Phao Cứu</b>: giữ lại, cứu bạn khỏi một lần trùng số (mỗi người giữ một cái).</p>' +
+      '<p><b>Lá phá bàn</b>. Chỉ nhắm được người còn chơi, ai đã dừng thì an toàn.</p>' + ex([{ k: 'r' }, { k: 'b' }, { k: 'm', v: 4 }, { k: 'h' }]) +
+      '<p><b>Trộm</b>: lấy một lá của người khác, trừ số bạn đã có. Đủ bảy số nhờ trộm vẫn là Bảy Lá. <b>Đập</b>: phá một lá của người khác, hoặc Xu Âm, Chia Đôi trên hàng mình. <b>Xu Âm</b> và <b>Chia Đôi</b>: tặng người khác. Không còn ai để dùng thì bỏ lá.</p>' +
+      '<p><b>Bộ Loạn</b> (chủ phòng bật thêm):</p>' + ex([{ k: 'w' }, { k: 'q' }, { k: 'a' }, { k: 'o' }]) +
+      '<p><b>Đổi Hàng</b>: đổi hết bài với một người, hoặc giữ hàng của mình. <b>Động Đất</b>: ai còn chơi cũng mất số lớn nhất. <b>Thu Thuế</b>: mỗi người còn chơi nộp bạn 3 điểm của vòng này. <b>Chung Thuyền</b>: hai người chung số phận tới hết vòng. Một người cháy thì cả hai cháy (trừ khi đã dừng, Phao Cứu không giúp được), một người Bảy Lá thì cả hai được +15.</p>' +
       '<p><b>Thắng:</b> hết vòng mà có người đạt ít nhất ' + goal + ' điểm thì ai nhiều điểm nhất thắng. Nếu đồng hạng nhất, cả bàn chơi thêm một vòng.</p></div>';
   }
 
@@ -382,6 +425,13 @@
     const A = K(), CT = C(), quiet = !tv && v.tvs, buzz = p => { if (!tv && ctx && ctx.buzz) ctx.buzz(p); };
     const loud = tv || !quiet;
     const W = () => tv ? Math.round(innerHeight * 0.1) : 56;
+    const sevenUp = (name, mine, hear) => {
+      if (hear) { A.sfx('rocket', 0.6); at(500, () => { A.sfx('crackers', 0.7); A.sfx('win', 0.7); }); }
+      if (PK() && (loud || mine)) PK().splash('win', { title: 'BẢY LÁ!', sub: '', size: 'big', img: ART + 'fx-seven.webp' + AV, tv });
+      floatOn(name, '+15', tv);
+      if (CT && (loud || mine)) { CT.confetti(tv ? 120 : 80); CT.shake(2, false); }
+      buzz([80, 40, 80, 40, 200]);
+    };
     evs.forEach(e => {
       const mine = !tv && e.who === v.me, hear = loud || mine;
       if (e.type === 'round') { bl.tgt = null; if (loud) A.sfx('shuffle', 0.5); }
@@ -405,22 +455,36 @@
           }
           else if (e.res === 'saved') { if (hear) { A.sfx('splash', 0.8); A.sfx('saved', 0.6); } burst(e.who, 'water', tv); if (CT && (loud || mine)) CT.shake(1, false); if (mine) buzz([60, 40, 60]); }
           else if (e.res === 'seven') {
-            if (hear) { A.sfx('rocket', 0.6); at(500, () => { A.sfx('crackers', 0.7); A.sfx('win', 0.7); }); }
-            if (PK() && (loud || mine)) PK().splash('win', { title: 'BẢY LÁ!', sub: '', size: 'big', img: ART + 'fx-seven.webp' + AV, tv });
-            floatOn(e.who, '+15', tv);
-            if (CT && (loud || mine)) { CT.confetti(tv ? 120 : 80); CT.shake(2, false); }
-            buzz([80, 40, 80, 40, 200]);
+            sevenUp(e.who, mine, hear);
           }
         });
       }
       else if (e.type === 'stay') { if (hear) { A.sfx('chips', 0.6); at(300, () => A.sfx('coin', 0.6)); } at(80, () => pouch(e.who, e.pts, tv)); }
-      else if (e.type === 'freeze' || e.type === 'three' || e.type === 'give') {
+      else if (e.type === 'steal') {
+        const mineS = !tv && e.by === v.me, onMe = !tv && e.who === v.me, h = loud || mineS || onMe;
+        setTimeout(() => fly(e.got, rowEl(e.who, tv), landEl(e.by, e.got, tv), { ms: LAND.steal, w: W(), faceUp: true, tv }), 0);
+        if (h) A.sfx('flick', 0.6);
+        at(LAND.steal, () => { if (h) A.sfx('snap', 0.6); burst(e.who, 'wind', tv); if (onMe) { buzz([200, 60, 120]); if (CT) CT.shake(2, true); } if (e.seven) sevenUp(e.by, mineS, h); });
+      }
+      else if (e.type === 'smash') {
+        const onMe = !tv && e.who === v.me, h = loud || onMe || (!tv && e.by === v.me);
+        setTimeout(() => fly(e.card, rowEl(e.by, tv) || deckEl(tv), rowEl(e.who, tv), { ms: LAND.smash, w: W(), faceUp: true, tv }), 0);
+        at(LAND.smash, () => { if (h) { A.sfx('crash', 0.7); A.sfx('thump', 0.6); } burst(e.who, 'smoke', tv); if (CT && h) CT.shake(onMe ? 3 : 1, onMe); if (onMe) buzz([250, 60, 150]); });
+      }
+      else if (e.type === 'quake') { const h = loud || (!tv && e.hit[v.me] != null); at(LAND.quake, () => { if (h) { A.sfx('explode', 0.6); if (CT) CT.shake(3, !tv); } Object.keys(e.hit).forEach(n => { burst(n, 'smoke', tv); floatOn(n, 'mất ' + e.hit[n], tv); }); if (!tv && e.hit[v.me] != null) buzz([300, 60, 200]); }); }
+      else if (e.type === 'tax') { const h = loud || (!tv && (e.by === v.me || e.hit[v.me])); at(LAND.tax, () => { if (h) A.sfx('chipsWin', 0.6); let sum = 0; Object.keys(e.hit).forEach(n => { sum += e.hit[n]; floatOn(n, '−' + e.hit[n], tv); }); floatOn(e.by, '+' + sum, tv); }); }
+      else if (e.type === 'sink') at(LAND.flip, () => { burst(e.who, 'smoke', tv); if (mine) { A.sfx('explode', 0.6); buzz([300, 100, 300]); if (CT) CT.shake(3, true); } });
+      else if (e.type === 'freeze' || e.type === 'three' || e.type === 'give' || e.type === 'curse' || e.type === 'swap' || e.type === 'boat') {
         const onMe = !tv && e.who === v.me;
         const from = rowEl(e.by, tv) || deckEl(tv);
-        setTimeout(() => fly(e.card, from, rowEl(e.who, tv), { ms: LAND.freeze, w: W(), faceUp: true, tv }), 0);
+        setTimeout(() => !e.cards && fly(e.card, from, rowEl(e.who, tv), { ms: LAND.freeze, w: W(), faceUp: true, tv }), 0);
+        if (e.cards) setTimeout(() => [[e.by, e.who], [e.who, e.by]].forEach(x => { if (e.cards[x[0]]) fly(e.cards[x[0]], rowEl(x[0], tv), rowEl(x[1], tv), { ms: LAND.swap, w: W(), faceUp: true, tv }); }), 0);
         if (loud || onMe) A.sfx(e.type === 'give' ? 'give' : 'flick', 0.5);
         at(LAND.freeze, () => {
           if (e.type === 'freeze') { if (loud || onMe) { A.sfx('peek', 0.7); A.sfx('thump', 0.6); } burst(e.who, 'frost', tv); if (CT && (loud || onMe)) CT.shake(onMe ? 2 : 1, onMe); if (onMe) buzz([200, 60, 120]); }
+          else if (e.type === 'curse') { if (loud || onMe) { A.sfx('targeted', 0.6); A.sfx('thump', 0.5); } burst(e.who, 'smoke', tv); if (onMe) { if (CT) CT.shake(1, true); buzz([160, 60, 160]); } }
+          else if (e.type === 'swap') { if (loud || onMe) A.sfx('shuffle', 0.7); burst(e.who, 'wind', tv); burst(e.by, 'wind', tv); if (onMe) buzz([120, 60, 120]); }
+          else if (e.type === 'boat') { if (loud || onMe) A.sfx('splash', 0.7); burst(e.who, 'water', tv); burst(e.by, 'water', tv); if (onMe) buzz([80, 40, 80]); }
           else if (e.type === 'three') { if (loud || onMe) A.sfx('targeted', 0.7); burst(e.who, 'wind', tv); if (CT && (loud || onMe)) CT.shake(2, onMe); if (onMe) buzz([200, 80, 200]); }
           else { if (loud || onMe) A.sfx('saved', 0.5); burst(e.who, 'water', tv); }
         });
@@ -444,16 +508,17 @@
     if (a === 'bl-hit') { K().sfx('lift', 0.4); ctx.send({ type: 'hit' }); return; }
     if (a === 'bl-stay') { ctx.send({ type: 'stay' }); return; }
     if (a === 'bl-ready') { K().sfx('chip', 0.5); ctx.send({ type: 'ready' }); return; }
-    if (a === 'bl-tgt') { bl.tgt = bl.tgt === el.dataset.n ? null : el.dataset.n; K().sfx('tick', 0.5); ctx.render(); return; }
-    if (a === 'bl-aim') { if (!bl.tgt) return; const t = bl.tgt; bl.tgt = null; ctx.send({ type: 'aim', who: t }); }
+    if (a === 'bl-cid') { bl.cid = +el.dataset.cid; K().sfx('tick', 0.5); ctx.render(); return; }
+    if (a === 'bl-tgt') { bl.cid = null; bl.tgt = bl.tgt === el.dataset.n ? null : el.dataset.n; K().sfx('tick', 0.5); ctx.render(); return; }
+    if (a === 'bl-aim') { if (!bl.tgt) return; const t = bl.tgt, picks = !!(v.aim && v.aim.picks), cid = bl.cid; if (picks && cid == null) return; bl.tgt = null; bl.cid = null; ctx.send(picks ? { type: 'aim', who: t, cid } : { type: 'aim', who: t }); }
   }
   function lobbyOptsHTML(v, attr) {
     const o = v.blOpts || {}, R = (k, l, list) => C().optsRow(v, attr, k, l, list, o);
-    return '<div class="pk-opts">' + R('goal', 'Về đích', [[100, '100'], [150, '150'], [200, '200']]) + R('turnSec', 'Mỗi lượt', [[0, 'Tắt'], [10, '10s'], [15, '15s'], [20, '20s']]) + '</div>';
+    return '<div class="pk-opts">' + R('goal', 'Về đích', [[100, '100'], [150, '150'], [200, '200']]) + R('turnSec', 'Mỗi lượt', [[0, 'Tắt'], [10, '10s'], [15, '15s'], [20, '20s']]) + R('war', 'Lá phá bàn', [[1, 'Có'], [0, 'Không']]) + R('chaos', 'Bộ Loạn', [[0, 'Không'], [1, 'Có']]) + '</div>';
   }
   // recording (test/record.mjs): Nam's own moves go through the buttons, at a human pace
   function recTap(m) {
-    if (m.type === 'aim') { const r = document.querySelector('[data-act="bl-tgt"][data-n="' + cssq(m.who) + '"]'); if (!r) return false; r.click(); setTimeout(() => { const b = document.querySelector('[data-act="bl-aim"]'); if (b) b.click(); }, 700); return true; }
+    if (m.type === 'aim') { if (!document.querySelector('.bl-pick')) { const r = document.querySelector('[data-act="bl-tgt"][data-n="' + cssq(m.who) + '"]'); if (!r) return false; r.click(); } if (m.cid != null) setTimeout(() => { const c = document.querySelector('[data-act="bl-cid"][data-cid="' + m.cid + '"]'); if (c) c.click(); }, 350); setTimeout(() => { const b = document.querySelector('[data-act="bl-aim"]'); if (b) b.click(); }, 700); return true; }
     const b = document.querySelector('[data-act="bl-' + (m.type === 'ready' ? 'ready' : m.type) + '"]'); if (!b) return false; b.click(); return true;
   }
   const recGapFor = (S, m) => ({ hit: 1500, stay: 1500, aim: 1800, ready: 2600 })[m.type] || 1400;
