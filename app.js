@@ -36,7 +36,8 @@
   }
   const saveProfile = p => store('phao-me', p);
   // Plain-text POST bodies keep these "simple" requests (no CORS preflight).
-  const api = (path, body) => fetch(API + path, body ? { method: 'POST', body: JSON.stringify(body) } : {}).then(r => r.json());
+  // A test browser never calls the live club: on 22 Dec 2026 test runs used up the whole day's quota and every room went down.
+  const api = (path, body) => navigator.webdriver && /phao-party\./.test(API) ? Promise.reject(new Error('tests stay off the live club')) : fetch(API + path, body ? { method: 'POST', body: JSON.stringify(body) } : {}).then(r => r.json());
 
   // One WebSocket to the room, reconnecting by itself. onMsg gets parsed messages, onStatus 'online' or a message.
   function roomLink(code, role, cid, onMsg, onStatus) {

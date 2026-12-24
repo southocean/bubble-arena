@@ -77,6 +77,7 @@ export class Club extends DurableObject {
         CREATE TABLE IF NOT EXISTS games (id INTEGER PRIMARY KEY AUTOINCREMENT, room TEXT, at INTEGER, n INTEGER, winner TEXT, packs TEXT);
         CREATE TABLE IF NOT EXISTS results (game INTEGER, pid TEXT, name TEXT, place INTEGER, n INTEGER, stats TEXT);
         CREATE INDEX IF NOT EXISTS results_pid ON results (pid);
+        CREATE INDEX IF NOT EXISTS profiles_name ON profiles (lower(name));
         CREATE TABLE IF NOT EXISTS swish (name TEXT PRIMARY KEY, number TEXT NOT NULL, updated INTEGER);
         CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT);`);
       if (this.meta('renames') === '1') return; // whole-table scans: once, not on every start (the free plan counts rows read)
@@ -109,8 +110,9 @@ export class Club extends DurableObject {
   }
 
   // Every result filed under this name (old rows from before profiles were names count too).
+  // CROSS JOIN fixes the order: the name, then its results, then their games. Left to itself SQLite reads the whole history for each name.
   totals(name) {
-    const rows = this.sql.exec(`SELECT r.place, r.n, r.stats, g.packs, g.at FROM results r JOIN profiles p ON p.id = r.pid JOIN games g ON g.id = r.game
+    const rows = this.sql.exec(`SELECT r.place, r.n, r.stats, g.packs, g.at FROM profiles p CROSS JOIN results r ON r.pid = p.id CROSS JOIN games g ON g.id = r.game
       WHERE lower(p.name) = lower(?) ORDER BY r.game`, name).toArray();
     const all = { games: 0, wins: 0, streak: 0, bestStreak: 0, nights: 0, kinds: 0 }, days = new Set(), kinds = new Set(), byGame = {};
     for (const r of rows) {
@@ -165,8 +167,8 @@ export class Club extends DurableObject {
       this.sql.exec('SELECT id, name FROM profiles WHERE key = ?', key).toArray()[0];
     if (!row) { const t0 = this.totals('\u0000'); return { profile: null, totals: t0, trophies: this.trophies(t0), history: [] }; }
     const t = this.totals(row.name);
-    const history = this.sql.exec(`SELECT r.place, r.n, g.at, g.winner, g.room, g.packs FROM results r JOIN games g ON g.id = r.game
-      JOIN profiles p ON p.id = r.pid WHERE lower(p.name) = lower(?) ORDER BY r.game DESC LIMIT 20`, row.name).toArray();
+    const history = this.sql.exec(`SELECT r.place, r.n, g.at, g.winner, g.room, g.packs FROM profiles p CROSS JOIN results r ON r.pid = p.id
+      CROSS JOIN games g ON g.id = r.game WHERE lower(p.name) = lower(?) ORDER BY r.game DESC LIMIT 20`, row.name).toArray();
     history.forEach(h => { let pk = {}; try { pk = JSON.parse(h.packs) || {}; } catch (e) { /* old row */ } h.game = pk.game || 'phao'; delete h.packs; });
     return { profile: row, totals: t, trophies: this.trophies(t), history };
   }

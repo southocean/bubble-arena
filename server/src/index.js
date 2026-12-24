@@ -72,6 +72,7 @@ export class Room extends DurableObject {
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('{"type":"ping"}', '{"type":"pong"}'));
     ctx.blockConcurrencyWhile(async () => {
       this.S = (await ctx.storage.get('state')) || E.newRoom();
+      this.saved = JSON.stringify(this.S); // what storage holds, so an unchanged room is not written again
       this.code = (await ctx.storage.get('code')) || null;
     });
   }
@@ -87,7 +88,13 @@ export class Room extends DurableObject {
     this.ctx.acceptWebSocket(pair[1], [role]);
     pair[1].serializeAttachment({ role, cid, at: Date.now() });
     if (this.chat && this.chat.length) this.send(pair[1], { type: 'chatlog', list: this.chat }); // recent chat (in memory only)
-    await this.ctx.storage.deleteAlarm(); // someone's here: cancel any pending clean-up
+    const S = this.S, now = Date.now();
+    if (S.emptyAt) { // the first one back after everyone dropped: the clocks stood still, so nobody is late yet
+      delete S.emptyAt;
+      for (const n in (S.wait || {})) S.wait[n] = now;
+      for (const n in (S.offSince || {})) S.offSince[n] = now;
+      await this.save();
+    }
     await this.schedule();
     this.broadcast();
     return new Response(null, { status: 101, webSocket: pair[0] });
@@ -154,7 +161,12 @@ export class Room extends DurableObject {
     return null;
   }
 
-  async save() { await this.ctx.storage.put('state', this.S); }
+  // Every write is billed: a tap that changed nothing (a wrong card, a second tap) writes nothing.
+  async save() {
+    const now = JSON.stringify(this.S);
+    if (now === this.saved) return;
+    await this.ctx.storage.put('state', this.S); this.saved = now;
+  }
 
   // The host runs the room (starts games). If they're offline, the first online player in seat order stands in.
   hostName(on) {
@@ -230,25 +242,41 @@ export class Room extends DurableObject {
     return changed;
   }
 
-  // One alarm per object: the next game deadline (Đéo! window / stalled prompt),
-  // or — when the room is empty — the clean-up time.
+  // One alarm per object: the next game deadline (Đéo! window / stalled prompt), or, when the room is empty, the clean-up
+  // time. An empty room stands still: no bots play on, and the game waits for whoever comes back.
   async schedule(skip) {
     const S = this.S;
+    if (!this.sockets(skip).length) return this.wakeAt((S.emptyAt || Date.now()) + IDLE_WIPE_MS);
     const due = [S.pending && S.pending.deadline, S.prompt && S.prompt.deadline, S.phase === 'over' && S.overAt && !S.startAt && !this.pauses() && S.overAt + LOBBY_MS, S.startAt].filter(Boolean).concat(G.due(S), this.awayDue());
-    if (due.length) await this.ctx.storage.setAlarm(Math.min(...due) + 20);
-    else if (!this.sockets(skip).length) await this.ctx.storage.setAlarm(Date.now() + IDLE_WIPE_MS);
+    if (due.length) await this.wakeAt(Math.min(...due) + 20);
   }
+  /* Setting an alarm is a billed write, and most moves only push the next deadline further away. So an alarm that is
+     already set for earlier stays: it wakes the room, finds nothing due, and sets the next one. */
+  async wakeAt(at) {
+    if (this.alarmAt === undefined) this.alarmAt = await this.ctx.storage.getAlarm();
+    if (this.alarmAt && this.alarmAt <= at && this.alarmAt > Date.now()) return;
+    this.alarmAt = at;
+    await this.ctx.storage.setAlarm(at);
+  }
+  // The last one out: remember when, for the clean-up
+  leftEmpty(skip) { if (!this.S.emptyAt && !this.sockets(skip).length) this.S.emptyAt = Date.now(); }
 
   async alarm() {
     const S = this.S;
-    if (!S.pending && !S.prompt && !this.sockets().length) { await this.ctx.storage.deleteAll(); this.S = E.newRoom(); return; }
+    this.alarmAt = null; // it just went off
+    if (!this.sockets().length) {
+      this.leftEmpty();
+      if (Date.now() >= S.emptyAt + IDLE_WIPE_MS) { await this.ctx.storage.deleteAll(); this.S = E.newRoom(); this.saved = JSON.stringify(this.S); this.code = null; return; }
+      await this.save(); await this.schedule(); return;
+    }
     const now = Date.now();
     let changed = G.tick(S, now);
     if (S.startAt && now >= S.startAt) { S.startAt = null; G.start(S, this.online()); changed = true; }
     else if (S.phase === 'over' && S.overAt && !this.pauses() && now >= S.overAt + LOBBY_MS) { G.again(S, this.online()); changed = true; }
     this.track(now);
     if (this.botStep(now)) changed = true;
-    if (changed) { await this.save(); this.broadcast(); }
+    await this.save(); // also when only the waiting clocks moved
+    if (changed) this.broadcast();
     await this.schedule();
     await this.report();
   }
@@ -400,12 +428,12 @@ export class Room extends DurableObject {
 
   async webSocketClose(ws, code) {
     try { ws.close(code === 1005 || code === 1006 ? 1000 : code, 'bye'); } catch (e) { /* already closed */ }
-    this.track(Date.now());
+    this.track(Date.now()); this.leftEmpty(ws);
     await this.save();
     this.broadcast(ws);
     await this.schedule(ws);
   }
-  async webSocketError(ws) { this.broadcast(ws); await this.schedule(ws); }
+  async webSocketError(ws) { this.leftEmpty(ws); await this.save(); this.broadcast(ws); await this.schedule(ws); }
 }
 
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type' };

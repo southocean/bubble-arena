@@ -50,4 +50,4 @@ A tip: `{ vi, en, at, do, when, go, any, until, during, run, free, auto, id }`
 5. **True.** Everything said must match the engine as built (`games/<id>/engine.js`, `docs/<ID>.md`), numbers included.
 6. **Every selector exists on the phone screen** in `games/<id>/ui.js` at that moment, and points at the thing the words are about. Never light the whole screen.
 
-**No server calls.** Practice must never touch the live server (`app.js` skips `/api/club` when `Trial.game` is set). On 2026-12-22 the test runs did, and used up the free plan's rows read for the day: every room was down until 00:00 UTC.
+**No server calls.** Practice must never touch the live server (`app.js` skips `/api/club` when `Trial.game` is set). On 2026-12-22 the test runs did, and used up the free plan's rows read for the day: every room was down until 00:00 UTC. Since 24 Dec `app.js` also refuses the live club to any automated browser. What things cost: `test/cost.mjs`.

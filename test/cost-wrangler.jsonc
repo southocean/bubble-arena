@@ -1,0 +1,7 @@
+{
+  "name": "phao-cost", // local only (test/cost.mjs)
+  "main": "cost-worker.js",
+  "compatibility_date": "2026-11-01",
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "CLUB", "class_name": "Club" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room", "Club"] }]
+}
