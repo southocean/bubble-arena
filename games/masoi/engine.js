@@ -72,6 +72,7 @@
         for (let k = n; k < n + 2; k++) if (PACK[roles[k]] && !roles.slice(0, n).some(r => PACK[r])) { const j = roles.findIndex((r, i) => i < n && r === 'villager'); if (j >= 0) { roles[j] = roles[k]; roles[k] = 'villager'; } } // never a game without wolves
         spares = roles.slice(n); roles = roles.slice(0, n);
       }
+      const dealt = E.dealRoles(s, 'masoi', players, roles, r => (PACK[r] ? 'wolf' : r)); roles = players.map(n => dealt[n]); // fair over the evening; the thief's two cards stay in the middle
       s.game = (s.game || 0) + 1;
       s.phase = 'play'; s.winner = null; s.awards = null; s.log = []; s.events = []; s.stats = {};
       s.players = players.map(n => ({ name: n, alive: true, place: null }));

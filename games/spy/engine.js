@@ -53,8 +53,8 @@
       s.phase = 'play'; s.winner = null; s.awards = null; s.log = []; s.events = []; s.stats = {};
       s.players = names.map(n => ({ name: n, chips: 0, alive: true, place: null, hand: [] }));
       const pair = pickPair(s), nSpy = Math.min(spiesFor(names.length, o), Math.floor((names.length - 1) / 2)), blank = o.blank && names.length >= 6 ? 1 : 0;
-      const deal = shuffle(names.slice()), roles = {}, words = {};
-      deal.forEach((n, i) => { roles[n] = i < nSpy ? 'spy' : i < nSpy + blank ? 'blank' : 'civ'; words[n] = roles[n] === 'spy' ? (o.clue === 'word' ? pair[1] : null) : roles[n] === 'blank' ? null : pair[0]; });
+      const roles = E.dealRoles(s, 'spy', names, names.map((n, i) => (i < nSpy ? 'spy' : i < nSpy + blank ? 'blank' : 'civ'))), words = {};
+      names.forEach(n => { words[n] = roles[n] === 'spy' ? (o.clue === 'word' ? pair[1] : null) : roles[n] === 'blank' ? null : pair[0]; });
       s.sp = { round: 0, stage: 'see', pair: pair.slice(), theme: pair.theme, clue: o.clue === 'word' ? 'word' : 'topic', roles, words, nSpy, blank, seen: [], order: shuffle(names.slice()), first: 0, turn: 0, spoken: [], deadline: null,
         votes: {}, revote: null, out: null, outs: [], guess: null, why: null };
       log(s, '🕵️ Ai Là Gián Điệp · ' + names.length + ' người · ' + nSpy + ' gián điệp' + (blank ? ' · 1 Mũ Trắng' : ''));

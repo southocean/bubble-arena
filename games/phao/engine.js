@@ -1206,6 +1206,30 @@
     };
   }
 
-  const api = { flipSeats, needed, botMove, dig, ARRANGE_MS, PICK_MS, PROMPT_MS, nopeBlocked, comboType, NAMES, CATS, WILD, EXP, BUA, PACKS, TARGETED, GHOST_POWERS, ACTIONS, ALL, LABEL, NOPE_MS, newRoom, nameOf, watchNameOf, whoOf, watchers, isBotId, pickHost, claim, release, watch, sit, flushSitNext, boot, takeHost, setExpansion, setPack, cleanName, seatOrder, seat, shuffleSeats, start, again, act, tick, kick, view };
+  /* Who gets which role: random, but the room remembers its earlier games, so nobody is stuck with the same one all evening.
+     list: one role per name (a longer one: as many as needed, drawn at random). o.same(role): what counts as "the same thing again" (every wolf card is a wolf); o.key: the memory to use.
+     Every deal stays possible (else last game's wolf would be known to be innocent), a repeat only gets less likely each time:
+     a player's weight for a role falls with how often they had it beyond their fair share, old games counting less (FADE);
+     somebody who had it twice in the last three games hardly ever gets it a third time (THIRD).
+     The memory is s.dealt: only what earlier games showed at their end; no view hands it out. test/fair-roles.js measures it. */
+  const PULL = 1.4, FADE = 0.85, RECALL = 10, THIRD = 4;
+  function dealRoles(s, key, names, list, same) {
+    same = same || (r => r);
+    const n = names.length, rnd = k => Math.floor(Math.random() * k), who = (list.length > n ? list : names).map((x, i) => i), a = [], share = {};
+    for (let i = who.length - 1; i > 0; i--) { const j = rnd(i + 1), t = who[i]; who[i] = who[j]; who[j] = t; }
+    if (list.length > n) who.slice(0, n).forEach((x, i) => { a[i] = list[x]; }); else who.forEach((x, i) => { a[x] = list[i]; });
+    a.forEach(r => { share[same(r)] = (share[same(r)] || 0) + 1 / n; });
+    const all = s.dealt || (s.dealt = {}), past = all[key] || (all[key] = {});
+    const over = names.map(x => { const o = {}, h = Array.isArray(past[x]) ? past[x] : []; Object.keys(share).forEach(k => { o[k] = h.reduce((sum, r, i) => sum + Math.pow(FADE, i) * ((r === k ? 1 : 0) - share[k]), 0) + (h.slice(0, 3).filter(r => r === k).length > 1 ? THIRD * (1 - share[k]) : 0); }); return o; });
+    // swaps between two players, taken by weight (Metropolis): after enough of them every deal comes up as often as its weight says
+    if (names.some(x => past[x])) for (let t = 0; t < 80 * n; t++) {
+      const i = rnd(n), j = rnd(n), x = same(a[i]), y = same(a[j]), d = over[i][y] + over[j][x] - over[i][x] - over[j][y];
+      if (d <= 0 || Math.random() < Math.exp(-PULL * d)) { const q = a[i]; a[i] = a[j]; a[j] = q; }
+    }
+    const out = {}; names.forEach((x, i) => { out[x] = a[i]; past[x] = [same(a[i])].concat(past[x] || []).slice(0, RECALL); });
+    return out;
+  }
+
+  const api = { dealRoles, flipSeats, needed, botMove, dig, ARRANGE_MS, PICK_MS, PROMPT_MS, nopeBlocked, comboType, NAMES, CATS, WILD, EXP, BUA, PACKS, TARGETED, GHOST_POWERS, ACTIONS, ALL, LABEL, NOPE_MS, newRoom, nameOf, watchNameOf, whoOf, watchers, isBotId, pickHost, claim, release, watch, sit, flushSitNext, boot, takeHost, setExpansion, setPack, cleanName, seatOrder, seat, shuffleSeats, start, again, act, tick, kick, view };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Engine = api;
 })(this);

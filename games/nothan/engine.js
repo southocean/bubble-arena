@@ -50,13 +50,13 @@
     const wins = (g, side) => g.done.filter(d => d && d.ok === (side === 'al')).length;
     const extraOn = (n, o) => +o.roles2 === 1 || (+o.roles2 === 2 && n >= 7);
 
-    function deal(names, extra) {
+    function deal(s, names, extra) {
       const n = names.length, k = SPIES[n], tr = ['tt'], al = ['rua'];
       if (extra) { tr.push('gia'); al.push('my'); }
       while (tr.length < k) tr.push('gd');
       while (al.length < n - k) al.push('quan');
-      const all = shuffle(tr.concat(al)), role = {}, side = {};
-      names.forEach((nm, i) => { role[nm] = all[i]; side[nm] = SIDE_OF[all[i]]; });
+      const role = E.dealRoles(s, 'nothan', names, tr.concat(al), r => (SIDE_OF[r] === 'al' ? r : 'spy')), side = {};
+      names.forEach(nm => { side[nm] = SIDE_OF[role[nm]]; });
       return { role, side };
     }
 
@@ -69,7 +69,7 @@
       s.game = (s.game || 0) + 1;
       s.phase = 'play'; s.winner = null; s.awards = null; s.log = []; s.events = []; s.stats = {};
       s.players = names.map(nm => ({ name: nm, chips: 0, alive: true, place: null, hand: [] }));
-      const d = deal(names, extra), now = Date.now();
+      const d = deal(s, names, extra), now = Date.now();
       s.nt = { stage: 'deal', n, role: d.role, side: d.side, extra, nSpies: SPIES[n], sizes: SIZES[n].slice(), need2: SIZES[n].map((_, i) => need2(n, i)),
         mission: 0, done: [null, null, null, null, null], lead: rnd(n), rejects: 0, team: [], votes: {}, plays: {}, cards: [],
         props: [], ready: [], deadline: now + DEAL_MS, stageAt: now, flipAt: 0, hunter: null, aim: null, trail: [], shot: null, hit: null, win: null, why: null };

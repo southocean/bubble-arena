@@ -101,7 +101,7 @@
       s.game = (s.game || 0) + 1;
       s.phase = 'play'; s.winner = null; s.awards = null; s.log = []; s.events = []; s.stats = {};
       s.players = names.map(n => ({ name: n, chips: 0, alive: true, place: null, hand: [] }));
-      const roles = shuffle(ROLES[names.length].slice());
+      const dealt = E.dealRoles(s, 'giangho', names, ROLES[names.length]), roles = names.map(n => dealt[n]);
       const g = s.gh = { stage: 'pick', order: names.slice(), p: {}, deck: [], disc: [], turn: null, turnNo: 0, sub: null, chem: 0, pend: null,
         deadline: null, total: 0, heat: {}, kills: [], hits: [], win: null, winners: [], mc: null, last: null, pauseLeft: null };
       // hero offers: never the same hero twice at a table; 8 heroes, so with 5+ players some get one offer instead of two

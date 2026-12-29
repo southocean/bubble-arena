@@ -102,7 +102,7 @@
       s.game = (s.game || 0) + 1;
       s.phase = 'play'; s.winner = null; s.awards = null; s.log = []; s.events = []; s.stats = {};
       s.players = names.map(n => ({ name: n, chips: 0, alive: true, place: null, hand: [] }));
-      const roles = shuffle(ROLES[names.length].slice());
+      const dealt = E.dealRoles(s, 'tamquoc', names, ROLES[names.length]), roles = names.map(n => dealt[n]);
       const g = s.tq = { stage: 'pick', order: names.slice(), p: {}, deck: [], disc: [], turn: null, turnNo: 0, sat: 0, wine: false, drank: false, pend: null,
         deadline: null, total: 0, heat: {}, kills: [], hits: [], strikes: [], win: null, winners: [], mc: null, last: null, pauseLeft: null };
       // general offers: never the same general twice at a table; 8 generals, so with 5+ players some get one offer instead of two

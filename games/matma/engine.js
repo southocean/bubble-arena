@@ -37,8 +37,8 @@
       s.game = (s.game || 0) + 1;
       s.phase = 'play'; s.winner = null; s.awards = null; s.log = []; s.events = []; s.stats = {};
       s.players = names.map(n => ({ name: n, chips: 0, alive: true, place: null, hand: [] }));
-      const deal = shuffle(names.slice()), teams = { r: [], b: [] };
-      deal.forEach((n, i) => teams[i % 2 ? 'b' : 'r'].push(n));
+      const seat = E.dealRoles(s, 'matma', names, names.map((n, i) => (i < 2 ? 'boss' : 'op') + (i % 2 ? 'b' : 'r')), r => (r.indexOf('boss') ? 'op' : 'boss')); // the clue giver changes hands over the evening
+      const teams = { r: [], b: [] }; ['boss', 'op'].forEach(k => shuffle(names.slice()).forEach(n => { if (seat[n].indexOf(k) === 0) teams[seat[n].slice(-1)].push(n); }));
       s.mm = { stage: 'teams', teams, boss: { r: teams.r[0], b: teams.b[0] }, deadline: Date.now() + TEAMS_MS,
         words: [], key: [], open: [], openBy: [], openWho: [], first: null, turn: null, clue: null, guesses: 0, picks: {}, clues: [], why: null, win: null };
       log(s, '🗝️ Mật Mã · ' + names.length + ' người · chia đội');

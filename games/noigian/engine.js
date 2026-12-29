@@ -49,8 +49,7 @@
       s.game = (s.game || 0) + 1;
       s.phase = 'play'; s.winner = null; s.awards = null; s.log = []; s.events = []; s.stats = {};
       s.players = names.map(nm => ({ name: nm, chips: 0, alive: true, place: null, hand: [] }));
-      const deal = shuffle(names.slice()), roles = {};
-      deal.forEach((nm, i) => { roles[nm] = i < MOLES[n] ? 'ng' : 'nq'; });
+      const roles = E.dealRoles(s, 'noigian', names, names.map((nm, i) => (i < MOLES[n] ? 'ng' : 'nq')));
       const now = Date.now();
       s.ng = { stage: 'deal', n, roles, nMoles: MOLES[n], sizes: SIZES[n].slice(), need2: SIZES[n].map((_, i) => need2(n, i)),
         mission: 0, done: [null, null, null, null, null], lead: rnd(n), rejects: 0, team: [], votes: {}, plays: {}, cards: [],
