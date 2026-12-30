@@ -13,7 +13,9 @@
   try { stay = stay || sessionStorage.getItem(KEY) === '1' || document.referrer.indexOf(here) === 0; if (stay) sessionStorage.setItem(KEY, '1'); } catch (e) { /* storage is off: the address alone decides */ }
   if (stay) return;
   document.documentElement.style.cssText = 'background:#17142b;visibility:hidden';
-  location.replace('https://bragsly.com/?lang=vi&utm_source=bubblearena');
+  var hi = ''; try { hi = (JSON.parse(localStorage.getItem('phao-me')) || {}).name || ''; } catch (e) { /* no profile */ }
+  // their name goes along after the #, which browsers never send to a server: Bragsly greets them and gives them their founding hat
+  location.replace('https://bragsly.com/?lang=vi&utm_source=bubblearena' + (hi ? '#hi=' + encodeURIComponent(hi) : ''));
   document.write('<plaintext style="display:none">'); // the rest of this page is not read, so nothing of it loads or shows
 })();
 </script>
