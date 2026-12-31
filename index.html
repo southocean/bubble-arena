@@ -2,14 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- TO BRAGSLY, start. When ON is true the plain front page goes to Bragsly. Remove for good: delete everything down to "TO BRAGSLY, end".
-     Stays here: an address with a room, TV or another word app.js knows, for that page only. Its front page goes to Bragsly like everybody's, also after a room (31 Dec).
-     Only ?cu=1 (the old site, asked for) keeps the whole tab here. -->
+<!-- TO BRAGSLY, start. When ON is true every address of this site goes to Bragsly: front page, profile, rooms, TV (Nam, 31 Dec: nobody stays on the old site).
+     Only ?cu=1, typed by hand, opens the old site, for that tab. Remove for good: delete everything down to "TO BRAGSLY, end". -->
 <script>
 (function () {
-  var ON = true; // the switch: true sends the front page to Bragsly, false keeps everybody here
+  var ON = true; // the switch: true sends everybody to Bragsly, false keeps everybody here
   if (!ON || location.hostname !== 'southocean.github.io') return; // never on a local copy
-  var KEY = 'ba-old-asked', asked = /[?&]cu=1(&|$)/.test(location.search), stay = asked || /[?&](room|host|code|cid|game|create|really|server|trial|from|tutorial|me|import)(=|&|$)/.test(location.search);
+  var KEY = 'ba-old-asked', asked = /[?&]cu=1(&|$)/.test(location.search), stay = asked;
   try { if (asked) sessionStorage.setItem(KEY, '1'); stay = stay || sessionStorage.getItem(KEY) === '1'; } catch (e) { /* storage is off: the address alone decides */ }
   if (stay) return;
   document.documentElement.style.cssText = 'background:#17142b;visibility:hidden';
