@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <!-- TO BRAGSLY, start. When ON is true the plain front page goes to Bragsly. Remove for good: delete everything down to "TO BRAGSLY, end".
-     Stays here: rooms, TV and every other address app.js knows, ?cu=1 (the old site), and this tab from then on; also whoever comes from another page of this site. -->
+     Stays here: an address with a room, TV or another word app.js knows, for that page only. Its front page goes to Bragsly like everybody's, also after a room (31 Dec).
+     Only ?cu=1 (the old site, asked for) keeps the whole tab here. -->
 <script>
 (function () {
   var ON = true; // the switch: true sends the front page to Bragsly, false keeps everybody here
   if (!ON || location.hostname !== 'southocean.github.io') return; // never on a local copy
-  var KEY = 'ba-old', stay = /[?&](cu|room|host|code|cid|game|create|really|server|trial|from|tutorial|me|import)(=|&|$)/.test(location.search);
-  var here = location.origin + location.pathname.replace(/[^\/]*$/, '');
-  try { stay = stay || sessionStorage.getItem(KEY) === '1' || document.referrer.indexOf(here) === 0; if (stay) sessionStorage.setItem(KEY, '1'); } catch (e) { /* storage is off: the address alone decides */ }
+  var KEY = 'ba-old-asked', asked = /[?&]cu=1(&|$)/.test(location.search), stay = asked || /[?&](room|host|code|cid|game|create|really|server|trial|from|tutorial|me|import)(=|&|$)/.test(location.search);
+  try { if (asked) sessionStorage.setItem(KEY, '1'); stay = stay || sessionStorage.getItem(KEY) === '1'; } catch (e) { /* storage is off: the address alone decides */ }
   if (stay) return;
   document.documentElement.style.cssText = 'background:#17142b;visibility:hidden';
   var hi = ''; try { hi = (JSON.parse(localStorage.getItem('phao-me')) || {}).name || ''; } catch (e) { /* no profile */ }
