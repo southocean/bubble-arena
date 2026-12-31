@@ -2,6 +2,23 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<!-- TO BRAGSLY, start. When ON is true every address of this site goes to Bragsly: front page, profile, rooms, TV (Nam, 31 Dec: nobody stays on the old site).
+     Only ?cu=1, typed by hand, opens the old site, for that tab. Remove for good: delete everything down to "TO BRAGSLY, end". -->
+<script>
+(function () {
+  var ON = true; // the switch: true sends everybody to Bragsly, false keeps everybody here
+  if (!ON || location.hostname !== 'southocean.github.io') return; // never on a local copy
+  var KEY = 'ba-old-asked', asked = /[?&]cu=1(&|$)/.test(location.search), stay = asked;
+  try { if (asked) sessionStorage.setItem(KEY, '1'); stay = stay || sessionStorage.getItem(KEY) === '1'; } catch (e) { /* storage is off: the address alone decides */ }
+  if (stay) return;
+  document.documentElement.style.cssText = 'background:#17142b;visibility:hidden';
+  var hi = ''; try { hi = (JSON.parse(localStorage.getItem('phao-me')) || {}).name || ''; } catch (e) { /* no profile */ }
+  // their name goes along after the #, which browsers never send to a server: Bragsly greets them and gives them their founding hat
+  location.replace('https://bragsly.com/?lang=vi&utm_source=bubblearena' + (hi ? '#hi=' + encodeURIComponent(hi) : ''));
+  document.write('<plaintext style="display:none">'); // the rest of this page is not read, so nothing of it loads or shows
+})();
+</script>
+<!-- TO BRAGSLY, end -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FBF3E4">
 <title>Game tiệc · Bubble Arena</title>
